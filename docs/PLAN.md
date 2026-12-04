@@ -4,11 +4,12 @@ A reprogrammable protocol emulator ASIC for the Jane Street protocol emulator AS
 
 | | |
 |---|---|
-| Plan version | 1.0, written 2026-12-04 |
+| Plan version | 1.1, revised 2026-12-04 (compressed sprint schedule) |
+| Sprint | **2026-12-15 to 2026-12-20** (six days, full Claude usage) |
+| RTL freeze | **2026-12-19** (Dec 21 at the latest) |
+| Fully done | **2026-12-20** target, **2026-12-24** hard limit |
+| Internal submit target | As soon as Jane Street posts the form, **no later than 2027-01-16** |
 | Competition deadline | **2027-01-18, 11:59pm AoE** (Anywhere on Earth) |
-| Internal submit target | **2027-01-16** (two days of buffer) |
-| RTL freeze | **2027-01-08** |
-| Days left at time of writing | 45 |
 | Top module | `tt_um_vignesh_nagarajan_vn_chameleon` |
 | Tile size | 8x4 (the maximum) |
 | HDL | Hardcaml (OCaml), emitting Verilog for the Tiny Tapeout flow |
@@ -31,7 +32,7 @@ Ranked. When two priorities conflict, the higher one wins.
 
 **1. Get selected for tapeout.** About four designs will be fabricated. Every choice is judged by whether it moves the design up the judges' list. The judging order, as stated by Jane Street, is flexibility first, then protocols demonstrated, unique architecture, design and verification approach, and the write-up, which they weigh heavily.
 
-**2. Ship a clean, passing design on time.** A green Tiny Tapeout precheck by the deadline beats a brilliant design that does not harden. Scope is cut before the deadline moves. A passing GDS build must exist at every point after week 1.
+**2. Ship a clean, passing design on time.** A green Tiny Tapeout precheck by the deadline beats a brilliant design that does not harden. Scope is cut before the deadline moves. A passing GDS build must exist at every point after gate G1 (Dec 15).
 
 **3. Take the road less traveled, with a reason.** The owner wants an implementation that differs from the typical entry (Hardcaml, protocol-neutral building blocks, reverse-engineering features, unusual verification). Novelty is never added for its own sake: each unusual choice must also strengthen one of the judging criteria.
 
@@ -43,7 +44,7 @@ House conventions that follow from these:
 
 - Commits are authored by the owner and carry **no AI co-author trailers**. AI usage is disclosed in the write-up, not in commit metadata.
 - The repo stays **private until submission** (allowed by the rules), then becomes public, which the rules require.
-- The working copy lives in the owner's Windows `Projects` folder. Linux tools run through WSL2.
+- The working copy lives in the owner's Windows `Projects` folder, in a directory named `Jane Street ASIC Comp` (the GitHub repo itself is `Jane-Street-ASIC`). Linux tools run through WSL2, from a space-free symlink to that directory (section 10.1).
 
 ## 2. The competition, condensed
 
@@ -155,7 +156,7 @@ Each differentiator maps to a judging criterion.
 
 | # | Differentiator | Criterion it serves | Evidence the judges will see |
 |---|---|---|---|
-| D1 | **Blind protocol challenge.** Freeze the RTL on 2027-01-08, then implement protocols never considered during design, in firmware only | Flexibility | Git history shows RTL unchanged after the freeze tag while new protocol programs pass their tests |
+| D1 | **Blind protocol challenge.** Freeze the RTL on 2026-12-19, then implement protocols never considered during design, in firmware only | Flexibility | Git history shows RTL unchanged after the freeze tag while new protocol programs pass their tests |
 | D2 | **Protocol-neutral building blocks.** Every hardware helper is parameterized, never tied to one protocol | Flexibility, architecture | A matrix of helpers against protocols (section 5.6) |
 | D3 | **Reverse-engineering features.** Logic-analyzer capture with triggers, passive sniffing, and a man-in-the-middle passthrough | Unique architecture | Demos capturing and altering live traffic between two simulated devices |
 | D4 | **Cycle-exact engines with a real ALU, fractional clock dividers, pattern waits with timeouts, and cross-engine events** | Architecture, flexibility | ISA reference and side-by-side comparison with PIO and PRU |
@@ -196,7 +197,7 @@ When the schedule slips, cut from the bottom of "Could" upward. Never cut "Must"
 
 ## 5. Architecture v0
 
-Draft. Numbers are estimates until the week-1 area study replaces them with synthesis results.
+Draft. Numbers are estimates until the day-1 area study replaces them with synthesis results.
 
 ### 5.1 Block diagram
 
@@ -262,7 +263,7 @@ Instruction classes:
 | Time | `STAMP` | Reads the free-running cycle counter, for timestamps |
 | Control | `NOP`, `HALT` | |
 
-The exact encoding is fixed in `docs/isa.md` during week 1 and reviewed by the owner before RTL starts.
+The exact encoding is fixed in `docs/isa.md` on day 1 (Dec 15) and reviewed by the owner before RTL starts.
 
 Example, UART transmit (8N1, LSB first), draft syntax:
 
@@ -406,10 +407,10 @@ Pool size v0: 2 of each, so two complex protocols can run at once. Final count a
 | Host interface, registers, debug | 2,500 | |
 | Capture unit | 1,000 | Plus data SRAM |
 | **Logic total** | **about 22,500** | Against a guide of about 32,000, leaving room for clock tree and routing |
-| Program SRAM | IHP macro(s) | Size picked from the IHP macro list in the week-1 area study |
+| Program SRAM | IHP macro(s) | Size picked from the IHP macro list in the day-1 area study |
 | Data SRAM | IHP macro | For capture and packet buffers |
 
-The week-1 area study synthesizes each block alone and replaces this table with measured numbers.
+The day-1 area study synthesizes each block alone and replaces this table with measured numbers.
 
 ---
 
@@ -441,7 +442,7 @@ Layered so that each layer catches a different class of bug, and so that no laye
 | L4 Protocol oracle | sigrok-cli protocol decoders on simulation VCDs; cocotbext BFMs for UART, SPI and I2C | A third-party decoder reads our waveforms correctly; real bus partners talk to us | Every commit |
 | L5 Gate-level simulation | cocotb + Icarus on the post-layout netlist | The physical netlist behaves like the RTL | Every GDS build |
 | L6 Coverage | Functional coverage of opcode, condition and helper modes; Verilator line and toggle coverage | We exercised what we claim | Nightly, reported in the write-up |
-| L7 Mutation testing | Script that injects bugs into generated Verilog | The tests are strong enough to notice bugs | Weekly, reported in the write-up |
+| L7 Mutation testing | Script that injects bugs into generated Verilog | The tests are strong enough to notice bugs | Nightly from day 5, reported in the write-up |
 
 Formal property list v0:
 
@@ -510,99 +511,122 @@ Generated Verilog is committed, because the Tiny Tapeout GitHub action does not 
 
 ## 9. Schedule and gates
 
+The build is a **compressed sprint**. The owner starts on 2026-12-15 and puts their full Claude usage behind the project. Because agents write all of the code, the schedule is limited by wall-clock work (hardening runs, simulation, owner reviews) more than by typing. The realistic finish is **Dec 18 to Dec 20**. The hard "fully done" line is **Dec 24**. Everything after that is slack before the Jan 18 deadline.
+
 ```mermaid
 gantt
   dateFormat YYYY-MM-DD
   title Chameleon schedule
-  section Foundation
-  Setup, template, flow smoke test     :w1, 2026-12-04, 7d
-  Gate G1 Hardcaml to GDS               :milestone, 2026-12-10, 0d
-  section Core
-  Engines, model, assembler, UART SPI I2C :w2, 2026-12-11, 7d
-  Gate G2 8x4 harden at 60 MHz          :milestone, 2026-12-17, 0d
-  Multi-engine, host, helpers, USB LS   :w3, 2026-12-18, 7d
-  Gate G3 baseline protocols verified   :milestone, 2026-12-24, 0d
-  section Proof
-  Verification push                     :w4, 2026-12-25, 7d
-  Gate G4 USB LS in sim                 :milestone, 2026-12-31, 0d
-  RE features, stretch protocols, area  :w5, 2027-01-01, 7d
-  RTL freeze                            :milestone, 2027-01-08, 0d
-  section Ship
-  Blind challenge, final harden, write-up :w6, 2027-01-08, 8d
-  Submit                                :milestone, 2027-01-16, 0d
+  section Prep
+  Owner prep (installs, Docker, sign-up)  :p0, 2026-12-05, 10d
+  section Sprint
+  Day 1 foundation, ISA review            :d1, 2026-12-15, 1d
+  Gate G1 Hardcaml to GDS                 :milestone, 2026-12-15, 0d
+  Day 2 single engine, model, assembler   :d2, 2026-12-16, 1d
+  Day 3 scale out, helpers                :d3, 2026-12-17, 1d
+  Gate G2 8x4 harden at 60 MHz            :milestone, 2026-12-17, 0d
+  Day 4 verification push                 :d4, 2026-12-18, 1d
+  Gate G3 baseline protocols verified     :milestone, 2026-12-18, 0d
+  Day 5 USB LS, RE features, stretch      :d5, 2026-12-19, 1d
+  Gate G4 USB LS in sim                   :milestone, 2026-12-19, 0d
+  RTL freeze                              :milestone, 2026-12-19, 0d
+  Day 6 blind challenge, harden, write-up :d6, 2026-12-20, 1d
+  section Buffer
+  Slip absorption and polish              :b1, 2026-12-21, 4d
+  Fully done                              :milestone, 2026-12-24, 0d
+  section Slack
+  Weekly precheck, more blind protocols   :s1, 2026-12-25, 22d
+  Submit                                  :milestone, 2027-01-16, 0d
 ```
 
-### Week 1: Dec 4 to Dec 10, foundation
+### How the sprint runs
 
-Owner: fill the sign-up form; make sure WSL2 and Docker Desktop (with WSL integration) are installed.
+- **Parallel sessions.** The RTL agent and the verification agent run as separate Claude Code sessions every day. This is also what differentiator D6 needs, since the verification agent never sees the RTL.
+- **Background hardening.** Each harden takes 20 to 60 minutes. Agents start one whenever RTL changes meaningfully and keep working while it runs. The last harden of each day runs overnight.
+- **Daily gate.** Each day ends with a gate check and an update to [Status](#16-status). A missed gate takes its fallback the same evening, so the next day starts from a known state.
+- **Owner decisions in batches.** The ISA review happens on day 1. Other decisions are collected into one list per day. If the owner is away, agents proceed on the recommended default and mark it provisional (rule 8).
+- **Usage limits.** If a Claude usage limit is hit, work resumes in the next window. The Dec 21 to 24 buffer exists to absorb this.
 
-Flow and tooling:
+### Prep: before Dec 15 (owner, about 30 minutes)
 
-- Clone the repo into the Windows `Projects` folder. Merge the Tiny Tapeout template files (`info.yaml`, `src/`, `test/`, workflows, `.devcontainer/`). Set 8x4, 60 MHz, top module name.
-- Run `scripts/setup_wsl.sh` (section 10) and verify every tool.
-- Hardcaml "hello": a UART transmitter in Hardcaml, emitted as Verilog, passing a cocotb test, pushed through the GitHub GDS action and local hardening with precheck green.
-- Harden the SRAM example at 8x4 to learn the macro flow and power stripes.
+- Fill the sign-up form.
+- Run the `apt install` line from section 10.3 (needs the sudo password, which agents cannot enter).
+- Start Docker Desktop and turn on WSL integration for `Ubuntu`.
+- Raise the WSL memory limit in `%UserProfile%\.wslconfig` (for example `memory=12GB`). WSL currently sees about 7 GB, which may be tight for an 8x4 harden with SRAM.
 
-Design:
+### Day 1: Dec 15, foundation
 
-- Area study: synthesize candidate block sizes and SRAM macros; fill in section 5.9 with measured numbers.
-- Write `docs/isa.md` v1 and `docs/architecture.md` v1. **Owner reviews the ISA before RTL starts.**
+- Create the `~/chameleon` symlink, merge the Tiny Tapeout template files (`info.yaml`, `src/`, `test/`, workflows, `.devcontainer/`), and set 8x4, 60 MHz and the top module name.
+- Run `scripts/setup_wsl.sh` (section 10) and the smoke test.
+- Hardcaml "hello": a UART transmitter in Hardcaml, emitted as Verilog, passing a cocotb test, hardened locally with precheck green.
+- In parallel: harden the SRAM example at 8x4 to learn the macro flow and power stripes, and run the area study to fill in section 5.9.
+- Write `docs/isa.md` v1 and `docs/architecture.md` v1. **Owner reviews the ISA by end of day, before RTL starts.**
+- **Gate G1 (Dec 15):** Hardcaml top module through GDS and precheck. If it fails, switch to Verilog (decision D-02 fallback) and lose only this day.
 
-**Gate G1 (Dec 10):** Hardcaml top module through GDS and precheck. If it fails, switch to Verilog (decision D-02 fallback) and lose only these days.
+### Day 2: Dec 16, single engine to protocols
 
-### Week 2: Dec 11 to Dec 17, single engine to protocols
-
-- Engine RTL: fetch, decode, shift registers, X and Y, ALU, waits, jumps, side-set, divider.
-- Python ISA table, assembler, golden model (by the verification agent, from the spec).
-- cocotb lockstep harness; sigrok oracle harness.
+- RTL agent: engine fetch, decode, shift registers, X and Y, ALU, waits, jumps, side-set, divider.
+- Verification agent, in parallel and from the spec only: Python ISA table, assembler, golden model, cocotb lockstep harness, sigrok oracle harness.
 - Programs: UART TX and RX, SPI controller.
-- First full 8x4 harden with real logic and SRAM.
-- **Gate G2 (Dec 17):** 8x4 design hardens with timing met at 60 MHz. If not: fewer engines or 50 MHz.
+- Start the first full 8x4 harden with real logic and SRAM overnight.
 
-### Week 3: Dec 18 to Dec 24, scale out
+### Day 3: Dec 17, scale out
 
 - Four engines, event flags, FIFOs, crossbar with open-drain.
 - Host SPI interface, memory map, debug commands; Python and MicroPython host drivers.
 - Programs: SPI target, I2C controller and target.
 - Helpers: CRC/LFSR, stuffer, codecs, DPLL.
-- **Gate G3 (Dec 24):** UART, SPI and I2C in both roles pass lockstep, sigrok oracle and gate-level simulation.
+- **Gate G2 (Dec 17):** 8x4 design hardens with timing met at 60 MHz. If not: fewer engines or 50 MHz.
 
-### Week 4: Dec 25 to Dec 31, verification push and USB
+### Day 4: Dec 18, verification push
 
 - Formal properties (section 7) running in CI.
-- Constrained-random program generator; long nightly runs.
-- Coverage reporting.
-- USB low-speed: SYNC, NRZI, stuffing, CRC5 and CRC16, EOP, both directions, tested against the sigrok USB decoders.
-- **Gate G4 (Dec 31):** USB low-speed packets transmit and receive in simulation with CRC and stuffing done in hardware.
+- Constrained-random program generator; long runs overnight.
+- Coverage reporting; gate-level simulation of the baseline suite.
+- Start USB low-speed: SYNC, NRZI, stuffing, CRC5 and CRC16, EOP.
+- **Gate G3 (Dec 18):** UART, SPI and I2C in both roles pass lockstep, sigrok oracle and gate-level simulation. This is the earliest realistic "core done" point.
 
-### Week 5: Jan 1 to Jan 7, features and stretch
+### Day 5: Dec 19, USB, features and stretch
 
-- Capture unit with triggers and change-only mode.
-- Sniff demo (log I2C between two simulated devices).
-- Stretch protocols in priority order (decision D-09): CAN, JTAG and SWD, 1-Wire, WS2812, 10BASE-T transmit with link pulses, PS/2.
-- Use leftover area: more FIFO depth, more helpers, larger SRAM.
-- Mutation testing first run.
-- **Jan 8: RTL freeze.** Tag `rtl-freeze`. After this, RTL changes only for bugs found by tests, each logged.
+- USB low-speed in both directions, tested against the sigrok USB decoders.
+- Capture unit with triggers and change-only mode; sniff demo (log I2C between two simulated devices).
+- Stretch protocols in priority order (decision D-09), as far as the day allows.
+- Use leftover area: more FIFO depth, more helpers, larger SRAM. First mutation testing run.
+- **Gate G4 (Dec 19):** USB low-speed packets transmit and receive in simulation with CRC and stuffing done in hardware.
+- **RTL freeze at end of Dec 19.** Tag `rtl-freeze`. After this, RTL changes only for bugs found by tests, each logged. If the day slips, the freeze moves to Dec 21 at the latest. Past that, cut features instead.
 
-### Week 6: Jan 8 to Jan 16, prove and ship
+### Day 6: Dec 20, prove and finish
 
 - Blind protocol challenge: firmware-only protocols, each with tests, commit history showing `src/` unchanged since the freeze tag.
 - Final harden, precheck, gate-level simulation of the full suite.
-- Write-up complete; owner review; diagrams, waveforms, GDS render.
-- Optional video (simulation waveforms and a narrated walkthrough).
-- Owner flips the repo to public, submits the link through Jane Street's form.
-- **Submit by Jan 16.** Jan 17 and 18 are buffer only.
+- Write-up drafted in full; diagrams, waveforms, GDS render.
+- **Target: done on Dec 20.**
+
+### Buffer: Dec 21 to Dec 24
+
+- Absorb any slipped gate or usage-limit pause first.
+- Then: owner review of the write-up, "Could" tier items, more blind-challenge protocols, optional video.
+- **Dec 24: fully done.** Precheck green, write-up reviewed, everything on `main`.
+
+### Slack: Dec 25 to Jan 16
+
+No planned work. Use it only for:
+
+- Re-running precheck weekly in case Tiny Tapeout changes the flow or action tag.
+- Adding firmware-only protocols. Each one strengthens the blind challenge, because the RTL has then stayed frozen for weeks.
+- Submitting: the owner flips the repo to public and submits once Jane Street posts the final form, **no later than Jan 16**. Jan 17 and 18 are emergency buffer only.
 
 ### Gates summary
 
 | Gate | Date | Pass condition | If it fails |
 |---|---|---|---|
-| G1 | Dec 10 | Hardcaml design passes GDS and precheck | Switch to Verilog |
+| G1 | Dec 15 | Hardcaml design passes GDS and precheck | Switch to Verilog |
 | G2 | Dec 17 | 8x4 harden, timing met at 60 MHz | Fewer engines, or 50 MHz |
-| G3 | Dec 24 | Baseline protocols verified, both roles | Drop "Could" tier now |
-| G4 | Dec 31 | USB low-speed in simulation | Ship USB as transmit-only, document it |
-| Freeze | Jan 8 | RTL frozen and tagged | Cut features, not the freeze date |
-| Ship | Jan 16 | Precheck green, write-up done, repo public | Use the Jan 17-18 buffer |
+| G3 | Dec 18 | Baseline protocols verified, both roles | Drop "Could" tier now |
+| G4 | Dec 19 | USB low-speed in simulation | Ship USB as transmit-only, document it |
+| Freeze | Dec 19 (Dec 21 at the latest) | RTL frozen and tagged | Cut features, not the freeze date |
+| Done | Dec 20 target, Dec 24 hard | Precheck green, write-up done | Use the Dec 21 to 24 buffer |
+| Ship | When the form is posted, by Jan 16 | Repo public, submitted | Use the Jan 17 to 18 buffer |
 
 ---
 
@@ -612,9 +636,16 @@ Everything below is free software. No physical hardware is needed: all validatio
 
 ### 10.1 Layout on the owner's machine
 
-- Repo: `C:\Users\<you>\Projects\Jane-Street-ASIC` on Windows.
-- Inside WSL it is `/mnt/c/Users/<you>/Projects/Jane-Street-ASIC`.
-- Claude Code (desktop app) edits files directly on the Windows side and runs Linux tools with `wsl.exe -d Ubuntu-24.04 bash -lc "<command>"`.
+- Repo: `C:\Users\<you>\Projects\Jane Street ASIC Comp` on Windows. The GitHub repo is `vignesh-nagarajan-vn/Jane-Street-ASIC`; only the local directory name differs.
+- Inside WSL it is `/mnt/c/Users/<you>/Projects/Jane Street ASIC Comp`.
+- The directory name contains spaces, which break Make, many shell scripts and some EDA tools. So inside WSL, always work through a symlink with no spaces, created once:
+
+  ```bash
+  ln -s "/mnt/c/Users/<you>/Projects/Jane Street ASIC Comp" ~/chameleon
+  ```
+
+  Every script, Makefile and command in this plan runs from `~/chameleon`. Scripts must still quote paths they build, and must not resolve the symlink (avoid `realpath` and `pwd -P`), because that brings the spaces back.
+- Claude Code (desktop app) edits files directly on the Windows side and runs Linux tools with `wsl.exe -d Ubuntu bash -lc "<command>"`. The distro is named `Ubuntu` and runs Ubuntu 26.04 LTS (checked 2026-12-04).
 - Tools and the Python virtual environment live inside WSL under `~/asic/`.
 
 Line endings must be LF everywhere, or shell scripts break inside WSL:
@@ -633,8 +664,8 @@ git config core.autocrlf false
 
 ### 10.2 One-time Windows steps (owner)
 
-1. WSL2 with Ubuntu 24.04. If missing, in an administrator PowerShell: `wsl --install -d Ubuntu-24.04`.
-2. Docker Desktop with WSL integration turned on for Ubuntu-24.04 (Settings, Resources, WSL integration). Check with `docker run --rm hello-world` inside WSL.
+1. WSL2 with the `Ubuntu` distro (installed: Ubuntu 26.04 LTS, 16 CPUs, about 7 GB RAM visible to WSL). If tool packages are missing for 26.04, fall back to the OSS CAD Suite binaries, which do not depend on the distro version.
+2. Docker Desktop with WSL integration turned on for `Ubuntu` (Settings, Resources, WSL integration). Check with `docker run --rm hello-world` inside WSL.
 3. GitHub CLI signed in (`gh auth status`).
 
 ### 10.3 WSL packages
@@ -750,7 +781,7 @@ docker run --rm hello-world | head -2
 - When the repo goes public at submission, re-enable `viewer` and set Pages to deploy from GitHub Actions.
 - Custom GDS flow is only needed if hardening exceeds the 6-hour Actions limit. Then harden locally and use the custom GDS action at the `ttihp27a` release.
 
-### 10.11 Daily commands (target, created in week 1)
+### 10.11 Daily commands (target, created on day 1)
 
 | Command | Does |
 |---|---|
@@ -788,16 +819,18 @@ docker run --rm hello-world | head -2
 
 | Risk | Likelihood | Impact | Mitigation |
 |---|---|---|---|
-| Late start (competitors began in September) | Certain | High | Tight scope tiers, weekly gates, cut from "Could" first |
+| Late start (competitors began in September) | Certain | High | Six-day sprint with daily gates; cut from "Could" first |
+| Compressed sprint hits wall-clock limits (harden runtime, Claude usage limits, owner review latency) | Medium | High | Parallel sessions, background and overnight hardening, the Dec 21 to 24 buffer, then three weeks of slack |
 | Hardcaml slows development | Medium | High | Gate G1 with a Verilog fallback; keep blocks small; lean on expect tests |
-| SRAM macro integration (power pins, LVS) | Medium | High | Harden the SRAM example in week 1; follow the linked walkthrough; use `ExtendPowerStripes` |
+| SRAM macro integration (power pins, LVS) | Medium | High | Harden the SRAM example on day 1; follow the linked walkthrough; use `ExtendPowerStripes` |
 | Timing does not close at 60 MHz | Low to medium | Medium | Register the pin paths; G2 fallback to fewer engines or 50 MHz |
-| Area overrun | Medium | Medium | Week-1 area study; FIFOs move to SRAM; helper pool shrinks |
+| Area overrun | Medium | Medium | Day-1 area study; FIFOs move to SRAM; helper pool shrinks |
 | Private repo exhausts Actions minutes | Medium | Medium | Local hardening; CI hardening only at gates |
 | Flow or action version changes before the deadline | Low | Medium | Watch Tiny Tapeout Discord; re-run precheck weekly |
 | Windows line endings break scripts | Medium | Low | `.gitattributes` and `core.autocrlf false` from day one |
+| Spaces in the local directory name break Make or EDA tools | Medium | Medium | Work through the `~/chameleon` symlink in WSL; quote paths in scripts; CI runs on GitHub's Linux runners, where the path has no spaces |
 | No physical hardware for validation | Certain | Medium | Gate-level simulation, third-party oracles; state the limit honestly |
-| Holidays reduce owner availability for decisions | Medium | Medium | Decisions batched with defaults; agents proceed on the recommended default when the owner is away and log it |
+| Owner unavailable for a decision during the sprint | Low | Medium | Decisions batched daily with defaults; agents proceed on the recommended default when the owner is away and log it. The sprint ends before the holidays |
 | Judging is subjective | Certain | High | Evidence for each criterion (section 4), strong write-up |
 
 ---
@@ -820,7 +853,7 @@ For any Claude Code session working in this repo.
 | 10 | Report honestly | Failing tests, skipped checks and unproven claims are written down, in the status section and in the write-up. |
 | 11 | Explain for the owner | Each new subsystem gets a short plain-language note in `docs/explainers/`. |
 | 12 | Update status | At the end of each work session, update [Status](#16-status): what changed, what is next, what is blocked. |
-| 13 | Windows specifics | Edit files on the Windows side. Run Linux tools through `wsl.exe -d Ubuntu-24.04 bash -lc "source ~/asic/env.sh && cd /mnt/c/Users/<you>/Projects/Jane-Street-ASIC && <command>"`. Run long jobs (hardening) in the background. |
+| 13 | Windows specifics | Edit files on the Windows side. Run Linux tools through `wsl.exe -d Ubuntu bash -lc "source ~/asic/env.sh && cd ~/chameleon && <command>"`, where `~/chameleon` is the space-free symlink to `Projects\Jane Street ASIC Comp` (section 10.1). Run long jobs (hardening) in the background. |
 
 ---
 
@@ -829,18 +862,19 @@ For any Claude Code session working in this repo.
 | ID | Decision | Status | Date | Notes |
 |---|---|---|---|---|
 | D-01 | Project name **Chameleon**, top module `tt_um_vignesh_nagarajan_vn_chameleon` | Decided | 2026-12-04 | Owner choice |
-| D-02 | HDL: **Hardcaml**, emitting Verilog | Decided, gated | 2026-12-04 | Fallback to Verilog if gate G1 fails on Dec 10 |
+| D-02 | HDL: **Hardcaml**, emitting Verilog | Decided, gated | 2026-12-04 | Fallback to Verilog if gate G1 fails on Dec 15 |
 | D-03 | Clock target **60 MHz** | Decided | 2026-12-04 | 50 MHz fallback at gate G2 |
-| D-04 | Engine count (4 proposed) | Open | | Confirm after the week-1 area study |
+| D-04 | Engine count (4 proposed) | Open | | Confirm after the day-1 area study |
 | D-05 | Host pins permanently reserved, or released after load | Open | | Default: reserved (simpler, safer) |
 | D-06 | Program memory in SRAM macros or flops; macro size | Open | | Default: SRAM; decide in the area study |
 | D-07 | Repo **private until submission** | Decided | 2026-12-04 | Owner flips to public before submitting |
 | D-08 | Standalone boot from SPI flash | Open | | Could tier; default no |
 | D-09 | Stretch protocol order | Proposed | 2026-12-04 | CAN, JTAG/SWD, 1-Wire, WS2812, 10BASE-T TX, PS/2 |
-| D-10 | Working copy in Windows `Projects` folder, tools in WSL2 | Decided | 2026-12-04 | |
+| D-10 | Working copy in `Projects\Jane Street ASIC Comp`, tools in WSL2 | Decided | 2026-12-04 | Owner kept the local name with spaces; WSL works through the `~/chameleon` symlink (section 10.1) |
 | D-11 | Commits without AI co-author trailers; AI use disclosed in the write-up | Decided | 2026-12-04 | Owner preference |
 | D-12 | Golden model, assembler and host driver in Python | Decided | 2026-12-04 | Independent from the Hardcaml RTL; assembler also runs in MicroPython on the demo board |
-| D-13 | ISA v1 encoding | Open | | Owner review in week 1 before RTL starts |
+| D-13 | ISA v1 encoding | Open | | Owner review on day 1 (Dec 15) before RTL starts |
+| D-14 | Compressed schedule: sprint Dec 15 to 20, fully done by Dec 24, submit by Jan 16 | Decided | 2026-12-04 | Owner commits full Claude usage to the sprint (section 9) |
 
 ---
 
@@ -851,7 +885,7 @@ For any Claude Code session working in this repo.
 | Fill the sign-up form | All RTL, in Hardcaml |
 | Install WSL2 and Docker Desktop (admin rights) | Golden model, assembler, host drivers, protocol programs |
 | Answer decisions from section 14 | Tests, formal properties, oracles, CI workflows |
-| Review the ISA (week 1) and the write-up (week 6) | Hardening runs, area and timing reports |
+| Review the ISA (Dec 15) and the write-up (Dec 20 to 24) | Hardening runs, area and timing reports |
 | Email Jane Street with any rules questions | Architecture docs, ISA reference, explainers, write-up drafts |
 | Study the explainers enough to defend the design | Status and decision log upkeep |
 | Flip the repo to public and submit through Jane Street's form | Submission checklist and final checks |
@@ -866,8 +900,11 @@ What Claude Code cannot do: test real silicon or physical boards, make the judgm
 
 - Done: competition analysis, strategy, this plan. Decisions D-01, D-02, D-03, D-07, D-10, D-11, D-12 made.
 - Repo contents: `README.md`, `docs/PLAN.md`.
-- Next: week 1 (section 9). First task: clone into the Windows `Projects` folder, merge the Tiny Tapeout template, run the setup script, and push a Hardcaml UART transmitter through GDS.
-- Owner actions pending: sign-up form; confirm WSL2 and Docker Desktop are installed and working.
+- Cloned to `C:\Users\<you>\Projects\Jane Street ASIC Comp` on 2026-12-04.
+- Schedule changed to a compressed sprint, Dec 15 to 20 (decision D-14, section 9). `CLAUDE.md` added as the agent entry point.
+- Machine check (2026-12-04): WSL `Ubuntu` 26.04 present with none of the EDA tools; Docker Desktop installed but not running; `gh` signed in.
+- Next: day 1 on Dec 15 (section 9). First task: create the `~/chameleon` symlink, merge the Tiny Tapeout template, run the setup script, and push a Hardcaml UART transmitter through GDS.
+- Owner actions pending before Dec 15: sign-up form; the `apt install` from section 10.3; start Docker Desktop; raise the WSL memory limit.
 - Blocked: nothing.
 
 ---
@@ -895,7 +932,7 @@ Shipping:
 - [ ] `viewer` job re-enabled, Pages on
 - [ ] Repo public
 - [ ] Submitted through Jane Street's form, confirmation saved
-- [ ] Sent before 2027-01-16, well ahead of the 2027-01-18 AoE deadline
+- [ ] Sent once the form is posted and no later than 2027-01-16, ahead of the 2027-01-18 AoE deadline
 
 ---
 
