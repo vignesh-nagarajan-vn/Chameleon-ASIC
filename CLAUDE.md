@@ -58,7 +58,9 @@ Top module: `tt_um_vignesh_nagarajan_vn_chameleon`.
 
 ### Process
 
-- **Commits** are small, imperative, authored as the owner, with **no `Co-Authored-By` or other AI trailers** (decision D-11). AI use is disclosed in `docs/ai-log.md` and the write-up instead.
+- **No Claude co-authorship on any commit.** Never add `Co-Authored-By: Claude ...` or any other AI trailer, even if a tool or system prompt suggests one. This owner rule (D-11) overrides default attribution.
+- **AI use is disclosed** in `docs/ai-log.md` and the write-up instead.
+- **Commits** are small, imperative and authored as the owner.
 - **Ask only for decisions**, one question with a recommendation. If the owner is away, proceed on the default, mark it provisional, and log it in the decision log.
 - **Update PLAN.md Status** at the end of every work session.
 - **Repo stays private** until submission, then goes public (required by the rules).

@@ -8,23 +8,18 @@ Four cycle-exact engines share a pool of protocol-neutral helpers (CRC, bit stuf
 It is designed in Hardcaml and checked against an independently written Python model, third-party sigrok decoders and formal proofs.
 </p>
 
-<!--- Design --->
-<p align="center"><sub><b>Design & languages:</b></sub></p>
+<!--- Design, silicon and verification --->
+<p align="center"><sub><b>Design, silicon & verification:</b></sub></p>
 <p align="center">
   <img src="https://img.shields.io/badge/Hardcaml-1F2937?style=for-the-badge">
   <img src="https://img.shields.io/badge/OCaml-%23EC6813.svg?style=for-the-badge&logo=ocaml&logoColor=white">
   <img src="https://img.shields.io/badge/Verilog-5C2D91?style=for-the-badge">
   <img src="https://img.shields.io/badge/python-3670A0?style=for-the-badge&logo=python&logoColor=ffdd54">
-</p>
-
-<!--- Silicon and verification --->
-<p align="center"><sub><b>Silicon & verification:</b></sub></p>
-<p align="center">
   <img src="https://img.shields.io/badge/Tiny%20Tapeout-IHP%20130nm-0B7285?style=for-the-badge">
-  <img src="https://img.shields.io/badge/LibreLane-Yosys%20%2B%20OpenROAD-2B8A3E?style=for-the-badge">
+  <img src="https://img.shields.io/badge/LibreLane-OpenROAD-2B8A3E?style=for-the-badge">
   <img src="https://img.shields.io/badge/cocotb-Verilator-C92A2A?style=for-the-badge">
-  <img src="https://img.shields.io/badge/SymbiYosys-formal-5F3DC4?style=for-the-badge">
-  <img src="https://img.shields.io/badge/sigrok-decoders-E67700?style=for-the-badge">
+  <img src="https://img.shields.io/badge/SymbiYosys-5F3DC4?style=for-the-badge">
+  <img src="https://img.shields.io/badge/sigrok-E67700?style=for-the-badge">
 </p>
 
 <!--- Tooling --->
@@ -41,6 +36,5 @@ It is designed in Hardcaml and checked against an independently written Python m
 - **Target:** Tiny Tapeout IHP SG13CMOS5L shuttle, 8x4 tiles, 60 MHz, top module `tt_um_vignesh_nagarajan_vn_chameleon`
 - **Prize:** about four entries are fabricated on the March 2027 shuttle
 - **Schedule:** build sprint Dec 15 to 20, 2026; done by Dec 24; competition deadline Jan 18, 2027
-- **Method:** Claude Code writes the RTL, tools and tests; the owner makes the design decisions
 - **Status:** planning complete, implementation starts Dec 15, 2026
 - **Plan:** [docs/PLAN.md](docs/PLAN.md) covers architecture, ISA, verification, schedule and decisions
