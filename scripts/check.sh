@@ -4,7 +4,9 @@
 #   2. Hardcaml expect tests
 #   3. Verilator lint of the generated Verilog
 #   4. cocotb tests (RTL)
-# Later stages (sigrok oracle, formal, Python model tests) are added as they land.
+#   5. Python model tests
+#   6. Lockstep: RTL engine block against the golden model (default run)
+# Later stages (sigrok oracle, formal) are added as they land.
 set -euo pipefail
 source "$(dirname "${BASH_SOURCE[0]}")/env.sh"
 
@@ -30,6 +32,11 @@ fi
 if [ -d tools/chameleon ]; then
   step "Python tests"
   python -m pytest -q tools
+fi
+
+if [ -d test/lockstep ]; then
+  step "lockstep (RTL engine block against the golden model)"
+  bash scripts/lockstep.sh
 fi
 
 echo
