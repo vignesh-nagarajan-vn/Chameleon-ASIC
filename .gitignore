@@ -19,4 +19,5 @@ __pycache__/
 *.pyc
 .pytest_cache/
 test/sim_build.log
+test/sim_build_gl.log
 .hypothesis/

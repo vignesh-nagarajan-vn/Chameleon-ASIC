@@ -879,6 +879,7 @@ For any Claude Code session working in this repo.
 | D-16 | Helpers grouped into 2 identical lanes (CRC, stuffer, codec, DPLL, sync each) instead of a free pool | Decided | 2026-12-14 | Simpler routing and verification; still protocol neutral (`docs/architecture.md` section 4) |
 | D-17 | Toolchain installed in user space (micromamba, opam binary, OSS CAD Suite), no sudo | Decided | 2026-12-14 | Owner chose not to run `apt` or set up Docker before going away. `scripts/setup_wsl.sh` |
 | D-18 | GDS action runs on manual dispatch and on `gate-*`, `harden-*`, `rtl-freeze` tags only; `viewer` job disabled | Decided | 2026-12-14 | Private repo Actions budget (section 10.10). Owner approved pushing and using Actions for G1 |
+| D-19 | ISA v1.1 rulings R1 to R13 on gaps both agents found (faults have no effect; `DIV` below 1.0 acts as 1.0; sampling on every tick; and others) | Decided | 2026-12-14 | `docs/isa.md` section 8. Resolves V-01 to V-14 and the RTL agent's gap list |
 
 ---
 
@@ -907,10 +908,12 @@ What Claude Code cannot do: test real silicon or physical boards, make the judgm
 - Gate G1 design: Hardcaml UART transmitter in `hw/` with expect tests, generator `hw/bin/generate.ml`, cocotb tests in `test/test.py`. Scripts `scripts/gen.sh` and `scripts/check.sh`.
 - Specs: `docs/isa.md` v1 and `docs/architecture.md` v1, accepted as the baseline. Explainer `docs/explainers/01-engines-and-lanes.md`.
 - Decided by the owner: D-13 (ISA v1 baseline), D-15 (time-sliced engines), D-16 (two lanes).
-- Gate G1 result so far: `scripts/check.sh` passes (expect tests, Verilator lint, 3 cocotb tests). Local harden through udocker (`scripts/harden.sh`, no Docker, no root) completed synthesis, placement, CTS and routing at 60 MHz with no setup violations and 0 DRC and antenna violations after detailed routing. Magic DRC (step 62) was still running at the time of writing; precheck not yet run.
+- Gate G1: `scripts/check.sh` passes. Local harden (`scripts/harden.sh`, udocker) passes Magic DRC, LVS and antenna with 0 errors; setup slack +11.7 ns, hold slack +0.105 ns at 60 MHz; 425 standard cells. Gate-level simulation (`scripts/gl.sh`) passes 3 of 3 cocotb tests. Tiny Tapeout precheck (`scripts/precheck.sh`) pin, boundary, layer, cell name and analog checks pass; KLayout DRC result pending.
 - Measured: IHP SRAM macro sizes from the PDK LEF files (`docs/architecture.md` section 2). PDK `e73adb40` in `~/asic/pdk`.
 - Blocked: GitHub Actions refuses to start jobs ("recent account payments have failed or your spending limit needs to be increased"). Owner must fix billing; until then all checks run locally. `sigrok-cli` AppImages clash with Ubuntu 26.04 glib; the oracle needs another route (build `libsigrokdecode` against conda-forge glib).
-- Next: finish G1 (Magic DRC, precheck, `gate-g1` tag). Day 2 runs as two sessions: RTL agent (engine pipeline in `hw/`, area study) and verification agent (`tools/chameleon` ISA table, assembler, model; never reads the RTL).
+- Day 2 sessions: verification agent done on branch `claude/brave-davinci-47fe48` (`tools/chameleon` ISA table, assembler, model, sim; 82 tests; spec questions V-01 to V-14 in its `docs/ai-log.md`). RTL agent stopped at a usage limit on branch `claude/competent-lamarr-877d75` (engine block and part of its tests, WIP; flow tests do not compile yet; area study not run).
+- Owner ruled on V-01 to V-14 and the RTL gap list (D-19, `docs/isa.md` section 8). Two real disagreements: faults (model applied `x--` and side-set; RTL applied nothing; ruled: nothing) and `DIV` below 1.0 (model refused the write; RTL clamped; ruled: clamp). The model needs both changes.
+- Next: update the model to R4 and R10 and mark V-01 to V-14 resolved in `docs/ai-log.md` (verification branch); merge both branches; finish engine tests and the area study; tag `gate-g1` once KLayout DRC is confirmed.
 
 ---
 
