@@ -11,7 +11,7 @@ AI builds, the owner decides. Claude Code writes all RTL, tools, tests and docs.
 
 [docs/PLAN.md](docs/PLAN.md) is the single source of truth: architecture, ISA draft, verification plan, schedule, risks and the decision log. Read its Status (section 16) and Decision log (section 14) before any task. Decided items are binding; do not reopen one without new evidence.
 
-**Current state:** planning only. The repo holds this file, the README and the plan. Building starts **2026-12-15** as a six-day sprint (target done Dec 20, hard limit Dec 24, deadline 2027-01-18 AoE).
+**Current state:** day 1 of the build (started 2026-12-14). Toolchain, Tiny Tapeout template, ISA and architecture drafts and the gate G1 Hardcaml UART exist; see PLAN section 16. Six-day sprint (target done Dec 20, hard limit Dec 24, deadline 2027-01-18 AoE).
 
 ## Vocabulary
 
@@ -75,7 +75,7 @@ ln -s "/mnt/c/Users/<you>/Projects/Jane Street ASIC Comp" ~/chameleon
 wsl.exe -d Ubuntu bash -lc "source ~/asic/env.sh && cd ~/chameleon && <command>"
 ```
 
-Planned scripts (created on day 1; not present yet):
+Scripts (`gl.sh` and `mutate.py` are still planned):
 
 | Script | Does |
 | --- | --- |
@@ -91,8 +91,13 @@ Full environment setup is in PLAN section 10.
 
 - **The local folder has spaces** (`Jane Street ASIC Comp`); the GitHub repo is `Jane-Street-ASIC`. Make and EDA tools break on spaces, so always work from `~/chameleon` in WSL and never resolve it with `realpath` or `pwd -P`.
 - **WSL distro is `Ubuntu` (26.04 LTS)**, not `Ubuntu-24.04`. If a package is missing for 26.04, use the OSS CAD Suite binaries.
-- **`sudo` in WSL needs the owner's password.** Agents cannot run `apt install`; ask the owner.
-- **Docker Desktop must be running** for local hardening. WSL sees about 7 GB RAM, which may be tight for an 8x4 harden with SRAM.
+- **`sudo` in WSL needs the owner's password.** Agents cannot run `apt install`. The toolchain is installed without sudo by `scripts/setup_wsl.sh` (D-17); add missing system libraries through micromamba into `~/asic/sys`.
+- **`wsl.exe` expands `$VAR` in its arguments** before bash sees them. Put any command with `$` in a script file and run `wsl.exe -d Ubuntu bash <script>`.
+- **Python's `os.getcwd()` resolves `~/chameleon`** to the path with spaces. `scripts/harden.sh` therefore hardens from a copy in `~/build/chameleon`; results land in `~/build/chameleon/runs/wokwi`.
+- **dune cannot open its socket on `/mnt/c`.** `scripts/env.sh` sets `DUNE_BUILD_DIR` to `~/.cache/chameleon/_build`.
+- **OSS CAD Suite's `vvp` forces its own `PYTHONHOME`**, which breaks cocotb. `~/asic/bin` links conda-forge's Icarus ahead of it.
+- **Hardening without Docker:** `scripts/harden.sh` runs the LibreLane image through udocker (no root, no daemon) when Docker is not reachable. Slower than Docker, mainly in Magic steps. WSL sees about 7 GB RAM.
+- **GitHub Actions was blocked on 2026-12-14** by a failed payment or spending limit on the owner's account. Until the owner fixes billing, CI does not run; harden and test locally.
 - **Line endings:** `.gitattributes` forces LF. Shell scripts with CRLF fail inside WSL.
 - **Private repo limits:** 2,000 Actions minutes a month and no GitHub Pages. Harden locally day to day; keep the template's `viewer` job disabled until the repo is public.
 - **Silicon behavior:** flops do not power up at 0, and a deselected Tiny Tapeout design loses state. Every register needs a reset value, and the host driver reloads after selecting the design.
