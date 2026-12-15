@@ -1,0 +1,36 @@
+#!/usr/bin/env bash
+# Everything that must pass before a commit:
+#   1. Generated Verilog is up to date with hw/
+#   2. Hardcaml expect tests
+#   3. Verilator lint of the generated Verilog
+#   4. cocotb tests (RTL)
+# Later stages (sigrok oracle, formal, Python model tests) are added as they land.
+set -euo pipefail
+source "$(dirname "${BASH_SOURCE[0]}")/env.sh"
+
+step() { printf '\n== %s ==\n' "$*"; }
+
+step "generated Verilog"
+scripts/gen.sh --check
+
+step "Hardcaml expect tests"
+(cd hw && dune runtest 2>&1)
+
+step "Verilator lint"
+verilator --lint-only -Wall -Wno-DECLFILENAME -Wno-UNUSEDSIGNAL \
+  --top-module tt_um_vignesh_nagarajan_vn_chameleon src/chameleon.v
+
+step "cocotb (RTL)"
+(cd test && rm -f results.xml && make -s > sim_build.log 2>&1) || true
+if ! python -m cocotb_tools.check_results test/results.xml; then
+  tail -40 test/sim_build.log
+  exit 1
+fi
+
+if [ -d tools/chameleon ]; then
+  step "Python tests"
+  python -m pytest -q tools
+fi
+
+echo
+echo "check.sh: all passed"

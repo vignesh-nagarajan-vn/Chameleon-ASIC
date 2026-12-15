@@ -1,0 +1,6 @@
+(library
+ (name chameleon_hw_test)
+ (libraries core hardcaml hardcaml_waveterm chameleon_hw)
+ (inline_tests)
+ (preprocess
+  (pps ppx_jane ppx_expect)))
