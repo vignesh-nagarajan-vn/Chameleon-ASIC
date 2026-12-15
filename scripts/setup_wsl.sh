@@ -40,10 +40,6 @@ fi
 # cocotb needs an Icarus that loads our Python. OSS CAD Suite's vvp wrapper
 # forces PYTHONHOME to its bundled Python, so link conda-forge's Icarus first.
 for t in iverilog vvp; do ln -sf "$ASIC/sys/bin/$t" "$ASIC/bin/$t"; done
-if [ ! -x "$ASIC/sys/bin/sigrok-cli" ]; then
-  "$MM" install -y -p "$ASIC/sys" -c conda-forge sigrok-cli \
-    || echo "WARN: sigrok-cli not available from conda-forge; see the AppImage fallback below"
-fi
 
 log "OSS CAD Suite"
 if [ ! -x "$ASIC/tools/oss-cad-suite/bin/yosys" ]; then
@@ -55,26 +51,6 @@ if [ ! -x "$ASIC/tools/oss-cad-suite/bin/yosys" ]; then
   rm "$ASIC/tools/oss-cad-suite.tgz"
 fi
 
-log "sigrok-cli fallback (AppImage, extracted, no FUSE needed)"
-if [ ! -x "$ASIC/sys/bin/sigrok-cli" ] && ! grep -qs LD_LIBRARY_PATH "$ASIC/bin/sigrok-cli"; then
-  mkdir -p "$ASIC/tools/sigrok" && cd "$ASIC/tools/sigrok"
-  curl -L -o sigrok-cli.AppImage \
-    "https://sigrok.org/download/binary/sigrok-cli/sigrok-cli-0.7.2-x86_64.AppImage" || true
-  if head -c 4 sigrok-cli.AppImage | grep -q ELF; then
-    chmod +x sigrok-cli.AppImage
-    ./sigrok-cli.AppImage --appimage-extract >/dev/null 2>&1 || true
-    if [ -x squashfs-root/AppRun ]; then
-      # Wrapper rather than a link: the AppImage needs libusb from ~/asic/sys,
-      # and LD_LIBRARY_PATH must not leak into other tools.
-      rm -f "$ASIC/bin/sigrok-cli"
-      printf '#!/bin/sh\nLD_LIBRARY_PATH="%s" exec "%s" "$@"\n' \
-        "$ASIC/sys/lib" "$ASIC/tools/sigrok/squashfs-root/AppRun" > "$ASIC/bin/sigrok-cli"
-      chmod +x "$ASIC/bin/sigrok-cli"
-    fi
-  fi
-  cd "$REPO"
-fi
-
 log "Python venv"
 if [ ! -x "$ASIC/venv/bin/python" ]; then
   "$ASIC/sys/bin/python3" -m venv "$ASIC/venv"
@@ -83,6 +59,10 @@ fi
 "$ASIC/venv/bin/pip" install -q cocotb pytest hypothesis pyyaml numpy
 "$ASIC/venv/bin/pip" install -q cocotbext-uart cocotbext-spi cocotbext-i2c \
   || echo "WARN: some cocotbext packages failed; tests use in-house bus models instead"
+# Sigrok oracle (PLAN section 6, L3). sigrok-cli has no conda-forge build and
+# its AppImages clash with Ubuntu 26.04 glib, so the upstream decoders run on
+# pysigrok, a pure-Python runtime of the libsigrokdecode API. Test-only (GPLv3).
+"$ASIC/venv/bin/pip" install -q pysigrok==0.4.2 pysigrok-libsigrokdecode==0.0.2
 
 log "opam and OCaml $OCAML_VERSION"
 if [ ! -x "$ASIC/bin/opam" ]; then
@@ -132,7 +112,7 @@ yosys -V
 sby --help >/dev/null && echo "sby ok"
 (iverilog -V 2>&1 || true) | head -1
 verilator --version
-(sigrok-cli --version 2>&1 | head -1) || echo "sigrok-cli missing"
+(python -c "import sigrokdecode; print('sigrok oracle: pysigrok ok')" 2>&1) || echo "pysigrok missing"
 dune --version
 opam list --installed --short hardcaml || echo "hardcaml missing"
 python -c "import cocotb; print('cocotb', cocotb.__version__)"

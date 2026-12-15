@@ -102,4 +102,5 @@ Full environment setup is in PLAN section 10.
 - **Line endings:** `.gitattributes` forces LF. Shell scripts with CRLF fail inside WSL.
 - **Private repo limits:** 2,000 Actions minutes a month and no GitHub Pages. Harden locally day to day; keep the template's `viewer` job disabled until the repo is public.
 - **Silicon behavior:** flops do not power up at 0, and a deselected Tiny Tapeout design loses state. Every register needs a reset value, and the host driver reloads after selecting the design.
+- **Sigrok oracle runs on `pysigrok`**, not `sigrok-cli` (no conda-forge build; AppImages clash with Ubuntu 26.04 glib). Import it as `sigrokdecode`. Load decoders through `chameleon.oracle.get_decoder`, because `sigrokdecode.get_decoder` breaks on Python 3.12.
 - **SRAM macros** need `ExtendPowerStripes` for their power pins; see the SRAM links in PLAN section 2.6.
