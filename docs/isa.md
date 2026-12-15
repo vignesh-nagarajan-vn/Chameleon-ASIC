@@ -241,6 +241,8 @@ All write `r` to `dst` except `CMP`, and set `Z = (r == 0)`. Shifts of 16 or mor
 | 5 | `rx arm` | Clear the RX buffer, sync flag and error flags; start searching for the sync pattern (or accept all bits if the pattern is disabled) |
 | 6, 7 | reserved | |
 
+Lane commands in queue order (provisional, RTL day 3, details in architecture.md section 4.5). `line s` applies to the bits queued after it and, with an empty queue, from the next bit boundary. The TX half of `crc reset` and `crc emit` act when all bits queued before them have been sent. The CRC takes no queue room: `crc emit` stalls only while an earlier emit is pending or being sent. `IN crc` reads the RX CRC.
+
 ### 4.6 Events
 
 `EVT` operands: 17:16 `action`, 7:0 `mask`.

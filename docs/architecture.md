@@ -88,6 +88,21 @@ Config registers, per engine (written with `cfg_engine`, `cfg_addr`, 32-bit `cfg
 | 2 | `DIV` 23:0 (stored as written, below 1.0 acts as 1.0, R10) |
 | 3 | `OUT_RIGHT` 0, `IN_RIGHT` 1, `AUTOPULL` 2, `AUTOPUSH` 3, `PULL_BITS` 5:4, `PUSH_BITS` 7:6 (0: 32, 1: 8, 2: 16, 3: 32), `SIDE_BASE` 10:8, `SIDE_COUNT` 13:12, `OUT_BASE` 18:16, `IN_BASE` 22:20 |
 
+Lane config registers, per lane (written with `lcfg_lane`, `lcfg_addr`, 32-bit `lcfg_data`; all reset to 0 except `LDIV`; section 4.5) (provisional, RTL day 3):
+
+| Addr | Bits |
+|---|---|
+| 0 | `LDIV` 23:0 (16.8 clocks per bit, or per half bit in Manchester; reset 2.0; below 2.0 acts as 2.0) |
+| 1 | `CRC_POLY` (left-aligned) |
+| 2 | `CRC_INIT` (left-aligned) |
+| 3 | `CRC_XOROUT` (left-aligned) |
+| 4 | `CRC_RESIDUE` (left-aligned) |
+| 5 | `CRC_WIDTH` 4:0 (0 means 32), `CRC_REFOUT` 5, `STUFF_N` 11:8 (0: off), `STUFF_KIND` 13:12 (0 ones, 1 zeros, 2 and 3 identical), `IDLE_BITS` 23:16 |
+| 6 | `SYNC_PATTERN` 15:0 (bit 0 newest), `SYNC_MASK` 31:16 |
+| 7 | reserved |
+
+Lane lines (provisional, RTL day 3): the block has per-lane inputs `lane_rx_p` and `lane_rx_n` and registered outputs `lane_tx_p`, `lane_tx_n` and `lane_tx_oe`. The crossbar (section 5) connects them to pins. The engine block with its lanes is `hw/src/engine_core.ml`.
+
 Debug read port (`dbg_engine`, `dbg_reg`, combinational): 0 `PC`, 1 `X`, 2 `Y`, 3 `OSR`, 4 `ISR`, 5 STATUS, 6 `TMO`, 7 `IRQ_CODE` in 15:8 and delay ticks left in 4:0. STATUS: 2:0 run state, 3 stalled, 4 `Z`, 5 `C`, 6 `T`, 7 `LSEL`, 13:8 `osr_bits`, 21:16 `isr_bits`, 25:24 stack depth, 26 `RX_OVERFLOW`, 27 `IRQ`.
 
 Trace port (for lockstep): in each clock, `trace_tick` marks a tick of the slot's engine, `trace_issue` the first evaluation of an instruction, `trace_retire` its completion, with `trace_engine` and `trace_pc`.
@@ -145,7 +160,7 @@ flowchart LR
     Q[TX queue<br/>32 bits] --> CT[CRC tap] --> ST[Bit stuffer] --> EN[Line encoder] --> OV[Line override] --> TXO[line_p, line_n, oe]
   end
   subgraph RX
-    RXI[line_p, line_n] --> DP[DPLL bit sampler] --> DE[Line decoder] --> DS[Destuffer] --> CR[CRC tap] --> SY[Sync matcher] --> RB[RX buffer<br/>32 bits]
+    RXI[line_p, line_n] --> DP[DPLL bit sampler] --> DE[Line decoder] --> SY[Sync matcher] --> DS[Destuffer] --> CR[CRC tap] --> RB[RX buffer<br/>32 bits]
   end
 ```
 
@@ -157,6 +172,8 @@ flowchart LR
 - **Differential.** `line_n` is driven as the complement of `line_p`, except during forced `SE0`. On RX, `SE0` is both lines low.
 - **DPLL.** Re-centers its sample point on every received edge within a window around the expected edge, so long runs without edges (bounded by stuffing) are sampled at mid-bit.
 - **Sync.** After `LANE rx arm`, received bits are discarded until the last 16 bits match `SYNC_PATTERN` under `SYNC_MASK` (if enabled). Bits after the match go into the RX buffer.
+
+The sync matcher sits before the destuffer, because an HDLC flag (`0x7E`) holds six ones and would otherwise be destuffed (provisional, RTL day 3).
 
 ### 4.2 MODE register (written by `LANE mode`)
 
@@ -201,6 +218,56 @@ Other lane parameters (`LDIV`, CRC, `STUFF_N`, stuff kind, sync pattern, `IDLE_B
 | 1-Wire, SMBus PEC | CRC8 | no | NRZ | no | no |
 | UART RX at high rates | no | no | NRZ | yes | start bit by engine |
 | IR, DALI, RF links | optional | no | Manchester | yes | preamble |
+
+### 4.5 Lane details (provisional, RTL day 3)
+
+Section 4.1 to 4.4 leave these points open. The RTL agent chose the simplest rule that serves section 4.4. Each one is marked provisional until the owner confirms it.
+
+**Clocking and registers.**
+
+- **Lane registers.** `LDIV`, the CRC parameters, `STUFF_N`, stuff kind, `IDLE_BITS` and the sync pattern and mask are host-written per lane through the lane config port (map in section 3.1). Reset: `LDIV` 2.0, all others 0. (provisional, RTL day 3)
+- **`LDIV`.** 16.8 fixed point, stored as written. A value below 2.0 acts as 2.0. (provisional, RTL day 3)
+- **TX bit clock.** Free-running while `tx_en` is 1, with the same fractional divider as the engines. Its accumulator is 0 while `tx_en` is 0, so the first bit boundary falls in the first clock with `tx_en` = 1 and then every `LDIV` clocks. A bit queued into an empty queue waits for the next boundary. (provisional, RTL day 3)
+- **Lane timing.** Lanes run every clock. A command from an engine acts at the end of its slot clock. Status, `rx_data`, `tx_room` and the CRC read are register values, so an engine sees the effect of a lane event from the next clock. Lane outputs (`line_p`, `line_n`, `oe`) are registered: a bit boundary in clock `c` changes them from `c + 1`. Lane inputs arrive already synchronized by the crossbar. (provisional, RTL day 3)
+
+**TX queue and queue order.**
+
+- **Queue.** 32 bits. `OUT lane, n` stalls until `n` bits fit (isa.md, `OUT`), so a push never overflows. Each queued bit also stores the current line state (`LANE line`) and the `stuff` bit of `MODE`, both sampled when the bit is queued. All other `MODE` bits act at once. (provisional, RTL day 3)
+- **Line state in queue order.** `LANE line s` sets the line state for bits queued after it. A bit queued with a state other than normal is sent as that state for one bit period: its value is ignored, it is not stuffed and not fed to the CRC. When the queue is empty, the line shows the current line state, so `line se0` on an empty queue forces `SE0` from the next boundary, as isa.md says. A USB end of packet is `line se0`, `out lane, 2`, `line idle`, `out lane, 1`, `line normal`, and follows the last data bit with no gap. (provisional, RTL day 3)
+- **CRC markers in queue order.** `crc emit` and the TX half of `crc reset` act when all bits queued before them have been sent. One of each can be pending. `crc emit` stalls while an earlier emit is pending or still being sent (`crc_emit_ready` = 0); the CRC itself does not take queue room. A second TX `crc reset` while one is pending replaces it. If both markers reach the head of the queue together, the CRC is sent first and the reset follows. The RX half of `crc reset` acts at once. (provisional, RTL day 3)
+- **Symbol order.** At each bit boundary the TX sends, in order of priority: a stuff bit that is due, the next bit of a CRC being sent, the first bit of a CRC whose marker reached the head, the queue head, and otherwise the current line state (idle when the state is normal). (provisional, RTL day 3)
+- **`TX_IDLE`.** The queue is empty, no stuff bit or CRC is pending or being sent, and the bit period of the last queued symbol has ended. (provisional, RTL day 3)
+
+**TX line.**
+
+- **Levels.** Idle is level 1 (UART mark, CAN recessive, USB J with the lane wired to suit). `line idle` forces level 1, `line active` level 0, `line se0` both lines low. `tx_inv` inverts `line_p` (and so `line_n`) but not `SE0`. With `diff` = 1, `line_n` is the complement of `line_p`; with `diff` = 0, `line_n` is 0. (provisional, RTL day 3)
+- **`oe`.** 1 while `tx_en` is 1 and the line shows a queued symbol or a forced state (`SE0`, idle or active). 0 when the line idles in the normal state, so a USB device releases the bus after the end of packet. The crossbar can ignore it and drive the pin always (section 5). (provisional, RTL day 3)
+- **Restarts.** On every symbol that is not a data bit (idle, override), the NRZI level returns to the shown level and the stuff run count restarts at 0. So every packet starts from the idle level with a fresh stuff count. (provisional, RTL day 3)
+- **Manchester.** A symbol takes two `LDIV` periods. Idle and forced states also last two periods. (provisional, RTL day 3)
+
+**CRC.**
+
+- **Bit order.** Both CRC registers take bits in line order, MSB-first: `fb = reg[31] ^ bit`, `reg = (reg << 1) ^ (fb ? CRC_POLY : 0)`. A CRC of width `w` lives in bits 31 to `32 - w`. `CRC_POLY`, `CRC_INIT`, `CRC_XOROUT` and `CRC_RESIDUE` are written in this left-aligned register form. The host driver converts the usual catalogue values. There is no reflect-in bit, because the line order already fixes the bit order; the engine chooses it with `OUT_RIGHT`. (provisional, RTL day 3)
+- **Width.** `CRC_WIDTH` is 5 bits; 0 means 32. (provisional, RTL day 3)
+- **Emit.** `crc emit` sends `w` bits of `reg ^ CRC_XOROUT`, bit 31 first, which is the order USB, CAN, HDLC and Ethernet send their CRC in. The emitted bits are stuffed if `stuff` was on when `crc emit` was issued. After the emit, the TX CRC is not fed until the next TX reset (isa.md: bits queued after it are not fed). (provisional, RTL day 3)
+- **TX feed.** With `crc_tx` = 1, every data bit taken from the queue in the normal line state is fed. Stuff bits and forced-state bits are not. Chip reset leaves the TX CRC at 0 and fed. (provisional, RTL day 3)
+- **RX feed.** With `crc_rx` = 1, every destuffed data bit accepted after sync is fed, including bits dropped because the RX buffer is full. A `crc reset` of RX in the same clock as a received bit acts first. (provisional, RTL day 3)
+- **`IN crc`.** Reads the RX CRC: `v = reg ^ CRC_XOROUT`; with `CRC_REFOUT` = 1 the value is `v` bit-reversed (the reflected CRC in bits `w - 1` to 0), otherwise `v >> (32 - w)`. (provisional, RTL day 3)
+- **`CRC_OK`.** The RX register, before the final XOR, equals `CRC_RESIDUE` (USB CRC16 0x800D0000, CRC5 0x60000000, CAN CRC15 0, CRC-32 0xC704DD7B, left-aligned). (provisional, RTL day 3)
+
+**Stuffing.**
+
+- **Run rule.** The run count tracks identical consecutive bits. After a bit that makes the count equal `STUFF_N` while the run's value is of the counted kind (kind 0 ones, 1 zeros, 2 and 3 identical bits), a stuff bit of the opposite value follows. The stuff bit starts a new run of 1, as CAN and USB both require. `STUFF_N` = 0 disables stuffing. A stuff bit due after the last queued bit is still sent before the line idles. (provisional, RTL day 3)
+- **Destuffing.** After `STUFF_N` counted bits, the next bit is removed. If it equals the run's value, `STUFF_ERR` is set (sticky until `rx arm`). It counts in the run like the TX side. (provisional, RTL day 3)
+
+**RX.**
+
+- **Input.** `rx_inv` inverts `line_p`. Data is taken from `line_p` only, also in differential mode. `SE0` status is `diff` and both raw lines low, before `rx_inv`. In `loop` mode the RX reads the lane's own registered `line_p` and `line_n` instead of its inputs. (provisional, RTL day 3)
+- **DPLL.** A phase counter runs at the `LDIV` period (the half-bit period in Manchester). The bit is sampled when the counter is at the middle of the period. An edge resets the phase to the start of a period, so the next sample falls `LDIV / 2` clocks after the edge. An edge is used when it falls within a quarter period of the expected boundary, or at any phase while `RX_IDLE` is 1 (hard sync at the start of a frame). Edges in the middle half of a bit are ignored as glitches. With `IDLE_BITS` = 0, `RX_IDLE` is always 1, so every edge resyncs. (provisional, RTL day 3)
+- **`RX_IDLE`.** A count of RX bit periods since the last edge, saturating at 255, reset to 255. `IDLE_BITS` is 8 bits. (provisional, RTL day 3)
+- **Decoders.** NRZ takes the sample. NRZI gives 1 when the sample equals the previous one. Manchester takes two half-bit samples; if they differ they make one bit (codec 2: first half high is 0; codec 3: first half high is 1), and if they are equal the first is dropped, which aligns the decoder to the bit cells within a few bits of any preamble. (provisional, RTL day 3)
+- **Sync.** A 16-bit shift register takes every decoded bit while `rx_en` is 1, including bits before `rx arm`. `SYNC_PATTERN` bit 0 is the newest bit. A match needs a new bit, so a pattern is never matched on stale bits alone. On a match the destuffer starts with the last pattern bit as a run of 1 (USB counts the sync's final 1, CAN its start bit). The matched bits are not stored. With `sync` = 0 at `rx arm`, `SYNC` is set at once and all later bits are accepted. Before the first `rx arm`, nothing is accepted. (provisional, RTL day 3)
+- **RX buffer.** 32 bits, first received bit in bit 0. When full, new bits are dropped without a flag; at 1.5 Mbit/s the engine has 21 µs to take them. (provisional, RTL day 3)
 
 ## 5. Crossbar and pins
 
