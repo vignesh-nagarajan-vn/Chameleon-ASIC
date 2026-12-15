@@ -895,6 +895,7 @@ For any Claude Code session working in this repo.
 | D-19 | ISA v1.1 rulings R1 to R13 on gaps both agents found (faults have no effect; `DIV` below 1.0 acts as 1.0; sampling on every tick; and others) | Decided | 2026-12-14 | `docs/isa.md` section 8. Resolves V-01 to V-14 and the RTL agent's gap list |
 | D-20 | TX and RX FIFOs are 2 entries deep, not 4 | Decided | 2026-12-14 | Engine block measured 50% over estimate. Chosen over SRAM FIFOs (more design work, shares the memory port) and fewer engines (costs flexibility). The host refills more often; `FIFO_LINK` bridges keep working. Deeper FIFOs return if area is left at the end |
 | D-21 | ISA v1.2 rulings R14 to R19 on engine commands (V-15 to V-20): start keeps pins and output enables; pending commands by fixed priority start, stop, resume; and four others | Decided | 2026-12-14 | `docs/isa.md` section 8. V-16 was a real disagreement, ruled for the RTL. V-18 changes both sides |
+| D-22 | R20 and R21: resume of a running engine costs one tick; resume after a fault keeps the stall state | Provisional | 2026-12-14 | Owner away and asked not to be asked for an hour. Defaults keep what both sides already built. Owner to confirm |
 
 ---
 
@@ -931,7 +932,7 @@ What Claude Code cannot do: test real silicon or physical boards, make the judgm
 - D-20 applied in the RTL and the model (95 Python tests), merged 2026-12-14: engine block remeasured at 14,930 cells, 1,926 flops, 0.214 mm² (was 17,525, 2,462, 0.257).
 - Model engine commands follow architecture.md 3.1 (full reset on start, stop and resume, host FIFO writes visible from the next clock; 105 Python tests), merged 2026-12-14. Owner ruled on V-15 to V-20 (D-21, R14 to R19).
 - D-21 applied on both sides and merged 2026-12-14 (RTL command tests in `hw/test/test_engine_cmds.ml`; 112 Python tests). R19 waits for the host flag write port. V-21 (losing pending commands clear) matches on both sides.
-- Open for the owner: should resume of a RUNNING engine do nothing (today it costs one tick)? Resume after a fault on a stalled `WAIT` (cannot happen yet).
+- Provisional, for the owner to confirm: D-22 (R20, R21 in isa.md section 8).
 - Next (day 3): build the lockstep harness that runs the RTL against the model; then lanes and the host interface.
 
 ---
