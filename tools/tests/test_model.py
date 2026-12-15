@@ -335,24 +335,68 @@ def test_in_right_alignment():
 def test_autopush_stall_commits_nothing():
     m, eng = make('set x, 1\nl: in x, 8\njmp l\n', autopush=1, push_bits=8)
     m.run(400)
-    assert len(eng.rx) == 4 and eng.stalled and eng.isr_bits == 0
+    assert len(eng.rx) == 2 and eng.stalled and eng.isr_bits == 0
     m.host_pop(0)
     m.run(8)
-    assert len(eng.rx) == 4
+    assert len(eng.rx) == 2
 
 
 def test_push_noblock_overflow():
     m, eng = make('l: push noblock\njmp l\n')
     m.run(200)
-    assert len(eng.rx) == 4 and eng.rx_overflow
+    assert len(eng.rx) == 2 and eng.rx_overflow
 
 
-def test_fifo_depth_and_txe_rxf():
+def test_txe_false_with_data():
     m, eng = make('jmp txe, 2\nhalt\nset x, 1\nhalt\n')
-    assert all(m.host_push(0, i) for i in range(4))
-    assert not m.host_push(0, 99)
+    assert m.host_push(0, 7)
     m.run(20)
     assert eng.x == 0   # FIFO not empty: no jump
+
+
+# FIFO depth is 2 (D-20, architecture.md sections 3 and 3.1).
+
+def test_d20_third_host_push_is_ignored():
+    m, eng = make('pull block\nout x, 32\npull block\nout y, 32\n'
+                  'pull block\nhalt\n')
+    assert m.host_push(0, 0x11) and m.host_push(0, 0x22)
+    assert not m.host_push(0, 0x33)
+    assert eng.tx == [0x11, 0x22]
+    m.run(80)
+    assert (eng.x, eng.y) == (0x11, 0x22)
+    assert eng.stalled and eng.pc == 4     # the third word never arrived
+
+
+def test_d20_rxf_and_status_bit5_after_two_pushes():
+    m, eng = make('push block\nmov x, status\npush block\nmov y, status\n'
+                  'jmp rxf, 6\nhalt\nevt sig 0x01\nhalt\n')
+    m.run(80)
+    assert (eng.x >> 5) & 1 == 0           # one word: not full
+    assert (eng.y >> 5) & 1 == 1           # two words: full
+    assert m.flags == 0x01                 # jmp rxf taken
+    assert eng.status == model.HALTED
+
+
+def test_d20_push_block_stalls_on_third_word():
+    m, eng = make('l: push block\njmp l\n')
+    m.run(200)
+    assert len(eng.rx) == 2 and eng.stalled and eng.pc == 0
+    assert not eng.rx_overflow
+    m.host_pop(0)
+    m.run(4)                               # one tick: the push completes
+    assert len(eng.rx) == 2 and not eng.stalled and eng.pc == 1
+
+
+def test_d20_push_noblock_overflows_on_third_word():
+    body = ''.join('set x, %d\nmov isr, x\npush noblock\n' % v
+                   for v in (1, 2, 3))
+    m, eng = make(body + 'halt\n')
+    m.run(4 * 12)
+    assert eng.status == model.HALTED
+    assert eng.rx == [1, 2] and eng.rx_overflow and eng.isr == 0
+    m, eng = make(body.rsplit('set x, 3', 1)[0] + 'halt\n')
+    m.run(4 * 9)
+    assert eng.rx == [1, 2] and not eng.rx_overflow
 
 
 def test_out_isr_and_pc():

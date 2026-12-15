@@ -26,7 +26,7 @@ from . import isa
 
 MASK16 = 0xFFFF
 MASK32 = 0xFFFFFFFF
-FIFO_DEPTH = 4  # architecture.md section 3 (est.)
+FIFO_DEPTH = 2  # architecture.md sections 3 and 3.1, decision D-20
 PC_MASK = 0x3FF
 
 # Engine run status (isa.md sections 3, 4.1).
