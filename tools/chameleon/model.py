@@ -14,9 +14,15 @@ Clock model (architecture.md sections 2 and 5):
   the coming clock. An engine sampling in clock c sees the value from
   clock c - 3 (synchronizer, glitch filter off).
 - `CYCLES` read in clock c is c (R8).
-- A host start of engine e before clock c takes effect at e's first slot
-  clock s >= c, which only clears the divider; the first instruction
-  issues at s + 4 (R11).
+- Host commands (`Model.command`, `start`, `stop`, `resume`) are one-clock
+  pulses in clock `cycle`, the coming clock. They take effect at the
+  engine's first slot clock s > c, where nothing executes; the first issue
+  after start or resume is at s + 4 (architecture.md 3.1, R11).
+- Host FIFO pushes and pops in clock c are visible to the engine from
+  c + 1; engine pushes and pops are visible to the host from the next
+  clock (architecture.md 3.1).
+
+Choices section 3.1 leaves open are marked V-15 onward (docs/ai-log.md).
 
 Lanes are a stub (`LaneStub`) with the documented status bits and queue
 interfaces; full lane modeling comes later.
@@ -29,12 +35,14 @@ MASK32 = 0xFFFFFFFF
 FIFO_DEPTH = 2  # architecture.md sections 3 and 3.1, decision D-20
 PC_MASK = 0x3FF
 
-# Engine run status (isa.md sections 3, 4.1).
-IDLE = 'IDLE'          # never started
+# Engine run states (architecture.md 3.1, STATUS bits 2:0).
+STOPPED = 'STOPPED'    # after reset, or after a stop command
 RUNNING = 'RUNNING'
 HALTED = 'HALTED'      # HALT instruction
 ILLEGAL = 'ILLEGAL'    # reserved encoding
 STACK = 'STACK'        # CALL on a full stack or RET on an empty one
+RUN_STATE_CODE = {STOPPED: 0, RUNNING: 1, HALTED: 2, ILLEGAL: 3, STACK: 4}
+COMMANDS = ('start', 'stop', 'resume')
 
 # Lane status bit numbers (architecture.md section 4.3).
 TX_IDLE, TX_READY, RX_AVAIL, SYNC, SE0, RX_IDLE, STUFF_ERR, CRC_OK = range(8)
@@ -187,8 +195,21 @@ class Engine:
         self.reset()
 
     def reset(self):
-        # Architectural state, isa.md section 1 (all reset to 0).
-        self.pc = 0
+        """Chip reset: FIFOs empty, engine STOPPED, context at reset values."""
+        self.tx = []
+        self.rx = []
+        self.status = STOPPED
+        self.cmd = None        # pending host command: (name, clock)
+        self.ticks = 0         # ticks seen (for tests)
+        self.issues = 0        # instructions issued (for tests)
+        self._load_reset_state()
+
+    def _load_reset_state(self):
+        """isa.md section 1 reset values plus timing state (arch 3.1 start).
+
+        Config registers, FIFOs and the run state are not touched.
+        """
+        self.pc = self.cfg.entry
         self.x = 0
         self.y = 0
         self.osr = 0
@@ -201,17 +222,14 @@ class Engine:
         self.stack = []
         self.tmo = 0
         self.lsel = 0
-        self.out = 0
+        self.out = 0           # V-18: engine pins are section 1 state too
         self.oe = 0
-        self.tx = []
-        self.rx = []
-        # Host-visible status.
-        self.status = IDLE
+        # Sticky host-visible bits, cleared by start (arch 3.1).
         self.rx_overflow = False
-        self.irq_code = None
+        self.irq = False
+        self.irq_code = 0
         self.halt_reason = None
         # Timing state.
-        self.start_pending = False
         self.acc = 0
         self.prev_in = 0       # R1: previous-tick sample is 0 at start
         self.sample = 0
@@ -220,31 +238,39 @@ class Engine:
         self.cur = None        # decoded instruction being executed
         self.wait_tmo = 0
         self.wait_cnt = 0
-        self.ticks = 0         # ticks seen since start (for tests)
-        self.issues = 0        # instructions issued (for tests)
 
-    def start(self):
-        """Host start command. Takes effect at the next slot clock (R11)."""
-        self.start_pending = True
+    def command(self, name, clock):
+        """Record a host command pulse in `clock` (see Model.command).
 
-    def _take_start(self):
-        # R11: at slot clock s the start takes effect and the divider
-        # accumulator clears; no tick, no issue and no sample in this slot.
-        self.start_pending = False
-        self.pc = self.cfg.entry
-        self.status = RUNNING
-        self.halt_reason = None
-        self.acc = 0
-        self.prev_in = 0
-        self.delay_left = 0
-        self.stalled = False
-        self.cur = None
+        V-16: one command is pending per engine; a later command before it
+        takes effect replaces it.
+        """
+        if name not in COMMANDS:
+            raise ValueError('unknown engine command %r' % name)
+        self.cmd = (name, clock)
+
+    def _apply_command(self):
+        # arch 3.1: in slot clock s nothing executes. Start loads the reset
+        # state and runs; resume runs from the kept state with the divider
+        # cleared (R11); stop keeps all state. V-17: resume continues a
+        # stalled instruction or the remaining delay ticks as if no time had
+        # passed, and applies to any run state.
+        name = self.cmd[0]
+        self.cmd = None
+        if name == 'start':
+            self._load_reset_state()
+            self.status = RUNNING
+        elif name == 'resume':
+            self.acc = 0
+            self.status = RUNNING
+        else:
+            self.status = STOPPED
 
     # -------------------------------------------------------------- timing
-    def slot(self, sample):
+    def slot(self, sample, clock):
         """Called in this engine's slot clock with the synchronized inputs."""
-        if self.start_pending:
-            self._take_start()
+        if self.cmd is not None and self.cmd[1] < clock:
+            self._apply_command()
             return False
         if self.status != RUNNING:
             return False
@@ -484,6 +510,7 @@ class Engine:
                 self.m.engine_flag_write(0, mask)
             else:
                 self.irq_code = mask
+                self.irq = True
                 self.m.irqs.append((self.m.cycle, self.index, mask))
             self._advance()
             return True
@@ -740,6 +767,7 @@ class Engine:
             'z': self.z, 'c': self.c, 't': self.t,
             'stack': list(self.stack), 'tmo': self.tmo, 'lsel': self.lsel,
             'out': self.out, 'oe': self.oe, 'status': self.status,
+            'rx_overflow': self.rx_overflow, 'irq': self.irq,
         }
 
 
@@ -758,6 +786,8 @@ class Model:
         self.engines = [Engine(self, e) for e in range(4)]
         self.pad_in = [0, 0, 0, 0]
         self._host_flags = None   # (value, mask) applied at the next clock
+        self._host_tx = [[] for _ in range(4)]   # pushes landing next clock
+        self._host_rx_pops = [0, 0, 0, 0]          # pops landing next clock
         self._eng_set = 0
         self._eng_clr = 0
         self._in_hist = [[0] * self.IN_LATENCY for _ in range(4)]
@@ -769,32 +799,67 @@ class Model:
             self.mem[(at + i) & PC_MASK] = words[i] & MASK32
 
     def load_program(self, engine, prog, start=False, **cfg):
-        """Load an assembled Program and configure an engine for it."""
+        """Load an assembled Program and configure an engine for it.
+
+        With start=True the engine starts as if the start pulse had come in
+        the previous clock (`start_before`): it takes effect at the first
+        slot clock s >= cycle and the first issue is at s + 4.
+        """
         self.load(prog.words, prog.base)
         eng = self.engines[engine]
         eng.cfg.apply_program(prog)
         if cfg:
             eng.cfg.update(**cfg)
         if start:
-            eng.start()
+            self.start_before(engine)
         return eng
 
+    def command(self, engine, name):
+        """Host command pulse ('start', 'stop', 'resume') in clock `cycle`.
+
+        Takes effect at the engine's first slot clock s > cycle
+        (architecture.md 3.1). A pulse in the engine's own slot clock
+        therefore waits 4 clocks, and the engine executes normally in the
+        pulse clock (V-15).
+        """
+        self.engines[engine].command(name, self.cycle)
+
     def start(self, engine):
-        self.engines[engine].start()
+        self.command(engine, 'start')
+
+    def stop(self, engine):
+        self.command(engine, 'stop')
+
+    def resume(self, engine):
+        self.command(engine, 'resume')
+
+    def start_before(self, engine):
+        """Test helper: start as if pulsed in clock `cycle - 1`.
+
+        The start then takes effect at the first slot clock s >= cycle, so
+        at cycle 0 engine e first issues at clock e + 4. Not a hardware
+        operation at cycle 0 (there is no clock -1); it keeps tests short.
+        """
+        self.engines[engine].command('start', self.cycle - 1)
 
     def host_push(self, engine, word):
-        """Host writes the TX FIFO. False when full."""
+        """Host writes the TX FIFO in clock `cycle`. False when full.
+
+        The word is visible to the engine from the next clock. V-19:
+        fullness is judged at the start of the clock, so a push in the clock
+        the engine pops a full FIFO is ignored.
+        """
         eng = self.engines[engine]
-        if len(eng.tx) >= FIFO_DEPTH:
+        if len(eng.tx) + len(self._host_tx[engine]) >= FIFO_DEPTH:
             return False
-        eng.tx.append(word & MASK32)
+        self._host_tx[engine].append(word & MASK32)
         return True
 
     def host_write_flags(self, value, mask=0xFF):
-        """Host writes event flags `mask` to `value` in the next clock.
+        """Host writes event flags `mask` to `value` in clock `cycle`.
 
         R12: if an engine EVT writes the same flag in that clock, set wins.
-        Engines executing in that clock see the flags before the host write.
+        V-20: engines see the write from the next clock, like FIFO writes.
         """
         self._host_flags = (value & 0xFF, mask & 0xFF)
 
@@ -804,11 +869,17 @@ class Model:
         self._eng_clr |= clr_mask
 
     def host_pop(self, engine):
-        """Host reads the RX FIFO. None when empty."""
+        """Host reads the RX FIFO in clock `cycle`. None when empty.
+
+        The freed entry is visible to the engine from the next clock.
+        V-19: emptiness is judged at the start of the clock.
+        """
         eng = self.engines[engine]
-        if not eng.rx:
+        k = self._host_rx_pops[engine]
+        if k >= len(eng.rx):
             return None
-        return eng.rx.pop(0)
+        self._host_rx_pops[engine] = k + 1
+        return eng.rx[k]
 
     # ------------------------------------------------------------ pins
     def pad_out(self, engine):
@@ -820,7 +891,15 @@ class Model:
         c = self.cycle
         e = c & 3
         self._eng_set = self._eng_clr = 0
-        self.engines[e].slot(self._in_hist[e][0])
+        self.engines[e].slot(self._in_hist[e][0], c)
+        for k in range(4):
+            eng = self.engines[k]
+            if self._host_rx_pops[k]:
+                del eng.rx[:self._host_rx_pops[k]]
+                self._host_rx_pops[k] = 0
+            if self._host_tx[k]:
+                eng.tx.extend(self._host_tx[k])
+                self._host_tx[k] = []
         if self._host_flags is not None:
             value, mask = self._host_flags
             self._host_flags = None
