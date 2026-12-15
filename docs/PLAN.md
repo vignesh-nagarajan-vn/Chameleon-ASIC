@@ -894,6 +894,7 @@ For any Claude Code session working in this repo.
 | D-18 | GDS action runs on manual dispatch and on `gate-*`, `harden-*`, `rtl-freeze` tags only; `viewer` job disabled | Decided | 2026-12-14 | Private repo Actions budget (section 10.10). Owner approved pushing and using Actions for G1 |
 | D-19 | ISA v1.1 rulings R1 to R13 on gaps both agents found (faults have no effect; `DIV` below 1.0 acts as 1.0; sampling on every tick; and others) | Decided | 2026-12-14 | `docs/isa.md` section 8. Resolves V-01 to V-14 and the RTL agent's gap list |
 | D-20 | TX and RX FIFOs are 2 entries deep, not 4 | Decided | 2026-12-14 | Engine block measured 50% over estimate. Chosen over SRAM FIFOs (more design work, shares the memory port) and fewer engines (costs flexibility). The host refills more often; `FIFO_LINK` bridges keep working. Deeper FIFOs return if area is left at the end |
+| D-21 | ISA v1.2 rulings R14 to R19 on engine commands (V-15 to V-20): start keeps pins and output enables; pending commands by fixed priority start, stop, resume; and four others | Decided | 2026-12-14 | `docs/isa.md` section 8. V-16 was a real disagreement, ruled for the RTL. V-18 changes both sides |
 
 ---
 
@@ -928,8 +929,8 @@ What Claude Code cannot do: test real silicon or physical boards, make the judgm
 - Day 2 (merged into `main` on 2026-12-14): verification agent on branch `claude/brave-davinci-47fe48` (`tools/chameleon` ISA table, assembler, model, sim; 91 tests; model follows ISA v1.1; V-01 to V-14 resolved in `docs/ai-log.md`). RTL agent finished on branch `claude/competent-lamarr-877d75`: engine block in `hw/src` aligned with ISA v1.1 (R1 to R13), with expect tests for every opcode, condition, WAIT source, timeout, stall source, the timing contract, stop and resume, the debug port and the UART example. Area study measured the engine block at 17,525 cells (0.257 mm², `docs/area/`), 50% above its estimate.
 - Owner ruled on V-01 to V-14 and the RTL gap list (D-19, `docs/isa.md` section 8). Two real disagreements: faults (model applied `x--` and side-set; RTL applied nothing; ruled: nothing) and `DIV` below 1.0 (model refused the write; RTL clamped; ruled: clamp). The model was changed to match, with tests that fail without each change.
 - D-20 applied in the RTL and the model (95 Python tests), merged 2026-12-14: engine block remeasured at 14,930 cells, 1,926 flops, 0.214 mm² (was 17,525, 2,462, 0.257).
-- Model engine commands follow architecture.md 3.1 (full reset on start, stop and resume, host FIFO writes visible from the next clock; 105 Python tests), merged 2026-12-14. Provisional choices V-15 to V-20 in `docs/ai-log.md` wait for owner rulings.
-- Next (day 3): owner rules on V-15 to V-20 (V-18, start clearing pins, can glitch pads); build the lockstep harness that runs the RTL against the model; then lanes and the host interface.
+- Model engine commands follow architecture.md 3.1 (full reset on start, stop and resume, host FIFO writes visible from the next clock; 105 Python tests), merged 2026-12-14. Owner ruled on V-15 to V-20 (D-21, R14 to R19).
+- Next (day 3): apply D-21 (RTL: start keeps pins and output enables; model: the same, plus fixed command priority); build the lockstep harness that runs the RTL against the model; then lanes and the host interface.
 
 ---
 

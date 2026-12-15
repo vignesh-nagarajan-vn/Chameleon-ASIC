@@ -1,6 +1,6 @@
 # Chameleon ISA v1
 
-**Status: v1.1, accepted by the owner on 2026-12-14 (decision D-13), with the rulings in section 8.** Changes follow the spec-first rule and are logged in `docs/ai-log.md`.
+**Status: v1.2, accepted by the owner on 2026-12-14 (decisions D-13, D-19, D-21), with the rulings in section 8.** Changes follow the spec-first rule and are logged in `docs/ai-log.md`.
 
 This document is the contract between the RTL agent and the verification agent. Both build from it alone. If something here is ambiguous, fix this file first, then the code (logged in `docs/ai-log.md`).
 
@@ -311,3 +311,9 @@ The RTL agent and the verification agent each found gaps in v1 while building fr
 | R11 (RTL) | Start and resume | A host start or resume of engine `e` takes effect at engine `e`'s next slot clock `s` (the divider accumulator is cleared there); the first instruction issues at slot `s + 4` |
 | R12 (V-10) | Flag races | Engines never write flags in the same clock (one slot per clock). "Set wins over clear" applies when a host write and an engine `EVT` hit the same flag in one clock |
 | R13 (RTL) | ALU details | `SHL`/`SHR` by 17 or more give `C = 0`. `MOV` invert and bit-reverse apply after the source is fitted to the destination width. `WAIT ticks` ignores `pol` |
+| R14 (V-15) | Command in own slot | A host command pulsed in the engine's own slot clock `c` does not affect that clock's execution; it takes effect at `c + 4` |
+| R15 (V-16) | Several pending commands | Each command has its own pending flag. At the slot, start wins over stop, which wins over resume. Order inside the wait does not matter |
+| R16 (V-17) | Stop and resume | Stop freezes all state, including delay ticks left, stall state, wait counters and the previous input sample. Resume continues as if no time had passed. Stop and resume act in any run state; resuming a `HALTED`, `ILLEGAL` or `STACK` engine re-evaluates the instruction at `PC` |
+| R17 (V-18) | Start keeps pins | Start resets all other engine state but keeps the engine's pin values and output enables, so restarting an engine never glitches a live bus. Chip reset still clears them to 0 |
+| R18 (V-19) | FIFO races | A host push or pop is judged against the FIFO level at the start of the clock. A push to a FIFO full at the start of the clock is ignored, and a pop of one empty at the start returns nothing, even if an engine changes the level in that clock |
+| R19 (V-20) | Host flag writes | A host flag write in clock `c` is visible to engines from `c + 1`. `WAIT flag ... consume` counts as an engine write, so a set from either side wins over a clear in the same clock |
