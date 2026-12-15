@@ -1,0 +1,53 @@
+# Tiny Tapeout project information
+project:
+  title:        "Chameleon: reprogrammable protocol emulator"
+  author:       "Vignesh Nagarajan"
+  discord:      ""
+  description:  "Four cycle-exact protocol engines with shared CRC, stuffing, line-code and clock-recovery helpers"
+  language:     "Hardcaml"
+  clock_hz:     60000000
+
+  # 8x4 is the largest size and what the competition provides.
+  tiles: "8x4"
+
+  top_module:  "tt_um_vignesh_nagarajan_vn_chameleon"
+
+  # src/chameleon.v is generated from hw/ by scripts/gen.sh. Never edit it by hand.
+  # Also update PROJECT_SOURCES in test/Makefile when this list changes.
+  source_files:
+    - "chameleon.v"
+
+# Pin plan v0 (docs/PLAN.md section 5.4). P_* pins are routed by the crossbar.
+pinout:
+  # Inputs
+  ui[0]: "P_IN0"
+  ui[1]: "P_IN1"
+  ui[2]: "P_IN2"
+  ui[3]: "P_IN3 (UART RX from RP2)"
+  ui[4]: "P_IN4"
+  ui[5]: "HOST_MOSI"
+  ui[6]: "HOST_SCK"
+  ui[7]: "HOST_CS_N"
+
+  # Outputs
+  uo[0]: "P_OUT0"
+  uo[1]: "P_OUT1"
+  uo[2]: "P_OUT2"
+  uo[3]: "P_OUT3"
+  uo[4]: "P_OUT4 (UART TX to RP2)"
+  uo[5]: "P_OUT5"
+  uo[6]: "HOST_IRQ"
+  uo[7]: "HOST_MISO"
+
+  # Bidirectional pins
+  uio[0]: "P_IO0"
+  uio[1]: "P_IO1"
+  uio[2]: "P_IO2"
+  uio[3]: "P_IO3"
+  uio[4]: "P_IO4"
+  uio[5]: "P_IO5"
+  uio[6]: "P_IO6"
+  uio[7]: "P_IO7"
+
+# Do not change!
+yaml_version: 6
