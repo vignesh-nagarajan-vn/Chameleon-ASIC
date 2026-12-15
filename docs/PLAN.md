@@ -908,12 +908,12 @@ What Claude Code cannot do: test real silicon or physical boards, make the judgm
 - Gate G1 design: Hardcaml UART transmitter in `hw/` with expect tests, generator `hw/bin/generate.ml`, cocotb tests in `test/test.py`. Scripts `scripts/gen.sh` and `scripts/check.sh`.
 - Specs: `docs/isa.md` v1 and `docs/architecture.md` v1, accepted as the baseline. Explainer `docs/explainers/01-engines-and-lanes.md`.
 - Decided by the owner: D-13 (ISA v1 baseline), D-15 (time-sliced engines), D-16 (two lanes).
-- Gate G1: `scripts/check.sh` passes. Local harden (`scripts/harden.sh`, udocker) passes Magic DRC, LVS and antenna with 0 errors; setup slack +11.7 ns, hold slack +0.105 ns at 60 MHz; 425 standard cells. Gate-level simulation (`scripts/gl.sh`) passes 3 of 3 cocotb tests. Tiny Tapeout precheck (`scripts/precheck.sh`) pin, boundary, layer, cell name and analog checks pass; KLayout DRC result pending.
+- Gate G1: `scripts/check.sh` passes. Local harden (`scripts/harden.sh`, udocker) passes Magic DRC, LVS and antenna with 0 errors; setup slack +11.7 ns, hold slack +0.105 ns at 60 MHz; 425 standard cells. Gate-level simulation (`scripts/gl.sh`) passes 3 of 3 cocotb tests. Tiny Tapeout precheck (`scripts/precheck.sh`) passes all 10 checks, KLayout SG13CMOS5L DRC included. **Gate G1 passed on 2026-12-14** (tag `gate-g1`), a day ahead of schedule.
 - Measured: IHP SRAM macro sizes from the PDK LEF files (`docs/architecture.md` section 2). PDK `e73adb40` in `~/asic/pdk`.
 - Blocked: GitHub Actions refuses to start jobs ("recent account payments have failed or your spending limit needs to be increased"). Owner must fix billing; until then all checks run locally. `sigrok-cli` AppImages clash with Ubuntu 26.04 glib; the oracle needs another route (build `libsigrokdecode` against conda-forge glib).
 - Day 2 sessions: verification agent done on branch `claude/brave-davinci-47fe48` (`tools/chameleon` ISA table, assembler, model, sim; 82 tests; spec questions V-01 to V-14 in its `docs/ai-log.md`). RTL agent stopped at a usage limit on branch `claude/competent-lamarr-877d75` (engine block and part of its tests, WIP; flow tests do not compile yet; area study not run).
 - Owner ruled on V-01 to V-14 and the RTL gap list (D-19, `docs/isa.md` section 8). Two real disagreements: faults (model applied `x--` and side-set; RTL applied nothing; ruled: nothing) and `DIV` below 1.0 (model refused the write; RTL clamped; ruled: clamp). The model needs both changes.
-- Next: update the model to R4 and R10 and mark V-01 to V-14 resolved in `docs/ai-log.md` (verification branch); merge both branches; finish engine tests and the area study; tag `gate-g1` once KLayout DRC is confirmed.
+- Next: update the model to R4 and R10 and mark V-01 to V-14 resolved in `docs/ai-log.md` (verification branch); merge both branches; finish engine tests and the area study; decide on area (engine block measured about 50% over estimate) before lanes.
 
 ---
 
