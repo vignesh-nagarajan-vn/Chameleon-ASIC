@@ -1,5 +1,8 @@
 """Golden model tests. Expected values are worked out by hand from
-docs/isa.md and docs/architecture.md, not from the model's own code."""
+docs/isa.md and docs/architecture.md, not from the model's own code.
+
+Ruling R11: a start before clock 0 takes effect at the engine's slot clock
+e (divider cleared, no issue), so engine e first issues at clock e + 4."""
 
 from hypothesis import given, settings, strategies as st
 
@@ -41,13 +44,14 @@ def tick_clocks(m, eng, clocks):
 def test_slots_round_robin():
     for e in range(4):
         m, eng = make('loop: jmp loop\n', engine=e)
-        assert tick_clocks(m, eng, 20) == [e, e + 4, e + 8, e + 12, e + 16]
+        assert tick_clocks(m, eng, 20) == [e + 4, e + 8, e + 12, e + 16]
 
 
 def test_divider_one_and_a_half():
-    # isa.md section 2: DIV = 1.5 ticks in slots 0, 1, 3, 4, 6, 7.
+    # isa.md section 2: DIV = 1.5 ticks in divider slots 0, 1, 3, 4, 6, 7,
+    # counted from the first slot after the start slot (R11).
     m, eng = make('loop: jmp loop\n', div=0x180)
-    slots = [c // 4 for c in tick_clocks(m, eng, 4 * 9)]
+    slots = [c // 4 - 1 for c in tick_clocks(m, eng, 4 * 9)]
     assert slots == [0, 1, 3, 4, 6, 7]
 
 
@@ -56,19 +60,19 @@ def test_divider_average_period(div):
     m, eng = make('loop: jmp loop\n', div=div)
     n_slots = 512
     ticks = len(tick_clocks(m, eng, 4 * n_slots))
-    # Exactly floor-ish: n_slots / DIV ticks, within one.
-    assert abs(ticks - n_slots * 256.0 / div) <= 1
+    # One slot goes to the start (R11); the rest tick every DIV slots.
+    assert abs(ticks - (n_slots - 1) * 256.0 / div) <= 1
 
 
 def test_timing_contract_delay():
     m, eng = make('nop [2]\nnop\nnop [5]\nhalt\n', engine=1)
-    assert issue_clocks(m, eng, 60) == [1 + 4 * t for t in (0, 3, 4, 10)]
+    assert issue_clocks(m, eng, 60) == [5 + 4 * t for t in (0, 3, 4, 10)]
     assert eng.status == model.HALTED
 
 
 def test_timing_contract_with_divider():
     m, eng = make('nop [1]\nnop\nhalt\n', div=0x300)  # tick every 3 slots
-    assert issue_clocks(m, eng, 100) == [0, 24, 36]
+    assert issue_clocks(m, eng, 100) == [4, 28, 40]
 
 
 # ------------------------------------------------------------ pins
@@ -76,10 +80,10 @@ def test_timing_contract_with_divider():
 def test_output_latency_two_clocks():
     m, eng = make('set pins, 0x01, 0x01\nhalt\n')
     seen = []
-    for _ in range(4):
+    for _ in range(8):
         seen.append(m.pad_out(0)[0])
         m.step()
-    assert seen == [0, 0, 1, 1]   # written in clock 0, at the pad in clock 2
+    assert seen == [0] * 6 + [1, 1]   # written in clock 4, at the pad in 6
 
 
 def _input_wait_clock(first_high):
@@ -94,8 +98,9 @@ def _input_wait_clock(first_high):
 
 
 def test_input_latency_three_clocks():
-    # HALT issues one tick after the wait completes. A pad high from clock 5
-    # is seen at clock 8 (c - 3), so the wait completes at 8, halt at 12.
+    # The wait issues at clock 4; HALT issues one tick after it completes.
+    # A pad high from clock 5 is seen at clock 8 (c - 3), so the wait
+    # completes at 8, halt at 12.
     assert _input_wait_clock(5) == 12
     assert _input_wait_clock(6) == 16
 
@@ -132,10 +137,10 @@ def test_pin_arithmetic_wraps():
 
 
 def test_in_pins_rotates_to_in_base():
-    # `in` issues at clock 8 and sees the pad from clock 5.
+    # `in` issues at clock 12 and sees the pad from clock 9.
     m, eng = make('nop [1]\nin pins, 8\nhalt\n', in_base=6, in_right=0)
     m.pad_in[0] = 0b01000000
-    m.run(12)
+    m.run(20)
     assert eng.isr == 0b00000001
 
 
@@ -143,7 +148,7 @@ def test_in_pins_rotates_to_in_base():
 
 def test_jmp_x_decrement_always():
     m, eng = make('set x, 0\njmp x--, 0\nhalt\n')
-    m.run(12)
+    m.run(16)
     assert eng.status == model.HALTED and eng.x == 0xFFFF
 
 
@@ -155,7 +160,7 @@ def test_bitloop_count():
 
 def test_wrap():
     m, eng = make('set y, 0\n.wrap_target\nadd y, 1\n.wrap\nhalt\n')
-    m.run(4 * 11)
+    m.run(4 * 12)     # 11 ticks: one set, ten adds
     assert eng.y == 10 and eng.status == model.RUNNING
 
 
@@ -193,7 +198,7 @@ def test_any_illegal_word_changes_nothing(w):
         return
     m, eng = make('set x, 3\nset y, 4\nnop\n')
     m.load([w], 2)
-    m.run(8)
+    m.run(16)
     before = eng.arch_state()
     flags = m.flags
     m.run(16)
@@ -207,7 +212,7 @@ def test_any_illegal_word_changes_nothing(w):
 
 def test_wait_timeout_sets_t():
     m, eng = make('set x, 3\nmov tmo, x\nwait 1 pin 0 timeout\nhalt\n')
-    assert issue_clocks(m, eng, 60) == [0, 4, 8, 24]
+    assert issue_clocks(m, eng, 60) == [4, 8, 12, 28]
     assert eng.t == 1
 
 
@@ -225,9 +230,16 @@ def test_timed_wait_success_clears_t():
 
 def test_wait_ticks():
     m, eng = make('set x, 3\nwait ticks\nhalt\n')
-    assert issue_clocks(m, eng, 40) == [0, 4, 20]
+    assert issue_clocks(m, eng, 40) == [4, 8, 24]
     m, eng = make('set x, 0\nwait ticks\nhalt\n')
-    assert issue_clocks(m, eng, 40) == [0, 4, 8]
+    assert issue_clocks(m, eng, 40) == [4, 8, 12]
+
+
+def test_wait_ticks_ignores_pol():
+    # R13.
+    for pol in (0, 1):
+        m, eng = make('set x, 2\nwait %d ticks\nhalt\n' % pol)
+        assert issue_clocks(m, eng, 40) == [4, 8, 20]
 
 
 def test_wait_edge_uses_previous_tick_sample():
@@ -273,7 +285,7 @@ def test_flags_between_engines_with_consume():
 def test_evt_irq():
     m, eng = make('evt irq 0x2a\nhalt\n')
     m.run(8)
-    assert eng.irq_code == 0x2A and m.irqs == [(0, 0, 0x2A)]
+    assert eng.irq_code == 0x2A and m.irqs == [(4, 0, 0x2A)]
 
 
 # ------------------------------------------------------------ FIFOs, shifts
@@ -353,7 +365,7 @@ def test_out_isr_and_pc():
 def test_cycles():
     m, eng = make('in cycles, 32\nmov x, cycles\nhalt\n', engine=1)
     m.run(40)
-    assert eng.isr == 1 and eng.x == 5
+    assert eng.isr == 5 and eng.x == 9     # R8: CYCLES read in clock c is c
 
 
 def test_mov_ops_and_status():
@@ -425,3 +437,108 @@ def test_lane_select_and_jmp_lane():
     m, eng = make('lane sel 1\njmp lane 0, 3\nhalt\nset x, 1\nhalt\n')
     m.run(40)
     assert eng.lsel == 1 and eng.x == 1   # lane 1 TX_IDLE is set
+
+
+# ------------------------------------------------------------ rulings (D-19)
+
+def test_r1_samples_during_delay_ticks():
+    # Ticks at 4 (nop), 8 and 12 (delay), wait at 16. The pad rises at 6:
+    # the delay tick at 12 already samples 1 (pad 9), so the wait sees no
+    # edge. Sampling only at issue would compare with clock 4 and fire.
+    m, eng = make('nop [2]\nwait 1 edge 0\nhalt\n')
+    for c in range(60):
+        m.pad_in[0] = 1 if c >= 6 else 0
+        m.step()
+    assert eng.status == model.RUNNING and eng.stalled
+
+
+def test_r4_stack_fault_has_no_effect():
+    m, eng = make('.side_set 1\nset x, 5\ncall a\na: call b\n'
+                  'b: call x--, 0 side 1\n')
+    m.run(80)
+    assert eng.status == model.STACK
+    assert eng.x == 5 and eng.out == 0 and eng.pc == 3
+    assert eng.stack == [2, 3]
+    m, eng = make('.side_set 1\nset y, 2\nret y-- side 1\n')
+    m.run(40)
+    assert eng.status == model.STACK
+    assert eng.y == 2 and eng.out == 0 and eng.pc == 1
+
+
+def test_r4_halt_applies_side_set_and_keeps_pc():
+    m, eng = make('.side_set 1\nnop\nhalt side 1\nnop\n')
+    m.run(40)
+    assert eng.status == model.HALTED and eng.out == 1 and eng.pc == 1
+
+
+def test_r10_div_below_one_is_stored_and_acts_as_one():
+    for div in (0, 0x80, 0xFF):
+        m, eng = make('loop: jmp loop\n', div=div)
+        assert eng.cfg.div == div
+        assert tick_clocks(m, eng, 20) == [4, 8, 12, 16]
+        # Acting as 1.0 leaves no divider debt: raising DIV to 2.0 later
+        # gives a tick every second slot at once, not a burst of ticks.
+        m.run(400)
+        eng.cfg.update(div=0x200)
+        ticks = tick_clocks(m, eng, 32)
+        assert [b - a for a, b in zip(ticks, ticks[1:])] == [8] * 3
+
+
+def test_r11_start_takes_effect_at_next_slot():
+    m = model.Model()
+    m.load(asm.assemble_one('.program t\nl: jmp l\n').words)
+    m.run(7)
+    m.start(1)    # before clock 7: next slot of engine 1 is 9
+    m.start(3)    # slot clock 7 itself
+    eng1, eng3 = m.engines[1], m.engines[3]
+    seen = {1: [], 3: []}
+    for _ in range(12):
+        c = m.cycle
+        t1, t3 = eng1.ticks, eng3.ticks
+        m.step()
+        if eng1.ticks != t1:
+            seen[1].append(c)
+        if eng3.ticks != t3:
+            seen[3].append(c)
+    assert seen == {1: [13, 17], 3: [11, 15]}
+
+
+def test_r11_restart_clears_divider_and_pc():
+    m, eng = make('nop\nhalt\n', div=0x180)
+    m.run(40)
+    assert eng.status == model.HALTED and eng.pc == 1
+    eng.acc = 0x123          # leftover divider state
+    m.start(0)               # before clock 40, a slot clock of engine 0
+    c0 = m.cycle
+    assert [c - c0 for c in issue_clocks(m, eng, 16)] == [4, 8]
+    assert eng.status == model.HALTED
+
+
+def test_r12_host_flag_write_set_wins():
+    # Engine 0 sets flag 0 in clock 4 while the host clears it: set wins.
+    m, eng = make('evt sig 0x01\nevt clr 0x02\nhalt\n')
+    m.host_write_flags(0x02, 0x02)       # clock 0: host sets flag 1
+    m.run(4)
+    m.host_write_flags(0x00, 0x01)       # clock 4: host clears flag 0
+    m.step()
+    assert m.flags == 0x03
+    m.run(3)
+    m.host_write_flags(0x02, 0x02)       # clock 8: engine clears, host sets
+    m.step()
+    assert m.flags == 0x03
+    m.host_write_flags(0x00, 0x03)       # no engine write: host clear wins
+    m.step()
+    assert m.flags == 0x00
+
+
+def test_r13_shift_carry_and_mov_fit():
+    m, eng = make('set x, 0xFFFF\nshl x, 17\nset y, 0x8001\nshl y, 16\n'
+                  'halt\n')
+    m.run(40)
+    assert (eng.x, eng.y, eng.c) == (0, 0, 1)    # shl 16 shifts out bit 0
+    m, eng = make('set x, 0xFFFF\nshr x, 17\nhalt\n')
+    m.run(40)
+    assert (eng.x, eng.c) == (0, 0)
+    m, eng = make('set x, 0x00F0\nmov pins, ~x\nmov y, ::x\nhalt\n')
+    m.run(40)
+    assert eng.out == 0x0F and eng.y == 0x0F00

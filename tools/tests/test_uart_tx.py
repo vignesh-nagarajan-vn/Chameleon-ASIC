@@ -52,6 +52,7 @@ def run_uart(data, div, clocks=None):
     if clocks is None:
         clocks = int((len(data) + 2) * 10 * period + 64)
     tr = sim.run(m, clocks, engines=(0,), on_clock=feed)
+    run_uart.trace = tr
     return tr.pin(0, 0), period, m
 
 
@@ -76,11 +77,14 @@ def test_uart_exact_bit_timing():
     # Integer DIV: every bit lasts exactly 2 ticks = 8 * DIV clocks.
     d = 3
     line, period, _ = run_uart([0x55, 0x55], d * 0x100)
+    oe = run_uart.trace.oe[0]
     edges = [c for c in range(1, len(line)) if line[c] != line[c - 1]]
-    # First edge: pad high in clock 2 (pull side 1 in clock 0, 2 clocks
-    # of output latency); start bit at tick 1 = clock 4 * d, pad + 2.
-    assert edges[0] == 2
-    assert edges[1] == 4 * d + 2
+    # Start in slot clock 0, first tick at clock 4 (R11): `set pindirs side
+    # 1` drives pin and enable, at the pad 2 clocks later. Tick k is at
+    # clock 4 + 4 * d * k; the start bit (`set x` side 0) is tick 2.
+    assert edges[0] == 6
+    assert [c for c in range(1, len(oe)) if oe[c] != oe[c - 1]] == [6]
+    assert edges[1] == 4 + 8 * d + 2
     # 0x55 back to back: every bit toggles, 10 bits per frame, stop bit
     # then start bit with no idle in between.
     gaps = [b - a for a, b in zip(edges[1:], edges[2:])]
@@ -89,5 +93,5 @@ def test_uart_exact_bit_timing():
 
 def test_uart_idles_high_without_data():
     line, _, m = run_uart([], 0x200, clocks=400)
-    assert line[2:] == [1] * (len(line) - 2)
+    assert line == [0] * 6 + [1] * (len(line) - 6)
     assert m.engines[0].stalled

@@ -20,14 +20,16 @@ def one(src, base=0):
 def test_uart_example_words():
     (p,) = asm.assemble_file(UART)
     assert p.name == 'uart_tx'
-    assert p.config() == {'entry': 0, 'wrap_bottom': 0, 'wrap_top': 4,
+    assert p.config() == {'entry': 0, 'wrap_bottom': 1, 'wrap_top': 5,
                           'side_count': 1}
-    assert p.labels == {'bitloop': 2}
+    assert p.labels == {'bitloop': 3}
     assert p.words == [
+        (5 << 27) | (1 << 21) | (1 << 18) | (1 << 16) | 0x0101,
+        # ^ set pindirs, 1, 1 side 1
         0x48260000,                                          # pull block side 1
         (5 << 27) | (1 << 22) | (1 << 21) | (2 << 16) | 7,   # set x, 7 side 0 [1]
         (6 << 27) | 1,                                       # out pins, 1
-        (1 << 27) | (2 << 13) | 2,                           # jmp x--, bitloop
+        (1 << 27) | (2 << 13) | 3,                           # jmp x--, bitloop
         (1 << 21) | (1 << 18),                               # nop side 1
     ]
 

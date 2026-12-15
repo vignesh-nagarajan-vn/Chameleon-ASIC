@@ -235,7 +235,7 @@ def _instr_fields(mn, rest, resolve):
         return mn, {'dst': isa.MOV_DSTS.index(d),
                     'src': isa.MOV_SRCS.index(s), 'op': op}
     if mn in ('pull', 'push'):
-        # Bare pull/push is rejected on purpose: ai-log dispute V-06.
+        # Bare pull/push is an error (isa.md section 8, R7).
         t = rest.strip().lower()
         _expect(t in ('block', 'noblock'),
                 '%s needs block or noblock' % mn)

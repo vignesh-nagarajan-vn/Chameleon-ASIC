@@ -152,7 +152,7 @@ def decode(word):
 
     'name' is None for a reserved opcode. 'illegal' holds the reason the
     engine halts with ILLEGAL, or None. 'unused' holds operand bits that no
-    field covers (ignored by the model, see ai-log dispute V-05).
+    field covers (ignored, isa.md section 8, R6).
     """
     word &= 0xFFFFFFFF
     op = bits(word, OP_HI, OP_LO)

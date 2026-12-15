@@ -12,9 +12,9 @@ UART transmitter, 8N1, LSB first. This is the worked example of `docs/isa.md` se
 
 The host writes one byte per TX FIFO word. With no byte waiting, `pull block` stalls and the line idles high.
 
-The program never sets `pindirs`, so route TX to a plain output pin, whose crossbar output enable is constant 1 (ai-log V-12).
+The first instruction, before `.wrap_target`, sets engine pin 0 as an output and drives it high, so TX works on a bidirectional pin too (isa.md section 6, ai-log V-12). It runs once; the loop wraps from `nop` back to `pull`.
 
-Test: `tools/tests/test_uart_tx.py` runs the program on the golden model and decodes the pin as 8N1 at random baud rates, and checks that each bit lasts exactly 2 ticks.
+Test: `tools/tests/test_uart_tx.py` runs the program on the golden model and decodes the pin as 8N1 at random baud rates, and checks the exact clock of every edge, including the start timing of ruling R11.
 
 ```sh
 cd tools

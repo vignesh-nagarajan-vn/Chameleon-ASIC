@@ -1,8 +1,9 @@
 """Cycle-accurate golden model of the Chameleon engines, at clock level.
 
 Written from docs/isa.md and docs/architecture.md only (differentiator D6).
-Section references below are to those documents. Choices the spec leaves
-open are marked "V-nn" and logged in docs/ai-log.md (spec disputes).
+Section references below are to those documents. Rulings from isa.md
+section 8 (ISA v1.1, decision D-19) are cited as "R1" to "R13"; the
+questions behind them are V-01 to V-14 in docs/ai-log.md.
 
 Clock model (architecture.md sections 2 and 5):
 
@@ -12,7 +13,10 @@ Clock model (architecture.md sections 2 and 5):
 - `Model.pad_in[e]` set before `step()` is engine e's 8 input pads during
   the coming clock. An engine sampling in clock c sees the value from
   clock c - 3 (synchronizer, glitch filter off).
-- `CYCLES` read in clock c is c (V-07).
+- `CYCLES` read in clock c is c (R8).
+- A host start of engine e before clock c takes effect at e's first slot
+  clock s >= c, which only clears the divider; the first instruction
+  issues at s + 4 (R11).
 
 Lanes are a stub (`LaneStub`) with the documented status bits and queue
 interfaces; full lane modeling comes later.
@@ -39,8 +43,7 @@ TX_IDLE, TX_READY, RX_AVAIL, SYNC, SE0, RX_IDLE, STUFF_ERR, CRC_OK = range(8)
 class EngineConfig:
     """Host-written per-engine configuration (isa.md section 1).
 
-    Reset values are not in the spec (V-08); these defaults are the model's
-    provisional choice.
+    Defaults are the reset values of ruling R9.
     """
 
     FIELDS = ('entry', 'wrap_bottom', 'wrap_top', 'div', 'out_right',
@@ -72,11 +75,10 @@ class EngineConfig:
         self.check()
 
     def check(self):
-        if not 0x100 <= self.div <= 0xFFFFFF:
-            # isa.md section 2: DIV is at least 1.0 (V-08: hardware
-            # behavior below 1.0 is unspecified, so the model refuses it).
-            raise ValueError('DIV 0x%x out of range 0x100..0xFFFFFF'
-                             % self.div)
+        if not 0 <= self.div <= 0xFFFFFF:
+            # R10: a DIV below 1.0 is stored as written (the divider
+            # treats it as 1.0, see Engine.slot); only the width is checked.
+            raise ValueError('DIV 0x%x does not fit 24 bits' % self.div)
         if self.pull_bits not in (8, 16, 32):
             raise ValueError('PULL_BITS must be 8, 16 or 32')
         if self.push_bits not in (8, 16, 32):
@@ -209,8 +211,9 @@ class Engine:
         self.irq_code = None
         self.halt_reason = None
         # Timing state.
+        self.start_pending = False
         self.acc = 0
-        self.prev_in = 0       # V-02: previous-tick sample resets to 0
+        self.prev_in = 0       # R1: previous-tick sample is 0 at start
         self.sample = 0
         self.delay_left = 0
         self.stalled = False
@@ -221,10 +224,18 @@ class Engine:
         self.issues = 0        # instructions issued (for tests)
 
     def start(self):
-        """Begin execution at ENTRY (host command)."""
+        """Host start command. Takes effect at the next slot clock (R11)."""
+        self.start_pending = True
+
+    def _take_start(self):
+        # R11: at slot clock s the start takes effect and the divider
+        # accumulator clears; no tick, no issue and no sample in this slot.
+        self.start_pending = False
         self.pc = self.cfg.entry
         self.status = RUNNING
+        self.halt_reason = None
         self.acc = 0
+        self.prev_in = 0
         self.delay_left = 0
         self.stalled = False
         self.cur = None
@@ -232,11 +243,16 @@ class Engine:
     # -------------------------------------------------------------- timing
     def slot(self, sample):
         """Called in this engine's slot clock with the synchronized inputs."""
+        if self.start_pending:
+            self._take_start()
+            return False
         if self.status != RUNNING:
             return False
         # isa.md section 2: fractional divider, evaluated once per slot.
+        # R10: a DIV below 1.0 behaves as 1.0.
+        div = max(self.cfg.div, 0x100)
         if self.acc < 0x100:
-            self.acc += self.cfg.div - 0x100
+            self.acc += div - 0x100
         else:
             self.acc -= 0x100
             return False
@@ -260,9 +276,11 @@ class Engine:
                 self.issues += 1
             d = self.cur
             done = self._exec(d, issue)
-            # Side-set: applied on every evaluation tick of the instruction,
-            # after its own pin writes, so it wins (isa.md 3; V-04).
-            self._side_set(d)
+            # R3: side-set is applied on every evaluation tick of the
+            # instruction, after its own pin writes, so it wins. R4: a fault
+            # (STACK) has no effect at all, side-set included; HALT keeps it.
+            if self.status in (RUNNING, HALTED):
+                self._side_set(d)
             if self.status != RUNNING:
                 return
             if done:
@@ -271,8 +289,8 @@ class Engine:
             else:
                 self.stalled = True
         finally:
-            # isa.md section 2: one sample per tick; edges compare with the
-            # previous tick's sample, delay ticks included (V-01).
+            # R1: one sample per tick, stall and delay ticks included; edges
+            # compare with the previous tick's sample.
             self.prev_in = sample
 
     def _halt(self, status, reason=None):
@@ -390,20 +408,25 @@ class Engine:
                 self._advance()
             return True
         if name == 'call':
+            saved = (self.x, self.y)
             if self._cond(d['cond'], d['idx']):
                 if len(self.stack) >= 2:
+                    # R4: no effect at all, so undo any x--/y--.
+                    self.x, self.y = saved
                     self._halt(STACK, 'call with a full stack')
                     return True
-                # V-09: the return address is the next instruction in
-                # program order, wrap included.
+                # R5: the return address is the advanced address, wrap
+                # included.
                 self.stack.append(self._next_pc())
                 self.pc = d['addr']
             else:
                 self._advance()
             return True
         if name == 'ret':
+            saved = (self.x, self.y)
             if self._cond(d['cond'], d['idx']):
                 if not self.stack:
+                    self.x, self.y = saved     # R4
                     self._halt(STACK, 'ret with an empty stack')
                     return True
                 self.pc = self.stack.pop()
@@ -456,9 +479,9 @@ class Engine:
         if name == 'evt':
             a, mask = d['action'], d['mask']
             if a == 0:
-                self.m.flags |= mask
+                self.m.engine_flag_write(mask, 0)
             elif a == 1:
-                self.m.flags &= ~mask & 0xFF
+                self.m.engine_flag_write(0, mask)
             else:
                 self.irq_code = mask
                 self.m.irqs.append((self.m.cycle, self.index, mask))
@@ -502,9 +525,9 @@ class Engine:
         if hold:
             if src == 3 and (arg >> 3) & 1:
                 if pol:
-                    self.m.flags &= ~(1 << idx) & 0xFF
+                    self.m.engine_flag_write(0, 1 << idx)
                 else:
-                    self.m.flags |= 1 << idx
+                    self.m.engine_flag_write(1 << idx, 0)
             self._advance()
             return True
         if d['tmo_en']:
@@ -583,7 +606,7 @@ class Engine:
         bits = min(32, self.isr_bits + n)
         push = self.cfg.autopush and bits >= self.cfg.push_bits
         if push and len(self.rx) >= FIFO_DEPTH:
-            return False     # V-03: nothing commits until the push can
+            return False     # R2: nothing commits until the push can
         if src == 4:
             self.lane().pop_rx(n)
         if push:
@@ -734,6 +757,9 @@ class Model:
         self.lanes = [LaneStub(), LaneStub()]
         self.engines = [Engine(self, e) for e in range(4)]
         self.pad_in = [0, 0, 0, 0]
+        self._host_flags = None   # (value, mask) applied at the next clock
+        self._eng_set = 0
+        self._eng_clr = 0
         self._in_hist = [[0] * self.IN_LATENCY for _ in range(4)]
         self._out_hist = [[(0, 0)] * self.OUT_LATENCY for _ in range(4)]
 
@@ -764,6 +790,19 @@ class Model:
         eng.tx.append(word & MASK32)
         return True
 
+    def host_write_flags(self, value, mask=0xFF):
+        """Host writes event flags `mask` to `value` in the next clock.
+
+        R12: if an engine EVT writes the same flag in that clock, set wins.
+        Engines executing in that clock see the flags before the host write.
+        """
+        self._host_flags = (value & 0xFF, mask & 0xFF)
+
+    def engine_flag_write(self, set_mask, clr_mask):
+        self.flags = (self.flags | set_mask) & ~clr_mask & 0xFF
+        self._eng_set |= set_mask
+        self._eng_clr |= clr_mask
+
     def host_pop(self, engine):
         """Host reads the RX FIFO. None when empty."""
         eng = self.engines[engine]
@@ -780,7 +819,16 @@ class Model:
     def step(self):
         c = self.cycle
         e = c & 3
+        self._eng_set = self._eng_clr = 0
         self.engines[e].slot(self._in_hist[e][0])
+        if self._host_flags is not None:
+            value, mask = self._host_flags
+            self._host_flags = None
+            h_set = value & mask
+            h_clr = mask & ~value
+            # R12: set wins over clear between the host and an engine EVT.
+            self.flags = ((self.flags | h_set) & ~(h_clr & ~self._eng_set)
+                          & 0xFF)
         for k in range(4):
             eng = self.engines[k]
             self._in_hist[k] = self._in_hist[k][1:] + [self.pad_in[k] & 0xFF]
