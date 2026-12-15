@@ -907,8 +907,10 @@ What Claude Code cannot do: test real silicon or physical boards, make the judgm
 - Gate G1 design: Hardcaml UART transmitter in `hw/` with expect tests, generator `hw/bin/generate.ml`, cocotb tests in `test/test.py`. Scripts `scripts/gen.sh` and `scripts/check.sh`.
 - Specs: `docs/isa.md` v1 and `docs/architecture.md` v1 drafts. Explainer `docs/explainers/01-engines-and-lanes.md`.
 - Decided by the owner: D-13 (ISA v1 baseline), D-15 (time-sliced engines), D-16 (two lanes).
-- Blocked: local hardening (Docker Desktop not running, WSL integration off). G1 harden runs on GitHub Actions instead. `sigrok-cli` not installed yet (AppImage fallback in the setup script).
-- Next: G1 result on Actions; area study (needs the PDK); start the verification agent session from the specs once the ISA is reviewed.
+- Gate G1 result so far: `scripts/check.sh` passes (expect tests, Verilator lint, 3 cocotb tests). Local harden through udocker (`scripts/harden.sh`, no Docker, no root) completed synthesis, placement, CTS and routing at 60 MHz with no setup violations and 0 DRC and antenna violations after detailed routing. Magic DRC (step 62) was still running at the time of writing; precheck not yet run.
+- Measured: IHP SRAM macro sizes from the PDK LEF files (`docs/architecture.md` section 2). PDK `e73adb40` in `~/asic/pdk`.
+- Blocked: GitHub Actions refuses to start jobs ("recent account payments have failed or your spending limit needs to be increased"). Owner must fix billing; until then all checks run locally. `sigrok-cli` AppImages clash with Ubuntu 26.04 glib; the oracle needs another route (build `libsigrokdecode` against conda-forge glib).
+- Next: finish G1 (Magic DRC, precheck, `gate-g1` tag). Day 2 runs as two sessions: RTL agent (engine pipeline in `hw/`, area study) and verification agent (`tools/chameleon` ISA table, assembler, model; never reads the RTL).
 
 ---
 
