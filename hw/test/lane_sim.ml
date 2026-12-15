@@ -108,7 +108,14 @@ let take t n =
   v
 ;;
 
-let take_bits t n = List.init n ~f:(fun _ -> take t 1)
+(* In order: Base's List.init calls its function from the last index. *)
+let take_bits t n =
+  let q = Queue.create () in
+  for _ = 1 to n do
+    Queue.enqueue q (take t 1)
+  done;
+  Queue.to_list q
+;;
 
 let wait_status t b v =
   let deadline = t.clock + 100_000 in
@@ -184,4 +191,33 @@ let render ?(diff = false) l =
          | 0, 1 -> 'K'
          | 0, 0 -> '0'
          | _ -> '?')))
+;;
+
+(* Queue [bits] and take [receive] received bits, taking whatever has
+   arrived while waiting for queue room, as two engines would. *)
+let send_receive ?(after_push = fun () -> ()) t bits ~receive =
+  let got = Queue.create () in
+  let drain () =
+    let n = min (rx_count t) (receive - Queue.length got) in
+    if n > 0
+    then (
+      let v = rx_data t in
+      pulse t (fun c -> set c.rx_take 1 1; set c.rx_n 6 n);
+      for k = 0 to n - 1 do
+        Queue.enqueue got ((v lsr k) land 1)
+      done)
+    else cycle t
+  in
+  List.chunks_of bits ~length:8
+  |> List.iter ~f:(fun chunk ->
+    while tx_room t < List.length chunk do
+      drain ()
+    done;
+    push_bits t chunk);
+  after_push ();
+  let deadline = t.clock + 100_000 in
+  while Queue.length got < receive && t.clock < deadline do
+    drain ()
+  done;
+  Queue.to_list got
 ;;

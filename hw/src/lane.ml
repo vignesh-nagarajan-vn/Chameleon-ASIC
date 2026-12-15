@@ -284,6 +284,7 @@ let create (i : _ I.t) : _ O.t =
   let mh_have = r 1 in
   let mh_first = r 1 in
   let sr = r 16 in
+  let sr_valid = r 16 in (* positions holding bits received since rx arm *)
   let armed = r 1 in
   let synced = r 1 in
   let dlast = r 1 in
@@ -305,7 +306,8 @@ let create (i : _ I.t) : _ O.t =
   let rbit_v = sample &: mux2 man mh_have.value vdd &: mux2 man man_differ vdd in
   let rbit = mux codec [ level; ~:(level ^: nrzi_prev.value); ~:(mh_first.value); mh_first.value ] in
   let sr_next = concat_msb [ select sr.value 14 0; rbit ] in
-  let sync_hit = ((sr_next ^: sync_pat) &: sync_mask) ==:. 0 in
+  let valid_next = concat_msb [ select sr_valid.value 14 0; vdd ] in
+  let sync_hit = ((sr_next ^: sync_pat) &: sync_mask) ==:. 0 &: ((sync_mask &: ~:valid_next) ==:. 0) in
   let searching = armed.value &: ~:(synced.value) &: sync_on in
   let accepting = armed.value &: synced.value in
   let d_same = rbit ==: dlast.value in
@@ -341,7 +343,7 @@ let create (i : _ I.t) : _ O.t =
             [ mh_have <--. 0 ]
             [ mh_first <-- level; mh_have <--. 1 ]
         ]
-    ; when_ rbit_v [ sr <-- sr_next ]
+    ; when_ rbit_v [ sr <-- sr_next; sr_valid <-- valid_next ]
     ; when_
         (rbit_v &: searching &: sync_hit)
         [ synced <--. 1; dlast <-- rbit; dcnt <--. 1 ]
@@ -366,6 +368,7 @@ let create (i : _ I.t) : _ O.t =
         ; stuff_err <--. 0
         ; dcnt <--. 0
         ; mh_have <--. 0
+        ; sr_valid <--. 0
         ]
     ]
   in

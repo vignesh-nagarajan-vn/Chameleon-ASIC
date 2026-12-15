@@ -329,3 +329,53 @@ let%expect_test "TX status: room, ready, idle" =
     after the last bit     room 32 ready 1 idle 1
     |}]
 ;;
+
+let%expect_test "CAN frame: stuffing runs on through the emitted CRC15" =
+  (* A base-format data frame, ID 0x000, DLC 1, data 0x00: SOF, 11-bit ID,
+     RTR, IDE, r0, DLC, data, then CRC15 (ISO 11898-1). Mostly zeros, so it
+     is dense with stuff bits, including inside the CRC. The reference is the
+     ISO rule applied in software to the frame and the reference CRC. *)
+  let frame = [ 0 ] @ msb_bits 11 0 @ [ 0; 0; 0 ] @ msb_bits 4 1 @ msb_bits 8 0 in
+  let crc = ref_crc ~w:15 ~poly:0x4599 ~init:0 ~xorout:0 frame in
+  let ref_stuffed =
+    let out = Queue.create () in
+    let last = ref (-1) in
+    let cnt = ref 0 in
+    List.iter (frame @ crc) ~f:(fun b ->
+      Queue.enqueue out b;
+      if b = !last then incr cnt else (last := b; cnt := 1);
+      if !cnt = 5
+      then (
+        Queue.enqueue out (1 - b);
+        last := 1 - b;
+        cnt := 1));
+    Queue.to_list out
+  in
+  let t, from =
+    start
+      ~setup:(fun t ->
+        ignore (crc_cfg t ~w:15 ~poly:0x4599 ~init:0 ~xorout:0 ~residue:0 ~refout:false : int * bool);
+        ctrl t ~crc_w:15 ~stuff_n:5 ~kind:2 ())
+      (m_tx lor m_crc_tx lor m_stuff)
+  in
+  crc_reset t 1;
+  push_bits t frame;
+  emit t;
+  wait_status t L.st_tx_idle 1;
+  cycles t period;
+  let line =
+    samples t ~from ~period ~count:((t.clock - from) / period)
+    |> List.filter_map ~f:(fun (p, _, oe) -> if oe = 1 then Some p else None)
+  in
+  printf
+    "frame+CRC %d bits, on the line %d bits\nline %s\n%s\n"
+    (List.length frame + 15)
+    (List.length line)
+    (bits_to_string line)
+    (if List.equal Int.equal line ref_stuffed then "matches the reference" else "WRONG");
+  [%expect {|
+    frame+CRC 42 bits, on the line 46 bits
+    line 0000010000010000010001000001000100010000100110
+    matches the reference
+    |}]
+;;
