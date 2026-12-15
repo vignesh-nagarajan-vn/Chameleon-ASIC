@@ -19,11 +19,11 @@ The chip is checked against the model, not against itself. A second agent wrote 
 
 The model counts clocks, not instructions. Clock `c` belongs to engine `c mod 4`. In that clock, the engine's fractional divider decides whether this slot is a tick. On a tick, the engine either issues an instruction, re-checks a stalled one, or burns a delay tick.
 
-Pins have the fixed delays from `docs/architecture.md` section 5. A value the engine writes in clock `c` reaches the pad in clock `c + 2`. A pad value from clock `c - 3` is what the engine sees in clock `c`. This is why a test can say "the start bit begins at exactly clock 14" and mean it.
+Pins have the fixed delays from `docs/architecture.md` section 5. A value the engine writes in clock `c` reaches the pad in clock `c + 2`. A pad value from clock `c - 3` is what the engine sees in clock `c`. A started engine spends its next slot clearing the divider and issues its first instruction one slot later (ruling R11). This is why a test can say "at `DIV = 3.0` the UART start bit reaches the pad at exactly clock 30" and mean it.
 
 ## Where it is honest about guessing
 
-Some behavior the spec does not pin down, such as whether an engine samples its inputs during delay ticks. The model makes one choice, marks it with an ID like `V-01` in the code, and logs the question in `docs/ai-log.md`. The owner's answer becomes a spec fix, and whichever side guessed wrong changes.
+Some behavior the spec does not pin down, such as whether an engine samples its inputs during delay ticks. The model made one choice and logged the question in `docs/ai-log.md` (V-01 to V-14). The owner answered all of them in ISA v1.1 (`docs/isa.md` section 8, rulings R1 to R13), and the code cites the ruling it follows. In two cases (faults, and a `DIV` below 1.0) the RTL agent had built the gap differently and the ruling went its way, so the model changed. That is the process working: neither side could see the other's code, so the disagreement had to surface through the spec.
 
 ## How it is tested
 
