@@ -60,7 +60,7 @@ Bit-rate work that needs more than 15 M instructions per second runs in the lane
 
 State, instructions and timing: [isa.md](isa.md). Hardware per context (est.): about 170 flops (PC, X, Y, OSR, ISR, counters, stack, divider accumulator, config).
 
-**FIFOs.** Each engine has a TX FIFO (host to engine) and an RX FIFO (engine to host), 32 bits wide, 4 entries deep (est.; the area study may move them into data SRAM). The TX FIFO of an engine can instead be fed from another engine's RX FIFO (`FIFO_LINK` config). This lets two engines bridge protocols (UART in, SPI out) with no host traffic.
+**FIFOs.** Each engine has a TX FIFO (host to engine) and an RX FIFO (engine to host), 32 bits wide, 2 entries deep (decision D-20, to save area; deeper FIFOs return if area is left at the end). The TX FIFO of an engine can instead be fed from another engine's RX FIFO (`FIFO_LINK` config). This lets two engines bridge protocols (UART in, SPI out) with no host traffic.
 
 **Event flags.** 8 shared flags. Any engine can set, clear, wait on or branch on any flag. They synchronize engines: a clock engine and a data engine for SPI, or a sniffer that triggers capture.
 
@@ -74,7 +74,7 @@ State, instructions and timing: [isa.md](isa.md). Hardware per context (est.): a
 - **Commands.** `start`, `stop` and `resume` are one-clock pulses per engine. A command in clock `c` takes effect in the engine's first slot clock `s > c`. There, start loads the reset state of isa.md section 1 (`PC = ENTRY`, prior input sample 0, all other context state 0) and sets RUNNING; resume sets RUNNING and clears the divider accumulator; stop sets STOPPED and keeps all state. Nothing executes in `s`; the first issue after start or resume is at `s + 4` (R11). Start clears the sticky `IRQ` and `RX_OVERFLOW` bits but not the FIFOs; `fifo_clear` empties both FIFOs of an engine.
 - **Run states** (STATUS bits 2:0): 0 STOPPED (after reset), 1 RUNNING, 2 HALTED, 3 ILLEGAL, 4 STACK.
 - **Pins.** An engine's pin and output-enable registers change at the end of the slot clock `c`, so the block output shows them from `c + 1`; the crossbar register adds one clock (pad at `c + 2`). The block samples `pins_in` in the slot clock; the crossbar supplies the 3 clocks of input latency.
-- **FIFOs.** 4 x 32 bits each. A host push or pop in clock `c` is visible to the engine from `c + 1`, and an engine pop or push in its slot clock is visible to the host from the next clock. A push to a full FIFO is ignored.
+- **FIFOs.** 2 x 32 bits each (D-20). A host push or pop in clock `c` is visible to the engine from `c + 1`, and an engine pop or push in its slot clock is visible to the host from the next clock. A push to a full FIFO is ignored.
 - **Program memory.** One single-port read per clock: the fetch for the next slot's engine. A host write takes the port only in a clock where that engine will not execute (not RUNNING, or a start or stop is pending), and is acknowledged in that clock.
 
 Config registers, per engine (written with `cfg_engine`, `cfg_addr`, 32-bit `cfg_data`; reset values per R9):
@@ -207,5 +207,5 @@ Findings:
 
 - The engine block alone is 55% of the cell guide, against an estimate of 11,500 (pipeline, contexts and FIFOs). Contexts and pipeline came in at about 12,200 against 8,500; the FIFOs at 5,300 against 3,000.
 - Flops are 47% of the block's area: one `dfrbpq_1` is about 49 um².
-- The largest levers, for the owner to decide: FIFOs in data SRAM or 2 deep (saves up to 0.088 mm²), and fewer contexts (D-04).
+- The owner chose 2-deep FIFOs (D-20, 2026-12-14) over SRAM FIFOs and fewer contexts. Numbers above are for 4-deep FIFOs until the area study is rerun.
 

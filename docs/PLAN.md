@@ -403,7 +403,7 @@ Yosys synthesis to IHP SG13CMOS5L cells, typical corner, `scripts/area.sh`; repo
 | Block | Cells | Notes |
 |---|---|---|
 | Engine block (4 time-sliced contexts, pipeline, config, debug) | 12,230 | Measured. 0.169 mm² |
-| FIFOs, 8 x (4 x 32 bits) in flops | 5,296 | Measured. 0.088 mm². Move to SRAM or 2 deep if area is short |
+| FIFOs, 8 x (4 x 32 bits) in flops | 5,296 | Measured. 0.088 mm². Cut to 2 deep by D-20; remeasure |
 | 2 lanes | 5,000 | Estimate |
 | Crossbar and pin logic | 2,500 | Estimate |
 | Host interface | 2,000 | Estimate |
@@ -893,6 +893,7 @@ For any Claude Code session working in this repo.
 | D-17 | Toolchain installed in user space (micromamba, opam binary, OSS CAD Suite), no sudo | Decided | 2026-12-14 | Owner chose not to run `apt` or set up Docker before going away. `scripts/setup_wsl.sh` |
 | D-18 | GDS action runs on manual dispatch and on `gate-*`, `harden-*`, `rtl-freeze` tags only; `viewer` job disabled | Decided | 2026-12-14 | Private repo Actions budget (section 10.10). Owner approved pushing and using Actions for G1 |
 | D-19 | ISA v1.1 rulings R1 to R13 on gaps both agents found (faults have no effect; `DIV` below 1.0 acts as 1.0; sampling on every tick; and others) | Decided | 2026-12-14 | `docs/isa.md` section 8. Resolves V-01 to V-14 and the RTL agent's gap list |
+| D-20 | TX and RX FIFOs are 2 entries deep, not 4 | Decided | 2026-12-14 | Engine block measured 50% over estimate. Chosen over SRAM FIFOs (more design work, shares the memory port) and fewer engines (costs flexibility). The host refills more often; `FIFO_LINK` bridges keep working. Deeper FIFOs return if area is left at the end |
 
 ---
 
@@ -926,7 +927,7 @@ What Claude Code cannot do: test real silicon or physical boards, make the judgm
 - Blocked: GitHub Actions refuses to start jobs ("recent account payments have failed or your spending limit needs to be increased"). Owner must fix billing; until then all checks run locally. `sigrok-cli` AppImages clash with Ubuntu 26.04 glib; the oracle needs another route (build `libsigrokdecode` against conda-forge glib).
 - Day 2 (merged into `main` on 2026-12-14): verification agent on branch `claude/brave-davinci-47fe48` (`tools/chameleon` ISA table, assembler, model, sim; 91 tests; model follows ISA v1.1; V-01 to V-14 resolved in `docs/ai-log.md`). RTL agent finished on branch `claude/competent-lamarr-877d75`: engine block in `hw/src` aligned with ISA v1.1 (R1 to R13), with expect tests for every opcode, condition, WAIT source, timeout, stall source, the timing contract, stop and resume, the debug port and the UART example. Area study measured the engine block at 17,525 cells (0.257 mm², `docs/area/`), 50% above its estimate.
 - Owner ruled on V-01 to V-14 and the RTL gap list (D-19, `docs/isa.md` section 8). Two real disagreements: faults (model applied `x--` and side-set; RTL applied nothing; ruled: nothing) and `DIV` below 1.0 (model refused the write; RTL clamped; ruled: clamp). The model was changed to match, with tests that fail without each change.
-- Next (day 3): owner picks the area lever before lanes are added (FIFOs to SRAM or 2 entries, or fewer engines, D-04); rule on three new spec questions (does a start landing on the engine's own slot clock count as "next slot"; do engines see a host flag write in the same clock; resume of an engine halted mid-stall or mid-delay); build the lockstep harness that runs the RTL against the model; then lanes and the host interface.
+- Next (day 3): apply D-20 (2-deep FIFOs) on both sides and remeasure area; rule on three new spec questions (does a start landing on the engine's own slot clock count as "next slot"; do engines see a host flag write in the same clock; resume of an engine halted mid-stall or mid-delay); build the lockstep harness that runs the RTL against the model; then lanes and the host interface.
 
 ---
 
