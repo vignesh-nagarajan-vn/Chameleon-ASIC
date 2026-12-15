@@ -623,7 +623,8 @@ def test_start_loads_reset_state_but_keeps_config_and_fifos():
     st = eng.arch_state()
     assert st == {'pc': 0, 'x': 0, 'y': 0, 'osr': 0, 'osr_bits': 0,
                   'isr': 0, 'isr_bits': 0, 'z': 0, 'c': 0, 't': 0,
-                  'stack': [], 'tmo': 0, 'lsel': 0, 'out': 0, 'oe': 0,
+                  'stack': [], 'tmo': 0, 'lsel': 0,
+                  'out': 0x0F, 'oe': 0x03,            # R17: start keeps pins
                   'status': model.RUNNING, 'rx_overflow': False,
                   'irq': False}
     assert eng.irq_code == 0 and eng.acc == 0 and not eng.stalled
@@ -692,17 +693,135 @@ def test_resume_mid_stall_reevaluates():
     assert eng.x == 0x5A
 
 
-def test_later_command_replaces_pending_one():
-    # V-16: start then stop in the same wait: only the stop happens.
+def _pending_commands(first, second, gap=1):
+    """Pulse two commands into a STOPPED engine 0 before slot clock 4."""
     m = model.Model()
     m.load(asm.assemble_one('.program t\nl: jmp l\n').words)
     m.run(1)
-    m.start(0)
+    getattr(m, first)(0)          # clock 1
+    m.run(gap)
+    getattr(m, second)(0)         # clock 1 + gap, still before slot 4
+    return m, m.engines[0]
+
+
+def test_r15_start_wins_whatever_the_order():
+    for order in (('start', 'stop'), ('stop', 'start'),
+                  ('resume', 'start'), ('start', 'resume')):
+        m, eng = _pending_commands(*order)
+        m.run(40)
+        assert eng.status == model.RUNNING, order
+        assert eng.ticks == 9, order        # ticks 8 .. 40: first at s + 4
+
+
+def test_r15_stop_wins_over_resume_and_losers_clear():
+    for order in (('stop', 'resume'), ('resume', 'stop')):
+        m, eng = _pending_commands(*order)
+        m.run(40)
+        # V-21: the losing resume does not linger to run at the next slot.
+        assert eng.status == model.STOPPED and eng.ticks == 0, order
+
+
+def test_r15_flag_pulsed_in_the_slot_waits():
+    # A stop pulsed in clock 1 is due at slot 4; a start pulsed in clock 4
+    # itself (R14) waits for slot 8, so the engine stops, then starts.
+    m = model.Model()
+    m.load(asm.assemble_one('.program t\nl: jmp l\n').words)
+    m.start_before(0)
     m.run(1)
     m.stop(0)
-    m.run(40)
+    m.run(3)
+    m.start(0)                    # clock 4
+    m.step()
     assert m.engines[0].status == model.STOPPED
-    assert m.engines[0].ticks == 0
+    assert tick_clocks(m, m.engines[0], 20) == [12, 16, 20, 24]
+
+
+def test_r17_restart_does_not_glitch_pads():
+    m, eng = make('set pindirs, 0xFF, 0x81\nset pins, 0xFF, 0x81\nhalt\n')
+    m.run(40)
+    seen = set()
+    m.start(0)
+    for _ in range(40):
+        seen.add(m.pad_out(0))
+        m.step()
+    assert seen == {(0x81, 0x81)}
+    assert model.Model().engines[0].out == 0     # chip reset clears pins
+
+
+def test_r16_resume_reevaluates_halt_illegal_and_stack():
+    m, eng = make('.side_set 1\nhalt side 1\n')
+    m.run(20)
+    eng.out = 0                   # pretend the pin was changed
+    issues = eng.issues
+    m.resume(0)
+    m.run(12)
+    assert eng.status == model.HALTED and eng.issues == issues + 1
+    assert eng.out == 1           # the HALT ran again with its side-set
+    m, eng = make('set x, 3\ncall a\na: call b\nb: call x--, 0\n')
+    m.run(60)
+    assert eng.status == model.STACK and eng.pc == 3
+    t = eng.ticks
+    m.resume(0)
+    m.run(12)
+    assert eng.status == model.STACK and eng.ticks == t + 1 and eng.x == 3
+    m, eng = make('.word 0x68000000\n')
+    m.run(20)
+    t = eng.ticks
+    m.stop(0)
+    m.run(8)
+    assert eng.status == model.STOPPED
+    m.resume(0)
+    m.run(12)
+    assert eng.status == model.ILLEGAL and eng.ticks == t + 1
+
+
+def test_r16_stop_freezes_previous_sample():
+    # The wait's last sample before the stop is 0; the pin rises while
+    # stopped. On resume the first sample is 1 against the frozen 0: edge.
+    m, eng = make('wait 1 edge 0\nset x, 1\nhalt\n')
+    m.run(9)
+    m.stop(0)                     # clock 9: s = 12, last tick at 8
+    for c in range(9, 41):
+        m.pad_in[0] = 1 if c >= 20 else 0
+        m.step()
+    m.resume(0)                   # clock 41: s = 44, tick at 48
+    m.pad_in[0] = 1
+    assert issue_clocks(m, eng, 12) == [52]
+    assert eng.x == 1
+    # Pin high all along: the frozen previous sample is 1, so no edge.
+    m, eng = make('nop [1]\nwait 1 edge 0\nhalt\n')
+    m.pad_in[0] = 1
+    m.run(13)
+    m.stop(0)
+    m.run(28)
+    m.resume(0)
+    m.run(40)
+    assert eng.stalled and eng.status == model.RUNNING
+
+
+def test_r18_host_access_judged_at_start_of_clock():
+    m, eng = make('pull block\nhalt\n')
+    assert m.host_push(0, 1) and m.host_push(0, 2)
+    m.run(4)
+    assert not m.host_push(0, 3)  # clock 4: the engine pops, but too late
+    m.step()
+    assert eng.tx == [2]
+    assert m.host_push(0, 3)
+    m, eng = make('set x, 7\nmov isr, x\npush block\nhalt\n')
+    m.run(12)
+    assert m.host_pop(0) is None  # clock 12: the engine pushes, too late
+    m.step()
+    assert m.host_pop(0) == 7
+
+
+def test_r19_consume_counts_as_engine_set():
+    # `wait 0 flag 0 consume` completes in clock 4 and writes flag 0 to 1;
+    # a host clear in the same clock loses.
+    m, eng = make('wait 0 flag 0 consume\nhalt\n')
+    m.run(4)
+    m.host_write_flags(0x00, 0x01)
+    m.step()
+    assert m.flags == 0x01
 
 
 def test_host_push_visible_next_clock():
