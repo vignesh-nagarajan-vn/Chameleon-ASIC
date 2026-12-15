@@ -10,6 +10,7 @@ Chameleon is built with Claude Code. The owner makes the design decisions; Claud
 | 2026-12-14 | Planner and RTL (day 1, started a day early) | User-space toolchain script, Tiny Tapeout template merge, ISA v1 and architecture v1 drafts, Hardcaml UART transmitter for gate G1, cocotb tests | Owner away. Provisional decisions D-15, D-16 logged in PLAN section 14 |
 | 2026-12-14 | Verification | `tools/chameleon`: ISA table, assembler, golden model, VCD simulator, pytest and hypothesis tests; `programs/uart_tx` | Built from `docs/isa.md` and `docs/architecture.md` only, without reading `hw/` or `src/`. Found the ambiguities V-01 to V-14 below |
 | 2026-12-14 | Verification | Brought the model in line with ISA v1.1 (D-19): faults have no effect (R4), `DIV` below 1.0 acts as 1.0 (R10), start timing (R11), host flag writes (R12); new UART example | Tests added that fail without each change, checked by reverting each change |
+| 2026-12-14 | Verification | Applied D-20 to the model: TX and RX FIFOs 2 entries deep. Tests for a third host push being ignored, `rxf` and status bit 5 after 2 pushes, `push block` stalling and `push noblock` overflowing on the third word | All four tests fail with depth 4, checked by setting the model back to 4 |
 
 ## Spec disputes (RTL agent against verification agent)
 
