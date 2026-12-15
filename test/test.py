@@ -7,7 +7,9 @@ a rising edge on ui_in[0] sends uio_in as an 8N1 UART frame on uo_out[4] at
 GATES=yes, on the hardened gate-level netlist.
 """
 
+import os
 import random
+import sys
 
 import cocotb
 from cocotb.clock import Clock
@@ -17,6 +19,13 @@ CLOCK_PS = 16_666  # 60 MHz (even, so each half period is a whole picosecond cou
 BIT_CYCLES = 521  # round(60e6 / 115200)
 TX_BIT = 4
 BUSY_BIT = 0
+
+# The sigrok oracle lives in tools/chameleon (PLAN section 6, L3).
+sys.path.insert(0, os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", "tools"))
+try:
+    from chameleon import oracle
+except ImportError:  # pysigrok not installed
+    oracle = None
 
 
 async def reset(dut):
@@ -105,3 +114,29 @@ async def test_frame_length(dut):
         await RisingEdge(dut.clk)
         high += 1
     assert high == BIT_CYCLES, f"stop bit lasted {high} cycles"
+
+
+@cocotb.test(skip=oracle is None)
+async def test_sigrok_oracle(dut):
+    """The upstream sigrok uart decoder reads the TX line as the bytes sent,
+    back to back, sampled every clock."""
+    await reset(dut)
+    line = []
+
+    async def record():
+        while True:
+            await FallingEdge(dut.clk)
+            line.append(tx(dut))
+
+    recorder = cocotb.start_soon(record())
+    data = [0x00, 0xFF, 0xA5, 0x5A, 0x31, 0x80]
+    for byte in data:
+        await send(dut, byte)
+        await RisingEdge(dut.clk)
+        while busy(dut) == 1:
+            await RisingEdge(dut.clk)
+    await ClockCycles(dut.clk, BIT_CYCLES)
+    recorder.cancel()
+    clock_hz = 1e12 / CLOCK_PS
+    got = oracle.uart_bytes(line, clock_hz, clock_hz / BIT_CYCLES)
+    assert got == data, f"sigrok decoded {[hex(b) for b in got]}"
