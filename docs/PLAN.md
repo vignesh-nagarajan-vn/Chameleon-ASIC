@@ -900,12 +900,12 @@ What Claude Code cannot do: test real silicon or physical boards, make the judgm
 
 ## 16. Status
 
-**As of 2026-12-14** (day 1 started a day early; owner away, provisional defaults per rule 8)
+**As of 2026-12-14** (day 1 started a day early)
 
 - Toolchain: `scripts/setup_wsl.sh` installs everything without sudo under `~/asic` (D-17): micromamba system libraries, OSS CAD Suite, Python venv with cocotb 2.1, opam with OCaml 5.3 and Hardcaml. `~/chameleon` symlink created.
 - Tiny Tapeout template merged: `info.yaml` (8x4, 60 MHz, top module, pinout), `src/config.json` (`CLOCK_PERIOD` 16.667), `test/`, workflows, `.devcontainer/`. GDS action runs on dispatch and gate tags only; `viewer` disabled (D-18).
 - Gate G1 design: Hardcaml UART transmitter in `hw/` with expect tests, generator `hw/bin/generate.ml`, cocotb tests in `test/test.py`. Scripts `scripts/gen.sh` and `scripts/check.sh`.
-- Specs: `docs/isa.md` v1 and `docs/architecture.md` v1 drafts. Explainer `docs/explainers/01-engines-and-lanes.md`.
+- Specs: `docs/isa.md` v1 and `docs/architecture.md` v1, accepted as the baseline. Explainer `docs/explainers/01-engines-and-lanes.md`.
 - Decided by the owner: D-13 (ISA v1 baseline), D-15 (time-sliced engines), D-16 (two lanes).
 - Gate G1 result so far: `scripts/check.sh` passes (expect tests, Verilator lint, 3 cocotb tests). Local harden through udocker (`scripts/harden.sh`, no Docker, no root) completed synthesis, placement, CTS and routing at 60 MHz with no setup violations and 0 DRC and antenna violations after detailed routing. Magic DRC (step 62) was still running at the time of writing; precheck not yet run.
 - Measured: IHP SRAM macro sizes from the PDK LEF files (`docs/architecture.md` section 2). PDK `e73adb40` in `~/asic/pdk`.
