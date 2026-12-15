@@ -396,10 +396,23 @@ Pool size v0: 2 of each, so two complex protocols can run at once. Final count a
 | USB full-speed | 12 Mbit/s | 5 | Transmit feasible, receive marginal |
 | 10BASE-T | 10 Mbit/s | 6 (3 per half-bit) | Transmit and link pulses feasible; receive hard; needs external magnetics and a ±100 ppm oscillator |
 
-### 5.9 Area budget v0 (estimates)
+### 5.9 Area budget (engine block measured 2026-12-14)
 
-| Block | Estimated cells | Notes |
+Yosys synthesis to IHP SG13CMOS5L cells, typical corner, `scripts/area.sh`; reports in `docs/area/`. Detail in `docs/architecture.md` section 8.
+
+| Block | Cells | Notes |
 |---|---|---|
+| Engine block (4 time-sliced contexts, pipeline, config, debug) | 12,230 | Measured. 0.169 mm² |
+| FIFOs, 8 x (4 x 32 bits) in flops | 5,296 | Measured. 0.088 mm². Move to SRAM or 2 deep if area is short |
+| 2 lanes | 5,000 | Estimate |
+| Crossbar and pin logic | 2,500 | Estimate |
+| Host interface | 2,000 | Estimate |
+| Capture unit | 1,000 | Estimate |
+| **Logic total** | **about 28,000** | Against a guide of about 32,000. Tight: the engine block came in 50% above its estimate |
+| Program SRAM | `1P_1024x32` macro, 0.140 mm² | D-15 |
+| Data SRAM | IHP macro | For capture and packet buffers |
+
+---|---|---|
 | 4 engines | 10,000 | About 2,500 each |
 | Crossbar and pin logic | 2,000 | 24 pins |
 | Helper pool | 4,000 | 2 of each helper |
@@ -911,9 +924,9 @@ What Claude Code cannot do: test real silicon or physical boards, make the judgm
 - Gate G1: `scripts/check.sh` passes. Local harden (`scripts/harden.sh`, udocker) passes Magic DRC, LVS and antenna with 0 errors; setup slack +11.7 ns, hold slack +0.105 ns at 60 MHz; 425 standard cells. Gate-level simulation (`scripts/gl.sh`) passes 3 of 3 cocotb tests. Tiny Tapeout precheck (`scripts/precheck.sh`) pin, boundary, layer, cell name and analog checks pass; KLayout DRC result pending.
 - Measured: IHP SRAM macro sizes from the PDK LEF files (`docs/architecture.md` section 2). PDK `e73adb40` in `~/asic/pdk`.
 - Blocked: GitHub Actions refuses to start jobs ("recent account payments have failed or your spending limit needs to be increased"). Owner must fix billing; until then all checks run locally. `sigrok-cli` AppImages clash with Ubuntu 26.04 glib; the oracle needs another route (build `libsigrokdecode` against conda-forge glib).
-- Day 2 sessions: verification agent done on branch `claude/brave-davinci-47fe48` (`tools/chameleon` ISA table, assembler, model, sim; 82 tests; spec questions V-01 to V-14 in its `docs/ai-log.md`). RTL agent stopped at a usage limit on branch `claude/competent-lamarr-877d75` (engine block and part of its tests, WIP; flow tests do not compile yet; area study not run).
+- Day 2 sessions: verification agent done on branch `claude/brave-davinci-47fe48` (`tools/chameleon` ISA table, assembler, model, sim; 82 tests; spec questions V-01 to V-14 in its `docs/ai-log.md`). RTL agent finished on branch `claude/competent-lamarr-877d75`: engine block in `hw/src` aligned with ISA v1.1 (R1 to R13), with expect tests for every opcode, condition, WAIT source, timeout, stall source, the timing contract, stop and resume, the debug port and the UART example. Area study measured the engine block at 17,525 cells (0.257 mm², `docs/area/`), 50% above its estimate.
 - Owner ruled on V-01 to V-14 and the RTL gap list (D-19, `docs/isa.md` section 8). Two real disagreements: faults (model applied `x--` and side-set; RTL applied nothing; ruled: nothing) and `DIV` below 1.0 (model refused the write; RTL clamped; ruled: clamp). The model needs both changes.
-- Next: update the model to R4 and R10 and mark V-01 to V-14 resolved in `docs/ai-log.md` (verification branch); merge both branches; finish engine tests and the area study; tag `gate-g1` once KLayout DRC is confirmed.
+- Next: update the model to R4 and R10 and mark V-01 to V-14 resolved in `docs/ai-log.md` (verification branch); merge both branches; decide whether to shrink the FIFOs or move them to SRAM (area); tag `gate-g1` once KLayout DRC is confirmed.
 
 ---
 
