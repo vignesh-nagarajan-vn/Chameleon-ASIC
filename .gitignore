@@ -21,3 +21,8 @@ __pycache__/
 test/sim_build.log
 test/sim_build_gl.log
 .hypothesis/
+test/lockstep/gen/
+test/lockstep/sim_build/
+test/lockstep/results.xml
+test/lockstep/sim_build.log
+test/lockstep/__pycache__/
