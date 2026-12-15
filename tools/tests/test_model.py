@@ -1,8 +1,9 @@
 """Golden model tests. Expected values are worked out by hand from
 docs/isa.md and docs/architecture.md, not from the model's own code.
 
-Ruling R11: a start before clock 0 takes effect at the engine's slot clock
-e (divider cleared, no issue), so engine e first issues at clock e + 4."""
+Ruling R11: `make` starts engines with `Model.start_before`, as if the start
+pulse came in clock -1. It takes effect at the engine's slot clock e
+(divider cleared, no issue), so engine e first issues at clock e + 4."""
 
 from hypothesis import given, settings, strategies as st
 
@@ -361,6 +362,7 @@ def test_d20_third_host_push_is_ignored():
                   'pull block\nhalt\n')
     assert m.host_push(0, 0x11) and m.host_push(0, 0x22)
     assert not m.host_push(0, 0x33)
+    m.step()                               # visible from the next clock
     assert eng.tx == [0x11, 0x22]
     m.run(80)
     assert (eng.x, eng.y) == (0x11, 0x22)
@@ -382,8 +384,10 @@ def test_d20_push_block_stalls_on_third_word():
     m.run(200)
     assert len(eng.rx) == 2 and eng.stalled and eng.pc == 0
     assert not eng.rx_overflow
-    m.host_pop(0)
-    m.run(4)                               # one tick: the push completes
+    m.host_pop(0)                          # clock 200, engine 0's slot
+    m.run(4)
+    assert eng.stalled                     # the engine still saw it full
+    m.run(4)                               # tick at 204: the push completes
     assert len(eng.rx) == 2 and not eng.stalled and eng.pc == 1
 
 
@@ -532,8 +536,8 @@ def test_r11_start_takes_effect_at_next_slot():
     m = model.Model()
     m.load(asm.assemble_one('.program t\nl: jmp l\n').words)
     m.run(7)
-    m.start(1)    # before clock 7: next slot of engine 1 is 9
-    m.start(3)    # slot clock 7 itself
+    m.start(1)    # pulse in clock 7: next slot of engine 1 is 9
+    m.start(3)    # pulse in slot clock 7 itself: takes effect at 11
     eng1, eng3 = m.engines[1], m.engines[3]
     seen = {1: [], 3: []}
     for _ in range(12):
@@ -544,7 +548,7 @@ def test_r11_start_takes_effect_at_next_slot():
             seen[1].append(c)
         if eng3.ticks != t3:
             seen[3].append(c)
-    assert seen == {1: [13, 17], 3: [11, 15]}
+    assert seen == {1: [13, 17], 3: [15]}
 
 
 def test_r11_restart_clears_divider_and_pc():
@@ -552,9 +556,9 @@ def test_r11_restart_clears_divider_and_pc():
     m.run(40)
     assert eng.status == model.HALTED and eng.pc == 1
     eng.acc = 0x123          # leftover divider state
-    m.start(0)               # before clock 40, a slot clock of engine 0
-    c0 = m.cycle
-    assert [c - c0 for c in issue_clocks(m, eng, 16)] == [4, 8]
+    m.start(0)               # pulse in clock 40, a slot clock of engine 0
+    c0 = m.cycle             # so it takes effect at 44, first issue at 48
+    assert [c - c0 for c in issue_clocks(m, eng, 16)] == [8, 12]
     assert eng.status == model.HALTED
 
 
@@ -586,3 +590,133 @@ def test_r13_shift_carry_and_mov_fit():
     m, eng = make('set x, 0x00F0\nmov pins, ~x\nmov y, ::x\nhalt\n')
     m.run(40)
     assert eng.out == 0x0F and eng.y == 0x0F00
+
+
+# ------------------------------------------------------------ host commands
+# architecture.md 3.1: start, stop and resume are pulses in clock c that take
+# effect at the engine's first slot clock s > c; nothing executes in s.
+
+def test_reset_run_state_is_stopped():
+    m = model.Model()
+    assert all(e.status == model.STOPPED for e in m.engines)
+    assert model.STOPPED == 'STOPPED'      # names from architecture.md 3.1
+    assert model.RUN_STATE_CODE == {model.STOPPED: 0, model.RUNNING: 1,
+                                    model.HALTED: 2, model.ILLEGAL: 3,
+                                    model.STACK: 4}
+    m.run(40)
+    assert all(e.ticks == 0 for e in m.engines)
+
+
+def test_start_loads_reset_state_but_keeps_config_and_fifos():
+    m, eng = make('.side_set 1\nset x, 5\nset y, 6\nmov tmo, x\n'
+                  'lane sel 1\nset pins, 0xFF, 0x0F\nset pindirs, 0xFF, 0x03\n'
+                  'mov isr, x\nmov osr, y\nwait 1 pin 0 timeout\n'
+                  'evt irq 0x2a\npush noblock\npush noblock\npush noblock\n'
+                  'call f\nf: halt side 1\n', div=0x180)
+    m.run(200)
+    assert eng.status == model.HALTED and eng.rx_overflow and eng.irq
+    assert eng.x == 5 and eng.t == 1 and eng.stack and eng.lsel == 1
+    m.host_push(0, 0x77)         # clock 200
+    m.run(4)
+    m.start(0)                   # pulse in clock 204, own slot: s = 208
+    m.run(5)                     # through slot clock s
+    st = eng.arch_state()
+    assert st == {'pc': 0, 'x': 0, 'y': 0, 'osr': 0, 'osr_bits': 0,
+                  'isr': 0, 'isr_bits': 0, 'z': 0, 'c': 0, 't': 0,
+                  'stack': [], 'tmo': 0, 'lsel': 0, 'out': 0, 'oe': 0,
+                  'status': model.RUNNING, 'rx_overflow': False,
+                  'irq': False}
+    assert eng.irq_code == 0 and eng.acc == 0 and not eng.stalled
+    assert eng.cfg.div == 0x180 and eng.cfg.side_count == 1
+    assert eng.tx == [0x77] and len(eng.rx) == 2     # FIFOs not cleared
+
+
+def test_command_in_own_slot_waits_four_clocks():
+    m, eng = make('l: add x, 1\njmp l\n')
+    m.run(40)
+    m.stop(0)                    # pulse in clock 40, engine 0's own slot
+    ticks = tick_clocks(m, eng, 20)
+    assert ticks == [40]         # executes in 40, stops in 44
+    assert eng.status == model.STOPPED
+
+
+def test_stop_pulse_takes_effect_at_next_slot():
+    m, eng = make('l: add x, 1\njmp l\n', engine=2)
+    m.run(41)
+    m.stop(2)                    # pulse in clock 41: s = 42
+    assert tick_clocks(m, eng, 20) == []
+    assert eng.status == model.STOPPED
+
+
+def test_stop_keeps_state_and_resume_clears_divider():
+    m, eng = make('l: add x, 1\njmp l\n', div=0x180)
+    m.run(33)
+    m.stop(0)                    # pulse in clock 33: s = 36
+    m.run(4)
+    before = eng.arch_state()
+    m.run(200)
+    after = eng.arch_state()
+    assert after == before and after['status'] == model.STOPPED
+    assert eng.acc == 0x100      # left by slot 8; would skip the next slot
+    m.run(1)                     # now at clock 238
+    m.resume(0)                  # s = 240, first tick at 244
+    seen = tick_clocks(m, eng, 4 * 7)
+    # Divider cleared at 240: DIV 1.5 then ticks in slots 0, 1, 3, 4 after.
+    assert seen == [244, 248, 256, 260]
+    assert eng.status == model.RUNNING
+
+
+def test_resume_mid_delay_continues_remaining_ticks():
+    # V-17. nop issues at 4; delay ticks 8, 12 run before the stop (s = 16).
+    m, eng = make('nop [5]\nset x, 1\nhalt\n')
+    m.run(13)
+    m.stop(0)
+    m.run(37)                    # now at clock 50
+    m.resume(0)                  # s = 52; delay ticks 56, 60, 64
+    assert issue_clocks(m, eng, 40) == [68, 72]
+    assert eng.x == 1 and eng.status == model.HALTED
+
+
+def test_resume_mid_stall_reevaluates():
+    m, eng = make('.side_set 1\npull block side 1\nout x, 8\nhalt\n',
+                  pull_bits=8)
+    m.run(21)
+    assert eng.stalled
+    m.stop(0)                    # s = 24
+    m.run(23)
+    m.host_push(0, 0x5A)         # clock 44
+    m.run(20)
+    assert eng.status == model.STOPPED and eng.x == 0
+    m.resume(0)                  # clock 64: s = 68, tick at 72 completes
+    assert issue_clocks(m, eng, 20) == [76, 80]
+    assert eng.x == 0x5A
+
+
+def test_later_command_replaces_pending_one():
+    # V-16: start then stop in the same wait: only the stop happens.
+    m = model.Model()
+    m.load(asm.assemble_one('.program t\nl: jmp l\n').words)
+    m.run(1)
+    m.start(0)
+    m.run(1)
+    m.stop(0)
+    m.run(40)
+    assert m.engines[0].status == model.STOPPED
+    assert m.engines[0].ticks == 0
+
+
+def test_host_push_visible_next_clock():
+    m, eng = make('l: jmp txe, l\nset x, 1\nhalt\n')
+    m.run(8)
+    m.host_push(0, 1)            # clock 8: the jmp in clock 8 sees empty
+    # jmp at 8 loops, jmp at 12 falls through, set at 16, halt at 20.
+    assert issue_clocks(m, eng, 20) == [8, 12, 16, 20]
+
+
+def test_host_flag_write_visible_next_clock():
+    # V-20: a host flag write in clock c is seen by engines from c + 1.
+    m, eng = make('l: jmp !flag 0, l\nset x, 1\nhalt\n')
+    m.run(8)
+    m.host_write_flags(0x01, 0x01)   # clock 8: the jmp in clock 8 sees 0
+    # jmp at 8 loops, jmp at 12 falls through, set at 16, halt at 20.
+    assert issue_clocks(m, eng, 20) == [8, 12, 16, 20]
