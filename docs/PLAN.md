@@ -930,7 +930,9 @@ What Claude Code cannot do: test real silicon or physical boards, make the judgm
 - Owner ruled on V-01 to V-14 and the RTL gap list (D-19, `docs/isa.md` section 8). Two real disagreements: faults (model applied `x--` and side-set; RTL applied nothing; ruled: nothing) and `DIV` below 1.0 (model refused the write; RTL clamped; ruled: clamp). The model was changed to match, with tests that fail without each change.
 - D-20 applied in the RTL and the model (95 Python tests), merged 2026-12-14: engine block remeasured at 14,930 cells, 1,926 flops, 0.214 mm² (was 17,525, 2,462, 0.257).
 - Model engine commands follow architecture.md 3.1 (full reset on start, stop and resume, host FIFO writes visible from the next clock; 105 Python tests), merged 2026-12-14. Owner ruled on V-15 to V-20 (D-21, R14 to R19).
-- Next (day 3): apply D-21 (RTL: start keeps pins and output enables; model: the same, plus fixed command priority); build the lockstep harness that runs the RTL against the model; then lanes and the host interface.
+- D-21 applied on both sides and merged 2026-12-14 (RTL command tests in `hw/test/test_engine_cmds.ml`; 112 Python tests). R19 waits for the host flag write port. V-21 (losing pending commands clear) matches on both sides.
+- Open for the owner: should resume of a RUNNING engine do nothing (today it costs one tick)? Resume after a fault on a stalled `WAIT` (cannot happen yet).
+- Next (day 3): build the lockstep harness that runs the RTL against the model; then lanes and the host interface.
 
 ---
 
