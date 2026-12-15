@@ -66,6 +66,32 @@ State, instructions and timing: [isa.md](isa.md). Hardware per context (est.): a
 
 **Debug.** The host can halt, single-step (one tick) and resume each engine, set one breakpoint address per engine, and read PC, X, Y, ISR, OSR and status.
 
+### 3.1 Engine block interface (RTL, day 2)
+
+`hw/src/engine_block.ml` holds the four contexts, their FIFOs and config registers, and the pipeline. The host SPI block (day 3) drives these ports; the memory map in `host-interface.md` will be built on them.
+
+- **Clocks.** Clock 0 is the first clock after reset is released. Engine `e` owns slot clocks `4k + e`. `CYCLES` reads `c` in clock `c` (R8).
+- **Commands.** `start`, `stop` and `resume` are one-clock pulses per engine. A command in clock `c` takes effect in the engine's first slot clock `s > c`. There, start loads the reset state of isa.md section 1 (`PC = ENTRY`, prior input sample 0, all other context state 0) and sets RUNNING; resume sets RUNNING and clears the divider accumulator; stop sets STOPPED and keeps all state. Nothing executes in `s`; the first issue after start or resume is at `s + 4` (R11). Start clears the sticky `IRQ` and `RX_OVERFLOW` bits but not the FIFOs; `fifo_clear` empties both FIFOs of an engine.
+- **Run states** (STATUS bits 2:0): 0 STOPPED (after reset), 1 RUNNING, 2 HALTED, 3 ILLEGAL, 4 STACK.
+- **Pins.** An engine's pin and output-enable registers change at the end of the slot clock `c`, so the block output shows them from `c + 1`; the crossbar register adds one clock (pad at `c + 2`). The block samples `pins_in` in the slot clock; the crossbar supplies the 3 clocks of input latency.
+- **FIFOs.** 4 x 32 bits each. A host push or pop in clock `c` is visible to the engine from `c + 1`, and an engine pop or push in its slot clock is visible to the host from the next clock. A push to a full FIFO is ignored.
+- **Program memory.** One single-port read per clock: the fetch for the next slot's engine. A host write takes the port only in a clock where that engine will not execute (not RUNNING, or a start or stop is pending), and is acknowledged in that clock.
+
+Config registers, per engine (written with `cfg_engine`, `cfg_addr`, 32-bit `cfg_data`; reset values per R9):
+
+| Addr | Bits |
+|---|---|
+| 0 | `ENTRY` 9:0 |
+| 1 | `WRAP_BOTTOM` 9:0, `WRAP_TOP` 25:16 |
+| 2 | `DIV` 23:0 (stored as written, below 1.0 acts as 1.0, R10) |
+| 3 | `OUT_RIGHT` 0, `IN_RIGHT` 1, `AUTOPULL` 2, `AUTOPUSH` 3, `PULL_BITS` 5:4, `PUSH_BITS` 7:6 (0: 32, 1: 8, 2: 16, 3: 32), `SIDE_BASE` 10:8, `SIDE_COUNT` 13:12, `OUT_BASE` 18:16, `IN_BASE` 22:20 |
+
+Debug read port (`dbg_engine`, `dbg_reg`, combinational): 0 `PC`, 1 `X`, 2 `Y`, 3 `OSR`, 4 `ISR`, 5 STATUS, 6 `TMO`, 7 `IRQ_CODE` in 15:8 and delay ticks left in 4:0. STATUS: 2:0 run state, 3 stalled, 4 `Z`, 5 `C`, 6 `T`, 7 `LSEL`, 13:8 `osr_bits`, 21:16 `isr_bits`, 25:24 stack depth, 26 `RX_OVERFLOW`, 27 `IRQ`.
+
+Trace port (for lockstep): in each clock, `trace_tick` marks a tick of the slot's engine, `trace_issue` the first evaluation of an instruction, `trace_retire` its completion, with `trace_engine` and `trace_pc`.
+
+Not yet built: single-step, breakpoints, `FIFO_LINK`, and host writes to the event flags (R12).
+
 ## 4. Lanes
 
 Two identical lanes. An engine addresses one lane at a time (`LSEL`). Any engine may use any lane.
@@ -160,16 +186,26 @@ SPI target, mode 0, `HOST_CS_N`, `HOST_SCK`, `HOST_MOSI` on `ui_in[7:5]`, `HOST_
 
 Samples up to 8 selected pins into data SRAM every `CAP_DIV` clocks, with a trigger on a pin pattern, an edge or an event flag, pre- and post-trigger depth, and a change-only mode that stores (value, time delta) pairs. Details on day 5.
 
-## 8. Area plan (est., to be replaced by the area study)
+## 8. Area (measured for the engine block)
 
-| Block | Cells (est.) |
-|---|---|
-| Engine pipeline (decode, ALU, shifter) | 2,500 |
-| 4 engine contexts | 6,000 |
-| 2 lanes | 5,000 |
-| FIFOs (in flops) | 3,000 |
-| Crossbar and input conditioning | 2,500 |
-| Host interface, config, debug | 2,500 |
-| Capture | 1,000 |
-| **Total** | **22,500** against about 32,000 |
-| Program SRAM, data SRAM | IHP macros, sizes from the area study |
+Yosys 0.71 synthesis mapped to the IHP SG13CMOS5L standard cells, typical corner (`sg13cmos5l_stdcell_typ_1p20V_25C.lib`), with `scripts/area.sh`. Reports: `docs/area/`. Cell counts are before placement, so they exclude clock tree, buffering and fill.
+
+| Block | Cells | Flops | Area (mm²) | Source |
+|---|---|---|---|---|
+| Engine block: 4 contexts, pipeline, config, FIFOs | 17,525 | 2,462 | 0.257 | measured |
+| of which 8 FIFOs (4 x 32 bits each) | 5,296 | 1,080 | 0.088 | measured (8 x one FIFO) |
+| of which contexts, pipeline, config, debug | about 12,230 | 1,382 | 0.169 | difference |
+| Gate G1 top (UART) | 201 | 45 | 0.004 | measured, replaced later |
+| 2 lanes | 5,000 | | | est. |
+| Crossbar and input conditioning | 2,500 | | | est. |
+| Host interface | 2,000 | | | est. |
+| Capture | 1,000 | | | est. |
+| **Total** | **about 28,000** against about 32,000 | | | |
+| Program SRAM `1P_1024x32` | macro | | 0.140 | LEF |
+
+Findings:
+
+- The engine block alone is 55% of the cell guide, against an estimate of 11,500 (pipeline, contexts and FIFOs). Contexts and pipeline came in at about 12,200 against 8,500; the FIFOs at 5,300 against 3,000.
+- Flops are 47% of the block's area: one `dfrbpq_1` is about 49 um².
+- The largest levers, for the owner to decide: FIFOs in data SRAM or 2 deep (saves up to 0.088 mm²), and fewer contexts (D-04).
+
