@@ -6,7 +6,7 @@
 #   4. cocotb tests (RTL)
 #   5. Python model tests
 #   6. Lockstep: RTL engine block against the golden model (default run)
-# Later stages (sigrok oracle, formal) are added as they land.
+# The sigrok oracle runs inside the Python and cocotb tests.
 set -euo pipefail
 source "$(dirname "${BASH_SOURCE[0]}")/env.sh"
 
@@ -37,6 +37,11 @@ fi
 if [ -d test/lockstep ]; then
   step "lockstep (RTL engine block against the golden model)"
   bash scripts/lockstep.sh
+fi
+
+if [ -d formal ]; then
+  step "formal (SymbiYosys)"
+  bash scripts/formal.sh
 fi
 
 echo

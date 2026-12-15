@@ -1,0 +1,22 @@
+#!/usr/bin/env bash
+# Formal checks (PLAN section 6, level L3): generate the Verilog under proof,
+# then run every SymbiYosys task in formal/*/*.sby. Fails if any task fails.
+set -eu
+source "$(dirname "$0")/env.sh"
+
+mkdir -p formal/build
+(cd hw && dune exec --no-print-directory ./bin/generate.exe engine_fifo) > formal/build/engine_fifo.v
+
+fail=0
+for sby in formal/*/*.sby; do
+  dir=$(dirname "$sby")
+  name=$(basename "$sby" .sby)
+  echo "-- $sby"
+  if ! (cd "$dir" && sby -f "$name.sby" > "../build/$name.log" 2>&1); then
+    fail=1
+    grep -E "DONE|FAIL|Assert|summary" "formal/build/$name.log" | tail -20
+  else
+    grep -E "DONE" "formal/build/$name.log" | tail -4
+  fi
+done
+exit $fail

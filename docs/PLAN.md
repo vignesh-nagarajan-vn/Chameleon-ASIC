@@ -933,6 +933,8 @@ What Claude Code cannot do: test real silicon or physical boards, make the judgm
 - Model engine commands follow architecture.md 3.1 (full reset on start, stop and resume, host FIFO writes visible from the next clock; 105 Python tests), merged 2026-12-14. Owner ruled on V-15 to V-20 (D-21, R14 to R19).
 - D-21 applied on both sides and merged 2026-12-14 (RTL command tests in `hw/test/test_engine_cmds.ml`; 112 Python tests). R19 waits for the host flag write port. V-21 (losing pending commands clear) matches on both sides.
 - Provisional, for the owner to confirm: D-22 (R20, R21 in isa.md section 8).
+- Lockstep harness merged (`test/lockstep/`, `scripts/lockstep.sh`, in check.sh): about 46,000 clocks of directed and random programs with RTL and model in agreement; a self-check confirms it catches injected model bugs. Spec gaps V-22 (undocumented engine block ports) and V-23 (trace port on faults) are provisional.
+- Formal (`formal/`, `scripts/formal.sh`, in check.sh): the engine FIFO is proven against a shadow queue for all inputs (SymbiYosys, `abc pdr`), with cover points for every edge case. Breaking the shadow queue makes the proof fail.
 - Next (day 3): build the lockstep harness that runs the RTL against the model; then lanes and the host interface.
 
 ---

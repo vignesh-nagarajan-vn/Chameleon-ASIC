@@ -26,3 +26,6 @@ test/lockstep/sim_build/
 test/lockstep/results.xml
 test/lockstep/sim_build.log
 test/lockstep/__pycache__/
+formal/build/
+formal/*/*_prove/
+formal/*/*_cover/
