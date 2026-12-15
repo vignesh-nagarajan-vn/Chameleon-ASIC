@@ -14,7 +14,7 @@ mkdir -p "$out"
 
 (cd hw && dune build 2>&1)
 (cd hw && dune exec --no-print-directory ./bin/generate.exe engine_block) > "$work/engine_block.v"
-(cd hw && dune exec --no-print-directory ./bin/generate.exe fifo4) > "$work/fifo4.v"
+(cd hw && dune exec --no-print-directory ./bin/generate.exe engine_fifo) > "$work/engine_fifo.v"
 
 synth() { # name top verilog
   local name=$1 top=$2 src=$3
@@ -37,6 +37,6 @@ synth() { # name top verilog
 }
 
 synth engine_block chameleon_engine_block "$work/engine_block.v"
-synth fifo4 chameleon_fifo4 "$work/fifo4.v"
+synth engine_fifo chameleon_engine_fifo "$work/engine_fifo.v"
 synth top tt_um_vignesh_nagarajan_vn_chameleon src/chameleon.v
 rm -rf "$work"

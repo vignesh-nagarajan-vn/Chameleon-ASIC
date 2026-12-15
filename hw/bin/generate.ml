@@ -4,7 +4,7 @@
                               to src/chameleon.v)
    generate.exe engine_block  The engine block alone, for the area study
                               (scripts/area.sh). Not part of the chip yet.
-   generate.exe fifo4         One 4 x 32 FIFO, for the area breakdown. *)
+   generate.exe engine_fifo   One engine FIFO (2 x 32), for the area breakdown. *)
 
 open! Core
 open! Hardcaml
@@ -28,9 +28,9 @@ let () =
     let circuit = C.create_exn ~name:S.module_name S.create in
     print_string header;
     Rtl.print Verilog circuit
-  | [ "fifo4" ] ->
-    let module C = Circuit.With_interface (Fifo4.I) (Fifo4.O) in
-    let circuit = C.create_exn ~name:"chameleon_fifo4" Fifo4.create in
+  | [ "engine_fifo" ] ->
+    let module C = Circuit.With_interface (Engine_fifo.I) (Engine_fifo.O) in
+    let circuit = C.create_exn ~name:"chameleon_engine_fifo" Engine_fifo.create in
     print_string header;
     Rtl.print Verilog circuit
   | args -> raise_s [%message "unknown arguments" (args : string list)]
