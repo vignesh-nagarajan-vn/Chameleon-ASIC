@@ -1,0 +1,15 @@
+; UART transmit, 8N1, LSB first. The worked example of docs/isa.md section 6.
+; One tick = half a bit: DIV = 60e6 / (4 * 2 * baud) slots.
+; Config: SIDE_BASE = 0, OUT_BASE = 0 (engine pin 0 is TX), PULL_BITS = 8,
+; OUT_RIGHT = 1.
+.program uart_tx
+.side_set 1
+    set pindirs, 1, 1 side 1   ; drive engine pin 0 (needed when TX goes to a bidirectional pin)
+.wrap_target
+    pull block      side 1     ; idle high until a byte arrives
+    set x, 7        side 0 [1] ; start bit: 2 ticks
+bitloop:
+    out pins, 1                ; data bit: out + jmp = 2 ticks
+    jmp x--, bitloop
+    nop             side 1     ; stop bit: this tick plus the next pull
+.wrap
