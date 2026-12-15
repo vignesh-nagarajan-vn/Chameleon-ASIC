@@ -75,14 +75,15 @@ ln -s "/mnt/c/Users/<you>/Projects/Jane Street ASIC Comp" ~/chameleon
 wsl.exe -d Ubuntu bash -lc "source ~/asic/env.sh && cd ~/chameleon && <command>"
 ```
 
-Scripts (`gl.sh` and `mutate.py` are still planned):
+Scripts (`mutate.py` is still planned):
 
 | Script | Does |
 | --- | --- |
 | `scripts/gen.sh` | Build Hardcaml, regenerate `src/chameleon.v` |
 | `scripts/check.sh` | Generation, expect tests, cocotb, sigrok oracle, formal. Must pass before commit |
-| `scripts/harden.sh` | Local LibreLane harden plus precheck, area and timing summary |
+| `scripts/harden.sh` | Local LibreLane harden (Docker or udocker), then warnings and stats |
 | `scripts/gl.sh` | Gate-level simulation of the last hardened netlist |
+| `scripts/precheck.sh` | Tiny Tapeout precheck on the last local harden (KLayout venv, magic through udocker) |
 | `scripts/mutate.py` | Mutation testing run and report |
 
 Full environment setup is in PLAN section 10.
