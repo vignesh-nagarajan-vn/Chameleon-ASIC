@@ -23,9 +23,12 @@ The matrix in `architecture.md` section 4.4 shows each block serving several pro
 
 ## Why the engines take turns (D-15)
 
-Program memory sits in an SRAM macro, a dense block of memory the foundry provides. An SRAM macro can do one read per clock. Four engines each wanting one instruction per clock would need four macros, and four do not fit next to everything else on our 1 mm².
+Program memory sits in an SRAM macro, a dense block of memory the foundry provides. An SRAM macro can do one read per clock. Four engines each wanting one instruction per clock would need four macros. Measured from the PDK: four 256-word macros take 0.198 mm², one shared 1024-word macro takes 0.140 mm². The difference is about 6% of our 1 mm² die, so this is a real trade-off, not a forced choice:
 
-So the four engines share one pipeline and take turns: engine 0 runs on clock 0, engine 1 on clock 1, and so on. Each engine gets one instruction every 4 clocks, which is 15 million instructions per second at 60 MHz.
+- **Taking turns:** less area, one shared memory that long and short programs split freely, 15 million instructions per second per engine.
+- **Independent engines:** 4x the instruction rate per engine, but each program is capped at 256 words, and there are four decoders and ALUs instead of one.
+
+The recommendation is taking turns, because the lanes already handle anything that needs per-bit speed. The four engines share one pipeline: engine 0 runs on clock 0, engine 1 on clock 1, and so on. Each engine gets one instruction every 4 clocks, which is 15 million instructions per second at 60 MHz.
 
 Is that enough? USB low-speed sends a bit every 40 clocks, which is 10 engine instructions per bit, and the lane does the per-bit work anyway. SPI at 7.5 MHz needs 2 instructions per bit. UART and I2C are far slower.
 

@@ -34,9 +34,21 @@ Four engine contexts share one execution pipeline, round-robin. Engine `e` owns 
 
 Why:
 
-- Program memory is one single-port SRAM macro. It can serve one fetch per clock, so four engines at full rate would need four macros, which do not fit in 8x4 next to the logic (est.).
+- A single-port SRAM macro serves one fetch per clock. Four engines at full rate need four macros (or two dual-port ones).
 - One decoder, one ALU and one shifter serve all four engines. Each context is only its registers.
+- One shared 1024-word memory lets a long program (USB) and short ones (UART) share space instead of each engine having a fixed quarter.
 - Engines stay cycle-exact: an engine's slot timing never depends on what the others do.
+
+Measured macro sizes (IHP SG13CMOS5L LEF files, PDK `e73adb40`, against a die of about 1.0 mm²):
+
+| Option | Macros | Area |
+|---|---|---|
+| Time-sliced (this proposal) | 1 x `1P_1024x32` (416.6 x 336.5 um) | 0.140 mm² |
+| Time-sliced, smaller | 1 x `1P_512x32` (416.6 x 191.3 um) | 0.080 mm² |
+| Independent, 256 words each | 4 x `1P_256x32` (416.6 x 118.8 um) | 0.198 mm² |
+| Independent, 2 dual-port | 2 x `2P_256x32` (702.8 x 137.0 um) | 0.193 mm² |
+
+So independent engines cost about 0.06 mm² more SRAM (6% of the die) plus three more decoders and ALUs, and give each engine 4x the instruction rate but a fixed 256-word program space. The memory cost alone does not decide it; the logic cost comes from the area study. This is why D-15 is the owner's call.
 
 Bit-rate work that needs more than 15 M instructions per second runs in the lanes, which operate every clock.
 
