@@ -180,7 +180,7 @@ Each engine has 8 input selects and each lane 2, each choosing any of the 13 inp
 
 ## 6. Host interface
 
-SPI target, mode 0, `HOST_CS_N`, `HOST_SCK`, `HOST_MOSI` on `ui_in[7:5]`, `HOST_MISO` on `uo_out[7]`, `HOST_IRQ` on `uo_out[6]`. SCK up to 10 MHz, sampled with the 60 MHz clock. Frame: 1 command byte, 16-bit address, data with auto-increment. Commands, memory map and register layout: `host-interface.md` (day 3), based on PLAN.md section 5.5.
+SPI target, mode 0, `HOST_CS_N`, `HOST_SCK`, `HOST_MOSI` on `ui_in[7:5]`, `HOST_MISO` on `uo_out[7]`, `HOST_IRQ` on `uo_out[6]`. SCK up to 5 MHz (provisional, D-23), sampled with the 60 MHz clock. Frame: 1 command byte (READ or WRITE), 16-bit word address, 32-bit data words with auto-increment. Commands, memory map and register layout: `docs/host-interface.md`.
 
 ## 7. Capture
 

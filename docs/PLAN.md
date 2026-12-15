@@ -896,6 +896,7 @@ For any Claude Code session working in this repo.
 | D-20 | TX and RX FIFOs are 2 entries deep, not 4 | Decided | 2026-12-14 | Engine block measured 50% over estimate. Chosen over SRAM FIFOs (more design work, shares the memory port) and fewer engines (costs flexibility). The host refills more often; `FIFO_LINK` bridges keep working. Deeper FIFOs return if area is left at the end |
 | D-21 | ISA v1.2 rulings R14 to R19 on engine commands (V-15 to V-20): start keeps pins and output enables; pending commands by fixed priority start, stop, resume; and four others | Decided | 2026-12-14 | `docs/isa.md` section 8. V-16 was a real disagreement, ruled for the RTL. V-18 changes both sides |
 | D-22 | R20 and R21: resume of a running engine costs one tick; resume after a fault keeps the stall state | Provisional | 2026-12-14 | Owner away and asked not to be asked for an hour. Defaults keep what both sides already built. Owner to confirm |
+| D-23 | Host interface v0.1 (`docs/host-interface.md`): two commands (READ, WRITE), 32-bit word addressing, memory-mapped engine control and FIFO ports, SCK at most 5 MHz | Provisional | 2026-12-14 | Owner away. 5 MHz instead of PLAN's 10 MHz because MISO lags a falling SCK by about 4 clocks of synchronizer and output register. Owner to confirm |
 
 ---
 
