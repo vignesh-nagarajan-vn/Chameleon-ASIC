@@ -558,7 +558,7 @@ let step
             [ nx.state <--. state_stopped ]
             [ if_
                 cmd_resume
-                [ nx.state <--. state_running ]
+                [ nx.state <--. state_running; nx.acc <--. 0 ]
                 [ when_ running [ nx.acc <-- acc_next ]
                 ; when_
                     tick
