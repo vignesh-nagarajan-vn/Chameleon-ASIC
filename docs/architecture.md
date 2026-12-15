@@ -1,6 +1,6 @@
 # Chameleon architecture v1
 
-**Status: draft for owner review**, together with [isa.md](isa.md). Numbers marked "est." are estimates until the area study replaces them with synthesis results (rule: measure, do not guess).
+**Status: v1 baseline, accepted by the owner on 2026-12-14** (D-15, D-16), together with [isa.md](isa.md). Numbers marked "est." are estimates until the area study replaces them with synthesis results (rule: measure, do not guess).
 
 ## 1. Overview
 
@@ -28,7 +28,7 @@ Two levels of work:
 
 This split is what PIO lacks. A PIO state machine spends instructions on every bit, so CRC and stuffing at USB rates are out of reach. A PRU is a full CPU but has no bit-level hardware either.
 
-## 2. Execution model (provisional decision D-15)
+## 2. Execution model (decision D-15)
 
 Four engine contexts share one execution pipeline, round-robin. Engine `e` owns issue slot `e` of every 4 clocks, so each engine can issue up to 15 M instructions per second at 60 MHz.
 
@@ -48,7 +48,7 @@ Measured macro sizes (IHP SG13CMOS5L LEF files, PDK `e73adb40`, against a die of
 | Independent, 256 words each | 4 x `1P_256x32` (416.6 x 118.8 um) | 0.198 mm² |
 | Independent, 2 dual-port | 2 x `2P_256x32` (702.8 x 137.0 um) | 0.193 mm² |
 
-So independent engines cost about 0.06 mm² more SRAM (6% of the die) plus three more decoders and ALUs, and give each engine 4x the instruction rate but a fixed 256-word program space. The memory cost alone does not decide it; the logic cost comes from the area study. This is why D-15 is the owner's call.
+So independent engines cost about 0.06 mm² more SRAM (6% of the die) plus three more decoders and ALUs, and give each engine 4x the instruction rate but a fixed 256-word program space. The memory cost alone does not decide it; the logic cost comes from the area study. The owner chose time-slicing (D-15).
 
 Bit-rate work that needs more than 15 M instructions per second runs in the lanes, which operate every clock.
 

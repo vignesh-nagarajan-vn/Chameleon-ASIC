@@ -873,10 +873,10 @@ For any Claude Code session working in this repo.
 | D-10 | Working copy in `Projects\Jane Street ASIC Comp`, tools in WSL2 | Decided | 2026-12-04 | Owner kept the local name with spaces; WSL works through the `~/chameleon` symlink (section 10.1) |
 | D-11 | Commits without AI co-author trailers; AI use disclosed in the write-up | Decided | 2026-12-04 | Owner preference |
 | D-12 | Golden model, assembler and host driver in Python | Decided | 2026-12-04 | Independent from the Hardcaml RTL; assembler also runs in MicroPython on the demo board |
-| D-13 | ISA v1 encoding | Proposed | 2026-12-14 | Draft in `docs/isa.md`. Owner review before engine RTL starts |
+| D-13 | ISA v1 encoding | Decided | 2026-12-14 | Owner accepted `docs/isa.md` v1 as the baseline. Changes follow the spec-first rule |
 | D-14 | Compressed schedule: sprint Dec 15 to 20, fully done by Dec 24, submit by Jan 16 | Decided | 2026-12-04 | Owner commits full Claude usage to the sprint (section 9) |
-| D-15 | Engine execution model: 4 engine contexts time-sliced on one pipeline, one issue slot per engine every 4 clocks (15 M instructions/s each) | Provisional | 2026-12-14 | Measured: one `1P_1024x32` macro is 0.140 mm², four `1P_256x32` are 0.198 mm² (`docs/architecture.md` section 2). Trade: area and a shared program pool against 4x per-engine instruction rate. Bit-rate work moves to lanes either way. Owner to confirm with D-13 |
-| D-16 | Helpers grouped into 2 identical lanes (CRC, stuffer, codec, DPLL, sync each) instead of a free pool | Provisional | 2026-12-14 | Simpler routing and verification; still protocol neutral (`docs/architecture.md` section 4) |
+| D-15 | Engine execution model: 4 engine contexts time-sliced on one pipeline, one issue slot per engine every 4 clocks (15 M instructions/s each) | Decided | 2026-12-14 | Measured: one `1P_1024x32` macro is 0.140 mm², four `1P_256x32` are 0.198 mm² (`docs/architecture.md` section 2). Trade: area and a shared program pool against 4x per-engine instruction rate. Bit-rate work moves to lanes either way. Owner chose time-slicing |
+| D-16 | Helpers grouped into 2 identical lanes (CRC, stuffer, codec, DPLL, sync each) instead of a free pool | Decided | 2026-12-14 | Simpler routing and verification; still protocol neutral (`docs/architecture.md` section 4) |
 | D-17 | Toolchain installed in user space (micromamba, opam binary, OSS CAD Suite), no sudo | Decided | 2026-12-14 | Owner chose not to run `apt` or set up Docker before going away. `scripts/setup_wsl.sh` |
 | D-18 | GDS action runs on manual dispatch and on `gate-*`, `harden-*`, `rtl-freeze` tags only; `viewer` job disabled | Decided | 2026-12-14 | Private repo Actions budget (section 10.10). Owner approved pushing and using Actions for G1 |
 
@@ -906,8 +906,7 @@ What Claude Code cannot do: test real silicon or physical boards, make the judgm
 - Tiny Tapeout template merged: `info.yaml` (8x4, 60 MHz, top module, pinout), `src/config.json` (`CLOCK_PERIOD` 16.667), `test/`, workflows, `.devcontainer/`. GDS action runs on dispatch and gate tags only; `viewer` disabled (D-18).
 - Gate G1 design: Hardcaml UART transmitter in `hw/` with expect tests, generator `hw/bin/generate.ml`, cocotb tests in `test/test.py`. Scripts `scripts/gen.sh` and `scripts/check.sh`.
 - Specs: `docs/isa.md` v1 and `docs/architecture.md` v1 drafts. Explainer `docs/explainers/01-engines-and-lanes.md`.
-- New provisional decisions: D-15 (time-sliced engines), D-16 (two lanes). D-13 proposed.
-- Owner to review: `docs/isa.md` and `docs/architecture.md` (D-13, D-15, D-16) before engine RTL starts.
+- Decided by the owner: D-13 (ISA v1 baseline), D-15 (time-sliced engines), D-16 (two lanes).
 - Blocked: local hardening (Docker Desktop not running, WSL integration off). G1 harden runs on GitHub Actions instead. `sigrok-cli` not installed yet (AppImage fallback in the setup script).
 - Next: G1 result on Actions; area study (needs the PDK); start the verification agent session from the specs once the ISA is reviewed.
 

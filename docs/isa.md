@@ -1,6 +1,6 @@
 # Chameleon ISA v1
 
-**Status: draft for owner review (decision D-13).** Accepted parts become binding when the owner signs off. Until then, treat every item as provisional.
+**Status: v1 baseline, accepted by the owner on 2026-12-14 (decision D-13).** Changes follow the spec-first rule and are logged in `docs/ai-log.md`.
 
 This document is the contract between the RTL agent and the verification agent. Both build from it alone. If something here is ambiguous, fix this file first, then the code (logged in `docs/ai-log.md`).
 
@@ -285,8 +285,8 @@ bitloop:
 
 Every bit lasts exactly 2 ticks. The stop bit is the `nop` tick plus the `pull` tick; if no byte is waiting, `pull` stalls and the line stays idle. The library version of this program is checked against sigrok's UART decoder.
 
-## 7. Open questions for review
+## 7. Decisions behind this ISA
 
-1. Engine execution model (D-15): 4 engines time-sliced on one pipeline, one slot every 4 clocks (15 M instructions per second each), so one single-port SRAM can feed all of them. Alternative: 4 independent engines at 60 M instructions per second, needing 4 memories.
-2. Two lanes with fixed internals (CRC, stuffer, codec, DPLL each) instead of a free pool of helpers. Simpler routing; still protocol neutral.
+1. Engines are time-sliced on one pipeline, one slot every 4 clocks (D-15).
+2. Helpers are grouped into two identical lanes (D-16).
 3. `x--` decrements whether or not the jump is taken (PIO semantics).
