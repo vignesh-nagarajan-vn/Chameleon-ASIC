@@ -308,12 +308,18 @@ class Engine:
     def _tick(self, sample):
         self.ticks += 1
         self.sample = sample
+        tr = self.m.trace
+        tr['tick'] = 1
+        tr['pc'] = self.pc
         try:
             if self.delay_left > 0:
                 self.delay_left -= 1     # delay ticks change nothing
                 return
             issue = not self.stalled
             if issue:
+                # Trace: the first evaluation of the word at PC, faults
+                # included (V-23).
+                tr['issue'] = 1
                 d = isa.decode(self.m.mem[self.pc])
                 if d['illegal'] is not None:
                     self._halt(ILLEGAL, d['illegal'])
@@ -328,8 +334,12 @@ class Engine:
             if self.status in (RUNNING, HALTED):
                 self._side_set(d)
             if self.status != RUNNING:
+                # Trace: HALT completes and retires; a STACK fault has no
+                # effect and does not retire (V-23).
+                tr['retire'] = 1 if self.status == HALTED else 0
                 return
             if done:
+                tr['retire'] = 1
                 self.stalled = False
                 self.delay_left = d['delay']
             else:
@@ -778,6 +788,30 @@ class Engine:
             else:
                 self.x = r
 
+    def debug_read(self, reg):
+        """Debug read port, architecture.md 3.1 (dbg_reg 0 to 7)."""
+        if reg == 0:
+            return self.pc
+        if reg == 1:
+            return self.x
+        if reg == 2:
+            return self.y
+        if reg == 3:
+            return self.osr
+        if reg == 4:
+            return self.isr
+        if reg == 5:
+            return (RUN_STATE_CODE[self.status]
+                    | int(self.stalled) << 3 | self.z << 4 | self.c << 5
+                    | self.t << 6 | self.lsel << 7 | self.osr_bits << 8
+                    | self.isr_bits << 16 | len(self.stack) << 24
+                    | int(self.rx_overflow) << 26 | int(self.irq) << 27)
+        if reg == 6:
+            return self.tmo
+        if reg == 7:
+            return (self.irq_code << 8) | self.delay_left
+        raise ValueError('debug register %d' % reg)
+
     def arch_state(self):
         """Architectural state for lockstep comparison."""
         return {
@@ -802,6 +836,9 @@ class Model:
         self.flags = 0
         self.cycle = 0
         self.irqs = []
+        # What the slot engine did in the last clock (arch 3.1 trace port).
+        self.trace = {'tick': 0, 'issue': 0, 'retire': 0, 'engine': 0,
+                      'pc': 0}
         self.lanes = [LaneStub(), LaneStub()]
         self.engines = [Engine(self, e) for e in range(4)]
         self.pad_in = [0, 0, 0, 0]
@@ -913,6 +950,8 @@ class Model:
         c = self.cycle
         e = c & 3
         self._eng_set = self._eng_clr = 0
+        self.trace = {'tick': 0, 'issue': 0, 'retire': 0, 'engine': e,
+                      'pc': 0}
         self.engines[e].slot(self._in_hist[e][0], c)
         for k in range(4):
             eng = self.engines[k]
