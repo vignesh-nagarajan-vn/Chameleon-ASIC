@@ -1,0 +1,292 @@
+# Chameleon ISA v1
+
+**Status: draft for owner review (decision D-13).** Accepted parts become binding when the owner signs off. Until then, treat every item as provisional.
+
+This document is the contract between the RTL agent and the verification agent. Both build from it alone. If something here is ambiguous, fix this file first, then the code (logged in `docs/ai-log.md`).
+
+Companion: [architecture.md](architecture.md) describes the blocks the instructions act on (engines, lanes, crossbar, host interface).
+
+## 1. Machine model
+
+Each of the 4 engines has this architectural state:
+
+| State | Width | Reset value | Notes |
+|---|---|---|---|
+| `PC` | 10 | `ENTRY` register | Absolute word address in program memory |
+| `X`, `Y` | 16 | 0 | General registers |
+| `OSR` | 32 | 0 | Output shift register |
+| `osr_bits` | 6 | 0 | Bits left in `OSR` (0 to 32). `OSRE` means `osr_bits == 0` |
+| `ISR` | 32 | 0 | Input shift register |
+| `isr_bits` | 6 | 0 | Bits shifted into `ISR` since the last push (saturates at 32) |
+| Flags `Z`, `C` | 1 each | 0 | Set by ALU instructions only |
+| Flag `T` | 1 | 0 | Timeout flag (section 4.3) |
+| Stack | 2 x 10 | empty | Return addresses for `CALL` and `RET` |
+| `TMO` | 16 | 0 | Timeout reload value |
+| `LSEL` | 1 | 0 | Lane this engine's lane instructions address (0 or 1) |
+| Engine pins | 8 out, 8 oe, 8 in | out 0, oe 0 | Engine-local pin numbers 0 to 7. The crossbar maps them to chip pins |
+
+Per-engine configuration registers, written by the host (see `host-interface.md`): `ENTRY`, `WRAP_BOTTOM`, `WRAP_TOP`, `DIV` (16.8 clock divider), `OUT_RIGHT` and `IN_RIGHT` (shift directions), `PULL_BITS` and `PUSH_BITS` (8, 16 or 32), `AUTOPULL`, `AUTOPUSH`, `SIDE_BASE` and `SIDE_COUNT` (0 to 3), `OUT_BASE`, `IN_BASE`.
+
+Shared state: 8 event flags `F0` to `F7`, a free-running 32-bit cycle counter `CYCLES`, and the two lanes.
+
+Pin arithmetic on engine pins wraps modulo 8. For example `OUT_BASE = 6` with `OUT pins, 4` drives pins 6, 7, 0, 1.
+
+## 2. Time
+
+**Tick.** Each engine runs on ticks from its own fractional divider. `DIV` is a 16.8 fixed-point value, at least `1.0` (`0x000100`). The divider is evaluated once per issue slot (architecture.md section 2: one slot per engine every 4 clocks, provisional D-15):
+
+```
+when the engine starts: acc = 0
+each slot:
+  if acc < 0x100: tick = 1; acc = acc + DIV - 0x100
+  else:           tick = 0; acc = acc - 0x100
+```
+
+The average tick period is exactly `DIV` slots. Example: `DIV = 0x0001_80` (1.5) ticks in slots 0, 1, 3, 4, 6, 7 and so on.
+
+**Timing contract.** An instruction issues on a tick. If it does not stall, the next instruction issues exactly `1 + delay` ticks later. If it stalls, it re-evaluates its condition on every following tick; on the tick it completes, the `delay` count starts. Delay ticks never change pins or state.
+
+**Visibility.** Pin and state changes made by an instruction issued at tick `t` are visible to the same engine at tick `t + 1`. The latency from issue to chip pad, and from chip pad to engine input, is fixed and given in architecture.md section 5.
+
+**Sampling.** An engine samples its 8 inputs once per tick, at issue. Conditions that depend on edges compare the sample at this tick with the sample at the previous tick of the same engine.
+
+## 3. Instruction format
+
+Every instruction is 32 bits.
+
+| Bits | Field | Meaning |
+|---|---|---|
+| 31:27 | `op` | Opcode (table below) |
+| 26:22 | `delay` | 0 to 31 extra ticks after the instruction completes |
+| 21 | `ss_en` | 1: apply side-set this instruction |
+| 20:18 | `ss` | Side-set values for up to `SIDE_COUNT` pins from `SIDE_BASE` (bit 18 to the first pin) |
+| 17:0 | operands | Opcode specific |
+
+Side-set drives the selected engine pin outputs at the tick the instruction issues, even if the instruction then stalls. Side-set takes priority over the instruction's own write to the same pin. Side-set bits above `SIDE_COUNT` are ignored.
+
+### Opcode map
+
+| op | Mnemonic | op | Mnemonic |
+|---|---|---|---|
+| 0 | `NOP` | 16 | `ADD` |
+| 1 | `JMP` | 17 | `SUB` |
+| 2 | `CALL` | 18 | `AND` |
+| 3 | `RET` | 19 | `OR` |
+| 4 | `WAIT` | 20 | `XOR` |
+| 5 | `SET` | 21 | `SHL` |
+| 6 | `OUT` | 22 | `SHR` |
+| 7 | `IN` | 23 | `CMP` |
+| 8 | `MOV` | 24 to 29 | reserved |
+| 9 | `PULL` | 30 | `HALT` |
+| 10 | `PUSH` | 31 | reserved |
+| 11 | `LANE` | | |
+| 12 | `EVT` | | |
+| 13 to 15 | reserved | | |
+
+**Reserved encodings** (reserved opcodes, reserved operand values) halt the engine with status `ILLEGAL` and do not change any other state. The host sees this in the engine status register.
+
+## 4. Instructions
+
+Notation: `imm16` is bits 15:0, `addr` is bits 9:0, `idx` is bits 12:10.
+
+### 4.1 Flow
+
+| Instruction | Operands | Behavior |
+|---|---|---|
+| `NOP` | none | Nothing. Use with delay and side-set |
+| `JMP cond, addr` | 17:13 `cond`, 12:10 `idx`, 9:0 `addr` | If `cond` holds, `PC = addr`, else `PC` advances |
+| `CALL cond, addr` | same as `JMP` | If `cond` holds: push the address of the next instruction, `PC = addr`. Stack full: halt with `STACK` |
+| `RET cond` | 17:13 `cond`, 12:10 `idx` | If `cond` holds: pop into `PC`. Stack empty: halt with `STACK` |
+| `HALT` | none | Engine stops with status `HALTED`. Pins keep their values |
+
+"`PC` advances" means: if `PC == WRAP_TOP`, `PC = WRAP_BOTTOM`, else `PC = PC + 1` (mod 1024). Taken jumps, calls and returns never wrap.
+
+Conditions (`cond`, 5 bits):
+
+| cond | Name | True when | Side effect |
+|---|---|---|---|
+| 0 | `always` | always | |
+| 1 | `!x` | `X == 0` | |
+| 2 | `x--` | `X != 0` | `X = X - 1` (always, as in PIO) |
+| 3 | `!y` | `Y == 0` | |
+| 4 | `y--` | `Y != 0` | `Y = Y - 1` (always) |
+| 5 | `x!=y` | `X != Y` | |
+| 6 | `pin` | engine input `idx` is 1 | |
+| 7 | `!pin` | engine input `idx` is 0 | |
+| 8 | `osre` | `osr_bits == 0` | |
+| 9 | `!osre` | `osr_bits != 0` | |
+| 10 | `z` | `Z == 1` | |
+| 11 | `!z` | `Z == 0` | |
+| 12 | `c` | `C == 1` | |
+| 13 | `!c` | `C == 0` | |
+| 14 | `t` | `T == 1` | |
+| 15 | `!t` | `T == 0` | |
+| 16 | `flag` | event flag `F[idx]` is 1 | |
+| 17 | `!flag` | `F[idx]` is 0 | |
+| 18 | `lane` | status bit `idx` of lane `LSEL` is 1 | |
+| 19 | `!lane` | that bit is 0 | |
+| 20 | `txe` | this engine's TX FIFO is empty | |
+| 21 | `rxf` | this engine's RX FIFO is full | |
+| 22 to 31 | reserved | | |
+
+For `x--` and `y--` the test uses the value before the decrement. `X = 0` decrements to `0xFFFF`.
+
+### 4.2 Pins and data
+
+| Instruction | Operands | Behavior |
+|---|---|---|
+| `SET pins, mask, value` | 17:16 = 0, 15:8 `mask`, 7:0 `value` | For each engine pin `k` with `mask[k] = 1`: out `k = value[k]` |
+| `SET pindirs, mask, value` | 17:16 = 1 | Same, on output enables |
+| `SET x, imm16` | 17:16 = 2 | `X = imm16` |
+| `SET y, imm16` | 17:16 = 3 | `Y = imm16` |
+| `OUT dst, n` | 17:15 `dst`, 4:0 `n` (0 means 32) | Shift `n` bits out of `OSR` to `dst` |
+| `IN src, n` | 17:15 `src`, 4:0 `n` (0 means 32) | Shift `n` bits from `src` into `ISR` |
+| `MOV dst, src, op` | 17:14 `dst`, 13:10 `src`, 9:8 `op` | `dst = op(src)` |
+| `PULL [block]` | 17 `block` | Load `OSR` from the TX FIFO |
+| `PUSH [block]` | 17 `block` | Store `ISR` to the RX FIFO |
+
+**OUT.** With `OUT_RIGHT = 1` the bits are `OSR[n-1:0]` and `OSR = OSR >> n`. With `OUT_RIGHT = 0` the bits are `OSR[31:32-n]` and `OSR = OSR << n`. In both cases `osr_bits = max(0, osr_bits - n)`. Destinations:
+
+| dst | Name | Effect of the `n` bits `b` |
+|---|---|---|
+| 0 | `pins` | out pin `OUT_BASE + i = b[i]` for `i < n` (`n` above 8 uses only `b[7:0]`) |
+| 1 | `pindirs` | Same, on output enables |
+| 2 | `x` | `X = b` (zero-extended or truncated to 16) |
+| 3 | `y` | `Y = b` |
+| 4 | `null` | discard |
+| 5 | `lane` | Append `b` to the TX queue of lane `LSEL`, `b[0]` first. Stalls until the queue has room for `n` bits |
+| 6 | `pc` | `PC = b[9:0]` |
+| 7 | `isr` | `ISR = b`, `isr_bits = n` |
+
+With `AUTOPULL = 1`, an `OUT` that finds `osr_bits == 0` first performs a blocking `PULL` (stalling while the TX FIFO is empty), then shifts.
+
+**IN.** The source value `s` is 32 bits. With `IN_RIGHT = 1`: `ISR = (ISR >> n) | (s[n-1:0] << (32 - n))`. With `IN_RIGHT = 0`: `ISR = (ISR << n) | s[n-1:0]`. Then `isr_bits = min(32, isr_bits + n)`. Sources:
+
+| src | Name | Value |
+|---|---|---|
+| 0 | `pins` | engine inputs rotated so that `IN_BASE` is bit 0, zero-extended |
+| 1 | `x` | `X` |
+| 2 | `y` | `Y` |
+| 3 | `null` | 0 |
+| 4 | `lane` | The next `n` received bits of lane `LSEL`, first received in bit 0. Stalls until `n` bits are available |
+| 5 | `crc` | CRC register of lane `LSEL`, after the lane's output reflection and final XOR |
+| 6 | `osr` | `OSR` |
+| 7 | `cycles` | `CYCLES` |
+
+With `AUTOPUSH = 1`, after an `IN` that leaves `isr_bits >= PUSH_BITS`, the engine performs a blocking `PUSH` in the same instruction (stalling while the RX FIFO is full).
+
+**MOV.** `op`: 0 none, 1 invert (bitwise NOT), 2 bit-reverse (over the destination width), 3 reserved. Sources are zero-extended or truncated to the destination width.
+
+| Code | As `dst` | As `src` |
+|---|---|---|
+| 0 | `pins` (8 bits, all engine pins) | `pins` (8 bits, all engine inputs) |
+| 1 | `pindirs` | `x` |
+| 2 | `x` | `y` |
+| 3 | `y` | `null` |
+| 4 | `isr` (also `isr_bits = 0`) | `isr` |
+| 5 | `osr` (also `osr_bits = 32`) | `osr` |
+| 6 | `pc` | `status` (bits: 0 `Z`, 1 `C`, 2 `T`, 3 `OSRE`, 4 TX FIFO empty, 5 RX FIFO full, 15:8 event flags) |
+| 7 | `tmo` | `cycles` (low 32 bits) |
+| 8 | `lsel` (bit 0) | lane `LSEL` status (8 bits) |
+| 9 to 15 | reserved | reserved |
+
+**PULL.** If the TX FIFO has data: pop a word `w`. With `OUT_RIGHT = 1`, `OSR = w`; with `OUT_RIGHT = 0`, `OSR = w << (32 - PULL_BITS)`. `osr_bits = PULL_BITS`. If the FIFO is empty: with `block`, stall; without `block`, `osr_bits = 0` and `OSR` is unchanged (so `JMP osre` detects it).
+
+**PUSH.** If the RX FIFO has room: push `ISR`, then `ISR = 0` and `isr_bits = 0`. If full: with `block`, stall; without `block`, drop the data, clear `ISR` and `isr_bits`, and set the sticky `RX_OVERFLOW` status bit for the host.
+
+### 4.3 Waiting
+
+`WAIT` operands: 17 `tmo_en`, 16 `pol`, 15:12 `src`, 11:0 source specific.
+
+| src | Name | Completes on the first tick where |
+|---|---|---|
+| 0 | `pin idx` (bits 2:0) | engine input `idx == pol` |
+| 1 | `edge idx` | input `idx == pol` and was `!pol` at the previous tick of this engine. `pol = 1` is a rising edge |
+| 2 | `pattern` | `(inputs & X[15:8]) == X[7:0]` equals `pol` |
+| 3 | `flag idx` (bit 3: `consume`) | `F[idx] == pol`. With `consume`, the flag is written to `!pol` when the wait completes |
+| 4 | `lane idx` | status bit `idx` of lane `LSEL` equals `pol` |
+| 5 | `ticks` | `X` further ticks have passed (`X = 0` completes at once) |
+| 6 to 15 | reserved | |
+
+The condition is first checked at the issue tick. A `WAIT` whose condition already holds completes at issue.
+
+**Timeouts.** With `tmo_en = 1`: at issue, `T = 0` and an internal counter is loaded from `TMO`. On every tick the condition does not hold, the counter decrements; when it would go below zero, the wait completes and `T = 1`. A timed wait with `TMO = 0` checks once and times out at once if the condition is false. `T` is only changed by timed waits.
+
+### 4.4 ALU
+
+Opcodes 16 to 23. Operands: 17 `dst` (0 `X`, 1 `Y`), 16 `src_kind` (0 immediate, 1 register), 15:0 `imm16` or, for a register, bit 0 selects `X` (0) or `Y` (1).
+
+| Op | Result `r` | `C` |
+|---|---|---|
+| `ADD` | `dst + src` | carry out of bit 15 |
+| `SUB` | `dst - src` | 1 if no borrow (`dst >= src` unsigned) |
+| `AND`, `OR`, `XOR` | bitwise | unchanged |
+| `SHL` | `dst << src[4:0]` | last bit shifted out (unchanged for 0) |
+| `SHR` | `dst >> src[4:0]` (logical) | last bit shifted out (unchanged for 0) |
+| `CMP` | `dst - src`, not written | as `SUB` |
+
+All write `r` to `dst` except `CMP`, and set `Z = (r == 0)`. Shifts of 16 or more give 0.
+
+### 4.5 Lanes
+
+`LANE` operands: 17:15 `sub`, 14:0 argument. All act on lane `LSEL`, except `sel`.
+
+| sub | Name | Behavior |
+|---|---|---|
+| 0 | `sel k` | `LSEL = k` (bit 0) |
+| 1 | `mode m` | Write the lane `MODE` register (15 bits, architecture.md section 4.2) |
+| 2 | `crc reset` (bit 0: TX, bit 1: RX) | Load the CRC register(s) with the configured init value |
+| 3 | `crc emit` | Queue the TX CRC (configured width, after reflection and final XOR) on the TX queue. Bits queued after it are not fed to the CRC. Stalls until the queue has room |
+| 4 | `line s` | Line override, from the next lane bit boundary: 0 normal, 1 force `SE0` (both lines low), 2 force idle, 3 force active (K for USB) |
+| 5 | `rx arm` | Clear the RX buffer, sync flag and error flags; start searching for the sync pattern (or accept all bits if the pattern is disabled) |
+| 6, 7 | reserved | |
+
+### 4.6 Events
+
+`EVT` operands: 17:16 `action`, 7:0 `mask`.
+
+| action | Name | Behavior |
+|---|---|---|
+| 0 | `sig mask` | Set every flag `F[k]` with `mask[k] = 1` |
+| 1 | `clr mask` | Clear those flags |
+| 2 | `irq code` | Raise the host interrupt with this engine's `IRQ_CODE = mask` |
+| 3 | reserved | |
+
+If two engines write the same flag in the same clock, set wins over clear.
+
+## 5. Assembler syntax (summary)
+
+```asm
+.program name           ; starts a program
+.side_set n             ; SIDE_COUNT for this program
+.wrap_target / .wrap    ; WRAP_BOTTOM / WRAP_TOP
+label:
+    op operands [side v] [delay]
+```
+
+Examples: `out pins, 1`, `jmp x--, bitloop`, `wait 1 edge 2 timeout`, `add x, 3`, `mov isr, ~osr`, `lane crc emit`, `evt sig 0b0001 side 1 [3]`. The full grammar ships with the assembler in `tools/chameleon/asm.py`.
+
+## 6. Worked example: UART transmit
+
+```asm
+; 8N1, LSB first. One tick = half a bit: DIV = 60e6 / (4 * 2 * baud) slots.
+; Config: SIDE_BASE = 0, OUT_BASE = 0 (engine pin 0 is TX), PULL_BITS = 8, OUT_RIGHT = 1.
+.program uart_tx
+.side_set 1
+.wrap_target
+    pull block      side 1     ; idle high until a byte arrives
+    set x, 7        side 0 [1] ; start bit: 2 ticks
+bitloop:
+    out pins, 1                ; data bit: out + jmp = 2 ticks
+    jmp x--, bitloop
+    nop             side 1     ; stop bit: this tick plus the next pull
+.wrap
+```
+
+Every bit lasts exactly 2 ticks. The stop bit is the `nop` tick plus the `pull` tick; if no byte is waiting, `pull` stalls and the line stays idle. The library version of this program is checked against sigrok's UART decoder.
+
+## 7. Open questions for review
+
+1. Engine execution model (D-15): 4 engines time-sliced on one pipeline, one slot every 4 clocks (15 M instructions per second each), so one single-port SRAM can feed all of them. Alternative: 4 independent engines at 60 M instructions per second, needing 4 memories.
+2. Two lanes with fixed internals (CRC, stuffer, codec, DPLL each) instead of a free pool of helpers. Simpler routing; still protocol neutral.
+3. `x--` decrements whether or not the jump is taken (PIO semantics).

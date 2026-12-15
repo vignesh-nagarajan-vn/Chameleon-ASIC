@@ -36,5 +36,5 @@ It is designed in Hardcaml and checked against an independently written Python m
 - **Target:** Tiny Tapeout IHP SG13CMOS5L shuttle, 8x4 tiles, 60 MHz, top module `tt_um_vignesh_nagarajan_vn_chameleon`
 - **Prize:** about four entries are fabricated on the March 2027 shuttle
 - **Schedule:** build sprint Dec 15 to 20, 2026; done by Dec 24; competition deadline Jan 18, 2027
-- **Status:** planning complete, implementation starts Dec 15, 2026
+- **Status:** day 1 in progress: toolchain, Tiny Tapeout template, ISA and architecture drafts ([docs/isa.md](docs/isa.md), [docs/architecture.md](docs/architecture.md)), gate G1 Hardcaml build
 - **Plan:** [docs/PLAN.md](docs/PLAN.md) covers architecture, ISA, verification, schedule and decisions
