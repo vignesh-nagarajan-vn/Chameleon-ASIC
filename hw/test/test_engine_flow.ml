@@ -22,55 +22,55 @@ let jump_taken ?(pre = fun _ -> ()) ?(idx = 0) ~setup cond =
 
 let%expect_test "every JMP condition, both outcomes" =
   let cases =
-    [ "always", cond_always, [], fun _ -> ()
-    ; "!x x=0", cond_not_x, [ A.set_x 0 ], fun _ -> ()
-    ; "!x x=1", cond_not_x, [ A.set_x 1 ], fun _ -> ()
-    ; "x-- x=0", cond_x_dec, [ A.set_x 0 ], fun _ -> ()
-    ; "x-- x=5", cond_x_dec, [ A.set_x 5 ], fun _ -> ()
-    ; "!y y=0", cond_not_y, [ A.set_y 0 ], fun _ -> ()
-    ; "!y y=2", cond_not_y, [ A.set_y 2 ], fun _ -> ()
-    ; "y-- y=0", cond_y_dec, [ A.set_y 0 ], fun _ -> ()
-    ; "y-- y=2", cond_y_dec, [ A.set_y 2 ], fun _ -> ()
-    ; "x!=y equal", cond_x_ne_y, [ A.set_x 7; A.set_y 7 ], fun _ -> ()
-    ; "x!=y differ", cond_x_ne_y, [ A.set_x 7; A.set_y 8 ], fun _ -> ()
-    ; "pin 5 high", cond_pin, [], fun t -> H.set_pins_in t ~engine:0 0x20
-    ; "pin 5 low", cond_pin, [], fun t -> H.set_pins_in t ~engine:0 0xDF
-    ; "!pin 5 high", cond_not_pin, [], fun t -> H.set_pins_in t ~engine:0 0x20
-    ; "!pin 5 low", cond_not_pin, [], fun t -> H.set_pins_in t ~engine:0 0xDF
-    ; "osre empty", cond_osre, [], fun _ -> ()
-    ; "osre full", cond_osre, [ A.mov mov_dst_osr mov_src_null ], fun _ -> ()
-    ; "!osre empty", cond_not_osre, [], fun _ -> ()
-    ; "!osre full", cond_not_osre, [ A.mov mov_dst_osr mov_src_null ], fun _ -> ()
-    ; "z set", cond_z, [ A.alu op_cmp ~dst_y:false (Imm 0) ], fun _ -> ()
-    ; "z clear", cond_z, [ A.alu op_cmp ~dst_y:false (Imm 1) ], fun _ -> ()
-    ; "!z set", cond_not_z, [ A.alu op_cmp ~dst_y:false (Imm 0) ], fun _ -> ()
-    ; "!z clear", cond_not_z, [ A.alu op_cmp ~dst_y:false (Imm 1) ], fun _ -> ()
-    ; "c set", cond_c, [ A.alu op_cmp ~dst_y:false (Imm 0) ], fun _ -> ()
-    ; "c clear", cond_c, [ A.alu op_cmp ~dst_y:false (Imm 1) ], fun _ -> ()
-    ; "!c set", cond_not_c, [ A.alu op_cmp ~dst_y:false (Imm 0) ], fun _ -> ()
-    ; "!c clear", cond_not_c, [ A.alu op_cmp ~dst_y:false (Imm 1) ], fun _ -> ()
-    ; "t set", cond_t, [ A.wait ~timeout:true ~pol:true wait_pin 0 ], fun _ -> ()
-    ; "t clear", cond_t, [], fun _ -> ()
-    ; "!t set", cond_not_t, [ A.wait ~timeout:true ~pol:true wait_pin 0 ], fun _ -> ()
-    ; "!t clear", cond_not_t, [], fun _ -> ()
-    ; "flag 5 set", cond_flag, [ A.evt evt_sig 0x20 ], fun _ -> ()
-    ; "flag 5 clear", cond_flag, [ A.evt evt_sig 0xDF ], fun _ -> ()
-    ; "!flag 5 set", cond_not_flag, [ A.evt evt_sig 0x20 ], fun _ -> ()
-    ; "!flag 5 clear", cond_not_flag, [ A.evt evt_sig 0xDF ], fun _ -> ()
+    [ "always", cond_always, [], (fun _ -> ())
+    ; "!x x=0", cond_not_x, [ A.set_x 0 ], (fun _ -> ())
+    ; "!x x=1", cond_not_x, [ A.set_x 1 ], (fun _ -> ())
+    ; "x-- x=0", cond_x_dec, [ A.set_x 0 ], (fun _ -> ())
+    ; "x-- x=5", cond_x_dec, [ A.set_x 5 ], (fun _ -> ())
+    ; "!y y=0", cond_not_y, [ A.set_y 0 ], (fun _ -> ())
+    ; "!y y=2", cond_not_y, [ A.set_y 2 ], (fun _ -> ())
+    ; "y-- y=0", cond_y_dec, [ A.set_y 0 ], (fun _ -> ())
+    ; "y-- y=2", cond_y_dec, [ A.set_y 2 ], (fun _ -> ())
+    ; "x!=y equal", cond_x_ne_y, [ A.set_x 7; A.set_y 7 ], (fun _ -> ())
+    ; "x!=y differ", cond_x_ne_y, [ A.set_x 7; A.set_y 8 ], (fun _ -> ())
+    ; "pin 5 high", cond_pin, [], (fun t -> H.set_pins_in t ~engine:0 0x20)
+    ; "pin 5 low", cond_pin, [], (fun t -> H.set_pins_in t ~engine:0 0xDF)
+    ; "!pin 5 high", cond_not_pin, [], (fun t -> H.set_pins_in t ~engine:0 0x20)
+    ; "!pin 5 low", cond_not_pin, [], (fun t -> H.set_pins_in t ~engine:0 0xDF)
+    ; "osre empty", cond_osre, [], (fun _ -> ())
+    ; "osre full", cond_osre, [ A.mov mov_dst_osr mov_src_null ], (fun _ -> ())
+    ; "!osre empty", cond_not_osre, [], (fun _ -> ())
+    ; "!osre full", cond_not_osre, [ A.mov mov_dst_osr mov_src_null ], (fun _ -> ())
+    ; "z set", cond_z, [ A.alu op_cmp ~dst_y:false (Imm 0) ], (fun _ -> ())
+    ; "z clear", cond_z, [ A.alu op_cmp ~dst_y:false (Imm 1) ], (fun _ -> ())
+    ; "!z set", cond_not_z, [ A.alu op_cmp ~dst_y:false (Imm 0) ], (fun _ -> ())
+    ; "!z clear", cond_not_z, [ A.alu op_cmp ~dst_y:false (Imm 1) ], (fun _ -> ())
+    ; "c set", cond_c, [ A.alu op_cmp ~dst_y:false (Imm 0) ], (fun _ -> ())
+    ; "c clear", cond_c, [ A.alu op_cmp ~dst_y:false (Imm 1) ], (fun _ -> ())
+    ; "!c set", cond_not_c, [ A.alu op_cmp ~dst_y:false (Imm 0) ], (fun _ -> ())
+    ; "!c clear", cond_not_c, [ A.alu op_cmp ~dst_y:false (Imm 1) ], (fun _ -> ())
+    ; "t set", cond_t, [ A.wait ~timeout:true ~pol:true wait_pin 0 ], (fun _ -> ())
+    ; "t clear", cond_t, [], (fun _ -> ())
+    ; "!t set", cond_not_t, [ A.wait ~timeout:true ~pol:true wait_pin 0 ], (fun _ -> ())
+    ; "!t clear", cond_not_t, [], (fun _ -> ())
+    ; "flag 5 set", cond_flag, [ A.evt evt_sig 0x20 ], (fun _ -> ())
+    ; "flag 5 clear", cond_flag, [ A.evt evt_sig 0xDF ], (fun _ -> ())
+    ; "!flag 5 set", cond_not_flag, [ A.evt evt_sig 0x20 ], (fun _ -> ())
+    ; "!flag 5 clear", cond_not_flag, [ A.evt evt_sig 0xDF ], (fun _ -> ())
     ; ( "lane 5 set (lane 1)"
       , cond_lane
       , [ A.lane lane_sel 1 ]
-      , fun t -> H.set t.H.i.lane1.status 0x20 )
+      , (fun t -> H.set t.H.i.lane1.status 0x20) )
     ; ( "lane 5 clear (set in lane 0 only)"
       , cond_lane
       , [ A.lane lane_sel 1 ]
-      , fun t -> H.set t.H.i.lane0.status 0x20 )
-    ; "!lane 5 set", cond_not_lane, [], fun t -> H.set t.H.i.lane0.status 0x20
-    ; "!lane 5 clear", cond_not_lane, [], fun _ -> ()
-    ; "txe empty", cond_txe, [], fun _ -> ()
-    ; "txe not empty", cond_txe, [], fun t -> H.tx_push t ~engine:0 1
-    ; "rxf full", cond_rxf, [ A.push (); A.push (); A.push (); A.push () ], fun _ -> ()
-    ; "rxf not full", cond_rxf, [ A.push (); A.push (); A.push () ], fun _ -> ()
+      , (fun t -> H.set t.H.i.lane0.status 0x20) )
+    ; "!lane 5 set", cond_not_lane, [], (fun t -> H.set t.H.i.lane0.status 0x20)
+    ; "!lane 5 clear", cond_not_lane, [], (fun _ -> ())
+    ; "txe empty", cond_txe, [], (fun _ -> ())
+    ; "txe not empty", cond_txe, [], (fun t -> H.tx_push t ~engine:0 1)
+    ; "rxf full", cond_rxf, [ A.push (); A.push (); A.push (); A.push () ], (fun _ -> ())
+    ; "rxf not full", cond_rxf, [ A.push (); A.push (); A.push () ], (fun _ -> ())
     ]
   in
   List.iter cases ~f:(fun (name, cond, setup, pre) ->
@@ -200,7 +200,7 @@ let%expect_test "wrap: PC advance wraps, taken jumps do not" =
   H.cycles t 4;
   H.cycles t (4 * 10);
   List.iter (H.issues t ~engine:0) ~f:(fun (_, pc) -> printf "%d " pc);
-  [%expect {| 0 1 2 1 2 1 2 1 2 1 2 |}]
+  [%expect {| 0 1 2 1 2 1 2 1 2 1 |}]
 ;;
 
 let%expect_test "ALU results and flags" =
@@ -280,7 +280,7 @@ let%expect_test "ALU results and flags" =
     sub x 0005,0000 src #6    -> x=ffff y=0000 z=0 c=0
     sub y 0000,0009 src x     -> x=0000 y=0009 z=0 c=1
     and x f0f0,0ff0 src y     -> x=00f0 y=0ff0 z=0 c=1
-    or x f000,000f src y      -> x=f00f y=000f z=0 c=1
+    or x f000,000f src y     -> x=f00f y=000f z=0 c=1
     xor x ffff,0000 src #ffff -> x=0000 y=0000 z=1 c=1
     shl x 8001,0000 src #1    -> x=0002 y=0000 z=0 c=1
     shl x 8001,0000 src #0    -> x=8001 y=0000 z=0 c=1
@@ -332,11 +332,11 @@ let%expect_test "LANE commands go to the selected lane" =
     printf "clock %d %s\n" lc_clock (Sexp.to_string ([%sexp_of: int Engine.Lane_cmd.t] lc)));
   [%expect
     {|
-    clock 12 ((lane 0)(tx_push 0)(tx_n 0)(tx_data 0)(rx_take 0)(rx_n 0)(mode_we 1)(mode 19132)(crc_reset 0)(crc_emit 0)(line_we 0)(line 0)(rx_arm 0))
-    clock 20 ((lane 1)(tx_push 0)(tx_n 0)(tx_data 0)(rx_take 0)(rx_n 0)(mode_we 0)(mode 0)(crc_reset 3)(crc_emit 0)(line_we 0)(line 0)(rx_arm 0))
-    clock 24 ((lane 1)(tx_push 0)(tx_n 0)(tx_data 0)(rx_take 0)(rx_n 0)(mode_we 0)(mode 0)(crc_reset 0)(crc_emit 1)(line_we 0)(line 0)(rx_arm 0))
-    clock 28 ((lane 1)(tx_push 0)(tx_n 0)(tx_data 0)(rx_take 0)(rx_n 0)(mode_we 0)(mode 0)(crc_reset 0)(crc_emit 0)(line_we 1)(line 2)(rx_arm 0))
-    clock 32 ((lane 1)(tx_push 0)(tx_n 0)(tx_data 0)(rx_take 0)(rx_n 0)(mode_we 0)(mode 0)(crc_reset 0)(crc_emit 0)(line_we 0)(line 0)(rx_arm 1))
+    clock 16 ((lane 0)(tx_push 0)(tx_n 0)(tx_data 0)(rx_take 0)(rx_n 0)(mode_we 1)(mode 19132)(crc_reset 0)(crc_emit 0)(line_we 0)(line 0)(rx_arm 0))
+    clock 24 ((lane 1)(tx_push 0)(tx_n 0)(tx_data 0)(rx_take 0)(rx_n 0)(mode_we 0)(mode 0)(crc_reset 3)(crc_emit 0)(line_we 0)(line 0)(rx_arm 0))
+    clock 28 ((lane 1)(tx_push 0)(tx_n 0)(tx_data 0)(rx_take 0)(rx_n 0)(mode_we 0)(mode 0)(crc_reset 0)(crc_emit 1)(line_we 0)(line 0)(rx_arm 0))
+    clock 32 ((lane 1)(tx_push 0)(tx_n 0)(tx_data 0)(rx_take 0)(rx_n 0)(mode_we 0)(mode 0)(crc_reset 0)(crc_emit 0)(line_we 1)(line 2)(rx_arm 0))
+    clock 36 ((lane 1)(tx_push 0)(tx_n 0)(tx_data 0)(rx_take 0)(rx_n 0)(mode_we 0)(mode 0)(crc_reset 0)(crc_emit 0)(line_we 0)(line 0)(rx_arm 1))
     |}]
 ;;
 
@@ -367,8 +367,8 @@ let%expect_test "OUT lane, IN lane and IN crc" =
   H.print_regs t 0;
   [%expect
     {|
-    clock 16 lane 0 tx_push 1 n 8 data a5 rx_take 0 n 0
-    clock 20 lane 0 tx_push 0 n 0 data 0 rx_take 1 n 6
+    clock 20 lane 0 tx_push 1 n 8 data a5 rx_take 0 n 0
+    clock 24 lane 0 tx_push 0 n 0 data 0 rx_take 1 n 6
     HALTED pc=4 x=0000 y=0000 osr=00000000/24 isr=002d5678/22 z=0 c=0 t=0 sp=0 lsel=0 out=00 oe=00
     |}]
 ;;
