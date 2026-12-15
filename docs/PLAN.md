@@ -402,13 +402,13 @@ Yosys synthesis to IHP SG13CMOS5L cells, typical corner, `scripts/area.sh`; repo
 
 | Block | Cells | Notes |
 |---|---|---|
-| Engine block (4 time-sliced contexts, pipeline, config, debug) | 12,230 | Measured. 0.169 mm² |
-| FIFOs, 8 x (4 x 32 bits) in flops | 5,296 | Measured. 0.088 mm². Cut to 2 deep by D-20; remeasure |
+| Engine block (4 time-sliced contexts, pipeline, config, debug) | 12,430 | Measured. 0.169 mm² |
+| FIFOs, 8 x (2 x 32 bits) in flops | 2,504 | Measured. 0.045 mm² (D-20; 4 deep was 5,296 cells, 0.088 mm²) |
 | 2 lanes | 5,000 | Estimate |
 | Crossbar and pin logic | 2,500 | Estimate |
 | Host interface | 2,000 | Estimate |
 | Capture unit | 1,000 | Estimate |
-| **Logic total** | **about 28,000** | Against a guide of about 32,000. Tight: the engine block came in 50% above its estimate |
+| **Logic total** | **about 25,400** | Against a guide of about 32,000. The engine block (14,930 cells, 0.214 mm²) is still 30% above its estimate |
 | Program SRAM | `1P_1024x32` macro, 0.140 mm² | D-15 |
 | Data SRAM | IHP macro | For capture and packet buffers |
 
@@ -927,7 +927,8 @@ What Claude Code cannot do: test real silicon or physical boards, make the judgm
 - Blocked: GitHub Actions refuses to start jobs ("recent account payments have failed or your spending limit needs to be increased"). Owner must fix billing; until then all checks run locally. `sigrok-cli` AppImages clash with Ubuntu 26.04 glib; the oracle needs another route (build `libsigrokdecode` against conda-forge glib).
 - Day 2 (merged into `main` on 2026-12-14): verification agent on branch `claude/brave-davinci-47fe48` (`tools/chameleon` ISA table, assembler, model, sim; 91 tests; model follows ISA v1.1; V-01 to V-14 resolved in `docs/ai-log.md`). RTL agent finished on branch `claude/competent-lamarr-877d75`: engine block in `hw/src` aligned with ISA v1.1 (R1 to R13), with expect tests for every opcode, condition, WAIT source, timeout, stall source, the timing contract, stop and resume, the debug port and the UART example. Area study measured the engine block at 17,525 cells (0.257 mm², `docs/area/`), 50% above its estimate.
 - Owner ruled on V-01 to V-14 and the RTL gap list (D-19, `docs/isa.md` section 8). Two real disagreements: faults (model applied `x--` and side-set; RTL applied nothing; ruled: nothing) and `DIV` below 1.0 (model refused the write; RTL clamped; ruled: clamp). The model was changed to match, with tests that fail without each change.
-- Next (day 3): apply D-20 (2-deep FIFOs) on both sides and remeasure area; rule on three new spec questions (does a start landing on the engine's own slot clock count as "next slot"; do engines see a host flag write in the same clock; resume of an engine halted mid-stall or mid-delay); build the lockstep harness that runs the RTL against the model; then lanes and the host interface.
+- D-20 applied in the RTL: engine block remeasured at 14,930 cells, 1,926 flops, 0.214 mm² (was 17,525, 2,462, 0.257).
+- Next (day 3): apply D-20 in the model; rule on three new spec questions (does a start landing on the engine's own slot clock count as "next slot"; do engines see a host flag write in the same clock; resume of an engine halted mid-stall or mid-delay); build the lockstep harness that runs the RTL against the model; then lanes and the host interface.
 
 ---
 
