@@ -1,6 +1,6 @@
 # Chameleon ISA v1
 
-**Status: v1 baseline, accepted by the owner on 2026-12-14 (decision D-13).** Changes follow the spec-first rule and are logged in `docs/ai-log.md`.
+**Status: v1.1, accepted by the owner on 2026-12-14 (decision D-13), with the rulings in section 8.** Changes follow the spec-first rule and are logged in `docs/ai-log.md`.
 
 This document is the contract between the RTL agent and the verification agent. Both build from it alone. If something here is ambiguous, fix this file first, then the code (logged in `docs/ai-log.md`).
 
@@ -33,7 +33,7 @@ Pin arithmetic on engine pins wraps modulo 8. For example `OUT_BASE = 6` with `O
 
 ## 2. Time
 
-**Tick.** Each engine runs on ticks from its own fractional divider. `DIV` is a 16.8 fixed-point value, at least `1.0` (`0x000100`). The divider is evaluated once per issue slot (architecture.md section 2: one slot per engine every 4 clocks, provisional D-15):
+**Tick.** Each engine runs on ticks from its own fractional divider. `DIV` is a 16.8 fixed-point value, at least `1.0` (`0x000100`). The divider is evaluated once per issue slot (architecture.md section 2: one slot per engine every 4 clocks, decision D-15):
 
 ```
 when the engine starts: acc = 0
@@ -48,7 +48,7 @@ The average tick period is exactly `DIV` slots. Example: `DIV = 0x0001_80` (1.5)
 
 **Visibility.** Pin and state changes made by an instruction issued at tick `t` are visible to the same engine at tick `t + 1`. The latency from issue to chip pad, and from chip pad to engine input, is fixed and given in architecture.md section 5.
 
-**Sampling.** An engine samples its 8 inputs once per tick, at issue. Conditions that depend on edges compare the sample at this tick with the sample at the previous tick of the same engine.
+**Sampling.** An engine samples its 8 inputs on every tick, including stall and delay ticks. Conditions that depend on edges compare the sample at this tick with the sample at the previous tick of the same engine. The previous sample is 0 when the engine starts.
 
 ## 3. Instruction format
 
@@ -273,6 +273,7 @@ Examples: `out pins, 1`, `jmp x--, bitloop`, `wait 1 edge 2 timeout`, `add x, 3`
 ; Config: SIDE_BASE = 0, OUT_BASE = 0 (engine pin 0 is TX), PULL_BITS = 8, OUT_RIGHT = 1.
 .program uart_tx
 .side_set 1
+    set pindirs, 1, 1 side 1   ; drive engine pin 0 (needed when TX goes to a bidirectional pin)
 .wrap_target
     pull block      side 1     ; idle high until a byte arrives
     set x, 7        side 0 [1] ; start bit: 2 ticks
@@ -290,3 +291,23 @@ Every bit lasts exactly 2 ticks. The stop bit is the `nop` tick plus the `pull` 
 1. Engines are time-sliced on one pipeline, one slot every 4 clocks (D-15).
 2. Helpers are grouped into two identical lanes (D-16).
 3. `x--` decrements whether or not the jump is taken (PIO semantics).
+
+## 8. Rulings (v1.1, owner, 2026-12-14)
+
+The RTL agent and the verification agent each found gaps in v1 while building from it independently. Where their answers differed, the owner ruled. IDs refer to `docs/ai-log.md`. These rules override any looser wording above.
+
+| # | Topic | Rule |
+|---|---|---|
+| R1 (V-01, V-02) | Input sampling | Inputs are sampled on every tick, stall and delay ticks included. The stored previous sample is 0 when the engine starts |
+| R2 (V-03) | Stalls | A stalled instruction commits nothing except its side-set, `T` and its wait counter. All other effects (shifts, pops, pushes, register writes, pin writes) happen on the tick it completes, using that tick's input sample |
+| R3 (V-04) | Side-set | Side-set is applied on every tick the instruction is evaluated (issue, stall, completion) and wins over the instruction's own write to the same pin |
+| R4 (V-09, V-11) | Faults | An instruction that halts with `STACK` or `ILLEGAL` has no effect at all: no side-set, no `x--`/`y--`, no write. `PC` stays on it. A `HALT` instruction applies its side-set; `PC` stays on the `HALT` |
+| R5 (V-09) | CALL at wrap | The return address `CALL` pushes is the advanced address, so `WRAP_BOTTOM` when `PC == WRAP_TOP` |
+| R6 (V-05) | Unused bits | Operand bits no field uses are ignored. The assembler writes them as 0. Only listed reserved codes halt with `ILLEGAL`. `LANE sel` uses bit 0; `crc reset` and `line` use bits 1:0; `MODE` stores all 15 bits |
+| R7 (V-06) | Assembler | Bare `pull` and `push` are errors: write `block` or `noblock` |
+| R8 (V-07) | `CYCLES` | 32-bit count of clocks since reset was released, starting at 0. An instruction executing in clock `c` reads `c` |
+| R9 (V-08) | Config reset | `ENTRY` 0, `WRAP_BOTTOM` 0, `WRAP_TOP` 1023, `DIV` 1.0, `OUT_RIGHT` 1, `IN_RIGHT` 1, `PULL_BITS` 32, `PUSH_BITS` 32, `AUTOPULL` 0, `AUTOPUSH` 0, all bases 0, `SIDE_COUNT` 0 |
+| R10 (V-08) | `DIV` below 1.0 | The register keeps the written value; the divider behaves as 1.0 |
+| R11 (RTL) | Start and resume | A host start or resume of engine `e` takes effect at engine `e`'s next slot clock `s` (the divider accumulator is cleared there); the first instruction issues at slot `s + 4` |
+| R12 (V-10) | Flag races | Engines never write flags in the same clock (one slot per clock). "Set wins over clear" applies when a host write and an engine `EVT` hit the same flag in one clock |
+| R13 (RTL) | ALU details | `SHL`/`SHR` by 17 or more give `C = 0`. `MOV` invert and bit-reverse apply after the source is fitted to the destination width. `WAIT ticks` ignores `pol` |

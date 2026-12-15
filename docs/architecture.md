@@ -150,7 +150,7 @@ Each output-capable pin has a crossbar entry:
 
 Each engine has 8 input selects and each lane 2, each choosing any of the 13 input-capable pins (inputs and bidirectional pins, which read the pad even while driving). Every input passes a 2-flop synchronizer and an optional glitch filter (value must be stable for 1, 2, 4 or 8 clocks).
 
-**Latency (part of the cycle-exact contract).** An engine pin written in its slot clock `c` reaches the pad at clock `c + 2`. A pad value is seen by an engine sampling at clock `c` if it was present at `c - 3` (filter off). The model and RTL are checked against these exact numbers.
+**Latency (part of the cycle-exact contract).** An engine pin value or output enable written in its slot clock `c` reaches the pad at clock `c + 2`. A pad value is seen by an engine sampling at clock `c` if it was present at `c - 3` with the filter off; a glitch filter of N clocks adds N clocks to that (ruling V-13). The model and RTL are checked against these exact numbers.
 
 ## 6. Host interface
 
