@@ -208,7 +208,7 @@ let%expect_test "every stall source, then delay counted from completion" =
     [ A.pull ~delay:2 () ];
   show "push block" ~at:50
     ~release:(fun t -> ignore (H.rx_pop t ~engine:0 : int option))
-    [ A.push (); A.push (); A.push (); A.push (); A.set_x 9; A.in_ in_x 4; A.push ~delay:2 () ];
+    [ A.push (); A.push (); A.set_x 9; A.in_ in_x 4; A.push ~delay:2 () ];
   show "out autopull"
     ~cfg:{ H.default_cfg with autopull = true; out_right = true }
     ~release:(fun t -> H.tx_push t ~engine:0 0xF)
@@ -216,7 +216,7 @@ let%expect_test "every stall source, then delay counted from completion" =
   show "in autopush" ~at:50
     ~cfg:{ H.default_cfg with autopush = true; push_bits = 8 }
     ~release:(fun t -> ignore (H.rx_pop t ~engine:0 : int option))
-    [ A.push (); A.push (); A.push (); A.push (); A.set_x 0xAB; A.in_ in_x 8 ~delay:2 ];
+    [ A.push (); A.push (); A.set_x 0xAB; A.in_ in_x 8 ~delay:2 ];
   show "out lane"
     ~cfg:{ H.default_cfg with out_right = true }
     ~pre:(fun t -> H.set t.H.i.lane0.tx_room 4)
@@ -235,12 +235,12 @@ let%expect_test "every stall source, then delay counted from completion" =
   [%expect {|
     pull block   0@12:i- 0@16:-- 0@20:-- 0@24:-- 0@28:-- 0@32:-r 1@36:-- 1@40:-- 1@44:ir
     HALTED pc=1 x=0000 y=0000 osr=00001234/32 isr=00000000/0 z=0 c=0 t=0 sp=0 lsel=0 out=00 oe=00
-    push block   0@20:ir 1@24:ir 2@28:ir 3@32:ir 4@36:ir 5@40:ir 6@44:i- 6@48:-- 6@52:-r 7@56:-- 7@60:-- 7@64:ir
-    HALTED pc=7 x=0009 y=0000 osr=00000000/0 isr=00000000/0 z=0 c=0 t=0 sp=0 lsel=0 out=00 oe=00
+    push block   0@16:ir 1@20:ir 2@24:ir 3@28:ir 4@32:i- 4@36:-- 4@40:-- 4@44:-- 4@48:-- 4@52:-r 5@56:-- 5@60:-- 5@64:ir
+    HALTED pc=5 x=0009 y=0000 osr=00000000/0 isr=00000000/0 z=0 c=0 t=0 sp=0 lsel=0 out=00 oe=00
     out autopull 0@12:i- 0@16:-- 0@20:-- 0@24:-- 0@28:-- 0@32:-r 1@36:-- 1@40:-- 1@44:ir
     HALTED pc=1 x=0000 y=0000 osr=00000000/28 isr=00000000/0 z=0 c=0 t=0 sp=0 lsel=0 out=0f oe=00
-    in autopush  0@16:ir 1@20:ir 2@24:ir 3@28:ir 4@32:ir 5@36:i- 5@40:-- 5@44:-- 5@48:-- 5@52:-r 6@56:-- 6@60:-- 6@64:ir
-    HALTED pc=6 x=00ab y=0000 osr=00000000/0 isr=00000000/0 z=0 c=0 t=0 sp=0 lsel=0 out=00 oe=00
+    in autopush  0@16:ir 1@20:ir 2@24:ir 3@28:i- 3@32:-- 3@36:-- 3@40:-- 3@44:-- 3@48:-- 3@52:-r 4@56:-- 4@60:-- 4@64:ir
+    HALTED pc=4 x=00ab y=0000 osr=00000000/0 isr=00000000/0 z=0 c=0 t=0 sp=0 lsel=0 out=00 oe=00
     out lane     0@16:ir 1@20:ir 2@24:i- 2@28:-- 2@32:-r 3@36:-- 3@40:-- 3@44:ir
     HALTED pc=3 x=005a y=0000 osr=00000000/24 isr=00000000/0 z=0 c=0 t=0 sp=0 lsel=0 out=00 oe=00
     in lane      0@12:i- 0@16:-- 0@20:-- 0@24:-- 0@28:-- 0@32:-r 1@36:-- 1@40:-- 1@44:ir

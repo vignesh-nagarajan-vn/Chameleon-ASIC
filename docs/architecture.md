@@ -192,20 +192,20 @@ Yosys 0.71 synthesis mapped to the IHP SG13CMOS5L standard cells, typical corner
 
 | Block | Cells | Flops | Area (mm²) | Source |
 |---|---|---|---|---|
-| Engine block: 4 contexts, pipeline, config, FIFOs | 17,525 | 2,462 | 0.257 | measured |
-| of which 8 FIFOs (4 x 32 bits each) | 5,296 | 1,080 | 0.088 | measured (8 x one FIFO) |
-| of which contexts, pipeline, config, debug | about 12,230 | 1,382 | 0.169 | difference |
+| Engine block: 4 contexts, pipeline, config, FIFOs | 14,930 | 1,926 | 0.214 | measured |
+| of which 8 FIFOs (2 x 32 bits each, D-20) | 2,504 | 544 | 0.045 | measured (8 x one FIFO) |
+| of which contexts, pipeline, config, debug | about 12,430 | 1,382 | 0.169 | difference |
 | Gate G1 top (UART) | 201 | 45 | 0.004 | measured, replaced later |
 | 2 lanes | 5,000 | | | est. |
 | Crossbar and input conditioning | 2,500 | | | est. |
 | Host interface | 2,000 | | | est. |
 | Capture | 1,000 | | | est. |
-| **Total** | **about 28,000** against about 32,000 | | | |
+| **Total** | **about 25,400** against about 32,000 | | | |
 | Program SRAM `1P_1024x32` | macro | | 0.140 | LEF |
 
 Findings:
 
-- The engine block alone is 55% of the cell guide, against an estimate of 11,500 (pipeline, contexts and FIFOs). Contexts and pipeline came in at about 12,200 against 8,500; the FIFOs at 5,300 against 3,000.
-- Flops are 47% of the block's area: one `dfrbpq_1` is about 49 um².
-- The owner chose 2-deep FIFOs (D-20, 2026-12-14) over SRAM FIFOs and fewer contexts. Numbers above are for 4-deep FIFOs until the area study is rerun.
+- The engine block is 47% of the cell guide, against an estimate of 11,500 (pipeline, contexts and FIFOs). Contexts and pipeline came in at about 12,400 against 8,500.
+- Flops are 44% of the block's area: one `dfrbpq_1` is about 49 um².
+- The owner chose 2-deep FIFOs (D-20, 2026-12-14) over SRAM FIFOs and fewer contexts. Against the 4-deep build (17,525 cells, 2,462 flops, 0.257 mm²) this saved 2,595 cells, 536 flops and 0.043 mm².
 

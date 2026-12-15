@@ -153,8 +153,8 @@ let create_full ~pmem_dout (i : _ I.t) =
   let rx_push_data = wire 32 in
   let txf =
     List.map engines ~f:(fun e ->
-      Fifo4.create
-        { Fifo4.I.clock = i.clock
+      Engine_fifo.create
+        { Engine_fifo.I.clock = i.clock
         ; clear = i.clear
         ; flush = bit i.fifo_clear e
         ; push = bit i.tx_push e
@@ -164,8 +164,8 @@ let create_full ~pmem_dout (i : _ I.t) =
   in
   let rxf =
     List.map engines ~f:(fun e ->
-      Fifo4.create
-        { Fifo4.I.clock = i.clock
+      Engine_fifo.create
+        { Engine_fifo.I.clock = i.clock
         ; clear = i.clear
         ; flush = bit i.fifo_clear e
         ; push = slot_is e &: rx_push

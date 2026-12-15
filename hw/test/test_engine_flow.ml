@@ -69,8 +69,8 @@ let%expect_test "every JMP condition, both outcomes" =
     ; "!lane 5 clear", cond_not_lane, [], (fun _ -> ())
     ; "txe empty", cond_txe, [], (fun _ -> ())
     ; "txe not empty", cond_txe, [], (fun t -> H.tx_push t ~engine:0 1)
-    ; "rxf full", cond_rxf, [ A.push (); A.push (); A.push (); A.push () ], (fun _ -> ())
-    ; "rxf not full", cond_rxf, [ A.push (); A.push (); A.push () ], (fun _ -> ())
+    ; "rxf full", cond_rxf, [ A.push (); A.push () ], (fun _ -> ())
+    ; "rxf not full", cond_rxf, [ A.push () ], (fun _ -> ())
     ]
   in
   List.iter cases ~f:(fun (name, cond, setup, pre) ->
