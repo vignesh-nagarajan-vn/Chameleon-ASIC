@@ -56,7 +56,7 @@ if [ ! -x "$ASIC/tools/oss-cad-suite/bin/yosys" ]; then
 fi
 
 log "sigrok-cli fallback (AppImage, extracted, no FUSE needed)"
-if [ ! -x "$ASIC/sys/bin/sigrok-cli" ] && [ ! -x "$ASIC/bin/sigrok-cli" ]; then
+if [ ! -x "$ASIC/sys/bin/sigrok-cli" ] && ! grep -qs LD_LIBRARY_PATH "$ASIC/bin/sigrok-cli"; then
   mkdir -p "$ASIC/tools/sigrok" && cd "$ASIC/tools/sigrok"
   curl -L -o sigrok-cli.AppImage \
     "https://sigrok.org/download/binary/sigrok-cli/sigrok-cli-0.7.2-x86_64.AppImage" || true
@@ -64,7 +64,12 @@ if [ ! -x "$ASIC/sys/bin/sigrok-cli" ] && [ ! -x "$ASIC/bin/sigrok-cli" ]; then
     chmod +x sigrok-cli.AppImage
     ./sigrok-cli.AppImage --appimage-extract >/dev/null 2>&1 || true
     if [ -x squashfs-root/AppRun ]; then
-      ln -sf "$ASIC/tools/sigrok/squashfs-root/AppRun" "$ASIC/bin/sigrok-cli"
+      # Wrapper rather than a link: the AppImage needs libusb from ~/asic/sys,
+      # and LD_LIBRARY_PATH must not leak into other tools.
+      rm -f "$ASIC/bin/sigrok-cli"
+      printf '#!/bin/sh\nLD_LIBRARY_PATH="%s" exec "%s" "$@"\n' \
+        "$ASIC/sys/lib" "$ASIC/tools/sigrok/squashfs-root/AppRun" > "$ASIC/bin/sigrok-cli"
+      chmod +x "$ASIC/bin/sigrok-cli"
     fi
   fi
   cd "$REPO"
