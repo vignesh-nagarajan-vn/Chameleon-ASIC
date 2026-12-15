@@ -544,10 +544,18 @@ let step
                   else [ if_ alu_y [ nx.y <-- r ] [ nx.x <-- r ] ])))
     ]
   in
+  (* Start loads the reset state but keeps the pin values and output
+     enables, so a restart never glitches a live bus (R17). *)
   let reset_ctx =
     Ctx.map2 nx Ctx.port_widths ~f:(fun v w -> v <-- zero w)
     |> Ctx.to_list
-    |> fun l -> l @ [ nx.pc <-- cfg.entry; nx.state <--. state_running ]
+    |> fun l ->
+    l
+    @ [ nx.pc <-- cfg.entry
+      ; nx.state <--. state_running
+      ; nx.pins_out <-- cur.pins_out
+      ; nx.pins_oe <-- cur.pins_oe
+      ]
   in
   compile
     [ if_
