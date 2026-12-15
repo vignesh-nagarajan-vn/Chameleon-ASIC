@@ -879,6 +879,7 @@ For any Claude Code session working in this repo.
 | D-16 | Helpers grouped into 2 identical lanes (CRC, stuffer, codec, DPLL, sync each) instead of a free pool | Decided | 2026-12-14 | Simpler routing and verification; still protocol neutral (`docs/architecture.md` section 4) |
 | D-17 | Toolchain installed in user space (micromamba, opam binary, OSS CAD Suite), no sudo | Decided | 2026-12-14 | Owner chose not to run `apt` or set up Docker before going away. `scripts/setup_wsl.sh` |
 | D-18 | GDS action runs on manual dispatch and on `gate-*`, `harden-*`, `rtl-freeze` tags only; `viewer` job disabled | Decided | 2026-12-14 | Private repo Actions budget (section 10.10). Owner approved pushing and using Actions for G1 |
+| D-19 | ISA v1.1 rulings R1 to R13 on gaps both agents found (faults have no effect; `DIV` below 1.0 acts as 1.0; sampling on every tick; and others) | Decided | 2026-12-14 | `docs/isa.md` section 8. Resolves V-01 to V-14 and the RTL agent's gap list |
 
 ---
 
@@ -911,7 +912,8 @@ What Claude Code cannot do: test real silicon or physical boards, make the judgm
 - Measured: IHP SRAM macro sizes from the PDK LEF files (`docs/architecture.md` section 2). PDK `e73adb40` in `~/asic/pdk`.
 - Blocked: GitHub Actions refuses to start jobs ("recent account payments have failed or your spending limit needs to be increased"). Owner must fix billing; until then all checks run locally. `sigrok-cli` AppImages clash with Ubuntu 26.04 glib; the oracle needs another route (build `libsigrokdecode` against conda-forge glib).
 - Day 2 sessions: verification agent done on branch `claude/brave-davinci-47fe48` (`tools/chameleon` ISA table, assembler, model, sim; 82 tests; spec questions V-01 to V-14 in its `docs/ai-log.md`). RTL agent stopped at a usage limit on branch `claude/competent-lamarr-877d75` (engine block and part of its tests, WIP; flow tests do not compile yet; area study not run).
-- Next: owner rules on V-01 to V-14 and the RTL agent's gap list, then fold the answers into `docs/isa.md` so both sides match; merge both branches; finish engine tests and the area study; tag `gate-g1` once KLayout DRC is confirmed.
+- Owner ruled on V-01 to V-14 and the RTL gap list (D-19, `docs/isa.md` section 8). Two real disagreements: faults (model applied `x--` and side-set; RTL applied nothing; ruled: nothing) and `DIV` below 1.0 (model refused the write; RTL clamped; ruled: clamp). The model needs both changes.
+- Next: update the model to R4 and R10 and mark V-01 to V-14 resolved in `docs/ai-log.md` (verification branch); merge both branches; finish engine tests and the area study; tag `gate-g1` once KLayout DRC is confirmed.
 
 ---
 
