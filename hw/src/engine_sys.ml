@@ -1,6 +1,6 @@
 (* Engine block plus the behavioral program memory: the unit the RTL tests
    and, later, block-level lockstep simulation drive. Outputs add a view of
-   every engine context and CYCLES so tests can check architectural state at
+   every engine context so tests can check architectural state at
    any clock. *)
 
 open! Core
@@ -17,7 +17,6 @@ module O = struct
     ; ctx1 : 'a Ctx.t [@rtlprefix "ctx1_"]
     ; ctx2 : 'a Ctx.t [@rtlprefix "ctx2_"]
     ; ctx3 : 'a Ctx.t [@rtlprefix "ctx3_"]
-    ; cycles : 'a [@bits 32]
     }
   [@@deriving hardcaml]
 end
@@ -26,7 +25,7 @@ let module_name = "chameleon_engine_sys"
 
 let create (i : _ I.t) : _ O.t =
   let pmem_dout = wire 32 in
-  let core, ctxs, cycles = Engine_block.create_full ~pmem_dout i in
+  let core, ctxs, _cycles = Engine_block.create_full ~pmem_dout i in
   let mem =
     Prog_mem.create
       { Prog_mem.I.clock = i.clock
@@ -39,6 +38,6 @@ let create (i : _ I.t) : _ O.t =
   in
   pmem_dout <== mem.dout;
   match ctxs with
-  | [ ctx0; ctx1; ctx2; ctx3 ] -> { O.core; ctx0; ctx1; ctx2; ctx3; cycles }
+  | [ ctx0; ctx1; ctx2; ctx3 ] -> { O.core; ctx0; ctx1; ctx2; ctx3 }
   | _ -> assert false
 ;;

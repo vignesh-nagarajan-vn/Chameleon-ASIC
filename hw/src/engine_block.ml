@@ -40,8 +40,11 @@ module I = struct
     ; tx_data : 'a [@bits 32]
     ; rx_pop : 'a [@bits 4]
     ; pm_we : 'a
+    ; pm_re : 'a
     ; pm_addr : 'a [@bits 10]
     ; pm_data : 'a [@bits 32]
+    ; host_flag_set : 'a [@bits 8]
+    ; host_flag_clr : 'a [@bits 8]
     ; pins_in : 'a list [@length 4] [@bits 8]
     ; lane0 : 'a Lane_status.t [@rtlprefix "lane0_"]
     ; lane1 : 'a Lane_status.t [@rtlprefix "lane1_"]
@@ -61,9 +64,13 @@ module O = struct
     ; rx_overflow : 'a [@bits 4]
     ; tx_full : 'a [@bits 4]
     ; rx_empty : 'a [@bits 4]
+    ; tx_level : 'a list [@length 4] [@bits 2]
+    ; rx_level : 'a list [@length 4] [@bits 2]
     ; rx_data : 'a list [@length 4] [@bits 32]
     ; flags : 'a [@bits 8]
+    ; cycles : 'a [@bits 32]
     ; pm_ack : 'a
+    ; pm_rdata : 'a [@bits 32]
     ; pmem_men : 'a
     ; pmem_wen : 'a
     ; pmem_ren : 'a
@@ -195,8 +202,11 @@ let create_full ~pmem_dout (i : _ I.t) =
   tx_pop <== s.tx_pop;
   rx_push <== s.rx_push;
   rx_push_data <== s.rx_data;
-  (* Shared event flags. One engine writes per clock; set wins over clear. *)
-  flags <== reg_fb spec ~width:8 ~f:(fun f -> f &: ~:(s.flag_clr) |: s.flag_set);
+  (* Shared event flags. One engine writes per clock. A host write can land in
+     the same clock; a set from either side wins over a clear (R12, R19). *)
+  flags
+  <== reg_fb spec ~width:8 ~f:(fun f ->
+    f &: ~:(s.flag_clr |: i.host_flag_clr) |: s.flag_set |: i.host_flag_set);
   (* Sticky host-visible bits, cleared by the host or by a start command. *)
   let starting e = slot_is e &: List.nth_exn start_p e in
   let sticky set e =
@@ -214,7 +224,7 @@ let create_full ~pmem_dout (i : _ I.t) =
   in
   (* Program memory port. The fetch for the next slot's engine uses the port
      unless that engine will not execute in its slot, in which case a pending
-     host write takes the port instead. *)
+     host write or read takes the port instead. *)
   let next_slot = slot +:. 1 in
   let will_execute =
     mux
@@ -225,7 +235,8 @@ let create_full ~pmem_dout (i : _ I.t) =
          &: ~:(List.nth_exn start_p e)
          &: ~:(List.nth_exn stop_p e)))
   in
-  let pm_grant = i.pm_we &: ~:will_execute in
+  let pm_grant = (i.pm_we |: i.pm_re) &: ~:will_execute in
+  let pm_write = pm_grant &: i.pm_we in
   let fetch_pc = mux next_slot (List.map ctxs ~f:(fun c -> c.pc)) in
   (* Debug read port *)
   let dbg_ctx = Ctx.Of_signal.mux i.dbg_engine ctxs in
@@ -257,12 +268,16 @@ let create_full ~pmem_dout (i : _ I.t) =
     ; rx_overflow = concat_lsb overflow
     ; tx_full = concat_lsb (List.map txf ~f:(fun f -> f.full))
     ; rx_empty = concat_lsb (List.map rxf ~f:(fun f -> f.empty))
+    ; tx_level = List.map txf ~f:(fun f -> f.level)
+    ; rx_level = List.map rxf ~f:(fun f -> f.level)
     ; rx_data = List.map rxf ~f:(fun f -> f.head)
     ; flags
+    ; cycles
     ; pm_ack = pm_grant
+    ; pm_rdata = pmem_dout
     ; pmem_men = vdd
-    ; pmem_wen = pm_grant
-    ; pmem_ren = ~:pm_grant
+    ; pmem_wen = pm_write
+    ; pmem_ren = ~:pm_write
     ; pmem_addr = mux2 pm_grant i.pm_addr fetch_pc
     ; pmem_din = i.pm_data
     ; lane_cmd = s.lane_cmd
