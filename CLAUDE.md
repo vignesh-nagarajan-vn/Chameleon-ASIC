@@ -1,7 +1,7 @@
 # CLAUDE.md
 
 Orientation for agents working on Chameleon. Read this before making changes.
-**Last verified: 2026-12-04.**
+**Last verified: 2026-12-16.**
 
 ## What this project is
 
@@ -11,7 +11,7 @@ AI builds, the owner decides. Claude Code writes all RTL, tools, tests and docs.
 
 [docs/PLAN.md](docs/PLAN.md) is the single source of truth: architecture, ISA draft, verification plan, schedule, risks and the decision log. Read its Status (section 16) and Decision log (section 14) before any task. Decided items are binding; do not reopen one without new evidence.
 
-**Current state:** day 1 of the build (started 2026-12-14). Toolchain, Tiny Tapeout template, ISA and architecture drafts and the gate G1 Hardcaml UART exist; see PLAN section 16. Six-day sprint (target done Dec 20, hard limit Dec 24, deadline 2027-01-18 AoE).
+**Current state:** gate G1 passed on 2026-12-14 (the build started a day early). The engine block RTL, golden model, assembler, lockstep harness, sigrok oracle and FIFO proof exist and agree, but the chip top is still the G1 UART: lanes, crossbar, host interface RTL and the SRAM top are not built. Gate G2 is due 2026-12-17. See PLAN section 16. Six-day sprint (target done Dec 20, hard limit Dec 24, deadline 2027-01-18 AoE).
 
 ## Vocabulary
 
@@ -29,17 +29,17 @@ AI builds, the owner decides. Claude Code writes all RTL, tools, tests and docs.
 | **RTL agent / verification agent** | Two separate sessions. The verification agent never reads the RTL (differentiator D6) |
 | **Golden model** | The Python reference model the RTL is checked against cycle by cycle |
 
-## Architecture map (target layout, created from Dec 15)
+## Architecture map
 
 ```
 hw/            Hardcaml source (dune project); bin/generate.ml emits Verilog into src/
 src/           Tiny Tapeout flow input; chameleon.v is GENERATED, never hand-edited
-tools/         Python package: isa, asm, model, sim, host; micropython/ demo board driver
+tools/         Python package chameleon/: isa, asm, model, sim, oracle (host and micropython/ planned)
 programs/      Protocol library, one folder per protocol (.cham programs)
-test/          cocotb tests, Makefile, sigrok oracle scripts
-formal/        SymbiYosys .sby files
-scripts/       setup_wsl.sh, env.sh, gen.sh, check.sh, harden.sh, gl.sh, mutate.py
-docs/          PLAN.md, info.md, isa.md, architecture.md, verification.md, writeup.md, ai-log.md
+test/          cocotb tests of the chip top; lockstep/ runs the engine block against the model
+formal/        SymbiYosys .sby files, one folder per proof
+scripts/       setup, generation, checks, harden, area, lockstep, formal (table below)
+docs/          PLAN.md, isa.md, architecture.md, host-interface.md, ai-log.md, area/, explainers/
 info.yaml      Tiny Tapeout metadata: 8x4, 60 MHz, top module, pinout
 ```
 
@@ -80,8 +80,12 @@ Scripts (`mutate.py` is still planned):
 | Script | Does |
 | --- | --- |
 | `scripts/gen.sh` | Build Hardcaml, regenerate `src/chameleon.v` |
-| `scripts/check.sh` | Generation, expect tests, cocotb, sigrok oracle, formal. Must pass before commit |
+| `scripts/check.sh` | Generation, expect tests, Verilator lint, cocotb, pytest (with sigrok oracle), lockstep, formal. Must pass before commit |
 | `scripts/harden.sh` | Local LibreLane harden (Docker or udocker), then warnings and stats |
+| `scripts/area.sh` | Yosys area study of the engine block, one FIFO and the top; reports in `docs/area/` |
+| `scripts/lockstep.sh` | RTL engine block against the golden model, every clock. `LOCKSTEP_SEED`, `LOCKSTEP_PROGRAMS`, `LOCKSTEP_CLOCKS` for longer runs |
+| `scripts/formal.sh` | Every SymbiYosys task in `formal/*/*.sby` |
+| `scripts/setup_wsl.sh` | One-time toolchain install without sudo (D-17) |
 | `scripts/gl.sh` | Gate-level simulation of the last hardened netlist |
 | `scripts/precheck.sh` | Tiny Tapeout precheck on the last local harden (KLayout venv, magic through udocker) |
 | `scripts/mutate.py` | Mutation testing run and report |

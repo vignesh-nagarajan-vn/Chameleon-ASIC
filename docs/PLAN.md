@@ -412,18 +412,7 @@ Yosys synthesis to IHP SG13CMOS5L cells, typical corner, `scripts/area.sh`; repo
 | Program SRAM | `1P_1024x32` macro, 0.140 mm² | D-15 |
 | Data SRAM | IHP macro | For capture and packet buffers |
 
----|---|---|
-| 4 engines | 10,000 | About 2,500 each |
-| Crossbar and pin logic | 2,000 | 24 pins |
-| Helper pool | 4,000 | 2 of each helper |
-| FIFOs | 3,000 | In flops; move to SRAM if area is short |
-| Host interface, registers, debug | 2,500 | |
-| Capture unit | 1,000 | Plus data SRAM |
-| **Logic total** | **about 22,500** | Against a guide of about 32,000, leaving room for clock tree and routing |
-| Program SRAM | IHP macro(s) | Size picked from the IHP macro list in the day-1 area study |
-| Data SRAM | IHP macro | For capture and packet buffers |
-
-The day-1 area study synthesizes each block alone and replaces this table with measured numbers.
+The v0 estimate was 22,500 logic cells, with 10,000 for four independent engines. Each estimate above is replaced by a measured number when its block is built.
 
 ---
 
@@ -918,25 +907,43 @@ What Claude Code cannot do: test real silicon or physical boards, make the judgm
 
 ## 16. Status
 
-**As of 2026-12-14** (day 1 started a day early)
+**As of 2026-12-16.** Day 1 started a day early, on 2026-12-14; that day also covered most of day 2. Gate G2 (full 8x4 harden at 60 MHz) is due 2026-12-17.
 
-- Toolchain: `scripts/setup_wsl.sh` installs everything without sudo under `~/asic` (D-17): micromamba system libraries, OSS CAD Suite, Python venv with cocotb 2.1, opam with OCaml 5.3 and Hardcaml. `~/chameleon` symlink created.
-- Tiny Tapeout template merged: `info.yaml` (8x4, 60 MHz, top module, pinout), `src/config.json` (`CLOCK_PERIOD` 16.667), `test/`, workflows, `.devcontainer/`. GDS action runs on dispatch and gate tags only; `viewer` disabled (D-18).
-- Gate G1 design: Hardcaml UART transmitter in `hw/` with expect tests, generator `hw/bin/generate.ml`, cocotb tests in `test/test.py`. Scripts `scripts/gen.sh` and `scripts/check.sh`.
-- Specs: `docs/isa.md` v1.1 and `docs/architecture.md` v1, accepted as the baseline. Explainer `docs/explainers/01-engines-and-lanes.md`.
-- Decided by the owner: D-13 (ISA v1 baseline), D-15 (time-sliced engines), D-16 (two lanes), D-19 (v1.1 rulings).
-- Gate G1: `scripts/check.sh` passes. Local harden (`scripts/harden.sh`, udocker) passes Magic DRC, LVS and antenna with 0 errors; setup slack +11.7 ns, hold slack +0.105 ns at 60 MHz; 425 standard cells. Gate-level simulation (`scripts/gl.sh`) passes 3 of 3 cocotb tests. Tiny Tapeout precheck (`scripts/precheck.sh`) passes all 10 checks, KLayout SG13CMOS5L DRC included. **Gate G1 passed on 2026-12-14** (tag `gate-g1`), a day ahead of schedule.
-- Measured: IHP SRAM macro sizes from the PDK LEF files (`docs/architecture.md` section 2). PDK `e73adb40` in `~/asic/pdk`.
-- Blocked: GitHub Actions refuses to start jobs ("recent account payments have failed or your spending limit needs to be increased"). Owner must fix billing; until then all checks run locally. `sigrok-cli` AppImages clash with Ubuntu 26.04 glib, and conda-forge has no sigrok package. Oracle now runs on `pysigrok` 0.4.2 (pure-Python runtime of the libsigrokdecode API) with `pysigrok-libsigrokdecode` 0.0.2 (the upstream decoders: uart, spi, i2c, can, usb_signalling, usb_packet). Test-only, not vendored (GPLv3); installed by `scripts/setup_wsl.sh`. `tools/chameleon/oracle.py` feeds sampled waveforms to any decoder; the upstream uart decoder reads the model's `uart_tx` output at three baud rates (`tools/tests/test_oracle.py`) and the G1 RTL TX line in cocotb (`test_sigrok_oracle`, 6 bytes back to back). Next: decode engine-block and lane waveforms as protocols arrive.
-- Day 2 (merged into `main` on 2026-12-14): verification agent on branch `claude/brave-davinci-47fe48` (`tools/chameleon` ISA table, assembler, model, sim; 91 tests; model follows ISA v1.1; V-01 to V-14 resolved in `docs/ai-log.md`). RTL agent finished on branch `claude/competent-lamarr-877d75`: engine block in `hw/src` aligned with ISA v1.1 (R1 to R13), with expect tests for every opcode, condition, WAIT source, timeout, stall source, the timing contract, stop and resume, the debug port and the UART example. Area study measured the engine block at 17,525 cells (0.257 mm², `docs/area/`), 50% above its estimate.
-- Owner ruled on V-01 to V-14 and the RTL gap list (D-19, `docs/isa.md` section 8). Two real disagreements: faults (model applied `x--` and side-set; RTL applied nothing; ruled: nothing) and `DIV` below 1.0 (model refused the write; RTL clamped; ruled: clamp). The model was changed to match, with tests that fail without each change.
-- D-20 applied in the RTL and the model (95 Python tests), merged 2026-12-14: engine block remeasured at 14,930 cells, 1,926 flops, 0.214 mm² (was 17,525, 2,462, 0.257).
-- Model engine commands follow architecture.md 3.1 (full reset on start, stop and resume, host FIFO writes visible from the next clock; 105 Python tests), merged 2026-12-14. Owner ruled on V-15 to V-20 (D-21, R14 to R19).
-- D-21 applied on both sides and merged 2026-12-14 (RTL command tests in `hw/test/test_engine_cmds.ml`; 112 Python tests). R19 waits for the host flag write port. V-21 (losing pending commands clear) matches on both sides.
-- Provisional, for the owner to confirm: D-22 (R20, R21 in isa.md section 8).
-- Lockstep harness merged (`test/lockstep/`, `scripts/lockstep.sh`, in check.sh): about 46,000 clocks of directed and random programs with RTL and model in agreement; a self-check confirms it catches injected model bugs. Spec gaps V-22 (undocumented engine block ports) and V-23 (trace port on faults) are provisional.
-- Formal (`formal/`, `scripts/formal.sh`, in check.sh): the engine FIFO is proven against a shadow queue for all inputs (SymbiYosys, `abc pdr`), with cover points for every edge case. Breaking the shadow queue makes the proof fail.
-- Next (day 3): build the lockstep harness that runs the RTL against the model; then lanes and the host interface.
+**Done**
+
+- Toolchain: `scripts/setup_wsl.sh` installs everything without sudo under `~/asic` (D-17): micromamba system libraries, OSS CAD Suite, a Python venv with cocotb 2.1, opam with OCaml 5.3 and Hardcaml. `~/chameleon` symlink created.
+- Tiny Tapeout template merged: `info.yaml` (8x4, 60 MHz, top module, pinout), `src/config.json` (`CLOCK_PERIOD` 16.667), `test/`, workflows, `.devcontainer/`. The GDS action runs on dispatch and gate tags only; `viewer` is disabled (D-18).
+- **Gate G1 passed on 2026-12-14** (tag `gate-g1`). The chip top (`hw/src/top.ml`) is still this G1 design: a Hardcaml UART transmitter. Local harden (`scripts/harden.sh`, udocker): Magic DRC, LVS and antenna 0 errors; setup slack +11.7 ns, hold slack +0.105 ns at 60 MHz; 425 standard cells. Gate-level simulation (`scripts/gl.sh`) passes 3 of 3 cocotb tests. Precheck (`scripts/precheck.sh`) passes all 10 checks.
+- Specs: `docs/isa.md` v1.2 (rulings R1 to R21 in section 8), `docs/architecture.md` v1, `docs/host-interface.md` v0.1 (provisional, D-23). Explainers 01 (engines and lanes), 02 (golden model), 03 (lockstep).
+- RTL agent: engine block in `hw/src` (4 time-sliced contexts, pipeline, 2-deep FIFOs, commands, debug and trace ports), aligned with ISA v1.2. 48 Hardcaml expect tests cover every opcode, condition, WAIT source, timeout, stall source, the timing contract, commands and the debug port. The engine block is generated on its own (`generate.exe engine_block`) and is not wired into the chip top yet.
+- Verification agent, from the spec only: `tools/chameleon` ISA table, assembler, golden model and sim; 118 pytest tests. Disagreements V-01 to V-23 are logged in `docs/ai-log.md`; four of them (V-08, V-09, V-11, V-16) were real disagreements, all ruled for the RTL (D-19, D-21).
+- Lockstep (`test/lockstep/`, `scripts/lockstep.sh`): about 46,000 clocks of directed and random programs, RTL engine block and model in agreement. A self-check confirms it catches injected model bugs.
+- Sigrok oracle on `pysigrok` 0.4.2 with `pysigrok-libsigrokdecode` 0.0.2 (uart, spi, i2c, can, usb_signalling, usb_packet decoders; test-only, not vendored, GPLv3). The uart decoder checks the model's `uart_tx` at three baud rates and the G1 RTL TX line in cocotb.
+- Formal (`formal/fifo`, `scripts/formal.sh`): the engine FIFO is proven against a shadow queue for all inputs (SymbiYosys, `abc pdr`), with cover points for every edge case.
+- `scripts/check.sh` runs generation, expect tests, Verilator lint, cocotb, pytest, lockstep and formal.
+- Programs: `programs/uart_tx`.
+
+**Measured**
+
+- IHP SRAM macro sizes from the PDK LEF files (`docs/architecture.md` section 2). PDK `e73adb40` in `~/asic/pdk`.
+- Engine block 14,930 cells, 1,926 flops, 0.214 mm² after D-20 (`docs/area/`). It was 17,525 cells with 4-deep FIFOs, 50% over its estimate.
+
+**Waiting on the owner**
+
+- D-22 (R20, R21: resume rulings) and D-23 (host interface v0.1, SCK at most 5 MHz) are provisional.
+- V-21, V-22 and V-23 in `docs/ai-log.md` are provisional testbench assumptions.
+- GitHub Actions refuses to start jobs ("recent account payments have failed or your spending limit needs to be increased"). Until billing is fixed, every check runs locally.
+
+**Not built yet**
+
+- Lanes, crossbar, host interface RTL, capture unit.
+- Chip top with the engine block and the program SRAM macro, and any harden of it.
+- Programs beyond `uart_tx`: UART RX, SPI and I2C in both roles.
+
+**Next**
+
+- Gate G2 path: host interface RTL, crossbar, then a top with the engine block and the `1P_1024x32` macro, hardened at 8x4.
+- Verification agent: UART RX and SPI controller programs, checked in the model, by the sigrok oracle and in lockstep.
 
 ---
 
