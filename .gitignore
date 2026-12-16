@@ -30,3 +30,8 @@ formal/build/
 formal/*/*_prove/
 formal/*/*_cover/
 formal/*/*/status.sqlite
+test/chip/gen/
+test/chip/sim_build/
+test/chip/results.xml
+test/chip/sim_build.log
+test/chip/__pycache__/

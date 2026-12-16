@@ -6,6 +6,8 @@
 #   4. cocotb tests (RTL)
 #   5. Python model tests
 #   6. Lockstep: RTL engine block against the golden model (default run)
+#   7. Chip core end to end with the SRAM macro model (test/chip)
+#   8. Formal (SymbiYosys)
 # The sigrok oracle runs inside the Python and cocotb tests.
 set -euo pipefail
 source "$(dirname "${BASH_SOURCE[0]}")/env.sh"
@@ -37,6 +39,11 @@ fi
 if [ -d test/lockstep ]; then
   step "lockstep (RTL engine block against the golden model)"
   bash scripts/lockstep.sh
+fi
+
+if [ -d test/chip ]; then
+  step "chip core end to end (SPI, register map, engines, SRAM macro model)"
+  bash scripts/chip.sh
 fi
 
 if [ -d formal ]; then
