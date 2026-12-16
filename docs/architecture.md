@@ -90,7 +90,44 @@ Debug read port (`dbg_engine`, `dbg_reg`, combinational): 0 `PC`, 1 `X`, 2 `Y`, 
 
 Trace port (for lockstep): in each clock, `trace_tick` marks a tick of the slot's engine, `trace_issue` the first evaluation of an instruction, `trace_retire` its completion, with `trace_engine` and `trace_pc`.
 
-Not yet built: single-step, breakpoints, `FIFO_LINK`, and host writes to the event flags (R12).
+**Port list** (module `chameleon_engine_block`; lists such as `pins_in` appear in Verilog as `pins_in0` to `pins_in3`). This answers V-22.
+
+| Port | Dir | Bits | Meaning |
+|---|---|---|---|
+| `clock` | in | 1 | 60 MHz clock |
+| `clear` | in | 1 | Synchronous reset, active high. Clock 0 is the first clock with `clear` low |
+| `cfg_we`, `cfg_engine`, `cfg_addr`, `cfg_data` | in | 1, 2, 2, 32 | Config register write, taking effect at the end of the clock |
+| `start`, `stop`, `resume` | in | 4 each | Command pulses, one bit per engine |
+| `sticky_clear` | in | 4 | Clears the engine's sticky `IRQ` and `RX_OVERFLOW` at the end of the clock |
+| `fifo_clear` | in | 4 | Empties both FIFOs of the engine at the end of the clock |
+| `tx_push`, `tx_data` | in | 4, 32 | Host push into a TX FIFO |
+| `rx_pop` | in | 4 | Host pop of an RX FIFO; the popped word is `rx_data` in the same clock |
+| `pm_we`, `pm_re`, `pm_addr`, `pm_data` | in | 1, 1, 10, 32 | Host program memory request, held until `pm_ack` |
+| `host_flag_set`, `host_flag_clr` | in | 8, 8 | Host event flag writes (R12, R19) |
+| `pins_in` | in | 4 x 8 | Engine input pins, from the crossbar |
+| `lane0_*`, `lane1_*` | in | | Lane status, from the lanes (section 4.3); tie to 0 without lanes |
+| `pmem_dout` | in | 32 | Program SRAM read data |
+| `dbg_engine`, `dbg_reg` | in | 2, 3 | Debug read select |
+| `pins_out`, `pins_oe` | out | 4 x 8 | Engine pin values and output enables |
+| `state` | out | 4 x 3 | Run state per engine |
+| `irq`, `rx_overflow` | out | 4, 4 | Sticky bits per engine |
+| `irq_code` | out | 4 x 8 | Code of the last `IRQ` per engine |
+| `tx_full`, `rx_empty` | out | 4, 4 | FIFO flags |
+| `tx_level`, `rx_level` | out | 4 x 2 | FIFO levels, 0 to 2 |
+| `rx_data` | out | 4 x 32 | Head of each RX FIFO |
+| `flags` | out | 8 | Event flags |
+| `cycles` | out | 32 | `CYCLES` (R8) |
+| `pm_ack`, `pm_rdata` | out | 1, 32 | Host program memory grant, and read data one clock after a read grant |
+| `pmem_men`, `pmem_wen`, `pmem_ren`, `pmem_addr`, `pmem_din` | out | | Program SRAM port (IHP macro convention: active high, registered read) |
+| `lc_*` | out | | Lane commands (section 4) |
+| `dbg_data` | out | 32 | Debug read data, combinational |
+| `trace_*` | out | | Trace port, above |
+
+**Host program memory access.** The host holds `pm_we` or `pm_re` with `pm_addr` (and `pm_data` for a write) until `pm_ack`. `pm_ack` is high in a clock where the port is free: the next slot's engine will not execute (not RUNNING, or a start or stop is pending). A write is done at the end of that clock. A read's data is on `pm_rdata` in the next clock. If all engines run, `pm_ack` never comes; the host interface gives up after 4 clocks (host-interface.md 3.1).
+
+**Host flag writes.** `host_flag_set` and `host_flag_clr` in clock `c` change the flags at the end of `c`, so engines see them from `c + 1` (R19). A set from either side wins over a clear from either side in the same clock (R12, R19).
+
+Not yet built: single-step, breakpoints, `FIFO_LINK`.
 
 ## 4. Lanes
 
