@@ -1,5 +1,5 @@
 # Area report: engine_fifo
-# commit 6b5bbe2, Yosys 0.71+245 (git sha1 db1aa28dd, Release, Clang /usr/bin/clang++ 21.1.8)
+# commit fe7d549, Yosys 0.71+245 (git sha1 db1aa28dd, Release, Clang /usr/bin/clang++ 21.1.8)
 # liberty sg13cmos5l_stdcell_typ_1p20V_25C.lib
 6. Printing statistics.
 === chameleon_engine_fifo ===

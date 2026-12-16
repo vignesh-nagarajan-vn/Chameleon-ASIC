@@ -1,43 +1,43 @@
 # Area report: engine_block
-# commit 6b5bbe2, Yosys 0.71+245 (git sha1 db1aa28dd, Release, Clang /usr/bin/clang++ 21.1.8)
+# commit fe7d549, Yosys 0.71+245 (git sha1 db1aa28dd, Release, Clang /usr/bin/clang++ 21.1.8)
 # liberty sg13cmos5l_stdcell_typ_1p20V_25C.lib
 6. Printing statistics.
 === chameleon_engine_block ===
         +----------Local Count, excluding submodules.
         |        +-Local Area, excluding submodules.
         |        | 
-    13020        - wires
-    15345        - wire bits
-      279        - public wires
-     2604        - public wire bits
-       86        - ports
-      804        - port bits
-    14930 2.14E+05 cells
-      132 1.68E+03   sg13cmos5l_a21o_1
-     2840 2.58E+04   sg13cmos5l_a21oi_1
-      277  4020.71   sg13cmos5l_a221oi_1
-     1339 1.45E+04   sg13cmos5l_a22oi_1
-      290  2630.88   sg13cmos5l_and2_1
-       20  254.016   sg13cmos5l_and3_1
-       11  159.667   sg13cmos5l_and4_1
+    13412        - wires
+    16181        - wire bits
+      284        - public wires
+     3053        - public wire bits
+      100        - ports
+      933        - port bits
+    15344 2.17E+05 cells
+      116 1.47E+03   sg13cmos5l_a21o_1
+     2960 2.69E+04   sg13cmos5l_a21oi_1
+      303  4.4E+03   sg13cmos5l_a221oi_1
+     1401 1.52E+04   sg13cmos5l_a22oi_1
+      263 2.39E+03   sg13cmos5l_and2_1
+       23  292.118   sg13cmos5l_and3_1
+        7  101.606   sg13cmos5l_and4_1
      1926 9.44E+04   sg13cmos5l_dfrbpq_1
-     1092 5.94E+03   sg13cmos5l_inv_1
-      297 5.39E+03   sg13cmos5l_mux2_1
-       39 1.49E+03   sg13cmos5l_mux4_1
-     1280 9.29E+03   sg13cmos5l_nand2_1
-      161 1.46E+03   sg13cmos5l_nand2b_1
-      256 2.32E+03   sg13cmos5l_nand3_1
-       19  241.315   sg13cmos5l_nand3b_1
+     1231  6.7E+03   sg13cmos5l_inv_1
+      277 5.03E+03   sg13cmos5l_mux2_1
+       37 1.41E+03   sg13cmos5l_mux4_1
+     1398 1.01E+04   sg13cmos5l_nand2_1
+      170  1542.24   sg13cmos5l_nand2b_1
+      281 2.55E+03   sg13cmos5l_nand3_1
+       10  127.008   sg13cmos5l_nand3b_1
        65  707.616   sg13cmos5l_nand4_1
-      995 7.22E+03   sg13cmos5l_nor2_1
-      190  1723.68   sg13cmos5l_nor2b_1
-      172 1.56E+03   sg13cmos5l_nor3_1
-       55  598.752   sg13cmos5l_nor4_1
-     3114 2.83E+04   sg13cmos5l_o21ai_1
-      136 1.23E+03   sg13cmos5l_or2_1
-       28  355.622   sg13cmos5l_or3_1
-       26  377.395   sg13cmos5l_or4_1
-      105 1.52E+03   sg13cmos5l_xnor2_1
-       65  943.488   sg13cmos5l_xor2_1
-   Chip area for module '\chameleon_engine_block': 214014.112200
-     of which used for sequential elements: 94352.428800 (44.09%)
+     1006  7.3E+03   sg13cmos5l_nor2_1
+      149 1.35E+03   sg13cmos5l_nor2b_1
+      195  1769.04   sg13cmos5l_nor3_1
+       39   424.57   sg13cmos5l_nor4_1
+     3187 2.89E+04   sg13cmos5l_o21ai_1
+       92  834.624   sg13cmos5l_or2_1
+       14  177.811   sg13cmos5l_or3_1
+       12  174.182   sg13cmos5l_or4_1
+      136 1.97E+03   sg13cmos5l_xnor2_1
+       46  667.699   sg13cmos5l_xor2_1
+   Chip area for module '\chameleon_engine_block': 216851.304600
+     of which used for sequential elements: 94352.428800 (43.51%)

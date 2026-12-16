@@ -402,13 +402,13 @@ Yosys synthesis to IHP SG13CMOS5L cells, typical corner, `scripts/area.sh`; repo
 
 | Block | Cells | Notes |
 |---|---|---|
-| Engine block (4 time-sliced contexts, pipeline, config, debug) | 12,430 | Measured. 0.169 mm² |
+| Engine block (4 time-sliced contexts, pipeline, config, debug, host ports) | 12,840 | Measured. 0.172 mm² |
 | FIFOs, 8 x (2 x 32 bits) in flops | 2,504 | Measured. 0.045 mm² (D-20; 4 deep was 5,296 cells, 0.088 mm²) |
 | 2 lanes | 5,000 | Estimate |
 | Crossbar and pin logic | 2,500 | Estimate |
-| Host interface | 2,000 | Estimate |
+| Host interface (SPI target, register map, pin registers) | 365 | Measured as the chip core minus the engine block. 0.017 mm² |
 | Capture unit | 1,000 | Estimate |
-| **Logic total** | **about 25,400** | Against a guide of about 32,000. The engine block (14,930 cells, 0.214 mm²) is still 30% above its estimate |
+| **Logic total** | **about 24,200** | Against a guide of about 32,000. The engine block (15,344 cells, 0.217 mm²) is still 30% above its estimate |
 | Program SRAM | `1P_1024x32` macro, 0.140 mm² | D-15 |
 | Data SRAM | IHP macro | For capture and packet buffers |
 
@@ -907,7 +907,7 @@ What Claude Code cannot do: test real silicon or physical boards, make the judgm
 
 ## 16. Status
 
-**As of 2026-12-16.** Day 1 started a day early, on 2026-12-14; that day also covered most of day 2. Gate G2 (full 8x4 harden at 60 MHz) is due 2026-12-17.
+**As of 2026-12-16, end of session.** Day 1 started a day early, on 2026-12-14; that day also covered most of day 2. Gate G2 (full 8x4 harden at 60 MHz) is due 2026-12-17.
 
 **Done**
 
@@ -915,7 +915,9 @@ What Claude Code cannot do: test real silicon or physical boards, make the judgm
 - Tiny Tapeout template merged: `info.yaml` (8x4, 60 MHz, top module, pinout), `src/config.json` (`CLOCK_PERIOD` 16.667), `test/`, workflows, `.devcontainer/`. The GDS action runs on dispatch and gate tags only; `viewer` is disabled (D-18).
 - **Gate G1 passed on 2026-12-14** (tag `gate-g1`). The chip top (`hw/src/top.ml`) is still this G1 design: a Hardcaml UART transmitter. Local harden (`scripts/harden.sh`, udocker): Magic DRC, LVS and antenna 0 errors; setup slack +11.7 ns, hold slack +0.105 ns at 60 MHz; 425 standard cells. Gate-level simulation (`scripts/gl.sh`) passes 3 of 3 cocotb tests. Precheck (`scripts/precheck.sh`) passes all 10 checks.
 - Specs: `docs/isa.md` v1.2 (rulings R1 to R21 in section 8), `docs/architecture.md` v1, `docs/host-interface.md` v0.1 (provisional, D-23). Explainers 01 (engines and lanes), 02 (golden model), 03 (lockstep).
-- RTL agent: engine block in `hw/src` (4 time-sliced contexts, pipeline, 2-deep FIFOs, commands, debug and trace ports), aligned with ISA v1.2. 48 Hardcaml expect tests cover every opcode, condition, WAIT source, timeout, stall source, the timing contract, commands and the debug port. The engine block is generated on its own (`generate.exe engine_block`) and is not wired into the chip top yet.
+- RTL agent: engine block in `hw/src` (4 time-sliced contexts, pipeline, 2-deep FIFOs, commands, debug and trace ports, host ports), aligned with ISA v1.2. Expect tests cover every opcode, condition, WAIT source, timeout, stall source, the timing contract, commands, the debug port and the host ports.
+- Host interface (2026-12-16, D-23 provisional): SPI target `hw/src/host_spi.ml` and register map `hw/src/host_regs.ml`, with expect tests for frames, auto-increment, FIFO ports, aborts, every register, `PM_BUSY` and `TX_DROP`. The engine block gained host program memory reads, host flag writes (R12, R19), FIFO levels, `CYCLES` and a config read port; architecture.md 3.1 now lists every port (V-22 resolved).
+- Chip core `hw/src/chip.ml` (`generate.exe chip`, module `chameleon_chip`): host interface, engine block and the `1P_1024x32` SRAM macro (instance `sram`), with a temporary fixed pin map until the crossbar. `test/chip` (`scripts/chip.sh`, in check.sh) runs it on Icarus with the macro's PDK model: a Python SPI host loads `uart_tx`, and the sigrok uart decoder reads the bytes back at 1 Mbaud and 115200 baud. Python frame helpers in `tools/chameleon/host.py`. Explainer 04.
 - Verification agent, from the spec only: `tools/chameleon` ISA table, assembler, golden model and sim; 118 pytest tests. Disagreements V-01 to V-23 are logged in `docs/ai-log.md`; four of them (V-08, V-09, V-11, V-16) were real disagreements, all ruled for the RTL (D-19, D-21).
 - Lockstep (`test/lockstep/`, `scripts/lockstep.sh`): about 46,000 clocks of directed and random programs, RTL engine block and model in agreement. A self-check confirms it catches injected model bugs.
 - Sigrok oracle on `pysigrok` 0.4.2 with `pysigrok-libsigrokdecode` 0.0.2 (uart, spi, i2c, can, usb_signalling, usb_packet decoders; test-only, not vendored, GPLv3). The uart decoder checks the model's `uart_tx` at three baud rates and the G1 RTL TX line in cocotb.
@@ -926,23 +928,25 @@ What Claude Code cannot do: test real silicon or physical boards, make the judgm
 **Measured**
 
 - IHP SRAM macro sizes from the PDK LEF files (`docs/architecture.md` section 2). PDK `e73adb40` in `~/asic/pdk`.
-- Engine block 14,930 cells, 1,926 flops, 0.214 mm² after D-20 (`docs/area/`). It was 17,525 cells with 4-deep FIFOs, 50% over its estimate.
+- Engine block 15,344 cells, 1,926 flops, 0.217 mm² with the host ports (`docs/area/`). It was 17,525 cells with 4-deep FIFOs, 50% over its estimate, and 14,930 after D-20.
+- Chip core 15,709 cells plus the SRAM macro, 2,201 flops; 0.234 mm² of logic, 0.374 mm² with the macro (`docs/area/chip.txt`). The host interface and pin registers are about 365 cells, against an estimate of 2,000.
 
 **Waiting on the owner**
 
 - D-22 (R20, R21: resume rulings) and D-23 (host interface v0.1, SCK at most 5 MHz) are provisional.
-- V-21, V-22 and V-23 in `docs/ai-log.md` are provisional testbench assumptions.
+- V-21 and V-23 in `docs/ai-log.md` are provisional testbench assumptions.
+- Approval to fetch the Tiny Tapeout SRAM example's PDN plugin and config, needed to harden the chip core (Not built yet, below).
 - GitHub Actions refuses to start jobs ("recent account payments have failed or your spending limit needs to be increased"). Until billing is fixed, every check runs locally.
 
 **Not built yet**
 
-- Lanes, crossbar, host interface RTL, capture unit.
-- Chip top with the engine block and the program SRAM macro, and any harden of it.
+- Lanes, crossbar, capture unit.
+- A harden of the chip core with the SRAM macro. It needs the Tiny Tapeout SRAM example's LibreLane plugin (`librelane_plugin_sram_pdn.py`, `odb_stripes.py`), its `pdn_cfg.tcl` and the `MACROS`, `PDN_MACRO_CONNECTIONS` and `FP_PDN_*` settings in `src/config.json`. Fetching that code waits for the owner's approval. Until it passes, the Tiny Tapeout top stays the G1 design, so `main` keeps passing precheck.
 - Programs beyond `uart_tx`: UART RX, SPI and I2C in both roles.
 
 **Next**
 
-- Gate G2 path: host interface RTL, crossbar, then a top with the engine block and the `1P_1024x32` macro, hardened at 8x4.
+- Gate G2 path: with the owner's approval, bring in the SRAM example's PDN plugin and config, harden the chip core at 8x4, then make it the Tiny Tapeout top. Then the crossbar.
 - Verification agent: UART RX and SPI controller programs, checked in the model, by the sigrok oracle and in lockstep.
 
 ---

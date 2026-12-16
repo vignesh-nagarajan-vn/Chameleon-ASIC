@@ -230,15 +230,16 @@ Yosys 0.71 synthesis mapped to the IHP SG13CMOS5L standard cells, typical corner
 
 | Block | Cells | Flops | Area (mm²) | Source |
 |---|---|---|---|---|
-| Engine block: 4 contexts, pipeline, config, FIFOs | 14,930 | 1,926 | 0.214 | measured |
+| Engine block: 4 contexts, pipeline, config, FIFOs | 15,344 | 1,926 | 0.217 | measured (with the host ports and config read port; 14,930 before) |
 | of which 8 FIFOs (2 x 32 bits each, D-20) | 2,504 | 544 | 0.045 | measured (8 x one FIFO) |
 | of which contexts, pipeline, config, debug | about 12,430 | 1,382 | 0.169 | difference |
 | Gate G1 top (UART) | 201 | 45 | 0.004 | measured, replaced later |
+| Chip core (`chameleon_chip`): engine block, host SPI, register map, pin registers | 15,709 + SRAM | 2,201 | 0.234 logic, 0.374 with SRAM | measured |
+| of which host SPI, register map and pin registers | about 365 | 275 | about 0.017 | difference (estimate was 2,000) |
 | 2 lanes | 5,000 | | | est. |
 | Crossbar and input conditioning | 2,500 | | | est. |
-| Host interface | 2,000 | | | est. |
 | Capture | 1,000 | | | est. |
-| **Total** | **about 25,400** against about 32,000 | | | |
+| **Total** | **about 24,200** against about 32,000 | | | |
 | Program SRAM `1P_1024x32` | macro | | 0.140 | LEF |
 
 Findings:

@@ -1,6 +1,6 @@
 # Chameleon host interface
 
-**Status: v0.1 draft, 2026-12-14. Provisional (decision D-23): written while the owner was away, from PLAN section 5.5 and the engine block ports in `docs/architecture.md` section 3.1.**
+**Status: v0.1, 2026-12-14. Provisional (decision D-23): written while the owner was away, from PLAN section 5.5 and the engine block ports in `docs/architecture.md` section 3.1.** Built on 2026-12-16 in `hw/src/host_spi.ml` and `hw/src/host_regs.ml`, inside the chip core `hw/src/chip.ml`, and tested end to end in `test/chip`. Python frame helpers: `tools/chameleon/host.py`.
 
 The host (the demo board's RP2040, or any SPI host) loads programs, configures engines, lanes and the crossbar, starts and stops engines, and moves data through the FIFOs. Everything is memory-mapped. There are only two commands, read and write.
 

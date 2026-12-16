@@ -11,7 +11,7 @@ AI builds, the owner decides. Claude Code writes all RTL, tools, tests and docs.
 
 [docs/PLAN.md](docs/PLAN.md) is the single source of truth: architecture, ISA draft, verification plan, schedule, risks and the decision log. Read its Status (section 16) and Decision log (section 14) before any task. Decided items are binding; do not reopen one without new evidence.
 
-**Current state:** gate G1 passed on 2026-12-14 (the build started a day early). The engine block RTL, golden model, assembler, lockstep harness, sigrok oracle and FIFO proof exist and agree, but the chip top is still the G1 UART: lanes, crossbar, host interface RTL and the SRAM top are not built. Gate G2 is due 2026-12-17. See PLAN section 16. Six-day sprint (target done Dec 20, hard limit Dec 24, deadline 2027-01-18 AoE).
+**Current state:** gate G1 passed on 2026-12-14 (the build started a day early). The engine block, host SPI interface and register map are built and wired with the SRAM macro into the chip core `hw/src/chip.ml` (module `chameleon_chip`), which passes end-to-end tests on the macro's PDK model. The Tiny Tapeout top is still the G1 UART until the chip core hardens with the SRAM macro; that harden needs the Tiny Tapeout SRAM example's PDN plugin, which waits for owner approval. Lanes, crossbar and capture are not built. Gate G2 is due 2026-12-17. See PLAN section 16. Six-day sprint (target done Dec 20, hard limit Dec 24, deadline 2027-01-18 AoE).
 
 ## Vocabulary
 
@@ -34,9 +34,9 @@ AI builds, the owner decides. Claude Code writes all RTL, tools, tests and docs.
 ```
 hw/            Hardcaml source (dune project); bin/generate.ml emits Verilog into src/
 src/           Tiny Tapeout flow input; chameleon.v is GENERATED, never hand-edited
-tools/         Python package chameleon/: isa, asm, model, sim, oracle (host and micropython/ planned)
+tools/         Python package chameleon/: isa, asm, model, sim, oracle, host (micropython/ planned)
 programs/      Protocol library, one folder per protocol (.cham programs)
-test/          cocotb tests of the chip top; lockstep/ runs the engine block against the model
+test/          cocotb tests of the TT top; lockstep/ runs the engine block against the model; chip/ the chip core end to end
 formal/        SymbiYosys .sby files, one folder per proof
 scripts/       setup, generation, checks, harden, area, lockstep, formal (table below)
 docs/          PLAN.md, isa.md, architecture.md, host-interface.md, ai-log.md, area/, explainers/
@@ -80,10 +80,11 @@ Scripts (`mutate.py` is still planned):
 | Script | Does |
 | --- | --- |
 | `scripts/gen.sh` | Build Hardcaml, regenerate `src/chameleon.v` |
-| `scripts/check.sh` | Generation, expect tests, Verilator lint, cocotb, pytest (with sigrok oracle), lockstep, formal. Must pass before commit |
+| `scripts/check.sh` | Generation, expect tests, Verilator lint, cocotb, pytest (with sigrok oracle), lockstep, chip end to end, formal. Must pass before commit |
 | `scripts/harden.sh` | Local LibreLane harden (Docker or udocker), then warnings and stats |
 | `scripts/area.sh` | Yosys area study of the engine block, one FIFO and the top; reports in `docs/area/` |
 | `scripts/lockstep.sh` | RTL engine block against the golden model, every clock. `LOCKSTEP_SEED`, `LOCKSTEP_PROGRAMS`, `LOCKSTEP_CLOCKS` for longer runs |
+| `scripts/chip.sh` | Chip core end to end: generate `chameleon_chip`, lint it, run `test/chip` with the SRAM macro's PDK model |
 | `scripts/formal.sh` | Every SymbiYosys task in `formal/*/*.sby` |
 | `scripts/setup_wsl.sh` | One-time toolchain install without sudo (D-17) |
 | `scripts/gl.sh` | Gate-level simulation of the last hardened netlist |
