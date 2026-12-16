@@ -44,7 +44,7 @@ module lockstep_tb;
   wire [31:0] rx_data0, rx_data1, rx_data2, rx_data3;
   wire [7:0]  flags;
   wire        pm_ack;
-  wire [31:0] pm_rdata, cycles;
+  wire [31:0] pm_rdata, cycles, cfg_rdata;
   wire [1:0]  tx_level0, tx_level1, tx_level2, tx_level3;
   wire [1:0]  rx_level0, rx_level1, rx_level2, rx_level3;
   wire [31:0] dbg_data;

@@ -69,6 +69,7 @@ module O = struct
     ; rx_data : 'a list [@length 4] [@bits 32]
     ; flags : 'a [@bits 8]
     ; cycles : 'a [@bits 32]
+    ; cfg_rdata : 'a [@bits 32]
     ; pm_ack : 'a
     ; pm_rdata : 'a [@bits 32]
     ; pmem_men : 'a
@@ -109,6 +110,31 @@ let cfg_regs spec (i : _ I.t) e : Signal.t Cfg.t =
   ; out_base = field 3 18 16 ~reset:0
   ; in_base = field 3 22 20 ~reset:0
   }
+;;
+
+(* Config register [k] as a 32-bit word, in the layout the host writes. *)
+let cfg_word (c : Signal.t Cfg.t) k =
+  let place fields =
+    List.fold fields ~init:(zero 32) ~f:(fun acc (lo, v) ->
+      acc |: sll (uresize v 32) lo)
+  in
+  match k with
+  | 0 -> place [ 0, c.entry ]
+  | 1 -> place [ 0, c.wrap_bottom; 16, c.wrap_top ]
+  | 2 -> place [ 0, c.div ]
+  | _ ->
+    place
+      [ 0, c.out_right
+      ; 1, c.in_right
+      ; 2, c.autopull
+      ; 3, c.autopush
+      ; 4, c.pull_bits
+      ; 6, c.push_bits
+      ; 8, c.side_base
+      ; 12, c.side_count
+      ; 16, c.out_base
+      ; 20, c.in_base
+      ]
 ;;
 
 (* Debug read registers (architecture.md section 3.4). *)
@@ -273,6 +299,10 @@ let create_full ~pmem_dout (i : _ I.t) =
     ; rx_data = List.map rxf ~f:(fun f -> f.head)
     ; flags
     ; cycles
+    ; cfg_rdata =
+        mux
+          i.cfg_engine
+          (List.map cfgs ~f:(fun c -> mux i.cfg_addr (List.init 4 ~f:(cfg_word c))))
     ; pm_ack = pm_grant
     ; pm_rdata = pmem_dout
     ; pmem_men = vdd

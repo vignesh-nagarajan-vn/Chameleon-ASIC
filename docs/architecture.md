@@ -117,6 +117,7 @@ Trace port (for lockstep): in each clock, `trace_tick` marks a tick of the slot'
 | `rx_data` | out | 4 x 32 | Head of each RX FIFO |
 | `flags` | out | 8 | Event flags |
 | `cycles` | out | 32 | `CYCLES` (R8) |
+| `cfg_rdata` | out | 32 | Config register `cfg_addr` of engine `cfg_engine`, combinational, in the write layout |
 | `pm_ack`, `pm_rdata` | out | 1, 32 | Host program memory grant, and read data one clock after a read grant |
 | `pmem_men`, `pmem_wen`, `pmem_ren`, `pmem_addr`, `pmem_din` | out | | Program SRAM port (IHP macro convention: active high, registered read) |
 | `lc_*` | out | | Lane commands (section 4) |
