@@ -916,7 +916,9 @@ The harden's `40-openroad-globalrouting` log reports 32,028 total congestion, in
 
 On 2026-12-17, `scripts/check.sh` passed on this working tree: generation check, expect tests, lint, RTL cocotb, 123 Python tests, four lockstep tests and FIFO formal proof and cover. The running harden's Verilog, configuration and stripe plugin match the working tree.
 
-On 2026-12-18, `scripts/check.sh` passed again with nine chip RTL tests, 206 Python tests, ten lockstep tests and the FIFO proof and cover. This does not replace physical checks of the integrated top.
+On 2026-12-18, `scripts/check.sh` passed again with nine chip RTL tests, 206 Python tests, eleven lockstep cases including the expected V-24 error, and the FIFO proof and cover. This does not replace physical checks of the integrated top.
+
+Two longer randomized lockstep attempts stopped on V-24: seed 20261218 at scenario 15 and seed 42 at scenario 9. The passing default random seed did not exercise this disagreement. A directed expected-error test now reproduces it; these extended runs are not passes. The default `check.sh` lockstep suite includes this one expected error, so its pass does not mean V-24 is resolved.
 
 **Done**
 
@@ -946,6 +948,7 @@ On 2026-12-18, `scripts/check.sh` passed again with nine chip RTL tests, 206 Pyt
 
 - D-22 (R20, R21: resume rulings) and D-23 (host interface v0.1, SCK at most 5 MHz) are provisional.
 - V-21 and V-23 in `docs/ai-log.md` are provisional testbench assumptions.
+- V-24 in `docs/ai-log.md`: the model clears `IRQ_CODE` on engine start while RTL retains the last code. The spec needs an owner ruling; the directed lockstep test expects this specific error until resolved.
 - GitHub Actions refuses to start jobs ("recent account payments have failed or your spending limit needs to be increased"). Until billing is fixed, every check runs locally.
 
 **Not built yet**
