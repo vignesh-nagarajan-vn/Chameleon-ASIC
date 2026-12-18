@@ -10,8 +10,7 @@ ROOT = os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__)
 PROGRAM = os.path.join(ROOT, 'programs', 'spi_controller', 'spi_controller.cham')
 
 
-@pytest.mark.parametrize('div', [0x200, 0x300, 0x480])
-def test_full_duplex_transactions(div):
+def run_transaction(div):
     outgoing = [0xa5, 0x00, 0xff, 0x81]
     incoming = [0x3c, 0x55, 0x80, 0x01]
     m = model.Model()
@@ -21,7 +20,8 @@ def test_full_duplex_transactions(div):
                    autopush=1, push_bits=8)
     pending = list(outgoing)
     received, transfers = [], []
-    state = {'cs': 1, 'clk': 0, 'bits': [], 'index': -1}
+    samples = []
+    state = {'cs': 1, 'clk': 0, 'bits': [], 'index': -1, 'miso': 0}
 
     def target(mm):
         out, oe = mm.pad_out(0)
@@ -31,6 +31,7 @@ def test_full_duplex_transactions(div):
         if state['cs'] and not cs:
             state['index'] += 1
             state['bits'] = []
+            state['miso'] = (incoming[state['index']] >> 7) & 1
         if not cs and not state['clk'] and clk:
             assert oe & 0x0b == 0x0b
             state['bits'].append(mosi)
@@ -38,9 +39,10 @@ def test_full_duplex_transactions(div):
             assert len(state['bits']) == 8
             transfers.append(sum(b << (7 - i) for i, b in enumerate(state['bits'])))
         n = len(state['bits'])
-        miso = ((incoming[state['index']] >> (7 - n)) & 1
-                if not cs and state['index'] < len(incoming) and n < 8 else 0)
-        mm.pad_in[0] = miso << 2
+        if not cs and state['clk'] and not clk and n < 8:
+            state['miso'] = (incoming[state['index']] >> (7 - n)) & 1
+        mm.pad_in[0] = state['miso'] << 2
+        samples.append((clk << 0) | (mosi << 1) | (state['miso'] << 2) | (cs << 3))
         state['cs'], state['clk'] = cs, clk
         if pending and mm.host_push(0, pending[0]):
             pending.pop(0)
@@ -52,3 +54,21 @@ def test_full_duplex_transactions(div):
     assert transfers == outgoing
     assert received == incoming
     assert m.engines[0].status == model.RUNNING
+    return samples, outgoing, incoming
+
+
+@pytest.mark.parametrize('div', [0x200, 0x300, 0x480])
+def test_full_duplex_transactions(div):
+    run_transaction(div)
+
+
+def test_sigrok_decodes_controller_waveform():
+    pytest.importorskip('sigrokdecode')
+    from chameleon import oracle
+
+    samples, outgoing, incoming = run_transaction(0x300)
+    packets = oracle.decode('spi', samples, 60_000_000,
+                            {'clk': 0, 'mosi': 1, 'miso': 2, 'cs': 3})
+    data = [packet for _, _, packet in packets if packet[0] == 'DATA']
+    assert [packet[1] for packet in data] == outgoing
+    assert [packet[2] for packet in data] == incoming

@@ -13,3 +13,6 @@ Configure `SIDE_BASE = 0`, `OUT_BASE = 1`, `IN_BASE = 2`, `OUT_RIGHT = 0`,
 The clock period is three engine ticks, with two ticks low and one high.
 Set `DIV` to `60e6 / (4 * 3 * spi_hz)` in 16.8 fixed point. The host must
 drain RX FIFO words; a full FIFO pauses the transaction with chip select low.
+
+The model waveform is decoded in both directions by sigrok's SPI decoder.
+The engine also runs this program in lockstep against the model.

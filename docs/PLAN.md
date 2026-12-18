@@ -916,7 +916,7 @@ The harden's `40-openroad-globalrouting` log reports 32,028 total congestion, in
 
 On 2026-12-17, `scripts/check.sh` passed on this working tree: generation check, expect tests, lint, RTL cocotb, 123 Python tests, four lockstep tests and FIFO formal proof and cover. The running harden's Verilog, configuration and stripe plugin match the working tree.
 
-On 2026-12-18, `scripts/check.sh` passed again with 150 Python tests, six lockstep tests and the FIFO proof and cover. This does not replace physical checks of the integrated top.
+On 2026-12-18, `scripts/check.sh` passed again with 151 Python tests, six lockstep tests and the FIFO proof and cover. This does not replace physical checks of the integrated top.
 
 **Done**
 
@@ -932,7 +932,7 @@ On 2026-12-18, `scripts/check.sh` passed again with 150 Python tests, six lockst
 - Sigrok oracle on `pysigrok` 0.4.2 with `pysigrok-libsigrokdecode` 0.0.2 (uart, spi, i2c, can, usb_signalling, usb_packet decoders; test-only, not vendored, GPLv3). The uart decoder checks the model's `uart_tx` at three baud rates and the G1 RTL TX line in cocotb.
 - Formal (`formal/fifo`, `scripts/formal.sh`): the engine FIFO is proven against a shadow queue for all inputs (SymbiYosys, `abc pdr`), with cover points for every edge case.
 - `scripts/check.sh` runs generation, expect tests, Verilator lint, cocotb, pytest, lockstep and formal.
-- Programs: `programs/uart_tx`, `programs/uart_rx` and `programs/spi_controller`. The RX program assumes valid framing and does not report framing errors. It has model tests for consecutive frames at three divider settings and eight start phases, plus an engine lockstep test. The SPI mode 0 controller selects the target for one byte at a time and has model and engine lockstep tests. The session that wrote these new tests had read RTL, so they are not independent verification.
+- Programs: `programs/uart_tx`, `programs/uart_rx` and `programs/spi_controller`. The RX program assumes valid framing and does not report framing errors. It has model tests for consecutive frames at three divider settings and eight start phases, plus an engine lockstep test. The SPI mode 0 controller selects the target for one byte at a time and has model and engine lockstep tests; sigrok decodes both directions of its model waveform. The session that wrote these new tests had read RTL, so they are not independent verification, except for the external sigrok decoder.
 
 **Measured**
 
@@ -950,7 +950,7 @@ On 2026-12-18, `scripts/check.sh` passed again with 150 Python tests, six lockst
 
 - Lanes, crossbar, capture unit.
 - A completed and checked harden of the chip core with the SRAM macro. The plugin and configuration are in the working tree and a harden is running; the new top has not yet passed precheck.
-- SPI target and I2C programs in both roles; UART RX framing-error detection, chip-level verification and independent verification of the new programs. The SPI controller needs multi-byte selection, sigrok and chip-level checks.
+- SPI target and I2C programs in both roles; UART RX framing-error detection, chip-level verification and independent verification of the new programs. The SPI controller needs multi-byte selection and chip-level checks.
 
 **Next**
 
