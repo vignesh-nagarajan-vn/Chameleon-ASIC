@@ -920,6 +920,8 @@ On 2026-12-18, `scripts/check.sh` passed again with nine chip RTL tests, 206 Pyt
 
 Two longer randomized lockstep attempts stopped on V-24: seed 20261218 at scenario 15 and seed 42 at scenario 9. The passing default random seed did not exercise this disagreement. A directed expected-error test now reproduces it; these extended runs are not passes. The default `check.sh` lockstep suite includes this one expected error, so its pass does not mean V-24 is resolved.
 
+A diagnostic rerun of seed 20261218 completed 50 scenarios of 3,000 clocks without another mismatch after temporarily making the model retain `IRQ_CODE` on start, matching the current RTL. That temporary model override was removed. This result does not resolve V-24 or validate the model's documented reset behavior.
+
 **Done**
 
 - Toolchain: `scripts/setup_wsl.sh` installs everything without sudo under `~/asic` (D-17): micromamba system libraries, OSS CAD Suite, a Python venv with cocotb 2.1, opam with OCaml 5.3 and Hardcaml. `~/chameleon` symlink created.
