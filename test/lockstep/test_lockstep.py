@@ -42,6 +42,8 @@ ROOT = os.path.abspath(os.path.join(os.path.dirname(__file__), '..', '..'))
 UART = os.path.join(ROOT, 'programs', 'uart_tx', 'uart_tx.cham')
 UART_RX = os.path.join(ROOT, 'programs', 'uart_rx', 'uart_rx.cham')
 SPI_CONTROLLER = os.path.join(ROOT, 'programs', 'spi_controller', 'spi_controller.cham')
+SPI_TARGET = os.path.join(ROOT, 'programs', 'spi_target', 'spi_target.cham')
+I2C_CONTROLLER = os.path.join(ROOT, 'programs', 'i2c_controller', 'i2c_controller.cham')
 PULSES = ('start', 'stop', 'resume', 'tx_push', 'rx_pop', 'cfg_we', 'pm_we')
 
 
@@ -394,6 +396,124 @@ async def lockstep_spi_controller(dut):
     assert transfers == outgoing
     assert received == incoming
     dut._log.info('lockstep spi_controller: %d clocks clean', h.m.cycle)
+
+
+@cocotb.test()
+async def lockstep_spi_target(dut):
+    """Run a full-duplex SPI target against external controller signals."""
+    start_clock(dut)
+    h = Harness(dut, 'spi_target')
+    await h.reset()
+    (p,) = asm.assemble_file(SPI_TARGET)
+    await h.load(p.words, p.base)
+    cfg = model.EngineConfig(div=0x100, out_base=2, in_base=1,
+                             out_right=0, in_right=0, pull_bits=8,
+                             autopush=1, push_bits=8)
+    cfg.apply_program(p)
+    await h.configure(0, cfg)
+    await h.cycle(cmds={0: 'start'}, pads=[8, 0, 0, 0])
+    sent, replies = [0x96, 0x35], [0x69, 0xca]
+    pending, received, decoded, bits = list(replies), [], [], []
+    half, setup, gap, start = 80, 80, 80, 100
+    frame = setup + 16 * half + gap
+    prev = {'clk': 0, 'cs': 1}
+
+    def traffic(hh, i):
+        t = i - start
+        index = t // frame if t >= 0 else -1
+        within = t % frame if t >= 0 else frame - 1
+        active = 0 <= index < len(sent) and within < frame - gap
+        cs, clk, mosi = int(not active), 0, 0
+        if active:
+            bit = min(7, max(0, (within - setup) // (2 * half)))
+            mosi = (sent[index] >> (7 - bit)) & 1
+            if within >= setup:
+                clk = ((within - setup) // half) & 1
+        out, oe = hh.m.pad_out(0)
+        if active and not prev['clk'] and clk:
+            assert oe & 4
+            bits.append((out >> 2) & 1)
+        if not prev['cs'] and cs:
+            assert len(bits) == 8
+            decoded.append(sum(b << (7 - j) for j, b in enumerate(bits)))
+            bits.clear()
+        prev['clk'], prev['cs'] = clk, cs
+        kw = {'pads': [clk | (mosi << 1) | (cs << 3), 0, 0, 0]}
+        if pending and len(hh.m.engines[0].tx) < model.FIFO_DEPTH:
+            kw['push'] = (0, pending.pop(0))
+        if hh.m.engines[0].rx:
+            received.append(hh.m.engines[0].rx[0])
+            kw['pop'] = 0
+        return kw
+
+    await h.run(start + len(sent) * frame + 100, traffic)
+    assert received == sent
+    assert decoded == replies
+    dut._log.info('lockstep spi_target: %d clocks clean', h.m.cycle)
+
+
+@cocotb.test()
+async def lockstep_i2c_controller(dut):
+    """Check open-drain I2C, ACKs and clock stretching in engine lockstep."""
+    start_clock(dut)
+    h = Harness(dut, 'i2c_controller')
+    await h.reset()
+    (p,) = asm.assemble_file(I2C_CONTROLLER)
+    await h.load(p.words, p.base)
+    cfg = model.EngineConfig(div=0x100, out_base=1, in_base=1,
+                             out_right=0, in_right=1, pull_bits=16,
+                             autopush=1, push_bits=32)
+    cfg.apply_program(p)
+    await h.configure(0, cfg)
+    await h.cycle(cmds={0: 'start'}, pads=[3, 0, 0, 0])
+    pending = [(~0xa05a) & 0xffff]
+    received = []
+    ack_bits = [0, 1]
+    state = {'scl': 1, 'sda': 1, 'active': False, 'count': 0,
+             'byte': 0, 'target_low': False, 'starts': 0, 'stops': 0,
+             'drive_scl': False, 'stretch_left': 0, 'stretches': 0}
+
+    def traffic(hh, i):
+        out, oe = hh.m.pad_out(0)
+        assert not (out & oe & 3)
+        drive_scl = bool(oe & 1)
+        if (state['active'] and state['drive_scl'] and not drive_scl
+                and not state['stretches']):
+            state['stretch_left'] = 64
+            state['stretches'] += 1
+        scl = int(not (drive_scl or state['stretch_left']))
+        if state['stretch_left']:
+            state['stretch_left'] -= 1
+        state['drive_scl'] = drive_scl
+        sda = int(not ((oe & 2) or state['target_low']))
+        if state['sda'] and not sda and scl:
+            state['active'] = True
+            state['starts'] += 1
+        if not state['sda'] and sda and scl:
+            state['active'] = False
+            state['stops'] += 1
+        if state['active'] and not state['scl'] and scl:
+            state['count'] += 1
+        if state['active'] and state['scl'] and not scl:
+            if state['count'] == 8:
+                state['target_low'] = not ack_bits[state['byte']]
+            elif state['count'] == 9:
+                state['target_low'] = False
+                state['count'] = 0
+                state['byte'] += 1
+        state['scl'], state['sda'] = scl, sda
+        kw = {'pads': [scl | (sda << 1), 0, 0, 0]}
+        if pending and len(hh.m.engines[0].tx) < model.FIFO_DEPTH:
+            kw['push'] = (0, pending.pop(0))
+        if hh.m.engines[0].rx:
+            received.append(hh.m.engines[0].rx[0])
+            kw['pop'] = 0
+        return kw
+
+    await h.run(3000, traffic)
+    assert received == [2]
+    assert state['starts'] == state['stops'] == state['stretches'] == 1
+    dut._log.info('lockstep i2c_controller: %d clocks clean', h.m.cycle)
 
 
 FOUR = [

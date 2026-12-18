@@ -910,13 +910,13 @@ What Claude Code cannot do: test real silicon or physical boards, make the judgm
 
 **As of 2026-12-18.** Day 1 started a day early, on 2026-12-14; that day also covered most of day 2. Gate G2 (full 8x4 harden at 60 MHz) is overdue and has not yet passed. Gate G3 is also not complete: the baseline protocols have not all been built or verified.
 
-The working tree integrates the chip core into the Tiny Tapeout top and includes the approved SRAM power-flow plugin. A local harden in `~/build/chameleon/runs/wokwi` is still running detailed routing, over six hours into that step. The stripe-extension step completed. The flow log reports VPWR and VGND connectivity errors before that step, when the macro connections are expected to be incomplete; final LVS, IR-drop and precheck results are needed before judging the layout. The previous G1 measurements below apply to the UART top, not this new integration. The integration remains uncommitted.
+The working tree integrates the chip core into the Tiny Tapeout top and includes the approved SRAM power-flow plugin. A local harden in `~/build/chameleon/runs/wokwi` is still running detailed routing, over seven hours into that step. The stripe-extension step completed. The flow log reports VPWR and VGND connectivity errors before that step, when the macro connections are expected to be incomplete; final LVS, IR-drop and precheck results are needed before judging the layout. The previous G1 measurements below apply to the UART top, not this new integration. The integration remains uncommitted.
 
-The harden's `40-openroad-globalrouting` log reports 32,028 total congestion, including 28,304 on Metal3, and warns that global routing finished with congestion. This is a routing risk, not a final detailed-routing result.
+The harden's `40-openroad-globalrouting` log reports 32,028 total congestion, including 28,304 on Metal3, and warns that global routing finished with congestion. At the nominal corner the following `44-openroad-stamidpnr-3` report gives preliminary worst setup slack +4.409 ns and hold slack +0.255 ns. These are global-route estimates, not final detailed-routing results.
 
 On 2026-12-17, `scripts/check.sh` passed on this working tree: generation check, expect tests, lint, RTL cocotb, 123 Python tests, four lockstep tests and FIFO formal proof and cover. The running harden's Verilog, configuration and stripe plugin match the working tree.
 
-On 2026-12-18, `scripts/check.sh` passed again with 151 Python tests, six lockstep tests and the FIFO proof and cover. This does not replace physical checks of the integrated top.
+On 2026-12-18, `scripts/check.sh` passed again with seven chip RTL tests, 160 Python tests, eight lockstep tests and the FIFO proof and cover. This does not replace physical checks of the integrated top.
 
 **Done**
 
@@ -933,6 +933,8 @@ On 2026-12-18, `scripts/check.sh` passed again with 151 Python tests, six lockst
 - Formal (`formal/fifo`, `scripts/formal.sh`): the engine FIFO is proven against a shadow queue for all inputs (SymbiYosys, `abc pdr`), with cover points for every edge case.
 - `scripts/check.sh` runs generation, expect tests, Verilator lint, cocotb, pytest, lockstep and formal.
 - Programs: `programs/uart_tx`, `programs/uart_rx` and `programs/spi_controller`. The RX program assumes valid framing and does not report framing errors. It has model tests for consecutive frames at three divider settings and eight start phases, plus an engine lockstep test. The SPI mode 0 controller selects the target for one byte at a time and has model and engine lockstep tests; sigrok decodes both directions of its model waveform. The session that wrote these new tests had read RTL, so they are not independent verification, except for the external sigrok decoder.
+- Programs `spi_target` and `i2c_controller` have model, engine lockstep and sigrok waveform checks. The SPI target accepts one byte per selection and requires a guard time for MISO release. The I2C controller writes an address byte and one data byte, samples ACKs and waits for clock stretching; it does not support reads, repeated START or arbitration.
+- The uncommitted chip integration has UART RX, both SPI roles and I2C controller tests through Tiny Tapeout pins and the SRAM model. Sigrok checks the SPI and I2C chip waveforms. Gate-level verification awaits a completed harden.
 
 **Measured**
 
@@ -950,7 +952,7 @@ On 2026-12-18, `scripts/check.sh` passed again with 151 Python tests, six lockst
 
 - Lanes, crossbar, capture unit.
 - A completed and checked harden of the chip core with the SRAM macro. The plugin and configuration are in the working tree and a harden is running; the new top has not yet passed precheck.
-- SPI target and I2C programs in both roles; UART RX framing-error detection, chip-level verification and independent verification of the new programs. The SPI controller needs multi-byte selection and chip-level checks.
+- I2C target, UART RX framing-error detection and independent verification of the new programs. SPI needs multi-byte selection; the I2C controller needs reads and variable-length messages. These programs need gate-level tests.
 
 **Next**
 

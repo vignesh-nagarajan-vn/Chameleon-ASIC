@@ -1,0 +1,18 @@
+; SPI mode 0 target, one 8-bit MSB-first word per selection.
+; Pins: SCK 0, MOSI 1, MISO 2, CS_N 3.
+.program spi_target
+    set pindirs, 4, 0         ; release MISO before waiting for selection
+.wrap_target
+    pull block                ; preload reply before the controller selects us
+    wait 0 pin 3
+    set pindirs, 4, 4         ; enable MISO after detecting selection
+    set x, 7
+bitloop:
+    out pins, 1               ; present next MISO bit while SCK is low
+    wait 1 pin 0
+    in pins, 1                ; sample MOSI
+    wait 0 pin 0
+    jmp x--, bitloop
+    wait 1 pin 3              ; require deselection between words
+    set pindirs, 4, 0         ; release MISO after detecting deselection
+.wrap
