@@ -916,7 +916,7 @@ The harden's `40-openroad-globalrouting` log reports 32,028 total congestion, in
 
 On 2026-12-17, `scripts/check.sh` passed on this working tree: generation check, expect tests, lint, RTL cocotb, 123 Python tests, four lockstep tests and FIFO formal proof and cover. The running harden's Verilog, configuration and stripe plugin match the working tree.
 
-On 2026-12-18, `scripts/check.sh` passed again with seven chip RTL tests, 160 Python tests, eight lockstep tests and the FIFO proof and cover. This does not replace physical checks of the integrated top.
+On 2026-12-18, `scripts/check.sh` passed again with nine chip RTL tests, 206 Python tests, ten lockstep tests and the FIFO proof and cover. This does not replace physical checks of the integrated top.
 
 **Done**
 
@@ -932,9 +932,9 @@ On 2026-12-18, `scripts/check.sh` passed again with seven chip RTL tests, 160 Py
 - Sigrok oracle on `pysigrok` 0.4.2 with `pysigrok-libsigrokdecode` 0.0.2 (uart, spi, i2c, can, usb_signalling, usb_packet decoders; test-only, not vendored, GPLv3). The uart decoder checks the model's `uart_tx` at three baud rates and the G1 RTL TX line in cocotb.
 - Formal (`formal/fifo`, `scripts/formal.sh`): the engine FIFO is proven against a shadow queue for all inputs (SymbiYosys, `abc pdr`), with cover points for every edge case.
 - `scripts/check.sh` runs generation, expect tests, Verilator lint, cocotb, pytest, lockstep and formal.
-- Programs: `programs/uart_tx`, `programs/uart_rx` and `programs/spi_controller`. The RX program assumes valid framing and does not report framing errors. It has model tests for consecutive frames at three divider settings and eight start phases, plus an engine lockstep test. The SPI mode 0 controller selects the target for one byte at a time and has model and engine lockstep tests; sigrok decodes both directions of its model waveform. The session that wrote these new tests had read RTL, so they are not independent verification, except for the external sigrok decoder.
-- Programs `spi_target` and `i2c_controller` have model, engine lockstep and sigrok waveform checks. The SPI target accepts one byte per selection and requires a guard time for MISO release. The I2C controller writes an address byte and one data byte, samples ACKs and waits for clock stretching; it does not support reads, repeated START or arbitration.
-- The uncommitted chip integration has UART RX, both SPI roles and I2C controller tests through Tiny Tapeout pins and the SRAM model. Sigrok checks the SPI and I2C chip waveforms. Gate-level verification awaits a completed harden.
+- Programs `uart_tx`, `uart_rx`, `spi_controller`, `spi_stream`, `spi_target`, `i2c_controller` and `i2c_target` have model and engine lockstep tests. UART RX now uses four ticks per bit after a two-tick loop failed on back-to-back frames with a 1% faster transmitter. Its nominal maximum receive rate is 3.75 Mbaud at 60 MHz. It assumes valid framing and does not report framing errors.
+- SPI controller programs support one-byte or multi-byte selections; the SPI target accepts one byte per selection and needs a guard time for MISO release. The I2C controller writes an address byte and one data byte, samples ACKs and waits for clock stretching; the I2C target accepts one-byte writes at address 0x50. Neither I2C program supports reads or repeated START. Sigrok decodes the SPI and I2C model waveforms. The session that wrote these tests had read RTL, so they are not independent verification, except for the external sigrok decoder.
+- The uncommitted chip integration has UART RX, SPI controller and target, SPI streaming, and I2C controller and target tests through Tiny Tapeout pins and the SRAM model. Sigrok checks the SPI and I2C chip waveforms. Gate-level verification awaits a completed harden.
 
 **Measured**
 
@@ -952,7 +952,7 @@ On 2026-12-18, `scripts/check.sh` passed again with seven chip RTL tests, 160 Py
 
 - Lanes, crossbar, capture unit.
 - A completed and checked harden of the chip core with the SRAM macro. The plugin and configuration are in the working tree and a harden is running; the new top has not yet passed precheck.
-- I2C target, UART RX framing-error detection and independent verification of the new programs. SPI needs multi-byte selection; the I2C controller needs reads and variable-length messages. These programs need gate-level tests.
+- UART RX framing-error detection and independent verification of the new programs. The SPI target needs multi-byte selections; the I2C programs need reads and variable-length messages. These programs need gate-level tests.
 
 **Next**
 

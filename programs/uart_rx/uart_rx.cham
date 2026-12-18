@@ -1,11 +1,11 @@
-; UART receive, 8 data bits, LSB first. One tick is half a bit.
+; UART receive, 8 data bits, LSB first. One tick is one quarter of a bit.
 ; Input is engine pin 0. IN_RIGHT = 1, IN_BASE = 0, AUTOPUSH = 1, PUSH_BITS = 32.
 .program uart_rx
 .wrap_target
     wait 0 pin 0            ; detect the start bit
-    set x, 7 [1]            ; first data sample 3 ticks after detection
+    set x, 7 [4]            ; first data sample 6 ticks after detection
 bitloop:
-    in pins, 1              ; sample at one-bit intervals
+    in pins, 1 [2]          ; sample at one-bit intervals
     jmp x--, bitloop
     in null, 24             ; align byte and autopush in the same tick
 .wrap

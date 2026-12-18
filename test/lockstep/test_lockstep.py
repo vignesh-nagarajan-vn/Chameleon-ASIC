@@ -42,8 +42,10 @@ ROOT = os.path.abspath(os.path.join(os.path.dirname(__file__), '..', '..'))
 UART = os.path.join(ROOT, 'programs', 'uart_tx', 'uart_tx.cham')
 UART_RX = os.path.join(ROOT, 'programs', 'uart_rx', 'uart_rx.cham')
 SPI_CONTROLLER = os.path.join(ROOT, 'programs', 'spi_controller', 'spi_controller.cham')
+SPI_STREAM = os.path.join(ROOT, 'programs', 'spi_controller', 'spi_stream.cham')
 SPI_TARGET = os.path.join(ROOT, 'programs', 'spi_target', 'spi_target.cham')
 I2C_CONTROLLER = os.path.join(ROOT, 'programs', 'i2c_controller', 'i2c_controller.cham')
+I2C_TARGET = os.path.join(ROOT, 'programs', 'i2c_target', 'i2c_target.cham')
 PULSES = ('start', 'stop', 'resume', 'tx_push', 'rx_pop', 'cfg_we', 'pm_we')
 
 
@@ -328,7 +330,7 @@ async def lockstep_uart_rx(dut):
     await h.cycle(cmds={0: 'start'}, pads=[1, 0, 0, 0])
     data = [0x00, 0xff, 0xa5, 0x5a, 0x01, 0x80]
     received = []
-    period = 24
+    period = 48
     start = 100
 
     def traffic(hh, i):
@@ -396,6 +398,60 @@ async def lockstep_spi_controller(dut):
     assert transfers == outgoing
     assert received == incoming
     dut._log.info('lockstep spi_controller: %d clocks clean', h.m.cycle)
+
+
+@cocotb.test()
+async def lockstep_spi_stream(dut):
+    """Keep chip select asserted across a multi-byte SPI exchange."""
+    start_clock(dut)
+    h = Harness(dut, 'spi_stream')
+    await h.reset()
+    (p,) = asm.assemble_file(SPI_STREAM)
+    await h.load(p.words, p.base)
+    cfg = model.EngineConfig(div=0x300, side_base=0, out_base=1, in_base=2,
+                             out_right=0, in_right=0, pull_bits=32,
+                             autopush=1, push_bits=8)
+    cfg.apply_program(p)
+    await h.configure(0, cfg)
+    await h.cycle(cmds={0: 'start'})
+    outgoing, incoming = [0x9f, 0, 0], [0, 0xab, 0xcd]
+    pending = [(len(outgoing) - 1) << 16] + [b << 24 for b in outgoing]
+    received, bits, selections = [], [], []
+    state = {'cs': 1, 'clk': 0, 'miso': 0, 'stalled': False}
+
+    def traffic(hh, i):
+        out, oe = hh.m.pad_out(0)
+        cs = ((out >> 3) & 1) if oe & 8 else 1
+        clk, mosi = out & 1, (out >> 1) & 1
+        if state['cs'] and not cs:
+            selections.append('start')
+            state['miso'] = (incoming[0] >> 7) & 1
+        if not cs and not state['clk'] and clk:
+            bits.append(mosi)
+        if not cs and state['clk'] and not clk and len(bits) < 8 * len(incoming):
+            byte, bit = divmod(len(bits), 8)
+            state['miso'] = (incoming[byte] >> (7 - bit)) & 1
+        if not state['cs'] and cs:
+            selections.append('stop')
+        if not cs and hh.m.engines[0].stalled:
+            state['stalled'] = True
+            assert not clk
+        state['cs'], state['clk'] = cs, clk
+        kw = {'pads': [state['miso'] << 2, 0, 0, 0]}
+        if pending and i % 137 == 0 and len(hh.m.engines[0].tx) < model.FIFO_DEPTH:
+            kw['push'] = (0, pending.pop(0))
+        if hh.m.engines[0].rx:
+            received.append(hh.m.engines[0].rx[0])
+            kw['pop'] = 0
+        return kw
+
+    await h.run(3000, traffic)
+    assert selections == ['start', 'stop'] and state['stalled']
+    assert len(bits) == 8 * len(outgoing)
+    assert [sum(bits[8 * i + j] << (7 - j) for j in range(8))
+            for i in range(len(outgoing))] == outgoing
+    assert received == incoming
+    dut._log.info('lockstep spi_stream: %d clocks clean', h.m.cycle)
 
 
 @cocotb.test()
@@ -514,6 +570,53 @@ async def lockstep_i2c_controller(dut):
     assert received == [2]
     assert state['starts'] == state['stops'] == state['stretches'] == 1
     dut._log.info('lockstep i2c_controller: %d clocks clean', h.m.cycle)
+
+
+@cocotb.test()
+async def lockstep_i2c_target(dut):
+    """Match an I2C write address and acknowledge a received byte."""
+    start_clock(dut)
+    h = Harness(dut, 'i2c_target')
+    await h.reset()
+    (p,) = asm.assemble_file(I2C_TARGET)
+    await h.load(p.words, p.base)
+    cfg = model.EngineConfig(div=0x100, in_base=1, in_right=0, autopush=0)
+    cfg.apply_program(p)
+    await h.configure(0, cfg)
+    await h.cycle(cmds={0: 'start'}, pads=[3, 0, 0, 0])
+    half = 80
+    phases = [(1, 0, 120), (1, 1, half)]
+    for byte in (0xa0, 0x5a):
+        for bit in range(7, -1, -1):
+            low = 1 - ((byte >> bit) & 1)
+            phases.extend([(0, low, half), (1, low, half)])
+        phases.extend([(0, 0, half), (1, 0, half)])
+    phases.extend([(0, 1, half), (1, 1, half), (1, 0, half), (1, 0, 120)])
+    waveform = [(scl, low) for scl, low, duration in phases
+                for _ in range(duration)]
+    received, rising = [], []
+    prev_scl = [1]
+
+    def traffic(hh, i):
+        scl, controller_low = waveform[i]
+        out, oe = hh.m.pad_out(0)
+        assert not (out & oe & 2)
+        assert not (oe & 1)
+        sda = int(not (controller_low or (oe & 2)))
+        if not prev_scl[0] and scl:
+            rising.append(sda)
+        prev_scl[0] = scl
+        kw = {'pads': [scl | (sda << 1), 0, 0, 0]}
+        if hh.m.engines[0].rx:
+            received.append(hh.m.engines[0].rx[0])
+            kw['pop'] = 0
+        return kw
+
+    await h.run(len(waveform), traffic)
+    assert received == [0x5a]
+    assert len(rising) == 19 and rising[8] == rising[17] == 0
+    assert not (h.m.pad_out(0)[1] & 2)
+    dut._log.info('lockstep i2c_target: %d clocks clean', h.m.cycle)
 
 
 FOUR = [

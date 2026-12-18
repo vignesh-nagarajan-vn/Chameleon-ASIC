@@ -16,3 +16,13 @@ drain RX FIFO words; a full FIFO pauses the transaction with chip select low.
 
 The model waveform is decoded in both directions by sigrok's SPI decoder.
 The engine also runs this program in lockstep against the model.
+
+`spi_stream.cham` is a second program for multi-byte transactions. It uses
+the same pins and mode but requires `PULL_BITS = 32`. First write a header
+with `(byte_count - 1)` in bits 31:16, then one TX FIFO word per byte with
+the byte in bits 31:24. It keeps CS_N low for the entire transaction, for 1
+to 65,536 bytes, and pushes one RX FIFO byte per transmitted byte. If the TX
+FIFO runs dry between bytes, it holds SCK low and keeps CS_N asserted. The
+controller must drain the RX FIFO and refill TX in time for the target's
+maximum allowed inter-byte pause. This program has model, engine lockstep,
+sigrok and chip RTL tests. Gate-level tests await the chip harden.

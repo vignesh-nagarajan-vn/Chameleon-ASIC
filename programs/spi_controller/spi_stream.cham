@@ -1,0 +1,20 @@
+; SPI mode 0, MSB first, 1 to 65536 bytes under one CS_N assertion.
+; Pins: SCK 0, MOSI 1, MISO 2, CS_N 3. TX FIFO: count header, then data words.
+.program spi_stream
+.side_set 1
+    set pins, 8, 8 side 0
+    set pindirs, 11, 11 side 0
+.wrap_target
+    pull block side 0
+    out x, 16 side 0            ; high half of header is byte count minus 1
+    set pins, 8, 0 side 0
+byte:
+    pull block side 0            ; byte is bits 31:24 of the next word
+    set y, 7 side 0
+bit:
+    out pins, 1 side 0
+    in pins, 1 side 1
+    jmp y--, bit side 0
+    jmp x--, byte side 0
+    set pins, 8, 8 side 0
+.wrap

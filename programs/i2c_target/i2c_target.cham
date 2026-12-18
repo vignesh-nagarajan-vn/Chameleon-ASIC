@@ -1,0 +1,39 @@
+; I2C target at 7-bit address 0x50, one-byte writes only.
+; Engine pin 0 is SCL and pin 1 is SDA; both need pull-ups.
+.program i2c_target
+    set pins, 2, 0             ; SDA latch remains low for open drain
+    set pindirs, 2, 0          ; release SDA
+.wrap_target
+    wait 1 pin 1
+    wait 0 edge 1              ; expect START from an idle bus
+    wait 0 pin 0               ; first SCL falling edge
+    mov isr, null
+    set x, 7
+address:
+    wait 1 pin 0
+    in pins, 1
+    wait 0 pin 0
+    jmp x--, address
+    mov x, isr
+    cmp x, 0xa0                ; 7-bit 0x50, write bit 0
+    jmp !z, stop_wait
+    set pindirs, 2, 2          ; ACK the matching address
+    wait 1 pin 0
+    wait 0 pin 0
+    set pindirs, 2, 0
+    mov isr, null
+    set x, 7
+data:
+    wait 1 pin 0
+    in pins, 1
+    wait 0 pin 0
+    jmp x--, data
+    set pindirs, 2, 2          ; ACK the data byte
+    wait 1 pin 0
+    wait 0 pin 0
+    set pindirs, 2, 0
+    push block
+stop_wait:
+    wait 1 edge 1              ; accept a rising SDA edge only with SCL high
+    jmp !pin 0, stop_wait
+.wrap

@@ -3,6 +3,7 @@
 import os
 
 import pytest
+from hypothesis import given, settings, strategies as st
 
 from chameleon import asm, model, sim
 
@@ -10,11 +11,8 @@ ROOT = os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__)
 UART_RX = os.path.join(ROOT, 'programs', 'uart_rx', 'uart_rx.cham')
 
 
-@pytest.mark.parametrize('div', [0x200, 0x300, 0x4e2])
-@pytest.mark.parametrize('phase', range(8))
-def test_receive_back_to_back_frames(div, phase):
-    data = [0x00, 0xff, 0xa5, 0x5a, 0x01, 0x80]
-    period = 8 * div / 256
+def run_uart_rx(data, div, phase, period_scale=1):
+    period = 16 * div / 256 * period_scale
     start = 100 + phase
 
     def line(clock):
@@ -43,3 +41,27 @@ def test_receive_back_to_back_frames(div, phase):
     sim.run(m, int(start + (len(data) * 10 + 3) * period), on_clock=feed)
     assert received == data
     assert m.engines[0].status == model.RUNNING
+
+
+@pytest.mark.parametrize('div', [0x100, 0x200, 0x300, 0x4e2])
+@pytest.mark.parametrize('phase', range(8))
+def test_receive_back_to_back_frames(div, phase):
+    run_uart_rx([0x00, 0xff, 0xa5, 0x5a, 0x01, 0x80], div, phase)
+
+
+def test_fast_sender_back_to_back_zero_bytes():
+    # The old half-bit sampling loop decoded the second byte as 0x80.
+    run_uart_rx([0, 0], 0x300, 0, period_scale=0.99)
+
+
+@pytest.mark.parametrize('phase', range(12))
+@pytest.mark.parametrize('scale', [0.99, 1.01])
+def test_baud_mismatch_across_start_phases(phase, scale):
+    run_uart_rx([0x00, 0xff, 0xa5, 0x5a], 0x300, phase, period_scale=scale)
+
+
+@settings(max_examples=40, deadline=None)
+@given(st.lists(st.integers(0, 255), min_size=1, max_size=5),
+       st.integers(0, 11), st.sampled_from([0.99, 1.0, 1.01]))
+def test_receive_with_small_baud_mismatch(data, phase, scale):
+    run_uart_rx(data, 0x300, phase, period_scale=scale)
