@@ -886,6 +886,7 @@ For any Claude Code session working in this repo.
 | D-21 | ISA v1.2 rulings R14 to R19 on engine commands (V-15 to V-20): start keeps pins and output enables; pending commands by fixed priority start, stop, resume; and four others | Decided | 2026-12-14 | `docs/isa.md` section 8. V-16 was a real disagreement, ruled for the RTL. V-18 changes both sides |
 | D-22 | R20 and R21: resume of a running engine costs one tick; resume after a fault keeps the stall state | Provisional | 2026-12-14 | Owner away and asked not to be asked for an hour. Defaults keep what both sides already built. Owner to confirm |
 | D-23 | Host interface v0.1 (`docs/host-interface.md`): two commands (READ, WRITE), 32-bit word addressing, memory-mapped engine control and FIFO ports, SCK at most 5 MHz | Provisional | 2026-12-14 | Owner away. 5 MHz instead of PLAN's 10 MHz because MISO lags a falling SCK by about 4 clocks of synchronizer and output register. Owner to confirm |
+| D-24 | SRAM macro power through the `Project.ExtendPowerStripes` LibreLane step, `pdn_cfg.tcl` without the macro grid, and PDN stripes matched to the macro's columns, from TinyTapeout/ttihp-cmos5l-sram-example (Apache-2.0) | Decided | 2026-12-16 | Owner approved fetching and running the example's flow code. Its `odb_stripes.py` was read first: it only edits the layout database. Its `pdn_cfg.tcl` differs from LibreLane 3.1.0rc1's only by the removed macro grid |
 
 ---
 
@@ -907,23 +908,31 @@ What Claude Code cannot do: test real silicon or physical boards, make the judgm
 
 ## 16. Status
 
-**As of 2026-12-16, end of session.** Day 1 started a day early, on 2026-12-14; that day also covered most of day 2. Gate G2 (full 8x4 harden at 60 MHz) is due 2026-12-17.
+**As of 2026-12-18.** Day 1 started a day early, on 2026-12-14; that day also covered most of day 2. Gate G2 (full 8x4 harden at 60 MHz) is overdue and has not yet passed. Gate G3 is also not complete: the baseline protocols have not all been built or verified.
+
+The working tree integrates the chip core into the Tiny Tapeout top and includes the approved SRAM power-flow plugin. A local harden in `~/build/chameleon/runs/wokwi` is still running detailed routing, over six hours into that step. The stripe-extension step completed. The flow log reports VPWR and VGND connectivity errors before that step, when the macro connections are expected to be incomplete; final LVS, IR-drop and precheck results are needed before judging the layout. The previous G1 measurements below apply to the UART top, not this new integration. The integration remains uncommitted.
+
+The harden's `40-openroad-globalrouting` log reports 32,028 total congestion, including 28,304 on Metal3, and warns that global routing finished with congestion. This is a routing risk, not a final detailed-routing result.
+
+On 2026-12-17, `scripts/check.sh` passed on this working tree: generation check, expect tests, lint, RTL cocotb, 123 Python tests, four lockstep tests and FIFO formal proof and cover. The running harden's Verilog, configuration and stripe plugin match the working tree.
+
+On 2026-12-18, `scripts/check.sh` passed again with 150 Python tests, six lockstep tests and the FIFO proof and cover. This does not replace physical checks of the integrated top.
 
 **Done**
 
 - Toolchain: `scripts/setup_wsl.sh` installs everything without sudo under `~/asic` (D-17): micromamba system libraries, OSS CAD Suite, a Python venv with cocotb 2.1, opam with OCaml 5.3 and Hardcaml. `~/chameleon` symlink created.
 - Tiny Tapeout template merged: `info.yaml` (8x4, 60 MHz, top module, pinout), `src/config.json` (`CLOCK_PERIOD` 16.667), `test/`, workflows, `.devcontainer/`. The GDS action runs on dispatch and gate tags only; `viewer` is disabled (D-18).
-- **Gate G1 passed on 2026-12-14** (tag `gate-g1`). The chip top (`hw/src/top.ml`) is still this G1 design: a Hardcaml UART transmitter. Local harden (`scripts/harden.sh`, udocker): Magic DRC, LVS and antenna 0 errors; setup slack +11.7 ns, hold slack +0.105 ns at 60 MHz; 425 standard cells. Gate-level simulation (`scripts/gl.sh`) passes 3 of 3 cocotb tests. Precheck (`scripts/precheck.sh`) passes all 10 checks.
+- **Gate G1 passed on 2026-12-14** (tag `gate-g1`) with a Hardcaml UART transmitter as the top. That historical local harden (`scripts/harden.sh`, udocker) had Magic DRC, LVS and antenna 0 errors; setup slack +11.7 ns, hold slack +0.105 ns at 60 MHz; 425 standard cells. Gate-level simulation (`scripts/gl.sh`) passed 3 of 3 cocotb tests. Precheck (`scripts/precheck.sh`) passed all 10 checks. The working tree now has a different top and needs its own checks.
 - Specs: `docs/isa.md` v1.2 (rulings R1 to R21 in section 8), `docs/architecture.md` v1, `docs/host-interface.md` v0.1 (provisional, D-23). Explainers 01 (engines and lanes), 02 (golden model), 03 (lockstep).
 - RTL agent: engine block in `hw/src` (4 time-sliced contexts, pipeline, 2-deep FIFOs, commands, debug and trace ports, host ports), aligned with ISA v1.2. Expect tests cover every opcode, condition, WAIT source, timeout, stall source, the timing contract, commands, the debug port and the host ports.
 - Host interface (2026-12-16, D-23 provisional): SPI target `hw/src/host_spi.ml` and register map `hw/src/host_regs.ml`, with expect tests for frames, auto-increment, FIFO ports, aborts, every register, `PM_BUSY` and `TX_DROP`. The engine block gained host program memory reads, host flag writes (R12, R19), FIFO levels, `CYCLES` and a config read port; architecture.md 3.1 now lists every port (V-22 resolved).
-- Chip core `hw/src/chip.ml` (`generate.exe chip`, module `chameleon_chip`): host interface, engine block and the `1P_1024x32` SRAM macro (instance `sram`), with a temporary fixed pin map until the crossbar. `test/chip` (`scripts/chip.sh`, in check.sh) runs it on Icarus with the macro's PDK model: a Python SPI host loads `uart_tx`, and the sigrok uart decoder reads the bytes back at 1 Mbaud and 115200 baud. Python frame helpers in `tools/chameleon/host.py`. Explainer 04.
+- Chip core `hw/src/chip.ml`: host interface, engine block and the `1P_1024x32` SRAM macro (instance `sram`), with a temporary fixed pin map until the crossbar. The Tiny Tapeout top tests in `test/test.py` run on Icarus with the macro's PDK model: a Python SPI host loads `uart_tx`, and the sigrok uart decoder reads the bytes back. Python frame helpers are in `tools/chameleon/host.py`. Explainer 04.
 - Verification agent, from the spec only: `tools/chameleon` ISA table, assembler, golden model and sim; 118 pytest tests. Disagreements V-01 to V-23 are logged in `docs/ai-log.md`; four of them (V-08, V-09, V-11, V-16) were real disagreements, all ruled for the RTL (D-19, D-21).
 - Lockstep (`test/lockstep/`, `scripts/lockstep.sh`): about 46,000 clocks of directed and random programs, RTL engine block and model in agreement. A self-check confirms it catches injected model bugs.
 - Sigrok oracle on `pysigrok` 0.4.2 with `pysigrok-libsigrokdecode` 0.0.2 (uart, spi, i2c, can, usb_signalling, usb_packet decoders; test-only, not vendored, GPLv3). The uart decoder checks the model's `uart_tx` at three baud rates and the G1 RTL TX line in cocotb.
 - Formal (`formal/fifo`, `scripts/formal.sh`): the engine FIFO is proven against a shadow queue for all inputs (SymbiYosys, `abc pdr`), with cover points for every edge case.
 - `scripts/check.sh` runs generation, expect tests, Verilator lint, cocotb, pytest, lockstep and formal.
-- Programs: `programs/uart_tx`.
+- Programs: `programs/uart_tx`, `programs/uart_rx` and `programs/spi_controller`. The RX program assumes valid framing and does not report framing errors. It has model tests for consecutive frames at three divider settings and eight start phases, plus an engine lockstep test. The SPI mode 0 controller selects the target for one byte at a time and has model and engine lockstep tests. The session that wrote these new tests had read RTL, so they are not independent verification.
 
 **Measured**
 
@@ -935,18 +944,17 @@ What Claude Code cannot do: test real silicon or physical boards, make the judgm
 
 - D-22 (R20, R21: resume rulings) and D-23 (host interface v0.1, SCK at most 5 MHz) are provisional.
 - V-21 and V-23 in `docs/ai-log.md` are provisional testbench assumptions.
-- Approval to fetch the Tiny Tapeout SRAM example's PDN plugin and config, needed to harden the chip core (Not built yet, below).
 - GitHub Actions refuses to start jobs ("recent account payments have failed or your spending limit needs to be increased"). Until billing is fixed, every check runs locally.
 
 **Not built yet**
 
 - Lanes, crossbar, capture unit.
-- A harden of the chip core with the SRAM macro. It needs the Tiny Tapeout SRAM example's LibreLane plugin (`librelane_plugin_sram_pdn.py`, `odb_stripes.py`), its `pdn_cfg.tcl` and the `MACROS`, `PDN_MACRO_CONNECTIONS` and `FP_PDN_*` settings in `src/config.json`. Fetching that code waits for the owner's approval. Until it passes, the Tiny Tapeout top stays the G1 design, so `main` keeps passing precheck.
-- Programs beyond `uart_tx`: UART RX, SPI and I2C in both roles.
+- A completed and checked harden of the chip core with the SRAM macro. The plugin and configuration are in the working tree and a harden is running; the new top has not yet passed precheck.
+- SPI target and I2C programs in both roles; UART RX framing-error detection, chip-level verification and independent verification of the new programs. The SPI controller needs multi-byte selection, sigrok and chip-level checks.
 
 **Next**
 
-- Gate G2 path: with the owner's approval, bring in the SRAM example's PDN plugin and config, harden the chip core at 8x4, then make it the Tiny Tapeout top. Then the crossbar.
+- Gate G2 path: finish the running harden, inspect the stripe, LVS and IR-drop reports, then run gate-level simulation and precheck. Resolve any failures before calling G2 passed. Then the crossbar.
 - Verification agent: UART RX and SPI controller programs, checked in the model, by the sigrok oracle and in lockstep.
 
 ---

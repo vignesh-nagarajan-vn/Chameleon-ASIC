@@ -6,6 +6,7 @@ Chameleon is built with Claude Code. The owner makes the design decisions; Claud
 
 | Date | Agent role | Work | Notes |
 |---|---|---|---|
+| 2026-12-18 | Codex, RTL and protocol work | Added UART RX and SPI mode 0 controller programs with model and engine lockstep tests | This session read RTL; these new tests are not independent verification. UART RX assumes valid framing and does not detect framing errors. The SPI controller selects the target for one byte at a time. |
 | 2026-12-04 | Planner | Competition analysis, `docs/PLAN.md`, `CLAUDE.md`, README | Owner reviewed and set priorities |
 | 2026-12-14 | Planner and RTL (day 1, started a day early) | User-space toolchain script, Tiny Tapeout template merge, ISA v1 and architecture v1 drafts, Hardcaml UART transmitter for gate G1, cocotb tests | Owner away. Provisional decisions D-15, D-16 logged in PLAN section 14 |
 | 2026-12-14 | Verification | `tools/chameleon`: ISA table, assembler, golden model, VCD simulator, pytest and hypothesis tests; `programs/uart_tx` | Built from `docs/isa.md` and `docs/architecture.md` only, without reading `hw/` or `src/`. Found the ambiguities V-01 to V-14 below |

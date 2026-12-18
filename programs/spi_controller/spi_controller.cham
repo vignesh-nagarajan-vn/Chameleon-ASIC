@@ -1,0 +1,16 @@
+; One 8-bit, MSB-first SPI mode 0 transaction per FIFO word.
+; Pins: SCK 0, MOSI 1, MISO 2, CS_N 3. One tick is one third of an SCK period.
+.program spi_controller
+.side_set 1
+    set pins, 8, 8 side 0       ; deselect the target
+    set pindirs, 11, 11 side 0  ; SCK, MOSI and CS_N are outputs
+.wrap_target
+    pull block side 0
+    set pins, 8, 0 side 0
+    set x, 7 side 0
+bitloop:
+    out pins, 1 side 0
+    in pins, 1 side 1
+    jmp x--, bitloop side 0
+    set pins, 8, 8 side 0
+.wrap

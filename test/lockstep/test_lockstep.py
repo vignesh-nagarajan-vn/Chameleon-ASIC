@@ -40,6 +40,8 @@ PERIOD_NS = 200
 DEBUG_EVERY = 97
 ROOT = os.path.abspath(os.path.join(os.path.dirname(__file__), '..', '..'))
 UART = os.path.join(ROOT, 'programs', 'uart_tx', 'uart_tx.cham')
+UART_RX = os.path.join(ROOT, 'programs', 'uart_rx', 'uart_rx.cham')
+SPI_CONTROLLER = os.path.join(ROOT, 'programs', 'spi_controller', 'spi_controller.cham')
 PULSES = ('start', 'stop', 'resume', 'tx_push', 'rx_pop', 'cfg_we', 'pm_we')
 
 
@@ -308,6 +310,90 @@ async def lockstep_uart_tx(dut):
     assert got == [0x55, 0xA3, 0x00, 0xFF, 0x42], got
     dut._log.info('lockstep uart_tx: %d clocks clean, RTL sent %s',
                   h.m.cycle, [hex(b) for b in got])
+
+
+@cocotb.test()
+async def lockstep_uart_rx(dut):
+    """Receive consecutive externally driven frames in RTL and the model."""
+    start_clock(dut)
+    h = Harness(dut, 'uart_rx')
+    await h.reset()
+    (p,) = asm.assemble_file(UART_RX)
+    await h.load(p.words, p.base)
+    cfg = model.EngineConfig(div=0x300, in_right=1, autopush=1, push_bits=32)
+    cfg.apply_program(p)
+    await h.configure(0, cfg)
+    await h.cycle(cmds={0: 'start'}, pads=[1, 0, 0, 0])
+    data = [0x00, 0xff, 0xa5, 0x5a, 0x01, 0x80]
+    received = []
+    period = 24
+    start = 100
+
+    def traffic(hh, i):
+        bit = (i - start) // period
+        line = 1
+        if 0 <= bit < 10 * len(data):
+            byte, offset = divmod(bit, 10)
+            line = 0 if offset == 0 else (1 if offset == 9 else
+                                           (data[byte] >> (offset - 1)) & 1)
+        kw = {'pads': [line, 0, 0, 0]}
+        if hh.m.engines[0].rx:
+            received.append(hh.m.engines[0].rx[0])
+            kw['pop'] = 0
+        return kw
+
+    await h.run(start + (len(data) * 10 + 3) * period, traffic)
+    assert received == data
+    dut._log.info('lockstep uart_rx: %d clocks clean, received %s',
+                  h.m.cycle, [hex(b) for b in received])
+
+
+@cocotb.test()
+async def lockstep_spi_controller(dut):
+    """Run the SPI controller with a full-duplex target in lockstep."""
+    start_clock(dut)
+    h = Harness(dut, 'spi_controller')
+    await h.reset()
+    (p,) = asm.assemble_file(SPI_CONTROLLER)
+    await h.load(p.words, p.base)
+    cfg = model.EngineConfig(div=0x300, side_base=0, out_base=1, in_base=2,
+                             out_right=0, in_right=0, pull_bits=8,
+                             autopush=1, push_bits=8)
+    cfg.apply_program(p)
+    await h.configure(0, cfg)
+    await h.cycle(cmds={0: 'start'})
+    outgoing, incoming = [0xa5, 0x00, 0xff], [0x3c, 0x81, 0x55]
+    pending, received, transfers = list(outgoing), [], []
+    state = {'cs': 1, 'clk': 0, 'bits': [], 'index': -1}
+
+    def traffic(hh, i):
+        out, oe = hh.m.pad_out(0)
+        cs = ((out >> 3) & 1) if oe & 8 else 1
+        clk, mosi = out & 1, (out >> 1) & 1
+        if state['cs'] and not cs:
+            state['index'] += 1
+            state['bits'] = []
+        if not cs and not state['clk'] and clk:
+            state['bits'].append(mosi)
+        if not state['cs'] and cs:
+            assert len(state['bits']) == 8
+            transfers.append(sum(b << (7 - j) for j, b in enumerate(state['bits'])))
+        n = len(state['bits'])
+        miso = ((incoming[state['index']] >> (7 - n)) & 1
+                if not cs and state['index'] < len(incoming) and n < 8 else 0)
+        state['cs'], state['clk'] = cs, clk
+        kw = {'pads': [miso << 2, 0, 0, 0]}
+        if pending and len(hh.m.engines[0].tx) < model.FIFO_DEPTH:
+            kw['push'] = (0, pending.pop(0))
+        if hh.m.engines[0].rx:
+            received.append(hh.m.engines[0].rx[0])
+            kw['pop'] = 0
+        return kw
+
+    await h.run(1600, traffic)
+    assert transfers == outgoing
+    assert received == incoming
+    dut._log.info('lockstep spi_controller: %d clocks clean', h.m.cycle)
 
 
 FOUR = [
