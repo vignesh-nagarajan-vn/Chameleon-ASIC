@@ -11,7 +11,7 @@ AI builds, the owner decides. Claude Code writes all RTL, tools, tests and docs.
 
 [docs/PLAN.md](docs/PLAN.md) is the single source of truth: architecture, ISA draft, verification plan, schedule, risks and the decision log. Read its Status (section 16) and Decision log (section 14) before any task. Decided items are binding; do not reopen one without new evidence.
 
-**Current state:** gate G1 passed on 2026-12-14. The Tiny Tapeout top is the chip (`hw/src/chip.ml`): engine block, host SPI interface, register map, pin crossbar and the program SRAM macro. The layout congestion is fixed (D-26). The layout meets 60 MHz in all corners with clean LVS, and the gate-level tests pass; the precheck result is still open. Lanes and capture are not built. See PLAN section 16. Six-day sprint (target done Dec 20, hard limit Dec 24, deadline 2027-01-18 AoE).
+**Current state:** gate G1 passed on 2026-12-14. The Tiny Tapeout top is the chip (`hw/src/chip.ml`): engine block, host SPI interface, register map, pin crossbar and the program SRAM macro. The layout congestion is fixed (D-26). The layout meets 60 MHz in all corners with clean LVS, and the gate-level tests and precheck pass. That layout came from a resumed run; one full `scripts/harden.sh` run is still to do. Lanes and capture are not built. See PLAN section 16. Six-day sprint (target done Dec 20, hard limit Dec 24, deadline 2027-01-18 AoE).
 
 ## Vocabulary
 
