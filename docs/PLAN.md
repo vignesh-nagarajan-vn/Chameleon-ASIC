@@ -910,33 +910,20 @@ What Claude Code cannot do: test real silicon or physical boards, make the judgm
 
 ## 16. Status
 
-**As of 2026-12-19.** Gate G2 (full 8x4 harden at 60 MHz) is overdue and has not passed. Gate G3 is not complete: the baseline protocols have not all been verified at gate level. Gate G4 and the RTL freeze, both due today, are not met, because the lanes are not built. The freeze can move to Dec 21 at the latest.
+**As of 2026-12-19, end of day.** Gates G2 and G3 are met except for the precheck. The 8x4 layout with the SRAM macro routes with 0 violations, LVS has 0 errors, no net violates the antenna rule, and setup and hold pass in all three corners at 60 MHz. UART, SPI and I2C pass all 12 chip tests on the gate-level netlist. The precheck design rule check was still running when this was written, so neither gate is closed. Known warnings: 20 slew and 6 capacitance violations, and 46 Magic illegal overlaps at the SRAM. The layout was finished by resuming the run after clock tree synthesis with the new setup margin; one full run of `scripts/harden.sh` with the final settings is still to do. Gate G4 and the RTL freeze, both due today, are not met, because the lanes are not built. The freeze can move to Dec 21 at the latest.
 
-The working tree has the chip, now with the crossbar, as the Tiny Tapeout top, and the approved SRAM power-flow plugin. All of it is uncommitted.
+**What blocked G2, and the fixes (D-26, `docs/explainers/06-making-it-route.md`):**
 
-**G2 blocker: Metal3 congestion.** The harden started on 2026-12-16 never finished. It died with WSL, and its log has no detailed routing iteration. On 2026-12-19, reruns from its floorplan gave:
+| Problem | Fix | Result |
+|---|---|---|
+| Metal3 congestion: 13,764 routing overflows with the crossbar | Area-driven synthesis, contexts in a ring, asynchronous reset | 0 overflows, 0 routing violations after detailed routing |
+| SRAM read in the execute path, slow corner short of 60 MHz | Fetch two clocks ahead, decode, then register | SRAM access and decode are out of the execute path |
+| Extracted wires slower than the estimate: slow corner short by 2.3 ns after routing | 6 ns setup margin in the pre-route resizer | Setup slack after routing: slow +1.44 ns, typical +7.05 ns, fast +10.39 ns. Worst hold slack +0.026 ns (fast) |
+| IR drop report stopped on a short that is only in the SRAM's LEF view | Report turned off; the GDS was checked at all 17 places | No IR drop number exists yet |
 
-| Netlist | Density | Global route overflow (total / Metal3) | Wirelength |
-|---|---|---|---|
-| Fixed pin map, 50 iterations (the Dec 16 run) | 60% | 32,028 / 28,304 | 3.82 m |
-| Fixed pin map, 15 iterations | 50% | 19,980 / 19,622 | 3.67 m |
-| Fixed pin map, 15 iterations | 42% | 22,146 / 21,787 | 3.80 m |
-| Fixed pin map, 15 iterations | 35% | 25,046 / 24,043 | 3.91 m |
-| Crossbar, 15 iterations | 60% | 13,764 / 13,343 | 3.73 m |
-| Crossbar, 15 iterations | 50% | 12,460 / 12,146 | 4.13 m |
+Most of the congestion came from the PDK's default synthesis strategy, `DELAY 4`. Changing only that, on the old RTL, already gave zero overflow. The ring then cut logic area by a further 19%.
 
-- Lower density does not fix it. Cells spread out and wires get longer. The 60% fixed-map row used more iterations, so compare it with care.
-- Detailed routing of the fixed-map layout at 50% ended its first two passes with 32,465 and 22,316 violations, and stood at 21,238 when stopped at 80% of the third. It was not converging at a useful rate. The crossbar layouts have not been through detailed routing.
-- In the fixed-map layout at 50%, 2,330 of 25,907 nets span more than 200 um horizontally and carry 66% of all horizontal wire. Metal3 is the only horizontal routing layer in use. Shortening these nets, or having fewer of them, is the lead to follow. Which RTL they come from is not yet known.
-- Timing in these runs is only an estimate. No LVS, IR-drop, precheck or gate-level result exists for this top.
-
-On 2026-12-19, `scripts/check.sh` passed twice: on the tree as found, and with the crossbar added (12 chip RTL tests).
-
-On 2026-12-17, `scripts/check.sh` passed on this working tree: generation check, expect tests, lint, RTL cocotb, 123 Python tests, four lockstep tests and FIFO formal proof and cover.
-
-On 2026-12-18, `scripts/check.sh` passed again with nine chip RTL tests, 206 Python tests, eleven lockstep cases including the expected V-24 error, and the FIFO proof and cover. This does not replace physical checks of the integrated top.
-
-The two long random lockstep seeds that stopped on V-24 (20261218 and 42) now pass, 50 scenarios of 3,000 clocks each.
+On 2026-12-19, every step of `scripts/check.sh` passed on the final RTL: generation check, expect tests, lint, 12 chip tests, 216 Python tests, 11 lockstep tests and the FIFO proof and cover. The two long random lockstep seeds that stopped on V-24 (20261218 and 42) also pass, 50 scenarios of 3,000 clocks each.
 
 **Done**
 
@@ -955,13 +942,13 @@ The two long random lockstep seeds that stopped on V-24 (20261218 and 42) now pa
 - `scripts/check.sh` runs generation, expect tests, Verilator lint, cocotb, pytest, lockstep and formal.
 - Programs `uart_tx`, `uart_rx`, `spi_controller`, `spi_stream`, `spi_target`, `i2c_controller` and `i2c_target` have model and engine lockstep tests. UART RX now uses four ticks per bit after a two-tick loop failed on back-to-back frames with a 1% faster transmitter. Its nominal maximum receive rate is 3.75 Mbaud at 60 MHz. It assumes valid framing and does not report framing errors.
 - SPI controller programs support one-byte or multi-byte selections; the SPI target accepts one byte per selection and needs a guard time for MISO release. The I2C controller writes an address byte and one data byte, samples ACKs and waits for clock stretching; the I2C target accepts one-byte writes at address 0x50. Neither I2C program supports reads or repeated START. Sigrok decodes the SPI and I2C model waveforms. The session that wrote these tests had read RTL, so they are not independent verification, except for the external sigrok decoder.
-- The uncommitted chip integration has UART RX, SPI controller and target, SPI streaming, and I2C controller and target tests through Tiny Tapeout pins and the SRAM model. Sigrok checks the SPI and I2C chip waveforms. Gate-level verification awaits a completed harden.
+- The chip has UART RX, SPI controller and target, SPI streaming, and I2C controller and target tests through Tiny Tapeout pins and the SRAM model. Sigrok checks the SPI and I2C chip waveforms. All 12 chip tests also pass on the gate-level netlist of the 2026-12-19 layout.
 
 **Measured**
 
 - IHP SRAM macro sizes from the PDK LEF files (`docs/architecture.md` section 2). PDK `e73adb40` in `~/asic/pdk`.
 - Engine block 15,344 cells, 1,926 flops, 0.217 mm² with the host ports (`docs/area/`). It was 17,525 cells with 4-deep FIFOs, 50% over its estimate, and 14,930 after D-20.
-- Chip top with the crossbar: 20,020 cells plus the SRAM macro, 2,608 flops; 0.289 mm² of logic, 0.429 mm² with the macro (`docs/area/top.txt`). It was 15,709 cells and 2,201 flops with the fixed pin map, so the crossbar costs 4,311 cells and 407 flops, against an estimate of 2,500 cells. Most of it is routing muxes.
+- Chip top: 15,477 cells with the SRAM macro, 2,641 flops; 0.251 mm² of logic, 0.391 mm² with the macro (measured before the decode registers were added; `docs/area/top.txt`). Before D-26 it was 20,020 cells and 0.289 mm² of logic.
 
 **Waiting on the owner**
 
@@ -971,13 +958,12 @@ The two long random lockstep seeds that stopped on V-24 (20261218 and 42) now pa
 **Not built yet**
 
 - Lanes, capture unit.
-- A completed and checked harden of the chip core with the SRAM macro. The plugin and configuration are in the working tree. Global routing is too congested to finish (above).
+- An IR drop number for the chip. OpenROAD needs the SRAM's Metal4 obstruction removed from its view first.
 - UART RX framing-error detection and independent verification of the new programs. The SPI target needs multi-byte selections; the I2C programs need reads and variable-length messages. These programs need gate-level tests.
 
 **Next**
 
-- Gate G2 path: trace the long horizontal nets to their RTL, cut them, and repeat placement and global routing until overflow is near zero. Only then run detailed routing, LVS, IR drop, gate-level simulation and precheck. The listed G2 fallback is fewer engines or 50 MHz; 50 MHz alone does not address congestion.
-- Then the lanes, which need routing room that this layout does not have yet.
+- The lanes (CRC, stuffer, codec, DPLL), then USB low-speed. The layout now has room: about 39% of the core is in use.
 - Verification agent: UART RX and SPI controller programs, checked in the model, by the sigrok oracle and in lockstep.
 
 ---

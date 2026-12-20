@@ -25,8 +25,8 @@
 
   "//": "Hold slack margin - Increase them in case you are getting hold violations.",
   "PL_RESIZER_HOLD_SLACK_MARGIN": 0.1,
-  "//": "Setup margin before routing: extracted wires came out about 3 ns slower than the estimate (typical).",
-  "PL_RESIZER_SETUP_SLACK_MARGIN": 2.5,
+  "//": "Setup margin before routing: after routing, the slow corner lost over 5 ns against the estimate.",
+  "PL_RESIZER_SETUP_SLACK_MARGIN": 6,
   "GRT_RESIZER_HOLD_SLACK_MARGIN": 0.05,
 
   "//": "RUN_LINTER, LINTER_INCLUDE_PDK_MODELS - Disabling the linter is not recommended!",
