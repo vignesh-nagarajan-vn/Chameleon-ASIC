@@ -1,6 +1,6 @@
 # Chameleon host interface
 
-**Status: v0.1, 2026-12-14. Provisional (decision D-23): written while the owner was away, from PLAN section 5.5 and the engine block ports in `docs/architecture.md` section 3.1.** Built on 2026-12-16 in `hw/src/host_spi.ml` and `hw/src/host_regs.ml`, inside the chip core `hw/src/chip.ml`, and tested end to end in `test/chip`. Python frame helpers: `tools/chameleon/host.py`.
+**Status: v0.1, 2026-12-14. Provisional (decision D-23): written while the owner was away, from PLAN section 5.5 and the engine block ports in `docs/architecture.md` section 3.1.** Built on 2026-12-16 in `hw/src/host_spi.ml` and `hw/src/host_regs.ml`, inside the chip `hw/src/chip.ml`, and tested end to end through the pins in `test/test.py`. Python frame helpers: `tools/chameleon/host.py`.
 
 The host (the demo board's RP2040, or any SPI host) loads programs, configures engines, lanes and the crossbar, starts and stops engines, and moves data through the FIFOs. Everything is memory-mapped. There are only two commands, read and write.
 
@@ -43,7 +43,7 @@ READ:  0x02, ADDR[15:8], ADDR[7:0], 0x00 (turnaround), then D0, D1, ... on MISO,
 |---|---|
 | `0x0000-0x03FF` | Program memory, 1024 x 32, shared by all engines |
 | `0x1000-0x10FF` | Engine blocks, 0x40 words per engine (engine `e` at `0x1000 + 0x40 e`) |
-| `0x1100-0x117F` | Crossbar, one word per pin (layout with the crossbar RTL) |
+| `0x1100-0x117F` | Crossbar (section 3.4) |
 | `0x1200-0x12FF` | Lanes, 0x80 words per lane (layout in architecture.md section 4) |
 | `0x1400-0x140F` | Global registers |
 | `0x2000-0x3FFF` | Data SRAM window (capture buffer; reserved until capture exists) |
@@ -81,6 +81,34 @@ The pop happens when the word is fetched (during the turnaround or the previous 
 
 `HOST_IRQ` is high while `IRQ_STATUS & IRQ_MASK` is nonzero.
 
+### 3.4 Crossbar (`0x1100 + offset`, provisional, D-25)
+
+All registers are R/W. Unused bits read 0. Behavior is in architecture.md section 5.
+
+| Offset | Name | Contents |
+|---|---|---|
+| `0x00-0x05` | `XO0-XO5` | Output pin `uo_out[n]`: 5:0 `src`, 17 `inv` |
+| `0x08-0x0F` | `XB0-XB7` | Bidirectional pin `uio[n]`: 5:0 `src`, 13:8 `oe_src`, 16 `od`, 17 `inv` |
+| `0x10-0x13` | `XI0-XI3` | Engine `e` input selects, 4 bits per input: input `k` is in bits `4k+3:4k` |
+| `0x18` | `XF_UI` | Glitch filters of `ui_in[4:0]`, 3 bits per pin: pin `n` is in bits `3n+2:3n` |
+| `0x19` | `XF_UIO` | Glitch filters of `uio[7:0]`, 3 bits per pin, same layout |
+
+Source codes (`src`, `oe_src`):
+
+| Code | Source |
+|---|---|
+| 0 to 31 | Engine `code / 8`, pin `code % 8` |
+| 32 to 35 | Lane 0 `line_p`, lane 0 `line_n`, lane 1 `line_p`, lane 1 `line_n` (0 until lanes exist) |
+| 40 to 52 | Passthrough of input pin 0 to 12 |
+| 62, 63 | Constant 0, constant 1 |
+| others | Constant 0 |
+
+Input pin numbers: 0 to 4 are `ui_in[0]` to `ui_in[4]`, 5 to 12 are `uio[0]` to `uio[7]`. An input select of 13 to 15 reads 0.
+
+Filter codes: 0 off, 1 to 4 for 1, 2, 4 and 8 clocks. Codes 5 to 7 act as off.
+
+Reset values follow the reset map: `XOn = n`, `XBn = 0x0101 * (8 + n)`, `XIe = 0x76543210`, filters 0.
+
 ## 4. Typical sequences
 
 **Load and start engine 0:**
@@ -99,6 +127,5 @@ The pop happens when the word is fetched (during the turnaround or the previous 
 
 ## 5. Open points
 
-- **Crossbar layout:** defined with the crossbar RTL.
 - **Debug single-step and breakpoints:** not built yet (architecture.md 3.1).
 - **5 MHz SCK limit:** provisional, until gate-level timing of the synchronizer path is measured.

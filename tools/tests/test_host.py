@@ -45,3 +45,38 @@ def test_cfg_words_for_uart_tx():
     assert words[2] == 0x780
     # OUT_RIGHT, IN_RIGHT, PULL_BITS 8, SIDE_BASE 4, SIDE_COUNT 1, OUT_BASE 4
     assert words[3] == 0x1 | 0x2 | 1 << 4 | 4 << 8 | 1 << 12 | 4 << 16
+
+
+def test_crossbar_addresses_and_route_words():
+    # Values from docs/host-interface.md 3.4.
+    assert host.xbar_out_addr(5) == 0x1105
+    assert host.xbar_bidir_addr(0) == 0x1108
+    assert host.xbar_in_addr(3) == 0x1113
+    assert host.src_engine(1, 3) == 11
+    assert host.src_pass(host.in_pin_uio(7)) == 52
+    # The reset map.
+    assert host.route(host.src_engine(1, 2), oe_src=host.src_engine(1, 2)) == 0x0A0A
+    assert host.input_selects(range(8)) == 0x76543210
+    assert host.route(1, oe_src=host.SRC_CONST1, open_drain=True, invert=True) == 0x33F01
+    assert host.input_selects([12, None, 3]) == 0xFFFFF3FC
+
+
+def test_crossbar_filter_words():
+    assert host.filter_words({}) == (0, 0)
+    assert host.filter_words({0: 1, 4: 8}) == (1 | 4 << 12, 0)
+    assert host.filter_words({5: 2, 12: 4}) == (0, 2 | 3 << 21)
+
+
+@pytest.mark.parametrize('call', [
+    lambda: host.xbar_out_addr(6),
+    lambda: host.xbar_bidir_addr(8),
+    lambda: host.src_engine(4, 0),
+    lambda: host.src_pass(13),
+    lambda: host.input_selects([13]),
+    lambda: host.input_selects([0] * 9),
+    lambda: host.filter_words({0: 3}),
+    lambda: host.route(64),
+])
+def test_crossbar_range_errors(call):
+    with pytest.raises(ValueError):
+        call()

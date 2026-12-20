@@ -1,13 +1,11 @@
 (* Emits Verilog on stdout.
 
-   generate.exe               Tiny Tapeout top module (scripts/gen.sh writes it
-                              to src/chameleon.v)
+   generate.exe               Tiny Tapeout top module: the chip ([Chip], with
+                              the SRAM macro instance). scripts/gen.sh writes it
+                              to src/chameleon.v
    generate.exe engine_block  The engine block alone, for the area study
-                              (scripts/area.sh). Not part of the chip yet.
-   generate.exe engine_fifo   One engine FIFO (2 x 32), for the area breakdown.
-   generate.exe chip          The integrated chip core (chameleon_chip) with
-                              the SRAM macro instance, for the chip cocotb
-                              tests and the area study. *)
+                              (scripts/area.sh) and lockstep.
+   generate.exe engine_fifo   One engine FIFO (2 x 32), for the area breakdown. *)
 
 open! Core
 open! Hardcaml
@@ -21,19 +19,14 @@ let header =
 let () =
   match Sys.get_argv () |> Array.to_list |> List.tl_exn with
   | [] ->
-    let module C = Circuit.With_interface (Top.I) (Top.O) in
-    let circuit = C.create_exn ~name:Top.module_name Top.create in
+    let module C = Circuit.With_interface (Chip.I) (Chip.O) in
+    let circuit = C.create_exn ~name:Chip.module_name (Chip.create ~memory:Macro) in
     print_string header;
     Rtl.print Verilog circuit
   | [ "engine_block" ] ->
     let module S = Engine_block.Synth in
     let module C = Circuit.With_interface (S.I) (S.O) in
     let circuit = C.create_exn ~name:S.module_name S.create in
-    print_string header;
-    Rtl.print Verilog circuit
-  | [ "chip" ] ->
-    let module C = Circuit.With_interface (Chip.I) (Chip.O) in
-    let circuit = C.create_exn ~name:Chip.module_name (Chip.create ~memory:Macro) in
     print_string header;
     Rtl.print Verilog circuit
   | [ "engine_fifo" ] ->

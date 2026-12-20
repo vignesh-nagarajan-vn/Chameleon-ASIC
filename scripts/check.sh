@@ -6,8 +6,7 @@
 #   4. cocotb tests (RTL)
 #   5. Python model tests
 #   6. Lockstep: RTL engine block against the golden model (default run)
-#   7. Chip core end to end with the SRAM macro model (test/chip)
-#   8. Formal (SymbiYosys)
+#   7. Formal (SymbiYosys)
 # The sigrok oracle runs inside the Python and cocotb tests.
 set -euo pipefail
 source "$(dirname "${BASH_SOURCE[0]}")/env.sh"
@@ -21,8 +20,10 @@ step "Hardcaml expect tests"
 (cd hw && dune runtest 2>&1)
 
 step "Verilator lint"
-verilator --lint-only -Wall -Wno-DECLFILENAME -Wno-UNUSEDSIGNAL \
-  --top-module tt_um_vignesh_nagarajan_vn_chameleon src/chameleon.v
+# COMBDLY: Hardcaml emits '<=' inside its 'always @*' case muxes, which acts
+# as '='. src/sram_bb.v declares the SRAM macro as a black box.
+verilator --lint-only -Wall -Wno-DECLFILENAME -Wno-UNUSEDSIGNAL -Wno-COMBDLY \
+  --top-module tt_um_vignesh_nagarajan_vn_chameleon src/chameleon.v src/sram_bb.v
 
 step "cocotb (RTL)"
 (cd test && rm -f results.xml && make -s > sim_build.log 2>&1) || true
@@ -39,11 +40,6 @@ fi
 if [ -d test/lockstep ]; then
   step "lockstep (RTL engine block against the golden model)"
   bash scripts/lockstep.sh
-fi
-
-if [ -d test/chip ]; then
-  step "chip core end to end (SPI, register map, engines, SRAM macro model)"
-  bash scripts/chip.sh
 fi
 
 if [ -d formal ]; then

@@ -6,6 +6,7 @@ Chameleon is built with Claude Code. The owner makes the design decisions; Claud
 
 | Date | Agent role | Work | Notes |
 |---|---|---|---|
+| 2026-12-19 | Claude Code, RTL and physical design | Specified and built the pin crossbar (provisional D-25), with expect tests, chip-pin tests and host helpers; investigated the stalled harden with a placement density sweep | The same session wrote the crossbar's spec details, RTL and tests, so they are not independent. No golden model of the crossbar exists yet. |
 | 2026-12-18 | Codex, protocol work | Added a multi-byte SPI controller program and an I2C target program, with model, lockstep and sigrok tests; added chip-pin tests to the uncommitted integration | SPI streaming keeps CS asserted and holds SCK low during TX FIFO stalls. I2C target handles one-byte writes at address 0x50. Gate-level verification remains outstanding. |
 | 2026-12-18 | Codex, protocol work | Found and fixed a UART RX sampling error with back-to-back frames at a 1% faster transmitter; added a directed regression and randomized tests | Changed the receiver from two to four ticks per bit and its required `DIV` formula. The nominal maximum baud at a 60 MHz clock is now 3.75 Mbaud. |
 | 2026-12-18 | Codex, RTL and protocol work | Added SPI target and I2C controller programs, model and engine lockstep tests, and sigrok waveform checks; extended uncommitted chip integration tests | This session read RTL. New tests are not independent except for sigrok. Both programs have limited transaction formats documented in their READMEs. |

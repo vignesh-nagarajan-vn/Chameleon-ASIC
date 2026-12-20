@@ -16,6 +16,7 @@ project:
   # Also update PROJECT_SOURCES in test/Makefile when this list changes.
   source_files:
     - "chameleon.v"
+    - "sram_bb.v"     # blackbox of the IHP SRAM macro (program memory)
 
 # Pin plan v0 (docs/PLAN.md section 5.4). P_* pins are routed by the crossbar.
 pinout:

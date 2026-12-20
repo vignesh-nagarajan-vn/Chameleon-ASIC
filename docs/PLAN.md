@@ -405,10 +405,10 @@ Yosys synthesis to IHP SG13CMOS5L cells, typical corner, `scripts/area.sh`; repo
 | Engine block (4 time-sliced contexts, pipeline, config, debug, host ports) | 12,840 | Measured. 0.172 mm² |
 | FIFOs, 8 x (2 x 32 bits) in flops | 2,504 | Measured. 0.045 mm² (D-20; 4 deep was 5,296 cells, 0.088 mm²) |
 | 2 lanes | 5,000 | Estimate |
-| Crossbar and pin logic | 2,500 | Estimate |
+| Crossbar and pin logic | 4,311 | Measured against the fixed pin map. 0.055 mm² |
 | Host interface (SPI target, register map, pin registers) | 365 | Measured as the chip core minus the engine block. 0.017 mm² |
 | Capture unit | 1,000 | Estimate |
-| **Logic total** | **about 24,200** | Against a guide of about 32,000. The engine block (15,344 cells, 0.217 mm²) is still 30% above its estimate |
+| **Logic total** | **about 26,000** | Against a guide of about 32,000. The engine block (15,344 cells, 0.217 mm²) is still 30% above its estimate |
 | Program SRAM | `1P_1024x32` macro, 0.140 mm² | D-15 |
 | Data SRAM | IHP macro | For capture and packet buffers |
 
@@ -887,6 +887,7 @@ For any Claude Code session working in this repo.
 | D-22 | R20 and R21: resume of a running engine costs one tick; resume after a fault keeps the stall state | Provisional | 2026-12-14 | Owner away and asked not to be asked for an hour. Defaults keep what both sides already built. Owner to confirm |
 | D-23 | Host interface v0.1 (`docs/host-interface.md`): two commands (READ, WRITE), 32-bit word addressing, memory-mapped engine control and FIFO ports, SCK at most 5 MHz | Provisional | 2026-12-14 | Owner away. 5 MHz instead of PLAN's 10 MHz because MISO lags a falling SCK by about 4 clocks of synchronizer and output register. Owner to confirm |
 | D-24 | SRAM macro power through the `Project.ExtendPowerStripes` LibreLane step, `pdn_cfg.tcl` without the macro grid, and PDN stripes matched to the macro's columns, from TinyTapeout/ttihp-cmos5l-sram-example (Apache-2.0) | Decided | 2026-12-16 | Owner approved fetching and running the example's flow code. Its `odb_stripes.py` was read first: it only edits the layout database. Its `pdn_cfg.tcl` differs from LibreLane 3.1.0rc1's only by the removed macro grid |
+| D-25 | Crossbar details (`docs/architecture.md` 5.1, `docs/host-interface.md` 3.4): register layout, reset map equal to the earlier fixed pin map, `oe_src` picks an engine pin's output enable, passthrough after the synchronizer (3 clocks, not the 1 of section 5.7) | Provisional | 2026-12-19 | Fills gaps the accepted architecture left to the RTL. Owner to confirm |
 
 ---
 
@@ -908,13 +909,29 @@ What Claude Code cannot do: test real silicon or physical boards, make the judgm
 
 ## 16. Status
 
-**As of 2026-12-18.** Day 1 started a day early, on 2026-12-14; that day also covered most of day 2. Gate G2 (full 8x4 harden at 60 MHz) is overdue and has not yet passed. Gate G3 is also not complete: the baseline protocols have not all been built or verified.
+**As of 2026-12-19.** Gate G2 (full 8x4 harden at 60 MHz) is overdue and has not passed. Gate G3 is not complete: the baseline protocols have not all been verified at gate level. Gate G4 and the RTL freeze, both due today, are not met, because the lanes are not built. The freeze can move to Dec 21 at the latest.
 
-The working tree integrates the chip core into the Tiny Tapeout top and includes the approved SRAM power-flow plugin. A local harden in `~/build/chameleon/runs/wokwi` is still running detailed routing, over seven hours into that step. The stripe-extension step completed. The flow log reports VPWR and VGND connectivity errors before that step, when the macro connections are expected to be incomplete; final LVS, IR-drop and precheck results are needed before judging the layout. The previous G1 measurements below apply to the UART top, not this new integration. The integration remains uncommitted.
+The working tree has the chip, now with the crossbar, as the Tiny Tapeout top, and the approved SRAM power-flow plugin. All of it is uncommitted.
 
-The harden's `40-openroad-globalrouting` log reports 32,028 total congestion, including 28,304 on Metal3, and warns that global routing finished with congestion. At the nominal corner the following `44-openroad-stamidpnr-3` report gives preliminary worst setup slack +4.409 ns and hold slack +0.255 ns. These are global-route estimates, not final detailed-routing results.
+**G2 blocker: Metal3 congestion.** The harden started on 2026-12-16 never finished. It died with WSL, and its log has no detailed routing iteration. On 2026-12-19, reruns from its floorplan gave:
 
-On 2026-12-17, `scripts/check.sh` passed on this working tree: generation check, expect tests, lint, RTL cocotb, 123 Python tests, four lockstep tests and FIFO formal proof and cover. The running harden's Verilog, configuration and stripe plugin match the working tree.
+| Netlist | Density | Global route overflow (total / Metal3) | Wirelength |
+|---|---|---|---|
+| Fixed pin map, 50 iterations (the Dec 16 run) | 60% | 32,028 / 28,304 | 3.82 m |
+| Fixed pin map, 15 iterations | 50% | 19,980 / 19,622 | 3.67 m |
+| Fixed pin map, 15 iterations | 42% | 22,146 / 21,787 | 3.80 m |
+| Fixed pin map, 15 iterations | 35% | 25,046 / 24,043 | 3.91 m |
+| Crossbar, 15 iterations | 60% | 13,764 / 13,343 | 3.73 m |
+| Crossbar, 15 iterations | 50% | 12,460 / 12,146 | 4.13 m |
+
+- Lower density does not fix it. Cells spread out and wires get longer. The 60% fixed-map row used more iterations, so compare it with care.
+- Detailed routing of the fixed-map layout at 50% ended its first two passes with 32,465 and 22,316 violations, and stood at 21,238 when stopped at 80% of the third. It was not converging at a useful rate. The crossbar layouts have not been through detailed routing.
+- In the fixed-map layout at 50%, 2,330 of 25,907 nets span more than 200 um horizontally and carry 66% of all horizontal wire. Metal3 is the only horizontal routing layer in use. Shortening these nets, or having fewer of them, is the lead to follow. Which RTL they come from is not yet known.
+- Timing in these runs is only an estimate. No LVS, IR-drop, precheck or gate-level result exists for this top.
+
+On 2026-12-19, `scripts/check.sh` passed twice: on the tree as found, and with the crossbar added (12 chip RTL tests).
+
+On 2026-12-17, `scripts/check.sh` passed on this working tree: generation check, expect tests, lint, RTL cocotb, 123 Python tests, four lockstep tests and FIFO formal proof and cover.
 
 On 2026-12-18, `scripts/check.sh` passed again with nine chip RTL tests, 206 Python tests, eleven lockstep cases including the expected V-24 error, and the FIFO proof and cover. This does not replace physical checks of the integrated top.
 
@@ -930,7 +947,8 @@ A diagnostic rerun of seed 20261218 completed 50 scenarios of 3,000 clocks witho
 - Specs: `docs/isa.md` v1.2 (rulings R1 to R21 in section 8), `docs/architecture.md` v1, `docs/host-interface.md` v0.1 (provisional, D-23). Explainers 01 (engines and lanes), 02 (golden model), 03 (lockstep).
 - RTL agent: engine block in `hw/src` (4 time-sliced contexts, pipeline, 2-deep FIFOs, commands, debug and trace ports, host ports), aligned with ISA v1.2. Expect tests cover every opcode, condition, WAIT source, timeout, stall source, the timing contract, commands, the debug port and the host ports.
 - Host interface (2026-12-16, D-23 provisional): SPI target `hw/src/host_spi.ml` and register map `hw/src/host_regs.ml`, with expect tests for frames, auto-increment, FIFO ports, aborts, every register, `PM_BUSY` and `TX_DROP`. The engine block gained host program memory reads, host flag writes (R12, R19), FIFO levels, `CYCLES` and a config read port; architecture.md 3.1 now lists every port (V-22 resolved).
-- Chip core `hw/src/chip.ml`: host interface, engine block and the `1P_1024x32` SRAM macro (instance `sram`), with a temporary fixed pin map until the crossbar. The Tiny Tapeout top tests in `test/test.py` run on Icarus with the macro's PDK model: a Python SPI host loads `uart_tx`, and the sigrok uart decoder reads the bytes back. Python frame helpers are in `tools/chameleon/host.py`. Explainer 04.
+- Chip core `hw/src/chip.ml`: host interface, engine block and the `1P_1024x32` SRAM macro (instance `sram`). The Tiny Tapeout top tests in `test/test.py` run on Icarus with the macro's PDK model: a Python SPI host loads `uart_tx`, and the sigrok uart decoder reads the bytes back. Python frame helpers are in `tools/chameleon/host.py`. Explainer 04.
+- Crossbar `hw/src/crossbar.ml` (2026-12-19, D-25 provisional): source, inversion, open drain and output enable per pin, input selects per engine, glitch filters per input. Expect tests cover all 64 source codes, open drain, latency and filter limits. Three cocotb tests run it through the chip pins, including a UART link between two engines with glitches on the wire; that test fails when the filter is weakened to 2 clocks. Host helpers are in `tools/chameleon/host.py`. Explainer 05. The session that wrote the RTL wrote the tests, so they are not independent.
 - Verification agent, from the spec only: `tools/chameleon` ISA table, assembler, golden model and sim; 118 pytest tests. Disagreements V-01 to V-23 are logged in `docs/ai-log.md`; four of them (V-08, V-09, V-11, V-16) were real disagreements, all ruled for the RTL (D-19, D-21).
 - Lockstep (`test/lockstep/`, `scripts/lockstep.sh`): about 46,000 clocks of directed and random programs, RTL engine block and model in agreement. A self-check confirms it catches injected model bugs.
 - Sigrok oracle on `pysigrok` 0.4.2 with `pysigrok-libsigrokdecode` 0.0.2 (uart, spi, i2c, can, usb_signalling, usb_packet decoders; test-only, not vendored, GPLv3). The uart decoder checks the model's `uart_tx` at three baud rates and the G1 RTL TX line in cocotb.
@@ -944,24 +962,25 @@ A diagnostic rerun of seed 20261218 completed 50 scenarios of 3,000 clocks witho
 
 - IHP SRAM macro sizes from the PDK LEF files (`docs/architecture.md` section 2). PDK `e73adb40` in `~/asic/pdk`.
 - Engine block 15,344 cells, 1,926 flops, 0.217 mm² with the host ports (`docs/area/`). It was 17,525 cells with 4-deep FIFOs, 50% over its estimate, and 14,930 after D-20.
-- Chip core 15,709 cells plus the SRAM macro, 2,201 flops; 0.234 mm² of logic, 0.374 mm² with the macro (`docs/area/chip.txt`). The host interface and pin registers are about 365 cells, against an estimate of 2,000.
+- Chip top with the crossbar: 20,020 cells plus the SRAM macro, 2,608 flops; 0.289 mm² of logic, 0.429 mm² with the macro (`docs/area/top.txt`). It was 15,709 cells and 2,201 flops with the fixed pin map, so the crossbar costs 4,311 cells and 407 flops, against an estimate of 2,500 cells. Most of it is routing muxes.
 
 **Waiting on the owner**
 
-- D-22 (R20, R21: resume rulings) and D-23 (host interface v0.1, SCK at most 5 MHz) are provisional.
+- D-22 (R20, R21: resume rulings), D-23 (host interface v0.1, SCK at most 5 MHz) and D-25 (crossbar details) are provisional.
 - V-21 and V-23 in `docs/ai-log.md` are provisional testbench assumptions.
 - V-24 in `docs/ai-log.md`: the model clears `IRQ_CODE` on engine start while RTL retains the last code. The spec needs an owner ruling; the directed lockstep test expects this specific error until resolved.
 - GitHub Actions refuses to start jobs ("recent account payments have failed or your spending limit needs to be increased"). Until billing is fixed, every check runs locally.
 
 **Not built yet**
 
-- Lanes, crossbar, capture unit.
-- A completed and checked harden of the chip core with the SRAM macro. The plugin and configuration are in the working tree and a harden is running; the new top has not yet passed precheck.
+- Lanes, capture unit.
+- A completed and checked harden of the chip core with the SRAM macro. The plugin and configuration are in the working tree. Global routing is too congested to finish (above).
 - UART RX framing-error detection and independent verification of the new programs. The SPI target needs multi-byte selections; the I2C programs need reads and variable-length messages. These programs need gate-level tests.
 
 **Next**
 
-- Gate G2 path: finish the running harden, inspect the stripe, LVS and IR-drop reports, then run gate-level simulation and precheck. Resolve any failures before calling G2 passed. Then the crossbar.
+- Gate G2 path: trace the long horizontal nets to their RTL, cut them, and repeat placement and global routing until overflow is near zero. Only then run detailed routing, LVS, IR drop, gate-level simulation and precheck. The listed G2 fallback is fewer engines or 50 MHz; 50 MHz alone does not address congestion.
+- Then the lanes, which need routing room that this layout does not have yet.
 - Verification agent: UART RX and SPI controller programs, checked in the model, by the sigrok oracle and in lockstep.
 
 ---

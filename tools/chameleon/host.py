@@ -33,6 +33,12 @@ CTRL_STICKY_CLEAR = 1 << 4
 G_ID, G_FLAGS, G_FLAGS_SET, G_FLAGS_CLR = 0, 1, 2, 3
 G_IRQ_MASK, G_IRQ_STATUS, G_CYCLES, G_HOST_STATUS = 4, 5, 6, 7
 
+# Crossbar registers: 0x1100 + offset (host-interface.md 3.4).
+XBAR = 0x1100
+X_FILTER_UI, X_FILTER_UIO = XBAR + 0x18, XBAR + 0x19
+SRC_CONST0, SRC_CONST1 = 62, 63
+FILTER_CODES = {0: 0, 1: 1, 2: 2, 4: 3, 8: 4}  # clocks: register code
+
 HOST_STATUS_PM_BUSY = 1 << 0
 HOST_STATUS_TX_DROP = 1 << 1
 
@@ -45,6 +51,79 @@ def engine_addr(engine, offset):
 
 def global_addr(offset):
     return 0x1400 + offset
+
+
+def _check(name, value, limit):
+    if not 0 <= value < limit:
+        raise ValueError('%s %d out of range' % (name, value))
+    return value
+
+
+def xbar_out_addr(n):
+    """Route register of output pin uo_out[n]."""
+    return XBAR + _check('output pin', n, 6)
+
+
+def xbar_bidir_addr(n):
+    """Route register of bidirectional pin uio[n]."""
+    return XBAR + 0x08 + _check('bidirectional pin', n, 8)
+
+
+def xbar_in_addr(engine):
+    """Input select register of an engine."""
+    return XBAR + 0x10 + _check('engine', engine, 4)
+
+
+def in_pin_ui(n):
+    """Input pin number of ui_in[n]."""
+    return _check('ui_in', n, 5)
+
+
+def in_pin_uio(n):
+    """Input pin number of uio[n]."""
+    return 5 + _check('uio', n, 8)
+
+
+def src_engine(engine, pin):
+    """Source code of an engine pin. As an oe_src it means the pin's output
+    enable."""
+    return 8 * _check('engine', engine, 4) + _check('engine pin', pin, 8)
+
+
+def src_pass(in_pin):
+    """Source code that forwards an input pin."""
+    return 40 + _check('input pin', in_pin, 13)
+
+
+def route(src, oe_src=None, open_drain=False, invert=False):
+    """Route register word. oe_src and open_drain only act on bidirectional
+    pins."""
+    word = _check('src', src, 64) | int(open_drain) << 16 | int(invert) << 17
+    if oe_src is not None:
+        word |= _check('oe_src', oe_src, 64) << 8
+    return word
+
+
+def input_selects(pins):
+    """Input select word: pins[k] is the input pin number on engine input k.
+    Missing or None entries read 0."""
+    pins = list(pins)
+    if len(pins) > 8:
+        raise ValueError('an engine has 8 inputs')
+    word = 0
+    for k, p in enumerate(pins + [None] * (8 - len(pins))):
+        word |= (15 if p is None else _check('input pin', p, 13)) << (4 * k)
+    return word
+
+
+def filter_words(clocks):
+    """(XF_UI, XF_UIO) from a dict of input pin number to filter clocks."""
+    word = 0
+    for pin, n in clocks.items():
+        if n not in FILTER_CODES:
+            raise ValueError('filter of %r clocks: use 0, 1, 2, 4 or 8' % (n,))
+        word |= FILTER_CODES[n] << (3 * _check('input pin', pin, 13))
+    return word & 0x7FFF, word >> 15
 
 
 def _word_bytes(w):

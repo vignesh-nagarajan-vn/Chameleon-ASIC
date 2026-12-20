@@ -4,16 +4,38 @@ This file generates the Tiny Tapeout datasheet page. Images must be under 512 kB
 
 ## How it works
 
-Chameleon is a protocol emulator: a chip that is reprogrammed after fabrication to speak digital protocols such as UART, SPI, I2C and low-speed USB. Four cycle-exact protocol engines share two bit-level lanes (CRC, bit stuffing, line coding, clock recovery) and a pin crossbar. A host microcontroller loads programs and data over SPI.
+Chameleon is a protocol emulator: a chip that is reprogrammed after fabrication to speak digital protocols such as UART, SPI, I2C and low-speed USB. Four cycle-exact protocol engines run programs from a shared 1024 x 32 program memory (an IHP SRAM macro), time-sliced on one pipeline. A host microcontroller loads the programs, configures and starts the engines, and moves data through each engine's FIFOs over SPI.
 
-The design is written in Hardcaml. Architecture: `docs/architecture.md`. Instruction set: `docs/isa.md`.
+The design is written in Hardcaml. Architecture: `docs/architecture.md`. Instruction set: `docs/isa.md`. Host protocol and register map: `docs/host-interface.md`.
 
-This revision is the gate G1 build: a UART transmitter that proves the Hardcaml to GDS flow. A rising edge on `ui_in[0]` sends the byte on `uio_in[7:0]` on `uo_out[4]` at 115200 baud, 8N1. `uo_out[0]` is high while sending.
+This revision has the engines, the host interface, the program memory and the pin crossbar. The bit-level lanes (CRC, bit stuffing, line coding, clock recovery) are not built yet. The crossbar routes any engine pin to any protocol pin, with inversion, open drain and input glitch filters. After reset it uses this map:
+
+| Pins | Use |
+|---|---|
+| `ui_in[4:0]`, `uio_in[2:0]` | Inputs of every engine (pins 0 to 7) |
+| `uo_out[5:0]` | Engine 0 pins 0 to 5 |
+| `uio[7:0]` | Engine 1 pins 0 to 7, with their output enables |
 
 ## How to test
 
-Set the project clock to 60 MHz and reset. Put a byte on `uio_in`, raise `ui_in[0]`, and read the byte on the demo board's RP2350 UART RX (connected to `uo_out[4]`) at 115200 baud.
+Set the project clock to 60 MHz and reset. The host interface is SPI mode 0, at most 5 MHz:
+
+| Pin | Signal |
+|---|---|
+| `ui_in[7]` | `HOST_CS_N` |
+| `ui_in[6]` | `HOST_SCK` |
+| `ui_in[5]` | `HOST_MOSI` |
+| `uo_out[7]` | `HOST_MISO` |
+| `uo_out[6]` | `HOST_IRQ` |
+
+Frames are `0x01, ADDR[15:8], ADDR[7:0], words...` to write and `0x02, ADDR[15:8], ADDR[7:0], 0x00, words...` to read, with 32-bit words MSB first.
+
+1. Read word address `0x1400`. It returns `0x43480001`.
+2. Write the `uart_tx` program (`programs/uart_tx`) to address 0, and engine 0's configuration to `0x1000-0x1003` (`tools/chameleon/host.py` computes the words). Use a divider of `60e6 / (8 x baud)` in 16.8 fixed point, and pin base 4 so TX lands on `uo_out[4]`.
+3. Write 1 to `0x1008` to start engine 0.
+4. Write bytes, one per word, to `0x1020` (engine 0's TX FIFO). Read `0x1022` first: bits 1:0 are the number of words waiting, at most 2.
+5. The demo board's RP2350 UART RX, on `uo_out[4]`, receives the bytes.
 
 ## External hardware
 
-None. The demo board's RP2350 acts as the host and as the UART receiver.
+None. The demo board's RP2350 acts as the SPI host and as the UART receiver.

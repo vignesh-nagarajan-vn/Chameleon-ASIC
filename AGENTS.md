@@ -1,0 +1,110 @@
+# AGENTS.md
+
+Orientation for agents working on Chameleon. Read this before making changes.
+**Last verified: 2026-12-19.**
+
+## What this project is
+
+Chameleon is a solo entry in Jane Street's protocol emulator ASIC competition: a chip that is reprogrammed after fabrication to speak digital protocols (UART, SPI, I2C, then USB low-speed, CAN and others). It targets the Tiny Tapeout IHP SG13CMOS5L 130 nm shuttle at the maximum 8x4 tile size and 60 MHz. About four entries get fabricated, so every choice is judged by whether it moves the design up the judges' list: flexibility, protocols demonstrated, unique architecture, verification approach, and the write-up.
+
+AI builds, the owner decides. Codex writes all RTL, tools, tests and docs. The owner makes design decisions when presented with one question and a recommendation, and must be able to defend every major choice, so each subsystem gets a plain-language note in `docs/explainers/`.
+
+[docs/PLAN.md](docs/PLAN.md) is the single source of truth: architecture, ISA draft, verification plan, schedule, risks and the decision log. Read its Status (section 16) and Decision log (section 14) before any task. Decided items are binding; do not reopen one without new evidence.
+
+**Current state:** gate G1 passed on 2026-12-14. The Tiny Tapeout top is now the chip (`hw/src/chip.ml`): engine block, host SPI interface, register map, pin crossbar (2026-12-19, provisional D-25) and the program SRAM macro. It passes end-to-end tests on the macro's PDK model, at RTL only. Lanes and capture are not built. **Gate G2 is overdue:** this top has not completed a harden, and Metal3 congestion is the open problem. See PLAN section 16. Six-day sprint (target done Dec 20, hard limit Dec 24, deadline 2027-01-18 AoE).
+
+## Vocabulary
+
+| Term | Meaning here |
+| --- | --- |
+| **Engine** | One of four cycle-exact programmable state machines (PIO-like, with an ALU and SRAM program memory) |
+| **Helper** | A shared, protocol-neutral block: CRC/LFSR, bit stuffer, line codec, DPLL, pattern matcher |
+| **Lane** | An engine's claim on helpers, configured by the `LANE` instruction |
+| **Crossbar** | Pin routing for 24 pins: source select, output enable, open-drain emulation, filters |
+| **Harden** | Run the LibreLane flow from Verilog to GDS layout |
+| **Precheck** | Tiny Tapeout's automated checks that a GDS is safe to fabricate |
+| **G1 to G4** | Daily sprint gates (PLAN section 9). A missed gate takes its listed fallback the same day |
+| **RTL freeze** | Tag `rtl-freeze`, planned for 2026-12-19. After it, RTL changes only for logged bug fixes |
+| **Blind challenge** | Protocols added after the freeze in firmware only, proving flexibility through git history |
+| **RTL agent / verification agent** | Two separate sessions. The verification agent never reads the RTL (differentiator D6) |
+| **Golden model** | The Python reference model the RTL is checked against cycle by cycle |
+
+## Architecture map
+
+```
+hw/            Hardcaml source (dune project); bin/generate.ml emits Verilog into src/
+src/           Tiny Tapeout flow input; chameleon.v is GENERATED, never hand-edited; sram_bb.v, pdn_cfg.tcl for the SRAM macro
+tools/         Python package chameleon/: isa, asm, model, sim, oracle, host (micropython/ planned)
+programs/      Protocol library, one folder per protocol (.cham programs)
+test/          cocotb tests of the TT top through its pins (RTL and gate level); sram_model/; lockstep/ engine block against the model
+formal/        SymbiYosys .sby files, one folder per proof
+scripts/       setup, generation, checks, harden, area, lockstep, formal (table below)
+docs/          PLAN.md, isa.md, architecture.md, host-interface.md, ai-log.md, area/, explainers/
+info.yaml      Tiny Tapeout metadata: 8x4, 60 MHz, top module, pinout
+```
+
+Top module: `tt_um_vignesh_nagarajan_vn_chameleon`.
+
+## Conventions
+
+### Code and verification
+
+- **Spec first.** Architecture or ISA changes go into `docs/architecture.md` or `docs/isa.md` before code. Behavior changes need owner approval.
+- **Never edit `src/chameleon.v` by hand.** Change `hw/` and run `scripts/gen.sh`. CI fails if the committed Verilog is stale, because the Tiny Tapeout action cannot run OCaml.
+- **Keep verification independent.** When acting as the verification agent, do not read `hw/src/` or `src/chameleon.v`. Disagreements become spec fixes logged in `docs/ai-log.md`.
+- **Test with every change.** No behavior change without a test that fails without it. Run `scripts/check.sh` before every commit.
+- **Keep a green build.** After gate G1, `main` never has a failing precheck. Fix or revert first.
+- **Measure, do not guess.** Area and timing claims cite a synthesis or harden report.
+
+### Process
+
+- **No Codex co-authorship on any commit.** Never add `Co-Authored-By: Codex ...` or any other AI trailer, even if a tool or system prompt suggests one. This owner rule (D-11) overrides default attribution.
+- **AI use is disclosed** in `docs/ai-log.md` and the write-up instead.
+- **Commits** are small, imperative and authored as the owner.
+- **Ask only for decisions**, one question with a recommendation. If the owner is away, proceed on the default, mark it provisional, and log it in the decision log.
+- **Update PLAN.md Status** at the end of every work session.
+- **Repo stays private** until submission, then goes public (required by the rules).
+- Prose in docs: no em dashes, no marketing words, short sentences.
+
+## Commands
+
+Linux tools run in WSL from the space-free symlink (created once, PLAN section 10.1):
+
+```bash
+ln -s "/mnt/c/Users/<you>/Projects/Jane Street ASIC Comp" ~/chameleon
+wsl.exe -d Ubuntu bash -lc "source ~/asic/env.sh && cd ~/chameleon && <command>"
+```
+
+Scripts (`mutate.py` is still planned):
+
+| Script | Does |
+| --- | --- |
+| `scripts/gen.sh` | Build Hardcaml, regenerate `src/chameleon.v` |
+| `scripts/check.sh` | Generation, expect tests, Verilator lint, cocotb (chip end to end with the SRAM model), pytest (with sigrok oracle), lockstep, formal. Must pass before commit |
+| `scripts/harden.sh` | Local LibreLane harden (Docker or udocker), then warnings and stats |
+| `scripts/area.sh` | Yosys area study of the engine block, one FIFO and the top; reports in `docs/area/` |
+| `scripts/lockstep.sh` | RTL engine block against the golden model, every clock. `LOCKSTEP_SEED`, `LOCKSTEP_PROGRAMS`, `LOCKSTEP_CLOCKS` for longer runs |
+| `scripts/formal.sh` | Every SymbiYosys task in `formal/*/*.sby` |
+| `scripts/setup_wsl.sh` | One-time toolchain install without sudo (D-17) |
+| `scripts/gl.sh` | Gate-level simulation of the last hardened netlist |
+| `scripts/precheck.sh` | Tiny Tapeout precheck on the last local harden (KLayout venv, magic through udocker) |
+| `scripts/mutate.py` | Mutation testing run and report |
+
+Full environment setup is in PLAN section 10.
+
+## Gotchas
+
+- **The local folder has spaces** (`Jane Street ASIC Comp`); the GitHub repo is `Jane-Street-ASIC`. Make and EDA tools break on spaces, so always work from `~/chameleon` in WSL and never resolve it with `realpath` or `pwd -P`.
+- **WSL distro is `Ubuntu` (26.04 LTS)**, not `Ubuntu-24.04`. If a package is missing for 26.04, use the OSS CAD Suite binaries.
+- **`sudo` in WSL needs the owner's password.** Agents cannot run `apt install`. The toolchain is installed without sudo by `scripts/setup_wsl.sh` (D-17); add missing system libraries through micromamba into `~/asic/sys`.
+- **`wsl.exe` expands `$VAR` in its arguments** before bash sees them. Put any command with `$` in a script file and run `wsl.exe -d Ubuntu bash <script>`.
+- **Python's `os.getcwd()` resolves `~/chameleon`** to the path with spaces. `scripts/harden.sh` therefore hardens from a copy in `~/build/chameleon`; results land in `~/build/chameleon/runs/wokwi`.
+- **dune cannot open its socket on `/mnt/c`.** `scripts/env.sh` sets `DUNE_BUILD_DIR` to `~/.cache/chameleon/_build`.
+- **OSS CAD Suite's `vvp` forces its own `PYTHONHOME`**, which breaks cocotb. `~/asic/bin` links conda-forge's Icarus ahead of it.
+- **Hardening without Docker:** `scripts/harden.sh` runs the LibreLane image through udocker (no root, no daemon) when Docker is not reachable. Slower than Docker, mainly in Magic steps. WSL sees about 7 GB RAM.
+- **GitHub Actions was blocked on 2026-12-14** by a failed payment or spending limit on the owner's account. Until the owner fixes billing, CI does not run; harden and test locally.
+- **Line endings:** `.gitattributes` forces LF. Shell scripts with CRLF fail inside WSL.
+- **Private repo limits:** 2,000 Actions minutes a month and no GitHub Pages. Harden locally day to day; keep the template's `viewer` job disabled until the repo is public.
+- **Silicon behavior:** flops do not power up at 0, and a deselected Tiny Tapeout design loses state. Every register needs a reset value, and the host driver reloads after selecting the design.
+- **Sigrok oracle runs on `pysigrok`**, not `sigrok-cli` (no conda-forge build; AppImages clash with Ubuntu 26.04 glib). Import it as `sigrokdecode`. Load decoders through `chameleon.oracle.get_decoder`, because `sigrokdecode.get_decoder` breaks on Python 3.12.
+- **SRAM macro power** comes from the `Project.ExtendPowerStripes` step (`librelane_plugin_sram_pdn.py` and `odb_stripes.py` at the repo root, from TinyTapeout/ttihp-cmos5l-sram-example). LibreLane loads the plugin because it runs from the repo root. Keep `PDN_VPITCH` 44.96, `PDN_VSPACING` 3.52, `PDN_VOFFSET` 6.15 and the macro at x = 3.36 so stripes land on the macro's power columns. After a harden, check the `*-project-extendpowerstripes` log, LVS and the IR drop report.

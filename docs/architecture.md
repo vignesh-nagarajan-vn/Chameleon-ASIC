@@ -216,6 +216,19 @@ Each engine has 8 input selects and each lane 2, each choosing any of the 13 inp
 
 **Latency (part of the cycle-exact contract).** An engine pin value or output enable written in its slot clock `c` reaches the pad at clock `c + 2`. A pad value is seen by an engine sampling at clock `c` if it was present at `c - 3` with the filter off; a glitch filter of N clocks adds N clocks to that (ruling V-13). The model and RTL are checked against these exact numbers.
 
+### 5.1 Crossbar details (provisional, D-25)
+
+These fill gaps in the table above. The register layout is in host-interface.md section 3.4.
+
+- **Output path.** `value = source XOR inv`. With `od` off, the pad is driven with `value` while the selected output enable is 1. With `od` on, the pad drives 0 while the selected output enable is 1 and `value` is 0, and is released otherwise. `inv` acts before `od`.
+- **Output enable source.** For an engine source, `oe_src` selects that engine pin's output enable, not its value. For a lane source it selects the lane's `oe`. Passthrough and constants mean the same as in `src`.
+- **Input path.** Pad, 2 synchronizer flops, glitch filter, input select, 1 register, engine.
+- **Passthrough** takes the input after the synchronizer and filter, so a pad change reaches the output pad 3 clocks later with the filter off.
+- **Glitch filter.** Set per input-capable pin. With a filter of N clocks, the output takes a new value once the synchronized input has differed from it for N clocks in a row. A shorter pulse has no effect.
+- **Reset map.** `uo_out[5:0]` is engine 0 pins 5 to 0. `uio[7:0]` is engine 1 pins 7 to 0 with that engine's output enables. Every engine sees `ui_in[4:0]` on inputs 4 to 0 and `uio[2:0]` on inputs 7 to 5. Filters are off. No bidirectional pin drives after reset, because engine output enables reset to 0.
+- **Changing a route** takes effect at the end of the write's clock and can glitch the pad. Configure routes before starting the engines that use them.
+- **Lanes.** Lane sources read 0 until the lanes exist.
+
 ## 6. Host interface
 
 SPI target, mode 0, `HOST_CS_N`, `HOST_SCK`, `HOST_MOSI` on `ui_in[7:5]`, `HOST_MISO` on `uo_out[7]`, `HOST_IRQ` on `uo_out[6]`. SCK up to 5 MHz (provisional, D-23), sampled with the 60 MHz clock. Frame: 1 command byte (READ or WRITE), 16-bit word address, 32-bit data words with auto-increment. Commands, memory map and register layout: `docs/host-interface.md`.
@@ -234,12 +247,12 @@ Yosys 0.71 synthesis mapped to the IHP SG13CMOS5L standard cells, typical corner
 | of which 8 FIFOs (2 x 32 bits each, D-20) | 2,504 | 544 | 0.045 | measured (8 x one FIFO) |
 | of which contexts, pipeline, config, debug | about 12,430 | 1,382 | 0.169 | difference |
 | Gate G1 top (UART) | 201 | 45 | 0.004 | measured, replaced later |
-| Chip core (`chameleon_chip`): engine block, host SPI, register map, pin registers | 15,709 + SRAM | 2,201 | 0.234 logic, 0.374 with SRAM | measured |
+| Chip top: engine block, host SPI, register map, crossbar | 20,020 + SRAM | 2,608 | 0.289 logic, 0.429 with SRAM | measured |
 | of which host SPI, register map and pin registers | about 365 | 275 | about 0.017 | difference (estimate was 2,000) |
 | 2 lanes | 5,000 | | | est. |
-| Crossbar and input conditioning | 2,500 | | | est. |
+| of which crossbar and input conditioning | about 4,310 | 407 | about 0.055 | difference to the fixed pin map (estimate was 2,500) |
 | Capture | 1,000 | | | est. |
-| **Total** | **about 24,200** against about 32,000 | | | |
+| **Total** | **about 26,000** against about 32,000 | | | |
 | Program SRAM `1P_1024x32` | macro | | 0.140 | LEF |
 
 Findings:

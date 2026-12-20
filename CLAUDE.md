@@ -1,7 +1,7 @@
 # CLAUDE.md
 
 Orientation for agents working on Chameleon. Read this before making changes.
-**Last verified: 2026-12-16.**
+**Last verified: 2026-12-19.**
 
 ## What this project is
 
@@ -11,7 +11,7 @@ AI builds, the owner decides. Claude Code writes all RTL, tools, tests and docs.
 
 [docs/PLAN.md](docs/PLAN.md) is the single source of truth: architecture, ISA draft, verification plan, schedule, risks and the decision log. Read its Status (section 16) and Decision log (section 14) before any task. Decided items are binding; do not reopen one without new evidence.
 
-**Current state:** gate G1 passed on 2026-12-14 (the build started a day early). The engine block, host SPI interface and register map are built and wired with the SRAM macro into the chip core `hw/src/chip.ml` (module `chameleon_chip`), which passes end-to-end tests on the macro's PDK model. The Tiny Tapeout top is still the G1 UART until the chip core hardens with the SRAM macro; that harden needs the Tiny Tapeout SRAM example's PDN plugin, which waits for owner approval. Lanes, crossbar and capture are not built. Gate G2 is due 2026-12-17. See PLAN section 16. Six-day sprint (target done Dec 20, hard limit Dec 24, deadline 2027-01-18 AoE).
+**Current state:** gate G1 passed on 2026-12-14. The Tiny Tapeout top is now the chip (`hw/src/chip.ml`): engine block, host SPI interface, register map, pin crossbar (2026-12-19, provisional D-25) and the program SRAM macro. It passes end-to-end tests on the macro's PDK model, at RTL only. Lanes and capture are not built. **Gate G2 is overdue:** this top has not completed a harden, and Metal3 congestion is the open problem. See PLAN section 16. Six-day sprint (target done Dec 20, hard limit Dec 24, deadline 2027-01-18 AoE).
 
 ## Vocabulary
 
@@ -33,10 +33,10 @@ AI builds, the owner decides. Claude Code writes all RTL, tools, tests and docs.
 
 ```
 hw/            Hardcaml source (dune project); bin/generate.ml emits Verilog into src/
-src/           Tiny Tapeout flow input; chameleon.v is GENERATED, never hand-edited
+src/           Tiny Tapeout flow input; chameleon.v is GENERATED, never hand-edited; sram_bb.v, pdn_cfg.tcl for the SRAM macro
 tools/         Python package chameleon/: isa, asm, model, sim, oracle, host (micropython/ planned)
 programs/      Protocol library, one folder per protocol (.cham programs)
-test/          cocotb tests of the TT top; lockstep/ runs the engine block against the model; chip/ the chip core end to end
+test/          cocotb tests of the TT top through its pins (RTL and gate level); sram_model/; lockstep/ engine block against the model
 formal/        SymbiYosys .sby files, one folder per proof
 scripts/       setup, generation, checks, harden, area, lockstep, formal (table below)
 docs/          PLAN.md, isa.md, architecture.md, host-interface.md, ai-log.md, area/, explainers/
@@ -80,11 +80,10 @@ Scripts (`mutate.py` is still planned):
 | Script | Does |
 | --- | --- |
 | `scripts/gen.sh` | Build Hardcaml, regenerate `src/chameleon.v` |
-| `scripts/check.sh` | Generation, expect tests, Verilator lint, cocotb, pytest (with sigrok oracle), lockstep, chip end to end, formal. Must pass before commit |
+| `scripts/check.sh` | Generation, expect tests, Verilator lint, cocotb (chip end to end with the SRAM model), pytest (with sigrok oracle), lockstep, formal. Must pass before commit |
 | `scripts/harden.sh` | Local LibreLane harden (Docker or udocker), then warnings and stats |
 | `scripts/area.sh` | Yosys area study of the engine block, one FIFO and the top; reports in `docs/area/` |
 | `scripts/lockstep.sh` | RTL engine block against the golden model, every clock. `LOCKSTEP_SEED`, `LOCKSTEP_PROGRAMS`, `LOCKSTEP_CLOCKS` for longer runs |
-| `scripts/chip.sh` | Chip core end to end: generate `chameleon_chip`, lint it, run `test/chip` with the SRAM macro's PDK model |
 | `scripts/formal.sh` | Every SymbiYosys task in `formal/*/*.sby` |
 | `scripts/setup_wsl.sh` | One-time toolchain install without sudo (D-17) |
 | `scripts/gl.sh` | Gate-level simulation of the last hardened netlist |
@@ -108,4 +107,4 @@ Full environment setup is in PLAN section 10.
 - **Private repo limits:** 2,000 Actions minutes a month and no GitHub Pages. Harden locally day to day; keep the template's `viewer` job disabled until the repo is public.
 - **Silicon behavior:** flops do not power up at 0, and a deselected Tiny Tapeout design loses state. Every register needs a reset value, and the host driver reloads after selecting the design.
 - **Sigrok oracle runs on `pysigrok`**, not `sigrok-cli` (no conda-forge build; AppImages clash with Ubuntu 26.04 glib). Import it as `sigrokdecode`. Load decoders through `chameleon.oracle.get_decoder`, because `sigrokdecode.get_decoder` breaks on Python 3.12.
-- **SRAM macros** need `ExtendPowerStripes` for their power pins; see the SRAM links in PLAN section 2.6.
+- **SRAM macro power** comes from the `Project.ExtendPowerStripes` step (`librelane_plugin_sram_pdn.py` and `odb_stripes.py` at the repo root, from TinyTapeout/ttihp-cmos5l-sram-example). LibreLane loads the plugin because it runs from the repo root. Keep `PDN_VPITCH` 44.96, `PDN_VSPACING` 3.52, `PDN_VOFFSET` 6.15 and the macro at x = 3.36 so stripes land on the macro's power columns. After a harden, check the `*-project-extendpowerstripes` log, LVS and the IR drop report.

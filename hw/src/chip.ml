@@ -1,9 +1,6 @@
-(* The integrated chip core: host SPI interface, register map, engine block
-   and program memory, on the Tiny Tapeout pins.
-
-   It is generated as its own module (chameleon_chip) until it has been
-   hardened with the SRAM macro; until then the Tiny Tapeout top stays the
-   gate G1 design (Top), so main keeps a design that passes precheck.
+(* The chip: host SPI interface, register map, engine block and program
+   memory, on the Tiny Tapeout pins ([Top.I], [Top.O]). Generated as the Tiny
+   Tapeout top module tt_um_vignesh_nagarajan_vn_chameleon.
 
    Program memory is the IHP macro RM_IHPSG13_1P_1024x32_c2_bm_bist, instance
    "sram" (the name src/config.json will refer to), or the behavioral model
@@ -12,12 +9,10 @@
    Pins (docs/host-interface.md section 1 for the host pins):
      ui_in[7:5]   HOST_CS_N, HOST_SCK, HOST_MOSI
      uo_out[7:6]  HOST_MISO, HOST_IRQ
-   Temporary protocol pin map, until the crossbar (architecture.md section 5)
-   replaces it:
-     every engine's pins_in = { uio_in[2:0], ui_in[4:0] }
-     uo_out[5:0]  engine 0 pins_out[5:0]
-     uio          engine 1 pins_out and pins_oe
-   Latency matches the crossbar contract: an engine pin written in slot clock
+   Every other pin goes through [Crossbar]. Its reset map puts engine 0 on
+   uo_out[5:0], engine 1 on uio, and {uio_in[2:0], ui_in[4:0]} on every
+   engine's inputs.
+   Latency (architecture.md section 5): an engine pin written in slot clock
    c reaches the pad at c + 2 (engine register, then this output register),
    and a pad value present at c - 3 is seen by an engine sampling at c (2
    synchronizer flops and one register). *)
@@ -26,7 +21,7 @@ open! Core
 open! Hardcaml
 open! Signal
 
-let module_name = "chameleon_chip"
+let module_name = Top.module_name
 let sram_name = "RM_IHPSG13_1P_1024x32_c2_bm_bist"
 let sram_instance = "sram"
 
@@ -84,12 +79,26 @@ let create ?(memory = Macro) (i : _ I.t) : _ O.t =
       }
   in
   let eb = Engine_block.O.Of_signal.wires () in
-  let regs = Host_regs.create ~clock ~clear ~bus:spi ~eb in
+  let xbar_rdata = wire 32 in
+  let regs = Host_regs.create ~clock ~clear ~bus:spi ~eb ~xbar_rdata in
   rvalid <== regs.rvalid;
   rdata <== regs.rdata;
   let h = regs.host in
-  let pad_in = select i.uio_in 2 0 @: select i.ui_in 4 0 in
-  let pins_in = reg spec (reg spec (reg spec pad_in)) in
+  let xbar =
+    Crossbar.create
+      { Crossbar.I.clock
+      ; clear
+      ; we = regs.xbar_we
+      ; addr = select spi.addr 4 0
+      ; wdata = spi.wdata
+      ; pads = i.uio_in @: select i.ui_in 4 0
+      ; pins_out = eb.pins_out
+      ; pins_oe = eb.pins_oe
+      ; lane_value = zero 4
+      ; lane_oe = zero 4
+      }
+  in
+  xbar_rdata <== xbar.rdata;
   let lane_idle = Engine.Lane_status.map Engine.Lane_status.port_widths ~f:zero in
   let pmem_dout = wire 32 in
   let core, _, _ =
@@ -115,7 +124,7 @@ let create ?(memory = Macro) (i : _ I.t) : _ O.t =
       ; pm_data = h.pm_data
       ; host_flag_set = h.host_flag_set
       ; host_flag_clr = h.host_flag_clr
-      ; pins_in = List.init 4 ~f:(fun _ -> pins_in)
+      ; pins_in = xbar.pins_in
       ; lane0 = lane_idle
       ; lane1 = lane_idle
       ; dbg_engine = h.dbg_engine
@@ -136,11 +145,6 @@ let create ?(memory = Macro) (i : _ I.t) : _ O.t =
   <== (match memory with
        | Macro -> sram ~clock mem_in
        | Behavioral -> (Prog_mem.create mem_in).dout);
-  let out0 = List.nth_exn core.pins_out 0 in
-  let out1 = List.nth_exn core.pins_out 1 in
-  let oe1 = List.nth_exn core.pins_oe 1 in
-  let uo_out =
-    reg spec (concat_msb [ gnd; regs.irq; select out0 5 0 ]) |: (spi.miso @: zero 7)
-  in
-  { O.uo_out; uio_out = reg spec out1; uio_oe = reg spec oe1 }
+  let uo_out = (gnd @: reg spec regs.irq @: xbar.uo) |: (spi.miso @: zero 7) in
+  { O.uo_out; uio_out = xbar.uio_out; uio_oe = xbar.uio_oe }
 ;;

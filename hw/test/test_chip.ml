@@ -1,6 +1,6 @@
 (* Chip core wiring: SPI frames on the Tiny Tapeout pins reach the register
    map and the engine block (behavioral program memory). The cocotb tests in
-   test/chip run the same core with the SRAM macro model. *)
+   test/test.py run the same chip with the SRAM macro model. *)
 
 open! Core
 open! Hardcaml

@@ -4,8 +4,9 @@
 
    Timing: a write acts in the clock of [wr]. A read returns [rvalid] with
    [rdata] one clock after [rd], except program memory, which waits for the
-   memory port (up to 4 clocks, then gives up and returns 0). Crossbar, lanes
-   and the data SRAM window are not built yet and read as 0. *)
+   memory port (up to 4 clocks, then gives up and returns 0). The crossbar
+   ([Crossbar]) holds its own registers; this map decodes their addresses.
+   Lanes and the data SRAM window are not built yet and read as 0. *)
 
 open! Core
 open! Hardcaml
@@ -43,12 +44,19 @@ end
 
 type t =
   { host : Signal.t Host_side.t
+  ; xbar_we : Signal.t (* write to crossbar register [addr 4:0] *)
   ; rvalid : Signal.t
   ; rdata : Signal.t
   ; irq : Signal.t
   }
 
-let create ~clock ~clear ~(bus : Signal.t Host_spi.O.t) ~(eb : Signal.t Engine_block.O.t) =
+let create
+  ~clock
+  ~clear
+  ~(bus : Signal.t Host_spi.O.t)
+  ~(eb : Signal.t Engine_block.O.t)
+  ~xbar_rdata
+  =
   let spec = Reg_spec.create ~clock ~clear () in
   let addr = bus.addr in
   let wr = bus.wr in
@@ -56,6 +64,7 @@ let create ~clock ~clear ~(bus : Signal.t Host_spi.O.t) ~(eb : Signal.t Engine_b
   let in_pm = select addr 15 10 ==:. 0 in
   let in_eng = select addr 15 8 ==:. 0x10 in
   let in_glob = select addr 15 4 ==:. 0x140 in
+  let in_xbar = select addr 15 5 ==:. 0x1100 / 32 in
   let e = select addr 7 6 in
   let off = select addr 5 0 in
   let goff = select addr 3 0 in
@@ -148,7 +157,7 @@ let create ~clock ~clear ~(bus : Signal.t Host_spi.O.t) ~(eb : Signal.t Engine_b
       ]
   in
   let fast_rdata =
-    mux2 in_eng eng_rdata (mux2 in_glob glob_rdata (zero 32))
+    mux2 in_eng eng_rdata (mux2 in_glob glob_rdata (mux2 in_xbar xbar_rdata (zero 32)))
   in
   (* One answer register. A program memory read's data is on [pm_rdata] in
      the clock after the grant ([pm_read_done]), and is captured there. *)
@@ -184,5 +193,5 @@ let create ~clock ~clear ~(bus : Signal.t Host_spi.O.t) ~(eb : Signal.t Engine_b
     ; dbg_reg = select off 2 0
     }
   in
-  { host; rvalid; rdata; irq = reduce ~f:( |: ) (bits_lsb (eb.irq &: irq_mask)) }
+  { host; xbar_we = wr &: in_xbar; rvalid; rdata; irq = reduce ~f:( |: ) (bits_lsb (eb.irq &: irq_mask)) }
 ;;

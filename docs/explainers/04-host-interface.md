@@ -12,6 +12,7 @@ The interface has only two commands: write words and read words. Everything the 
 
 - program memory, 1024 words;
 - each engine's configuration, control, debug and FIFO registers;
+- the crossbar's pin routes ([05-crossbar.md](05-crossbar.md));
 - global registers: the chip ID, the event flags, interrupt mask and status, the cycle counter.
 
 Starting an engine is a write of 1 to its `CONTROL` register. Sending a byte to a UART engine is a write to its `TX_FIFO` address. Loading a program is a burst write to program memory, where the address increments after each word. The FIFO addresses do not increment, so a burst of words streams into one FIFO.
@@ -31,10 +32,8 @@ A read has a one-byte gap (the turnaround byte) between the address and the data
 ## How it is tested
 
 - Hardcaml expect tests drive each piece alone: SPI frames against a fake register bus, and register reads and writes against the real engine block.
-- `test/chip` runs the whole chip core in Icarus Verilog with the IHP SRAM macro's own simulation model from the PDK. A Python SPI host loads the `uart_tx` program, configures and starts engine 0, and pushes bytes into its FIFO. The upstream sigrok UART decoder then reads the TX pin and must find exactly those bytes, at 1 Mbaud and at 115200 baud.
+- `test/test.py` runs the whole chip, through the Tiny Tapeout pins only, in Icarus Verilog with the IHP SRAM macro's own simulation model from the PDK. A Python SPI host loads the `uart_tx` program, configures and starts engine 0, and pushes bytes into its FIFO. The upstream sigrok UART decoder then reads the TX pin and must find exactly those bytes, at 1 Mbaud and at 115200 baud.
 
 ## What is not done yet
 
-- The protocol pins go through a temporary fixed map (`chip.ml`) until the crossbar exists.
-- The chip core is not yet the Tiny Tapeout top module. It becomes the top once it hardens with the SRAM macro.
 - Single-step and breakpoints are not built.

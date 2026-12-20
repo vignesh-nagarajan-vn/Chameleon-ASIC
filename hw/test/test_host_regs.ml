@@ -43,7 +43,7 @@ module Bus_sys = struct
       }
     in
     let eb_o = Engine_block.O.Of_signal.wires () in
-    let regs = Host_regs.create ~clock:i.clock ~clear:i.clear ~bus ~eb:eb_o in
+    let regs = Host_regs.create ~clock:i.clock ~clear:i.clear ~bus ~eb:eb_o ~xbar_rdata:(zero 32) in
     let h = regs.host in
     let lane_idle = Engine.Lane_status.map Engine.Lane_status.port_widths ~f:zero in
     let ebi =
