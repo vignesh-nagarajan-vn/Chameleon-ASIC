@@ -957,7 +957,8 @@ On 2026-12-19, every step of `scripts/check.sh` passed on the final RTL: generat
 
 **Not built yet**
 
-- Lanes, capture unit.
+- Lanes in the chip. The lane (`hw/src/lane.ml`), the pair of lanes with their config port (`lanes.ml`) and the engine block with lanes (`engine_core.ml`) exist, with expect tests for TX, RX, CRC, stuffing and the DPLL. They come from the Dec 14 lane branch, merged into `main` on 2026-12-20. Their spec is architecture.md section 4.5, still provisional. Left: instantiate `Engine_core` in `chip.ml`, map the lane config port into the host registers, route the lane lines through the crossbar, and switch the lane's synchronous clear to the asynchronous reset of D-26.
+- Capture unit.
 - An IR drop number for the chip. OpenROAD needs the SRAM's Metal4 obstruction removed from its view first.
 - UART RX framing-error detection and independent verification of the new programs. The SPI target needs multi-byte selections; the I2C programs need reads and variable-length messages. These programs need gate-level tests.
 

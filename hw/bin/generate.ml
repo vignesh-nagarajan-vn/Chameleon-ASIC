@@ -5,7 +5,10 @@
                               to src/chameleon.v
    generate.exe engine_block  The engine block alone, for the area study
                               (scripts/area.sh) and lockstep.
-   generate.exe engine_fifo   One engine FIFO (2 x 32), for the area breakdown. *)
+   generate.exe engine_fifo   One engine FIFO (2 x 32), for the area breakdown.
+   generate.exe engine_core   The engine block with its two lanes. Not part of
+                              the chip yet.
+   generate.exe lane          One lane. *)
 
 open! Core
 open! Hardcaml
@@ -27,6 +30,17 @@ let () =
     let module S = Engine_block.Synth in
     let module C = Circuit.With_interface (S.I) (S.O) in
     let circuit = C.create_exn ~name:S.module_name S.create in
+    print_string header;
+    Rtl.print Verilog circuit
+  | [ "engine_core" ] ->
+    let module S = Engine_core.Synth in
+    let module C = Circuit.With_interface (S.I) (S.O) in
+    let circuit = C.create_exn ~name:S.module_name S.create in
+    print_string header;
+    Rtl.print Verilog circuit
+  | [ "lane" ] ->
+    let module C = Circuit.With_interface (Lane.I) (Lane.O) in
+    let circuit = C.create_exn ~name:"chameleon_lane" Lane.create in
     print_string header;
     Rtl.print Verilog circuit
   | [ "engine_fifo" ] ->

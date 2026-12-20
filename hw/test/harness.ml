@@ -61,7 +61,8 @@ type lane_cmd =
 
 type t =
   { sim : (Bits.t ref Engine_sys.I.t, Bits.t ref Engine_sys.O.t) Cyclesim.t
-  ; i : Bits.t ref Engine_sys.I.t
+  ; si : Bits.t ref Engine_sys.I.t (* all inputs, lane config and lines included *)
+  ; i : Bits.t ref Engine_block.I.t (* the engine block's inputs *)
   ; o : Bits.t ref Engine_sys.O.t (* after the clock edge: state for the next clock *)
   ; ob : Bits.t ref Engine_sys.O.t (* before the edge: values during the clock *)
   ; mutable clock : int
@@ -69,6 +70,7 @@ type t =
   ; mutable pins : (int * int array) list (* clock, pins_out of each engine *)
   ; mutable lane_cmds : lane_cmd list
   ; mutable rx_words : (int * int * int) list (* clock, engine, word *)
+  ; mutable hook : t -> unit (* runs before every clock, to drive inputs *)
   }
 
 let set r v = r := Bits.of_int ~width:(Bits.width !r) v
@@ -76,6 +78,7 @@ let get r = Bits.to_int !r
 let geti r = Bits.to_int !r
 
 let cycle t =
+  t.hook t;
   Cyclesim.cycle t.sim;
   let ob = t.ob.core in
   if geti ob.trace_tick = 1
@@ -107,13 +110,16 @@ let cycles t n =
   done
 ;;
 
-let create () =
+(* [~stub_lanes:false] runs the real lanes; by default the engines see the
+   lane status inputs, which tests set by hand. *)
+let create ?(stub_lanes = true) () =
   let sim =
-    Sim.create ~config:Cyclesim.Config.trace_all Engine_sys.create
+    Sim.create ~config:Cyclesim.Config.trace_all (Engine_sys.create ~stub_lanes)
   in
   let t =
     { sim
-    ; i = Cyclesim.inputs sim
+    ; si = Cyclesim.inputs sim
+    ; i = (Cyclesim.inputs sim).core
     ; o = Cyclesim.outputs sim
     ; ob = Cyclesim.outputs ~clock_edge:Before sim
     ; clock = 0
@@ -121,6 +127,7 @@ let create () =
     ; pins = []
     ; lane_cmds = []
     ; rx_words = []
+    ; hook = (fun _ -> ())
     }
   in
   t.i.clear := Bits.vdd;
@@ -184,6 +191,16 @@ let configure t ~engine (c : cfg) =
     set t.i.cfg_data w;
     cycle t);
   set t.i.cfg_we 0
+;;
+
+(* One host write to a lane config register (architecture.md section 3.1). *)
+let lane_cfg t ~lane addr v =
+  set t.si.lcfg_we 1;
+  set t.si.lcfg_lane lane;
+  set t.si.lcfg_addr addr;
+  t.si.lcfg_data := Bits.of_int64 ~width:32 (Int64.of_int v);
+  cycle t;
+  set t.si.lcfg_we 0
 ;;
 
 let pulse t (r : Bits.t ref) mask =

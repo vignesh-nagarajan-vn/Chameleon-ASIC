@@ -74,7 +74,18 @@ module Bus_sys = struct
       ; dbg_reg = h.dbg_reg
       }
     in
-    let sys = Engine_sys.create ebi in
+    let sys =
+      Engine_sys.create
+        ~stub_lanes:true
+        { Engine_core.I.core = ebi
+        ; lcfg_we = gnd
+        ; lcfg_lane = gnd
+        ; lcfg_addr = zero 3
+        ; lcfg_data = zero 32
+        ; lane_rx_p = zero 2
+        ; lane_rx_n = zero 2
+        }
+    in
     Engine_block.O.Of_signal.assign eb_o sys.core;
     { O.rvalid = regs.rvalid
     ; rdata = regs.rdata
