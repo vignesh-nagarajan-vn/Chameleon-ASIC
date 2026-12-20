@@ -95,7 +95,7 @@ Source: architecture.md section 4.4. Each column is one register setting; nothin
 | UART through lanes | TX, RX | `lane_uart_tx`, `lane_uart_rx` | no (model lanes are a stub) | yes | *Pending* | yes |
 | SPI | controller, target, streaming | `spi_controller`, `spi_stream`, `spi_target` | yes | yes | yes | yes |
 | I2C | controller, target | `i2c_controller`, `i2c_target` | yes | yes | yes | yes |
-| USB low-speed | | | *Pending* | | | |
+| USB low-speed | TX (DATA packets) | `usb_ls_tx` | no (model lanes are a stub) | yes | *Pending* | yes, `usb_signalling`, CRC16 checked separately |
 
 "Gate level" means the 12 chip tests passed on the netlist of the 2026-12-19 layout (PLAN section 16). The lane tests were added on 2026-12-20, after that layout.
 
@@ -118,7 +118,7 @@ Layers, from the spec outward:
 | Hardcaml expect tests | Every opcode, condition, wait source, timeout, stall, command, host register, crossbar source code, lane TX and RX | run in `scripts/check.sh` | `hw/test/` |
 | Golden model | ISA semantics, written from the spec by an agent that never read the RTL | 216 pytest tests pass | `tools/tests/` |
 | Lockstep | RTL engine block against the model, every output every clock | 11 tests; about 46,000 clocks; 50 random scenarios of 3,000 clocks for two extra seeds | `test/lockstep/`, PLAN 16 |
-| Chip tests | The full chip through its pins, with the SRAM model and a Python SPI host | 14 tests | `test/` |
+| Chip tests | The full chip through its pins, with the SRAM model and a Python SPI host | 15 tests | `test/` |
 | sigrok oracle | Third-party protocol decoders read our waveforms | UART, SPI, I2C | `chameleon.oracle` |
 | Formal | The engine FIFO against a shadow queue, for all inputs | proof and cover pass | `formal/fifo` |
 | Gate level | The chip tests on the hardened netlist | 12 of 12 on the 2026-12-19 layout | `scripts/gl.sh` |
@@ -161,7 +161,7 @@ What worked: spec-first changes, the separate verification agent, and asking onl
 
 ## 13. Limitations and future work
 
-- USB low-speed, the capture unit and the blind challenge are not done.
+- USB low-speed receive, the capture unit and the blind challenge are not done. USB transmit covers data packets only.
 - Lane configuration is write-only; the host must keep its own copy.
 - No IR drop analysis yet; the SRAM's layout view blocks OpenROAD's report.
 - The FIFOs are 2 entries deep (D-20), so the host refills often at high rates.

@@ -911,6 +911,8 @@ What Claude Code cannot do: test real silicon or physical boards, make the judgm
 
 ## 16. Status
 
+**As of 2026-12-20, afternoon (one-hour sprint).** The lanes are in the chip (D-27, provisional). Lane 0 sends UART frames out of a pin, the pin loops back into lane 1, and the bytes and the sigrok decode match. USB low-speed transmit works in firmware: `programs/usb_ls/usb_ls_tx.cham` sends a DATA0 packet through lane 0 with NRZI, bit stuffing and CRC16 done by the lane, and sigrok's `usb_signalling` decoder reads it with a CRC16 that matches a separate Python implementation. Gate G4 is met for transmit only, which is the G4 fallback ("ship USB as transmit-only"). `scripts/check.sh` passes: 15 chip tests, 217 Python tests, 11 lockstep tests and the FIFO proof. A full `scripts/harden.sh` run with the lanes was started on 2026-12-20; its timing, area and precheck results are not in yet. The write-up draft is `docs/writeup.md`. The RTL freeze (Dec 21 at the latest) is still to tag.
+
 **As of 2026-12-19, end of day.** Gates G2 and G3 are met on the current layout. The 8x4 layout with the SRAM macro routes with 0 violations, LVS has 0 errors, no net violates the antenna rule, and setup and hold pass in all three corners at 60 MHz. UART, SPI and I2C pass all 12 chip tests on the gate-level netlist. The Tiny Tapeout precheck passes all 10 checks, including the KLayout design rules (2026-12-20). Known warnings: 20 slew and 6 capacitance violations, and 46 Magic illegal overlaps at the SRAM. The layout was finished by resuming the run after clock tree synthesis with the new setup margin; one full run of `scripts/harden.sh` with the final settings is still to do. Gate G4 and the RTL freeze, both due today, are not met, because the lanes are not built. The freeze can move to Dec 21 at the latest.
 
 **What blocked G2, and the fixes (D-26, `docs/explainers/06-making-it-route.md`):**
@@ -958,14 +960,15 @@ On 2026-12-19, every step of `scripts/check.sh` passed on the final RTL: generat
 
 **Not built yet**
 
-- Lanes in the chip. The lane (`hw/src/lane.ml`), the pair of lanes with their config port (`lanes.ml`) and the engine block with lanes (`engine_core.ml`) exist, with expect tests for TX, RX, CRC, stuffing and the DPLL. They come from the Dec 14 lane branch, merged into `main` on 2026-12-20. Their spec is architecture.md section 4.5, still provisional. Left: instantiate `Engine_core` in `chip.ml`, map the lane config port into the host registers, route the lane lines through the crossbar, and switch the lane's synchronous clear to the asynchronous reset of D-26.
+- USB low-speed receive, handshake packets, and lanes in the golden model (the model's lanes are a stub, so lanes are not in lockstep).
 - Capture unit.
 - An IR drop number for the chip. OpenROAD needs the SRAM's Metal4 obstruction removed from its view first.
 - UART RX framing-error detection and independent verification of the new programs. The SPI target needs multi-byte selections; the I2C programs need reads and variable-length messages. These programs need gate-level tests.
 
 **Next**
 
-- The lanes (CRC, stuffer, codec, DPLL), then USB low-speed. The layout now has room: about 39% of the core is in use.
+- Check the harden with lanes: timing at 60 MHz, routing, LVS, precheck, then gate-level tests. If it closes, tag `rtl-freeze` (Dec 21 at the latest).
+- After the freeze, in firmware only: USB receive, handshakes, more protocols for the blind challenge.
 - Verification agent: UART RX and SPI controller programs, checked in the model, by the sigrok oracle and in lockstep.
 
 ---
