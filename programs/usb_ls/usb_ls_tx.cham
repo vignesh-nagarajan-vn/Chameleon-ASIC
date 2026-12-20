@@ -1,0 +1,30 @@
+; USB low-speed packet transmit through lane 0, in firmware only.
+; The lane does the bit work: NRZI, bit stuffing after 6 ones, CRC16, and
+; the differential pair (line_p is D-, line_n is D+, so idle is J).
+; Host words per packet (OUT_RIGHT = 1, so bit 0 goes first):
+;   word 0: 7:0 SYNC (0x80), 15:8 PID, 23:16 data bytes - 1
+;   then the data bytes, 4 per word, first byte in 7:0.
+; Lane registers: LDIV = 40.0 (1.5 Mbit/s at 60 MHz), CRC_POLY 0x80050000,
+; CRC_INIT 0xFFFF0000, CRC_XOROUT 0xFFFF0000, CTRL 0x610 (CRC width 16,
+; STUFF_N 6, stuff ones).
+; Config: OUT_RIGHT = 1, AUTOPULL = 1, PULL_BITS = 32. Any DIV.
+.program usb_ls_tx
+    lane sel 0
+    lane mode 0xB5            ; tx_en, crc_tx, stuff, NRZI, diff
+.wrap_target
+    pull block                ; word 0
+    out lane, 16              ; SYNC and PID
+    lane crc reset tx         ; the CRC starts with the next queued bit
+    out x, 8                  ; data bytes - 1
+    out null, 8
+bytes:
+    out lane, 8               ; autopull fetches each data word
+    jmp x--, bytes
+    lane crc emit             ; CRC16 after the last data bit, stuffed
+    mov osr, null             ; 32 filler bits for the line states below
+    lane line se0             ; end of packet: SE0 for 2 bits, then J
+    out lane, 2
+    lane line idle
+    out lane, 1
+    lane line normal          ; release the bus
+.wrap
