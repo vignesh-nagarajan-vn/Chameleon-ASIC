@@ -25,6 +25,8 @@
 
   "//": "Hold slack margin - Increase them in case you are getting hold violations.",
   "PL_RESIZER_HOLD_SLACK_MARGIN": 0.1,
+  "//": "Setup margin before routing: extracted wires came out about 3 ns slower than the estimate (typical).",
+  "PL_RESIZER_SETUP_SLACK_MARGIN": 2.5,
   "GRT_RESIZER_HOLD_SLACK_MARGIN": 0.05,
 
   "//": "RUN_LINTER, LINTER_INCLUDE_PDK_MODELS - Disabling the linter is not recommended!",
@@ -81,6 +83,11 @@
   "//": "Magic extracts the SRAM from its LEF abstract, so power stripes crossing its Metal4 obstruction",
   "//": "show up as illegal overlaps (there is no metal there in the GDS).",
   "ERROR_ON_ILLEGAL_OVERLAPS": 0,
+
+  "//": "IR drop report: OpenROAD stops on shorts between the VPWR stripes and the SRAM's Metal4 obstruction in",
+  "//": "the LEF (17 places, all in the gap between VDD! and VDDARRAY!, both on VPWR). The macro's GDS has no",
+  "//": "Metal4 there (checked 2026-12-19). LVS and the precheck still check the power connections.",
+  "RUN_IRDROP_REPORT": 0,
 
   "//": "Configuration docs: https://librelane.readthedocs.io/en/latest/reference/configuration.html",
 

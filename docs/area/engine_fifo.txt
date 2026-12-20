@@ -1,34 +1,31 @@
 # Area report: engine_fifo
-# commit dad65f1+worktree, Yosys 0.71+245 (git sha1 db1aa28dd, Release, Clang /usr/bin/clang++ 21.1.8)
+# commit 2193fc1, Yosys 0.71+245 (git sha1 db1aa28dd, Release, Clang /usr/bin/clang++ 21.1.8)
 # liberty sg13cmos5l_stdcell_typ_1p20V_25C.lib
 6. Printing statistics.
 === chameleon_engine_fifo ===
         +----------Local Count, excluding submodules.
         |        +-Local Area, excluding submodules.
         |        | 
-      225        - wires
-      350        - wire bits
+      166        - wires
+      291        - wire bits
        14        - public wires
       139        - public wire bits
        10        - ports
        73        - port bits
-      313 5.62E+03 cells
-       66  598.752   sg13cmos5l_a21oi_1
-        1   14.515   sg13cmos5l_a221oi_1
-        1   10.849   sg13cmos5l_a22oi_1
-        2   25.402   sg13cmos5l_and3_1
+      254  5653.67 cells
+        2   25.402   sg13cmos5l_a21o_1
+        1    9.072   sg13cmos5l_and2_1
        68 3.33E+03   sg13cmos5l_dfrbpq_1
-        2   10.886   sg13cmos5l_inv_1
-       32  580.608   sg13cmos5l_mux2_1
-      129   936.23   sg13cmos5l_nand2_1
+       71  386.467   sg13cmos5l_inv_1
+       96 1.74E+03   sg13cmos5l_mux2_1
         1    9.072   sg13cmos5l_nand2b_1
-        1    9.072   sg13cmos5l_nand3_1
-        1   12.701   sg13cmos5l_nand3b_1
-        2   14.515   sg13cmos5l_nor2_1
+        2   18.144   sg13cmos5l_nand3_1
+        2   21.773   sg13cmos5l_nand4_1
+        3   21.773   sg13cmos5l_nor2_1
         1    9.072   sg13cmos5l_nor2b_1
-        3   27.216   sg13cmos5l_nor3_1
-        1    9.072   sg13cmos5l_o21ai_1
-        1    9.072   sg13cmos5l_or2_1
-        1   14.515   sg13cmos5l_xor2_1
-   Chip area for module '\chameleon_engine_fifo': 5622.787800
-     of which used for sequential elements: 3331.238400 (59.25%)
+        1    9.072   sg13cmos5l_nor3_1
+        3   27.216   sg13cmos5l_o21ai_1
+        1   14.515   sg13cmos5l_xnor2_1
+        2    29.03   sg13cmos5l_xor2_1
+   Chip area for module '\chameleon_engine_fifo': 5653.670400
+     of which used for sequential elements: 3331.238400 (58.92%)

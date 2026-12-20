@@ -4,8 +4,8 @@
    Clock numbering: clock 0 is the first clock with [clear] low. Engine e owns
    the slot clocks 4k + e. Two clocks before its slot, the program memory is
    read at the engine's PC. The word is on [pmem_dout] one clock before the
-   slot and is registered, so the memory's access time (4.6 ns typical) is not
-   in the execute path. The slot clock evaluates the divider, executes or stalls, and
+   slot, where it is decoded and registered, so neither the memory's access
+   time (4.6 ns typical) nor the decode is in the execute path. The slot clock evaluates the divider, executes or stalls, and
    writes the context back at the end of the clock.
 
    The four contexts and their config registers are a ring of registers that
@@ -263,7 +263,7 @@ let create_full ~pmem_dout (i : _ I.t) =
       ~cmd_start:(at_slot start_p)
       ~cmd_stop:(at_slot stop_p)
       ~cmd_resume:(at_slot resume_p)
-      ~instr:(reg spec pmem_dout)
+      ~dec:(Decoded.map (Decoded.of_word pmem_dout) ~f:(reg spec))
       ~sample:(at_slot i.pins_in)
       ~tx_empty:(at_slot (List.map txf ~f:(fun f -> f.empty)))
       ~tx_head:(at_slot (List.map txf ~f:(fun f -> f.head)))

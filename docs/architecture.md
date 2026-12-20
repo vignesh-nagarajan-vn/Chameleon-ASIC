@@ -52,7 +52,7 @@ So independent engines cost about 0.06 mm² more SRAM (6% of the die) plus three
 
 Bit-rate work that needs more than 15 M instructions per second runs in the lanes, which operate every clock.
 
-**Pipeline.** Slot `e` at clock `4k + e`: the program SRAM is read for engine `e` two clocks earlier and the word is registered one clock earlier, so the instruction is ready at its slot and the SRAM access time is not in the execute path. Execute and write-back complete in the slot clock. A stalled instruction is re-fetched (or held) and re-evaluated at the engine's next tick.
+**Pipeline.** Slot `e` at clock `4k + e`: the program SRAM is read for engine `e` two clocks earlier. The word is decoded and registered one clock earlier, so the instruction is ready at its slot and neither the SRAM access time nor the decode is in the execute path. Execute and write-back complete in the slot clock. A stalled instruction is re-fetched (or held) and re-evaluated at the engine's next tick.
 
 **Context storage is a ring.** The four contexts and their config registers move one stage per clock. Stage `p` holds engine `(slot + p) mod 4`, so the pipeline always reads stage 0 and writes stage 3, and the program fetch reads the PC in stage 2. No mux selects a context and no result bus reaches four of them. The earlier version, with fixed registers and 4:1 muxes, was too congested to route. Timing seen from outside is the same. Pin registers, sticky bits and FIFOs stay in place. The cost: an engine's state is at the read point only in its own slot, so a host read of an engine register waits 1 to 4 clocks, and the context flops switch every clock.
 
@@ -246,21 +246,19 @@ Yosys 0.71 synthesis mapped to the IHP SG13CMOS5L standard cells, typical corner
 
 | Block | Cells | Flops | Area (mm²) | Source |
 |---|---|---|---|---|
-| Engine block: 4 contexts, pipeline, config, FIFOs | 15,344 | 1,926 | 0.217 | measured (with the host ports and config read port; 14,930 before) |
-| of which 8 FIFOs (2 x 32 bits each, D-20) | 2,504 | 544 | 0.045 | measured (8 x one FIFO) |
-| of which contexts, pipeline, config, debug | about 12,430 | 1,382 | 0.169 | difference |
-| Gate G1 top (UART) | 201 | 45 | 0.004 | measured, replaced later |
-| Chip top: engine block, host SPI, register map, crossbar | 20,020 + SRAM | 2,608 | 0.289 logic, 0.429 with SRAM | measured |
-| of which host SPI, register map and pin registers | about 365 | 275 | about 0.017 | difference (estimate was 2,000) |
+| Chip top: engine block, host SPI, register map, crossbar | 15,477 | 2,641 | 0.251 logic, 0.391 with SRAM | measured 2026-12-19, after D-26 |
+| Same, before D-26 | 20,020 | 2,608 | 0.289 logic, 0.429 with SRAM | measured |
+| Engine block alone | 15,261 | 1,958 | 0.220 | measured; overstated, see below |
+| of which 8 FIFOs (2 x 32 bits each, D-20) | 2,032 | 544 | 0.045 | measured (8 x one FIFO) |
 | 2 lanes | 5,000 | | | est. |
-| of which crossbar and input conditioning | about 4,310 | 407 | about 0.055 | difference to the fixed pin map (estimate was 2,500) |
 | Capture | 1,000 | | | est. |
-| **Total** | **about 26,000** against about 32,000 | | | |
+| **Total** | **about 21,500** against about 32,000 | | | |
 | Program SRAM `1P_1024x32` | macro | | 0.140 | LEF |
 
 Findings:
 
-- The engine block is 47% of the cell guide, against an estimate of 11,500 (pipeline, contexts and FIFOs). Contexts and pipeline came in at about 12,400 against 8,500.
-- Flops are 44% of the block's area: one `dfrbpq_1` is about 49 um².
+- The ring (section 2) and the asynchronous reset took about 4,500 cells out of the chip.
+- The engine block's own report includes the test and lockstep ports, which show every engine's state at once. The chip does not use them and synthesis removes them, so the chip's total is smaller than its parts suggest.
+- One `dfrbpq_1` flop is about 49 um².
 - The owner chose 2-deep FIFOs (D-20, 2026-12-14) over SRAM FIFOs and fewer contexts. Against the 4-deep build (17,525 cells, 2,462 flops, 0.257 mm²) this saved 2,595 cells, 536 flops and 0.043 mm².
 

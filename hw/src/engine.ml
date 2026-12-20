@@ -103,6 +103,55 @@ module Lane_cmd = struct
   [@@deriving hardcaml]
 end
 
+(* A fetched word with the decoding that depends on nothing else, done in the
+   clock before the slot and registered. Without this, the fan-out of the
+   instruction bits into decode took a third of the slow corner's clock. *)
+module Decoded = struct
+  type 'a t =
+    { instr : 'a [@bits 32]
+    ; op_onehot : 'a [@bits 32]
+    ; n : 'a [@bits 6] (* bit count, 1 to 32 *)
+    ; n_comp : 'a [@bits 6] (* 32 - n, from 0 to 31 *)
+    ; mask_n : 'a [@bits 32] (* the low n bits *)
+    ; illegal : 'a (* reserved encoding (isa.md section 3) *)
+    }
+  [@@deriving hardcaml]
+
+  let of_word instr =
+    let c6 v = of_int ~width:6 v in
+    let op = select instr 31 27 in
+    let is o = op ==:. o in
+    let cond = select instr 17 13 in
+    let n =
+      let f = select instr 4 0 in
+      mux2 (f ==:. 0) (c6 32) (uresize f 6)
+    in
+    let is_flow = is op_jmp |: is op_call |: is op_ret in
+    let mov_dst = select instr 17 14 in
+    let mov_src = select instr 13 10 in
+    let mov_op = select instr 9 8 in
+    let lane_sub = select instr 17 15 in
+    let evt_action = select instr 17 16 in
+    let wait_src = select instr 15 12 in
+    let reserved_op =
+      (op >=:. 13 &: (op <=:. 15)) |: (op >=:. 24 &: (op <=:. 29)) |: (op ==:. 31)
+    in
+    { instr
+    ; op_onehot = binary_to_onehot op
+    ; n
+    ; n_comp = c6 32 -: n
+    ; mask_n = ~:(log_shift sll (ones 32) n)
+    ; illegal =
+        reserved_op
+        |: (is_flow &: (cond >=:. num_conds))
+        |: (is op_mov &: (mov_dst >=:. 9 |: (mov_src >=:. 9) |: (mov_op ==:. 3)))
+        |: (is op_lane &: (lane_sub >=:. 6))
+        |: (is op_evt &: (evt_action ==:. 3))
+        |: (is op_wait &: (wait_src >=:. 6))
+    }
+  ;;
+end
+
 type step_out =
   { next : Signal.t Ctx.t
   ; tick : Signal.t (* a tick of a running engine (issue, stall or delay) *)
@@ -142,7 +191,7 @@ let step
   ~cmd_start
   ~cmd_stop
   ~cmd_resume
-  ~instr
+  ~(dec : Signal.t Decoded.t)
   ~sample
   ~tx_empty
   ~tx_head
@@ -152,6 +201,7 @@ let step
   ~(lane : Signal.t Lane_status.t)
   =
   let c6 v = of_int ~width:6 v in
+  let instr = dec.instr in
   (* Fields (isa.md section 3) *)
   let op = select instr 31 27 in
   let delay = select instr 26 22 in
@@ -161,12 +211,9 @@ let step
   let idx = select instr 12 10 in
   let addr = select instr 9 0 in
   let imm16 = select instr 15 0 in
-  let n =
-    let f = select instr 4 0 in
-    mux2 (f ==:. 0) (c6 32) (uresize f 6)
-  in
-  let n_comp = c6 32 -: n (* 32 - n, from 0 to 31 *) in
-  let is o = op ==:. o in
+  let n = dec.n in
+  let n_comp = dec.n_comp in
+  let is o = bit dec.op_onehot o in
   (* Fractional divider (isa.md section 2). DIV below 1.0 counts as 1.0. *)
   let running = cur.state ==:. state_running in
   let div = mux2 (cfg.div <:. 0x100) (of_int ~width:24 0x100) cfg.div in
@@ -211,25 +258,14 @@ let step
       ; gnd
       ]
   in
-  (* Reserved encodings (isa.md section 3) *)
-  let is_flow = is op_jmp |: is op_call |: is op_ret in
+  (* Fields used below; reserved encodings are found in [Decoded]. *)
   let mov_dst = select instr 17 14 in
   let mov_src = select instr 13 10 in
   let mov_op = select instr 9 8 in
   let lane_sub = select instr 17 15 in
   let evt_action = select instr 17 16 in
   let wait_src = select instr 15 12 in
-  let reserved_op =
-    (op >=:. 13 &: (op <=:. 15)) |: (op >=:. 24 &: (op <=:. 29)) |: (op ==:. 31)
-  in
-  let illegal =
-    reserved_op
-    |: (is_flow &: (cond >=:. num_conds))
-    |: (is op_mov &: (mov_dst >=:. 9 |: (mov_src >=:. 9) |: (mov_op ==:. 3)))
-    |: (is op_lane &: (lane_sub >=:. 6))
-    |: (is op_evt &: (evt_action ==:. 3))
-    |: (is op_wait &: (wait_src >=:. 6))
-  in
+  let illegal = dec.illegal in
   let stack_err =
     is op_call &: cond_true &: (cur.sp ==:. 2) |: (is op_ret &: cond_true &: (cur.sp ==:. 0))
   in
@@ -269,7 +305,7 @@ let step
   in
   let osr_src = mux2 needs_pull pulled cur.osr in
   let obits_src = mux2 needs_pull pull_bits cur.osr_bits in
-  let mask_n = ~:(log_shift sll (ones 32) n) in
+  let mask_n = dec.mask_n in
   let out_b = mux2 cfg.out_right (osr_src &: mask_n) (log_shift srl osr_src n_comp) in
   let osr_out = mux2 cfg.out_right (log_shift srl osr_src n) (log_shift sll osr_src n) in
   let obits_out = mux2 (obits_src <: n) (c6 0) (obits_src -: n) in

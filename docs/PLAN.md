@@ -936,9 +936,7 @@ On 2026-12-17, `scripts/check.sh` passed on this working tree: generation check,
 
 On 2026-12-18, `scripts/check.sh` passed again with nine chip RTL tests, 206 Python tests, eleven lockstep cases including the expected V-24 error, and the FIFO proof and cover. This does not replace physical checks of the integrated top.
 
-Two longer randomized lockstep attempts stopped on V-24: seed 20261218 at scenario 15 and seed 42 at scenario 9. The passing default random seed did not exercise this disagreement. A directed expected-error test now reproduces it; these extended runs are not passes. The default `check.sh` lockstep suite includes this one expected error, so its pass does not mean V-24 is resolved.
-
-A diagnostic rerun of seed 20261218 completed 50 scenarios of 3,000 clocks without another mismatch after temporarily making the model retain `IRQ_CODE` on start, matching the current RTL. That temporary model override was removed. This result does not resolve V-24 or validate the model's documented reset behavior.
+The two long random lockstep seeds that stopped on V-24 (20261218 and 42) now pass, 50 scenarios of 3,000 clocks each.
 
 **Done**
 
@@ -967,10 +965,8 @@ A diagnostic rerun of seed 20261218 completed 50 scenarios of 3,000 clocks witho
 
 **Waiting on the owner**
 
-- D-22 (R20, R21: resume rulings), D-23 (host interface v0.1, SCK at most 5 MHz) and D-25 (crossbar details) are provisional.
-- V-21 and V-23 in `docs/ai-log.md` are provisional testbench assumptions.
-- V-24 in `docs/ai-log.md`: the model clears `IRQ_CODE` on engine start while RTL retains the last code. The spec needs an owner ruling; the directed lockstep test expects this specific error until resolved.
-- GitHub Actions refuses to start jobs ("recent account payments have failed or your spending limit needs to be increased"). Until billing is fixed, every check runs locally.
+- Nothing to decide. On 2026-12-19 the owner delegated the open decisions: D-22, D-23 and D-25 are confirmed, V-21 and V-23 accepted, and V-24 ruled as R22 (start clears `IRQ_CODE`).
+- GitHub Actions stays blocked by billing until January 2027. Every check runs locally until then.
 
 **Not built yet**
 
