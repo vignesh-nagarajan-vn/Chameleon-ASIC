@@ -10,6 +10,8 @@
    select, 1 register, engine. A pad value present in clock c - 3 is seen by
    an engine sampling in clock c (filter off).
 
+   Lane inputs take the same path, selected by XL (D-27); reset: no pin.
+
    Reset map: uo_out[5:0] is engine 0 pins 5 to 0, uio is engine 1 with its
    output enables, every engine input k is input pin k. Nothing drives a
    bidirectional pin after reset, because engine output enables reset to 0. *)
@@ -31,6 +33,7 @@ let src_const1 = 63
 let off_xo = 0x00
 let off_xb = 0x08
 let off_xi = 0x10
+let off_xl = 0x14
 let off_xf_ui = 0x18
 let off_xf_uio = 0x19
 
@@ -56,6 +59,7 @@ module O = struct
     ; uio_out : 'a [@bits 8]
     ; uio_oe : 'a [@bits 8]
     ; pins_in : 'a list [@length 4] [@bits 8]
+    ; lane_rx : 'a [@bits 4] (* lane 0 p, n, lane 1 p, n from bit 0 *)
     ; rdata : 'a [@bits 32] (* register [addr], combinational *)
     }
   [@@deriving hardcaml]
@@ -102,6 +106,14 @@ let create (i : _ I.t) : _ O.t =
       |> concat_lsb
       |> reg spec)
   in
+  (* Lane inputs: the same path as engine inputs, selects in XL (D-27). *)
+  let lane_sel = cfg_reg off_xl ~hi:15 ~lo:0 ~reset:0xFFFF in
+  let lane_rx =
+    split_lsb ~part_width:4 lane_sel
+    |> List.map ~f:(fun s -> mux s (conditioned @ [ gnd ]))
+    |> concat_lsb
+    |> reg spec
+  in
   (* Outputs *)
   let sources ~engine ~lane =
     let engine = List.concat_map engine ~f:bits_lsb in
@@ -142,6 +154,8 @@ let create (i : _ I.t) : _ O.t =
       then (fun (_, _, w) -> w) (List.nth_exn bidirs (k - off_xb))
       else if k >= off_xi && k < off_xi + 4
       then List.nth_exn in_sel (k - off_xi)
+      else if k = off_xl
+      then lane_sel
       else if k = off_xf_ui
       then filter_ui
       else if k = off_xf_uio
@@ -154,6 +168,7 @@ let create (i : _ I.t) : _ O.t =
   ; uio_out = reg spec (concat_lsb (List.map bidirs ~f:(fun (v, _, _) -> v)))
   ; uio_oe = reg spec (concat_lsb (List.map bidirs ~f:(fun (_, e, _) -> e)))
   ; pins_in
+  ; lane_rx
   ; rdata
   }
 ;;

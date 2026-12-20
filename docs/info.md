@@ -8,7 +8,7 @@ Chameleon is a protocol emulator: a chip that is reprogrammed after fabrication 
 
 The design is written in Hardcaml. Architecture: `docs/architecture.md`. Instruction set: `docs/isa.md`. Host protocol and register map: `docs/host-interface.md`.
 
-This revision has the engines, the host interface, the program memory and the pin crossbar. The bit-level lanes (CRC, bit stuffing, line coding, clock recovery) are not built yet. The crossbar routes any engine pin to any protocol pin, with inversion, open drain and input glitch filters. After reset it uses this map:
+This revision has the engines, the host interface, the program memory, two bit-level lanes (CRC, bit stuffing, line coding, clock recovery, sync) and the pin crossbar. The crossbar routes lane lines to pins too, and picks each lane input from the input pins. The crossbar routes any engine pin to any protocol pin, with inversion, open drain and input glitch filters. After reset it uses this map:
 
 | Pins | Use |
 |---|---|

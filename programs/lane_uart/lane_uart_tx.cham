@@ -1,0 +1,12 @@
+; UART transmit through lane 0 (NRZ). The lane times every bit, so the
+; engine only moves words: the host pushes each frame already framed,
+; (1 << 9) | (byte << 1), and the engine queues 10 bits, start bit first.
+; Lane registers: LDIV = clocks per bit (16.8), CTRL = 0.
+; Config: OUT_RIGHT = 1, PULL_BITS = 32. Any DIV.
+.program lane_uart_tx
+    lane sel 0
+    lane mode 1               ; tx_en, NRZ
+.wrap_target
+    pull block
+    out lane, 10              ; stalls until 10 bits fit in the queue
+.wrap

@@ -101,7 +101,7 @@ Lane config registers, per lane (written with `lcfg_lane`, `lcfg_addr`, 32-bit `
 | 6 | `SYNC_PATTERN` 15:0 (bit 0 newest), `SYNC_MASK` 31:16 |
 | 7 | reserved |
 
-Lane lines (provisional, RTL day 3): the block has per-lane inputs `lane_rx_p` and `lane_rx_n` and registered outputs `lane_tx_p`, `lane_tx_n` and `lane_tx_oe`. The engine block with its lanes is `hw/src/engine_core.ml`. It is not in the chip yet: `hw/src/chip.ml` still feeds the engines idle lane status, and the crossbar (section 5) does not route the lane lines to pins.
+Lane lines (provisional, RTL day 3): the block has per-lane inputs `lane_rx_p` and `lane_rx_n` and registered outputs `lane_tx_p`, `lane_tx_n` and `lane_tx_oe`. The engine block with its lanes is `hw/src/engine_core.ml`. The chip (`hw/src/chip.ml`) uses it. The crossbar (section 5) routes `lane_tx_p` and `lane_tx_n` to pins as sources 32 to 35 and picks each lane input from the input pins (`XL`, host-interface.md section 3.4). The host writes lane config at `0x1200` (host-interface.md section 3.5).
 
 Debug read port (`dbg_engine`, `dbg_reg`, combinational): 0 `PC`, 1 `X`, 2 `Y`, 3 `OSR`, 4 `ISR`, 5 STATUS, 6 `TMO`, 7 `IRQ_CODE` in 15:8 and delay ticks left in 4:0. STATUS: 2:0 run state, 3 stalled, 4 `Z`, 5 `C`, 6 `T`, 7 `LSEL`, 13:8 `osr_bits`, 21:16 `isr_bits`, 25:24 stack depth, 26 `RX_OVERFLOW`, 27 `IRQ`.
 

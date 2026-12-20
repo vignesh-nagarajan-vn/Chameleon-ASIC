@@ -80,3 +80,17 @@ def test_crossbar_filter_words():
 def test_crossbar_range_errors(call):
     with pytest.raises(ValueError):
         call()
+
+
+def test_lane_addresses_and_words():
+    assert host.lane_addr(0, host.L_DIV) == 0x1200
+    assert host.lane_addr(1, host.L_SYNC) == 0x1286
+    assert host.src_lane(0) == 32 and host.src_lane(1, n=True) == 35
+    assert host.X_LANE_IN == 0x1114
+    assert host.lane_input_selects() == 0xFFFF
+    assert host.lane_input_selects(lane1_p=0) == 0xF0FF
+    assert host.lane_sync(0b10, 2) == 0x0003_0002
+    with pytest.raises(ValueError):
+        host.lane_addr(2, 0)
+    with pytest.raises(ValueError):
+        host.lane_addr(0, 8)

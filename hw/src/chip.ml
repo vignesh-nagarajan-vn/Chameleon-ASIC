@@ -1,4 +1,4 @@
-(* The chip: host SPI interface, register map, engine block and program
+(* The chip: host SPI interface, register map, engine block with its two lanes, program
    memory, on the Tiny Tapeout pins ([Top.I], [Top.O]). Generated as the Tiny
    Tapeout top module tt_um_vignesh_nagarajan_vn_chameleon.
 
@@ -80,6 +80,8 @@ let create ?(memory = Macro) (i : _ I.t) : _ O.t =
   in
   let eb = Engine_block.O.Of_signal.wires () in
   let xbar_rdata = wire 32 in
+  let lane_value = wire 4 in
+  let lane_oe = wire 4 in
   let regs = Host_regs.create ~clock ~clear ~bus:spi ~eb ~xbar_rdata in
   rvalid <== regs.rvalid;
   rdata <== regs.rdata;
@@ -94,17 +96,18 @@ let create ?(memory = Macro) (i : _ I.t) : _ O.t =
       ; pads = i.uio_in @: select i.ui_in 4 0
       ; pins_out = eb.pins_out
       ; pins_oe = eb.pins_oe
-      ; lane_value = zero 4
-      ; lane_oe = zero 4
+      ; lane_value = lane_value
+      ; lane_oe = lane_oe
       }
   in
   xbar_rdata <== xbar.rdata;
   let lane_idle = Engine.Lane_status.map Engine.Lane_status.port_widths ~f:zero in
   let pmem_dout = wire 32 in
-  let core, _, _ =
-    Engine_block.create_full
+  let o, _, _ =
+    Engine_core.create_full
       ~pmem_dout
-      { Engine_block.I.clock
+      { Engine_core.I.core =
+          { Engine_block.I.clock
       ; clear
       ; cfg_we = h.cfg_we
       ; cfg_engine = h.cfg_engine
@@ -130,8 +133,23 @@ let create ?(memory = Macro) (i : _ I.t) : _ O.t =
       ; dbg_engine = h.dbg_engine
       ; dbg_reg = h.dbg_reg
       }
+      ; lcfg_we = regs.lcfg_we
+      ; lcfg_lane = regs.lcfg_lane
+      ; lcfg_addr = regs.lcfg_addr
+      ; lcfg_data = spi.wdata
+      ; lane_rx_p = bit xbar.lane_rx 2 @: bit xbar.lane_rx 0
+      ; lane_rx_n = bit xbar.lane_rx 3 @: bit xbar.lane_rx 1
+      }
   in
+  let core = o.core in
   Engine_block.O.Of_signal.assign eb core;
+  (* Crossbar lane sources 32 to 35: lane 0 p, n, lane 1 p, n. *)
+  lane_value
+  <== concat_lsb
+        [ bit o.lane_tx_p 0; bit o.lane_tx_n 0; bit o.lane_tx_p 1; bit o.lane_tx_n 1 ];
+  lane_oe
+  <== concat_lsb
+        [ bit o.lane_tx_oe 0; bit o.lane_tx_oe 0; bit o.lane_tx_oe 1; bit o.lane_tx_oe 1 ];
   let mem_in =
     { Prog_mem.I.clock
     ; men = core.pmem_men

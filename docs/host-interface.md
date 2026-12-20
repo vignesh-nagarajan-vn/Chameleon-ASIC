@@ -92,13 +92,14 @@ All registers are R/W. Unused bits read 0. Behavior is in architecture.md sectio
 | `0x10-0x13` | `XI0-XI3` | Engine `e` input selects, 4 bits per input: input `k` is in bits `4k+3:4k` |
 | `0x18` | `XF_UI` | Glitch filters of `ui_in[4:0]`, 3 bits per pin: pin `n` is in bits `3n+2:3n` |
 | `0x19` | `XF_UIO` | Glitch filters of `uio[7:0]`, 3 bits per pin, same layout |
+| `0x14` | `XL` | Lane input selects, 4 bits each: 3:0 lane 0 `rx_p`, 7:4 lane 0 `rx_n`, 11:8 lane 1 `rx_p`, 15:12 lane 1 `rx_n`. Same input pin numbers as `XIe` (D-27, provisional) |
 
 Source codes (`src`, `oe_src`):
 
 | Code | Source |
 |---|---|
 | 0 to 31 | Engine `code / 8`, pin `code % 8` |
-| 32 to 35 | Lane 0 `line_p`, lane 0 `line_n`, lane 1 `line_p`, lane 1 `line_n` (0 until lanes exist) |
+| 32 to 35 | Lane 0 `line_p`, lane 0 `line_n`, lane 1 `line_p`, lane 1 `line_n`. As `oe_src`, each gives its lane's `oe` |
 | 40 to 52 | Passthrough of input pin 0 to 12 |
 | 62, 63 | Constant 0, constant 1 |
 | others | Constant 0 |
@@ -107,7 +108,17 @@ Input pin numbers: 0 to 4 are `ui_in[0]` to `ui_in[4]`, 5 to 12 are `uio[0]` to 
 
 Filter codes: 0 off, 1 to 4 for 1, 2, 4 and 8 clocks. Codes 5 to 7 act as off.
 
-Reset values follow the reset map: `XOn = n`, `XBn = 0x0101 * (8 + n)`, `XIe = 0x76543210`, filters 0.
+Reset values follow the reset map: `XOn = n`, `XBn = 0x0101 * (8 + n)`, `XIe = 0x76543210`, filters 0, `XL = 0xFFFF` (lane inputs read 0 until the host picks pins).
+
+Lane inputs take the same path as engine inputs: 2 synchronizer flops, the pin's glitch filter, the select, then one register.
+
+### 3.5 Lanes (`0x1200 + 0x80 l + offset`, D-27, provisional)
+
+| Offset | Name | Meaning |
+|---|---|---|
+| `0x0-0x7` | `LCFG0-LCFG7` | Lane `l` config registers 0 to 7 (architecture.md section 3.1 table: `LDIV`, CRC parameters, control, sync). Write-only; reads return 0 |
+
+Other offsets in the lane window are reserved: writes are ignored and reads return 0.
 
 ## 4. Typical sequences
 

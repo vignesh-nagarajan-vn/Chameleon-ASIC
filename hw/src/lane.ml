@@ -77,8 +77,8 @@ end
 let sat_inc4 v = mux2 (v ==:. 15) v (v +:. 1)
 
 let create (i : _ I.t) : _ O.t =
-  let spec = Reg_spec.create ~clock:i.clock ~clear:i.clear () in
-  let spec_to v w = Reg_spec.override spec ~clear_to:(of_int ~width:w v) in
+  let spec = Reg_spec.create ~clock:i.clock ~reset:i.clear () in
+  let spec_to v w = Reg_spec.override spec ~reset_to:(of_int ~width:w v) in
   let c = i.cmd in
   (* Host-written parameters. *)
   let cfg_reg ?(reset = 0) addr width =

@@ -8,7 +8,8 @@
    registers wait for the engine's next slot (1 to 4 clocks), because its
    state is only at the read point then; [addr] must hold until [rvalid]. The crossbar
    ([Crossbar]) holds its own registers; this map decodes their addresses.
-   Lanes and the data SRAM window are not built yet and read as 0. *)
+   Lane config (0x1200 + 0x80 l, D-27) is write-only and reads as 0. The data
+   SRAM window is not built yet and reads as 0. *)
 
 open! Core
 open! Hardcaml
@@ -47,6 +48,9 @@ end
 type t =
   { host : Signal.t Host_side.t
   ; xbar_we : Signal.t (* write to crossbar register [addr 4:0] *)
+  ; lcfg_we : Signal.t (* write to lane [lcfg_lane] config [lcfg_addr] *)
+  ; lcfg_lane : Signal.t
+  ; lcfg_addr : Signal.t
   ; rvalid : Signal.t
   ; rdata : Signal.t
   ; irq : Signal.t
@@ -198,5 +202,11 @@ let create
     ; dbg_reg = select off 2 0
     }
   in
-  { host; xbar_we = wr &: in_xbar; rvalid; rdata; irq = reduce ~f:( |: ) (bits_lsb (eb.irq &: irq_mask)) }
+  let in_lane = select addr 15 8 ==:. 0x12 in
+  { host
+  ; xbar_we = wr &: in_xbar
+  ; lcfg_we = wr &: in_lane &: (select addr 6 3 ==:. 0)
+  ; lcfg_lane = bit addr 7
+  ; lcfg_addr = select addr 2 0
+  ; rvalid; rdata; irq = reduce ~f:( |: ) (bits_lsb (eb.irq &: irq_mask)) }
 ;;

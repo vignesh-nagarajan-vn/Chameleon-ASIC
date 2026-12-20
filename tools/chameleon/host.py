@@ -37,6 +37,13 @@ G_IRQ_MASK, G_IRQ_STATUS, G_CYCLES, G_HOST_STATUS = 4, 5, 6, 7
 XBAR = 0x1100
 X_FILTER_UI, X_FILTER_UIO = XBAR + 0x18, XBAR + 0x19
 SRC_CONST0, SRC_CONST1 = 62, 63
+X_LANE_IN = XBAR + 0x14
+
+# Lane config registers: 0x1200 + 0x80 lane + offset (host-interface.md 3.5,
+# architecture.md 3.1). Write-only.
+LANE = 0x1200
+L_DIV, L_CRC_POLY, L_CRC_INIT, L_CRC_XOROUT, L_CRC_RESIDUE = 0, 1, 2, 3, 4
+L_CTRL, L_SYNC = 5, 6
 FILTER_CODES = {0: 0, 1: 1, 2: 2, 4: 3, 8: 4}  # clocks: register code
 
 HOST_STATUS_PM_BUSY = 1 << 0
@@ -88,6 +95,32 @@ def src_engine(engine, pin):
     """Source code of an engine pin. As an oe_src it means the pin's output
     enable."""
     return 8 * _check('engine', engine, 4) + _check('engine pin', pin, 8)
+
+
+def src_lane(lane, n=False):
+    """Source code of a lane's line_p (or line_n). As an oe_src it means the
+    lane's oe."""
+    return 32 + 2 * _check('lane', lane, 2) + int(n)
+
+
+def lane_addr(lane, offset):
+    return LANE + 0x80 * _check('lane', lane, 2) + _check('lane register', offset, 8)
+
+
+def lane_input_selects(lane0_p=None, lane0_n=None, lane1_p=None, lane1_n=None):
+    """XL word: the input pin of each lane input; None reads 0."""
+    word = 0
+    for k, p in enumerate([lane0_p, lane0_n, lane1_p, lane1_n]):
+        word |= (15 if p is None else _check('input pin', p, 13)) << (4 * k)
+    return word
+
+
+def lane_sync(pattern, bits):
+    """Lane SYNC word for the last `bits` received bits; pattern bit 0 is
+    the newest bit (architecture.md 4.5)."""
+    _check('sync bits', bits, 17)
+    mask = (1 << bits) - 1
+    return (mask << 16) | (pattern & mask)
 
 
 def src_pass(in_pin):

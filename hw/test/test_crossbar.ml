@@ -76,7 +76,7 @@ let%expect_test "reset map and register readback" =
     0f: 00000f0f
     10: 76543210
     13: 76543210
-    14: 00000000
+    14: 0000ffff
     18: 00000000
     19: 00000000
     1f: 00000000
