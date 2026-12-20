@@ -16,7 +16,8 @@ IMAGE="ghcr.io/librelane/librelane:$LIBRELANE_VERSION"
 # the Linux filesystem instead (also much faster than /mnt/c).
 BUILD="${BUILD:-$HOME/build/chameleon}"
 mkdir -p "$BUILD"
-rsync -a --delete --exclude runs/ --exclude test/sim_build/ ./ "$BUILD/"
+# formal/ and sim_build/ hold scratch files that vanish while other checks run.
+rsync -a --delete --exclude runs/ --exclude formal/ --exclude sim_build/ ./ "$BUILD/"
 cd "$BUILD"
 echo "Hardening from $BUILD (results in $BUILD/runs/wokwi)"
 

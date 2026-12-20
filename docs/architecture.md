@@ -52,9 +52,9 @@ So independent engines cost about 0.06 mm² more SRAM (6% of the die) plus three
 
 Bit-rate work that needs more than 15 M instructions per second runs in the lanes, which operate every clock.
 
-**Pipeline.** Slot `e` at clock `4k + e`: the program SRAM is read for engine `e` one clock earlier, so the instruction is ready at its slot. Execute and write-back complete in the slot clock. A stalled instruction is re-fetched (or held) and re-evaluated at the engine's next tick.
+**Pipeline.** Slot `e` at clock `4k + e`: the program SRAM is read for engine `e` two clocks earlier and the word is registered one clock earlier, so the instruction is ready at its slot and the SRAM access time is not in the execute path. Execute and write-back complete in the slot clock. A stalled instruction is re-fetched (or held) and re-evaluated at the engine's next tick.
 
-**Context storage is a ring.** The four contexts and their config registers move one stage per clock. Stage `p` holds engine `(slot + p) mod 4`, so the pipeline always reads stage 0 and writes stage 3, and the program fetch reads the PC in stage 1. No mux selects a context and no result bus reaches four of them. The earlier version, with fixed registers and 4:1 muxes, was too congested to route. Timing seen from outside is the same. Pin registers, sticky bits and FIFOs stay in place. The cost: an engine's state is at the read point only in its own slot, so a host read of an engine register waits 1 to 4 clocks, and the context flops switch every clock.
+**Context storage is a ring.** The four contexts and their config registers move one stage per clock. Stage `p` holds engine `(slot + p) mod 4`, so the pipeline always reads stage 0 and writes stage 3, and the program fetch reads the PC in stage 2. No mux selects a context and no result bus reaches four of them. The earlier version, with fixed registers and 4:1 muxes, was too congested to route. Timing seen from outside is the same. Pin registers, sticky bits and FIFOs stay in place. The cost: an engine's state is at the read point only in its own slot, so a host read of an engine register waits 1 to 4 clocks, and the context flops switch every clock.
 
 **Host access to program memory** uses the fetch slot of a halted engine. If no engine is halted, the access waits. A host never needs to write the program of a running engine, so this costs nothing in practice and keeps running engines cycle-exact.
 
@@ -77,7 +77,7 @@ State, instructions and timing: [isa.md](isa.md). Hardware per context (est.): a
 - **Run states** (STATUS bits 2:0): 0 STOPPED (after reset), 1 RUNNING, 2 HALTED, 3 ILLEGAL, 4 STACK.
 - **Pins.** An engine's pin and output-enable registers change at the end of the slot clock `c`, so the block output shows them from `c + 1`; the crossbar register adds one clock (pad at `c + 2`). The block samples `pins_in` in the slot clock; the crossbar supplies the 3 clocks of input latency.
 - **FIFOs.** 2 x 32 bits each (D-20). A host push or pop in clock `c` is visible to the engine from `c + 1`, and an engine pop or push in its slot clock is visible to the host from the next clock. A push to a full FIFO is ignored.
-- **Program memory.** One single-port read per clock: the fetch for the next slot's engine. A host write takes the port only in a clock where that engine will not execute (not RUNNING, or a start or stop is pending), and is acknowledged in that clock.
+- **Program memory.** One single-port read per clock: the fetch for the engine whose slot is two clocks later. A host write takes the port only in a clock where that engine will not execute (not RUNNING, or a start or stop is pending), and is acknowledged in that clock.
 
 Config registers, per engine (written with `cfg_engine`, `cfg_addr`, 32-bit `cfg_data`; reset values per R9):
 
@@ -127,7 +127,7 @@ Trace port (for lockstep): in each clock, `trace_tick` marks a tick of the slot'
 | `trace_*` | out | | Trace port, above |
 | `slot_cfg`, `slot_dbg`, `slot_rx` | out | 32 each | Config register `cfg_addr`, debug register `dbg_reg` and RX FIFO head of the engine that owns the current slot (`trace_engine`). The host interface reads engine state here |
 
-**Host program memory access.** The host holds `pm_we` or `pm_re` with `pm_addr` (and `pm_data` for a write) until `pm_ack`. `pm_ack` is high in a clock where the port is free: the next slot's engine will not execute (not RUNNING, or a start or stop is pending). A write is done at the end of that clock. A read's data is on `pm_rdata` in the next clock. If all engines run, `pm_ack` never comes; the host interface gives up after 4 clocks (host-interface.md 3.1).
+**Host program memory access.** The host holds `pm_we` or `pm_re` with `pm_addr` (and `pm_data` for a write) until `pm_ack`. `pm_ack` is high in a clock where the port is free: the engine whose slot is two clocks later will not execute (not RUNNING, or a start or stop is pending). A write is done at the end of that clock. A read's data is on `pm_rdata` in the next clock. If all engines run, `pm_ack` never comes; the host interface gives up after 4 clocks (host-interface.md 3.1).
 
 **Host flag writes.** `host_flag_set` and `host_flag_clr` in clock `c` change the flags at the end of `c`, so engines see them from `c + 1` (R19). A set from either side wins over a clear from either side in the same clock (R12, R19).
 

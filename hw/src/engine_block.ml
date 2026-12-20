@@ -2,9 +2,10 @@
    architecture.md section 2 and 3).
 
    Clock numbering: clock 0 is the first clock with [clear] low. Engine e owns
-   the slot clocks 4k + e. One clock before its slot, the program memory is
-   read at the engine's PC, so the instruction arrives on [pmem_dout] in the
-   slot clock. The slot clock evaluates the divider, executes or stalls, and
+   the slot clocks 4k + e. Two clocks before its slot, the program memory is
+   read at the engine's PC. The word is on [pmem_dout] one clock before the
+   slot and is registered, so the memory's access time (4.6 ns typical) is not
+   in the execute path. The slot clock evaluates the divider, executes or stalls, and
    writes the context back at the end of the clock.
 
    The four contexts and their config registers are a ring of registers that
@@ -262,7 +263,7 @@ let create_full ~pmem_dout (i : _ I.t) =
       ~cmd_start:(at_slot start_p)
       ~cmd_stop:(at_slot stop_p)
       ~cmd_resume:(at_slot resume_p)
-      ~instr:pmem_dout
+      ~instr:(reg spec pmem_dout)
       ~sample:(at_slot i.pins_in)
       ~tx_empty:(at_slot (List.map txf ~f:(fun f -> f.empty)))
       ~tx_head:(at_slot (List.map txf ~f:(fun f -> f.head)))
@@ -297,16 +298,18 @@ let create_full ~pmem_dout (i : _ I.t) =
       reg_fb spec ~width:8 ~f:(fun v ->
         mux2 (starting e) (zero 8) (mux2 (slot_is e &: s.irq_set) s.irq_code v)))
   in
-  (* Program memory port. The fetch for the next slot's engine uses the port
-     unless that engine will not execute in its slot, in which case a pending
-     host write or read takes the port instead. *)
-  let next_slot = slot +:. 1 in
-  let upcoming = List.nth_exn ctx_stages 1 in
+  (* Program memory port. The fetch for the engine two slots ahead uses the
+     port unless that engine will not execute in its slot, in which case a
+     pending host write or read takes the port instead. The engine's context
+     is settled: it was last written at the end of its slot two clocks ago. A
+     command that arrives after the fetch only makes the fetched word unused. *)
+  let fetch_slot = slot +:. 2 in
+  let upcoming = List.nth_exn ctx_stages 2 in
   let will_execute =
     upcoming.state
     ==:. state_running
-    &: ~:(mux next_slot start_p)
-    &: ~:(mux next_slot stop_p)
+    &: ~:(mux fetch_slot start_p)
+    &: ~:(mux fetch_slot stop_p)
   in
   let pm_grant = (i.pm_we |: i.pm_re) &: ~:will_execute in
   let pm_write = pm_grant &: i.pm_we in

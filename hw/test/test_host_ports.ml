@@ -48,19 +48,19 @@ let%expect_test "program memory reads back what the host wrote" =
 ;;
 
 let%expect_test "a read waits for a slot whose engine will not execute" =
-  (* Engine 0 runs a tight loop, so its fetch owns the port in the clock
-     before each of its slots (clocks 4k + 3). A read asked for in such a
+  (* Engine 0 runs a tight loop, so its fetch owns the port two clocks
+     before each of its slots (clocks 4k + 2). A read asked for in such a
      clock is granted one clock later. *)
   let t = H.setup [ A.jmp 0 ] in
-  H.cycles t (11 - t.clock);
+  H.cycles t (10 - t.clock);
   List.iter [ 0; 1 ] ~f:(fun _ ->
     let asked = t.clock in
     match read_word t ~addr:0 ~max:8 with
     | Some (c, w) -> printf "asked %d, ack %d, word is jmp 0: %b\n" asked c (w = A.jmp 0)
     | None -> printf "asked %d, no ack\n" asked);
   [%expect {|
-    asked 11, ack 12, word is jmp 0: true
-    asked 14, ack 14, word is jmp 0: true
+    asked 10, ack 11, word is jmp 0: true
+    asked 13, ack 13, word is jmp 0: true
     |}]
 ;;
 
