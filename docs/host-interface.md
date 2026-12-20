@@ -1,6 +1,6 @@
 # Chameleon host interface
 
-**Status: v0.1, 2026-12-14. Provisional (decision D-23): written while the owner was away, from PLAN section 5.5 and the engine block ports in `docs/architecture.md` section 3.1.** Built on 2026-12-16 in `hw/src/host_spi.ml` and `hw/src/host_regs.ml`, inside the chip `hw/src/chip.ml`, and tested end to end through the pins in `test/test.py`. Python frame helpers: `tools/chameleon/host.py`.
+**Status: v0.1, 2026-12-14. Accepted on 2026-12-19 (decision D-23). Written from PLAN section 5.5 and the engine block ports in `docs/architecture.md` section 3.1.** Built on 2026-12-16 in `hw/src/host_spi.ml` and `hw/src/host_regs.ml`, inside the chip `hw/src/chip.ml`, and tested end to end through the pins in `test/test.py`. Python frame helpers: `tools/chameleon/host.py`.
 
 The host (the demo board's RP2040, or any SPI host) loads programs, configures engines, lanes and the crossbar, starts and stops engines, and moves data through the FIFOs. Everything is memory-mapped. There are only two commands, read and write.
 
@@ -16,7 +16,7 @@ The host (the demo board's RP2040, or any SPI host) loads programs, configures e
 
 - **SPI mode 0.** The target samples MOSI on SCK rising edges and changes MISO after SCK falling edges. MSB first.
 - **Oversampled.** SCK, MOSI and CS_N pass through 2-flop synchronizers on the 60 MHz clock, and edges are detected on the synchronized SCK.
-- **SCK limit: 5 MHz (provisional).** MISO changes about 4 clocks (67 ns) after a falling SCK edge: 2 synchronizer flops, the edge detector and the output register. At 5 MHz the host samples 100 ns after the falling edge, which leaves margin. 10 MHz (PLAN 5.5) would not.
+- **SCK limit: 5 MHz.** MISO changes about 4 clocks (67 ns) after a falling SCK edge: 2 synchronizer flops, the edge detector and the output register. At 5 MHz the host samples 100 ns after the falling edge, which leaves margin. 10 MHz (PLAN 5.5) would not.
 - **SCK high and low time:** each at least 3 clocks (50 ns).
 - **CS_N high time:** at least 4 clocks between frames.
 - **Abort:** raising CS_N ends a frame at any point. A partial 32-bit word is dropped.
@@ -81,7 +81,7 @@ The pop happens when the word is fetched (during the turnaround or the previous 
 
 `HOST_IRQ` is high while `IRQ_STATUS & IRQ_MASK` is nonzero.
 
-### 3.4 Crossbar (`0x1100 + offset`, provisional, D-25)
+### 3.4 Crossbar (`0x1100 + offset`, D-25)
 
 All registers are R/W. Unused bits read 0. Behavior is in architecture.md section 5.
 
@@ -128,4 +128,4 @@ Reset values follow the reset map: `XOn = n`, `XBn = 0x0101 * (8 + n)`, `XIe = 0
 ## 5. Open points
 
 - **Debug single-step and breakpoints:** not built yet (architecture.md 3.1).
-- **5 MHz SCK limit:** provisional, until gate-level timing of the synchronizer path is measured.
+- **5 MHz SCK limit:** to be confirmed when gate-level timing of the synchronizer path is measured.

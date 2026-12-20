@@ -619,9 +619,9 @@ async def lockstep_i2c_target(dut):
     dut._log.info('lockstep i2c_target: %d clocks clean', h.m.cycle)
 
 
-@cocotb.test(expect_error=Mismatch)
-async def lockstep_irq_code_restart_gap(dut):
-    """Known V-24 disagreement: IRQ_CODE after restarting an engine."""
+@cocotb.test()
+async def lockstep_irq_code_restart(dut):
+    """R22 (V-24): starting an engine clears IRQ_CODE."""
     start_clock(dut)
     h = Harness(dut, 'V-24 irq code after restart')
     await h.reset()
@@ -631,17 +631,12 @@ async def lockstep_irq_code_restart_gap(dut):
     cfg.apply_program(p)
     await h.configure(0, cfg)
     await h.cycle(cmds={0: 'start'})
-    try:
-        await h.run(40)
-    except Mismatch as exc:
-        raise AssertionError('unexpected mismatch before restart') from exc
+    await h.run(40)
     assert h.m.engines[0].irq and h.m.engines[0].irq_code == 0xac
-    try:
-        await h.cycle(cmds={0: 'start'})
-        await h.run(12)
-    except Mismatch as exc:
-        assert 'irq_code: RTL 0xac, model 0x0' in str(exc), str(exc)
-        raise
+    await h.cycle(cmds={0: 'start'})
+    await h.run(4)          # past the start slot, before the next `evt irq`
+    assert h.m.engines[0].irq_code == 0
+    await h.run(12)
 
 
 FOUR = [

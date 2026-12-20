@@ -3,8 +3,10 @@
    access, program memory access and global registers.
 
    Timing: a write acts in the clock of [wr]. A read returns [rvalid] with
-   [rdata] one clock after [rd], except program memory, which waits for the
-   memory port (up to 4 clocks, then gives up and returns 0). The crossbar
+   [rdata] one clock after [rd], with two exceptions. Program memory waits for
+   the memory port (up to 4 clocks, then gives up and returns 0). Engine
+   registers wait for the engine's next slot (1 to 4 clocks), because its
+   state is only at the read point then; [addr] must hold until [rvalid]. The crossbar
    ([Crossbar]) holds its own registers; this map decodes their addresses.
    Lanes and the data SRAM window are not built yet and read as 0. *)
 
@@ -57,7 +59,7 @@ let create
   ~(eb : Signal.t Engine_block.O.t)
   ~xbar_rdata
   =
-  let spec = Reg_spec.create ~clock ~clear () in
+  let spec = Reg_spec.create ~clock ~reset:clear () in
   let addr = bus.addr in
   let wr = bus.wr in
   let rd = bus.rd in
@@ -70,7 +72,10 @@ let create
   let goff = select addr 3 0 in
   let onehot_e = binary_to_onehot e in
   let eng_wr k = wr &: in_eng &: (off ==:. k) in
-  let eng_rd k = rd &: in_eng &: (off ==:. k) in
+  (* An engine register read waits until the slot belongs to engine [e]. *)
+  let eng_wait = wire 1 in
+  let eng_go = eng_wait &: (eb.trace_engine ==: e) in
+  eng_wait <== reg spec (rd &: in_eng |: (eng_wait &: ~:eng_go));
   let glob_wr k = wr &: in_glob &: (goff ==:. k) in
   let pulses k bit = mux2 (eng_wr k &: Signal.bit bus.wdata bit) onehot_e (zero 4) in
   let rx_empty_e = mux e (bits_lsb eb.rx_empty) in
@@ -134,11 +139,11 @@ let create
       off
       (List.init 64 ~f:(fun k ->
          if k < 4
-         then eb.cfg_rdata
+         then eb.slot_cfg
          else if k >= 0x10 && k < 0x18
-         then eb.dbg_data
+         then eb.slot_dbg
          else if k = 0x21
-         then mux2 rx_empty_e (zero 32) (mux e eb.rx_data)
+         then mux2 rx_empty_e (zero 32) eb.slot_rx
          else if k = 0x22
          then uresize fifo_status 32
          else zero 32))
@@ -161,7 +166,7 @@ let create
   in
   (* One answer register. A program memory read's data is on [pm_rdata] in
      the clock after the grant ([pm_read_done]), and is captured there. *)
-  let fast_rd = rd &: ~:in_pm in
+  let fast_rd = rd &: ~:in_pm &: ~:in_eng |: eng_go in
   let answer = fast_rd |: pm_read_done.value |: pm_dropped_read in
   let rvalid = reg spec answer in
   let rdata =
@@ -182,7 +187,7 @@ let create
     ; sticky_clear = pulses 0x08 4
     ; tx_push = mux2 (eng_wr 0x20) onehot_e (zero 4)
     ; tx_data = bus.wdata
-    ; rx_pop = mux2 (eng_rd 0x21 &: ~:rx_empty_e) onehot_e (zero 4)
+    ; rx_pop = mux2 (eng_go &: (off ==:. 0x21) &: ~:rx_empty_e) onehot_e (zero 4)
     ; pm_we = pm_busy_req.value &: pm_is_write.value
     ; pm_re = pm_busy_req.value &: ~:(pm_is_write.value)
     ; pm_addr = pm_addr.value

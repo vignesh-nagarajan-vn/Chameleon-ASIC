@@ -36,8 +36,11 @@ module fifo_props (
   wire do_push = push && n != 2'd2;
   wire do_pop = pop && n != 2'd0;
 
-  always @(posedge clock) begin
-    if (clear || flush) begin
+  // The design's reset is asynchronous, so the queue's is too.
+  always @(posedge clock or posedge clear) begin
+    if (clear) begin
+      n <= 2'd0;
+    end else if (flush) begin
       n <= 2'd0;
     end else begin
       n <= n + do_push - do_pop;

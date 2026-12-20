@@ -25,6 +25,8 @@ let create () =
   for _ = 1 to 4 do
     Cyclesim.cycle sim
   done;
+  (* Cyclesim applies an asynchronous reset only through this call. *)
+  Cyclesim.reset sim;
   set t.i.rst_n 1;
   for _ = 1 to 8 do
     Cyclesim.cycle sim

@@ -37,7 +37,7 @@ module O = struct
 end
 
 let create (i : _ I.t) : _ O.t =
-  let spec = Reg_spec.create ~clock:i.clock ~clear:i.clear () in
+  let spec = Reg_spec.create ~clock:i.clock ~reset:i.clear () in
   let level = wire level_bits in
   let empty = level ==:. 0 in
   let full = level ==:. depth in

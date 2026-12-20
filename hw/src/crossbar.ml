@@ -78,10 +78,10 @@ let glitch_filter spec ~code d =
 ;;
 
 let create (i : _ I.t) : _ O.t =
-  let spec = Reg_spec.create ~clock:i.clock ~clear:i.clear () in
+  let spec = Reg_spec.create ~clock:i.clock ~reset:i.clear () in
   let we k = i.we &: (i.addr ==:. k) in
   let cfg_reg k ~hi ~lo ~reset =
-    let spec = Reg_spec.override spec ~clear_to:(of_int ~width:(hi - lo + 1) reset) in
+    let spec = Reg_spec.override spec ~reset_to:(of_int ~width:(hi - lo + 1) reset) in
     reg spec ~enable:(we k) (select i.wdata hi lo)
   in
   (* Inputs *)

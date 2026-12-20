@@ -54,7 +54,7 @@ let create () =
   in
   set t.i.cs_n 1;
   t.i.clear := Bits.vdd;
-  Cyclesim.cycle sim;
+  Cyclesim.reset sim;
   t.i.clear := Bits.gnd;
   cycles t 4;
   t

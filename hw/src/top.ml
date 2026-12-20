@@ -6,7 +6,7 @@
    core replaced it on 2026-12-16.
 
    Reset: rst_n is active low and passes through a 2-flop synchronizer. Every
-   other register has a synchronous clear, because flops on silicon do not
+   other register has an asynchronous reset from it, because flops on silicon do not
    power up at a known value. *)
 
 open! Core

@@ -88,6 +88,11 @@ let cycle t =
        ; retire = geti ob.trace_retire = 1
        }
        :: t.trace;
+  (* The slot views the chip reads must equal the slot engine's RX head. *)
+  let slot = geti ob.trace_engine in
+  assert (geti ob.slot_rx = geti (List.nth_exn ob.rx_data slot));
+  if geti t.i.dbg_engine = slot then assert (geti ob.slot_dbg = geti ob.dbg_data);
+  if geti t.i.cfg_engine = slot then assert (geti ob.slot_cfg = geti ob.cfg_rdata);
   t.pins <- (t.clock, Array.of_list (List.map ob.pins_out ~f:geti)) :: t.pins;
   let lc = Engine.Lane_cmd.map ob.lane_cmd ~f:geti in
   if lc.tx_push + lc.rx_take + lc.mode_we + lc.crc_reset + lc.crc_emit + lc.line_we + lc.rx_arm
@@ -119,7 +124,7 @@ let create () =
     }
   in
   t.i.clear := Bits.vdd;
-  Cyclesim.cycle sim;
+  Cyclesim.reset sim;
   t.i.clear := Bits.gnd;
   (* Lanes idle by default: room for 32 bits, nothing received. *)
   set t.i.lane0.tx_room 32;

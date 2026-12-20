@@ -94,7 +94,7 @@ let create () =
   let sim = Sim.create Bus_sys.create in
   let (i : _ Bus_sys.I.t) = Cyclesim.inputs sim in
   i.clear := Bits.vdd;
-  Cyclesim.cycle sim;
+  Cyclesim.reset sim;
   i.clear := Bits.gnd;
   sim
 ;;

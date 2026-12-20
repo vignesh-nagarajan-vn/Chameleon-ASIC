@@ -17,6 +17,7 @@ cover: smtbmc
 read -formal engine_fifo.v
 read -formal -sv fifo_props.sv
 prep -top fifo_props
+async2sync
 
 [files]
 ../build/engine_fifo.v

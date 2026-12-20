@@ -1,6 +1,6 @@
 # Chameleon ISA v1
 
-**Status: v1.2, accepted by the owner on 2026-12-14 (decisions D-13, D-19, D-21), with the rulings in section 8.** Changes follow the spec-first rule and are logged in `docs/ai-log.md`.
+**Status: v1.3, accepted by the owner on 2026-12-14 (decisions D-13, D-19, D-21) with R20 to R22 added on 2026-12-19 (D-22, D-26), with the rulings in section 8.** Changes follow the spec-first rule and are logged in `docs/ai-log.md`.
 
 This document is the contract between the RTL agent and the verification agent. Both build from it alone. If something here is ambiguous, fix this file first, then the code (logged in `docs/ai-log.md`).
 
@@ -317,5 +317,6 @@ The RTL agent and the verification agent each found gaps in v1 while building fr
 | R17 (V-18) | Start keeps pins | Start resets all other engine state but keeps the engine's pin values and output enables, so restarting an engine never glitches a live bus. Chip reset still clears them to 0 |
 | R18 (V-19) | FIFO races | A host push or pop is judged against the FIFO level at the start of the clock. A push to a FIFO full at the start of the clock is ignored, and a pop of one empty at the start returns nothing, even if an engine changes the level in that clock |
 | R19 (V-20) | Host flag writes | A host flag write in clock `c` is visible to engines from `c + 1`. `WAIT flag ... consume` counts as an engine write, so a set from either side wins over a clear in the same clock |
-| R20 (provisional, D-22) | Resume of a running engine | Resume acts as in any other state: nothing executes in slot `s` and the divider accumulator clears, so the engine loses one tick. Hosts should not resume a running engine. Kept because both sides already do this; the owner may make it a no-op |
-| R21 (provisional, D-22) | Resume after a fault on a started `WAIT` | A fault changes nothing, so the stall state is kept: resume continues the `WAIT` as still stalled (no new issue, no `T` reset, no timeout reload). No instruction can fault after stalling in v1.2, so this cannot happen yet |
+| R20 (D-22) | Resume of a running engine | Resume acts as in any other state: nothing executes in slot `s` and the divider accumulator clears, so the engine loses one tick. Hosts should not resume a running engine. Kept because both sides already do this |
+| R21 (D-22) | Resume after a fault on a started `WAIT` | A fault changes nothing, so the stall state is kept: resume continues the `WAIT` as still stalled (no new issue, no `T` reset, no timeout reload). No instruction can fault after stalling in v1.2, so this cannot happen yet |
+| R22 (V-24) | Start clears `IRQ_CODE` | Start clears `IRQ_CODE` to 0 along with the sticky `IRQ` bit, so a code never outlives the interrupt it belongs to. Resume and stop keep it |

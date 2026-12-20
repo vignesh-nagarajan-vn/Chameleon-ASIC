@@ -10,7 +10,7 @@ let run_frame ?(cycles_after = 4) ~divisor data =
   let i = Cyclesim.inputs sim in
   let o = Cyclesim.outputs sim in
   i.clear := Bits.vdd;
-  Cyclesim.cycle sim;
+  Cyclesim.reset sim;
   i.clear := Bits.gnd;
   i.divisor := Bits.of_int ~width:16 divisor;
   i.data := Bits.of_int ~width:8 data;

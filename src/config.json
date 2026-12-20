@@ -15,6 +15,10 @@
   "//": "Users have reported that values up to 80 worked well for them.",
   "PL_TARGET_DENSITY_PCT": 60,
 
+  "//": "SYNTH_STRATEGY: the PDK default (DELAY 4) adds thousands of buffers before placement, which made",
+  "//": "the layout unroutable. The design has timing slack at 60 MHz, so synthesize for area (decision D-26).",
+  "SYNTH_STRATEGY": "AREA 0",
+
   "//": "CLOCK_PERIOD - Increase this in case you are getting setup time violations.",
   "//": "The value is in nanoseconds. 16.667 ns == 60 MHz (decision D-03).",
   "CLOCK_PERIOD": 16.667,

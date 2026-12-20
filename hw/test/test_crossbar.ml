@@ -20,7 +20,7 @@ let create () =
   let sim = Sim.create Crossbar.create in
   let t = { sim; i = Cyclesim.inputs sim; o = Cyclesim.outputs ~clock_edge:Before sim } in
   set t.i.clear 1;
-  cycle t;
+  Cyclesim.reset sim;
   set t.i.clear 0;
   t
 ;;

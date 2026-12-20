@@ -54,6 +54,8 @@ Bit-rate work that needs more than 15 M instructions per second runs in the lane
 
 **Pipeline.** Slot `e` at clock `4k + e`: the program SRAM is read for engine `e` one clock earlier, so the instruction is ready at its slot. Execute and write-back complete in the slot clock. A stalled instruction is re-fetched (or held) and re-evaluated at the engine's next tick.
 
+**Context storage is a ring.** The four contexts and their config registers move one stage per clock. Stage `p` holds engine `(slot + p) mod 4`, so the pipeline always reads stage 0 and writes stage 3, and the program fetch reads the PC in stage 1. No mux selects a context and no result bus reaches four of them. The earlier version, with fixed registers and 4:1 muxes, was too congested to route. Timing seen from outside is the same. Pin registers, sticky bits and FIFOs stay in place. The cost: an engine's state is at the read point only in its own slot, so a host read of an engine register waits 1 to 4 clocks, and the context flops switch every clock.
+
 **Host access to program memory** uses the fetch slot of a halted engine. If no engine is halted, the access waits. A host never needs to write the program of a running engine, so this costs nothing in practice and keeps running engines cycle-exact.
 
 ## 3. Engines
@@ -71,7 +73,7 @@ State, instructions and timing: [isa.md](isa.md). Hardware per context (est.): a
 `hw/src/engine_block.ml` holds the four contexts, their FIFOs and config registers, and the pipeline. The host SPI block (day 3) drives these ports; the memory map in `host-interface.md` will be built on them.
 
 - **Clocks.** Clock 0 is the first clock after reset is released. Engine `e` owns slot clocks `4k + e`. `CYCLES` reads `c` in clock `c` (R8).
-- **Commands.** `start`, `stop` and `resume` are one-clock pulses per engine. A command in clock `c` takes effect in the engine's first slot clock `s > c`. There, start loads the reset state of isa.md section 1 (`PC = ENTRY`, prior input sample 0, all other context state 0 except pin values and output enables, which start keeps, R17) and sets RUNNING; if several commands are pending, start wins over stop, which wins over resume (R15); resume sets RUNNING and clears the divider accumulator; stop sets STOPPED and keeps all state. Nothing executes in `s`; the first issue after start or resume is at `s + 4` (R11). Start clears the sticky `IRQ` and `RX_OVERFLOW` bits but not the FIFOs; `fifo_clear` empties both FIFOs of an engine.
+- **Commands.** `start`, `stop` and `resume` are one-clock pulses per engine. A command in clock `c` takes effect in the engine's first slot clock `s > c`. There, start loads the reset state of isa.md section 1 (`PC = ENTRY`, prior input sample 0, all other context state 0 except pin values and output enables, which start keeps, R17) and sets RUNNING; if several commands are pending, start wins over stop, which wins over resume (R15); resume sets RUNNING and clears the divider accumulator; stop sets STOPPED and keeps all state. Nothing executes in `s`; the first issue after start or resume is at `s + 4` (R11). Start clears `IRQ_CODE` and the sticky `IRQ` and `RX_OVERFLOW` bits (R22) but not the FIFOs; `fifo_clear` empties both FIFOs of an engine.
 - **Run states** (STATUS bits 2:0): 0 STOPPED (after reset), 1 RUNNING, 2 HALTED, 3 ILLEGAL, 4 STACK.
 - **Pins.** An engine's pin and output-enable registers change at the end of the slot clock `c`, so the block output shows them from `c + 1`; the crossbar register adds one clock (pad at `c + 2`). The block samples `pins_in` in the slot clock; the crossbar supplies the 3 clocks of input latency.
 - **FIFOs.** 2 x 32 bits each (D-20). A host push or pop in clock `c` is visible to the engine from `c + 1`, and an engine pop or push in its slot clock is visible to the host from the next clock. A push to a full FIFO is ignored.
@@ -95,7 +97,7 @@ Trace port (for lockstep): in each clock, `trace_tick` marks a tick of the slot'
 | Port | Dir | Bits | Meaning |
 |---|---|---|---|
 | `clock` | in | 1 | 60 MHz clock |
-| `clear` | in | 1 | Synchronous reset, active high. Clock 0 is the first clock with `clear` low |
+| `clear` | in | 1 | Asynchronous reset, active high, released in step with the clock (the chip synchronizes `rst_n`). Clock 0 is the first clock with `clear` low |
 | `cfg_we`, `cfg_engine`, `cfg_addr`, `cfg_data` | in | 1, 2, 2, 32 | Config register write, taking effect at the end of the clock |
 | `start`, `stop`, `resume` | in | 4 each | Command pulses, one bit per engine |
 | `sticky_clear` | in | 4 | Clears the engine's sticky `IRQ` and `RX_OVERFLOW` at the end of the clock |
@@ -123,6 +125,7 @@ Trace port (for lockstep): in each clock, `trace_tick` marks a tick of the slot'
 | `lc_*` | out | | Lane commands (section 4) |
 | `dbg_data` | out | 32 | Debug read data, combinational |
 | `trace_*` | out | | Trace port, above |
+| `slot_cfg`, `slot_dbg`, `slot_rx` | out | 32 each | Config register `cfg_addr`, debug register `dbg_reg` and RX FIFO head of the engine that owns the current slot (`trace_engine`). The host interface reads engine state here |
 
 **Host program memory access.** The host holds `pm_we` or `pm_re` with `pm_addr` (and `pm_data` for a write) until `pm_ack`. `pm_ack` is high in a clock where the port is free: the next slot's engine will not execute (not RUNNING, or a start or stop is pending). A write is done at the end of that clock. A read's data is on `pm_rdata` in the next clock. If all engines run, `pm_ack` never comes; the host interface gives up after 4 clocks (host-interface.md 3.1).
 
@@ -216,7 +219,7 @@ Each engine has 8 input selects and each lane 2, each choosing any of the 13 inp
 
 **Latency (part of the cycle-exact contract).** An engine pin value or output enable written in its slot clock `c` reaches the pad at clock `c + 2`. A pad value is seen by an engine sampling at clock `c` if it was present at `c - 3` with the filter off; a glitch filter of N clocks adds N clocks to that (ruling V-13). The model and RTL are checked against these exact numbers.
 
-### 5.1 Crossbar details (provisional, D-25)
+### 5.1 Crossbar details (D-25)
 
 These fill gaps in the table above. The register layout is in host-interface.md section 3.4.
 
@@ -231,7 +234,7 @@ These fill gaps in the table above. The register layout is in host-interface.md 
 
 ## 6. Host interface
 
-SPI target, mode 0, `HOST_CS_N`, `HOST_SCK`, `HOST_MOSI` on `ui_in[7:5]`, `HOST_MISO` on `uo_out[7]`, `HOST_IRQ` on `uo_out[6]`. SCK up to 5 MHz (provisional, D-23), sampled with the 60 MHz clock. Frame: 1 command byte (READ or WRITE), 16-bit word address, 32-bit data words with auto-increment. Commands, memory map and register layout: `docs/host-interface.md`.
+SPI target, mode 0, `HOST_CS_N`, `HOST_SCK`, `HOST_MOSI` on `ui_in[7:5]`, `HOST_MISO` on `uo_out[7]`, `HOST_IRQ` on `uo_out[6]`. SCK up to 5 MHz (D-23), sampled with the 60 MHz clock. Frame: 1 command byte (READ or WRITE), 16-bit word address, 32-bit data words with auto-increment. Commands, memory map and register layout: `docs/host-interface.md`.
 
 ## 7. Capture
 

@@ -57,12 +57,12 @@ module O = struct
 end
 
 let create (i : _ I.t) : _ O.t =
-  let spec = Reg_spec.create ~clock:i.clock ~clear:i.clear () in
+  let spec = Reg_spec.create ~clock:i.clock ~reset:i.clear () in
   let sync d = reg spec (reg spec d) in
   let sck = sync i.sck in
   let mosi = sync i.mosi in
   (* CS_N resets to 1 (deselected) so a frame never starts out of reset. *)
-  let cs_spec = Reg_spec.override spec ~clear_to:vdd in
+  let cs_spec = Reg_spec.override spec ~reset_to:vdd in
   let cs_n = reg cs_spec (reg cs_spec i.cs_n) in
   let active = ~:cs_n in
   let sck_prev = reg spec sck in

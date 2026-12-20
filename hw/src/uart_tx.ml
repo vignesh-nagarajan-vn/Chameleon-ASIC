@@ -33,7 +33,7 @@ module O = struct
 end
 
 let create (i : _ I.t) : _ O.t =
-  let spec = Reg_spec.create ~clock:i.clock ~clear:i.clear () in
+  let spec = Reg_spec.create ~clock:i.clock ~reset:i.clear () in
   let open Always in
   let busy = Variable.reg spec ~width:1 in
   (* The idle line is high, and [clear] forces registers to zero, so the

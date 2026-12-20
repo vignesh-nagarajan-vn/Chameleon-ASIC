@@ -51,6 +51,8 @@ module lockstep_tb;
   wire        trace_tick, trace_issue, trace_retire;
   wire [1:0]  trace_engine;
   wire [9:0]  trace_pc;
+  // Slot views for the host interface (2026-12-19), checked in hw/test.
+  wire [31:0] slot_cfg, slot_dbg, slot_rx;
   wire        lc_lane, lc_tx_push, lc_rx_take, lc_mode_we, lc_crc_emit;
   wire        lc_line_we, lc_rx_arm;
   wire [5:0]  lc_tx_n, lc_rx_n;

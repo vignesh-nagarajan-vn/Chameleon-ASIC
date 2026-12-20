@@ -64,7 +64,7 @@ let sram ~clock (p : Signal.t Prog_mem.I.t) =
 let create ?(memory = Macro) (i : _ I.t) : _ O.t =
   let clock = i.clk in
   let clear = ~:(Top.synchronize ~clock i.rst_n) in
-  let spec = Reg_spec.create ~clock ~clear () in
+  let spec = Reg_spec.create ~clock ~reset:clear () in
   let rvalid = wire 1 in
   let rdata = wire 32 in
   let spi =

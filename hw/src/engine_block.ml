@@ -7,6 +7,13 @@
    slot clock. The slot clock evaluates the divider, executes or stalls, and
    writes the context back at the end of the clock.
 
+   The four contexts and their config registers are a ring of registers that
+   moves one stage per clock: stage p holds engine (slot + p) mod 4. The
+   pipeline always reads stage 0 and writes stage 3, so no mux selects a
+   context and no result bus reaches four of them. That wiring did not route
+   (docs/ai-log.md, 2026-12-19). Pins, sticky bits and FIFOs stay in place,
+   because other blocks see them in every clock.
+
    Host-side ports (config writes, commands, FIFO access, program writes,
    debug reads) are the interface the host SPI block drives from day 3. Their
    timing is documented in architecture.md section 3.
@@ -84,32 +91,46 @@ module O = struct
     ; trace_retire : 'a
     ; trace_engine : 'a [@bits 2]
     ; trace_pc : 'a [@bits 10]
+    ; slot_cfg : 'a [@bits 32]
+    ; slot_dbg : 'a [@bits 32]
+    ; slot_rx : 'a [@bits 32]
     }
   [@@deriving hardcaml]
 end
 
-(* Config register map, per engine (architecture.md section 3.3). *)
-let cfg_regs spec (i : _ I.t) e : Signal.t Cfg.t =
-  let we k = i.cfg_we &: (i.cfg_engine ==:. e) &: (i.cfg_addr ==:. k) in
-  let field k hi lo ~reset =
-    let spec = Reg_spec.override spec ~clear_to:(of_int ~width:(hi - lo + 1) reset) in
-    reg spec ~enable:(we k) (select i.cfg_data hi lo)
-  in
-  { Cfg.entry = field 0 9 0 ~reset:0
-  ; wrap_bottom = field 1 9 0 ~reset:0
-  ; wrap_top = field 1 25 16 ~reset:0x3FF
-  ; div = field 2 23 0 ~reset:0x100
-  ; out_right = field 3 0 0 ~reset:1
-  ; in_right = field 3 1 1 ~reset:1
-  ; autopull = field 3 2 2 ~reset:0
-  ; autopush = field 3 3 3 ~reset:0
-  ; pull_bits = field 3 5 4 ~reset:0
-  ; push_bits = field 3 7 6 ~reset:0
-  ; side_base = field 3 10 8 ~reset:0
-  ; side_count = field 3 13 12 ~reset:0
-  ; out_base = field 3 18 16 ~reset:0
-  ; in_base = field 3 22 20 ~reset:0
-  }
+let stage n = n land (num_engines - 1)
+
+(* Config registers (architecture.md section 3.1), as a ring: stage p holds
+   engine slot + p. A host write lands in the clock it is given, wherever the
+   engine's config is at that moment. *)
+let cfg_ring spec (i : _ I.t) ~slot : Signal.t Cfg.t list =
+  let ring = List.init num_engines ~f:(fun _ -> Cfg.Of_signal.wires ()) in
+  List.iteri ring ~f:(fun p this ->
+    (* Stage p takes what stage p + 1 holds now: engine slot + p + 1. *)
+    let from = List.nth_exn ring (stage (p + 1)) in
+    let here = i.cfg_we &: (i.cfg_engine ==: slot +:. stage (p + 1)) in
+    let field (old : Signal.t) k hi lo ~reset =
+      let spec = Reg_spec.override spec ~reset_to:(of_int ~width:(hi - lo + 1) reset) in
+      reg spec (mux2 (here &: (i.cfg_addr ==:. k)) (select i.cfg_data hi lo) old)
+    in
+    Cfg.Of_signal.assign
+      this
+      { Cfg.entry = field from.entry 0 9 0 ~reset:0
+      ; wrap_bottom = field from.wrap_bottom 1 9 0 ~reset:0
+      ; wrap_top = field from.wrap_top 1 25 16 ~reset:0x3FF
+      ; div = field from.div 2 23 0 ~reset:0x100
+      ; out_right = field from.out_right 3 0 0 ~reset:1
+      ; in_right = field from.in_right 3 1 1 ~reset:1
+      ; autopull = field from.autopull 3 2 2 ~reset:0
+      ; autopush = field from.autopush 3 3 3 ~reset:0
+      ; pull_bits = field from.pull_bits 3 5 4 ~reset:0
+      ; push_bits = field from.push_bits 3 7 6 ~reset:0
+      ; side_base = field from.side_base 3 10 8 ~reset:0
+      ; side_count = field from.side_count 3 13 12 ~reset:0
+      ; out_base = field from.out_base 3 18 16 ~reset:0
+      ; in_base = field from.in_base 3 22 20 ~reset:0
+      });
+  ring
 ;;
 
 (* Config register [k] as a 32-bit word, in the layout the host writes. *)
@@ -158,12 +179,17 @@ let status_word (c : Signal.t Ctx.t) ~overflow ~irq =
 ;;
 
 let create_full ~pmem_dout (i : _ I.t) =
-  let spec = Reg_spec.create ~clock:i.clock ~clear:i.clear () in
+  let spec = Reg_spec.create ~clock:i.clock ~reset:i.clear () in
   let slot = reg_fb spec ~width:2 ~f:(fun s -> s +:. 1) in
   let cycles = reg_fb spec ~width:32 ~f:(fun s -> s +:. 1) in
   let slot_is e = slot ==:. e in
   let engines = List.range 0 num_engines in
-  let cfgs = List.map engines ~f:(cfg_regs spec i) in
+  (* Engine e's view of a ring: stage e - slot. *)
+  let in_place ring e =
+    List.init num_engines ~f:(fun s -> List.nth_exn ring (stage (e - s)))
+  in
+  let cfg_stages = cfg_ring spec i ~slot in
+  let cfgs = List.map engines ~f:(fun e -> Cfg.Of_signal.mux slot (in_place cfg_stages e)) in
   (* Host commands wait in a pending flag until the engine's next slot. *)
   let pending cmd e =
     reg_fb spec ~width:1 ~f:(fun p -> p &: ~:(slot_is e) |: bit cmd e)
@@ -172,14 +198,35 @@ let create_full ~pmem_dout (i : _ I.t) =
   let stop_p = List.map engines ~f:(pending i.stop) in
   let resume_p = List.map engines ~f:(pending i.resume) in
   let at_slot l = mux slot l in
-  (* Contexts: one shared next-state bundle, each register enabled in its own
-     slot. *)
+  (* Contexts: a ring. The slot's engine is in stage 0; its next state enters
+     stage 3. Pin values and output enables stay in place, one register per
+     engine, because the crossbar reads them in every clock. *)
   let next = Ctx.Of_signal.wires () in
-  let ctxs =
-    List.map engines ~f:(fun e -> Ctx.Of_signal.reg ~enable:(slot_is e) spec next)
+  let ctx_stages =
+    List.fold_right engines ~init:(next, []) ~f:(fun _ (d, acc) ->
+      let q = Ctx.Of_signal.reg spec d in
+      q, q :: acc)
+    |> snd
   in
-  let cur = Ctx.Of_signal.mux slot ctxs in
-  let cfg = Cfg.Of_signal.mux slot cfgs in
+  let held v = List.map engines ~f:(fun e -> reg spec ~enable:(slot_is e) v) in
+  let pins_out = held next.pins_out in
+  let pins_oe = held next.pins_oe in
+  let cur =
+    { (List.hd_exn ctx_stages) with
+      pins_out = at_slot pins_out
+    ; pins_oe = at_slot pins_oe
+    }
+  in
+  (* Every engine's context in place, for the test and lockstep ports. The
+     chip does not use these views, so synthesis removes their muxes. *)
+  let ctxs =
+    List.map engines ~f:(fun e ->
+      { (Ctx.Of_signal.mux slot (in_place ctx_stages e)) with
+        pins_out = List.nth_exn pins_out e
+      ; pins_oe = List.nth_exn pins_oe e
+      })
+  in
+  let cfg = List.hd_exn cfg_stages in
   (* FIFOs *)
   let tx_pop = wire 1 in
   let rx_push = wire 1 in
@@ -246,48 +293,42 @@ let create_full ~pmem_dout (i : _ I.t) =
   let overflow = List.map engines ~f:(sticky s.overflow_set) in
   let irq_code =
     List.map engines ~f:(fun e ->
-      reg spec ~enable:(slot_is e &: s.irq_set) s.irq_code)
+      (* Start clears the code along with the sticky bit (R22, V-24). *)
+      reg_fb spec ~width:8 ~f:(fun v ->
+        mux2 (starting e) (zero 8) (mux2 (slot_is e &: s.irq_set) s.irq_code v)))
   in
   (* Program memory port. The fetch for the next slot's engine uses the port
      unless that engine will not execute in its slot, in which case a pending
      host write or read takes the port instead. *)
   let next_slot = slot +:. 1 in
+  let upcoming = List.nth_exn ctx_stages 1 in
   let will_execute =
-    mux
-      next_slot
-      (List.map engines ~f:(fun e ->
-         (List.nth_exn ctxs e).state
-         ==:. state_running
-         &: ~:(List.nth_exn start_p e)
-         &: ~:(List.nth_exn stop_p e)))
+    upcoming.state
+    ==:. state_running
+    &: ~:(mux next_slot start_p)
+    &: ~:(mux next_slot stop_p)
   in
   let pm_grant = (i.pm_we |: i.pm_re) &: ~:will_execute in
   let pm_write = pm_grant &: i.pm_we in
-  let fetch_pc = mux next_slot (List.map ctxs ~f:(fun c -> c.pc)) in
-  (* Debug read port *)
-  let dbg_ctx = Ctx.Of_signal.mux i.dbg_engine ctxs in
-  let dbg_status =
-    status_word
-      dbg_ctx
-      ~overflow:(mux i.dbg_engine overflow)
-      ~irq:(mux i.dbg_engine irq)
-  in
-  let dbg_data =
+  let fetch_pc = upcoming.pc in
+  (* Debug registers of one engine *)
+  let debug_word (c : Signal.t Ctx.t) ~engine =
     mux
       i.dbg_reg
-      [ uresize dbg_ctx.pc 32
-      ; uresize dbg_ctx.x 32
-      ; uresize dbg_ctx.y 32
-      ; dbg_ctx.osr
-      ; dbg_ctx.isr
-      ; dbg_status
-      ; uresize dbg_ctx.tmo 32
-      ; uresize (mux i.dbg_engine irq_code @: zero 3 @: dbg_ctx.delay) 32
+      [ uresize c.pc 32
+      ; uresize c.x 32
+      ; uresize c.y 32
+      ; c.osr
+      ; c.isr
+      ; status_word c ~overflow:(mux engine overflow) ~irq:(mux engine irq)
+      ; uresize c.tmo 32
+      ; uresize (mux engine irq_code @: zero 3 @: c.delay) 32
       ]
   in
+  let dbg_data = debug_word (Ctx.Of_signal.mux i.dbg_engine ctxs) ~engine:i.dbg_engine in
   let o =
-    { O.pins_out = List.map ctxs ~f:(fun c -> c.pins_out)
-    ; pins_oe = List.map ctxs ~f:(fun c -> c.pins_oe)
+    { O.pins_out
+    ; pins_oe
     ; state = List.map ctxs ~f:(fun c -> c.state)
     ; irq = concat_lsb irq
     ; irq_code
@@ -317,6 +358,9 @@ let create_full ~pmem_dout (i : _ I.t) =
     ; trace_retire = s.retire
     ; trace_engine = slot
     ; trace_pc = cur.pc
+    ; slot_cfg = mux i.cfg_addr (List.init 4 ~f:(cfg_word cfg))
+    ; slot_dbg = debug_word cur ~engine:slot
+    ; slot_rx = at_slot (List.map rxf ~f:(fun f -> f.head))
     }
   in
   o, ctxs, cycles
