@@ -1421,6 +1421,141 @@ async def lockstep_ld_st(dut):
                   h.m.cycle)
 
 
+@cocotb.test()
+async def lockstep_st_over_stalled(dut):
+    '''V-44: engine 1 stalls on WAIT; engine 0 writes an ST, a SET and an
+    LD over it in turn. The stalled word is re-fetched, so the new word
+    runs at engine 1's next tick.'''
+    start_clock(dut)
+    for new in ('st cycles, [1000]', 'set y, 0x77', 'ld y, [1001]',
+                'wait 1 flag 1'):
+        neww = asm.assemble_one('.program q\n    %s\n' % new).words[0]
+        p0 = asm.assemble_one('''.program p0
+    set x, 20
+w: jmp x--, w
+    ld isr, [word]
+    st isr, [100]
+    set x, 20
+w2: jmp x--, w2
+    evt sig 0x03
+    halt
+word: .word 0x%08x
+''' % neww, 0)
+        p1 = asm.assemble_one('.program p1\n    wait 1 flag 0 consume\n'
+                              '    set x, 0x55\n    halt\n', 100)
+        h = Harness(dut, 'st over stalled: %s' % new)
+        await h.reset()
+        await h.load(p0.words, 0)
+        await h.load(p1.words, 100)
+        await h.load([0x1234], 1001)
+        for e, p in ((0, p0), (1, p1)):
+            cfg = model.EngineConfig()
+            cfg.apply_program(p)
+            await h.configure(e, cfg)
+        await h.cycle(cmds={0: 'start', 1: 'start'})
+        await h.run(400)
+        await h.compare_memory()
+        dut._log.info('st over stalled (%s): engine 1 %s, y 0x%x', new,
+                      h.m.engines[1].status, h.m.engines[1].y)
+
+
+@cocotb.test()
+async def lockstep_write_over_ld(dut):
+    '''V-44: the host stops engine 0 between the ticks of an LD, writes a
+    SET over the LD's own address, then resumes. The completion tick
+    keeps the LD; the new word runs when the program comes back to it.'''
+    start_clock(dut)
+    p0 = asm.assemble_one('''.program p0
+    set x, 1
+top: ld y, [1001]
+    in y, 32
+    push block
+    jmp x--, top
+    halt
+''', 0)
+    neww = asm.assemble_one('.program q\n    set y, 0x17\n').words[0]
+    h = Harness(dut, 'write over ld')
+    await h.reset()
+    await h.load(p0.words, 0)
+    await h.load([0x1234], 1001)
+    cfg = model.EngineConfig()
+    cfg.apply_program(p0)
+    await h.configure(0, cfg)
+    await h.cycle(cmds={0: 'start'})
+    e0 = h.m.engines[0]
+    for _ in range(200):
+        if e0.mem_busy:
+            break
+        await h.cycle()
+    assert e0.mem_busy, 'the LD never issued'
+    await h.cycle(cmds={0: 'stop'})
+    await h.run(12)
+    await h.load([neww], 1)
+    await h.run(12)
+    await h.cycle(cmds={0: 'resume'})
+    await h.run(200, traffic=lambda h, i: {'pop': 0} if i % 9 == 8 else {})
+    await h.compare_memory()
+    assert e0.status == model.HALTED and e0.y == 0x17, (e0.status, e0.y)
+    dut._log.info('write over ld: clean, engine 0 y 0x%x', e0.y)
+
+
+@cocotb.test()
+async def lockstep_wait_flag_consume(dut):
+    '''`wait 0 flag k consume` sets F[k] only, for each k with all flags 0
+    (isa.md WAIT; kills mutants 8 and 29). Engine k % 4 runs it, so every
+    engine's write path is used; the flags are compared every clock.'''
+    start_clock(dut)
+    h = Harness(dut, 'wait flag consume')
+    await h.reset()
+    for k in range(8):
+        e = k % 4
+        p = asm.assemble_one('.program w\n    wait 0 flag %d consume\n'
+                             '    halt\n' % k, 64 * e)
+        await h.cycle(hflags=(0, 0xFF))
+        await h.load(p.words, 64 * e)
+        cfg = model.EngineConfig()
+        cfg.apply_program(p)
+        await h.configure(e, cfg)
+        await h.cycle(cmds={e: 'start'})
+        await h.run(24)
+        assert h.m.flags == 1 << k, (k, h.m.flags)
+        assert h.m.engines[e].status == model.HALTED
+    dut._log.info('wait flag consume: clean for k = 0 to 7')
+
+
+@cocotb.test()
+async def lockstep_nested_call(dut):
+    '''Two nested CALLs with different return addresses, then two RETs:
+    each RET returns after its own CALL (kills mutant 34). Every engine
+    runs it from its own base, with delays to vary the slot timing.'''
+    start_clock(dut)
+    h = Harness(dut, 'nested call')
+    await h.reset()
+    for e in range(4):
+        p = asm.assemble_one('''.program n
+    call outer
+    set y, 1
+    halt
+outer: call inner [%d]
+    set x, 2
+    in x, 4
+    ret
+inner: set x, 5
+    in x, 4
+    ret
+''' % e, 100 * e)
+        await h.load(p.words, 100 * e)
+        cfg = model.EngineConfig()
+        cfg.apply_program(p)
+        await h.configure(e, cfg)
+    await h.cycle(cmds={0: 'start', 1: 'start', 2: 'start', 3: 'start'})
+    await h.run(120)
+    for e in range(4):
+        eng = h.m.engines[e]
+        assert eng.status == model.HALTED and eng.y == 1 and eng.x == 2, e
+    dut._log.info('nested call: clean on all engines')
+
+
 PRESETS_LOOP = '''.program presets_loop
     lane sel 0
     lane mode 0x30f             ; tx, rx, crc tx and rx, sync, loop
