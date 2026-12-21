@@ -1,4 +1,4 @@
-<h1 align="center">Chameleon</h1>
+<h1 align="center"><img src="docs/logo.svg" height="40" alt=""> Chameleon ASIC</h1>
 
 <p align="center"><b>A reprogrammable protocol emulator ASIC</b></p>
 

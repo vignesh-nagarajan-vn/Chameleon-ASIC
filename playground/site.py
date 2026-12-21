@@ -16,6 +16,7 @@ PAGE = """<!doctype html>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Chameleon · Figures</title>
+<link rel="icon" href="../logo.svg" type="image/svg+xml">
 <style>
 body{{margin:0 auto;max-width:1100px;padding:24px;font:15px/1.5 system-ui,sans-serif;color:#1a2035;background:#f5f6fa}}
 a{{color:#5445db}}
