@@ -92,4 +92,14 @@ Each surviving wire was traced forward through the generated Verilog to the firs
 | Program counter | 34 | a 10-bit mux in the PC loop | A jump path the tests do not reach |
 | Possibly equivalent | 19 | `rx_data0` | Turns `+1` into `-1` on what looks like a 1-bit FIFO pointer, which would be the same operation |
 
-Lanes in the golden model and config readback in lockstep were added on 2026-12-21 (rerun above). Open: mutants 8, 19, 29, 34 and 46.
+Lanes in the golden model and config readback in lockstep were added on 2026-12-21 (rerun above).
+
+The RTL agent classified the last five against the generated v1.3 engine block (2026-12-21):
+
+| Mutant | Class | What it changes | Test now |
+|---|---|---|---|
+| 19, 46 | Equivalent | Logic no output can see | None needed |
+| 8, 29 | Missing test | The flag mask that `wait 0 flag k consume` writes on completion: 8 also sets F2 for k in {0, 1, 3, 6}, 29 also sets F3 for k in {0, 1, 2, 7} | `lockstep_wait_flag_consume`: for each k, all flags 0, only F[k] may become 1 |
+| 34 | Missing test | The second stack slot on `CALL` | `lockstep_nested_call`: two nested calls, each `RET` returns after its own `CALL`, on all four engines |
+
+These mutants were made on the v1.3 block, so the kills are by construction of the tests, not by a rerun.
