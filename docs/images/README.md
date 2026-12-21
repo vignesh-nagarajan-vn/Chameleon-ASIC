@@ -45,3 +45,15 @@ F2 and F4 illustrate the accepted ISA v1.4 specification. The layout and traces 
 | F11 [Mutation](mutation.svg) | [Mutation run](../mutation.md), killed and total mutants |
 | F11 [Coverage](coverage.svg) | [Verilator report](../coverage/summary.txt), line and toggle counts |
 | F12 [Firmware history](timeline.svg) | `git log rtl-freeze..HEAD -- programs/` and the tagged commit. Each row names the affected directories. Directory changes include documentation and updates to existing protocols. |
+
+## Write-up overview figures
+
+[writeup.py](../../scripts/figures/writeup.py) draws these from the committed sources. Run it from the repository root with `PYTHONPATH=tools python3 scripts/figures/writeup.py`. It needs only the Python package in `tools/`.
+
+| Figure | Source |
+| --- | --- |
+| [Program sizes](programs.svg) | Each program assembled with `chameleon.asm`; words counted per program |
+| [Outside judges](judges.svg) | [demos/usb](../../demos/usb/README.md) and [demos/jtag-gdb](../../demos/jtag-gdb/README.md) |
+| [Verification flow](verification.svg) | [PLAN section 7](../PLAN.md), [ai-log.md](../ai-log.md) rulings, [mutation.md](../mutation.md) |
+| [Playground](playground.png) | Screenshot of the I2C example after a full run in Chromium, from `playground/site.py` output |
+
