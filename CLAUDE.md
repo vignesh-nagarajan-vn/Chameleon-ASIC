@@ -11,7 +11,7 @@ AI builds, the owner decides. Claude Code writes all RTL, tools, tests and docs.
 
 [docs/PLAN.md](docs/PLAN.md) is the single source of truth: architecture, ISA draft, verification plan, schedule, risks and the decision log. Read its Status (section 16) and Decision log (section 14) before any task. Decided items are binding; do not reopen one without new evidence.
 
-**Current state:** the RTL is frozen (tag `rtl-freeze`, 2026-12-20). The chip (`hw/src/chip.ml`) has the engine block, two lanes, host SPI interface, register map, pin crossbar and the program SRAM macro; the capture unit was cut. After the freeze, `hw/` and `src/` change only for logged bug fixes (B-01 so far, PLAN section 16); new protocols are firmware in `programs/` with chip tests (blind challenge). See PLAN section 16. Buffer until Dec 24, deadline 2027-01-18 AoE.
+**Current state:** sprint 2 (Dec 21 to 31, D-28 to D-31). The owner reopened the RTL until Dec 24 for ISA v1.4: `LD` and `ST` on the program memory and a second CRC preset per lane (`docs/isa.md` sections 4.5, 4.7 and 9). The specs are updated; the RTL is not yet. The chip (`hw/src/chip.ml`) has the engine block, two lanes, host SPI interface, register map, pin crossbar and the program SRAM macro; the capture unit was cut (capture is firmware with `ST` from v1.4). Tag `rtl-freeze` (v1.3 plus bug fix B-01) is the fallback. Gate G6 on Dec 24 tags `rtl-freeze-2`; after it, `hw/` and `src/` change only for logged bug fixes. Headline demos: Linux enumerates Chameleon over USB in simulation (H1), the Hardcaml chip in the browser (H3), GDB through Chameleon's JTAG (H2, cut first). Work runs in parallel sessions, one per workstream (PLAN section 9.3). Read PLAN sections 9.2 and 16 first. Done by Dec 31, deadline 2027-01-18 AoE.
 
 ## Vocabulary
 
@@ -24,8 +24,9 @@ AI builds, the owner decides. Claude Code writes all RTL, tools, tests and docs.
 | **Harden** | Run the LibreLane flow from Verilog to GDS layout |
 | **Precheck** | Tiny Tapeout's automated checks that a GDS is safe to fabricate |
 | **G1 to G4** | Daily sprint gates (PLAN section 9). A missed gate takes its listed fallback the same day |
-| **RTL freeze** | Tag `rtl-freeze`, planned for 2026-12-19. After it, RTL changes only for logged bug fixes |
-| **Blind challenge** | Protocols added after the freeze in firmware only, proving flexibility through git history |
+| **RTL freeze** | Tag `rtl-freeze` (2026-12-20, v1.3) and `rtl-freeze-2` (gate G6, 2026-12-24, v1.4). After a freeze, RTL changes only for logged bug fixes |
+| **Blind challenge** | Protocols added after the freeze in firmware only, proving flexibility through git history. v2 uses a protocol list sealed by hash and opened after `rtl-freeze-2` (D-31) |
+| **H1, H2, H3** | Sprint 2 headline demos (D-30): Linux enumerates Chameleon as a USB device; GDB debugs a RISC-V core through it; the Hardcaml chip in the browser |
 | **RTL agent / verification agent** | Two separate sessions. The verification agent never reads the RTL (differentiator D6) |
 | **Golden model** | The Python reference model the RTL is checked against cycle by cycle |
 
@@ -107,7 +108,8 @@ Full environment setup is in PLAN section 10.
 - **One udocker run at a time.** All runs share the `librelane` container. When one ends it unmounts the PDK under the others, which then fail with "does not exist" errors.
 - **Keep `SYNTH_STRATEGY` at `AREA 0`** and the 6 ns setup margin in `src/config.json`. The PDK default strategy makes the layout unroutable (D-26).
 - **Line endings:** `.gitattributes` forces LF. Shell scripts with CRLF fail inside WSL.
-- **The `viewer` job is still disabled** in `.github/workflows/gds.yaml`. It needs GitHub Pages turned on in the repo settings, which is the owner's call.
+- **The `viewer` job is still disabled** in `.github/workflows/gds.yaml`. It needs GitHub Pages, which the owner turns on by Dec 28 (remind them). Then re-enable it; the playground deploys to Pages too.
+- **Other entries are not a source.** Do not copy code, text or figures from other competition entries (PLAN rule 14). Do not name them in public files.
 - **Silicon behavior:** flops do not power up at 0, and a deselected Tiny Tapeout design loses state. Every register needs a reset value, and the host driver reloads after selecting the design.
 - **Sigrok oracle runs on `pysigrok`**, not `sigrok-cli` (no conda-forge build; AppImages clash with Ubuntu 26.04 glib). Import it as `sigrokdecode`. Load decoders through `chameleon.oracle.get_decoder`, because `sigrokdecode.get_decoder` breaks on Python 3.12.
 - **SRAM macro power** comes from the `Project.ExtendPowerStripes` step (`librelane_plugin_sram_pdn.py` and `odb_stripes.py` at the repo root, from TinyTapeout/ttihp-cmos5l-sram-example). LibreLane loads the plugin because it runs from the repo root. Keep `PDN_VPITCH` 44.96, `PDN_VSPACING` 3.52, `PDN_VOFFSET` 6.15 and the macro at x = 3.36 so stripes land on the macro's power columns. After a harden, check the `*-project-extendpowerstripes` log, LVS and the IR drop report.
