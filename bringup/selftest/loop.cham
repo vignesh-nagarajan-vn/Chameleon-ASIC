@@ -1,0 +1,11 @@
+.program loop
+    pull block
+    mov lsel, osr
+    lane mode 0x303  ; loop, sync, RX and TX
+    lane rx arm
+    pull block
+    out lane, 12     ; two idle bits, start, byte, stop
+    in lane, 8       ; sync consumes start, IN_RIGHT = 0
+    push block
+    lane mode 0
+    halt
