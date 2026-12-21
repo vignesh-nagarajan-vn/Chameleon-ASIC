@@ -11,6 +11,11 @@ test/lockstep/gen/engine_block.v:
 
     python scripts/mutate.py [count] [seed]
 
+MUTATE_TOP=core mutates the engine core (engine block plus both lanes) and
+runs the core lockstep tests instead; its report goes to
+docs/mutation-core.md. MUTATE_JOBS=n runs n mutants at a time, each in its
+own copy of the harness.
+
 Mutants run in a copy of test/lockstep (test/mutate_work), so the real
 harness is never touched. Prints a Markdown report and writes it to
 docs/mutation.md.
@@ -31,9 +36,12 @@ if not os.path.exists(os.path.join(ROOT, 'scripts', 'mutate.py')):
     ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 LOCKSTEP = os.path.join(ROOT, 'test', 'lockstep')
 # A private copy of the lockstep folder, so check.sh can run at the same time.
+CORE = os.environ.get('MUTATE_TOP') == 'core'
+JOBS = int(os.environ.get('MUTATE_JOBS', '1'))
 LOCK = os.path.join(ROOT, 'test', 'mutate_work')
-SRC = os.path.join(LOCK, 'gen', 'engine_block.v')
-REPORT = os.path.join(ROOT, 'docs', 'mutation.md')
+GEN = 'engine_core.v' if CORE else 'engine_block.v'
+SRC = os.path.join(LOCK, 'gen', GEN)
+REPORT = os.path.join(ROOT, 'docs', 'mutation-core.md' if CORE else 'mutation.md')
 TIMEOUT_S = 600
 
 ASSIGN = re.compile(r'^(\s*assign (_\d+) = )(.+);$')
@@ -80,25 +88,28 @@ def apply(lines, cand):
     return mutated, '%s: `%s` -> `%s`' % (m.group(2), rhs, new)
 
 
-def run_lockstep():
+def run_lockstep(lock=LOCK):
     """Return 'killed', 'survived' or 'invalid'."""
     for f in ('results.xml',):
-        p = os.path.join(LOCK, f)
+        p = os.path.join(lock, f)
         if os.path.exists(p):
             os.remove(p)
-    shutil.rmtree(os.path.join(LOCK, 'sim_build'), ignore_errors=True)
+    shutil.rmtree(os.path.join(lock, 'sim_build'), ignore_errors=True)
+    shutil.rmtree(os.path.join(lock, 'sim_build_core'), ignore_errors=True)
     # Every lockstep test, with a shorter random test (make passes a test
     # filter to a shell, so the knobs are simpler than a filter regex).
-    env = dict(os.environ, PWD=LOCK, LOCKSTEP_PROGRAMS='8', LOCKSTEP_CLOCKS='2000')
+    env = dict(os.environ, PWD=lock, LOCKSTEP_PROGRAMS='8', LOCKSTEP_CLOCKS='2000')
+    if CORE:
+        env['LOCKSTEP_TOP'] = 'core'
     try:
-        r = subprocess.run(['make', '-s'], cwd=LOCK, env=env, timeout=TIMEOUT_S,
+        r = subprocess.run(['make', '-s'], cwd=lock, env=env, timeout=TIMEOUT_S,
                            stdout=subprocess.PIPE, stderr=subprocess.STDOUT, text=True)
     except subprocess.TimeoutExpired:
         return 'killed', 'timeout'
     log = r.stdout
     m = re.search(r'TESTS=(\d+) PASS=(\d+) FAIL=(\d+)', log)
     if not m:
-        with open(os.path.join(ROOT, 'test', 'mutate_last.log'), 'w') as f:
+        with open(os.path.join(lock, '..', os.path.basename(lock) + '_last.log'), 'w') as f:
             f.write(log)
         return 'invalid', 'did not compile or run'
     tests, passed, failed = map(int, m.groups())
@@ -107,51 +118,86 @@ def run_lockstep():
     return 'survived', '%d tests passed' % tests
 
 
+def worker(k, jobs, lines, cands, count, results, lock_all):
+    """Run every jobs-th candidate from k in a private copy of the harness."""
+    lock = LOCK + '_%d' % k
+    shutil.rmtree(lock, ignore_errors=True)
+    shutil.copytree(LOCKSTEP, lock, ignore=shutil.ignore_patterns(
+        'sim_build*', 'results.xml', '__pycache__', '*.log'))
+    src = os.path.join(lock, 'gen', GEN)
+    try:
+        for idx in range(k, len(cands), jobs):
+            with lock_all:
+                if sum(1 for r in results if r) >= count:
+                    return
+            mutated, desc = apply(lines, cands[idx])
+            open(src, 'w').writelines(mutated)
+            t = time.time()
+            verdict, why = run_lockstep(lock)
+            if verdict == 'invalid':
+                continue
+            with lock_all:
+                if sum(1 for r in results if r) >= count:
+                    return
+                results[idx] = (cands[idx][1], desc, verdict, why, time.time() - t)
+                print('| %s | %s | %s | %s |' % results[idx][:4], flush=True)
+                write_report(results, count, SEED, len(cands))
+    finally:
+        shutil.rmtree(lock, ignore_errors=True)
+
+
 def main():
+    import threading
     count = int(sys.argv[1]) if len(sys.argv) > 1 else 40
     seed = int(sys.argv[2]) if len(sys.argv) > 2 else 1
-    shutil.rmtree(LOCK, ignore_errors=True)
-    shutil.copytree(LOCKSTEP, LOCK, ignore=shutil.ignore_patterns(
-        'sim_build', 'results.xml', '__pycache__', '*.log'))
-    lines = open(SRC).readlines()
+    global SEED
+    SEED = seed
+    lines = open(os.path.join(LOCKSTEP, 'gen', GEN)).readlines()
     cands = candidates(lines)
     rng = random.Random(seed)
     rng.shuffle(cands)
-    rows, killed, survived = [], 0, 0
+    shutil.rmtree(LOCK, ignore_errors=True)
+    shutil.copytree(LOCKSTEP, LOCK, ignore=shutil.ignore_patterns(
+        'sim_build*', 'results.xml', '__pycache__', '*.log'))
     try:
         base, why = run_lockstep()
         assert base == 'survived', 'unmutated run must pass: ' + why
-        for cand in cands:
-            if killed + survived >= count:
-                break
-            mutated, desc = apply(lines, cand)
-            open(SRC, 'w').writelines(mutated)
-            t = time.time()
-            verdict, why = run_lockstep()
-            if verdict == 'invalid':
-                continue
-            killed += verdict == 'killed'
-            survived += verdict == 'survived'
-            rows.append('| %d | %s | %s | %s | %s | %.0f s |' % (
-                killed + survived, cand[1], desc, verdict, why, time.time() - t))
-            print(rows[-1], flush=True)
     finally:
         shutil.rmtree(LOCK, ignore_errors=True)
-    total = killed + survived
+    results = [None] * len(cands)
+    lock_all = threading.Lock()
+    threads = [threading.Thread(target=worker, args=(k, JOBS, lines, cands, count, results, lock_all))
+               for k in range(JOBS)]
+    for th in threads:
+        th.start()
+    for th in threads:
+        th.join()
+    write_report(results, count, seed, len(cands), final=True)
+
+
+def write_report(results, count, seed, ncands, final=False):
+    done = [r for r in results if r]
+    killed = sum(r[2] == 'killed' for r in done)
+    total = len(done)
+    rows = ['| %d | %s | %s | %s | %s | %.0f s |' % ((n + 1,) + r) for n, r in enumerate(done)]
+    what = 'engine core (engine block and both lanes)' if CORE else 'engine block'
+    tests = 'core lockstep tests' if CORE else 'lockstep tests'
     report = [
-        '# Mutation run: engine block against the golden model', '',
-        'Generated by `scripts/mutate.py %d %d`. Each mutant changes one '
-        'operator in the generated engine block Verilog (%d candidate sites) '
-        'and runs the lockstep tests against the golden model (the random test with 8 programs of 2,000 clocks). '
+        '# Mutation run: %s against the golden model' % what, '',
+        'Generated by `%sscripts/mutate.py %d %d`. Each mutant changes one '
+        'operator in the generated %s Verilog (%d candidate sites) '
+        'and runs the %s against the golden model (the random test with 8 programs of 2,000 clocks). '
         'Killed: a test failed or the run timed out. Survived: every test '
-        'passed.' % (count, seed, len(cands)), '',
+        'passed.' % ('MUTATE_TOP=core ' if CORE else '', count, seed, what, ncands, tests)
+        + ('' if final else ' **Run in progress.**'), '',
         '**Killed %d of %d (%.0f%%).**' % (killed, total, 100.0 * killed / max(total, 1)), '',
         '| # | Operator | Change | Verdict | Detail | Time |',
         '|---|---|---|---|---|---|',
     ] + rows
     text = '\n'.join(report) + '\n'
     open(REPORT, 'w').write(text)
-    print(text)
+    if final:
+        print(text)
 
 
 if __name__ == '__main__':

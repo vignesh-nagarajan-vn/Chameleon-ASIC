@@ -310,7 +310,7 @@ If `inc` names a register that `LD` also loads (for example `ld x, [x++]`), the 
 - The memory access takes the clock of the engine's next fetch: issue in slot clock `s`, access in clock `s + 2` (architecture.md section 2). Nothing else waits for it, so every engine stays cycle-exact.
 - `LD` changes its register, and `inc` its index register, on the completion tick. Before that tick, both keep their old values.
 - `ST` changes the memory word at the end of clock `s + 2`. Any fetch or `LD` in a later clock, by any engine, sees the new word. This includes the writing engine's own next instruction, so self-modifying code is well defined.
-- Side-set applies on both ticks (R3). Between the ticks, STATUS shows the engine as stalled. The trace port marks the issue at tick `t` and the retire at tick `t + 1`.
+- Side-set applies on both ticks (R3). Between the ticks, STATUS shows the engine as stalled, and `PC` stays on the instruction until the completion tick, as debug `PC` and the trace port show (RTL-02). The completion tick acts on the instruction as it issued; a write to its word between the ticks does not change it (RTL-03). The trace port marks the issue at tick `t` and the retire at tick `t + 1`.
 - **Commands between the ticks.** A stop before the completion tick freezes the engine as for any stall (R16). Resume completes the instruction: `LD` writes the word it read in clock `s + 2`, held across the stop. A start abandons the completion.
 - Commands act only at slot clocks, so the access in clock `s + 2` always happens once the instruction has issued. An `ST` write is never undone.
 - **Faults.** A reserved `reg` or `base` halts with `ILLEGAL` and has no effect (R4). No memory access happens.

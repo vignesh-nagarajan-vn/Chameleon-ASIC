@@ -8,7 +8,9 @@
    generate.exe engine_fifo   One engine FIFO (2 x 32), for the area breakdown.
    generate.exe engine_core   The engine block with its two lanes. Not part of
                               the chip yet.
-   generate.exe lane          One lane. *)
+   generate.exe lane          One lane.
+   generate.exe crossbar      The pin crossbar alone, for formal proofs.
+   generate.exe host_spi      The host SPI interface alone, for formal proofs. *)
 
 open! Core
 open! Hardcaml
@@ -46,6 +48,16 @@ let () =
   | [ "engine_fifo" ] ->
     let module C = Circuit.With_interface (Engine_fifo.I) (Engine_fifo.O) in
     let circuit = C.create_exn ~name:"chameleon_engine_fifo" Engine_fifo.create in
+    print_string header;
+    Rtl.print Verilog circuit
+  | [ "crossbar" ] ->
+    let module C = Circuit.With_interface (Crossbar.I) (Crossbar.O) in
+    let circuit = C.create_exn ~name:"chameleon_crossbar" Crossbar.create in
+    print_string header;
+    Rtl.print Verilog circuit
+  | [ "host_spi" ] ->
+    let module C = Circuit.With_interface (Host_spi.I) (Host_spi.O) in
+    let circuit = C.create_exn ~name:"chameleon_host_spi" Host_spi.create in
     print_string header;
     Rtl.print Verilog circuit
   | args -> raise_s [%message "unknown arguments" (args : string list)]

@@ -34,7 +34,7 @@ test/chip/sim_build/
 test/chip/results.xml
 test/chip/sim_build.log
 test/chip/__pycache__/
-test/mutate_work/
+test/mutate_work*/
 test/mutate_last.log
 test/lockstep/sim_build_core/
 test/lockstep/results_core.xml
