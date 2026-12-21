@@ -287,21 +287,23 @@ def test_emit_waits_and_blocks_a_second_emit():
 
 
 def test_bits_after_emit_not_fed():
+    # CRC16/USB without the final XOR, so the register shows on the line.
+    p = dict(CRC16_USB, xorout=0)
     r = Rig(TX_EN | CRC_TX)
-    set_preset(r.lane, 0, CRC16_USB)
+    set_preset(r.lane, 0, p)
     r.lane.crc_reset(1)
-    r.feed_bits(lsb_bits(CHECK))
+    data = lsb_bits(CHECK)
+    r.feed_bits(data)
     r.lane.crc_emit()
     r.step()
     r.feed_bits(lsb_bits(b'\xA5\x5A'))
     r.run(80)
-    r.lane.crc_emit()                  # same register: not fed since
+    r.lane.crc_emit()                  # not fed since, and 0 (V-42)
     r.run(60)
-    crc = [(0xB4C8 >> i) & 1 for i in range(16)]
     line = r.symbols(1, 72 + 16 + 16 + 16)
-    assert line[72:88] == crc
+    assert line[72:88] == crc_ref_bits(data, p)
     assert line[88:104] == lsb_bits(b'\xA5\x5A')
-    assert line[104:120] == crc
+    assert line[104:120] == [0] * 16
 
 
 def test_tx_reset_marker_waits_for_queued_packet():
@@ -651,6 +653,28 @@ def test_tx_preset_waits_for_its_bit():
     r.lane.crc_emit()
     r.run(60)
     assert r.symbols(1, 8 + 16)[8:] == crc_ref_bits(a, CRC16_USB)
+
+
+def test_emit_leaves_the_tx_crc_at_zero():
+    # V-42 (RTL): a second emit with no TX reset between sends the final
+    # XOR alone, because the first emit shifted the CRC out.
+    p = dict(CRC5_USB, xorout=left(0b01101, 5))
+    r = Rig(TX_EN | CRC_TX)
+    set_preset(r.lane, 0, p)
+    a = [1, 1, 1]
+    r.lane.crc_reset(1)
+    r.lane.push_tx(0b111, 3)
+    r.lane.crc_emit()
+    r.step()
+    r.run(40)
+    r.lane.crc_emit()
+    r.run(40)
+    line = r.symbols(1, 40)
+    assert line[3:8] == crc_ref_bits(a, p)
+    rest = line[8:]
+    while rest and rest[0] == 1:        # the idle line between the emits
+        rest = rest[1:]
+    assert rest[:5] == [0, 1, 1, 0, 1]
 
 
 def test_rx_reset_does_not_change_tx_preset():
