@@ -49,6 +49,9 @@ cat > "$ROOT/init" <<'EOF'
 #!/bin/busybox sh
 /bin/busybox --install -s /bin
 mount -t proc proc /proc; mount -t sysfs sys /sys; mount -t devtmpfs dev /dev
+# Open tty1 before the keyboard exists: a terminal nobody has open drops
+# its input, and a slow device can type before the checks below are done.
+exec 3</dev/tty1
 for m in hid usbhid hid-generic; do insmod /mod/$m.ko; done
 echo "H1: waiting for the keyboard"
 for i in $(seq 1 600); do
@@ -62,7 +65,7 @@ echo "H1: device $(cat $dev/idVendor):$(cat $dev/idProduct) speed $(cat $dev/spe
 echo "H1: manufacturer '$(cat $dev/manufacturer)' product '$(cat $dev/product)'"
 echo "H1: driver $(basename $(readlink $dev/*:1.0/driver))"
 dmesg | grep -E 'usb |input:|hid-generic' | sed 's/^/H1: dmesg /'
-line=$(timeout 30 head -n 1 /dev/tty1)
+line=$(timeout 30 head -n 1 <&3)
 echo "H1: RESULT typed '$line'"
 poweroff -f
 EOF

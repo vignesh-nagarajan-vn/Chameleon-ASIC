@@ -174,6 +174,9 @@ class Mcu:
                     break
                 words, self.pending = self.pending[:n], self.pending[n:]
                 await self._record(words[-1], words[:-1])
+            # Records first, then the reset: records read now came before
+            # it, and the host's reset recovery keeps new ones from coming
+            # before the MCU has seen the reset (pins.PinBus.reset).
             flags = (await spi.read(host.global_addr(host.G_FLAGS)))[0]
             if flags & F_RESET:
                 await self._bus_reset()

@@ -177,11 +177,15 @@ class PinBus:
         self.packets.append(list(packet))
         return packet
 
-    async def reset(self):
+    async def reset(self, recovery_bits=200):
         await self._wait_idle()
         self._log('host', 'bus reset')
         self.drive(link.SE0)
         await ClockCycles(self.dut.clk, 20 * self.period)
         self.pins.release()
+        # Reset recovery: a host waits 10 ms before the next packet (USB 2.0
+        # 7.1.7.3). Shortened to 200 bit times here, enough for the MCU to
+        # see the reset before the next request.
+        await ClockCycles(self.dut.clk, recovery_bits * self.period)
 
 
