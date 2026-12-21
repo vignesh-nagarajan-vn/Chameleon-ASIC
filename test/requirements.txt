@@ -1,2 +1,6 @@
 pytest==8.4.2
 cocotb==2.1.0
+# sigrok protocol decoders, the outside judge in the chip tests (test-only, GPLv3, not vendored).
+# Without them the sigrok checks skip, so CI must install them.
+pysigrok==0.4.2
+pysigrok-libsigrokdecode==0.0.2
