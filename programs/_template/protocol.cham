@@ -1,0 +1,15 @@
+; <Protocol> <role>: sealed list #<n>, sigrok decoder `<sigrok id>`
+; (docs/prereg.md). Copy this folder to programs/<sigrok id>/.
+; Pins: engine pin 0 is <line>, pin 1 is <line>. Say which are open drain.
+; Host words: TX <layout, bit 0 first or bit 31 first>; RX <layout>.
+; Config: DIV <value> (<ticks per bit> at <rate>), OUT_BASE, IN_BASE,
+; OUT_RIGHT, IN_RIGHT, PULL_BITS, PUSH_BITS, AUTOPULL, AUTOPUSH.
+; This placeholder sends each TX byte MSB first on pin 0, 4 ticks a bit.
+.program template
+.wrap_target
+    pull block
+    set x, 7
+bit:
+    out pins, 1 [3]
+    jmp x--, bit
+.wrap
