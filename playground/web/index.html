@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Chameleon · UART playground</title>
+<title>Chameleon · Playground</title>
 <link rel="stylesheet" href="style.css">
 <script type="module" src="app.js"></script>
 </head>
@@ -17,21 +17,29 @@
     </svg>
     Chameleon <span>Playground</span>
   </div>
+  <nav class="links"><a href="images/">Figures</a>
   <a href="https://github.com/vignesh-nagarajan-vn/Chameleon-ASIC" target="_blank" rel="noopener">
     <svg class="icon" viewBox="0 0 24 24"><path d="m8 6-6 6 6 6m8-12 6 6-6 6M14 3l-4 18"/></svg> GitHub
     <svg class="icon small" viewBox="0 0 24 24"><path d="M5 19 19 5M6 5h13v13"/></svg>
-  </a>
+  </a></nav>
 </div></header>
 <main class="wrap">
   <div class="intro">
-    <div><h1>UART transmitter</h1>
-    <p>Send bytes through the Hardcaml chip and inspect the output pin, clock by clock.</p></div>
+    <div><h1 id="title">UART transmitter</h1>
+    <p id="blurb">Send bytes through the Hardcaml chip and inspect the output pin, clock by clock.</p></div>
     <div id="status" role="status">Starting Cyclesim</div>
   </div>
+  <nav class="tabs" id="tabs" aria-label="Examples">
+    <button data-example="uart" aria-pressed="true">UART TX</button>
+    <button data-example="hex" aria-pressed="false">Hex table <span>LD, ST</span></button>
+    <button data-example="i2c" aria-pressed="false">I2C read</button>
+    <button data-example="capture" aria-pressed="false">Capture, replay <span>LD, ST</span></button>
+  </nav>
   <section class="bench">
     <form id="settings" class="panel">
       <h2><svg class="icon" viewBox="0 0 24 24"><path d="M3 7h4m4 0h10M3 17h10m4 0h4"/><circle cx="9" cy="7" r="2.5"/><circle cx="15" cy="17" r="2.5"/></svg> Configuration</h2>
       <fieldset id="fields" disabled>
+       <div class="opts" data-for="uart">
         <label for="bytes">Payload <span>HEX</span></label>
         <div class="inputrow">
           <input id="bytes" value="55 A3" maxlength="5" spellcheck="false" autocomplete="off" required aria-describedby="hint">
@@ -44,13 +52,35 @@
         <select id="baud"></select>
         <label for="pin">TX output pin</label>
         <select id="pin"></select>
+       </div>
+       <div class="opts" data-for="hex" hidden>
+        <label for="values">Values <span>16-BIT HEX</span></label>
+        <input id="values" value="BEEF 2026" maxlength="9" spellcheck="false" autocomplete="off" aria-describedby="hexhint">
+        <small id="hexhint">One or two values. Engine 0 looks up each digit with LD and counts the values with ST.</small>
+        <label for="hexbaud">Baud rate</label>
+        <select id="hexbaud"></select>
+        <small>TX is uo_out[0].</small>
+       </div>
+       <div class="opts" data-for="i2c" hidden>
+        <label for="reg">Register <span>HEX</span></label>
+        <input id="reg" value="00" maxlength="2" spellcheck="false" autocomplete="off" aria-describedby="reghint">
+        <small id="reghint">Engine 1 writes this pointer to the target at 0x50, then reads after a repeated START.</small>
+        <label for="count">Bytes to read</label>
+        <select id="count"><option>1</option><option selected>2</option><option>3</option></select>
+        <small>SCL on uio[0], SDA on uio[1], about 375 kHz. The target model stretches SCL before each byte it sends.</small>
+       </div>
+       <div class="opts" data-for="capture" hidden>
+        <label for="text">UART text <span>ASCII</span></label>
+        <input id="text" value="Hi" maxlength="2" spellcheck="false" autocomplete="off" aria-describedby="texthint">
+        <small id="texthint">One or two characters at 1 Mbaud on ui_in[0]. Engine 2 stores samples with ST; engine 0 plays them on uo_out[0] with LD.</small>
+       </div>
         <button type="submit" class="run"><svg viewBox="0 0 16 16" width="16" height="16"><path fill="currentColor" d="M3 2Q3 1 4 1.5L14 7.5Q15 8 14 8.5L4 14.5Q3 15 3 14Z"/></svg>Run simulation</button>
       </fieldset>
     </form>
     <article class="panel analyzer">
       <div class="toolbar">
         <h2><svg class="icon" viewBox="0 0 24 24"><path d="M2 15h5V6h6v12h5V9h4"/></svg> Pin waveforms</h2>
-        <div class="modes">
+        <div class="modes" id="modes">
           <button id="uart" aria-pressed="true">UART TX</button>
           <button id="spi" aria-pressed="false">Host SPI</button>
         </div>
@@ -58,15 +88,15 @@
       </div>
       <div class="scope">
         <div class="scopehead"><strong id="signal">TX</strong><span id="scale"></span></div>
-        <div id="plot"><canvas id="trace" tabindex="0" aria-label="Pin samples. Use arrow keys to move the cursor."></canvas></div>
+        <div id="plot"><canvas id="trace" tabindex="0" aria-label="Pin samples. Use arrow keys to move the cursor."></canvas><canvas id="logic" tabindex="0" hidden aria-label="Bus samples. Use arrow keys to move the cursor."></canvas></div>
         <div class="readout"><span id="cursor">Waiting for samples</span><span id="window"></span></div>
-        <div id="loading"><span></span><b>Starting Cyclesim</b></div>
+        <div id="loading"><span></span><b>Starting Cyclesim</b><i class="progress" id="progress"></i></div>
       </div>
-      <div class="frames"><h3>Decoded bytes</h3><div id="decoded"></div><span id="format">8N1 · LSB first</span></div>
+      <div class="frames"><h3 id="decodedtitle">Decoded bytes</h3><div id="decoded"></div><span id="format">8N1 · LSB first</span></div>
     </article>
   </section>
   <section class="panel source">
-    <div class="toolbar"><h2><svg class="icon" viewBox="0 0 24 24"><path d="m8 6-6 6 6 6m8-12 6 6-6 6M14 3l-4 18"/></svg> uart_tx.cham</h2><span>Engine 0</span><span>60 MHz</span>
+    <div class="toolbar"><h2><svg class="icon" viewBox="0 0 24 24"><path d="m8 6-6 6 6 6m8-12 6 6-6 6M14 3l-4 18"/></svg> <span id="file">uart_tx.cham</span></h2><span id="engines">Engine 0</span><span>60 MHz</span>
       <button id="toggle" aria-controls="listing" aria-expanded="true">Hide source</button>
     </div>
     <pre id="listing"></pre>

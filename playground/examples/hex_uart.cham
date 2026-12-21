@@ -1,0 +1,48 @@
+; Hex printer (v1.4 LD and ST): prints each 16-bit TX word as four hex
+; digits on a UART line, 8N1, LSB first. Each digit is looked up with LD in
+; the `digits` table in program memory. After each word, ST adds one to the
+; `printed` counter, which the host reads through the program memory window.
+; One tick = a quarter bit: DIV = 60e6 / (4 * 4 * baud) slots.
+; Config: OUT_RIGHT = 0, PULL_BITS = 16. TX is engine pin 0.
+.program hex_uart
+    set pins, 1, 1             ; idle high
+    set pindirs, 1, 1
+.wrap_target
+    pull block                 ; value in OSR bits 31:16, 16 bits left
+digit:
+    out x, 4                   ; next digit, most significant first
+    ld y, [x + digits]         ; table lookup: ASCII code (2 ticks)
+    or y, 0x100                ; stop bit above the 8 data bits
+    set pins, 1, 0 [1]         ; start bit: 4 ticks with the next shr and jmp
+bit:
+    shr y, 1                   ; C = next bit; Z once the stop bit is out
+    jmp !c, zero
+    set pins, 1, 1             ; a 1: shr, jmp, set, jmp = 4 ticks
+    jmp !z, bit
+    jmp !osre, digit           ; stop bit done: next digit, if any
+    ld x, [printed]            ; count the word in program memory
+    add x, 1
+    st x, [printed]
+.wrap
+zero:
+    set pins, 1, 0             ; a 0: shr, jmp, set, jmp = 4 ticks
+    jmp bit                    ; never the last bit: that is the stop bit
+digits:
+    .word 0x30                 ; '0'
+    .word 0x31
+    .word 0x32
+    .word 0x33
+    .word 0x34
+    .word 0x35
+    .word 0x36
+    .word 0x37
+    .word 0x38
+    .word 0x39
+    .word 0x41                 ; 'A'
+    .word 0x42
+    .word 0x43
+    .word 0x44
+    .word 0x45
+    .word 0x46
+printed:
+    .word 0

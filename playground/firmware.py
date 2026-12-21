@@ -5,6 +5,13 @@ from pathlib import Path
 from chameleon import asm, host
 
 SOURCE = Path("programs/uart_tx/uart_tx.cham")
+HEX = Path("playground/examples/hex_uart.cham")
+I2C = Path("programs/i2c_controller/i2c_transfer.cham")
+CAPTURE = Path("programs/capture_replay/capture.cham")
+REPLAY = Path("programs/capture_replay/replay.cham")
+I2C_DIV = 0x500        # 20 clocks a tick, SCL about 375 kHz
+CAPTURE_DIV = 0x100    # one sample every 16 clocks
+BUFFER = 0x200         # capture buffer, clear of both programs
 HZ = 60_000_000
 RATES = (1_000_000, 500_000, 250_000, 115_200)
 
@@ -29,5 +36,68 @@ def image():
     }
 
 
+def start(engine):
+    return host.write_frame(host.engine_addr(engine, host.CONTROL), [host.CTRL_START])
+
+
+def hex_uart():
+    """v1.4 LD and ST: a digit table and a counter in program memory."""
+    program, = asm.assemble_file(HEX)
+    config = {}
+    for rate in RATES:
+        div = round(HZ / (16 * rate) * 256)
+        words = host.cfg_words(program.config(), div, out_right=False, pull_bits=16)
+        config[rate] = {"div": div,
+                        "frame": host.write_frame(host.engine_addr(0, host.CFG0), words)}
+    return {
+        "files": [{"name": HEX.name, "source": HEX.read_text()}],
+        "load": host.write_frame(program.base, program.words),
+        "config": config, "start": start(0),
+        "tx_fifo": host.engine_addr(0, host.TX_FIFO),
+        "printed": program.labels["printed"],
+    }
+
+
+def i2c():
+    """i2c_transfer on engine 1: SCL on uio[0], SDA on uio[1], read back on
+    ui_in[1:0] (the reset crossbar map)."""
+    program, = asm.assemble_file(I2C)
+    words = host.cfg_words(program.config(), I2C_DIV, out_right=False,
+                           in_right=False, pull_bits=16, out_base=1, in_base=1)
+    return {
+        "files": [{"name": I2C.name, "source": I2C.read_text()}],
+        "load": host.write_frame(program.base, program.words),
+        "config": host.write_frame(host.engine_addr(1, host.CFG0), words),
+        "start": start(1), "div": I2C_DIV,
+        "tx_fifo": host.engine_addr(1, host.TX_FIFO),
+        "rx_fifo": host.engine_addr(1, host.RX_FIFO),
+        "fifo_status": host.engine_addr(1, host.FIFO_STATUS),
+    }
+
+
+def capture_replay():
+    """Engine 2 captures ui_in[0] with ST, engine 0 replays it with LD."""
+    cap, = asm.assemble_file(CAPTURE)
+    rep, = asm.assemble_file(REPLAY, base=len(cap.words))
+    cap_cfg = host.cfg_words(cap.config(), CAPTURE_DIV, out_right=False,
+                             in_right=False, in_base=0)
+    rep_cfg = host.cfg_words(rep.config(), CAPTURE_DIV, out_right=False,
+                             out_base=0)
+    return {
+        "files": [{"name": CAPTURE.name, "source": CAPTURE.read_text()},
+                  {"name": REPLAY.name, "source": REPLAY.read_text()}],
+        "load": host.write_frame(0, cap.words + rep.words),
+        "capture_config": host.write_frame(host.engine_addr(2, host.CFG0), cap_cfg),
+        "replay_config": host.write_frame(host.engine_addr(0, host.CFG0), rep_cfg),
+        "capture_start": start(2), "replay_start": start(0),
+        "capture_fifo": host.engine_addr(2, host.TX_FIFO),
+        "replay_fifo": host.engine_addr(0, host.TX_FIFO),
+        "irq_mask": host.global_addr(host.G_IRQ_MASK),
+        "buffer": BUFFER, "period": 16 * CAPTURE_DIV // 0x100,
+    }
+
+
 if __name__ == "__main__":
-    Path("playground/dist/program.json").write_text(json.dumps(image()) + "\n")
+    data = image()
+    data["examples"] = {"hex": hex_uart(), "i2c": i2c(), "capture": capture_replay()}
+    Path("playground/dist/program.json").write_text(json.dumps(data) + "\n")

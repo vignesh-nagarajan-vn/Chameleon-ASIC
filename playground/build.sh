@@ -9,4 +9,4 @@ cp -R hw/src "$build/src"
 mkdir -p playground/dist
 install -m 644 "$build/_build/default/chip_js.bc.js" playground/dist/chip.js
 PYTHONPATH=tools python3 playground/firmware.py
-cp playground/simulate.mjs playground/web/* playground/dist/
+cp playground/simulate.mjs playground/host.mjs playground/decode.mjs playground/examples.mjs playground/web/* playground/dist/

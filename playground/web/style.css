@@ -69,11 +69,25 @@ canvas{position:absolute;width:100%;height:100%;cursor:crosshair;touch-action:pa
 #format,.source .toolbar span,footer{font-size:13px;color:var(--muted)}
 #format{margin-left:auto}
 .source{margin-top:22px}
+.links{display:flex;gap:22px}
+.tabs{display:flex;flex-wrap:wrap;gap:8px;margin:0 0 18px}
+.tabs button{border:1px solid var(--line);background:white;height:38px;padding:0 15px;font-size:14px}
+.tabs button span{font:500 11px var(--mono);color:var(--muted)}
+.tabs [aria-pressed=true]{border-color:#b5acf8;color:#493ac4;background:#f0eeff}
+.opts{display:contents}.opts[hidden],canvas[hidden],.modes[hidden]{display:none}
+#decoded{flex-wrap:wrap}
+#decoded .ev{font:600 13px var(--mono);padding:6px 10px;border:1px solid var(--line);border-radius:7px}
+#decoded .nack{color:#c62846}
+.progress{font:12px var(--mono);color:#acb8d2}
+pre .file{color:#939cb0;padding:12px 0 4px 74px}
 .source h2{margin:0;font:600 15px var(--mono)}
+.source .toolbar h2 span{border:none;padding:0;color:inherit;font-size:inherit}
+#text{text-transform:none}
 .source .toolbar span{padding-left:14px;border-left:1px solid var(--line)}
 #toggle{margin-left:auto;color:var(--accent);font-size:13px}
 pre{margin:0;padding:15px 0 21px;overflow:auto;font:14px/1.7 var(--mono);tab-size:4}
 pre div{display:flex}
+pre code{font:inherit;white-space:pre}
 pre i{color:#939cb0;min-width:54px;text-align:right;padding-right:20px;font-style:normal;user-select:none}
 pre b{color:#5948cf}
 pre em{font-style:normal;color:#137b71}
@@ -86,6 +100,7 @@ footer{padding:22px 2px 32px;gap:6px}
  .scopehead,.readout{padding:16px;font-size:12px}
 }
 @media(max-width:760px){
+ .opts input{grid-column:1/-1}
  .bench{grid-template-columns:1fr}.intro{margin:22px 0 18px;gap:10px}
  .bar{height:60px}.brand span,.source .toolbar span{display:none}
  fieldset{display:grid;grid-template-columns:1fr 1fr;gap:7px 14px}
