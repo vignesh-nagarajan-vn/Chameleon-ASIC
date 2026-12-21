@@ -14,7 +14,7 @@ module I = struct
     { core : 'a Engine_block.I.t [@rtlprefix ""]
     ; lcfg_we : 'a
     ; lcfg_lane : 'a
-    ; lcfg_addr : 'a [@bits 3]
+    ; lcfg_addr : 'a [@bits 4]
     ; lcfg_data : 'a [@bits 32]
     ; lane_rx_p : 'a [@bits 2]
     ; lane_rx_n : 'a [@bits 2]

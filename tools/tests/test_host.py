@@ -92,8 +92,27 @@ def test_lane_addresses_and_words():
     assert host.lane_sync(0b10, 2) == 0x0003_0002
     with pytest.raises(ValueError):
         host.lane_addr(2, 0)
+    for bad in (7, 13):
+        with pytest.raises(ValueError):
+            host.lane_addr(0, bad)
+
+
+def test_lane_crc_preset_b_words():
+    # v1.4: preset B at LCFG8-LCFG12 (architecture.md 3.1).
+    assert host.lane_addr(1, host.L_CRC_CTRL_B) == 0x128C
+    assert host.crc_left(16, 0x8005) == 0x8005_0000
+    assert host.crc_left(5, 0x05) == 0x2800_0000
+    assert host.crc_left(32, 0x04C11DB7) == 0x04C11DB7
+    assert host.lane_crc_preset('b', 16, 0x8005, 0xFFFF, 0xFFFF, 0x800D, refout=True) == [
+        (8, 0x8005_0000), (9, 0xFFFF_0000), (10, 0xFFFF_0000), (11, 0x800D_0000), (12, 0x30)]
+    assert host.lane_crc_preset('a', 5, 0x05, 0x1F, 0x1F, 0x0C) == [
+        (1, 0x2800_0000), (2, 0xF800_0000), (3, 0xF800_0000), (4, 0x6000_0000)]
+    assert host.lane_crc_preset('b', 32, 1, 0, 0)[-1] == (12, 0)
+    assert host.lane_ctrl(crc_width=5, refout=True, stuff_n=6, idle_bits=8) == 0x0008_0625
     with pytest.raises(ValueError):
-        host.lane_addr(0, 8)
+        host.lane_crc_preset('c', 16, 0, 0, 0)
+    with pytest.raises(ValueError):
+        host.crc_left(0, 1)
 
 
 def test_can_words_line_order():

@@ -83,7 +83,7 @@ module Bus_sys = struct
         { Engine_core.I.core = ebi
         ; lcfg_we = gnd
         ; lcfg_lane = gnd
-        ; lcfg_addr = zero 3
+        ; lcfg_addr = zero 4
         ; lcfg_data = zero 32
         ; lane_rx_p = zero 2
         ; lane_rx_n = zero 2
@@ -177,7 +177,7 @@ let%expect_test "ID, unmapped and config registers" =
   show sim "CFG3 e2" (eng 2 3);
   show sim "CFG1 e1" (eng 1 1);
   [%expect {|
-    ID           43480001
+    ID           43480002
     unmapped     00000000
     crossbar     00000000
     CFG1 reset   03ff0000

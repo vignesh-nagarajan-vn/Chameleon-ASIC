@@ -101,7 +101,7 @@ module Lane_cmd = struct
     ; rx_n : 'a [@bits 6]
     ; mode_we : 'a
     ; mode : 'a [@bits 15]
-    ; crc_reset : 'a [@bits 2]
+    ; crc_reset : 'a [@bits 3] (* 0 TX, 1 RX, 2 preset B (v1.4) *)
     ; crc_emit : 'a
     ; line_we : 'a
     ; line : 'a [@bits 2]
@@ -588,7 +588,7 @@ let step
                  lane_sub
                  [ of_int ~width:3 lane_sel, [ nx.lsel <-- bit instr 0 ]
                  ; of_int ~width:3 lane_mode, [ lc.mode_we <--. 1; lc.mode <-- select instr 14 0 ]
-                 ; of_int ~width:3 lane_crc_reset, [ lc.crc_reset <-- select instr 1 0 ]
+                 ; of_int ~width:3 lane_crc_reset, [ lc.crc_reset <-- select instr 2 0 ]
                  ; of_int ~width:3 lane_crc_emit, [ lc.crc_emit <--. 1 ]
                  ; of_int ~width:3 lane_line, [ lc.line_we <--. 1; lc.line <-- select instr 1 0 ]
                  ; of_int ~width:3 lane_rx_arm, [ lc.rx_arm <--. 1 ]

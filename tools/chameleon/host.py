@@ -10,7 +10,9 @@ MOSI byte.
 CMD_WRITE = 0x01
 CMD_READ = 0x02
 
-ID = 0x4348_0001
+# "CH" and interface version 2: the v1.4 chip (host-interface.md 3.3). The
+# rtl-freeze chip reads 0x4348_0001.
+ID = 0x4348_0002
 
 # Program memory, word addresses 0x0000-0x03FF.
 PM_WORDS = 1024
@@ -44,6 +46,10 @@ X_LANE_IN = XBAR + 0x14
 LANE = 0x1200
 L_DIV, L_CRC_POLY, L_CRC_INIT, L_CRC_XOROUT, L_CRC_RESIDUE = 0, 1, 2, 3, 4
 L_CTRL, L_SYNC = 5, 6
+# CRC preset B (v1.4, D-28): poly, init, final XOR and residue at 8 to 11 in
+# preset A's layout, width and output reflection at 12.
+L_CRC_POLY_B, L_CRC_INIT_B, L_CRC_XOROUT_B, L_CRC_RESIDUE_B, L_CRC_CTRL_B = 8, 9, 10, 11, 12
+LANE_REGS = 13  # LCFG0 to LCFG12
 FILTER_CODES = {0: 0, 1: 1, 2: 2, 4: 3, 8: 4}  # clocks: register code
 
 HOST_STATUS_PM_BUSY = 1 << 0
@@ -104,7 +110,41 @@ def src_lane(lane, n=False):
 
 
 def lane_addr(lane, offset):
-    return LANE + 0x80 * _check('lane', lane, 2) + _check('lane register', offset, 8)
+    if offset == 7:
+        raise ValueError('lane register 7 is reserved')
+    return LANE + 0x80 * _check('lane', lane, 2) + _check('lane register', offset, LANE_REGS)
+
+
+def crc_left(width, value):
+    """A catalogue CRC value (poly, init, final XOR, residue) in the lane's
+    left-aligned register form (architecture.md 4.5)."""
+    _check('CRC width', width - 1, 32)
+    return (value << (32 - width)) & 0xFFFF_FFFF
+
+
+def lane_crc_preset(preset, width, poly, init, xorout, residue=0, refout=False):
+    """(offset, word) pairs for one CRC preset, 'a' or 'b', from catalogue
+    values. Preset A keeps its width and reflection in LCFG5 with the stuffing
+    and idle settings, so for A use lane_ctrl() for that register."""
+    regs = {'a': (L_CRC_POLY, L_CRC_INIT, L_CRC_XOROUT, L_CRC_RESIDUE),
+            'b': (L_CRC_POLY_B, L_CRC_INIT_B, L_CRC_XOROUT_B, L_CRC_RESIDUE_B)}
+    if preset not in regs:
+        raise ValueError('CRC preset must be a or b')
+    pairs = [(off, crc_left(width, v))
+             for off, v in zip(regs[preset], (poly, init, xorout, residue))]
+    if preset == 'b':
+        pairs.append((L_CRC_CTRL_B, (width & 31) | int(refout) << 5))
+    return pairs
+
+
+def lane_ctrl(crc_width=0, refout=False, stuff_n=0, stuff_kind=0, idle_bits=0):
+    """LCFG5: preset A's width and reflection, stuffing and RX idle bits."""
+    _check('CRC width', crc_width, 33)
+    _check('stuff run', stuff_n, 16)
+    _check('stuff kind', stuff_kind, 4)
+    _check('idle bits', idle_bits, 256)
+    return ((crc_width & 31) | int(refout) << 5 | stuff_n << 8 | stuff_kind << 12
+            | idle_bits << 16)
 
 
 def lane_input_selects(lane0_p=None, lane0_n=None, lane1_p=None, lane1_n=None):
