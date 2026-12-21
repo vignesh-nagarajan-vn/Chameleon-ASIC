@@ -15,6 +15,12 @@
    (docs/ai-log.md, 2026-12-19). Pins, sticky bits and FIFOs stay in place,
    because other blocks see them in every clock.
 
+   LD and ST (v1.4, isa.md 4.7) use the engine's own fetch clock: an engine
+   that issues one in slot clock s reads or writes memory in s + 2 instead of
+   fetching, and completes on its next tick with the instruction kept in its
+   context. Each engine owns its fetch clocks, so no engine and no host access
+   ever waits for another engine's data access.
+
    Host-side ports (config writes, commands, FIFO access, program writes,
    debug reads) are the interface the host SPI block drives from day 3. Their
    timing is documented in architecture.md section 3.
@@ -203,12 +209,25 @@ let create_full ~pmem_dout (i : _ I.t) =
      stage 3. Pin values and output enables stay in place, one register per
      engine, because the crossbar reads them in every clock. *)
   let next = Ctx.Of_signal.wires () in
-  let ctx_stages =
-    List.fold_right engines ~init:(next, []) ~f:(fun _ (d, acc) ->
-      let q = Ctx.Of_signal.reg spec d in
-      q, q :: acc)
-    |> snd
+  (* LD and ST (isa.md 4.7). An engine that issued one in slot clock s has its
+     memory access in clock s + 2, from stage 2, in place of its fetch. In
+     clock s + 3 the word an LD read is on [pmem_dout] while the engine moves
+     from stage 1 to stage 0, and that move stores it in the context, where it
+     stays until the completion tick, also across a stop. *)
+  let mop_op (c : Signal.t Ctx.t) = select c.mop 19 15 in
+  let take_load_word (c : Signal.t Ctx.t) =
+    let load = c.macc &: (mop_op c ==:. op_ld) in
+    { c with
+      macc = gnd
+    ; tcnt = mux2 load (select pmem_dout 31 16) c.tcnt
+    ; wcnt = mux2 load (select pmem_dout 15 0) c.wcnt
+    }
   in
+  let q3 = Ctx.Of_signal.reg spec next in
+  let q2 = Ctx.Of_signal.reg spec q3 in
+  let q1 = Ctx.Of_signal.reg spec q2 in
+  let q0 = Ctx.Of_signal.reg spec (take_load_word q1) in
+  let ctx_stages = [ q0; q1; q2; q3 ] in
   let held v = List.map engines ~f:(fun e -> reg spec ~enable:(slot_is e) v) in
   let pins_out = held next.pins_out in
   let pins_oe = held next.pins_oe in
@@ -263,7 +282,13 @@ let create_full ~pmem_dout (i : _ I.t) =
       ~cmd_start:(at_slot start_p)
       ~cmd_stop:(at_slot stop_p)
       ~cmd_resume:(at_slot resume_p)
-      ~dec:(Decoded.map (Decoded.of_word pmem_dout) ~f:(reg spec))
+      ~dec:
+        (* An engine waiting for an LD or ST completion was not fetched: its
+           instruction comes from its context. The memory address stands in
+           for the offset, which the completion does not use. *)
+        (Decoded.map
+           (Decoded.of_word (mux2 q1.ldst (q1.mop @: zero 2 @: q1.maddr) pmem_dout))
+           ~f:(reg spec))
       ~sample:(at_slot i.pins_in)
       ~tx_empty:(at_slot (List.map txf ~f:(fun f -> f.empty)))
       ~tx_head:(at_slot (List.map txf ~f:(fun f -> f.head)))
@@ -304,16 +329,20 @@ let create_full ~pmem_dout (i : _ I.t) =
      is settled: it was last written at the end of its slot two clocks ago. A
      command that arrives after the fetch only makes the fetched word unused. *)
   let fetch_slot = slot +:. 2 in
-  let upcoming = List.nth_exn ctx_stages 2 in
+  let upcoming = q2 in
   let will_execute =
     upcoming.state
     ==:. state_running
     &: ~:(mux fetch_slot start_p)
     &: ~:(mux fetch_slot stop_p)
   in
-  let pm_grant = (i.pm_we |: i.pm_re) &: ~:will_execute in
+  (* A data access always happens once its LD or ST has issued, even if a
+     stop or start is now pending, so the host waits for it too. *)
+  let mem_access = upcoming.macc in
+  let mem_store = mem_access &: (mop_op upcoming ==:. op_st) in
+  let pm_grant = (i.pm_we |: i.pm_re) &: ~:will_execute &: ~:mem_access in
   let pm_write = pm_grant &: i.pm_we in
-  let fetch_pc = upcoming.pc in
+  let fetch_pc = mux2 mem_access upcoming.maddr upcoming.pc in
   (* Debug registers of one engine *)
   let debug_word (c : Signal.t Ctx.t) ~engine =
     mux
@@ -350,10 +379,10 @@ let create_full ~pmem_dout (i : _ I.t) =
     ; pm_ack = pm_grant
     ; pm_rdata = pmem_dout
     ; pmem_men = vdd
-    ; pmem_wen = pm_write
-    ; pmem_ren = ~:pm_write
+    ; pmem_wen = pm_write |: mem_store
+    ; pmem_ren = ~:(pm_write |: mem_store)
     ; pmem_addr = mux2 pm_grant i.pm_addr fetch_pc
-    ; pmem_din = i.pm_data
+    ; pmem_din = mux2 mem_access (upcoming.tcnt @: upcoming.wcnt) i.pm_data
     ; lane_cmd = s.lane_cmd
     ; dbg_data
     ; trace_tick = s.tick
