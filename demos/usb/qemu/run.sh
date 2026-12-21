@@ -3,7 +3,7 @@
 # low-speed keyboard that the bridge drives at the packet level, and reads
 # the keys it types.
 #
-#   demos/usb/qemu/run.sh                   # reference keyboard (usbsim.device)
+#   demos/usb/qemu/run.sh                   # chip via Verilator
 #   TYPE='echo hi\n' demos/usb/qemu/run.sh  # what the keyboard types
 #
 # Needs qemu-system-x86_64, busybox (static), zstd and Python 3. No root:
@@ -18,24 +18,41 @@ USB="$(dirname "$HERE")"
 OUT="${OUT:-$HERE/out}"
 WORK="${WORK:-$HOME/.cache/chameleon/h1}"
 PORT="${PORT:-4000}"
-TYPE="${TYPE:-chameleon typed this\n}"
-KVER="${KVER:-6.8.0-155-generic}"
+TYPE="${TYPE:-chameleon typed this}"
+TYPE=${TYPE%\\n}
+TYPE=${TYPE%$'\n'}
+args=()
+if [[ ${MODEL:-0} == 1 ]]; then
+  args+=(--model)
+elif [[ -z ${H1_SIM:-} ]]; then
+  make -C "$USB/sim" fast
+fi
 mkdir -p "$OUT" "$WORK"
 
 if [ -z "${KERNEL:-}" ]; then
+  if [ -z "${KVER:-}" ]; then
+    KVER=$(LC_ALL=C apt-cache depends linux-image-generic |
+           sed -n 's/^ *Depends: linux-image-\([0-9].*-generic\)$/\1/p')
+    : "${KVER:?Set KVER or refresh the Ubuntu apt index}"
+  fi
   if [ ! -f "$WORK/kernel/boot/vmlinuz-$KVER" ]; then
     (cd "$WORK" && apt-get download "linux-image-$KVER" "linux-modules-$KVER")
     dpkg-deb -x "$WORK"/linux-image-"$KVER"_*.deb "$WORK/kernel"
     dpkg-deb -x "$WORK"/linux-modules-"$KVER"_*.deb "$WORK/kernel"
   fi
   KERNEL="$WORK/kernel/boot/vmlinuz-$KVER"
-  MODULES="$WORK/kernel/lib/modules/$KVER"
+  MODULES="$WORK/kernel/usr/lib/modules/$KVER"
+  [ -d "$MODULES" ] || MODULES="$WORK/kernel/lib/modules/$KVER"
 fi
 
 # initramfs: busybox, the three HID modules, and an init that waits for the
 # keyboard, reports what the kernel saw, reads one typed line and powers off.
-ROOT="$WORK/initramfs"
-rm -rf "$ROOT"
+ROOT=$(mktemp -d "$WORK/initramfs.XXXXXXXX")
+trap 'rm -rf -- "$ROOT"' EXIT
+if [[ ${PAUSE_GUEST:-0} == 1 ]]; then
+  args+=(--qmp "$ROOT/qmp.sock")
+  set -- -qmp "unix:$ROOT/qmp.sock,server=on,wait=off" "$@"
+fi
 mkdir -p "$ROOT"/{bin,proc,sys,dev,mod}
 cp "$(command -v busybox)" "$ROOT/bin/busybox"
 for m in hid/hid hid/usbhid/usbhid hid/hid-generic; do
@@ -48,10 +65,11 @@ cat > "$ROOT/init" <<'EOF'
 /bin/busybox --install -s /bin
 mount -t proc proc /proc; mount -t sysfs sys /sys; mount -t devtmpfs dev /dev
 for m in hid usbhid hid-generic; do insmod /mod/$m.ko; done
+exec 3</dev/tty1
 echo "H1: waiting for the keyboard"
 for i in $(seq 1 600); do
   for p in /sys/bus/usb/devices/*/product; do
-    if grep -q Chameleon "$p" 2>/dev/null; then dev=$(dirname "$p"); break 2; fi
+    if grep -q Chameleon "$p" 2>/dev/null && grep -qi 1209 /proc/bus/input/devices; then dev=$(dirname "$p"); break 2; fi
   done
   sleep 0.1
 done
@@ -60,27 +78,35 @@ echo "H1: device $(cat $dev/idVendor):$(cat $dev/idProduct) speed $(cat $dev/spe
 echo "H1: manufacturer '$(cat $dev/manufacturer)' product '$(cat $dev/product)'"
 echo "H1: driver $(basename $(readlink $dev/*:1.0/driver))"
 dmesg | grep -E 'usb |input:|hid-generic' | sed 's/^/H1: dmesg /'
-line=$(timeout 30 head -n 1 /dev/tty1)
+echo "H1: ready"
+line=$(timeout 60 head -n 1 <&3)
 echo "H1: RESULT typed '$line'"
 poweroff -f
 EOF
 chmod +x "$ROOT/init"
-(cd "$ROOT" && find . | cpio -o -H newc --quiet | gzip -1) > "$WORK/initramfs.gz"
+(cd "$ROOT" && find . | bin/busybox cpio -o -H newc | gzip -1) > "$WORK/initramfs.gz"
 
 cd "$USB"
-python3 -m usbsim.bridge --port "$PORT" --type "$TYPE" > "$OUT/bridge.log" 2>&1 &
+: > "$OUT/guest.log"
+: > "$OUT/bridge.log"
+PYTHONPATH="$USB:${PYTHONPATH:-}:$USB/../../tools" python3 -m usbsim.bridge "${args[@]}" \
+  --port "$PORT" --type "$TYPE" --ready-log "$OUT/guest.log" > "$OUT/bridge.log" 2>&1 &
 BRIDGE=$!
-trap 'kill $BRIDGE 2>/dev/null || true' EXIT
-sleep 1
+trap 'kill $BRIDGE 2>/dev/null || true; rm -rf -- "$ROOT"' EXIT
+for i in {1..100}; do
+  grep -q listening "$OUT/bridge.log" && break
+  kill -0 "$BRIDGE" || { cat "$OUT/bridge.log"; exit 1; }
+  sleep 0.1
+done
 
 ACCEL=tcg
 [ -w /dev/kvm ] && ACCEL=kvm
-timeout "${QEMU_TIMEOUT:-300}" qemu-system-x86_64 -accel "$ACCEL" -m 512 -nographic -no-reboot \
+timeout "${QEMU_TIMEOUT:-300}" "${QEMU:-qemu-system-x86_64}" "$@" -nic none -accel "$ACCEL" -m 512 -nographic -no-reboot \
   -kernel "$KERNEL" -initrd "$WORK/initramfs.gz" \
   -append "console=ttyS0 quiet loglevel=4 panic=-1" \
   -device piix3-usb-uhci,id=uhci \
   -chardev "socket,id=redir0,host=127.0.0.1,port=$PORT" \
   -device usb-redir,chardev=redir0,bus=uhci.0 \
-  | tee "$OUT/guest.log" | grep --line-buffered '^H1:' || true
-wait $BRIDGE 2>/dev/null || true
-grep -q "H1: RESULT typed" "$OUT/guest.log"
+  | tee "$OUT/guest.log" | grep --line-buffered '^H1:'
+wait "$BRIDGE"
+tr -d '\r' < "$OUT/guest.log" | grep -Fx "H1: RESULT typed '$TYPE'" > /dev/null

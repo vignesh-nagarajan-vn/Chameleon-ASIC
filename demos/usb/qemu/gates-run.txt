@@ -1,0 +1,49 @@
+# CI 50773160388, Verilator functional gate simulation, QMP pause during transfers
+# QEMU 10.2.1, Linux 7.0.0-14-generic, PIIX3 UHCI
+H1: device 1209:0001 speed 1.5 Mb/s
+H1: manufacturer 'Chameleon' product 'Chameleon HID keyboard'
+H1: driver usbhid
+H1: dmesg [    7.065476] input: Power Button as /devices/platform/LNXPWRBN:00/input/input0
+H1: dmesg [    7.986789] usb usb1: New USB device found, idVendor=1d6b, idProduct=0001, bcdDevice= 7.00
+H1: dmesg [    7.987818] usb usb1: New USB device strings: Mfr=3, Product=2, SerialNumber=1
+H1: dmesg [    7.988559] usb usb1: Product: UHCI Host Controller
+H1: dmesg [    7.988691] usb usb1: Manufacturer: Linux 7.0.0-14-generic uhci_hcd
+H1: dmesg [    7.988729] usb usb1: SerialNumber: 0000:00:03.0
+H1: dmesg [    8.310320] input: AT Translated Set 2 keyboard as /devices/platform/i8042/serio0/input/input1
+H1: dmesg [    8.422619] usb 1-1: new low-speed USB device number 2 using uhci_hcd
+H1: dmesg [    8.692466] usb 1-1: New USB device found, idVendor=1209, idProduct=0001, bcdDevice= 1.00
+H1: dmesg [    8.692604] usb 1-1: New USB device strings: Mfr=1, Product=2, SerialNumber=3
+H1: dmesg [    8.692629] usb 1-1: Product: Chameleon HID keyboard
+H1: dmesg [    8.692649] usb 1-1: Manufacturer: Chameleon
+H1: dmesg [    8.692667] usb 1-1: SerialNumber: H1
+H1: dmesg [   11.652527] input: Chameleon Chameleon HID keyboard as /devices/pci0000:00/0000:00:03.0/usb1/1-1/1-1:1.0/0003:1209:0001.0001/input/input3
+H1: dmesg [   11.720418] hid-generic 0003:1209:0001.0001: input,hidraw0: USB HID v1.11 Keyboard [Chameleon Chameleon HID keyboard] on usb-0000:00:03.0-1/input0
+H1: ready
+H1: RESULT typed 'chameleon typed this'
+[bridge 34367.697] listening on 127.0.0.1:4091
+[bridge 34367.935] QEMU connected to chip
+[bridge 34374.814] pausing guest time during transfers
+[bridge 34374.823] peer hello "qemu usb-redir guest 10.2.1", caps 0xff
+[bridge 34374.824] bus reset and SET_ADDRESS 1
+[bridge 34399.937] reading device and configuration for usbredir metadata
+[bridge 34404.147] attached 1209:0001 at address 1
+[bridge 34404.689] bus reset and SET_ADDRESS 1
+[bridge 34429.808] bus reset and SET_ADDRESS 1
+[bridge 34455.287] control 8006000100004000
+[bridge 34456.480] bus reset and SET_ADDRESS 1
+[bridge 34485.665] control 8006000100001200
+[bridge 34486.861] control 8006000200000900
+[bridge 34487.709] control 8006000200002200
+[bridge 34489.932] control 800600030000ff00
+[bridge 34490.702] control 800602030904ff00
+[bridge 34492.665] control 800601030904ff00
+[bridge 34493.798] control 800603030904ff00
+[bridge 34494.479] control 0009010000000000
+[bridge 34497.791] control 800603030904ff00
+[bridge 34498.629] control 210a000000000000
+[bridge 34499.138] control 8106002200003f00
+[bridge 34501.891] control 2109000200000100
+[bridge 34519.338] interrupt IN active, guest ready
+[bridge 34536.000] bus reset and SET_ADDRESS 1
+[bridge 34562.560] peer closed the connection
+[bridge 34562.563] stats {'control': 13, 'stall': 0, 'reports': 42}
