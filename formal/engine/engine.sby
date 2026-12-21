@@ -7,10 +7,25 @@ flags
 lanecmd
 fifo
 cycles
+mem_fetch
+mem_access
+mem_ticks
+mem_host
+mem_cover
 
 [options]
-mode bmc
-depth 24
+~mem_cover: mode bmc
+mem_cover: mode cover
+slot: depth 24
+flags: depth 24
+lanecmd: depth 24
+fifo: depth 24
+cycles: depth 24
+mem_fetch: depth 30
+mem_access: depth 30
+mem_ticks: depth 30
+mem_host: depth 30
+mem_cover: depth 40
 
 [engines]
 smtbmc boolector
@@ -21,6 +36,11 @@ flags: verilog_defines -DFLAGS
 lanecmd: verilog_defines -DLANECMD
 fifo: verilog_defines -DFIFO
 cycles: verilog_defines -DCYCLES
+mem_fetch: verilog_defines -DMEM -DMEM_FETCH
+mem_access: verilog_defines -DMEM -DMEM_ACCESS
+mem_ticks: verilog_defines -DMEM -DMEM_TICKS
+mem_host: verilog_defines -DMEM -DMEM_HOST
+mem_cover: verilog_defines -DMEM -DMEM_COVER
 read -formal engine_block.v
 read -formal -sv engine_props.sv
 prep -top engine_props
