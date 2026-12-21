@@ -30,6 +30,8 @@ flowchart LR
 
 ## Run it
 
+`make -C demos/usb test`, `sim`, `linux`, `linux-chip` and `figure` run the same steps. The commands:
+
 ```bash
 python3 -m pytest -q demos/usb/tests        # link layer, sigrok, enumeration (about 1 s)
 make -C demos/usb/sim                       # host side and the USB device, chip RTL (Icarus, about 6 min)
@@ -57,6 +59,7 @@ BUS=chip demos/usb/qemu/run.sh              # Linux enumerates the chip RTL (abo
 | `qemu/run.sh` | Builds a busybox initramfs, starts the bridge and QEMU, records what Linux saw |
 | `firmware/usb_dev.cham` | The USB device on the chip: four programs, one per engine |
 | `sim/pins.py` | The host's packet bus on the chip pins: split pins, or one shared D+/D- pair resolved every clock |
+| `Makefile` | One target per step of "Run it", and `figure`, which redraws `figures/in-transaction.svg` from a fresh run |
 | `sim/mcu.py` | The host processor of the device: loads the firmware, reads what engine 0 received, stages replies |
 | `sim/test_usb_host_chip.py` | The host side against the chip's lanes |
 | `sim/test_usb_device_chip.py` | The host enumerates the chip as a keyboard |
