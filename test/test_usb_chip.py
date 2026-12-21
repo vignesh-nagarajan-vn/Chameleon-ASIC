@@ -88,3 +88,93 @@ async def chip_usb_ls_data0(dut):
     got = bits_to_bytes(bits)
     crc = crc16_usb(data)
     assert got == [0x80, PID_DATA0] + data + [crc & 0xFF, crc >> 8], [hex(b) for b in got]
+
+
+def usb_ls_symbols(pid, data, bad_crc=False):
+    """Line symbols of one low-speed packet, built without the lane: each is
+    (D+, D-). SYNC, PID, data, CRC16, bit stuffing after six ones, NRZI
+    (a 0 toggles J/K), then EOP: SE0 for 2 bits and J."""
+    crc = crc16_usb(data) ^ (0x0001 if bad_crc else 0)
+    raw = []
+    for byte in [0x80, pid] + list(data) + [crc & 0xFF, crc >> 8]:
+        raw += [(byte >> i) & 1 for i in range(8)]
+    stuffed, ones = [], 0
+    for b in raw:
+        stuffed.append(b)
+        ones = ones + 1 if b else 0
+        if ones == 6:
+            stuffed.append(0)
+            ones = 0
+    j, k = (0, 1), (1, 0)  # low-speed J: D- high
+    level, out = j, []
+    for b in stuffed:
+        if b == 0:
+            level = k if level == j else j
+        out.append(level)
+    return out + [(0, 0), (0, 0), j]
+
+
+@cocotb.test()
+async def chip_usb_ls_rx(dut):
+    """Lane 1 receives packets driven on ui_in[0] (D-) and ui_in[1] (D+): a
+    good DATA1 packet, then one with a wrong CRC. The lane recovers the
+    clock, decodes NRZI, destuffs and checks the CRC16."""
+    spi = await reset(dut)
+    spi._pin(0, 1)  # idle J
+    spi._pin(1, 0)
+    prog = asm.assemble_file(os.path.join(ROOT, 'programs', 'usb_ls', 'usb_ls_rx.cham'))[0]
+    await spi.write(prog.base, prog.words)
+    for reg, value in [(host.L_DIV, BIT_CLOCKS * 256), (host.L_SYNC, host.lane_sync(0x01, 8)),
+                       (host.L_CRC_POLY, 0x8005_0000), (host.L_CRC_INIT, 0xFFFF_0000),
+                       (host.L_CRC_RESIDUE, 0x800D_0000), (host.L_CTRL, 0x610)]:
+        await spi.write(host.lane_addr(1, reg), [value])
+    await spi.write(host.X_LANE_IN, [host.lane_input_selects(lane1_p=host.in_pin_ui(0),
+                                                             lane1_n=host.in_pin_ui(1))])
+    await spi.write(host.engine_addr(1, host.CFG0),
+                    host.cfg_words(prog.config(), 0x100, in_right=False, autopush=True,
+                                   push_bits=32))
+    await spi.write(host.engine_addr(1, host.CONTROL), [host.CTRL_START])
+    await ClockCycles(dut.clk, 8 * BIT_CLOCKS)
+
+    async def send(symbols, period):
+        t = 0.0
+        for dp, dm in symbols:
+            spi._pin(0, dm)
+            spi._pin(1, dp)
+            t_next = t + period
+            await ClockCycles(dut.clk, round(t_next) - round(t))
+            t = t_next
+
+    async def read_words(n):
+        words = []
+        for _ in range(50):
+            status = (await spi.read(host.engine_addr(1, host.FIFO_STATUS)))[0]
+            level = (status >> 2) & 3
+            if level:
+                words += await spi.read(host.engine_addr(1, host.RX_FIFO), level)
+            if len(words) >= n:
+                return words
+            await ClockCycles(dut.clk, 100)
+        dbg = await spi.read(host.engine_addr(1, 0x10), 8)
+        raise AssertionError('RX FIFO gave %r, debug %r' % ([hex(w) for w in words],
+                                                           [hex(w) for w in dbg]))
+
+    data = [0xDE, 0xFF, 0xFF]  # 0xFF bytes force stuff bits
+    pid_data1 = 0x4B
+    crc = crc16_usb(data)
+    packet = [pid_data1] + data + [crc & 0xFF, crc >> 8]
+    # A sender 1% slow, so the DPLL has to track it.
+    await send(usb_ls_symbols(pid_data1, data), BIT_CLOCKS * 1.01)
+    await ClockCycles(dut.clk, 4 * BIT_CLOCKS)
+    words = await read_words(3)
+    assert words[0] == int.from_bytes(bytes(packet[:4]), 'big'), [hex(w) for w in words]
+    assert words[1] == int.from_bytes(bytes(packet[4:]), 'big'), [hex(w) for w in words]
+    assert words[2] & 0xFF == len(packet)
+    assert words[2] >> 15 & 1 == 1, 'CRC_OK after a good packet: %#x' % words[2]
+    assert words[2] >> 14 & 1 == 0, 'no stuff error'
+
+    await send(usb_ls_symbols(pid_data1, data, bad_crc=True), BIT_CLOCKS)
+    await ClockCycles(dut.clk, 4 * BIT_CLOCKS)
+    words = await read_words(3)
+    assert words[2] & 0xFF == len(packet)
+    assert words[2] >> 15 & 1 == 0, 'CRC_OK must be 0 for a bad CRC: %#x' % words[2]

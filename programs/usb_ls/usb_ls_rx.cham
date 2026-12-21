@@ -1,0 +1,39 @@
+; USB low-speed packet receive through lane 1, in firmware only.
+; The lane does the bit work: clock recovery (DPLL), NRZI decode,
+; destuffing, sync detection and the CRC16 check. line_p is D-, line_n is
+; D+, so SE0 (both low) marks the end of the packet.
+; RX FIFO words per packet (IN_RIGHT = 0, so the first byte is the highest):
+;   data words: 4 bytes each, PID first; a partial last word holds its
+;   bytes in the low bits
+;   then a status word: 7:0 byte count (PID included), 15:8 lane status
+;   after the last byte (bit 15 CRC_OK, bit 14 STUFF_ERR)
+; Lane registers: LDIV = 40.0, SYNC = lane_sync(0x01, 8), CRC_POLY
+; 0x80050000, CRC_INIT 0xFFFF0000, CRC_RESIDUE 0x800D0000, CTRL 0x610.
+; Config: IN_RIGHT = 0, AUTOPUSH = 1, PUSH_BITS = 32, DIV = 1.0.
+; Up to 8 bytes fit in the 2-deep RX FIFO while a packet arrives.
+.program usb_ls_rx
+    lane sel 1
+    lane mode 0x1BA           ; rx_en, crc_rx, stuff, NRZI, diff, sync
+.wrap_target
+    set y, 0
+    lane rx arm               ; wait for KJKJKJKK
+    in lane, 8                ; PID
+    lane crc reset rx         ; the CRC covers the data and its CRC16
+    add y, 1
+next:
+    jmp lane 2, take          ; a full byte is waiting
+    jmp !lane 4, next         ; no SE0 yet
+    mov x, y                  ; end of packet
+    and x, 3
+    jmp z, status
+    push block                ; partial last word
+status:
+    in osr, 8                 ; lane status after the last byte
+    in y, 8                   ; byte count
+    push block
+.wrap
+take:
+    in lane, 8
+    add y, 1
+    mov osr, lane             ; keep the status (CRC_OK) after this byte
+    jmp next
