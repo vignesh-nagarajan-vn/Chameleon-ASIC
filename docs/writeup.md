@@ -272,7 +272,7 @@ The separation found real bugs in both directions.
 | Formal | FIFO against a shadow queue; engine time slices, event flags, lane commands, `LD` and `ST` timing; lane CRC against a reference at widths 5, 8 and 16; stuffing, NRZI and Manchester round trips | 28 SymbiYosys tasks, each confirmed to fail on a deliberately broken property (`formal/`) |
 | Chip tests | The full chip through its pins, with the SRAM model and a Python SPI host | 34 cocotb tests (`test/`) |
 | Outside judges | sigrok decoders, the Linux USB stack, OpenOCD and GDB | Sections 6 and 7 |
-| Gate level | The chip tests on the routed netlist | 25 of 25 on the v1.4 layout |
+| Gate level | The chip tests on the routed netlist | 34 of 34 on the layout with B-02 (`609ec97`) |
 | Mutation | One operator changed at a time in the generated engine block, run against lockstep | 45 of 50 killed (90%); the other 5 traced |
 
 The formal checks are bounded, at 24 to 124 clocks, except the lane status proof, which is unbounded. The crossbar and host SPI have no formal targets yet, because the generator emits them only as part of the chip.
@@ -306,7 +306,7 @@ Chameleon fills the full 8x4 Tiny Tapeout area, about 1.0 mm². The program memo
 | Gate-level chip tests | 25 of 25 |
 | Open warnings | 117 slew (slow corner), 26 capacitance, 24 Magic overlaps at the SRAM |
 
-The harden that adds the B-02 fix (`609ec97`) has also passed GDS and precheck in CI, and LibreLane reports 60.9 MHz as its worst-corner maximum clock. Its numbers replace these at `rtl-freeze-2`.
+The harden that adds the B-02 fix (`609ec97`) has also passed in CI: GDS, precheck, and all 34 chip tests at gate level, with LibreLane reporting 60.9 MHz as its worst-corner maximum clock. Its numbers replace these at `rtl-freeze-2`.
 
 ### Making It Route
 
