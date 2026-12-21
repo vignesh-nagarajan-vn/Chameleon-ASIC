@@ -1,0 +1,120 @@
+; SWD (Arm Serial Wire Debug) controller. Written after the RTL freeze
+; (blind protocol challenge).
+; Pins: SWCLK engine pin 0 (side-set), SWDIO engine pin 1 (out and in).
+; The engine runs whole transactions: request, turnaround, ACK, data and
+; parity. It checks the ACK, computes the write parity, checks the read
+; parity and drops the write data after a WAIT or FAULT.
+; Host words:
+;   request byte in bits 7:0 (host.swd_request), then for a write the data.
+;   0x100, then one word: 32 raw bits, bit 0 first (line reset, JTAG-to-SWD).
+; Replies: a read pushes the data, then a status word; a write or a refused
+; request pushes the status only. Status: bit 2 OK, bit 1 WAIT, bit 0 FAULT
+; (the ACK as received), bit 3 read parity error.
+; Config: OUT_RIGHT = 1, IN_RIGHT = 0, PULL_BITS = 32, SIDE_BASE = 0,
+; OUT_BASE = 1, IN_BASE = 1. A bit is 4 ticks.
+.program swd
+.side_set 1
+    set pins, 2, 2          side 0
+    set pindirs, 3, 3       side 0  ; drive SWCLK and SWDIO
+.wrap_target
+top:
+    pull block
+    mov y, osr
+    and y, 0x100
+    jmp !z, raw
+    mov x, osr                      ; X bit 2 = RnW
+    set y, 7
+req:
+    out pins, 1             side 0 [1]
+    jmp y--, req            side 1 [1]
+    set pindirs, 2, 0       side 0 [1]  ; turnaround: release SWDIO
+    mov isr, null           side 1 [1]
+    nop                     side 0 [1]
+    in pins, 1              side 1 [1]  ; ACK, first bit lands in bit 2
+    nop                     side 0 [1]
+    in pins, 1              side 1 [1]
+    nop                     side 0 [1]
+    in pins, 1              side 1 [1]
+    mov y, isr              side 0
+    cmp y, 4
+    jmp !z, refused
+    and x, 4
+    jmp z, write
+read:
+    mov isr, null
+    set y, 31               [1]
+rbit:
+    in pins, 1              side 1 [1]
+    jmp y--, rbit           side 0 [1]
+    mov x, pins             side 1 [1]  ; parity bit, engine input 1
+    and x, 2                side 0
+    shr x, 1
+    mov osr, isr                        ; parity over all 32 bits
+    mov y, osr
+    xor x, y
+    out null, 16
+    mov y, osr
+    xor x, y
+    call fold                           ; X = 1 on a parity error
+    mov isr, ::isr                      ; data, first bit in bit 0
+    push block
+    shl x, 3
+    or x, 4
+    mov isr, x
+    push block
+    nop                     side 1 [1]  ; turnaround
+    set pindirs, 2, 2       side 0
+    jmp top
+write:
+    nop                     side 0 [1]
+    pull block              side 1 [1]  ; turnaround; the data word
+    set pindirs, 2, 2       side 0
+    mov isr, osr                        ; keep a copy
+    out x, 16
+    mov y, osr
+    xor x, y
+    call fold                           ; X = parity bit
+    mov osr, isr
+    set y, 31
+wbit:
+    out pins, 1             side 0 [1]
+    jmp y--, wbit           side 1 [1]
+    mov osr, x
+    out pins, 1             side 0 [1]  ; parity
+    nop                     side 1 [1]
+    set x, 4
+    mov isr, x              side 0
+    push block
+    jmp top
+refused:                                ; WAIT, FAULT or no answer
+    mov isr, y
+    push block
+    nop                     side 0 [1]
+    nop                     side 1 [1]  ; turnaround
+    set pindirs, 2, 2       side 0
+    and x, 4
+    jmp !z, top                         ; a read has no data to drop
+    pull block                          ; drop the write data
+    jmp top
+raw:
+    pull block
+    set y, 31
+rawbit:
+    out pins, 1             side 0 [1]
+    jmp y--, rawbit         side 1 [1]
+.wrap
+fold:                                   ; X bit 0 = parity of X[15:0]
+    mov y, x
+    shr y, 8
+    xor x, y
+    mov y, x
+    shr y, 4
+    xor x, y
+    mov y, x
+    shr y, 2
+    xor x, y
+    mov y, x
+    shr y, 1
+    xor x, y
+    and x, 1
+    ret
