@@ -135,3 +135,25 @@ def test_jtag_words_pack_and_unpack():
     assert (w[0] >> 2) & 0x3 == 0b11    # second pair: TMS 1, TDI 1
     assert w[1] & 0x3 == 0b10           # 17th pair: TMS 0, TDI 1
     assert host.jtag_tdo([0x0005_0000, 0x0001_0000], 18) == [1, 0, 1] + [0] * 13 + [1, 0]
+
+
+def test_uart_rx_frame():
+    assert host.uart_rx_frame(0x5A) == (0x5A, False)
+    assert host.uart_rx_frame(0x100) == (0, True)       # a break
+
+
+def test_i2c_target_event():
+    assert host.i2c_target_event(0x15A) == ('first', 0x5A)
+    assert host.i2c_target_event(0x05A) == ('data', 0x5A)
+    assert host.i2c_target_event(0x200) == ('read', None)
+
+
+def test_i2c_transfer_words():
+    # 0xA0 = 1010_0000: OE (pull low) for bits 6, 4 and 3..0, then the ACK
+    # slot released. MSB first, so bit 14 is the first SDA bit.
+    w = host.i2c_transfer_write(0xA0, start=True)
+    assert w == 1 << 15 | 0b0_1011_1110 << 6
+    assert host.i2c_transfer_write(0xFF, stop=True) == 1 << 5
+    assert host.i2c_transfer_read(True, stop=True) == 1 << 6 | 1 << 5
+    assert host.i2c_transfer_result(0x5A << 1) == (0x5A, True)
+    assert host.i2c_transfer_result(0x5A << 1 | 1) == (0x5A, False)

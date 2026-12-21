@@ -1781,6 +1781,52 @@ async def lockstep_lane_usb_link(dut):
     assert i == len(got)
 
 
+
+# usb_ls_packets: preset A is CRC-16/USB (as above), preset B CRC-5/USB.
+USB_CRC5_B = {8: 0x2800_0000, 9: 0xF800_0000, 10: 0xF800_0000, 11: 0, 12: 5}
+
+
+@cocotb.test(skip=not CORE)
+async def lockstep_lane_usb_packets(dut):
+    """usb_ls_packets on lane 0 picks CRC5 (preset B) for tokens, CRC16
+    (preset A) for data and no CRC for a handshake; usb_ls_rx on lane 1
+    receives them (it checks CRC16 only, so its CRC_OK is checked for the
+    data packet alone)."""
+    source = (read_program('usb_ls/usb_ls_packets.cham') + '\n'
+              + read_program('usb_ls/usb_ls_rx.cham'))
+    tx_cfg = model.EngineConfig(out_right=1, autopull=1, pull_bits=32)
+    rx_cfg = model.EngineConfig(in_right=0, autopush=1, push_bits=32)
+    lane0 = {**USB_CRC, **USB_CRC5_B, 0: USB_LDIV}
+    lane1 = {**USB_CRC, 0: USB_LDIV, 6: (0xFF << 16) | 0x01}
+    data = [0x80, 0x06, 0x00, 0x01, 0x00, 0x00, 0x12, 0x00]
+    words = [0x80 | 0x2D << 8 | 1 << 16 | 5 << 18,            # SETUP 5.0
+             0x80 | 0xC3 << 8 | (len(data) - 1) << 18,         # DATA0
+             0x01000680, 0x00120000,
+             0x80 | 0xD2 << 8 | 2 << 16,                       # ACK
+             0x80 | 0x69 << 8 | 1 << 16 | (5 | 1 << 7) << 18]  # IN 5.1
+    got = await lane_link(dut, 'lane usb packets', source, [tx_cfg, rx_cfg],
+                          [lane0, lane1], words, 16000, seed=5)
+    # Received bytes per packet: PID, then the 2 token bytes (11 bits and
+    # CRC5), the 8 data bytes and CRC16, or nothing for the ACK.
+    crc = crc16_usb(data)
+    expect = [None, [0xC3] + data + [crc & 0xFF, crc >> 8], [0xD2], None]
+    counts = [3, 11, 1, 3]
+    i = 0
+    for want, count in zip(expect, counts):
+        need = (count + 3) // 4
+        body, status = got[i:i + need], got[i + need]
+        i += need + 1
+        assert status & 0xFF == count, ([hex(w) for w in got], i)
+        if want is not None:
+            bytes_ = []
+            for k, w in enumerate(body):
+                nb = min(4, count - 4 * k)
+                bytes_ += [(w >> (8 * (nb - 1 - j))) & 0xFF for j in range(nb)]
+            assert bytes_ == want, [hex(b) for b in bytes_]
+        if count == 11:
+            assert (status >> 15) & 1, 'CRC_OK not set: %x' % status
+    assert i == len(got)
+
 @cocotb.test(skip=not CORE)
 async def lockstep_lane_uart_link(dut):
     """UART frames from lane_uart_tx on lane 0 into lane_uart_rx on lane 1

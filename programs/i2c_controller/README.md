@@ -42,6 +42,11 @@ detect arbitration loss, although the RX words show what was on the bus.
 `START` waits for SDA to read high, so a target that holds SDA low stops the
 program until it lets go.
 
+**Changed on 2026-12-21.** `i2c_transfer.cham` is new; `i2c_controller.cham`
+did not change. Host words for `i2c_transfer.cham` come from
+`chameleon.host.i2c_transfer_write`, `i2c_transfer_read` and
+`i2c_transfer_result`.
+
 Tests: [test_i2c_controller_chip.py](../../test/test_i2c_controller_chip.py)
 through the chip pins against an EEPROM-like target model written from the
 I2C specification ([test/i2c_bus.py](../../test/i2c_bus.py)) that stretches

@@ -102,6 +102,25 @@ def decode(decoder_id, samples, samplerate, channels, options=None,
     return out
 
 
+
+def decode_stacked(decoder_id, lower, options=None):
+    """Run a stacked decoder (one whose input is another decoder's Python
+    output, such as `usb_packet` on `usb_signalling`) over `lower`, the list
+    returned by decode() for the decoder below. Returns the stacked
+    decoder's Python output as (startsample, endsample, data) tuples."""
+    cls = get_decoder(decoder_id)
+    dec = cls()
+    opts = {o['id']: o['default'] for o in getattr(cls, 'options', ())}
+    opts.update(options or {})
+    dec.options = opts
+    out = []
+    dec.add_callback(srd.OUTPUT_PYTHON, None, lambda s, e, d: out.append((s, e, d)))
+    dec.reset()
+    dec.start()
+    for ss, es, data in lower:
+        dec.decode(ss, es, data)
+    return out
+
 def uart_bytes(line, samplerate, baudrate, direction='rx'):
     """Decode one UART line (8N1, LSB first) and return the data bytes.
 

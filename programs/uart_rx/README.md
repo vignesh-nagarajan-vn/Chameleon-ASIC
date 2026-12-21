@@ -25,3 +25,10 @@ sigrok's `uart` decoder also flags as invalid frames
 ([test_uart_rx_chip.py](../../test/test_uart_rx_chip.py)). The model tests
 cover dividers from 1 to 4.9 slots, every start phase, and senders 1% fast
 or slow. A complete baud error tolerance has not been characterized.
+
+**Changed on 2026-12-21.** Before, the program did not check the stop bit:
+a bad frame read back as an ordinary byte, and a break as one or more
+`0x00` words. Now bit 8 flags a framing error and a break gives one `0x100`
+word. A host that masked words with `0xFF` still reads good frames
+unchanged, but would read a break as `0x00`; check bit 8 instead
+(`chameleon.host.uart_rx_frame`).

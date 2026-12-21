@@ -56,15 +56,16 @@ The RTL was frozen on 2026-12-20 (tag [`rtl-freeze`](https://github.com/vignesh-
 
 | Protocol | Roles | Bit work done by | Program |
 |---|---|---|---|
-| UART | TX, RX | engine, or a lane | [uart_tx](programs/uart_tx), [uart_rx](programs/uart_rx), [lane_uart](programs/lane_uart) |
-| SPI | controller, target, streaming | engine | [spi_controller](programs/spi_controller), [spi_target](programs/spi_target) |
-| I2C | controller, target | engine | [i2c_controller](programs/i2c_controller), [i2c_target](programs/i2c_target) |
-| USB low-speed | TX, RX (data packets) | lane: NRZI, stuffing, CRC16, clock recovery | [usb_ls](programs/usb_ls) |
+| UART | TX, RX with framing errors | engine, or a lane | [uart_tx](programs/uart_tx), [uart_rx](programs/uart_rx), [lane_uart](programs/lane_uart) |
+| SPI | controller, target (any length), streaming | engine | [spi_controller](programs/spi_controller), [spi_target](programs/spi_target) |
+| I2C | controller and target: reads, writes, repeated START | engine | [i2c_controller](programs/i2c_controller), [i2c_target](programs/i2c_target) |
+| USB low-speed | TX (token, data, handshake), RX (data packets) | lane: NRZI, stuffing, CRC5 and CRC16, clock recovery | [usb_ls](programs/usb_ls) |
 | CAN 2.0A | TX (after the freeze) | lane: CRC15, stuffing | [can](programs/can) |
-| WS2812 LEDs | TX (after the freeze) | engine | [ws2812](programs/ws2812) |
+| WS2812 LEDs | TX, frame buffer in program memory (after the freeze) | engine | [ws2812](programs/ws2812) |
 | JTAG | controller (after the freeze) | engine | [jtag](programs/jtag) |
 | SWD | controller (after the freeze) | engine: ACK branch, parity check and generation | [swd](programs/swd) |
 | PS/2 | device (after the freeze) | engine: open drain, odd parity, host inhibit | [ps2](programs/ps2) |
+| Capture and replay | any 8 input pins, then any 8 output pins | engine: `ST` and `LD` on program memory | [capture_replay](programs/capture_replay) |
 
 Every protocol has a test on the full chip through its pins. sigrok's decoders, or a reference encoder or target model written separately in Python, judge the waveforms. One more test runs USB, UART in both directions and WS2812 on four engines and both lanes at the same time. Another puts the chip between two UART devices: it sniffs the traffic through the crossbar, then rewrites it in transit.
 
