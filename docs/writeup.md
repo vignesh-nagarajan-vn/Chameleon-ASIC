@@ -92,12 +92,12 @@ Source: architecture.md section 4.4. Each column is one register setting; nothin
 | Protocol | Roles | Program | Model and lockstep | Chip pins (RTL) | Gate level | sigrok decode |
 |---|---|---|---|---|---|---|
 | UART | TX, RX | `uart_tx`, `uart_rx` | yes | yes | yes | yes |
-| UART through lanes | TX, RX | `lane_uart_tx`, `lane_uart_rx` | no (model lanes are a stub) | yes | *Pending* | yes |
+| UART through lanes | TX, RX | `lane_uart_tx`, `lane_uart_rx` | no (model lanes are a stub) | yes | yes | yes |
 | SPI | controller, target, streaming | `spi_controller`, `spi_stream`, `spi_target` | yes | yes | yes | yes |
 | I2C | controller, target | `i2c_controller`, `i2c_target` | yes | yes | yes | yes |
-| USB low-speed | TX (DATA packets) | `usb_ls_tx` | no (model lanes are a stub) | yes | *Pending* | yes, `usb_signalling`, CRC16 checked separately |
+| USB low-speed | TX (DATA packets) | `usb_ls_tx` | no (model lanes are a stub) | yes | yes | yes, `usb_signalling`, CRC16 checked separately |
 
-"Gate level" means the 12 chip tests passed on the netlist of the 2026-12-19 layout (PLAN section 16). The lane tests were added on 2026-12-20, after that layout.
+"Gate level" means the chip test passed on the routed netlist of the 2026-12-20 layout with lanes: 15 of 15 (PLAN section 16).
 
 Known limits of the programs: UART RX does not report framing errors; the SPI target takes one byte per selection; the I2C programs do writes only, with no repeated START.
 
@@ -121,7 +121,7 @@ Layers, from the spec outward:
 | Chip tests | The full chip through its pins, with the SRAM model and a Python SPI host | 15 tests | `test/` |
 | sigrok oracle | Third-party protocol decoders read our waveforms | UART, SPI, I2C | `chameleon.oracle` |
 | Formal | The engine FIFO against a shadow queue, for all inputs | proof and cover pass | `formal/fifo` |
-| Gate level | The chip tests on the hardened netlist | 12 of 12 on the 2026-12-19 layout | `scripts/gl.sh` |
+| Gate level | The chip tests on the hardened netlist | 15 of 15 on the 2026-12-20 layout | `scripts/gl.sh` |
 
 **Spec-isolated, dual-agent verification.** One agent wrote the RTL. A second agent wrote the ISA table, assembler, golden model and lockstep harness from the spec alone, without reading `hw/` or the generated Verilog. Every disagreement became a spec ruling. The log has 24 of them (V-01 to V-24 in [ai-log.md](ai-log.md)). Four were real disagreements where the model and the RTL had both built something defensible; the owner ruled all four for the RTL.
 
@@ -131,23 +131,24 @@ Layers, from the spec outward:
 
 ## 10. Physical design
 
-The 2026-12-19 layout (PLAN section 16), without lanes:
+The 2026-12-20 layout with lanes, from one full run of `scripts/harden.sh` (PLAN section 16):
 
 | Item | Result |
 |---|---|
-| Routing | 0 violations |
+| Routing | 0 DRC errors |
 | LVS | 0 errors |
 | Antenna | no violating nets |
-| Setup slack at 60 MHz | slow +1.44 ns, typical +7.05 ns, fast +10.39 ns |
-| Hold slack | worst +0.026 ns (fast corner) |
+| Setup slack at 60 MHz | slow +1.26 ns, typical +6.87 ns, fast +10.13 ns |
+| Hold slack | worst +0.093 ns (fast corner) |
 | Tiny Tapeout precheck | 10 of 10 checks pass |
-| Core use | about 39% |
+| Standard-cell utilization | 49.8% |
+| Open warnings | 34 slew (slow corner), 14 capacitance, 46 Magic overlaps at the SRAM |
 
 **Making it route** ([explainer 06](explainers/06-making-it-route.md), D-26). The first full layout had 13,764 Metal3 routing overflows. Most came from the PDK's default synthesis strategy, `DELAY 4`, whose buffer trees crowd the routing. Switching to area-driven synthesis removed the overflow on the old RTL. Rebuilding the engine contexts as a ring cut logic area by a further 19%. Moving SRAM access and decode out of the execute path, and a 6 ns setup margin in the pre-route resizer, closed timing in all corners.
 
 **SRAM integration.** The program memory is the IHP `RM_IHPSG13_1P_1024x32` macro. Its power comes from a LibreLane plugin step adapted from Tiny Tapeout's SRAM example (D-24), with PDN stripes matched to the macro's power columns.
 
-*Pending:* the layout with lanes, an IR drop number, a GDS render.
+*Pending:* an IR drop number, a GDS render.
 
 ## 11. Using the chip
 
