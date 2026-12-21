@@ -1,0 +1,69 @@
+# H1 Linux-side run, 2026-12-21, BUS=chip demos/usb/qemu/run.sh
+# QEMU 8.2.2, Ubuntu kernel 6.8.0-155-generic, PIIX3 UHCI, TCG
+# The device is the Chameleon RTL (src/chameleon.v) in Icarus, running
+# demos/usb/firmware/usb_dev.cham, driven by the MCU model over SPI.
+# The bridge pauses the guest (QMP stop/cont) while the RTL answers.
+# Wall time about 30 min (09:41 to 10:08 UTC).
+
+# Guest (init in the initramfs, serial console)
+H1: waiting for the keyboard
+H1: device 1209:0001 speed 1.5 Mb/s
+H1: manufacturer 'Chameleon' product 'Chameleon HID keyboard'
+H1: driver usbhid
+H1: dmesg [    1.878871] input: Power Button as /devices/LNXSYSTM:00/LNXPWRBN:00/input/input0
+H1: dmesg [    2.422500] usb usb1: New USB device found, idVendor=1d6b, idProduct=0001, bcdDevice= 6.08
+H1: dmesg [    2.422658] usb usb1: New USB device strings: Mfr=3, Product=2, SerialNumber=1
+H1: dmesg [    2.422688] usb usb1: Product: UHCI Host Controller
+H1: dmesg [    2.422710] usb usb1: Manufacturer: Linux 6.8.0-155-generic uhci_hcd
+H1: dmesg [    2.422730] usb usb1: SerialNumber: 0000:00:04.0
+H1: dmesg [    2.458256] input: AT Translated Set 2 keyboard as /devices/platform/i8042/serio0/input/input1
+H1: dmesg [    2.658573] usb 1-1: new low-speed USB device number 2 using uhci_hcd
+H1: dmesg [    2.987805] usb 1-1: New USB device found, idVendor=1209, idProduct=0001, bcdDevice= 1.00
+H1: dmesg [    2.988214] usb 1-1: New USB device strings: Mfr=1, Product=2, SerialNumber=3
+H1: dmesg [    2.988312] usb 1-1: Product: Chameleon HID keyboard
+H1: dmesg [    2.988333] usb 1-1: Manufacturer: Chameleon
+H1: dmesg [    2.988347] usb 1-1: SerialNumber: H1
+H1: dmesg [    3.205438] input: Chameleon Chameleon HID keyboard as /devices/pci0000:00/0000:00:04.0/usb1/1-1/1-1:1.0/0003:1209:0001.0001/input/input3
+H1: dmesg [    3.263469] hid-generic 0003:1209:0001.0001: input,hidraw0: USB HID v1.11 Keyboard [Chameleon Chameleon HID keyboard] on usb-0000:00:04.0-1/input0
+H1: RESULT typed 'chameleon typed this'
+
+# Bridge (demos/usb/usbsim/bridge.py), requests from QEMU's usb-redir
+peer hello "qemu usb-redir guest 8.2.2", caps 0xff
+attached 1209:0001 "Chameleon HID keyboard" at address 1
+<- RESET
+<- RESET
+<- CONTROL_PACKET 80068000000100000800
+<- CONTROL_PACKET 80068000000200000900
+<- CONTROL_PACKET 80068000000200002200
+<- SET_CONFIGURATION 01
+<- CONTROL_PACKET 000b21ff000000000000
+<- CONTROL_PACKET 000a21ff000800000000
+<- START_INTERRUPT_RECEIVING 81
+<- STOP_INTERRUPT_RECEIVING 81
+<- RESET
+<- RESET
+<- RESET
+<- CONTROL_PACKET 80068000000100004000
+<- RESET
+<- CONTROL_PACKET 80068000000100001200
+<- CONTROL_PACKET 80068000000200000900
+<- CONTROL_PACKET 80068000000200002200
+<- CONTROL_PACKET 8006800000030000ff00
+<- CONTROL_PACKET 8006800002030904ff00
+<- CONTROL_PACKET 8006800001030904ff00
+<- CONTROL_PACKET 8006800003030904ff00
+<- SET_CONFIGURATION 01
+<- CONTROL_PACKET 8006800003030904ff00
+<- CONTROL_PACKET 000a2100000000000000
+<- CONTROL_PACKET 80068100002200003f00
+<- CONTROL_PACKET 0009210000020000010000
+<- START_INTERRUPT_RECEIVING 81
+typing 'chameleon typed this\n'
+<- STOP_INTERRUPT_RECEIVING 81
+<- RESET
+stats {'control': 17, 'stall': 0, 'reports': 41}
+guest paused 520 times, 1450.5 s in all
+
+# Simulation (demos/usb/sim/test_usb_linux.py)
+1807 requests, 44.2 ms of bus time, 9 bus resets, 766 replies (turnaround up to 4.08 bit times), LEDs 0x00
+TESTS=1 PASS=1 FAIL=0 SKIP=0
