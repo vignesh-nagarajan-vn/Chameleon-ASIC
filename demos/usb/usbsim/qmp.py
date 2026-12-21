@@ -20,6 +20,7 @@ class Qmp:
         self.pauses = 0
         self.paused_seconds = 0.0
         self.depth = 0                  # paused() can nest (a poll and a request)
+        self.started = self.t0 = time.monotonic()
         self.lock = asyncio.Lock()
 
     async def connect(self):
@@ -48,6 +49,13 @@ class Qmp:
             if 'error' in reply:
                 raise RuntimeError('QMP %s: %s' % (name, reply['error']))
             # anything else is an event (STOP, RESUME): skip it
+
+    def guest_seconds(self):
+        """Wall time the guest has run since this client started: its
+        clocks stand still while paused."""
+        now = time.monotonic()
+        current = now - self.t0 if self.depth else 0.0
+        return now - self.started - self.paused_seconds - current
 
     @contextlib.asynccontextmanager
     async def paused(self):

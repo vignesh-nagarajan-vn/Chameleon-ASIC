@@ -91,7 +91,8 @@ if [ "${BUS:-model}" = chip ]; then
   SIM=$!
   for _ in $(seq 1 600); do [ -f "$READY" ] && break; sleep 1; done
   [ -f "$READY" ] || { echo "H1: the simulation did not start, see $OUT/sim.log"; exit 1; }
-  BRIDGE_ARGS+=(--bus "127.0.0.1:${SIM_PORT:-4100}" --qmp "$QMP")
+  # 0.5 s of guest time is about 50 polls of the chip
+  BRIDGE_ARGS+=(--bus "127.0.0.1:${SIM_PORT:-4100}" --qmp "$QMP" --type-delay 0.5)
 fi
 python3 -m usbsim.bridge "${BRIDGE_ARGS[@]}" > "$OUT/bridge.log" 2>&1 &
 BRIDGE=$!

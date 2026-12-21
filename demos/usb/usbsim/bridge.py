@@ -55,7 +55,13 @@ async def serve(args):
             typed.append(True)
 
             async def later():
-                await asyncio.sleep(args.type_delay)
+                # Guest time, not wall time: usbhid drops reports for 50 ms
+                # after it opens the device, and a paused guest's clocks
+                # stand still.
+                clock = guest.guest_seconds if guest else time.monotonic
+                start = clock()
+                while clock() - start < args.type_delay:
+                    await asyncio.sleep(0.05)
                 log('typing %r' % args.type)
                 await type_text(args.type)
             if args.type:
@@ -101,7 +107,8 @@ def main(argv=None):
     p.add_argument('--host', default='127.0.0.1')
     p.add_argument('--port', type=int, default=4000)
     p.add_argument('--type', default='', help='text the keyboard types after it is configured')
-    p.add_argument('--type-delay', type=float, default=2.0)
+    p.add_argument('--type-delay', type=float, default=2.0,
+                   help='seconds of guest time from the LEDs to the first key')
     p.add_argument('--verbose', action='store_true')
     p.add_argument('--qmp', help="QEMU's QMP socket: stop the guest while the device works")
     p.add_argument('--bus', help='HOST:PORT of a simulation that serves the bus (the chip RTL)')

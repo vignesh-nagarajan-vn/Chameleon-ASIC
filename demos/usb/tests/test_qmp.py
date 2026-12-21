@@ -80,3 +80,30 @@ def test_cancel_during_stop_still_resumes(tmp_path):
     guest = asyncio.run(run())
     assert guest.depth == 0
     assert seen[-2:] == ['stop', 'cont'], seen
+
+
+def test_guest_time_stands_still_while_paused(tmp_path):
+    path = str(tmp_path / 'qmp.sock')
+
+    async def fake_qemu(reader, writer):
+        writer.write(b'{"QMP": {}}\n')
+        await writer.drain()
+        while await reader.readline():
+            writer.write(b'{"return": {}}\n')
+            await writer.drain()
+
+    async def run():
+        server = await asyncio.start_unix_server(fake_qemu, path)
+        guest = qmp.Qmp(path)
+        t0 = guest.guest_seconds()
+        async with guest.paused():
+            await asyncio.sleep(0.3)
+            inside = guest.guest_seconds() - t0
+        await asyncio.sleep(0.1)
+        after = guest.guest_seconds() - t0
+        server.close()
+        return inside, after
+
+    inside, after = asyncio.run(run())
+    assert inside < 0.1, inside           # no guest time while paused
+    assert 0.08 < after < 0.2, after      # only the 0.1 s after the pause
