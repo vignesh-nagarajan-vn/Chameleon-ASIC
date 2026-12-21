@@ -7,17 +7,29 @@
 #   5. Python model tests
 #   6. Lockstep: RTL engine block against the golden model (default run)
 #   7. Formal (SymbiYosys)
+#   8. H1 USB demo tests (demos/usb)
+# CHAMELEON_NO_OCAML=1 skips the steps that need OCaml and Hardcaml (1, 2, 6
+# and 7), for cloud sessions without them (scripts/setup_cloud.sh). That is
+# not a full check: say so when reporting it.
 # The sigrok oracle runs inside the Python and cocotb tests.
 set -euo pipefail
 source "$(dirname "${BASH_SOURCE[0]}")/env.sh"
 
 step() { printf '\n== %s ==\n' "$*"; }
 
-step "generated Verilog"
-scripts/gen.sh --check
+NO_OCAML="${CHAMELEON_NO_OCAML:-0}"
+skip() { printf '\n== %s ==\nSKIPPED: CHAMELEON_NO_OCAML=1\n' "$*"; }
 
-step "Hardcaml expect tests"
-(cd hw && dune runtest 2>&1)
+if [ "$NO_OCAML" = 1 ]; then
+  skip "generated Verilog"
+  skip "Hardcaml expect tests"
+else
+  step "generated Verilog"
+  scripts/gen.sh --check
+
+  step "Hardcaml expect tests"
+  (cd hw && dune runtest 2>&1)
+fi
 
 step "Verilator lint"
 # COMBDLY: Hardcaml emits '<=' inside its 'always @*' case muxes, which acts
@@ -35,6 +47,19 @@ fi
 if [ -d tools/chameleon ]; then
   step "Python tests"
   python -m pytest -q tools
+fi
+
+if [ -d demos/usb/tests ]; then
+  step "H1 USB demo tests"
+  python -m pytest -q demos/usb/tests
+fi
+
+if [ "$NO_OCAML" = 1 ]; then
+  skip "lockstep"
+  skip "formal"
+  echo
+  echo "check.sh: passed, but without the OCaml steps (not a full check)"
+  exit 0
 fi
 
 if [ -d test/lockstep ]; then

@@ -4,6 +4,10 @@ if [ -f "$HOME/asic/env.sh" ]; then
   # shellcheck disable=SC1091
   source "$HOME/asic/env.sh"
 fi
+# Without the WSL symlink (a cloud session, CI), use this checkout.
+if [ -z "${CHAMELEON:-}" ] && [ ! -d "$HOME/chameleon" ]; then
+  CHAMELEON="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
+fi
 CHAMELEON="${CHAMELEON:-$HOME/chameleon}"
 cd "$CHAMELEON"
 # dune cannot open its RPC socket on the Windows drive (/mnt/c), and builds are
