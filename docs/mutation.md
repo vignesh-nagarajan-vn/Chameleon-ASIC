@@ -76,6 +76,19 @@ The verification agent reran the 11 survivors (same wires, same changes) after l
 
 The five survivors are not yet classified from outside. An equivalence check of the original block against mutant 8 (BMC of every output, 40 clocks) did not finish in 50 minutes. Mutants 8 and 29 survive host flag writes, every flag set, clear and consume, and the formal flag properties, so they may be equivalent; telling that apart needs the RTL agent, who may read the generated Verilog.
 
+## The five survivors, classified by the RTL agent, 2026-12-21
+
+The RTL agent traced each wire in the generated v1.3 engine block (`a8d789d`, the netlist the mutants came from) back to the Hardcaml source.
+
+| # | Wire drives | Verdict | Test |
+|---|---|---|---|
+| 8, 29 | Bits 2 and 3 of the flag-set mask that `WAIT 0 flag k` with consume writes when it completes (F[k] becomes 1) | Not equivalent. Mutant 8 also sets F2 for k in {0, 1, 3, 6}. Mutant 29 also sets F3 for k in {0, 1, 2, 7}. No test used consume with polarity 0 | RTL expect test "WAIT 0 flag with consume sets that flag only" (`test_engine_wait.ml`). Lockstep observable sent to the verification agent: each k with all flags 0, compare the flags |
+| 19 | A 1-bit register: `x + 1` becomes `x - 1` | Equivalent: the two are the same on one bit | None possible |
+| 34 | The second stack slot on `CALL`: written at depth 0 instead of depth 1 | Not equivalent. Two nested CALLs with different return addresses make the inner RET return to the outer address | The RTL expect test "CALL and RET nest two deep" (`test_engine_flow.ml`) already catches it. Lockstep has no nested-call case: observable sent to the verification agent |
+| 46 | Bit 23 (`CMP`) of the registered one-hot opcode, which no logic reads | Equivalent: the bit has no reader (synthesis removes it) | None possible |
+
+With 19 and 46 equivalent, the score on the 48 mutants that can be killed is 45 of 48 for lockstep alone. Mutants 8, 29 and 34 are also caught by the RTL expect tests.
+
 ## History
 
 The first run of the same 50 mutants, before `lockstep_flags_and_overflow` existed, killed 37 (74%). Two of its survivors, 18 and 41, led to that test, which kills both. Mutant 41 drives `rx_overflow`. Mutant 18 had been classified by hand as likely equivalent; the new test showed that was wrong.

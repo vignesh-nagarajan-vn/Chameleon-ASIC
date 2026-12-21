@@ -113,6 +113,29 @@ let%expect_test "WAIT pattern, lane status, ticks (pol ignored)" =
     |}]
 ;;
 
+let%expect_test "WAIT 0 flag with consume sets that flag only" =
+  (* isa.md 4.2: with consume the flag is written to !pol, here 1. All
+     flags start at 0, so each wait completes at once. The other seven
+     flags must stay 0 (mutation survivors 8 and 29 widened this mask). *)
+  List.iter (List.range 0 8) ~f:(fun k ->
+    let t = H.create () in
+    H.load t [ A.wait ~pol:false wait_flag (0x8 lor k); A.halt () ];
+    H.configure t ~engine:0 H.default_cfg;
+    H.start t [ 0 ];
+    H.cycles t 40;
+    printf "F%d: flags=%02x %s\n" k (H.flags t) (H.state_name (H.state t 0)));
+  [%expect {|
+    F0: flags=01 HALTED
+    F1: flags=02 HALTED
+    F2: flags=04 HALTED
+    F3: flags=08 HALTED
+    F4: flags=10 HALTED
+    F5: flags=20 HALTED
+    F6: flags=40 HALTED
+    F7: flags=80 HALTED
+    |}]
+;;
+
 let%expect_test "WAIT flag with consume synchronizes two engines" =
   let t = H.create () in
   H.load t [ A.nop ~delay:4 (); A.evt evt_sig 0x04; A.halt () ];
