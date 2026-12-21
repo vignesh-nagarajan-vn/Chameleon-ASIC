@@ -967,3 +967,201 @@ async def lockstep_self_check(dut):
     await _expect_mismatch(dut, 'no side-set', no_side_set, 'pins_out')
     await _expect_mismatch(dut, 'debug X', x_off_by_one, 'debug register 1')
     await _expect_mismatch(dut, 'trace retire', late_retire, 'trace_retire')
+
+
+# Sprint 2 protocol additions (programs/README files) ------------------------
+
+I2C_TRANSFER = os.path.join(ROOT, 'programs', 'i2c_controller', 'i2c_transfer.cham')
+
+
+def _i2c_bus():
+    import sys
+    sys.path.insert(0, os.path.join(ROOT, 'test'))
+    import i2c_bus
+    return i2c_bus
+
+
+@cocotb.test()
+async def lockstep_uart_rx_framing(dut):
+    """A low stop bit sets bit 8; a break gives one framing-error word."""
+    start_clock(dut)
+    h = Harness(dut, 'uart_rx framing')
+    await h.reset()
+    (p,) = asm.assemble_file(UART_RX)
+    await h.load(p.words, p.base)
+    cfg = model.EngineConfig(div=0x300, in_right=1, autopush=1, push_bits=32)
+    cfg.apply_program(p)
+    await h.configure(0, cfg)
+    await h.cycle(cmds={0: 'start'}, pads=[1, 0, 0, 0])
+
+    def frame(byte, stop=1):
+        return [0] + [(byte >> k) & 1 for k in range(8)] + [stop]
+
+    bits = (frame(0xa5) + frame(0x3c, stop=0) + [1] + frame(0x5a)
+            + [0] * 14 + [1, 1] + frame(0x7e))
+    received = []
+    period, start = 48, 100
+
+    def traffic(hh, i):
+        bit = (i - start) // period
+        line = bits[bit] if 0 <= bit < len(bits) else 1
+        kw = {'pads': [line, 0, 0, 0]}
+        if hh.m.engines[0].rx:
+            received.append(hh.m.engines[0].rx[0])
+            kw['pop'] = 0
+        return kw
+
+    await h.run(start + (len(bits) + 3) * period, traffic)
+    assert received == [0xa5, 0x13c, 0x5a, 0x100, 0x7e], received
+    dut._log.info('lockstep uart_rx framing: %d clocks clean', h.m.cycle)
+
+
+@cocotb.test()
+async def lockstep_spi_target_multi_byte(dut):
+    """Multi-byte selections, a reply kept across selections, 0xFF filler."""
+    start_clock(dut)
+    h = Harness(dut, 'spi_target multi-byte')
+    await h.reset()
+    (p,) = asm.assemble_file(SPI_TARGET)
+    await h.load(p.words, p.base)
+    cfg = model.EngineConfig(div=0x100, out_base=2, in_base=1,
+                             out_right=0, in_right=0, pull_bits=8,
+                             autopush=1, push_bits=8)
+    cfg.apply_program(p)
+    await h.configure(0, cfg)
+    await h.cycle(cmds={0: 'start'}, pads=[8, 0, 0, 0])
+    selections = [[0x9f, 0x01, 0x02], [0x03], [0x04, 0x05]]
+    replies = [0xc2, 0x20, 0x17, 0x5a]
+    half, setup, gap = 64, 80, 80
+    phases = [(1, 0, 0, 100)]
+    for sel in selections:
+        phases.append((0, 0, 0, setup))
+        for byte in sel:
+            for k in range(8):
+                mosi = (byte >> (7 - k)) & 1
+                phases += [(0, 0, mosi, half), (0, 1, mosi, half)]
+        phases += [(0, 0, 0, half), (1, 0, 0, gap)]
+    wave = [(cs, clk, mosi) for cs, clk, mosi, n in phases for _ in range(n)]
+    pending, received, decoded, bits = list(replies), [], [], []
+    prev = [0]
+
+    def traffic(hh, i):
+        cs, clk, mosi = wave[i] if i < len(wave) else (1, 0, 0)
+        out, oe = hh.m.pad_out(0)
+        if not cs and not prev[0] and clk:
+            assert oe & 4
+            bits.append((out >> 2) & 1)
+            if len(bits) == 8:
+                decoded.append(sum(b << (7 - j) for j, b in enumerate(bits)))
+                bits.clear()
+        prev[0] = clk
+        kw = {'pads': [clk | (mosi << 1) | (cs << 3), 0, 0, 0]}
+        if pending and len(hh.m.engines[0].tx) < model.FIFO_DEPTH:
+            kw['push'] = (0, pending.pop(0))
+        if hh.m.engines[0].rx:
+            received.append(hh.m.engines[0].rx[0])
+            kw['pop'] = 0
+        return kw
+
+    await h.run(len(wave) + 50, traffic)
+    assert received == sum(selections, [])
+    assert decoded == replies + [0xff, 0xff], decoded
+    dut._log.info('lockstep spi_target multi-byte: %d clocks clean', h.m.cycle)
+
+
+@cocotb.test()
+async def lockstep_i2c_target_read(dut):
+    """Register pointer write, repeated START, read with clock stretching."""
+    bus = _i2c_bus()
+    start_clock(dut)
+    h = Harness(dut, 'i2c_target read')
+    await h.reset()
+    (p,) = asm.assemble_file(I2C_TARGET)
+    await h.load(p.words, p.base)
+    cfg = model.EngineConfig(div=0x100, in_base=1, in_right=0, autopush=0,
+                             out_base=1, out_right=0, pull_bits=8)
+    cfg.apply_program(p)
+    await h.configure(0, cfg)
+    await h.cycle(cmds={0: 'start'}, pads=[3, 0, 0, 0])
+    ctrl = bus.Controller([('start',), ('write', 0xa0), ('write', 0x20),
+                           ('start',), ('write', 0xa1), ('read', True),
+                           ('read', False), ('stop',)], half=80)
+    received, to_send = [], []
+    drive = [(False, False)]
+    feed_at = [None]
+
+    def traffic(hh, i):
+        out, oe = hh.m.pad_out(0)
+        assert not (out & oe & 3)
+        scl = int(not (drive[0][0] or oe & 1))
+        sda = int(not (drive[0][1] or oe & 2))
+        drive[0] = ctrl.step((scl, sda))
+        kw = {'pads': [scl | (sda << 1), 0, 0, 0]}
+        if hh.m.engines[0].rx:
+            word = hh.m.engines[0].rx[0]
+            received.append(word)
+            kw['pop'] = 0
+            if word == 0x200:
+                feed_at[0] = i + 600    # a slow host: SCL is held meanwhile
+        if feed_at[0] is not None and i >= feed_at[0]:
+            to_send.extend([0x9c, 0x3e])
+            feed_at[0] = None
+        if to_send and len(hh.m.engines[0].tx) < model.FIFO_DEPTH:
+            kw['push'] = (0, to_send.pop(0))
+        return kw
+
+    await h.run(9000, traffic)
+    assert ctrl.done
+    assert received == [0x120, 0x200]
+    assert ctrl.log[-2:] == [('read', 0x9c), ('read', 0x3e)]
+    dut._log.info('lockstep i2c_target read: %d clocks clean', h.m.cycle)
+
+
+@cocotb.test()
+async def lockstep_i2c_transfer(dut):
+    """i2c_transfer: pointer write, repeated START, reads from a stretching
+    target model, NACK on the last byte, STOP."""
+    bus = _i2c_bus()
+    start_clock(dut)
+    h = Harness(dut, 'i2c_transfer')
+    await h.reset()
+    (p,) = asm.assemble_file(I2C_TRANSFER)
+    await h.load(p.words, p.base)
+    cfg = model.EngineConfig(div=0x100, out_base=1, in_base=1, out_right=0,
+                             in_right=0, pull_bits=16, autopush=0)
+    cfg.apply_program(p)
+    await h.configure(0, cfg)
+    await h.cycle(cmds={0: 'start'}, pads=[3, 0, 0, 0])
+    regs = [(5 * k + 1) & 0xFF for k in range(256)]
+    target = bus.Target(0x50, regs, stretch=40)
+
+    def wr(byte, start=False, stop=False):
+        return (start << 15) | (((~byte & 0xFF) << 1) << 6) | (stop << 5)
+
+    def rd_(ack, start=False, stop=False):
+        return (start << 15) | (int(ack) << 6) | (stop << 5)
+
+    pending = [wr(0xa0, True), wr(0x30), wr(0xa1, True), rd_(True),
+               rd_(False, stop=True)]
+    received = []
+    drive = [(False, False)]
+
+    def traffic(hh, i):
+        out, oe = hh.m.pad_out(0)
+        assert not (out & oe & 3)
+        scl = int(not (drive[0][0] or oe & 1))
+        sda = int(not (drive[0][1] or oe & 2))
+        drive[0] = target.step((scl, sda))
+        kw = {'pads': [scl | (sda << 1), 0, 0, 0]}
+        if pending and len(hh.m.engines[0].tx) < model.FIFO_DEPTH:
+            kw['push'] = (0, pending.pop(0))
+        if hh.m.engines[0].rx:
+            received.append(hh.m.engines[0].rx[0])
+            kw['pop'] = 0
+        return kw
+
+    await h.run(2500, traffic)
+    assert received == [0xa0 << 1, 0x30 << 1, 0xa1 << 1, regs[0x30] << 1,
+                        (regs[0x31] << 1) | 1], received
+    assert target.starts == 2 and target.stops == 1
+    dut._log.info('lockstep i2c_transfer: %d clocks clean', h.m.cycle)
