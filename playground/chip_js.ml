@@ -22,6 +22,18 @@ let create () =
     Cyclesim.cycle sim;
     Bits.to_int !(o.uo_out)
   in
-  Js.Unsafe.obj [| "tick", Js.Unsafe.inject (Js.wrap_callback tick) |]
+  (* uo_out in bits 7:0, uio_out in 15:8, uio_oe in 23:16. The bidirectional
+     pads read uio_in = 0: a bus model feeds the resolved lines back on ui_in. *)
+  let step ui =
+    i.ui_in := levels.(ui);
+    Cyclesim.cycle sim;
+    Bits.to_int !(o.uo_out)
+    lor (Bits.to_int !(o.uio_out) lsl 8)
+    lor (Bits.to_int !(o.uio_oe) lsl 16)
+  in
+  Js.Unsafe.obj
+    [| "tick", Js.Unsafe.inject (Js.wrap_callback tick)
+     ; "step", Js.Unsafe.inject (Js.wrap_callback step)
+    |]
 
 let () = Js.export "createChip" (Js.wrap_callback create)
