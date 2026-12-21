@@ -12,6 +12,6 @@ VERILOG_SOURCES = $(REPO)/test/sram_model/RM_IHPSG13_1P_1024x32_c2_bm_bist.v \
 COMPILE_ARGS += -DFUNCTIONAL -DSIM -I$(SRC_DIR)
 SIM_BUILD = sim_build
 TOPLEVEL = tb
-COCOTB_TEST_MODULES = test_usb_host_chip
+COCOTB_TEST_MODULES ?= test_usb_host_chip,test_usb_device_chip
 export PYTHONPATH := $(REPO)/test:$(REPO)/tools:$(REPO)/demos/usb:$(PYTHONPATH)
 include $(shell cocotb-config --makefiles)/Makefile.sim
