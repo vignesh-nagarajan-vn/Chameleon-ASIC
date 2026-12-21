@@ -65,3 +65,50 @@ def test_baud_mismatch_across_start_phases(phase, scale):
        st.integers(0, 11), st.sampled_from([0.99, 1.0, 1.01]))
 def test_receive_with_small_baud_mismatch(data, phase, scale):
     run_uart_rx(data, 0x300, phase, period_scale=scale)
+
+
+def run_line(bits, div, phase=0, period_scale=1):
+    """Drive a line given as one level per bit period; return RX words."""
+    period = 16 * div / 256 * period_scale
+    start = 100 + phase
+    m = model.Model()
+    (program,) = asm.assemble_file(UART_RX)
+    m.load_program(0, program, start=True, div=div, in_base=0, in_right=1,
+                   autopush=1, push_bits=32)
+    received = []
+
+    def feed(mm):
+        bit = int((mm.cycle - start) / period) if mm.cycle >= start else -1
+        mm.pad_in[0] = bits[bit] if 0 <= bit < len(bits) else 1
+        value = mm.host_pop(0)
+        if value is not None:
+            received.append(value)
+
+    sim.run(m, int(start + (len(bits) + 3) * period), on_clock=feed)
+    assert m.engines[0].status == model.RUNNING
+    return received
+
+
+def frame(byte, stop=1):
+    return [0] + [(byte >> i) & 1 for i in range(8)] + [stop]
+
+
+@pytest.mark.parametrize('div', [0x100, 0x300, 0x4e2])
+@pytest.mark.parametrize('phase', range(6))
+def test_framing_error_sets_bit_8(div, phase):
+    bits = frame(0xa5) + frame(0x3c, stop=0) + [1] + frame(0x5a)
+    assert run_line(bits, div, phase) == [0xa5, 0x13c, 0x5a]
+
+
+@pytest.mark.parametrize('scale', [0.99, 1.0, 1.01])
+def test_break_gives_one_framing_error(scale):
+    bits = frame(0x81) + [0] * 25 + [1, 1] + frame(0x7e)
+    assert run_line(bits, 0x300, 3, scale) == [0x81, 0x100, 0x7e]
+
+
+def test_good_frames_have_bit_8_clear():
+    # Back-to-back frames 1% fast: the stop-bit check must not delay the
+    # next start detection.
+    data = [0x00, 0x00, 0xff, 0x00]
+    bits = sum((frame(b) for b in data), [])
+    assert run_line(bits, 0x300, 0, 0.99) == data
