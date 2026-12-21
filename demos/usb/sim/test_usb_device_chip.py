@@ -15,6 +15,7 @@ from test import reset
 from usbsim import device, hostctl, link
 from pins import BIT, PinBus, SharedPair
 from mcu import Mcu
+import sigrok_wire
 
 
 async def start(dut, text=''):
@@ -99,6 +100,11 @@ async def chip_enumerates_as_keyboard(dut):
     dut._log.info('%d replies, turnaround %.2f to %.2f bit times', len(pair.turnarounds),
                   min(pair.turnarounds) / BIT + 1, worst)
     assert worst <= 6.5, worst
+    # sigrok reads the whole bus, host and chip packets alike.
+    pids, errors = sigrok_wire.decode(pair.edges, pair.clock)
+    dut._log.info('sigrok: %d packets on the wire, errors %s', len(pids), errors[:3])
+    assert not errors, errors[:3]
+    assert pids == sigrok_wire.pid_names(bus.packets), (pids[:20], bus.packets[:20])
     lost = [e for e in mcu.events if e[0] == 'lost']
     dut._log.info('%d MCU events, %d replies lost, %d resets, host log %s',
                   len(mcu.events), len(lost), mcu.resets, host.log)

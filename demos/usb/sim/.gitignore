@@ -1,4 +1,4 @@
-sim_build/
-results.xml
+sim_build*/
+results*.xml
 *.fst
 __pycache__/

@@ -53,6 +53,7 @@ class SharedPair:
         self.clock = 0
         self.chip_driving = False
         self.released_at = None
+        self.edges = [(0, link.J)]   # (clock, (D+, D-)) at every change of the pair
         self.turnarounds = []   # clocks from the host's release to the chip's first drive
         cocotb.start_soon(self._resolve())
 
@@ -98,6 +99,8 @@ class SharedPair:
             w = self.glitch_window
             if w and w[0] <= self.clock < w[1] and (dp, dm) in (link.J, link.K):
                 dp, dm = dm, dp
+            if (dp, dm) != self.value:
+                self.edges.append((self.clock, (dp, dm)))
             self.value = (dp, dm)
             dut.uio_in.value = (int(dut.uio_in.value) & ~3) | dm | dp << 1
 
@@ -109,6 +112,7 @@ class PinBus:
         self.dut, self.pins, self.period = dut, pins, period
         self.last_error = None
         self.trace = []    # (ns, 'host' or 'device', packet or error)
+        self.packets = []  # every packet sent or received without error
 
     def _log(self, who, what):
         self.trace.append((int(cocotb.utils.get_sim_time('ns')), who, what))
@@ -131,6 +135,7 @@ class PinBus:
     async def send(self, packet):
         await self._wait_idle()
         self._log('host', link.describe(packet))
+        self.packets.append(list(packet))
         t = 0.0
         for sym in link.encode(packet):
             self.drive(sym)
@@ -169,6 +174,7 @@ class PinBus:
         self._log('device', error or link.describe(packet))
         if error:
             return None   # a host ignores a damaged packet and times out
+        self.packets.append(list(packet))
         return packet
 
     async def reset(self):

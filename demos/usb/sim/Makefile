@@ -4,7 +4,7 @@
 #   make -C demos/usb/sim
 SIM ?= icarus
 TOPLEVEL_LANG ?= verilog
-REPO = $(abspath $(PWD)/../../..)
+REPO = $(abspath $(CURDIR)/../../..)
 SRC_DIR = $(REPO)/src
 VERILOG_SOURCES = $(REPO)/test/sram_model/RM_IHPSG13_1P_1024x32_c2_bm_bist.v \
   $(REPO)/test/sram_model/RM_IHPSG13_1P_core_behavioral_bm_bist.v \
