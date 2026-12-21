@@ -926,6 +926,8 @@ What Claude Code cannot do: test real silicon or physical boards, make the judgm
 
 **The chip at `rtl-freeze` plus B-01 (the fallback for G6).** GitHub Actions passes `gds` (GDS, precheck, gate level) on `aa30338`, which includes B-01, and `test` on every push; the CI log shows the SRAM power-stripe step running. Local harden: 0 DRC, 0 LVS, 0 antenna errors, setup slack +1.14 ns (slow corner), hold slack +0.077 ns at 60 MHz; precheck 10 of 10; gate level 23 of 23 chip tests. 23 chip tests at RTL, 219 Python tests, lockstep, FIFO proof. Mutation: 39 of 50 engine-block mutants caught (`docs/mutation.md`). Protocols after the first freeze, in firmware: USB low-speed receive, CAN 2.0A transmit, WS2812, JTAG, SWD, PS/2 device; plus four protocols at once and UART sniff and alter in transit.
 
+**Protocols stream (Dec 21).** The protocol list is sealed: 37 protocols, SHA-256 `844c2ce9...1343` committed in [prereg.md](prereg.md), plaintext outside the repo until `rtl-freeze-2`. The Must-tier firmware gaps are closed on the current chip: I2C controller reads, repeated START and per-byte STOP (`programs/i2c_controller/i2c_transfer.cham`), I2C target reads with clock stretching and multi-byte writes, UART RX framing errors and breaks, multi-byte SPI target selections. Each has model, lockstep and chip tests with a sigrok check; gate level runs in the next CI `gds` build.
+
 **Waiting on the owner (agents remind on these dates)**
 
 - **By Dec 28:** turn on GitHub Pages (repo Settings, Pages, Source: GitHub Actions). The playground (H3) and the `viewer` job deploy there.
