@@ -1,0 +1,21 @@
+; Replay: plays words stored by capture.cham with LD (v1.4) and OUT, one
+; 8-pin sample every 4 ticks, the spacing capture used.
+; TX words: (words - 1) << 16 | buffer address, then the pin levels to hold
+; before the first sample in bits 31:24 (for a UART, 0xFF: idle high).
+; Config: OUT_BASE = first pin, OUT_RIGHT = 0, PULL_BITS = 32.
+.program replay
+    pull block
+    out x, 16                  ; words to play, minus one
+    out y, 16                  ; buffer address
+    pull block
+    out pins, 8                ; idle levels until the first sample
+    ld osr, [y++]
+play:
+    out pins, 8 [3]            ; samples at t, t + 4, t + 8, t + 12
+    out pins, 8 [3]
+    out pins, 8 [3]
+    out pins, 8
+    ld osr, [y++]              ; two ticks
+    jmp x--, play              ; next word's first sample at t + 16
+    evt irq 1
+    halt                       ; pins keep the last sample
