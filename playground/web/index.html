@@ -1,0 +1,77 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Chameleon · UART playground</title>
+<link rel="stylesheet" href="style.css">
+<script type="module" src="app.js"></script>
+</head>
+<body>
+<header><div class="wrap bar">
+  <div class="brand">
+    <svg viewBox="0 0 46 38" width="44" height="38" aria-hidden="true">
+      <path fill="currentColor" d="M7 22C7 10 17 2 30 3c8 0 10 5 14 13 1 3-1 5-4 5H29l4 5h-9l-4-6h-5c-6 0-9 3-8 7 2 6 11 5 11 0 0-3-4-4-5-2 3 0 3 4 0 4-5 0-5-8 2-8 11 0 9 16-2 16C4 37 0 31 2 25c1-3 3-5 5-6"/>
+      <circle cx="33" cy="12" r="5" fill="white"/><circle cx="34" cy="12" r="2.6" fill="#151a2c"/>
+      <path d="M12 12l4 4m1-8 4 5m3-8 2 6" stroke="white" stroke-width="2.5" stroke-linecap="round"/>
+    </svg>
+    Chameleon <span>Playground</span>
+  </div>
+  <a href="https://github.com/vignesh-nagarajan-vn/Chameleon-ASIC" target="_blank" rel="noopener">
+    <svg class="icon" viewBox="0 0 24 24"><path d="m8 6-6 6 6 6m8-12 6 6-6 6M14 3l-4 18"/></svg> GitHub
+    <svg class="icon small" viewBox="0 0 24 24"><path d="M5 19 19 5M6 5h13v13"/></svg>
+  </a>
+</div></header>
+<main class="wrap">
+  <div class="intro">
+    <div><h1>UART transmitter</h1>
+    <p>Send bytes through the Hardcaml chip and inspect the output pin, clock by clock.</p></div>
+    <div id="status" role="status">Starting Cyclesim</div>
+  </div>
+  <section class="bench">
+    <form id="settings" class="panel">
+      <h2><svg class="icon" viewBox="0 0 24 24"><path d="M3 7h4m4 0h10M3 17h10m4 0h4"/><circle cx="9" cy="7" r="2.5"/><circle cx="15" cy="17" r="2.5"/></svg> Configuration</h2>
+      <fieldset id="fields" disabled>
+        <label for="bytes">Payload <span>HEX</span></label>
+        <div class="inputrow">
+          <input id="bytes" value="55 A3" maxlength="5" spellcheck="false" autocomplete="off" required aria-describedby="hint">
+          <button id="random" type="button" aria-label="Randomize bytes" title="Randomize bytes">
+            <svg class="icon" viewBox="0 0 24 24"><path d="M3 6h3c5 0 7 12 12 12h3m-3-3 3 3-3 3M3 18h3c2 0 3-2 4-3m4-6c1-1 2-3 4-3h3m-3-3 3 3-3 3"/></svg>
+          </button>
+        </div>
+        <small id="hint">One or two bytes, separated by a space.</small>
+        <label for="baud">Baud rate</label>
+        <select id="baud"></select>
+        <label for="pin">TX output pin</label>
+        <select id="pin"></select>
+        <button type="submit" class="run"><svg viewBox="0 0 16 16" width="16" height="16"><path fill="currentColor" d="M3 2Q3 1 4 1.5L14 7.5Q15 8 14 8.5L4 14.5Q3 15 3 14Z"/></svg>Run simulation</button>
+      </fieldset>
+    </form>
+    <article class="panel analyzer">
+      <div class="toolbar">
+        <h2><svg class="icon" viewBox="0 0 24 24"><path d="M2 15h5V6h6v12h5V9h4"/></svg> Pin waveforms</h2>
+        <div class="modes">
+          <button id="uart" aria-pressed="true">UART TX</button>
+          <button id="spi" aria-pressed="false">Host SPI</button>
+        </div>
+        <button id="save" title="Download all pin samples as CSV" aria-label="Download pin samples as CSV" disabled><svg class="icon" viewBox="0 0 24 24"><path d="M12 3v12m-5-5 5 5 5-5M4 16v4h16v-4"/></svg></button>
+      </div>
+      <div class="scope">
+        <div class="scopehead"><strong id="signal">TX</strong><span id="scale"></span></div>
+        <div id="plot"><canvas id="trace" tabindex="0" aria-label="Pin samples. Use arrow keys to move the cursor."></canvas></div>
+        <div class="readout"><span id="cursor">Waiting for samples</span><span id="window"></span></div>
+        <div id="loading"><span></span><b>Starting Cyclesim</b></div>
+      </div>
+      <div class="frames"><h3>Decoded bytes</h3><div id="decoded"></div><span id="format">8N1 · LSB first</span></div>
+    </article>
+  </section>
+  <section class="panel source">
+    <div class="toolbar"><h2><svg class="icon" viewBox="0 0 24 24"><path d="m8 6-6 6 6 6m8-12 6 6-6 6M14 3l-4 18"/></svg> uart_tx.cham</h2><span>Engine 0</span><span>60 MHz</span>
+      <button id="toggle" aria-controls="listing" aria-expanded="true">Hide source</button>
+    </div>
+    <pre id="listing"></pre>
+  </section>
+  <footer>Hardcaml Cyclesim · js_of_ocaml <span>Behavioral SRAM · Runs locally in your browser</span></footer>
+</main>
+</body>
+</html>
