@@ -3,9 +3,10 @@
 import os
 
 import cocotb
-from cocotb.triggers import ClockCycles, FallingEdge
+from cocotb.triggers import ClockCycles, FallingEdge, with_timeout
 
 from test import reset, ROOT, oracle, CLOCK_HZ
+from i2c_bus import Controller
 from chameleon import asm, host
 
 
@@ -17,7 +18,8 @@ async def chip_i2c_target(dut):
     program = asm.assemble_file(os.path.join(ROOT, 'programs', 'i2c_target',
                                              'i2c_target.cham'))[0]
     await spi.write(program.base, program.words)
-    cfg = host.cfg_words(program.config(), 0x100, in_base=1, in_right=False)
+    cfg = host.cfg_words(program.config(), 0x100, in_base=1, in_right=False,
+                         out_base=1, out_right=False, pull_bits=8)
     # Engine 1 drives uio[1]; the resolved bus returns on ui_in[1:0].
     await spi.write(host.engine_addr(1, host.CFG0), cfg)
     await spi.write(host.engine_addr(1, host.CONTROL), [host.CTRL_START])
@@ -67,7 +69,8 @@ async def chip_i2c_target(dut):
     assert observed == [1, 1, 0, 0]
     level = (await spi.read(host.engine_addr(1, host.FIFO_STATUS)))[0]
     assert (level >> 2) & 3 == 1
-    assert await spi.read(host.engine_addr(1, host.RX_FIFO)) == [0x5a]
+    # Bit 8 marks the first byte after the address.
+    assert await spi.read(host.engine_addr(1, host.RX_FIFO)) == [0x15a]
     if oracle is not None:
         packets = oracle.decode('i2c', samples, CLOCK_HZ, {'scl': 0, 'sda': 1})
         data = [packet for _, _, packet in packets]
@@ -76,3 +79,84 @@ async def chip_i2c_target(dut):
         assert ['DATA WRITE', 0x5a] in data
         assert sum(packet[0] == 'ACK' for packet in data) == 2
         assert sum(packet[0] == 'NACK' for packet in data) == 2
+
+
+@cocotb.test()
+async def chip_i2c_target_register_read(dut):
+    """Write a register pointer, then a repeated START and a three-byte read.
+    The target asks the host for bytes with RX word 0x200 and holds SCL low
+    until they arrive. The controller is a bus model from the I2C spec."""
+    spi = await reset(dut)
+    spi._pin(0, 1)
+    spi._pin(1, 1)
+    program = asm.assemble_file(os.path.join(ROOT, 'programs', 'i2c_target',
+                                             'i2c_target.cham'))[0]
+    await spi.write(program.base, program.words)
+    cfg = host.cfg_words(program.config(), 0x100, in_base=1, in_right=False,
+                         out_base=1, out_right=False, pull_bits=8)
+    await spi.write(host.engine_addr(1, host.CFG0), cfg)
+    await spi.write(host.engine_addr(1, host.CONTROL), [host.CTRL_START])
+    ops = [('start',), ('write', 0xa0), ('write', 0x20),
+           ('start',), ('write', 0xa1), ('read', True), ('read', True),
+           ('read', False), ('stop',),
+           ('start',), ('write', 0xa6), ('write', 0x00), ('stop',)]
+    ctrl = Controller(ops, half=80)
+    samples = []
+    held = [0]
+
+    async def bus():
+        drive = (False, False)
+        while not ctrl.done:
+            await FallingEdge(dut.clk)
+            out, oe = int(dut.uio_out.value), int(dut.uio_oe.value)
+            assert not (out & oe & 3), 'open-drain lines must never drive high'
+            held[0] += oe & 1
+            scl = int(not (drive[0] or oe & 1))
+            sda = int(not (drive[1] or oe & 2))
+            spi._pin(0, scl)
+            spi._pin(1, sda)
+            samples.append(scl | (sda << 1))
+            drive = ctrl.step((scl, sda))
+
+    await ClockCycles(dut.clk, 120)
+    task = cocotb.start_soon(bus())
+    received, reads = [], [0x9c, 0x3e, 0x71]
+
+    async def host_loop():
+        # Drain RX; after the read marker, keep the TX FIFO topped up.
+        to_send = []
+        while not ctrl.done:
+            status = (await spi.read(host.engine_addr(1, host.FIFO_STATUS)))[0]
+            level = (status >> 2) & 3
+            if level:
+                got = await spi.read(host.engine_addr(1, host.RX_FIFO), level)
+                received.extend(got)
+                if 0x200 in got:
+                    to_send += reads
+            room = 2 - (status & 3)
+            if room and to_send:
+                chunk, to_send[:] = to_send[:room], to_send[room:]
+                await spi.write(host.engine_addr(1, host.TX_FIFO), chunk)
+
+    await with_timeout(cocotb.start_soon(host_loop()), 3, 'ms')
+    await task
+    assert received == [0x120, 0x200]
+    assert ctrl.log == [('write', 0xa0, True), ('write', 0x20, True),
+                        ('write', 0xa1, True), ('read', 0x9c), ('read', 0x3e),
+                        ('read', 0x71), ('write', 0xa6, False),
+                        ('write', 0x00, False)]
+    assert held[0] > 0, 'the target stretched SCL while waiting for the host'
+    assert not (int(dut.uio_oe.value) & 3), 'both lines released at the end'
+    if oracle is not None:
+        packets = oracle.decode('i2c', samples, CLOCK_HZ, {'scl': 0, 'sda': 1})
+        kinds = [p[0] for _, _, p in packets if p[0] not in ('BITS', 'BIT')]
+        assert kinds == ['START', 'ADDRESS WRITE', 'ACK', 'DATA WRITE', 'ACK',
+                         'START REPEAT', 'ADDRESS READ', 'ACK',
+                         'DATA READ', 'ACK', 'DATA READ', 'ACK',
+                         'DATA READ', 'NACK', 'STOP',
+                         'START', 'ADDRESS WRITE', 'NACK', 'DATA WRITE',
+                         'NACK', 'STOP']
+        values = [p[1] for _, _, p in packets
+                  if p[0] in ('ADDRESS WRITE', 'ADDRESS READ', 'DATA WRITE',
+                              'DATA READ')]
+        assert values == [0x50, 0x20, 0x50, 0x9c, 0x3e, 0x71, 0x53, 0x00]
