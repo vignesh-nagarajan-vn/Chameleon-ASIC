@@ -238,3 +238,50 @@ def can_words(ident, data):
     word0 = line_order_words(header)[0] | (len(data) - 1) << 24
     bits = [b for byte in data for b in field(byte, 8)]
     return [word0] + line_order_words(bits)
+
+
+def jtag_words(tms, tdi):
+    """Pack TMS and TDI bit lists for programs/jtag: 16 pairs per word,
+    first pair in bits 1:0, TMS in the even bit. Pads with TMS and TDI held
+    at their last values."""
+    assert len(tms) == len(tdi)
+    pad = (-len(tms)) % 16
+    tms = list(tms) + [tms[-1] if tms else 0] * pad
+    tdi = list(tdi) + [0] * pad
+    words = []
+    for k in range(0, len(tms), 16):
+        w = 0
+        for i in range(16):
+            w |= (tms[k + i] & 1) << (2 * i) | (tdi[k + i] & 1) << (2 * i + 1)
+        words.append(w)
+    return words
+
+
+def jtag_tdo(words, count):
+    """Unpack the TDO bits the jtag program returns, first bit first."""
+    bits = []
+    for w in words:
+        bits += [(w >> (16 + i)) & 1 for i in range(16)]
+    return bits[:count]
+
+
+SWD_RAW = 0x100  # programs/swd: the next word is 32 raw bits
+
+
+def swd_request(apndp, rnw, addr):
+    """SWD request byte, bit 0 first on the wire: start, APnDP, RnW, A[3:2],
+    even parity over those four, stop, park."""
+    a2, a3 = (addr >> 2) & 1, (addr >> 3) & 1
+    bits = [1, apndp & 1, rnw & 1, a2, a3]
+    bits += [sum(bits[1:5]) % 2, 0, 1]
+    return sum(b << i for i, b in enumerate(bits))
+
+
+def swd_line_reset():
+    """Raw words for programs/swd: line reset, JTAG-to-SWD (0xE79E), line
+    reset, idle."""
+    out = []
+    for w in (0xFFFFFFFF, 0xFFFFFFFF, 0xFFFFE79E, 0xFFFFFFFF, 0xFFFFFFFF, 0):
+        out += [SWD_RAW, w]
+    return out
+

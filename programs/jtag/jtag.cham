@@ -1,0 +1,16 @@
+; JTAG controller: shifts TMS and TDI vectors and returns TDO, one bit
+; per TCK cycle. Written after the RTL freeze (blind protocol challenge).
+; Pins: TCK 0 (side-set), TMS 1, TDI 2, TDO 3 (input).
+; Host words: 16 bit pairs, first pair in bits 1:0 (bit 0 TMS, bit 1 TDI).
+; Each word returns 16 TDO bits, first bit in bit 16 (IN_RIGHT = 1).
+; This is the same vector interface as Xilinx Virtual Cable, so any TAP
+; sequence (reset, IR scan, DR scan) is host software.
+; Config: OUT_RIGHT = 1, AUTOPULL, PULL_BITS = 32, IN_RIGHT = 1, AUTOPUSH,
+; PUSH_BITS = 16, SIDE_BASE = 0, OUT_BASE = 1, IN_BASE = 3.
+.program jtag
+.side_set 1
+    set pindirs, 7, 7 side 0    ; TCK, TMS and TDI are outputs
+.wrap_target
+    out pins, 2   side 0 [1]    ; TMS and TDI change while TCK is low
+    in pins, 1    side 1 [1]    ; target samples on the rise; so do we
+.wrap

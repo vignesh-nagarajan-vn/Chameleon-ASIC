@@ -75,12 +75,14 @@ def get_decoder(decoder_id):
     return found[0].load()
 
 
-def decode(decoder_id, samples, samplerate, channels, options=None):
+def decode(decoder_id, samples, samplerate, channels, options=None,
+           annotations=False):
     """Run one sigrok decoder over `samples`.
 
     `channels` maps the decoder's channel ids to sample bit numbers, for
     example {'rx': 0} for `uart`. Returns the decoder's Python output as a
-    list of (startsample, endsample, data) tuples.
+    list of (startsample, endsample, data) tuples. With `annotations`, returns
+    the annotation output instead, for decoders with no Python output (ps2).
     """
     cls = get_decoder(decoder_id)
     dec = cls()
@@ -90,7 +92,7 @@ def decode(decoder_id, samples, samplerate, channels, options=None):
     for name, num in channels.items():
         dec.set_channelnum(name, num)
     out = []
-    dec.add_callback(srd.OUTPUT_PYTHON, None,
+    dec.add_callback(srd.OUTPUT_ANN if annotations else srd.OUTPUT_PYTHON, None,
                      lambda s, e, d: out.append((s, e, d)))
     dec.reset()
     dec.metadata(srd.SRD_CONF_SAMPLERATE, samplerate)

@@ -105,3 +105,14 @@ def test_can_words_line_order():
     assert w[1] == 1  # 0x80 sends its 1 first
     with pytest.raises(ValueError):
         host.can_words(0x800, [1])
+
+
+def test_jtag_words_pack_and_unpack():
+    tms = [1] * 5 + [0] * 12
+    tdi = [0, 1] * 8 + [1]
+    w = host.jtag_words(tms, tdi)
+    assert len(w) == 2
+    assert w[0] & 0x3 == 0b01           # first pair: TMS 1, TDI 0
+    assert (w[0] >> 2) & 0x3 == 0b11    # second pair: TMS 1, TDI 1
+    assert w[1] & 0x3 == 0b10           # 17th pair: TMS 0, TDI 1
+    assert host.jtag_tdo([0x0005_0000, 0x0001_0000], 18) == [1, 0, 1] + [0] * 13 + [1, 0]

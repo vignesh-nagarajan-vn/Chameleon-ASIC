@@ -1,0 +1,46 @@
+; PS/2 device to host (keyboard or mouse side). Written after the RTL
+; freeze (blind protocol challenge).
+; Pins: CLK engine pin 0, DATA engine pin 1, both open drain: the output
+; latches stay 0 and a pin drives only while its direction bit is 1.
+; One tick is 3.75 us; a clock period is 16 ticks (16.7 kHz), high 8, low 8.
+; Frame: start 0, 8 data bits LSB first, odd parity, stop 1. The engine
+; computes the parity and waits while the host holds CLK low (inhibit).
+; Host words: one byte each in bits 7:0.
+; Config: OUT_RIGHT = 1, OUT_BASE = 1, IN_BASE = 0, DIV = 56.25 (0x3840).
+.program ps2_device
+    set pins, 3, 0            ; both latches low
+    set pindirs, 3, 0         ; release CLK and DATA
+.wrap_target
+    pull block
+    mov x, osr                ; fold the byte: X bit 0 = 1 for an odd count of ones
+    mov y, x
+    shr y, 4
+    xor x, y
+    mov y, x
+    shr y, 2
+    xor x, y
+    mov y, x
+    shr y, 1
+    xor x, y
+    and x, 1
+    mov y, x                  ; Y = 1: drive the parity bit low
+    mov osr, ~osr             ; a data 0 is a direction 1 (driven low)
+    wait 1 pin 0              ; the host is not inhibiting
+    set pindirs, 2, 2         ; start bit
+    call pulse
+    set x, 7
+bits:
+    out pindirs, 1            ; data bit on DATA
+    call pulse
+    jmp x--, bits
+    mov osr, y
+    out pindirs, 1            ; parity bit
+    call pulse
+    set pindirs, 2, 0         ; stop bit: release DATA
+    call pulse
+.wrap
+pulse:                        ; DATA is set; CLK is high
+    nop [1]
+    set pindirs, 1, 1 [7]     ; CLK low for 8 ticks
+    set pindirs, 1, 0 [1]     ; release CLK
+    ret
