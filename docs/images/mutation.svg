@@ -1,0 +1,9 @@
+<svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" viewBox="0 0 800 186" font-family="Arial, sans-serif" fill="#172d46">
+<title>Mutation score   /   engine block</title><rect width="800" height="186" fill="white"/>
+<text x="24" y="34" text-anchor="start" fill="#172d46" font-size="22" font-weight="bold">Mutation score   /   engine block</text>
+<text x="24" y="58" text-anchor="start" fill="#46596d" font-size="15" font-weight="normal">Lockstep   ·   a failed test or timeout counts as a kill</text>
+<rect x="24" y="85" width="585" height="32" fill="#007666"/>
+<rect x="609" y="85" width="165" height="32" fill="#a04b11"/>
+<text x="24" y="149" text-anchor="start" fill="#007666" font-size="17" font-weight="bold">39 of 50 killed   (78.0%)</text>
+<text x="774" y="149" text-anchor="end" fill="#a04b11" font-size="17" font-weight="bold">11 survived</text>
+</svg>

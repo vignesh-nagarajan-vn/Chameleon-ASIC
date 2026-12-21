@@ -1,0 +1,47 @@
+# Write-up figures
+
+From the repository root in the [WSL environment](../PLAN.md#10-environment-setup), install the WaveDrom renderer once and run the build.
+
+```sh
+python -m pip install --target ~/.cache/cham-figures wavedrom==2.0.3.post3
+scripts/figures/build.sh
+```
+
+The [build](../../scripts/figures/build.sh) uses the existing Icarus, cocotb, sigrok, GTKWave `fst2vcd`, KLayout and PDK installations. It needs Git history with the `rtl-freeze` tag and a completed local harden. It does not run LibreLane. It reads `~/build/chameleon/runs/wokwi/final/`. Set `FIGURES_FINAL` for another final directory, `FIGURES_LYP` for the layer properties and `FIGURES_KLAYOUT` for a Python interpreter with KLayout.
+
+## Architecture and layout
+
+| Figure | Builder or source in [scripts/figures](../../scripts/figures/) | Evidence |
+| --- | --- | --- |
+| F2 [Engine slots](engine-pipeline.svg) | `diagrams.py`, `engine-pipeline.json` | [Architecture §2](../architecture.md), [ISA §4.7](../isa.md). Full-rate example with E0 performing a load or store. |
+| F3 [Engine datapath](engine.svg) | Hand-drawn `engine.svg` | [Architecture §§2–3](../architecture.md) |
+| F4 [Lane](lane.svg) | Hand-drawn `lane.svg` | [Architecture §4.1](../architecture.md), [ISA §4.5](../isa.md) |
+| F5 [Pin](pin.svg) | Hand-drawn `pin.svg` | [Architecture §§5 and 5.1](../architecture.md) |
+| F6 [SPI frames](host-spi.svg) | `diagrams.py`, `host-spi.json` | [Host interface §2](../host-interface.md). Hatched fields are ignored. |
+| F7 [Layout](floorplan.svg) | `diagrams.py` embeds the PNG from [render_gds.py](../../scripts/render_gds.py) | `final/gds/*.gds`, SG13CMOS5L layer properties. Callouts assume the current lower-left SRAM placement. Check them if the floorplan changes. |
+
+F2 and F4 illustrate the accepted ISA v1.4 specification. The layout and traces reflect the harden and simulation inputs available at build time. The existing block drawing and unannotated PNG are separate assets.
+
+## F8 · protocol traces
+
+[Capture](../../scripts/figures/capture.sh) runs each test separately in a temporary bench and converts its FST dump to VCD. [The renderer](../../scripts/figures/wave.py) samples top-level pins on falling clock edges and feeds them to [the sigrok oracle](../../tools/chameleon/oracle.py). Time starts at the left edge of each excerpt. The clock period and decoder rates come from the tests.
+
+| Trace | Test | Decoder and scope |
+| --- | --- | --- |
+| [UART](trace-uart.svg) | [chip_uart_tx_sigrok](../../test/test.py) | `uart`, first baud rate |
+| [SPI](trace-spi.svg) | [chip_spi_controller](../../test/test_spi_controller_chip.py) | `spi`, both controller transfers |
+| [I²C](trace-i2c.svg) | [chip_i2c_controller](../../test/test_i2c_controller_chip.py) | `i2c`, resolved SCL and SDA including the target response |
+| [USB low speed](trace-usb.svg) | [chip_usb_ls_data0](../../test/test_usb_chip.py) | `usb_signalling`, initial bytes assembled LSB first from decoded bits |
+| [CAN](trace-can.svg) | [chip_can_tx](../../test/test_can_chip.py) | `can`, transmit header and payload. There is no receiver to acknowledge this frame. |
+
+## Reports and history
+
+[charts.py](../../scripts/figures/charts.py) reads each source directly.
+
+| Figure | Source |
+| --- | --- |
+| F11 [Slack](timing.svg) | `final/metrics.csv`, worst setup and hold slack by corner |
+| F11 [Area](area.svg) | [Yosys reports](../area/), chip area per synthesized module |
+| F11 [Mutation](mutation.svg) | [Mutation run](../mutation.md), killed and total mutants |
+| F11 [Coverage](coverage.svg) | [Verilator report](../coverage/summary.txt), line and toggle counts |
+| F12 [Firmware history](timeline.svg) | `git log rtl-freeze..HEAD -- programs/` and the tagged commit. Each row names the affected directories. Directory changes include documentation and updates to existing protocols. |

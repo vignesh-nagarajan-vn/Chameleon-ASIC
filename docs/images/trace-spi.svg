@@ -1,0 +1,32 @@
+<svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" viewBox="0 0 800 366" font-family="Arial, sans-serif" fill="#172d46">
+<title>SPI controller   /   MOSI → target   ·   MISO → controller</title><rect width="800" height="366" fill="white"/>
+<text x="24" y="34" text-anchor="start" fill="#172d46" font-size="22" font-weight="bold">SPI controller   /   MOSI → target   ·   MISO → controller</text>
+<text x="24" y="58" text-anchor="start" fill="#46596d" font-size="15" font-weight="normal">chip_spi_controller   /   sigrok spi   /   elapsed time (µs)</text>
+<rect x="138.09" y="78" width="267.61" height="246" fill="#edf4fb"/>
+<rect x="138.09" y="78" width="267.61" height="3" fill="#255aa1"/>
+<rect x="450.3" y="78" width="267.61" height="246" fill="#e3f6f1"/>
+<rect x="450.3" y="78" width="267.61" height="3" fill="#007666"/>
+<text x="271.895" y="101" text-anchor="middle" fill="#255aa1" font-size="15" font-weight="bold">MOSI 0xA5    MISO 0x5A</text>
+<text x="584.105" y="101" text-anchor="middle" fill="#007666" font-size="15" font-weight="bold">MOSI 0x3C    MISO 0xC3</text>
+<text x="24" y="136" text-anchor="start" fill="#172d46" font-size="15" font-weight="bold">CLK</text>
+<path d="M90.0 145H138.09V118H149.24V145H171.54V118H182.69V145H204.99V118H216.14V145H238.44V118H249.59V145H271.89V118H283.04V145H305.34V118H316.49V145H338.8V118H349.95V145H372.25V118H383.4V145H450.3V118H461.45V145H483.75V118H494.9V145H517.2V118H528.35V145H550.66V118H561.81V145H584.11V118H595.26V145H617.56V118H628.71V145H651.01V118H662.16V145H684.46V118H695.61V145H766.0" stroke="#172d46" stroke-width="2" fill="none"/>
+<text x="24" y="187" text-anchor="start" fill="#172d46" font-size="15" font-weight="bold">MOSI</text>
+<path d="M90.0 196H126.94V169H160.39V196H193.84V169H227.29V196H294.19V169H327.65V196H361.1V169H439.15V196H506.05V169H639.86V196H766.0" stroke="#172d46" stroke-width="2" fill="none"/>
+<text x="24" y="238" text-anchor="start" fill="#172d46" font-size="15" font-weight="bold">MISO</text>
+<path d="M90.0 247H149.93V220H183.39V247H216.84V220H283.74V247H317.19V220H350.64V247H417.55V220H495.6V247H629.41V220H766.0" stroke="#172d46" stroke-width="2" fill="none"/>
+<text x="24" y="289" text-anchor="start" fill="#172d46" font-size="15" font-weight="bold">CS</text>
+<path d="M90.0 271H104.64V298H394.55V271H416.85V298H706.76V271H766.0" stroke="#172d46" stroke-width="2" fill="none"/>
+<path d="M90 324h676" stroke="#91a0af" stroke-width="1" fill="none"/>
+<path d="M90.0 324v6" stroke="#91a0af" stroke-width="1" fill="none"/>
+<text x="90.0" y="348" text-anchor="middle" fill="#172d46" font-size="13" font-weight="normal">0.00</text>
+<path d="M225.2 324v6" stroke="#91a0af" stroke-width="1" fill="none"/>
+<text x="225.2" y="348" text-anchor="middle" fill="#172d46" font-size="13" font-weight="normal">3.23</text>
+<path d="M360.4 324v6" stroke="#91a0af" stroke-width="1" fill="none"/>
+<text x="360.4" y="348" text-anchor="middle" fill="#172d46" font-size="13" font-weight="normal">6.47</text>
+<path d="M495.6 324v6" stroke="#91a0af" stroke-width="1" fill="none"/>
+<text x="495.6" y="348" text-anchor="middle" fill="#172d46" font-size="13" font-weight="normal">9.70</text>
+<path d="M630.8 324v6" stroke="#91a0af" stroke-width="1" fill="none"/>
+<text x="630.8" y="348" text-anchor="middle" fill="#172d46" font-size="13" font-weight="normal">12.93</text>
+<path d="M766.0 324v6" stroke="#91a0af" stroke-width="1" fill="none"/>
+<text x="766.0" y="348" text-anchor="middle" fill="#172d46" font-size="13" font-weight="normal">16.17</text>
+</svg>

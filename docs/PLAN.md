@@ -929,6 +929,19 @@ What Claude Code cannot do: test real silicon or physical boards, make the judgm
 - **Precheck** 10 of 10. **Gate level** 25 of 25 chip tests, including both new ones.
 - Open for the verification agent: `test/lockstep/lockstep_tb.v` declares `lc_crc_reset` as 2 bits; the RTL port is now 3 bits, and `lcfg_addr` is 4 bits. The golden model needs `LD`, `ST` and preset B before lockstep covers them.
 - Next: owner review, merge into `main`, then G6 (tag `rtl-freeze-2`).
+**2026-12-21, codex-s2.** [Figures F2 to F8, F11 and F12](images/README.md)
+and the [demo board kit](../bringup/README.md) are ready for review.
+The self-test passed through the v1 chip pins. The SDK transport also
+passed synthetic ID tests for both versions. Physical bring-up is pending.
+The main CI run 50735215514 passed the UART sigrok test that the older
+gate-level run skipped.
+
+[Netlist checks](netlist-checks.md) on the B-01 layout passed all six EQY
+partitions with the SRAM black-boxed. Verilator passed 24 chip tests.
+Line coverage was 46.76% and toggle coverage was 60.07%. Slow SDF
+propagation simulation passed 20 of 24 tests so far. Four results are
+pending. Icarus cannot check the SDF timing constraints. Repeat these
+measurements with the v1.4 harden at G6.
 
 **As of 2026-12-20, late night: sprint 2 planned (D-28 to D-31).** The owner approved ISA v1.4 and a bounded hardware window until Dec 24, with everything done by Dec 31. The specs are updated: [isa.md](isa.md) v1.4 (`LD`, `ST`, CRC presets), [architecture.md](architecture.md) (memory access in the fetch clock, firmware capture and replay, preset B registers) and [host-interface.md](host-interface.md) v0.2 (`ID` version 2, `LCFG8-12`). No RTL has changed yet: the chip in `hw/` and `src/` is still `rtl-freeze` plus B-01. PLAN sections 3 and 4 now describe prior art and design goals instead of competition strategy. The plan is in section 9.2; targets in section 7.2.
 

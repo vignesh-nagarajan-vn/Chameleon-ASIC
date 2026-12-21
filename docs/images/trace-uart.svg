@@ -1,0 +1,35 @@
+<svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" viewBox="0 0 800 213" font-family="Arial, sans-serif" fill="#172d46">
+<title>UART transmit   /   1,000,000 baud</title><rect width="800" height="213" fill="white"/>
+<text x="24" y="34" text-anchor="start" fill="#172d46" font-size="22" font-weight="bold">UART transmit   /   1,000,000 baud</text>
+<text x="24" y="58" text-anchor="start" fill="#46596d" font-size="15" font-weight="normal">chip_uart_tx_sigrok   /   sigrok uart   /   elapsed time (µs)</text>
+<rect x="138.2" y="78" width="80.02" height="93" fill="#edf4fb"/>
+<rect x="138.2" y="78" width="80.02" height="3" fill="#255aa1"/>
+<rect x="218.09" y="78" width="80.02" height="93" fill="#e3f6f1"/>
+<rect x="218.09" y="78" width="80.02" height="3" fill="#007666"/>
+<rect x="385.86" y="78" width="80.02" height="93" fill="#edf4fb"/>
+<rect x="385.86" y="78" width="80.02" height="3" fill="#255aa1"/>
+<rect x="465.75" y="78" width="80.02" height="93" fill="#e3f6f1"/>
+<rect x="465.75" y="78" width="80.02" height="3" fill="#007666"/>
+<rect x="637.78" y="78" width="80.02" height="93" fill="#edf4fb"/>
+<rect x="637.78" y="78" width="80.02" height="3" fill="#255aa1"/>
+<text x="178.20999999999998" y="101" text-anchor="middle" fill="#255aa1" font-size="15" font-weight="bold">0x55</text>
+<text x="258.1" y="101" text-anchor="middle" fill="#007666" font-size="15" font-weight="bold">0x00</text>
+<text x="425.87" y="101" text-anchor="middle" fill="#255aa1" font-size="15" font-weight="bold">0xFF</text>
+<text x="505.76" y="101" text-anchor="middle" fill="#007666" font-size="15" font-weight="bold">0xA3</text>
+<text x="677.79" y="101" text-anchor="middle" fill="#255aa1" font-size="15" font-weight="bold">0x3C</text>
+<text x="24" y="136" text-anchor="start" fill="#172d46" font-size="15" font-weight="bold">TX</text>
+<path d="M90.0 118H138.2V145H146.19V118H154.18V145H162.17V118H170.16V145H178.14V118H186.13V145H194.12V118H202.11V145H210.1V118H218.09V145H289.99V118H385.86V145H393.85V118H465.75V145H473.74V118H489.71V145H513.68V118H521.67V145H529.66V118H637.78V145H661.74V118H693.7V145H709.68V118H766.0" stroke="#172d46" stroke-width="2" fill="none"/>
+<path d="M90 171h676" stroke="#91a0af" stroke-width="1" fill="none"/>
+<path d="M90.0 171v6" stroke="#91a0af" stroke-width="1" fill="none"/>
+<text x="90.0" y="195" text-anchor="middle" fill="#172d46" font-size="13" font-weight="normal">0.00</text>
+<path d="M225.15 171v6" stroke="#91a0af" stroke-width="1" fill="none"/>
+<text x="225.15" y="195" text-anchor="middle" fill="#172d46" font-size="13" font-weight="normal">16.92</text>
+<path d="M360.43 171v6" stroke="#91a0af" stroke-width="1" fill="none"/>
+<text x="360.43" y="195" text-anchor="middle" fill="#172d46" font-size="13" font-weight="normal">33.85</text>
+<path d="M495.57 171v6" stroke="#91a0af" stroke-width="1" fill="none"/>
+<text x="495.57" y="195" text-anchor="middle" fill="#172d46" font-size="13" font-weight="normal">50.76</text>
+<path d="M630.85 171v6" stroke="#91a0af" stroke-width="1" fill="none"/>
+<text x="630.85" y="195" text-anchor="middle" fill="#172d46" font-size="13" font-weight="normal">67.70</text>
+<path d="M766.0 171v6" stroke="#91a0af" stroke-width="1" fill="none"/>
+<text x="766.0" y="195" text-anchor="middle" fill="#172d46" font-size="13" font-weight="normal">84.61</text>
+</svg>

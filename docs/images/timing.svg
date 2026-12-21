@@ -1,0 +1,29 @@
+<svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" viewBox="0 0 800 347" font-family="Arial, sans-serif" fill="#172d46">
+<title>Worst slack by corner   /   ns</title><rect width="800" height="347" fill="white"/>
+<text x="24" y="34" text-anchor="start" fill="#172d46" font-size="22" font-weight="bold">Worst slack by corner   /   ns</text>
+<text x="24" y="58" text-anchor="start" fill="#46596d" font-size="15" font-weight="normal">LibreLane   ·   final/metrics.csv   ·   negative values signal a violation</text>
+<text x="24" y="100" text-anchor="start" fill="#172d46" font-size="15" font-weight="normal">nom_fast_1p32V_m40C  /  setup</text>
+<rect x="285" y="84" width="380" height="20" fill="#eff3f7"/>
+<rect x="285" y="84" width="380" height="20" fill="#255aa1"/>
+<text x="772" y="100" text-anchor="end" fill="#172d46" font-size="15" font-weight="bold">+10.254</text>
+<text x="24" y="142" text-anchor="start" fill="#172d46" font-size="15" font-weight="normal">nom_fast_1p32V_m40C  /  hold</text>
+<rect x="285" y="126" width="380" height="20" fill="#eff3f7"/>
+<rect x="285" y="126" width="2.8604" height="20" fill="#007666"/>
+<text x="772" y="142" text-anchor="end" fill="#172d46" font-size="15" font-weight="bold">+0.077</text>
+<text x="24" y="184" text-anchor="start" fill="#172d46" font-size="15" font-weight="normal">nom_slow_1p08V_125C  /  setup</text>
+<rect x="285" y="168" width="380" height="20" fill="#eff3f7"/>
+<rect x="285" y="168" width="42.2452" height="20" fill="#255aa1"/>
+<text x="772" y="184" text-anchor="end" fill="#172d46" font-size="15" font-weight="bold">+1.140</text>
+<text x="24" y="226" text-anchor="start" fill="#172d46" font-size="15" font-weight="normal">nom_slow_1p08V_125C  /  hold</text>
+<rect x="285" y="210" width="380" height="20" fill="#eff3f7"/>
+<rect x="285" y="210" width="21.7022" height="20" fill="#007666"/>
+<text x="772" y="226" text-anchor="end" fill="#172d46" font-size="15" font-weight="bold">+0.586</text>
+<text x="24" y="268" text-anchor="start" fill="#172d46" font-size="15" font-weight="normal">nom_typ_1p20V_25C  /  setup</text>
+<rect x="285" y="252" width="380" height="20" fill="#eff3f7"/>
+<rect x="285" y="252" width="258.747" height="20" fill="#255aa1"/>
+<text x="772" y="268" text-anchor="end" fill="#172d46" font-size="15" font-weight="bold">+6.982</text>
+<text x="24" y="310" text-anchor="start" fill="#172d46" font-size="15" font-weight="normal">nom_typ_1p20V_25C  /  hold</text>
+<rect x="285" y="294" width="380" height="20" fill="#eff3f7"/>
+<rect x="285" y="294" width="9.89395" height="20" fill="#007666"/>
+<text x="772" y="310" text-anchor="end" fill="#172d46" font-size="15" font-weight="bold">+0.267</text>
+</svg>

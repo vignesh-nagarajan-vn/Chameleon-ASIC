@@ -1,0 +1,6 @@
+.program echo
+    pull block
+    mov isr, ~osr
+    push block
+    evt irq 1
+    halt
