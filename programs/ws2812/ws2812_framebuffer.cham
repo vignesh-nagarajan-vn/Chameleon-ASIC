@@ -1,0 +1,38 @@
+; WS2812 frame buffer (v1.4 LD): the engine refreshes the LEDs from a table
+; in program memory, forever, with no host traffic. The host changes colors by
+; writing table words through the program memory window.
+; One tick = 125 ns (DIV = 0x1E0). Bits as in ws2812.cham: a 0 is high 3,
+; low 7 ticks; a 1 is high 7, low 3. Between words the low part grows by 2 or
+; 3 ticks for the LD, which keeps every bit period under 1.7 us.
+; Table: GRB bytes, 4 per word, first byte in 31:24. WORDS is the literal in
+; the cmp line (3 words = 4 LEDs). After each frame the line stays low for
+; 2400 ticks (300 us), the WS2812B reset time, and the frame starts again.
+; Config: OUT_RIGHT = 0, SIDE_BASE = data pin.
+.program ws2812_framebuffer
+.side_set 1
+    set pindirs, 1, 1 side 0
+frame:
+    set x, 0                   side 0
+load:
+    ld osr, [x++ + pixels]     side 0       ; next word: 2 ticks
+    out y, 1                   side 0
+test:
+    jmp !y, zero               side 1 [2]   ; high: 3 ticks
+    jmp !osre, bitloop         side 1 [3]   ; a 1 stays high 4 more ticks
+    jmp word_end               side 0
+zero:
+    jmp !osre, bitloop         side 0 [3]   ; a 0 goes low for 4 ticks
+word_end:
+    cmp x, 3                   side 0       ; WORDS: words in the table
+    jmp !z, load               side 0
+latch:
+    set x, 2400                side 0       ; reset: 300 us low
+    wait ticks                 side 0
+    jmp frame                  side 0
+bitloop:
+    out y, 1                   side 0 [1]   ; low: 3 ticks with the jmp
+    jmp test                   side 0
+pixels:
+    .word 0x00FF0FA5
+    .word 0x5A8001FE
+    .word 0xC33CF011
