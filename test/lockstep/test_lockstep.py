@@ -22,8 +22,19 @@ happens in clock c, which the model reports after step c.
 Pins: the block samples `pins_in` in the slot clock and the crossbar adds 3
 clocks, so the RTL gets pad(c - 3) while the model gets pad(c) in `pad_in`.
 
+Lanes (2026-12-21): the same harness runs on two tops. On the engine block
+(`lockstep_tb`) it drives the block's lane status inputs from the model's
+lanes and compares the lane command outputs (`lc_*`) every clock. On the
+engine core (`lockstep_core_tb`, the block with the RTL lanes) it drives
+the lane line inputs and lane config, and compares every lane register and
+line output with the model's lanes every clock.
+
+Also compared every clock since 2026-12-21: `cfg_rdata` for a select the
+harness picks, and the event flags under host flag writes.
+
 Environment: LOCKSTEP_SEED (default 1), LOCKSTEP_PROGRAMS (default 20),
-LOCKSTEP_CLOCKS (default 2000).
+LOCKSTEP_CLOCKS (default 2000), LOCKSTEP_V14 (1: use LD, ST and CRC
+presets; 0: not; default: probe the RTL for LD).
 """
 
 import collections
@@ -36,6 +47,7 @@ from cocotb.triggers import ReadOnly, RisingEdge, Timer
 
 from chameleon import asm, isa, model
 
+CORE = os.environ.get('LOCKSTEP_TOP') == 'core'
 PERIOD_NS = 200
 DEBUG_EVERY = 97
 ROOT = os.path.abspath(os.path.join(os.path.dirname(__file__), '..', '..'))
@@ -47,6 +59,8 @@ SPI_TARGET = os.path.join(ROOT, 'programs', 'spi_target', 'spi_target.cham')
 I2C_CONTROLLER = os.path.join(ROOT, 'programs', 'i2c_controller', 'i2c_controller.cham')
 I2C_TARGET = os.path.join(ROOT, 'programs', 'i2c_target', 'i2c_target.cham')
 PULSES = ('start', 'stop', 'resume', 'tx_push', 'rx_pop', 'cfg_we', 'pm_we')
+LANE_STATUS_IN = ('status', 'tx_room', 'rx_count', 'rx_data', 'crc',
+                  'crc_emit_ready')
 
 
 class Mismatch(AssertionError):
@@ -71,15 +85,31 @@ def cfg_words(cfg):
     return [cfg.entry, cfg.wrap_bottom | cfg.wrap_top << 16, cfg.div, w3]
 
 
+def lane_registers(lane):
+    """The lane's register outputs as the model has them (lane.py)."""
+    return {'status': lane.status(), 'tx_room': lane.tx_room,
+            'rx_count': lane.rx_count, 'rx_data': lane.rx_data,
+            'crc': lane.crc_read(), 'crc_emit_ready': lane.crc_emit_ready()}
+
+
+def is_core(dut):
+    return hasattr(dut, 'lane_tx_p')
+
+
 class Harness:
     def __init__(self, dut, label):
         self.dut = dut
         self.label = label
+        self.core = is_core(dut)
         self.m = model.Model()
+        self.lane_rx = [(0, 0), (0, 0)]   # current lane line inputs
+        self.rx_log = []
         self.pads = []              # pad values per clock, per engine
-        self.log = collections.deque(maxlen=8)
+        self.log = collections.deque(
+            maxlen=int(os.environ.get('LOCKSTEP_TRACE_LOG', '8')))
         self.pins_seen = [[] for _ in range(4)]
         self.ops = collections.Counter()   # opcodes issued (coverage)
+        self.lane_cov = collections.Counter()   # lane events (coverage)
         self.compared = 0                  # clocks compared
 
     # ---------------------------------------------------------------- setup
@@ -90,6 +120,15 @@ class Harness:
         d.clear.value = 1
         for name in PULSES + ('fifo_clear', 'sticky_clear'):
             getattr(d, name).value = 0
+        d.host_flag_set.value = 0
+        d.host_flag_clr.value = 0
+        for l in range(2):
+            for name in LANE_STATUS_IN:
+                getattr(d, 'lane%d_%s' % (l, name)).value = 0
+        if self.core:
+            d.lcfg_we.value = 0
+            d.lane_rx_p.value = 0
+            d.lane_rx_n.value = 0
         for e in range(4):
             getattr(d, 'pins_in%d' % e).value = 0
         for _ in range(3):
@@ -109,9 +148,15 @@ class Harness:
                           'ack')
 
     async def configure(self, e, cfg):
-        self.m.engines[e].cfg = cfg
+        """Write the four config words; the model decodes them itself."""
         for addr, w in enumerate(cfg_words(cfg)):
             await self.cycle(cfg=(e, addr, w))
+
+    async def lane_configure(self, lane, words):
+        """Lane config writes {addr: word} (core only: the engine block has
+        no lane config port, so only the model takes them there)."""
+        for addr in sorted(words):
+            await self.cycle(lcfg=(lane, addr, words[addr]))
 
     # ---------------------------------------------------------------- clock
     def fail(self, signal, engine, rtl, exp):
@@ -122,6 +167,32 @@ class Harness:
                  ' | model):']
         for entry in self.log:
             lines.append('  %d: %s | %s' % entry)
+        for e, eng in enumerate(self.m.engines):
+            lines.append('  model engine %d: pc %d %s | x %x y %x status %s '
+                         'tx %d rx %d' % (
+                             e, eng.pc, isa.disasm(self.m.mem[eng.pc]),
+                             eng.x, eng.y, eng.status, len(eng.tx),
+                             len(eng.rx)))
+        for k, lane in enumerate(self.m.lanes):
+            lines.append('  model lane %d: mode %04x ldiv %x idle_bits %d '
+                         'idle_cnt %d acc %x prev_d %d q %d armed %d '
+                         'synced %d rx %d line %d' % (
+                             k, lane.mode, lane.ldiv, lane.idle_bits,
+                             lane.idle_cnt, lane.dp_acc, lane.prev_d,
+                             len(lane.txq), lane.armed, lane.synced,
+                             lane.rx_count, lane.line))
+            lines.append('    tx: stuff_n %d kind %d run %s/%d stuff_due %s '
+                         'crc_out %s emit %s preset %d queue head %s' % (
+                             lane.stuff_n, lane.stuff_kind, lane.run_val,
+                             lane.run_cnt, lane.stuff_due, lane.crc_out,
+                             lane.emit_pending, lane.tx_preset,
+                             lane.txq[:6]))
+        lines.append('  lane commands this clock: %s' % self.m.last_lane_cmds)
+        lines.append('  lane inputs, last clocks (clock, (p, n), DPLL acc/idle '
+                     'count before the clock, RX line p n (loop: TX)):')
+        for entry in self.rx_log[-int(os.environ.get('LOCKSTEP_RX_LOG',
+                                                      '12')):]:
+            lines.append('    %d: %s %s %s' % entry)
         raise Mismatch('\n'.join(lines))
 
     def check(self, signal, engine, rtl, exp):
@@ -146,15 +217,44 @@ class Harness:
         return out, m.flags
 
     async def cycle(self, cmds=None, cfg=None, pm=None, push=None, pop=None,
-                    pads=None, debug=False):
+                    pads=None, debug=False, cfg_read=None, hflags=None,
+                    lcfg=None, lane_rx=None):
         """One clock. cmds: {engine: 'start'|'stop'|'resume'}; cfg:
         (engine, addr, word); pm: (addr, word); push: (engine, word);
-        pop: engine; pads: 4 pad values. Returns pm_ack."""
+        pop: engine; pads: 4 pad values; cfg_read: (engine, addr) to compare
+        cfg_rdata on; hflags: (set mask, clear mask); lcfg: (lane, addr,
+        word); lane_rx: [(p, n), (p, n)]. Returns pm_ack."""
         d, m = self.dut, self.m
         c = m.cycle
         exp, exp_flags = self.expected_registered()
+        # Lane line inputs first: SE0 status follows them in this clock
+        # (V-34).
+        if lane_rx is not None:
+            self.lane_rx = [tuple(v) for v in lane_rx]
+        m.lane_in = list(self.lane_rx)
+        for l, lane in enumerate(m.lanes):
+            lane.present(*m.lane_in[l])
+        self.rx_log.append((c, m.lane_in, [
+            '%x/%d raw %d%d room %d' % ((l.dp_acc, l.idle_cnt) + l.raw
+                                          + (l.tx_room,))
+            for l in m.lanes],
+            (m.last_lane_cmds if m.cycle else []) + (
+                [('host', cmds, cfg, hflags)] if cmds or cfg or hflags
+                else [])))
+        exp_lanes = [lane_registers(l) for l in m.lanes]
+        exp_lines = [(l.tx_p, l.tx_n, l.tx_oe) for l in m.lanes]
         for name in PULSES:
             getattr(d, name).value = 0
+        d.host_flag_set.value = 0
+        d.host_flag_clr.value = 0
+        if self.core:
+            d.lcfg_we.value = 0
+        else:
+            # The block sees the model's lane registers (after clock c - 1).
+            for l in range(2):
+                for name in LANE_STATUS_IN:
+                    getattr(d, 'lane%d_%s' % (l, name)).value = \
+                        exp_lanes[l][name]
 
         if cmds:
             masks = {'start': 0, 'stop': 0, 'resume': 0}
@@ -169,6 +269,25 @@ class Harness:
             d.cfg_addr.value = addr
             d.cfg_data.value = w
             d.cfg_we.value = 1
+            m.cfg_write(e, addr, w)
+        elif cfg_read:
+            d.cfg_engine.value = cfg_read[0]
+            d.cfg_addr.value = cfg_read[1]
+        if hflags:
+            d.host_flag_set.value = hflags[0]
+            d.host_flag_clr.value = hflags[1]
+            m.host_flag_write(hflags[0], hflags[1])
+        if lcfg:
+            l, addr, w = lcfg
+            m.lane_cfg(l, addr, w)
+            if self.core:
+                d.lcfg_lane.value = l
+                d.lcfg_addr.value = addr
+                d.lcfg_data.value = w
+                d.lcfg_we.value = 1
+        if self.core:
+            d.lane_rx_p.value = self.lane_rx[0][0] | self.lane_rx[1][0] << 1
+            d.lane_rx_n.value = self.lane_rx[0][1] | self.lane_rx[1][1] << 1
         if pm:
             d.pm_addr.value = pm[0]
             d.pm_data.value = pm[1]
@@ -215,6 +334,12 @@ class Harness:
                        x['irq_code'])
             self.pins_seen[e].append(rd(getattr(d, 'pins_out%d' % e)))
         self.check('flags', None, rd(d.flags), exp_flags)
+        if not cfg:
+            ce, ca = rd(d.cfg_engine), rd(d.cfg_addr)
+            self.check('cfg_rdata %d' % ca, ce, rd(d.cfg_rdata),
+                       m.cfg_read_word(ce, ca))
+        if self.core:
+            self.compare_lanes(exp_lanes, exp_lines)
         if pop is not None and popped is not None:
             self.check('rx_data (popped)', pop,
                        rd(getattr(d, 'rx_data%d' % pop)), popped)
@@ -241,10 +366,88 @@ class Harness:
             self.check('trace_engine', c & 3, rt[3], mt[3])
         if mt[1] or mt[2]:
             self.check('trace_pc', c & 3, rt[4], mt[4])
+        self.compare_lane_commands()
+        self.count_lane_events()
 
         await RisingEdge(d.clock)
         await Timer(1, unit='ns')
         return ack
+
+    def compare_lanes(self, exp_lanes, exp_lines):
+        """Core only: lane registers and line outputs after clock c - 1."""
+        d = self.dut
+        for l in range(2):
+            x = exp_lanes[l]
+            for name in LANE_STATUS_IN:
+                v = rd(getattr(d, 'ls%d_%s' % (l, name)))
+                want = x[name]
+                if name == 'rx_data':
+                    # Bits above the count are not defined (V-30).
+                    mask = (1 << x['rx_count']) - 1
+                    v &= mask
+                    want &= mask
+                self.check('lane %s' % name, l, v, want)
+            p, n, oe = exp_lines[l]
+            self.check('lane_tx_p', l, (rd(d.lane_tx_p) >> l) & 1, p)
+            self.check('lane_tx_n', l, (rd(d.lane_tx_n) >> l) & 1, n)
+            self.check('lane_tx_oe', l, (rd(d.lane_tx_oe) >> l) & 1, oe)
+
+    def count_lane_events(self):
+        cov = self.lane_cov
+        for l, cmd in self.m.last_lane_cmds:
+            cov['cmd ' + cmd[0]] += 1
+        for lane in self.m.lanes:
+            st = lane.status()
+            cov['tx symbol clocks'] += lane.tx_oe
+            cov['rx bits held'] += lane.rx_count > 0
+            for bit, name in ((3, 'SYNC'), (4, 'SE0'), (6, 'STUFF_ERR'),
+                              (7, 'CRC_OK')):
+                cov[name + ' clocks'] += (st >> bit) & 1
+            cov['stuff bits'] += lane.stuff_due is not None
+            cov['crc bits'] += len(lane.crc_out) > 0
+            cov['codec %d' % lane.codec()] += lane.m(0)
+
+    def compare_lane_commands(self):
+        """The lane command outputs of clock c against the model's."""
+        d = self.dut
+        cmds = self.m.last_lane_cmds   # [(lane, cmd tuple)] of clock c
+        want = {'lc_tx_push': 0, 'lc_rx_take': 0, 'lc_mode_we': 0,
+                'lc_crc_reset': 0, 'lc_crc_emit': 0, 'lc_line_we': 0,
+                'lc_rx_arm': 0}
+        extra = {}
+        lane = None
+        for l, cmd in cmds:
+            lane = l
+            k = cmd[0]
+            if k == 'push':
+                want['lc_tx_push'] = 1
+                extra['lc_tx_n'] = cmd[2]
+                extra['lc_tx_data'] = cmd[1] & ((1 << cmd[2]) - 1)
+            elif k == 'take':
+                want['lc_rx_take'] = 1
+                extra['lc_rx_n'] = cmd[1]
+            elif k == 'mode':
+                want['lc_mode_we'] = 1
+                extra['lc_mode'] = cmd[1]
+            elif k == 'crc_reset':
+                width = len(d.lc_crc_reset)
+                want['lc_crc_reset'] = cmd[1] & ((1 << width) - 1)
+            elif k == 'emit':
+                want['lc_crc_emit'] = 1
+            elif k == 'line':
+                want['lc_line_we'] = 1
+                extra['lc_line'] = cmd[1]
+            elif k == 'arm':
+                want['lc_rx_arm'] = 1
+        for name, v in want.items():
+            self.check(name, self.m.cycle - 1 & 3, rd(getattr(d, name)), v)
+        for name, v in extra.items():
+            got = rd(getattr(d, name))
+            if name == 'lc_tx_data':
+                got &= (1 << extra['lc_tx_n']) - 1
+            self.check(name, self.m.cycle - 1 & 3, got, v)
+        if lane is not None:
+            self.check('lc_lane', self.m.cycle - 1 & 3, rd(d.lc_lane), lane)
 
     async def compare_debug(self):
         d = self.dut
@@ -289,7 +492,7 @@ def decode_8n1(line, period):
 
 # -------------------------------------------------------------------- tests
 
-@cocotb.test()
+@cocotb.test(skip=CORE)
 async def lockstep_uart_tx(dut):
     """programs/uart_tx on engine 0, a few bytes, RTL pins decoded as 8N1."""
     start_clock(dut)
@@ -316,7 +519,7 @@ async def lockstep_uart_tx(dut):
                   h.m.cycle, [hex(b) for b in got])
 
 
-@cocotb.test()
+@cocotb.test(skip=CORE)
 async def lockstep_uart_rx(dut):
     """Receive consecutive externally driven frames in RTL and the model."""
     start_clock(dut)
@@ -352,7 +555,7 @@ async def lockstep_uart_rx(dut):
                   h.m.cycle, [hex(b) for b in received])
 
 
-@cocotb.test()
+@cocotb.test(skip=CORE)
 async def lockstep_spi_controller(dut):
     """Run the SPI controller with a full-duplex target in lockstep."""
     start_clock(dut)
@@ -400,7 +603,7 @@ async def lockstep_spi_controller(dut):
     dut._log.info('lockstep spi_controller: %d clocks clean', h.m.cycle)
 
 
-@cocotb.test()
+@cocotb.test(skip=CORE)
 async def lockstep_spi_stream(dut):
     """Keep chip select asserted across a multi-byte SPI exchange."""
     start_clock(dut)
@@ -454,7 +657,7 @@ async def lockstep_spi_stream(dut):
     dut._log.info('lockstep spi_stream: %d clocks clean', h.m.cycle)
 
 
-@cocotb.test()
+@cocotb.test(skip=CORE)
 async def lockstep_spi_target(dut):
     """Run a full-duplex SPI target against external controller signals."""
     start_clock(dut)
@@ -508,7 +711,7 @@ async def lockstep_spi_target(dut):
     dut._log.info('lockstep spi_target: %d clocks clean', h.m.cycle)
 
 
-@cocotb.test()
+@cocotb.test(skip=CORE)
 async def lockstep_i2c_controller(dut):
     """Check open-drain I2C, ACKs and clock stretching in engine lockstep."""
     start_clock(dut)
@@ -572,7 +775,7 @@ async def lockstep_i2c_controller(dut):
     dut._log.info('lockstep i2c_controller: %d clocks clean', h.m.cycle)
 
 
-@cocotb.test()
+@cocotb.test(skip=CORE)
 async def lockstep_i2c_target(dut):
     """Match an I2C write address and acknowledge a received byte."""
     start_clock(dut)
@@ -619,7 +822,7 @@ async def lockstep_i2c_target(dut):
     dut._log.info('lockstep i2c_target: %d clocks clean', h.m.cycle)
 
 
-@cocotb.test()
+@cocotb.test(skip=CORE)
 async def lockstep_irq_code_restart(dut):
     """R22 (V-24): starting an engine clears IRQ_CODE."""
     start_clock(dut)
@@ -668,7 +871,7 @@ bad:
 '''
 
 
-@cocotb.test()
+@cocotb.test(skip=CORE)
 async def lockstep_flags_and_overflow(dut):
     """Every event flag through sig, clr, consume and jmp; a non-blocking
     push into a full RX FIFO. Added after mutation testing found these
@@ -724,7 +927,7 @@ f:  xor y, 0x55
 ]
 
 
-@cocotb.test()
+@cocotb.test(skip=CORE)
 async def lockstep_four_engines(dut):
     """Four different programs at once, with host and pin traffic."""
     start_clock(dut)
@@ -769,29 +972,42 @@ async def lockstep_four_engines(dut):
 
 # Constrained-random programs -------------------------------------------------
 
-# Lane instructions need a lane model on both sides; excluded for now.
-NO_LANE_CONDS = [c for c in range(len(isa.CONDS)) if c not in (18, 19)]
-NO_LANE_WAIT = [0, 1, 2, 3, 5]
-NO_LANE_OUT = [0, 1, 2, 3, 4, 6, 7]
-NO_LANE_IN = [0, 1, 2, 3, 6, 7]
-NO_LANE_MOV_SRC = list(range(8))
 OPS = (['nop', 'jmp', 'jmp', 'call', 'ret', 'wait', 'set', 'set', 'out',
-        'out', 'in', 'in', 'mov', 'pull', 'push', 'lane', 'evt', 'halt']
-       + list(isa.ALU_OPS))
+        'out', 'in', 'in', 'mov', 'pull', 'push', 'lane', 'lane', 'evt',
+        'halt'] + list(isa.ALU_OPS))
+V14_OPS = ['ld', 'ld', 'st', 'st']
+DATA_BASE = 896          # LD and ST data words live in 896 to 1023
 
 
-def random_word(rng, base, size, side_count):
-    name = rng.choice(OPS)
+def lane_mode(rng):
+    """A MODE word: mostly running paths, any codec and option."""
+    m = rng.choice([1, 2, 3, 3, 3]) | rng.randrange(4) << 5
+    for bit, p in ((2, .5), (3, .5), (4, .4), (7, .3), (8, .4), (9, .4),
+                   (10, .15), (11, .15)):
+        if rng.random() < p:
+            m |= 1 << bit
+    return m
+
+
+LANE_OPS = ['lane', 'lane', 'lane', 'out', 'out', 'in', 'in', 'wait', 'jmp']
+
+
+def random_word(rng, base, size, side_count, v14=False, lane_heavy=False):
+    """One random instruction. lane_heavy: half the words are lane
+    operations, OUT and IN on the lane, and WAIT or JMP on lane status."""
+    lane_word = lane_heavy and rng.random() < 0.5
+    name = rng.choice(LANE_OPS if lane_word else
+                      OPS + (V14_OPS if v14 else []))
     target = base + rng.randrange(size)
     f = {}
     if name in ('jmp', 'call', 'ret'):
-        cond = rng.choice(NO_LANE_CONDS)
+        cond = rng.randrange(len(isa.CONDS))
         f = {'cond': cond, 'idx': rng.randrange(8)
              if cond in isa.COND_USES_IDX else 0}
         if name != 'ret':
             f['addr'] = target
     elif name == 'wait':
-        src = rng.choice(NO_LANE_WAIT)
+        src = rng.randrange(len(isa.WAIT_SRCS))
         arg = rng.randrange(8) if src in isa.WAIT_SRC_USES_IDX else 0
         if src == 3 and rng.random() < 0.5:
             arg |= 8
@@ -804,41 +1020,94 @@ def random_word(rng, base, size, side_count):
             imm = rng.randrange(16)          # small loop counts and TMO
         f = {'dst': dst, 'imm': imm}
     elif name == 'out':
-        f = {'dst': rng.choice(NO_LANE_OUT), 'n': rng.randrange(32)}
+        f = {'dst': rng.randrange(8), 'n': rng.randrange(32)}
         if f['dst'] == 6:
-            f['dst'] = rng.choice([0, 1, 2, 3])   # keep PC inside programs
+            f['dst'] = rng.choice([0, 1, 2, 3, 5])  # keep PC inside programs
+        if f['dst'] == 5 and rng.random() < 0.7:
+            f['n'] = rng.randrange(1, 12)
     elif name == 'in':
-        f = {'src': rng.choice(NO_LANE_IN), 'n': rng.randrange(32)}
+        f = {'src': rng.randrange(8), 'n': rng.randrange(32)}
+        if f['src'] == 4 and rng.random() < 0.7:
+            f['n'] = rng.randrange(1, 12)
     elif name == 'mov':
         dst = rng.randrange(len(isa.MOV_DSTS))
         if dst == 6:
             dst = 2
-        f = {'dst': dst, 'src': rng.choice(NO_LANE_MOV_SRC),
+        f = {'dst': dst, 'src': rng.randrange(len(isa.MOV_SRCS)),
              'op': rng.randrange(3)}
     elif name in ('pull', 'push'):
         f = {'block': rng.randrange(2)}
     elif name == 'lane':
-        f = {'sub': 0, 'arg': rng.randrange(2)}   # only `lane sel`
+        sub = rng.choice([0, 0, 1, 2, 3, 4, 5])
+        arg = {0: rng.randrange(2), 1: lane_mode(rng),
+               2: rng.randrange(8 if v14 else 4), 3: 0,
+               4: rng.choice([0, 0, 1, 2, 3]), 5: 0}[sub]
+        f = {'sub': sub, 'arg': arg}
     elif name == 'evt':
         f = {'action': rng.randrange(3), 'mask': rng.randrange(256)}
+    elif name in ('ld', 'st'):
+        reg = rng.randrange(6 if name == 'ld' else 7)
+        if name == 'ld' and reg == 5 and rng.random() < 0.8:
+            reg = rng.randrange(5)          # ld pc: rare, it leaves the program
+        b = rng.randrange(3)
+        off = DATA_BASE + rng.randrange(128)
+        if b and rng.random() < 0.5:
+            off = rng.randrange(1024)
+        f = {'reg': reg, 'base': b, 'inc': rng.randrange(2) if b else 0,
+             'off': off}
+        if name == 'st' and b == 0 and off < DATA_BASE:
+            f['off'] = DATA_BASE + off % 128
     elif name in isa.ALU_OPS:
         kind = rng.randrange(2)
         f = {'dst': rng.randrange(2), 'src_kind': kind,
              'imm': rng.randrange(2) if kind else rng.choice(
                  [rng.randrange(0x10000), rng.randrange(20)])}
+    if lane_word:
+        if name == 'out':
+            f = {'dst': 5, 'n': rng.randrange(1, 17)}
+        elif name == 'in':
+            f = {'src': rng.choice([4, 4, 5]), 'n': rng.randrange(1, 17)}
+        elif name == 'wait':
+            f.update(src=4, arg=rng.randrange(8))
+        elif name == 'jmp':
+            f.update(cond=rng.choice([18, 19]), idx=rng.randrange(8))
     delay = rng.choice([0, 0, 0, 1, 2, 3, rng.randrange(32)])
     ss_en = int(side_count > 0 and rng.random() < 0.4)
     ss = rng.randrange(1 << side_count) if ss_en else 0
     return isa.encode(name, f, delay=delay, ss_en=ss_en, ss=ss)
 
 
-def random_scenario(rng):
+def left_aligned(rng, w):
+    return (rng.randrange(1 << w) << (32 - w)) & 0xFFFFFFFF
+
+
+def random_lane_config(rng, v14=False):
+    """Lane config words {addr: word}, CRC values left-aligned to their
+    width (architecture.md 4.5)."""
+    words = {0: rng.choice([0x200, 0x200, 0x280, 0x300, 0x400, 0x5C0,
+                            0x800, 0x100])}
+    for base, ctrl in ((1, 5), (8, 12)):
+        if base == 8 and not v14:
+            break
+        w = rng.choice([5, 8, 15, 16, 16, 32])
+        for k in range(4):
+            words[base + k] = left_aligned(rng, w)
+        words[ctrl] = (w & 31) | rng.randrange(2) << 5
+    words[5] |= (rng.choice([0, 0, 1, 3, 5, 6, 7]) << 8
+                 | rng.randrange(4) << 12 | rng.randrange(13) << 16)
+    n = rng.randrange(1, 9)
+    words[6] = ((1 << n) - 1) << 16 | rng.randrange(1 << n)
+    return words
+
+
+def random_scenario(rng, v14=False):
     progs = []
     for e in range(4):
-        base = e * 256 + rng.randrange(16)
+        base = e * 200 + rng.randrange(16)
         size = rng.randrange(3, 14)
         side_count = rng.randrange(4)
-        words = [random_word(rng, base, size, side_count)
+        heavy = rng.random() < 0.5
+        words = [random_word(rng, base, size, side_count, v14, heavy)
                  for _ in range(size)]
         bottom = base + rng.randrange(size)
         top = bottom + rng.randrange(base + size - bottom)
@@ -855,27 +1124,62 @@ def random_scenario(rng):
     return progs
 
 
+async def probe_v14(dut):
+    """True when the RTL runs LD (opcode 13) instead of halting ILLEGAL."""
+    env = os.environ.get('LOCKSTEP_V14', 'auto')
+    if env in ('0', '1'):
+        return env == '1'
+    h = Harness(dut, 'v1.4 probe')
+    await h.reset()
+    d = dut
+    words = asm.assemble_one('.program p\nld x, [2]\nhalt\n.word 5\n').words
+    for i, w in enumerate(words):
+        d.pm_addr.value, d.pm_data.value, d.pm_we.value = i, w, 1
+        await RisingEdge(d.clock)
+    d.pm_we.value = 0
+    d.start.value = 1
+    await RisingEdge(d.clock)
+    d.start.value = 0
+    for _ in range(40):
+        await RisingEdge(d.clock)
+    await ReadOnly()
+    state = rd(d.state0)
+    await RisingEdge(d.clock)
+    dut._log.info('v1.4 probe: engine 0 state %d (%s)', state,
+                  'LD runs' if state == 2 else 'v1.3 RTL')
+    return state == 2
+
+
 @cocotb.test()
 async def lockstep_random(dut):
-    """Constrained-random programs, config, pins and host traffic."""
+    """Constrained-random programs, config, pins, lanes and host traffic."""
     seed = int(os.environ.get('LOCKSTEP_SEED', '1'))
     n_progs = int(os.environ.get('LOCKSTEP_PROGRAMS', '20'))
     clocks = int(os.environ.get('LOCKSTEP_CLOCKS', '2000'))
     start_clock(dut)
-    dut._log.info('lockstep random: seed %d, %d scenarios x %d clocks',
-                  seed, n_progs, clocks)
+    v14 = await probe_v14(dut)
+    dut._log.info('lockstep random: seed %d, %d scenarios x %d clocks, '
+                  'v1.4 %s, top %s', seed, n_progs, clocks, v14,
+                  'core' if is_core(dut) else 'block')
     total_ops = collections.Counter()
+    total_lane = collections.Counter()
     final_states = collections.Counter()
     for k in range(n_progs):
         rng = random.Random(seed * 1000003 + k)
         h = Harness(dut, 'random seed %d scenario %d' % (seed, k))
         await h.reset()
-        scen = random_scenario(rng)
+        scen = random_scenario(rng, v14)
         for base, words, _ in scen:
             await h.load(words, base)
+        if v14:
+            await h.load([rng.randrange(1 << 32) for _ in range(128)],
+                         DATA_BASE)
+        for l in range(2):
+            await h.lane_configure(l, random_lane_config(rng, v14))
         for e, (_, _, cfg) in enumerate(scen):
             await h.configure(e, cfg)
         await h.cycle(cmds={0: 'start', 1: 'start', 2: 'start', 3: 'start'})
+        hold = [0, 0]
 
         def traffic(hh, i):
             kw = {}
@@ -891,6 +1195,26 @@ async def lockstep_random(dut):
             if rng.random() < 0.0015:
                 kw['cmds'] = {rng.randrange(4): rng.choice(
                     ['start', 'resume', 'resume', 'stop'])}
+            if rng.random() < 0.01:
+                kw['hflags'] = (rng.randrange(256) & rng.randrange(256),
+                                rng.randrange(256) & rng.randrange(256))
+            if rng.random() < 0.002:
+                # Mid-run config writes: DIV or the shift and pin word.
+                e = rng.randrange(4)
+                c = scen[e][2]
+                kw['cfg'] = rng.choice([
+                    (e, 2, rng.choice([0x100, 0x180, 0x300])),
+                    (e, 3, cfg_words(c)[3] ^ (1 << rng.randrange(24)))])
+            kw.setdefault('cfg_read', (rng.randrange(4), rng.randrange(4)))
+            # Lane line inputs: levels held for 2 to 12 clocks.
+            rx = list(hh.lane_rx)
+            for l in range(2):
+                if hold[l] == 0:
+                    v = rng.randrange(4)
+                    rx[l] = (v & 1, v >> 1)
+                    hold[l] = rng.randrange(2, 13)
+                hold[l] -= 1
+            kw['lane_rx'] = rx
             return kw
         try:
             await h.run(clocks, traffic)
@@ -898,6 +1222,9 @@ async def lockstep_random(dut):
             raise Mismatch('%s\n(reproduce: LOCKSTEP_SEED=%d, scenario %d)'
                            % (exc, seed, k))
         total_ops.update(h.ops)
+        total_lane.update(h.lane_cov)
+        for lane in h.m.lanes:
+            total_lane.update(lane.stats)
         states = [h.m.engines[e].status for e in range(4)]
         issued = [h.m.engines[e].issues for e in range(4)]
         for st in states:
@@ -908,7 +1235,9 @@ async def lockstep_random(dut):
                   seed, n_progs, clocks)
     dut._log.info('opcodes issued: %s', dict(total_ops.most_common()))
     dut._log.info('final run states: %s', dict(final_states))
-    missing = set(isa.OPCODES) - set(total_ops)
+    dut._log.info('lane coverage: %s', dict(sorted(total_lane.items())))
+    want = set(isa.OPCODES) - (set() if v14 else {'ld', 'st'})
+    missing = want - set(total_ops)
     if n_progs * clocks >= 40000:
         # The default run must reach every opcode; shorter runs only warn.
         assert not missing, 'opcodes never issued: %s' % sorted(missing)
@@ -941,7 +1270,7 @@ async def _expect_mismatch(dut, label, sabotage, signal):
     raise AssertionError('self-check %s: no mismatch reported' % label)
 
 
-@cocotb.test()
+@cocotb.test(skip=CORE)
 async def lockstep_self_check(dut):
     """Broken models must be caught: pins, trace and debug comparisons."""
     start_clock(dut)
@@ -966,3 +1295,173 @@ async def lockstep_self_check(dut):
     await _expect_mismatch(dut, 'no side-set', no_side_set, 'pins_out')
     await _expect_mismatch(dut, 'debug X', x_off_by_one, 'debug register 1')
     await _expect_mismatch(dut, 'trace retire', late_retire, 'trace_retire')
+
+
+# Lanes -------------------------------------------------------------------------
+
+LANE_TX_BASIC = '''.program lane_tx_basic
+    lane sel 0
+    lane mode 0x0001            ; tx_en, NRZ
+    set x, 0xA5
+    mov osr, x
+    out lane, 8
+    wait 1 lane 0               ; TX_IDLE
+    lane line se0
+    out null, 1
+    set x, 3
+    mov osr, x
+    out lane, 2
+    lane line normal
+    wait 1 lane 0
+    halt
+'''
+
+
+@cocotb.test()
+async def lockstep_lane_tx_basic(dut):
+    """One engine queues bits on lane 0; NRZ and a forced state."""
+    start_clock(dut)
+    h = Harness(dut, 'lane tx basic')
+    await h.reset()
+    await h.lane_configure(0, {0: 0x300})
+    (p,) = asm.assemble(LANE_TX_BASIC)
+    await h.load(p.words, p.base)
+    cfg = model.EngineConfig()
+    cfg.apply_program(p)
+    await h.configure(0, cfg)
+    await h.cycle(cmds={0: 'start'})
+    await h.run(200)
+    assert h.m.engines[0].status == model.HALTED
+
+
+def read_program(path):
+    here = os.path.dirname(os.path.abspath(__file__))
+    with open(os.path.join(here, '..', '..', 'programs', path)) as f:
+        return f.read()
+
+
+async def lane_link(dut, label, source, cfgs, lane_words, tx_words, clocks,
+                    seed):
+    """Engine 0 sends on lane 0, engine 1 receives on lane 1. Lane 1's line
+    inputs are lane 0's line outputs, delayed by 0 to 2 clocks, the delay
+    changing now and then (jitter). Returns the words popped from engine 1's
+    RX FIFO. Core only."""
+    rng = random.Random(seed)
+    start_clock(dut)
+    h = Harness(dut, label)
+    await h.reset()
+    for lane, words in enumerate(lane_words):
+        await h.lane_configure(lane, words)
+    progs = asm.assemble(source)
+    for e, p in enumerate(progs):
+        await h.load(p.words, p.base)
+        cfg = cfgs[e]
+        cfg.apply_program(p)
+        await h.configure(e, cfg)
+    pending = list(tx_words)
+    received = []
+    line_hist = []
+    st = {'delay': 0}
+
+    def traffic(hh, i):
+        l0 = hh.m.lanes[0]
+        line_hist.append((l0.tx_p, l0.tx_n))
+        if rng.random() < 0.02:
+            st['delay'] = rng.randrange(3)
+        k = max(0, len(line_hist) - 1 - st['delay'])
+        kw = {'lane_rx': [(0, 0), line_hist[k]]}
+        if pending and len(hh.m.engines[0].tx) < model.FIFO_DEPTH:
+            kw['push'] = (0, pending.pop(0))
+        if hh.m.engines[1].rx:
+            received.append(hh.m.engines[1].rx[0])
+            kw['pop'] = 1
+        return kw
+
+    # Idle line (J) before the engines start.
+    h.lane_rx = [(0, 0), (1, 0)]
+    await h.cycle(cmds={0: 'start', 1: 'start'})
+    await h.run(clocks, traffic)
+    h.dut._log.info('%s: %d words sent, %d received, lane stats %s', label,
+                    len(tx_words), len(received),
+                    dict(h.m.lanes[1].stats))
+    return received
+
+
+def crc16_usb(data):
+    """CRC-16/USB of bytes, sent low byte first."""
+    crc = 0xFFFF
+    for b in data:
+        crc ^= b
+        for _ in range(8):
+            crc = (crc >> 1) ^ (0xA001 if crc & 1 else 0)
+    return crc ^ 0xFFFF
+
+
+USB_LDIV = 0x2840         # 40.25 clocks per bit (40.0 on the chip)
+USB_CRC = {1: 0x80050000, 2: 0xFFFF0000, 3: 0xFFFF0000, 4: 0x800D0000,
+           5: 0x610}
+
+
+@cocotb.test(skip=not CORE)
+async def lockstep_lane_usb_link(dut):
+    """USB low-speed packets from usb_ls_tx on lane 0 into usb_ls_rx on
+    lane 1: NRZI, stuffing, CRC16, sync, SE0 and the DPLL under jitter."""
+    rng = random.Random(7)
+    source = (read_program('usb_ls/usb_ls_tx.cham') + '\n'
+              + read_program('usb_ls/usb_ls_rx.cham'))
+    tx_cfg = model.EngineConfig(out_right=1, autopull=1, pull_bits=32)
+    rx_cfg = model.EngineConfig(in_right=0, autopush=1, push_bits=32)
+    lane0 = {**USB_CRC, 0: USB_LDIV}
+    lane1 = {**USB_CRC, 0: USB_LDIV, 6: (0xFF << 16) | 0x01}
+    packets, words = [], []
+    for n in (1, 3, 4, 7):
+        data = [rng.choice([0xFF, 0x7F, rng.randrange(256)])
+                for _ in range(n)]
+        packets.append(data)
+        words.append(0x80 | 0xC3 << 8 | (n - 1) << 16)
+        for k in range(0, n, 4):
+            w = 0
+            for j, b in enumerate(data[k:k + 4]):
+                w |= b << (8 * j)
+            words.append(w)
+    got = await lane_link(dut, 'lane usb link', source, [tx_cfg, rx_cfg],
+                          [lane0, lane1], words, 15500, seed=3)
+    # Decode engine 1's words: data words (PID first, MSB first), then a
+    # status word per packet. The received bytes include the CRC16.
+    i = 0
+    for data in packets:
+        count = len(data) + 3
+        need = count // 4 + (1 if count % 4 else 0)
+        body = got[i:i + need]
+        status = got[i + need]
+        i += need + 1
+        bytes_ = []
+        for k, w in enumerate(body):
+            left = count - 4 * k
+            nb = min(4, left)
+            bytes_ += [(w >> (8 * (nb - 1 - j))) & 0xFF for j in range(nb)]
+        crc = crc16_usb(data)
+        assert bytes_ == [0xC3] + data + [crc & 0xFF, crc >> 8], (bytes_, data)
+        assert status & 0xFF == count, ([hex(w) for w in got], i)
+        assert (status >> 15) & 1, 'CRC_OK not set: %x' % status
+        assert not (status >> 14) & 1, 'STUFF_ERR set: %x' % status
+    assert i == len(got)
+
+
+@cocotb.test(skip=not CORE)
+async def lockstep_lane_uart_link(dut):
+    """UART frames from lane_uart_tx on lane 0 into lane_uart_rx on lane 1
+    at a fractional bit period, with jitter. The bit period leaves the
+    engine time to re-arm within half a bit, as the program needs."""
+    rng = random.Random(11)
+    source = (read_program('lane_uart/lane_uart_tx.cham') + '\n'
+              + read_program('lane_uart/lane_uart_rx.cham'))
+    tx_cfg = model.EngineConfig(out_right=1, pull_bits=32)
+    rx_cfg = model.EngineConfig(in_right=0, autopush=1, push_bits=8)
+    ldiv = 0x1080
+    data = [rng.randrange(256) for _ in range(12)] + [0x00, 0xFF, 0x55]
+    words = [(1 << 9) | (b << 1) for b in data]
+    got = await lane_link(dut, 'lane uart link', source, [tx_cfg, rx_cfg],
+                          [{0: ldiv}, {0: ldiv, 6: (3 << 16) | 2}], words,
+                          len(data) * 10 * 17 + 200, seed=5)
+    assert [w & 0xFF for w in got] == data
