@@ -27,8 +27,7 @@ test/lockstep/results.xml
 test/lockstep/sim_build.log
 test/lockstep/__pycache__/
 formal/build/
-formal/*/*_prove/
-formal/*/*_cover/
+formal/*/*_*/
 formal/*/*/status.sqlite
 test/chip/gen/
 test/chip/sim_build/
@@ -37,3 +36,8 @@ test/chip/sim_build.log
 test/chip/__pycache__/
 test/mutate_work/
 test/mutate_last.log
+test/lockstep/sim_build_core/
+test/lockstep/results_core.xml
+test/lockstep/sim_build_core.log
+test/lockstep/sim_build_block.log
+test/lockstep/sim_build_block/

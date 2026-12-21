@@ -31,8 +31,14 @@ def _set(dst, imm):
 
 
 def _lane(sub, mode, small):
-    arg = {0: small & 1, 1: mode, 2: small, 3: 0, 4: small, 5: 0}[sub]
+    arg = {0: small & 1, 1: mode, 2: small, 3: 0, 4: small & 3, 5: 0}[sub]
     return ('lane', {'sub': sub, 'arg': arg})
+
+
+def _mem(name, reg, base, inc, off):
+    # inc is ignored with an absolute address; the assembler writes 0.
+    return (name, {'reg': reg, 'base': base, 'inc': inc if base else 0,
+                   'off': off})
 
 
 def _alu(name, dst, kind, imm):
@@ -60,7 +66,11 @@ FORM_STRATS = {
     'pull': st.builds(lambda b: ('pull', {'block': b}), u(0, 1)),
     'push': st.builds(lambda b: ('push', {'block': b}), u(0, 1)),
     'lane': st.builds(_lane, u(0, len(isa.LANE_SUBS) - 1), u(0, 0x7FFF),
-                      u(0, 3)),
+                      u(0, 7)),
+    'ld': st.builds(lambda r, b, i, o: _mem('ld', r, b, i, o),
+                    u(0, len(isa.LD_REGS) - 1), u(0, 2), u(0, 1), u(0, 1023)),
+    'st': st.builds(lambda r, b, i, o: _mem('st', r, b, i, o),
+                    u(0, len(isa.ST_REGS) - 1), u(0, 2), u(0, 1), u(0, 1023)),
     'evt': st.builds(lambda a, m: ('evt', {'action': a, 'mask': m}),
                      u(0, len(isa.EVT_ACTIONS) - 1), u(0, 255)),
 }
@@ -137,6 +147,29 @@ def test_reserved_encodings_are_illegal():
         assert isa.decode((11 << 27) | (sub << 15))['illegal'] is not None
     assert isa.decode((12 << 27) | (3 << 16))['illegal'] is not None
     assert isa.disasm(31 << 27).startswith('.word')
+    # v1.4 (isa.md 4.7): LD registers 6 and 7, ST register 7, base 3.
+    for reg in (6, 7):
+        assert isa.decode((13 << 27) | (reg << 15))['illegal'] is not None
+    assert isa.decode((14 << 27) | (7 << 15))['illegal'] is not None
+    assert isa.decode((14 << 27) | (6 << 15))['illegal'] is None
+    for op in (13, 14):
+        assert isa.decode((op << 27) | (3 << 13))['illegal'] is not None
+        assert isa.decode((op << 27) | (2 << 13))['illegal'] is None
+    assert 15 in isa.RESERVED_OPS
+
+
+def test_v14_field_layout_from_spec():
+    # isa.md 4.7: 17:15 reg, 14:13 base, 12 inc, 11:10 unused, 9:0 off.
+    p = asm.assemble_one('.program t\nld osr, [y++ + 5]\nst cycles, [0x3F0]\n'
+                         'ld x, [x - 1]\nlane crc reset rx preset b\n'
+                         'lane crc reset both\n')
+    assert p.words[0] == (13 << 27) | (3 << 15) | (2 << 13) | (1 << 12) | 5
+    assert p.words[1] == (14 << 27) | (6 << 15) | 0x3F0
+    assert p.words[2] == (13 << 27) | (1 << 13) | 0x3FF
+    # isa.md 4.5: crc reset bit 0 TX, bit 1 RX, bit 2 preset B.
+    assert p.words[3] == (11 << 27) | (2 << 15) | 0b110
+    assert p.words[4] == (11 << 27) | (2 << 15) | 0b011
+    assert isa.decode((13 << 27) | (3 << 10))['unused'] == 3 << 10
 
 
 @given(u(0, 0xFFFFFFFF))

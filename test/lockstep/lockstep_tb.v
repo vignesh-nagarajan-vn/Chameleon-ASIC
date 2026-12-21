@@ -22,13 +22,13 @@ module lockstep_tb;
   reg  [9:0]  pm_addr = 0;
   reg         pm_we = 0;
   reg         pm_re = 0;
-  // Host flag writes: tied off (added with the host interface, 2026-12-16).
+  // Host flag writes (driven by the harness since 2026-12-21).
   reg  [7:0]  host_flag_set = 0, host_flag_clr = 0;
   reg  [1:0]  dbg_engine = 0;
   reg  [2:0]  dbg_reg = 0;
   reg  [7:0]  pins_in0 = 0, pins_in1 = 0, pins_in2 = 0, pins_in3 = 0;
 
-  // Lanes: tied off. Lockstep programs avoid lane instructions for now.
+  // Lane status inputs: driven by the harness from the model's lanes.
   reg  [7:0]  lane0_status = 0, lane1_status = 0;
   reg  [5:0]  lane0_tx_room = 0, lane1_tx_room = 0;
   reg  [5:0]  lane0_rx_count = 0, lane1_rx_count = 0;

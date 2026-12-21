@@ -1,0 +1,76 @@
+# Lane properties from architecture.md section 4 (lane_props.sv says which).
+# Run through scripts/formal.sh, which generates build/lane.v first.
+[tasks]
+status_prove
+status_cover
+rt_nrzi
+rt_stuff_ones
+rt_stuff_zeros
+rt_stuff_both
+rt_man_ieee
+rt_man_thomas
+crc_rx
+crc_tx_5
+crc_tx_8
+crc_tx_16
+
+[options]
+status_prove: mode prove
+status_cover: mode cover
+status_cover: depth 40
+rt_nrzi: mode bmc
+rt_nrzi: depth 52
+rt_stuff_ones: mode bmc
+rt_stuff_ones: depth 64
+rt_stuff_zeros: mode bmc
+rt_stuff_zeros: depth 64
+rt_stuff_both: mode bmc
+rt_stuff_both: depth 64
+rt_man_ieee: mode bmc
+rt_man_ieee: depth 124
+rt_man_thomas: mode bmc
+rt_man_thomas: depth 124
+crc_rx: mode bmc
+crc_rx: depth 44
+crc_tx_5: mode bmc
+crc_tx_5: depth 52
+crc_tx_8: mode bmc
+crc_tx_8: depth 58
+crc_tx_16: mode bmc
+crc_tx_16: depth 74
+
+[engines]
+status_prove: abc pdr
+status_cover: smtbmc
+rt_nrzi: smtbmc boolector
+rt_stuff_ones: smtbmc boolector
+rt_stuff_zeros: smtbmc boolector
+rt_stuff_both: smtbmc boolector
+rt_man_ieee: smtbmc boolector
+rt_man_thomas: smtbmc boolector
+crc_rx: smtbmc boolector
+crc_tx_5: smtbmc boolector
+crc_tx_8: smtbmc boolector
+crc_tx_16: smtbmc boolector
+
+[script]
+status_prove: verilog_defines -DSTATUS
+status_cover: verilog_defines -DSTATUS
+rt_nrzi: verilog_defines -DRT_NRZI -DTEND=48
+rt_stuff_ones: verilog_defines -DRT_STUFF -DKIND=0 -DTEND=60
+rt_stuff_zeros: verilog_defines -DRT_STUFF -DKIND=1 -DTEND=60
+rt_stuff_both: verilog_defines -DRT_STUFF -DKIND=2 -DTEND=60
+rt_man_ieee: verilog_defines -DRT_MAN -DCODEC=2 -DTEND=120
+rt_man_thomas: verilog_defines -DRT_MAN -DCODEC=3 -DTEND=120
+crc_rx: verilog_defines -DCRC_RX -DTEND=40
+crc_tx_5: verilog_defines -DCRC_TX -DWIDTH=5 -DTEND=48
+crc_tx_8: verilog_defines -DCRC_TX -DWIDTH=8 -DTEND=54
+crc_tx_16: verilog_defines -DCRC_TX -DWIDTH=16 -DTEND=70
+read -formal lane.v
+read -formal -sv lane_props.sv
+prep -top lane_props
+async2sync
+
+[files]
+../build/lane.v
+lane_props.sv

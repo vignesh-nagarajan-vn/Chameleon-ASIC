@@ -5,7 +5,10 @@ set -eu
 source "$(dirname "$0")/env.sh"
 
 mkdir -p formal/build
-(cd hw && dune exec --no-print-directory ./bin/generate.exe engine_fifo) > formal/build/engine_fifo.v
+for target in engine_fifo engine_block lane; do
+  (cd hw && dune exec --no-print-directory ./bin/generate.exe "$target") \
+    > "formal/build/$target.v"
+done
 
 fail=0
 for sby in formal/*/*.sby; do
