@@ -6,11 +6,18 @@ slow part with no deadline: it reads each record engine 0 pushes, passes
 it to the device logic (usbsim.device.Keyboard, the same model the
 packet-level tests use), and stages the device's next reply for each IN
 endpoint in engine 1 (ep0) or engine 2 (ep1).
+
+The MCU sleeps on HOST_IRQ: the firmware raises it with each record and
+each bus reset. Besides that it wakes once per keyboard scan (1 ms) to
+stage a key report, and then also checks engine 0's RX FIFO, so a missed
+interrupt costs at most one scan. H1_MCU_POLL=1 polls the FIFO and the
+flags over SPI instead, as the first version did.
 """
 
 import os
 
 import cocotb
+import cocotb.utils
 from cocotb.triggers import ClockCycles
 
 from chameleon import asm, host
@@ -21,6 +28,9 @@ from pins import BIT
 FIRMWARE = os.path.join(os.path.dirname(__file__), '..', 'firmware', 'usb_dev.cham')
 
 F_EP0, F_EP1, F_RESET, F_SETUP = 1 << 0, 1 << 1, 1 << 6, 1 << 7
+IRQ_PIN = 6                     # uo_out[6], HOST_IRQ
+IRQ_RECORD, IRQ_RESET = 1 << 0, 1 << 3   # engines 0 and 3
+SCAN_BITS = 1500                # the keyboard scan: 1 ms at 1.5 Mb/s
 READY = {0: F_EP0, 1: F_EP1}
 REPLIER = {0: 1, 1: 2}          # endpoint -> engine
 
@@ -57,9 +67,27 @@ def record_bytes(words, count):
     return list(data[:4 * full] + (words[full].to_bytes(4, 'big')[-rest:] if rest else b''))
 
 
+class CountedSpi:
+    """The chip's SPI with a count of frames and words, for the cost."""
+
+    def __init__(self, spi):
+        self.spi, self.frames, self.words = spi, 0, 0
+
+    async def write(self, addr, words):
+        self.frames, self.words = self.frames + 1, self.words + len(words)
+        await self.spi.write(addr, words)
+
+    async def read(self, addr, count=1):
+        self.frames, self.words = self.frames + 1, self.words + count
+        return await self.spi.read(addr, count)
+
+
 class Mcu:
-    def __init__(self, dut, spi, keyboard):
-        self.dut, self.spi, self.kb = dut, spi, keyboard
+    def __init__(self, dut, spi, keyboard, irq=None):
+        self.dut, self.spi, self.kb = dut, CountedSpi(spi), keyboard
+        self.irq = os.environ.get('H1_MCU_POLL') != '1' if irq is None else irq
+        self.wakes = {'irq': 0, 'scan': 0}
+        self.t0 = cocotb.utils.get_sim_time('ns')
         self.staged = {0: None, 1: None}   # endpoint -> (packet, last_in, ep0_sent)
         self.pending = []
         self.events = []                   # what happened, for the test log
@@ -162,7 +190,63 @@ class Mcu:
         await self.spi.write(host.global_addr(host.G_FLAGS_CLR), [F_RESET])
 
     async def run(self):
-        """Poll engine 0's RX FIFO and the flags; never returns."""
+        """Serve the chip; never returns."""
+        if self.irq:
+            await self._run_irq()
+        else:
+            await self._run_poll()
+
+    async def _run_irq(self):
+        spi = self.spi
+        await spi.write(host.global_addr(host.G_IRQ_MASK), [IRQ_RECORD | IRQ_RESET])
+        while self.running:
+            if await self._sleep():
+                self.wakes['irq'] += 1
+                status = (await spi.read(host.global_addr(host.G_IRQ_STATUS)))[0]
+                for engine, bit in ((0, IRQ_RECORD), (3, IRQ_RESET)):
+                    if status & bit:      # clear first: a new one sets it again
+                        await spi.write(host.engine_addr(engine, host.CONTROL),
+                                        [host.CTRL_STICKY_CLEAR])
+                await self._drain(need_record=bool(status & IRQ_RECORD))
+                if status & IRQ_RESET:
+                    await self._bus_reset()
+            else:
+                self.wakes['scan'] += 1
+                await self._drain(need_record=False)
+            for ep in (0, 1):
+                await self._stage(ep)
+
+    async def _sleep(self):
+        """Wait for HOST_IRQ (True) or the next keyboard scan (False)."""
+        for _ in range(SCAN_BITS):
+            if int(self.dut.uo_out.value) >> IRQ_PIN & 1:
+                return True
+            await ClockCycles(self.dut.clk, BIT)
+        return False
+
+    async def _drain(self, need_record):
+        """Read engine 0's RX FIFO until it is empty with no record half
+        read, and, after its interrupt, until a record has come."""
+        spi, done, empty = self.spi, False, 0
+        while True:
+            level = ((await spi.read(host.engine_addr(0, host.FIFO_STATUS)))[0] >> 2) & 3
+            empty = 0 if level or self.pending else empty + 1
+            if empty > 8:
+                return                    # the next scan looks again
+            if level:
+                self.pending += await spi.read(host.engine_addr(0, host.RX_FIFO), level)
+            while self.pending:
+                n = self._complete()
+                if n is None:
+                    break
+                words, self.pending = self.pending[:n], self.pending[n:]
+                await self._record(words[-1], words[:-1])
+                done = True
+            if not level and not self.pending and (done or not need_record):
+                return
+
+    async def _run_poll(self):
+        """Poll engine 0's RX FIFO and the flags."""
         spi = self.spi
         while self.running:
             level = ((await spi.read(host.engine_addr(0, host.FIFO_STATUS)))[0] >> 2) & 3
@@ -182,6 +266,14 @@ class Mcu:
                 await self._bus_reset()
             for ep in (0, 1):
                 await self._stage(ep)
+
+    def cost(self):
+        """SPI traffic so far, for the test log."""
+        ms = (cocotb.utils.get_sim_time('ns') - self.t0) / 1e6
+        mode = 'irq, woke %(irq)d times on the IRQ, %(scan)d on the scan' % self.wakes \
+            if self.irq else 'polling'
+        return '%s: %d SPI frames, %d words in %.1f ms (%.1f frames per ms)' % (
+            mode, self.spi.frames, self.spi.words, ms, self.spi.frames / ms)
 
     def _complete(self):
         """Words in the first complete record in pending, or None."""

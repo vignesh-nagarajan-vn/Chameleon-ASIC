@@ -117,6 +117,7 @@ async def chip_enumerates_as_keyboard(dut):
     lost = [e for e in mcu.events if e[0] == 'lost']
     dut._log.info('%d MCU events, %d replies lost, %d resets, host log %s',
                   len(mcu.events), len(lost), mcu.resets, host.log)
+    dut._log.info('MCU %s', mcu.cost())
 
 
 @cocotb.test()

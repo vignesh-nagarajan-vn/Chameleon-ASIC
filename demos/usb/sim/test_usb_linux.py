@@ -64,6 +64,7 @@ async def serve_bus_to_bridge(dut):
     dut._log.info('%d requests, %.1f ms of bus time, %d bus resets, %d replies '
                   '(turnaround up to %.2f bit times), LEDs %#04x',
                   requests, ms, mcu.resets, len(pair.turnarounds), worst, kb.leds)
+    dut._log.info('MCU %s', mcu.cost())
     for line in kb.log:
         dut._log.info('device: %s', line)
     dump(dut, bus, mcu, last=40)       # the end of the bus, for a failed run

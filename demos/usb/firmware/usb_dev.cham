@@ -18,6 +18,10 @@
 ;   F6  bus reset seen (usb_dev_reset sets, MCU clears)
 ;   F7  SETUP seen (usb_dev sets, MCU clears once it has read the SETUP
 ;       record and staged the new ep0 reply)
+; Host interrupt: usb_dev raises it at each SETUP or OUT token (before
+; the data packet, so the MCU drains the FIFO while the words arrive) and
+; as it pushes an IN record; usb_dev_reset as it sets F6. The MCU sleeps
+; until HOST_IRQ is high.
 ; While F6 or F7 is set, usb_dev NAKs every IN, so no reply the MCU staged
 ; before a SETUP or a reset can go out after it.
 ;
@@ -93,6 +97,7 @@ report:
     set x, 0x69
     in x, 8
     in y, 8
+    evt irq 1                 ; wake the MCU
     push block
     jmp t, arm
     mov x, osr
@@ -119,7 +124,8 @@ out_tok:                      ; SETUP or OUT, then a DATA packet
     evt clr 0b00000001        ; a SETUP drops any staged ep0 reply
     evt sig 0b10000000
 data_wait:
-    wait 1 lane 4
+    evt irq 1                 ; wake the MCU now: it reads the data words
+    wait 1 lane 4             ; while they arrive, so no push blocks
     lane rx arm
     wait 1 lane 3 timeout     ; the DATA packet's SYNC
     jmp t, arm
@@ -253,5 +259,6 @@ r_top:
     wait 0 lane 4 timeout
     jmp !t, r_top
     evt sig 0b01000000        ; bus reset
+    evt irq 1                 ; wake the MCU
     wait 0 lane 4
     jmp r_top

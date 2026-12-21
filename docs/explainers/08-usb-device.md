@@ -24,6 +24,8 @@ Both lanes use the same two pins. The crossbar drives them only while lane 0 sen
 
 **Why not one engine?** The reply must start within 4.3 us, but the MCU needs about 13 us to move one word over SPI. Engines 1 and 2 hold the reply in their FIFOs, so engine 0 only has to say "go".
 
+**Why an interrupt, and why at the token?** The MCU sleeps until the chip's `HOST_IRQ` pin goes high. Engine 0 raises it at each SETUP or OUT token and with each IN report; engine 3 raises it on a bus reset. The first version raised it at the end of the data packet instead. By the time the MCU woke and read, engine 0's 2-word RX FIFO was full, engine 0 stalled on its push, and the host's next IN went unanswered three times. Raised at the token, the MCU reads the data words while they arrive. Polling also works, but keeps the SPI bus busy all the time: 63 frames per ms against 43 in the enumeration test.
+
 **Why the NAK guard flags?** After a SETUP or a bus reset, any reply staged before it is stale. Engine 0 NAKs every IN until the MCU has caught up and clears the flag. Without this, a stale descriptor could go out as the answer to a new request.
 
 ## How it is checked
@@ -31,7 +33,7 @@ Both lanes use the same two pins. The crossbar drives them only while lane 0 sen
 Each check uses a judge we did not write, or one that shares no code with the chip:
 
 - **Our host controller** (`usbsim/hostctl.py`) enumerates the chip through its pins in cocotb. Its packet code (`usbsim/link.py`) shares nothing with the lanes.
-- **sigrok's USB decoders** read every change of the two wires during that run: 248 packets with no CRC or framing errors.
+- **sigrok's USB decoders** read every change of the two wires during that run: 245 packets with no CRC or framing errors.
 - **The turnaround** is measured on every reply: 3.05 to 4.08 bit times, against the 6.5 limit.
 - **Checks that must fail:** a SETUP with a bad CRC16 gets no ACK; a reply the host does not ACK is sent again with the same data toggle; host and chip never drive the pair at the same time.
 - **Linux:** a Linux 6.8 kernel in QEMU enumerates the chip RTL through QEMU's usbredir device and our bridge, binds `usbhid`, and reads the line the chip types.
