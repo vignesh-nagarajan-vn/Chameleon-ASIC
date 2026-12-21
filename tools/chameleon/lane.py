@@ -356,9 +356,6 @@ class Lane:
             self.crc_out = [(v >> (31 - i)) & 1 for i in range(p.width)]
             self.crc_out_stuff = self.emit_stuff
             self.tx_fed = False     # not fed until the next TX reset
-            # V-42 (RTL): the emit shifts the CRC out, leaving the TX CRC
-            # at 0, so a second emit without a reset sends the final XOR.
-            self.tx_crc = 0
             b = self.crc_out.pop(0)
             self._count_run(b, self.crc_out_stuff)
             self.busy = True
