@@ -460,6 +460,14 @@ class Harness:
                 self.check('debug register %d' % reg, e, rd(d.dbg_data),
                            eng.debug_read(reg))
 
+    async def compare_memory(self):
+        """The testbench SRAM against the model's program memory."""
+        for a in range(1024):
+            rtl = int(self.dut.mem[a].value)
+            if rtl != self.m.mem[a]:
+                self.fail('program memory %d' % a, None, '0x%x' % rtl,
+                          '0x%x' % self.m.mem[a])
+
     async def run(self, clocks, traffic=None):
         """Run `clocks` clocks; traffic(h, i) returns cycle() kwargs."""
         for i in range(clocks):
@@ -993,12 +1001,15 @@ def lane_mode(rng):
 LANE_OPS = ['lane', 'lane', 'lane', 'out', 'out', 'in', 'in', 'wait', 'jmp']
 
 
-def random_word(rng, base, size, side_count, v14=False, lane_heavy=False):
+def random_word(rng, base, size, side_count, v14=False, lane_heavy=False,
+                name=None):
     """One random instruction. lane_heavy: half the words are lane
-    operations, OUT and IN on the lane, and WAIT or JMP on lane status."""
-    lane_word = lane_heavy and rng.random() < 0.5
-    name = rng.choice(LANE_OPS if lane_word else
-                      OPS + (V14_OPS if v14 else []))
+    operations, OUT and IN on the lane, and WAIT or JMP on lane status.
+    name: force the opcode, other fields random."""
+    lane_word = lane_heavy and rng.random() < 0.5 and name is None
+    if name is None:
+        name = rng.choice(LANE_OPS if lane_word else
+                          OPS + (V14_OPS if v14 else []))
     target = base + rng.randrange(size)
     f = {}
     if name in ('jmp', 'call', 'ret'):
@@ -1125,6 +1136,25 @@ def random_scenario(rng, v14=False):
     return progs
 
 
+def cover_opcodes(scen, missing, rng, v14):
+    """Coverage is enforced, not left to chance: in the last quarter of the
+    scenarios, each opcode not yet issued becomes one of the first words of
+    an engine's program, where it issues before any jump can skip it.
+    Opcodes that can stop or leave the straight line go last."""
+    late = ('halt', 'jmp', 'call', 'ret', 'wait', 'pull', 'push', 'in', 'out',
+            'ld', 'st')
+    missing = sorted(missing, key=lambda n: (n in late, n))
+    for i, name in enumerate(missing):
+        base, words, cfg = scen[i % 4]
+        slot = i // 4
+        if slot >= len(words):
+            continue
+        w = random_word(rng, base, len(words), cfg.side_count, v14,
+                        name=name)
+        w &= ~(isa.MAX_DELAY << isa.DELAY_LO)
+        words[slot] = w
+
+
 async def probe_v14(dut):
     """True when the RTL runs LD (opcode 13) instead of halting ILLEGAL."""
     env = os.environ.get('LOCKSTEP_V14', 'auto')
@@ -1170,6 +1200,10 @@ async def lockstep_random(dut):
         h = Harness(dut, 'random seed %d scenario %d' % (seed, k))
         await h.reset()
         scen = random_scenario(rng, v14)
+        want = set(isa.OPCODES) - (set() if v14 else {'ld', 'st'})
+        missing = sorted(want - set(total_ops))
+        if missing and 4 * k >= 3 * n_progs:
+            cover_opcodes(scen, missing, random.Random(seed * 7 + k), v14)
         for base, words, _ in scen:
             await h.load(words, base)
         if v14:
@@ -1299,6 +1333,169 @@ async def lockstep_self_check(dut):
 
 
 # Lanes -------------------------------------------------------------------------
+
+def ld_st_source(e):
+    """ISA v1.4 LD and ST (isa.md 4.7) for engine e: every register and
+    address mode, a jump table, and self-modifying code. Data lives at
+    896 + 32 e, so the four engines share the port but not the data."""
+    data = DATA_BASE + 32 * e
+    patch_word = asm.assemble_one(
+        '.program q\n    set y, 0x%x\n' % (0x700 + e)).words[0]
+    return '\n'.join([
+        '.program ld_st_%d' % e,
+        '    set x, 3',
+        '    set y, 0',
+        'loop:',
+        '    ld osr, [y++ + table]',       # indexed with increment
+        '    st osr, [x + %d]' % (data + 8),
+        '    ld xy, [y + table]',
+        '    st xy, [%d]' % (data + 1),      # absolute
+        '    st cycles, [y++ + %d]' % (data + 16),
+        '    st pins, [%d]' % (data + 2),
+        '    ld isr, [%d]' % (data + 2),
+        '    push noblock',
+        '    st isr, [x++ + %d]' % (data + 24),
+        '    mov osr, ~null',
+        '    st osr, [%d] [3]' % (data + 3),
+        '    ld x, [x++ + %d]' % (data + 3),   # loaded value wins over inc
+        '    set x, 1',
+        '    ld pc, [x + jumps]',
+        '    halt',
+        'a: halt',
+        'b: ld isr, [newword]',
+        '    st isr, [patch]',              # the next instruction
+        'patch: set y, 1',
+        '    st y, [%d]' % (data + 4),
+        '    st x, [%d]' % (data + 5),
+        '    ld y, [0x3FF]',
+        '    st y, [%d]' % (data + 6),
+        '    halt',
+        'jumps: .word a',
+        '    .word b',
+        'newword: .word 0x%08x' % patch_word,
+        'table: .word 0x12345678',
+        '    .word 0x9abcdef0',
+        '    .word -1',
+        '    .word table',
+        ''])
+
+
+@cocotb.test()
+async def lockstep_ld_st(dut):
+    """LD and ST on all four engines at once, with host stop and resume
+    between the issue and completion ticks; then all program memory."""
+    start_clock(dut)
+    h = Harness(dut, 'ld_st')
+    await h.reset()
+    divs = [0x100, 0x180, 0x200, 0x2C0]
+    for e in range(4):
+        (p,) = asm.assemble(ld_st_source(e), 200 * e)
+        await h.load(p.words, p.base)
+        cfg = model.EngineConfig()
+        cfg.apply_program(p)
+        cfg.div = divs[e]
+        cfg.in_base = e
+        await h.configure(e, cfg)
+    await h.load([0x0BAD0000 | i for i in range(4)], 1020)
+    await h.cycle(cmds={0: 'start', 1: 'start', 2: 'start', 3: 'start'})
+    rng = random.Random(14)
+
+    def traffic(hh, i):
+        kw = {'pads': [rng.randrange(256) for _ in range(4)]}
+        if i % 37 == 5:
+            e = rng.randrange(4)
+            kw['cmds'] = {e: 'stop'}
+        elif i % 37 == 9:
+            kw['cmds'] = {rng.randrange(4): 'resume'}
+        if i % 3 == 0:
+            kw['pop'] = rng.randrange(4)
+        return kw
+    await h.run(1500, traffic)
+    for e in range(4):
+        await h.cycle(cmds={e: 'resume'})
+    await h.run(400)
+    states = [h.m.engines[e].status for e in range(4)]
+    assert states == [model.HALTED] * 4, states
+    await h.compare_memory()
+    dut._log.info('lockstep ld_st: %d clocks clean, memory equal',
+                  h.m.cycle)
+
+
+PRESETS_LOOP = '''.program presets_loop
+    lane sel 0
+    lane mode 0x30f             ; tx, rx, crc tx and rx, sync, loop
+next:
+    lane rx arm
+    set x, 0
+    mov osr, x
+    out lane, 1                 ; the sync bit, not in either CRC
+    lane crc reset both preset b
+    pull block
+    out lane, 8
+    lane crc emit
+    set y, 12
+w1: jmp y--, w1 [7]             ; the packet arrives (8 + 5 bits)
+    in lane, 13
+    in crc, 5
+    mov x, lane
+    in x, 8
+    push block
+    lane rx arm
+    mov osr, x
+    out lane, 1
+    lane crc reset both         ; preset a: CRC16
+    pull block
+    out lane, 16
+    lane crc emit
+    set y, 20
+w2: jmp y--, w2 [7]
+    in lane, 32
+    push block
+    in crc, 16
+    mov x, lane                 ; lane status: CRC_OK is bit 7
+    in x, 8
+    push block
+    set x, 0
+    jmp next
+'''
+
+
+@cocotb.test(skip=not CORE)
+async def lockstep_lane_presets(dut):
+    """CRC presets (isa.md 4.5): one lane in loop mode alternates a CRC5
+    packet on preset B and a CRC16 packet on preset A."""
+    start_clock(dut)
+    h = Harness(dut, 'lane presets')
+    await h.reset()
+    (p,) = asm.assemble(PRESETS_LOOP)
+    await h.load(p.words, p.base)
+    left = lambda v, w: (v << (32 - w)) & 0xFFFFFFFF
+    await h.lane_configure(0, {
+        0: 0x200, 6: (3 << 16) | 2,
+        1: left(0x8005, 16), 2: left(0xFFFF, 16), 3: left(0xFFFF, 16),
+        4: 0x800D0000, 5: 16 | 1 << 5,
+        8: left(0x05, 5), 9: left(0x1F, 5), 10: left(0x1F, 5),
+        11: 0x60000000, 12: 5 | 1 << 5})
+    cfg = model.EngineConfig()
+    cfg.apply_program(p)
+    await h.configure(0, cfg)
+    await h.cycle(cmds={0: 'start'})
+    rng = random.Random(45)
+    out = []
+
+    def traffic(hh, i):
+        kw = {}
+        if i % 40 == 0:
+            kw['push'] = (0, rng.randrange(1 << 16))
+        if i % 7 == 3:
+            kw['pop'] = 0
+        return kw
+    await h.run(3000, traffic)
+    lane = h.m.lanes[0]
+    assert lane.stats['data bits'] > 300, lane.stats
+    dut._log.info('lockstep lane presets: %d clocks clean, %s', h.m.cycle,
+                  dict(lane.stats))
+
 
 LANE_TX_BASIC = '''.program lane_tx_basic
     lane sel 0
