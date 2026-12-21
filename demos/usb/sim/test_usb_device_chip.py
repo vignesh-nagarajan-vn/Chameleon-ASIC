@@ -7,6 +7,9 @@ shared D+/D- pair (pins.SharedPair). Every packet on the wire is encoded
 and decoded by usbsim.link, which shares no code with the chip.
 """
 
+import json
+import os
+
 import cocotb
 import cocotb.utils
 from cocotb.triggers import ClockCycles
@@ -105,6 +108,12 @@ async def chip_enumerates_as_keyboard(dut):
     dut._log.info('sigrok: %d packets on the wire, errors %s', len(pids), errors[:3])
     assert not errors, errors[:3]
     assert pids == sigrok_wire.pid_names(bus.packets), (pids[:20], bus.packets[:20])
+    wire = os.environ.get('H1_WIRE')       # for demos/usb/figures
+    if wire:
+        with open(wire, 'w') as f:
+            json.dump({'clock_hz': 60e6, 'bit_clocks': BIT,
+                       'edges': [[c, dp, dm] for c, (dp, dm) in pair.edges],
+                       'trace': bus.trace, 'end': pair.clock}, f)
     lost = [e for e in mcu.events if e[0] == 'lost']
     dut._log.info('%d MCU events, %d replies lost, %d resets, host log %s',
                   len(mcu.events), len(lost), mcu.resets, host.log)

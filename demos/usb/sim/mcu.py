@@ -157,7 +157,8 @@ class Mcu:
         self.kb.reset()
         for ep in (0, 1):
             await self._flush(ep)
-        self.pending = []
+        # Keep self.pending: records end with their status word, so a
+        # record read in part before the reset still completes after it.
         await self.spi.write(host.global_addr(host.G_FLAGS_CLR), [F_RESET])
 
     async def run(self):

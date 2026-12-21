@@ -5,6 +5,8 @@
 #
 #   demos/usb/qemu/run.sh                   # reference keyboard (usbsim.device)
 #   TYPE='echo hi\n' demos/usb/qemu/run.sh  # what the keyboard types
+#   BUS=chip demos/usb/qemu/run.sh          # the device is the chip RTL (cocotb)
+#   PAUSE=1 DELAY=8 demos/usb/qemu/run.sh   # pause the guest; a slow model
 #
 # Needs qemu-system-x86_64, busybox (static), zstd and Python 3. No root:
 # the kernel and its HID modules come from Ubuntu's packages through
@@ -68,7 +70,26 @@ chmod +x "$ROOT/init"
 (cd "$ROOT" && find . | cpio -o -H newc --quiet | gzip -1) > "$WORK/initramfs.gz"
 
 cd "$USB"
-python3 -m usbsim.bridge --port "$PORT" --type "$TYPE" > "$OUT/bridge.log" 2>&1 &
+QMP="$WORK/qmp.sock"
+rm -f "$QMP"
+# PAUSE=1: the bridge stops the guest's clocks while the device works
+BRIDGE_ARGS=(--port "$PORT" --type "$TYPE" --delay "${DELAY:-0}")
+[ "${PAUSE:-0}" = 1 ] && BRIDGE_ARGS+=(--qmp "$QMP")
+[ "${VERBOSE:-0}" = 1 ] && BRIDGE_ARGS+=(--verbose)
+SIM=
+if [ "${BUS:-model}" = chip ]; then
+  # The device is the chip RTL: the cocotb simulation serves its pins to the
+  # bridge, and the bridge stops the guest while the simulation works.
+  READY="$WORK/sim.ready"
+  rm -f "$READY"
+  make -C "$USB/sim" COCOTB_TEST_MODULES=test_usb_linux H1_PORT="${SIM_PORT:-4100}" \
+    H1_READY="$READY" > "$OUT/sim.log" 2>&1 &
+  SIM=$!
+  for _ in $(seq 1 600); do [ -f "$READY" ] && break; sleep 1; done
+  [ -f "$READY" ] || { echo "H1: the simulation did not start, see $OUT/sim.log"; exit 1; }
+  BRIDGE_ARGS+=(--bus "127.0.0.1:${SIM_PORT:-4100}" --qmp "$QMP")
+fi
+python3 -m usbsim.bridge "${BRIDGE_ARGS[@]}" > "$OUT/bridge.log" 2>&1 &
 BRIDGE=$!
 trap 'kill $BRIDGE 2>/dev/null || true' EXIT
 sleep 1
@@ -81,6 +102,11 @@ timeout "${QEMU_TIMEOUT:-300}" qemu-system-x86_64 -accel "$ACCEL" -m 512 -nograp
   -device piix3-usb-uhci,id=uhci \
   -chardev "socket,id=redir0,host=127.0.0.1,port=$PORT" \
   -device usb-redir,chardev=redir0,bus=uhci.0 \
+  -qmp "unix:$QMP,server=on,wait=off" \
   | tee "$OUT/guest.log" | grep --line-buffered '^H1:' || true
 wait $BRIDGE 2>/dev/null || true
+if [ -n "$SIM" ]; then
+  wait $SIM || true
+  grep -E 'requests,|device: |PASS|FAIL' "$OUT/sim.log" | sed 's/^ *[0-9.]*ns //' || true
+fi
 grep -q "H1: RESULT typed" "$OUT/guest.log"

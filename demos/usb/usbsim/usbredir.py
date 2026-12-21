@@ -16,6 +16,7 @@ gives the device its bus address itself when it attaches.
 """
 
 import asyncio
+import contextlib
 import struct
 
 from . import hostctl
@@ -90,6 +91,11 @@ def device_connect(device, with_version):
     return body
 
 
+@contextlib.asynccontextmanager
+async def _not_paused():
+    yield
+
+
 class Bridge:
     """One usbredir connection, backed by a hostctl.Host on any bus.
 
@@ -97,13 +103,24 @@ class Bridge:
     descriptors), then announced to QEMU, which runs its own enumeration
     through control packets."""
 
-    def __init__(self, host, reader, writer, address=1, log=print, on_configured=None):
+    def __init__(self, host, reader, writer, address=1, log=print, on_configured=None,
+                 paused=None, on_leds=None, pause_polls=False):
         self.host = host
+        # paused(): an async context during which the guest's clocks stop,
+        # for a device slower than the guest's timeouts (usbsim.qmp)
+        self.paused = paused or _not_paused
+        self.trace = False
+        # pause_polls: also stop the guest during each interrupt poll, so
+        # its clocks advance only by the poll interval (a slow device)
+        self.pause_polls = pause_polls
         self.reader = reader
         self.writer = writer
         self.address = address
         self.log = log
         self.on_configured = on_configured
+        # on_leds(bridge): the guest's HID driver set the keyboard LEDs
+        # (SET_REPORT), so the OS, not the BIOS, has the keyboard now
+        self.on_leds = on_leds
         self.peer_caps = 0
         self.configuration = 0
         self.lock = asyncio.Lock()
@@ -147,6 +164,8 @@ class Bridge:
         try:
             while True:
                 kind, ident, body = await self.read_packet()
+                if self.trace:
+                    self.log('<- %s %s' % (NAMES.get(kind, kind), body[:16].hex()))
                 await self.handle(kind, ident, body)
                 await self.writer.drain()
         except (asyncio.IncompleteReadError, ConnectionError):
@@ -156,6 +175,15 @@ class Bridge:
                 task.cancel()
 
     async def handle(self, kind, ident, body):
+        if kind in (HELLO, CONTROL_PACKET, SET_CONFIGURATION, SET_ALT_SETTING, RESET):
+            # Each of these makes the guest wait for the device.
+            async with self.paused():
+                await self._handle(kind, ident, body)
+                await self.writer.drain()
+        else:
+            await self._handle(kind, ident, body)
+
+    async def _handle(self, kind, ident, body):
         if kind == HELLO:
             version = body[:64].split(b'\0')[0].decode(errors='replace')
             self.peer_caps = struct.unpack_from('<I', body, 64)[0] if len(body) >= 68 else 0
@@ -226,6 +254,8 @@ class Bridge:
                 self.log('control %s: %s' % (setup.hex(), e))
                 reply, status = b'', STALL
                 self.stats['stall'] += 1
+        if rtype == 0x21 and req == 0x09 and status == SUCCESS and self.on_leds:
+            self.on_leds(self)
         if rtype & 0x80:
             self.send(CONTROL_PACKET, CONTROL.pack(ep, req, rtype, status, value, index,
                                                    len(reply)) + reply, ident)
@@ -237,14 +267,19 @@ class Bridge:
         """Poll an interrupt IN endpoint at its interval and forward data."""
         interval = max(1, self.endpoints.get(ep, {}).get('interval', 10)) / 1000
         while True:
-            async with self.lock:
-                try:
-                    data = await self.host.interrupt_in(self.address, ep & 0x0F)
-                    status = SUCCESS
-                except hostctl.UsbError:
-                    data, status = b'', STALL
+            async with contextlib.AsyncExitStack() as stack:
+                if self.pause_polls:
+                    await stack.enter_async_context(self.paused())
+                async with self.lock:
+                    try:
+                        data = await self.host.interrupt_in(self.address, ep & 0x0F)
+                        status = SUCCESS
+                    except hostctl.UsbError:
+                        data, status = b'', STALL
             if data is not None:
                 self.send(INTERRUPT_PACKET, INTERRUPT.pack(ep, status, len(data)) + data)
+                if self.trace:
+                    self.log('-> interrupt %s' % data.hex())
                 await self.writer.drain()
                 self.stats['reports'] += 1
                 if status != SUCCESS:
