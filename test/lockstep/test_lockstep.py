@@ -639,6 +639,54 @@ async def lockstep_irq_code_restart(dut):
     await h.run(12)
 
 
+
+FLAGS_AND_OVERFLOW = '''.program flags_and_overflow
+    evt sig 0xff                ; set every flag at once
+    evt clr 0x0f
+    jmp flag 3, bad             ; flags 0 to 3 are clear, 4 to 7 set
+    jmp !flag 7, bad
+    wait 1 flag 6 consume       ; consume clears only flag 6
+    jmp flag 6, bad
+    jmp !flag 5, bad
+    evt sig 0x0c                ; flags 2 and 3
+    wait 1 flag 2 consume
+    wait 1 flag 3
+    evt clr 0xff
+    wait 0 flag 4
+    set x, 0x5a
+    mov isr, x
+    push noblock                ; the RX FIFO holds 2 words; the host never pops
+    mov isr, x
+    push noblock
+    mov isr, x
+    push noblock                ; dropped: sets the sticky RX_OVERFLOW
+    evt irq 0x01
+    halt
+bad:
+    evt irq 0xee
+    halt
+'''
+
+
+@cocotb.test()
+async def lockstep_flags_and_overflow(dut):
+    """Every event flag through sig, clr, consume and jmp; a non-blocking
+    push into a full RX FIFO. Added after mutation testing found these
+    paths unchecked (docs/mutation.md)."""
+    start_clock(dut)
+    h = Harness(dut, 'flags and overflow')
+    await h.reset()
+    (p,) = asm.assemble(FLAGS_AND_OVERFLOW)
+    await h.load(p.words, p.base)
+    cfg = model.EngineConfig()
+    cfg.apply_program(p)
+    await h.configure(1, cfg)
+    await h.cycle(cmds={1: 'start'})
+    await h.run(200)
+    e = h.m.engines[1]
+    assert e.irq and e.irq_code == 0x01, hex(e.irq_code)
+    assert e.rx_overflow
+
 FOUR = [
     # engine 0: UART transmitter (the library program)
     None,
