@@ -44,6 +44,12 @@ It is designed in Hardcaml and checked against an independently written Python m
   <img src="docs/images/chameleon-block.svg" width="900" alt="Block diagram: the host MCU talks SPI to the host interface, which loads the shared program SRAM and feeds four engines that share one pipeline. The engines drive two lanes that do CRC, stuffing, line coding and clock recovery, and a crossbar routes engine pins and lane lines to 19 chip pins.">
 </p>
 
+## Three demos
+
+- **Linux enumerates Chameleon as a USB keyboard.** Ubuntu in QEMU, through a usbredir bridge to the simulated chip, binds `usbhid` and reads a line the chip types. Linux picks every control request itself ([demos/usb](demos/usb/README.md)).
+- **GDB debugs a RISC-V core through Chameleon's JTAG.** OpenOCD drives a simulated Hazard3 core, and one of Chameleon's engines generates every JTAG clock. GDB loads, breaks and single-steps ([demos/jtag-gdb](demos/jtag-gdb/README.md)).
+- **The Hardcaml chip runs in a browser.** The same source, compiled to JavaScript, loads programs and shows the pins: [vigneshnagarajan.me/Chameleon-ASIC](https://vigneshnagarajan.me/Chameleon-ASIC/).
+
 ## What it is
 
 A protocol emulator has to speak protocols nobody listed when the chip was made. The RP2040's PIO shows that small cycle-exact state machines get you far, but every bit costs instructions, so CRC, bit stuffing and NRZI at USB rates are out of reach.

@@ -8,7 +8,7 @@ Three demos show what that means in practice. A Linux kernel enumerates the chip
 
 **What it speaks.** UART, SPI and I2C in both roles, USB low speed in both directions up to a complete HID keyboard, CAN 2.0A, WS2812 LEDs, JTAG, SWD and PS/2, on any of 19 protocol pins and several at once. Each protocol is a program of 3 to 92 words. The one exception is the complete USB device, at 356 words including its descriptor tables (section 4).
 
-**Most of it came after the hardware was finished.** I froze the RTL on 2026-12-20 (tag `rtl-freeze`). CAN, WS2812, JTAG, SWD, PS/2 and USB receive were all written afterwards, as firmware only, and the git history shows it (section 8). For the next round, a list of 37 protocols was drawn from the sigrok decoder catalogue by fixed rules and sealed by its SHA-256 hash. It opens only after the second freeze.
+**Most of it came after the hardware was finished.** I froze the RTL on 2026-12-20 (tag `rtl-freeze`). CAN, WS2812, JTAG, SWD, PS/2, USB receive and 10BASE-T Ethernet transmit were all written afterwards, as firmware only, and the git history shows it (section 8). For the next round, a list of 37 protocols was drawn from the sigrok decoder catalogue by fixed rules and sealed by its SHA-256 hash. It opens only after the second freeze.
 
 **It is judged by software I did not write.** sigrok's decoders read every protocol waveform. At the system level, the Linux USB stack, OpenOCD and GDB are the judges (section 7).
 
@@ -154,6 +154,7 @@ Every protocol below runs on the full chip in simulation: the generated Verilog,
 | JTAG | Controller | `jtag` (3) | sigrok `jtag` against a TAP model; OpenOCD, GDB and a RISC-V core | After the freeze |
 | SWD | Controller | `swd` (92) | sigrok `swd`, against a target model that injects WAIT and a parity error | After the freeze |
 | PS/2 | Device (keyboard) | `ps2_device` (32) | sigrok `ps2`, plus clock timing and host inhibit | After the freeze |
+| 10BASE-T Ethernet | TX at 10 Mbit/s: frames from program memory, link pulses | `eth10_tx` (55, including the 17-word frame) | zlib's CRC-32 on the FCS and scapy on the frame, decoded from the pins by a Manchester decoder written from IEEE 802.3; 802.3 pulse timing | After the freeze |
 | Capture and replay | 8 pins in, 8 pins out | `capture` (12), `replay` (14) | sigrok `uart` reads the original line, the stored samples and the replay identically | v1.4 |
 
 These traces come straight from the chip tests. The waveforms are sampled at the pins, and the labels are sigrok's decoded output, not annotations added by hand.
@@ -270,10 +271,10 @@ The separation found real bugs in both directions.
 | Golden model | ISA semantics, written from the specification only | 349 Python tests (`tools/tests/`); each ISA v1.4 rule has a test that fails when the rule is reverted (15 reverts checked) |
 | Lockstep | The RTL engine block, and the engine core with both lanes, against the model on every output and every clock | Directed tests and random programs with lane instructions and lane-to-lane USB and UART links (`test/lockstep/`) |
 | Formal | FIFO against a shadow queue; engine time slices, event flags, lane commands, `LD` and `ST` timing; lane CRC against a reference at widths 5, 8 and 16; stuffing, NRZI and Manchester round trips | 28 SymbiYosys tasks, each confirmed to fail on a deliberately broken property (`formal/`) |
-| Chip tests | The full chip through its pins, with the SRAM model and a Python SPI host | 34 cocotb tests (`test/`) |
+| Chip tests | The full chip through its pins, with the SRAM model and a Python SPI host | 61 cocotb tests (`test/`), including sweeps of every crossbar route and filter, every host register group, and both lanes in all four line codes |
 | Outside judges | sigrok decoders, the Linux USB stack, OpenOCD and GDB | Sections 6 and 7 |
-| Gate level | The chip tests on the routed netlist | 34 of 34 on the layout with B-02 (`609ec97`) |
-| Mutation | One operator changed at a time in the generated engine block, run against lockstep | 45 of 50 killed (90%); the other 5 traced |
+| Gate level | The chip tests on the routed netlist | 34 of 34 on the layout with B-02 (`609ec97`), before the new tests |
+| Mutation | One operator changed at a time in the generated engine block, and in the engine core with both lanes, run against lockstep | Engine block: 45 of 50 killed (90%), the other 5 traced. Core with lanes: 122 of 150 killed (81%), survivors not yet traced |
 
 The formal checks are bounded, at 24 to 124 clocks, except the lane status proof, which is unbounded. The crossbar and host SPI have no formal targets yet, because the generator emits them only as part of the chip.
 
@@ -281,7 +282,7 @@ The formal checks are bounded, at 24 to 124 clocks, except the lane status proof
 
 A passing test means little unless it could have failed. Two measurements address that.
 
-**Mutation testing.** `scripts/mutate.py` changes one operator at a time in the generated engine block (`&` to `|`, `==` to `!=`, a swapped mux, `+` to `-`) and runs lockstep against the golden model. The first run of 50 random mutants, drawn from 1,524 sites, killed 37. Each survivor was traced to the signal it drives, and the traces pointed at test gaps: no test overflowed a FIFO or exercised every event flag. New tests closed those gaps, and once the lanes entered the model the run stood at 45 of 50 (90%). Of the last five, two are equivalent (no output can see the change), and three led to new lockstep tests for flag-consume masks and nested `CALL` ([mutation.md](mutation.md)). The mutants were drawn on the v1.3 engine block and have not been redrawn on v1.4.
+**Mutation testing.** `scripts/mutate.py` changes one operator at a time in the generated engine block (`&` to `|`, `==` to `!=`, a swapped mux, `+` to `-`) and runs lockstep against the golden model. The first run of 50 random mutants, drawn from 1,524 sites, killed 37. Each survivor was traced to the signal it drives, and the traces pointed at test gaps: no test overflowed a FIFO or exercised every event flag. New tests closed those gaps, and once the lanes entered the model the run stood at 45 of 50 (90%). Of the last five, two are equivalent (no output can see the change), and three led to new lockstep tests for flag-consume masks and nested `CALL` ([mutation.md](mutation.md)). The mutants were drawn on the v1.3 engine block and have not been redrawn on v1.4. A second run covers the v1.4 engine core with both lanes: 150 mutants from 2,384 sites, 122 killed (81%). Its 28 survivors are listed but not yet traced ([mutation-core.md](mutation-core.md)).
 
 **Netlist checks.** On the layout with the B-01 fix, Yosys EQY proved all six partitions of the routed netlist equivalent to the RTL, with the SRAM black-boxed. A slow-corner SDF simulation passed 20 of 24 chip tests, with four still pending, and Verilator measured 46.8% line and 60.1% toggle coverage on that RTL ([netlist-checks.md](netlist-checks.md)). These three checks are being rerun on the v1.4 layout.
 
@@ -295,18 +296,18 @@ Chameleon fills the full 8x4 Tiny Tapeout area, about 1.0 mm². The program memo
 
 ![The routed layout: the program SRAM at the lower left, logic above it and across the rest of the 8x4 tiles, and vertical power stripes extended over the SRAM](images/floorplan.svg)
 
-| Item | v1.4 layout (CI `gds` run on `7fd8742`) |
+| Item | v1.4 layout with B-02 (CI `gds` run 50853495624 on `609ec97`) |
 |---|---|
 | Synthesized size | 28,938 cells and 4,404 flops; 0.588 mm² with the SRAM macro (Yosys, [docs/area](area/)) |
-| Standard-cell utilization | 54.9% |
-| Setup slack at 60 MHz | slow +1.05 ns, typical +6.81 ns, fast +10.17 ns |
-| Hold slack | fast +0.081 ns, typical +0.268 ns, slow +0.584 ns |
+| Standard cells after routing | 38,769, at 55.1% utilization |
+| Setup slack at 60 MHz | slow +0.253 ns, typical +6.35 ns, fast +9.91 ns; 60.9 MHz worst-corner maximum |
+| Hold slack | fast +0.088 ns, typical +0.272 ns, slow +0.583 ns |
 | Routing DRC, LVS, antenna | 0 errors, 0 errors, no violating nets |
-| Tiny Tapeout precheck | 10 of 10 |
-| Gate-level chip tests | 25 of 25 |
-| Open warnings | 117 slew (slow corner), 26 capacitance, 24 Magic overlaps at the SRAM |
+| Tiny Tapeout precheck | passed |
+| Gate-level chip tests | 34 of 34 |
+| Open warnings | 206 slew (slow corner only), 40 capacitance, 29 fanout, 48 Magic overlaps at the SRAM |
 
-The harden that adds the B-02 fix (`609ec97`) has also passed in CI: GDS, precheck, and all 34 chip tests at gate level, with LibreLane reporting 60.9 MHz as its worst-corner maximum clock. Its numbers replace these at `rtl-freeze-2`.
+The worst slew warning is 3.9 ns against a 2.5 ns limit, in the slow corner only, and setup and hold are met there. A config-only harden that repeats design repair after global routing, with wider margins, cut the capacitance warnings to 24 but left 209 slew warnings and cut setup slack to +0.075 ns. It was not adopted (D-34).
 
 ### Making It Route
 
