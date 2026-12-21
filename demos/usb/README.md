@@ -21,14 +21,16 @@ flowchart LR
 | usbredir bridge to QEMU | Done | `qemu/linux-run.txt`: Linux 6.8 enumerates the keyboard at 1.5 Mb/s, `usbhid` and `hid-generic` bind, and the line it types arrives on `tty1` |
 | Host side against the chip's lanes, through the pins | Done for today's firmware | `sim/test_usb_host_chip.py`, 6 tests: lane 1 accepts the host's SETUP DATA0 packet with `CRC_OK`; the host decodes a DATA1 packet from lane 0; both again on one shared D+/D- pair (`uio[1:0]`), where the chip drives only while it sends and never at the same time as the host |
 | Checks that must fail | Done | The lane reports a wrong CRC16 (`CRC_OK` 0); the host refuses a chip packet with a one-bit glitch on the wire; the host gives up on a silent bus after 16 to 18 bit times. sigrok reports a corrupted CRC16 |
-| USB device firmware on the chip | Not started | Needs ISA v1.4 `LD` for descriptors in program memory, and v1.4 CRC presets for CRC5 tokens. See below |
-| Linux enumerating the chip itself (RTL, then gate level) | Not started | Needs the firmware. The bridge already takes any bus with `send`, `receive` and `reset` |
+| USB device on the chip (ISA v1.3) | Done, RTL | `sim/test_usb_device_chip.py`: `usbsim.hostctl` enumerates the chip in 5.5 ms of bus time on one shared D+/D- pair (reset, address, device, configuration and string descriptors), configures it and reads the typed key reports from endpoint 1. Firmware `firmware/usb_dev.cham`; the MCU on SPI is `sim/mcu.py` |
+| Device checks that must fail | Done | A SETUP with a wrong CRC16 gets no ACK and never reaches the device logic; a reply the host does not ACK goes out again with the same data toggle; NAK before configuration, STALL on an endpoint the keyboard lacks |
+| Linux enumerating the chip itself (RTL, then gate level) | Not started | The bridge takes any bus with `send`, `receive` and `reset`, so `PinBus` fits. The RTL runs about 30 s of wall time per ms of bus time, so Linux's 5 s control timeouts need the guest paused while the simulation catches up |
 
 ## Run it
 
 ```bash
 python3 -m pytest -q demos/usb/tests        # link layer, sigrok, enumeration (about 1 s)
-make -C demos/usb/sim                       # host side against the chip RTL (Icarus, about 35 s)
+make -C demos/usb/sim                       # host side and the USB device, chip RTL (Icarus, about 6 min)
+make -C demos/usb/sim COCOTB_TEST_MODULES=test_usb_host_chip   # host side only (about 35 s)
 demos/usb/qemu/run.sh                       # Linux in QEMU enumerates the reference keyboard
 ```
 
@@ -44,18 +46,34 @@ demos/usb/qemu/run.sh                       # Linux in QEMU enumerates the refer
 | `usbsim/usbredir.py` | usbredir wire format (from `usbredirproto.h`, 0.7) and the bridge state machine |
 | `usbsim/bridge.py` | `python -m usbsim.bridge`: listens for QEMU on port 4000 |
 | `qemu/run.sh` | Builds a busybox initramfs, starts the bridge and QEMU, records what Linux saw |
-| `sim/` | cocotb test of the host side against the chip, with its own Makefile |
+| `firmware/usb_dev.cham` | The USB device on the chip: four programs, one per engine |
+| `sim/pins.py` | The host's packet bus on the chip pins: split pins, or one shared D+/D- pair resolved every clock |
+| `sim/mcu.py` | The host processor of the device: loads the firmware, reads what engine 0 received, stages replies |
+| `sim/test_usb_host_chip.py` | The host side against the chip's lanes |
+| `sim/test_usb_device_chip.py` | The host enumerates the chip as a keyboard |
 
-## What the chip firmware has to do
+## The USB device on the chip
 
-`usbsim/device.py` is the specification for the firmware. These are the points that decide whether it fits the chip:
+The device runs on today's chip, ISA v1.3, without `LD` or CRC presets. The split is by deadline. The chip does everything that has a deadline on the bus. The MCU on SPI does the rest, with no deadline. Where a real device would answer a request from descriptors in its own memory, the MCU stages the answer before the host asks for it.
 
-- **Turnaround.** A device must start its reply within 6.5 bit times of the host's end of packet (USB 2.0 7.1.18.1). At 1.5 Mbit/s and 60 MHz that is 260 clocks, or 65 instruction slots at `DIV` 1.0. Handshakes and data replies are prepared before the token arrives.
-- **Two CRCs on one lane.** Tokens carry CRC5, data packets CRC16. ISA v1.4 adds a second CRC preset per lane. `docs/spec-review-v1.4.md` S-02 gives the time budget for switching it after the PID: about 39 clocks.
-- **Zero-length packets.** Every control transfer ends with a zero-length DATA1. `programs/usb_ls/usb_ls_tx.cham` needs at least one data byte, and spec review S-03 asks what a CRC reset followed by an emit does.
-- **Descriptors.** 18 + 34 + 63 bytes plus three strings, about 50 words of program memory, read with `LD`.
-- **Bus sharing.** A real device uses one D+/D- pair for both directions. `shared_pair_both_ways` shows the chip can: lane 0 drives `uio[1:0]` through the crossbar with the lane's `oe` as the output enable, and lane 1 listens to the same pins. The device firmware has to ignore what lane 1 hears while lane 0 sends (its own packet).
-- **Bus reset and addresses.** SE0 for more than 2.5 us resets the device to address 0. `SET_ADDRESS` takes effect after its status stage.
+| Engine | Program | Does |
+|---|---|---|
+| 0 | `usb_dev` | Reads each token from lane 1. ACKs a SETUP or OUT data packet whose CRC16 is good and pushes it to its RX FIFO. On an IN, tells engine 1 or 2 to send if a reply is staged, else sends NAK. Then waits for the host's ACK and reports it |
+| 1 | `usb_dev_ep0` | Holds the staged endpoint 0 reply and sends it when engine 0 says go |
+| 2 | `usb_dev_ep1` | Same for endpoint 1, the key reports |
+| 3 | `usb_dev_reset` | Sets flag F6 when SE0 lasts 12 bit times: a bus reset, not an end of packet |
+
+Lane 0 sends and lane 1 receives, both on `uio[1:0]`. The crossbar drives the pair only while lane 0 sends, by the lane's `oe`. The test counts clocks where host and chip drive at once; it must be 0.
+
+How it meets the bus rules:
+
+- **Turnaround.** A device must start its reply within 6.5 bit times of the host's end of packet (USB 2.0 7.1.18.1). Engine 0 waits 2 bit times (`nop [19]`), then sends. The reply is already in engine 1's or 2's TX FIFO, so the time to answer does not depend on the MCU. Measured over the 91 replies of the enumeration test: 3.05 to 4.08 bit times. The test fails above 6.5.
+- **Missed tokens.** Engine 0's RX FIFO holds 2 words and a SETUP record is 4. While the MCU drains it, engine 0 can miss the next token; the host times out and asks again, as it does after any lost packet. The enumeration test passes with the host's usual 3 tries per transaction.
+- **The MCU is slow.** One SPI word costs about 20 bit times. While no reply is staged, the chip answers NAK and the host asks again. Flags F6 (bus reset) and F7 (SETUP seen) make the chip NAK every IN until the MCU has caught up, so a reply staged before a SETUP or a reset cannot go out after it.
+- **Zero-length packets.** The CRC16 of no data is 0x0000. The replier sends those 16 bits as data instead of `lane crc emit`, so it does not depend on spec review S-03.
+- **Lost replies.** If the host does not ACK, engine 0 reports it and the MCU stages the same packet again, with the same data toggle.
+
+Limits, kept on purpose and listed in the firmware: the token CRC5 and the device address are not checked, since there is one device on the bus, and an OUT to any endpoint is ACKed. ISA v1.4 removes the first limit with a CRC5 preset, and `LD` lets the chip answer descriptor requests from program memory without the MCU.
 
 ## Notes
 
