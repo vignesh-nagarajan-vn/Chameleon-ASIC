@@ -1,7 +1,7 @@
 # CLAUDE.md
 
 Orientation for agents working on Chameleon. Read this before making changes.
-**Last verified: 2026-12-19.**
+**Last verified: 2026-12-20.**
 
 ## What this project is
 
@@ -11,7 +11,7 @@ AI builds, the owner decides. Claude Code writes all RTL, tools, tests and docs.
 
 [docs/PLAN.md](docs/PLAN.md) is the single source of truth: architecture, ISA draft, verification plan, schedule, risks and the decision log. Read its Status (section 16) and Decision log (section 14) before any task. Decided items are binding; do not reopen one without new evidence.
 
-**Current state:** gate G1 passed on 2026-12-14. The Tiny Tapeout top is the chip (`hw/src/chip.ml`): engine block, host SPI interface, register map, pin crossbar and the program SRAM macro. The layout congestion is fixed (D-26). The layout meets 60 MHz in all corners with clean LVS, and the gate-level tests and precheck pass. That layout came from a resumed run; one full `scripts/harden.sh` run is still to do. Lanes and capture are not built. See PLAN section 16. Six-day sprint (target done Dec 20, hard limit Dec 24, deadline 2027-01-18 AoE).
+**Current state:** the RTL is frozen (tag `rtl-freeze`, 2026-12-20). The chip (`hw/src/chip.ml`) has the engine block, two lanes, host SPI interface, register map, pin crossbar and the program SRAM macro; the capture unit was cut. After the freeze, `hw/` and `src/` change only for logged bug fixes (B-01 so far, PLAN section 16); new protocols are firmware in `programs/` with chip tests (blind challenge). See PLAN section 16. Buffer until Dec 24, deadline 2027-01-18 AoE.
 
 ## Vocabulary
 
@@ -63,7 +63,7 @@ Top module: `tt_um_vignesh_nagarajan_vn_chameleon`.
 - **Commits** are small, imperative and authored as the owner.
 - **Ask only for decisions**, one question with a recommendation. If the owner is away, proceed on the default, mark it provisional, and log it in the decision log.
 - **Update PLAN.md Status** at the end of every work session.
-- **Repo stays private** until submission, then goes public (required by the rules).
+- **Repo is public** since 2026-12-20 (D-07 changed by the owner). Treat every push as published.
 - Prose in docs: no em dashes, no marketing words, short sentences.
 
 ## Commands
@@ -102,11 +102,11 @@ Full environment setup is in PLAN section 10.
 - **dune cannot open its socket on `/mnt/c`.** `scripts/env.sh` sets `DUNE_BUILD_DIR` to `~/.cache/chameleon/_build`.
 - **OSS CAD Suite's `vvp` forces its own `PYTHONHOME`**, which breaks cocotb. `~/asic/bin` links conda-forge's Icarus ahead of it.
 - **Hardening without Docker:** `scripts/harden.sh` runs the LibreLane image through udocker (no root, no daemon) when Docker is not reachable. Slower than Docker, mainly in Magic steps. WSL sees about 7 GB RAM.
-- **GitHub Actions was blocked on 2026-12-14** by a failed payment or spending limit on the owner's account. Until the owner fixes billing, CI does not run; harden and test locally.
+- **GitHub Actions runs again** since the repo went public on 2026-12-20 (it was blocked by billing while private). The `gds` workflow runs on manual dispatch and on `gate-*`, `harden-*` and `rtl-freeze` tags (D-18).
 - **One udocker run at a time.** All runs share the `librelane` container. When one ends it unmounts the PDK under the others, which then fail with "does not exist" errors.
 - **Keep `SYNTH_STRATEGY` at `AREA 0`** and the 6 ns setup margin in `src/config.json`. The PDK default strategy makes the layout unroutable (D-26).
 - **Line endings:** `.gitattributes` forces LF. Shell scripts with CRLF fail inside WSL.
-- **Private repo limits:** 2,000 Actions minutes a month and no GitHub Pages. Harden locally day to day; keep the template's `viewer` job disabled until the repo is public.
+- **The `viewer` job is still disabled** in `.github/workflows/gds.yaml`. It needs GitHub Pages turned on in the repo settings, which is the owner's call.
 - **Silicon behavior:** flops do not power up at 0, and a deselected Tiny Tapeout design loses state. Every register needs a reset value, and the host driver reloads after selecting the design.
 - **Sigrok oracle runs on `pysigrok`**, not `sigrok-cli` (no conda-forge build; AppImages clash with Ubuntu 26.04 glib). Import it as `sigrokdecode`. Load decoders through `chameleon.oracle.get_decoder`, because `sigrokdecode.get_decoder` breaks on Python 3.12.
 - **SRAM macro power** comes from the `Project.ExtendPowerStripes` step (`librelane_plugin_sram_pdn.py` and `odb_stripes.py` at the repo root, from TinyTapeout/ttihp-cmos5l-sram-example). LibreLane loads the plugin because it runs from the repo root. Keep `PDN_VPITCH` 44.96, `PDN_VSPACING` 3.52, `PDN_VOFFSET` 6.15 and the macro at x = 3.36 so stripes land on the macro's power columns. After a harden, check the `*-project-extendpowerstripes` log, LVS and the IR drop report.

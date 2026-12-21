@@ -3,9 +3,18 @@
 <p align="center"><b>A reprogrammable protocol emulator ASIC</b></p>
 
 <p align="center">
-Chameleon is a chip that can be reprogrammed after fabrication to speak digital protocols, from UART, SPI and I2C up to low-speed USB.
-Four cycle-exact engines share a pool of protocol-neutral helpers (CRC, bit stuffing, line coding, clock recovery) and a 24-pin crossbar, so new protocols are firmware, not silicon.
-It is designed in Hardcaml and checked against an independently written Python model, third-party sigrok decoders and formal proofs.
+Chameleon is a chip that learns digital protocols after fabrication: UART, SPI and I2C in both roles, low-speed USB in both directions, CAN and WS2812 LEDs, all from firmware.
+Four cycle-exact engines run the control flow, and two protocol-neutral lanes do the bit work (CRC, bit stuffing, line coding, clock recovery) at the full clock rate.
+It is designed in Hardcaml and checked against an independently written Python model, third-party sigrok decoders and a formal proof.
+</p>
+
+<!--- Status --->
+<p align="center"><sub><b>Status:</b></sub></p>
+<p align="center">
+  <a href="https://github.com/vignesh-nagarajan-vn/Jane-Street-ASIC/actions/workflows/test.yaml"><img src="https://github.com/vignesh-nagarajan-vn/Jane-Street-ASIC/actions/workflows/test.yaml/badge.svg"></a>
+  <a href="https://github.com/vignesh-nagarajan-vn/Jane-Street-ASIC/actions/workflows/gds.yaml"><img src="https://github.com/vignesh-nagarajan-vn/Jane-Street-ASIC/actions/workflows/gds.yaml/badge.svg"></a>
+  <a href="https://github.com/vignesh-nagarajan-vn/Jane-Street-ASIC/actions/workflows/docs.yaml"><img src="https://github.com/vignesh-nagarajan-vn/Jane-Street-ASIC/actions/workflows/docs.yaml/badge.svg"></a>
+  <a href="LICENSE"><img src="https://img.shields.io/badge/license-Apache%202.0-1a5fb4.svg"></a>
 </p>
 
 <!--- Design, silicon and verification --->
@@ -13,7 +22,6 @@ It is designed in Hardcaml and checked against an independently written Python m
 <p align="center">
   <img src="https://img.shields.io/badge/Hardcaml-1F2937?style=for-the-badge">
   <img src="https://img.shields.io/badge/OCaml-%23EC6813.svg?style=for-the-badge&logo=ocaml&logoColor=white">
-  <img src="https://img.shields.io/badge/Verilog-5C2D91?style=for-the-badge">
   <img src="https://img.shields.io/badge/python-3670A0?style=for-the-badge&logo=python&logoColor=ffdd54">
   <img src="https://img.shields.io/badge/Tiny%20Tapeout-IHP%20130nm-0B7285?style=for-the-badge">
   <img src="https://img.shields.io/badge/LibreLane-OpenROAD-2B8A3E?style=for-the-badge">
@@ -27,14 +35,70 @@ It is designed in Hardcaml and checked against an independently written Python m
 <p align="center">
   <img src="https://img.shields.io/badge/Claude%20Code-D97757?style=for-the-badge&logo=claude&logoColor=white">
   <img src="https://img.shields.io/badge/GitHub%20Actions-%232671E5.svg?style=for-the-badge&logo=githubactions&logoColor=white">
-  <img src="https://img.shields.io/badge/docker-%230db7ed.svg?style=for-the-badge&logo=docker&logoColor=white">
   <img src="https://img.shields.io/badge/WSL2-Ubuntu-E95420?style=for-the-badge&logo=ubuntu&logoColor=white">
 </p>
 
+<p align="center"><b>Read the write-up: <a href="docs/writeup.md">docs/writeup.md</a></b></p>
+
+## What it is
+
+A protocol emulator has to speak protocols nobody listed when the chip was made. The RP2040's PIO shows that small cycle-exact state machines get you far, but every bit costs instructions, so CRC, bit stuffing and NRZI at USB rates are out of reach.
+
+Chameleon splits the work. **Engines** run framing, addressing, handshakes and timeouts from a shared 1024-word SRAM, with an ALU, pattern waits with timeouts and cross-engine event flags. **Lanes** handle the bit level every clock, and are configured by registers, not by protocol: a CRC polynomial, a stuff rule, a line code, a sync pattern. CAN, for example, is a CRC15 polynomial, a 5-identical-bits stuff rule and a 12-instruction program. A **crossbar** puts any engine pin or lane line on any of the 19 protocol pins.
+
+The RTL was frozen on 2026-12-20 (tag [`rtl-freeze`](https://github.com/vignesh-nagarajan-vn/Jane-Street-ASIC/releases/tag/rtl-freeze)). Protocols added after it are firmware only, and the git history shows it: `git log rtl-freeze.. -- hw/ src/` lists only logged bug fixes.
+
+## Protocols
+
+| Protocol | Roles | Bit work done by | Program |
+|---|---|---|---|
+| UART | TX, RX | engine, or a lane | [uart_tx](programs/uart_tx), [uart_rx](programs/uart_rx), [lane_uart](programs/lane_uart) |
+| SPI | controller, target, streaming | engine | [spi_controller](programs/spi_controller), [spi_target](programs/spi_target) |
+| I2C | controller, target | engine | [i2c_controller](programs/i2c_controller), [i2c_target](programs/i2c_target) |
+| USB low-speed | TX, RX (data packets) | lane: NRZI, stuffing, CRC16, clock recovery | [usb_ls](programs/usb_ls) |
+| CAN 2.0A | TX (after the freeze) | lane: CRC15, stuffing | [can](programs/can) |
+| WS2812 LEDs | TX (after the freeze) | engine | [ws2812](programs/ws2812) |
+
+Every protocol has a test on the full chip through its pins. sigrok's decoders, or a reference encoder written separately in Python, judge the waveforms.
+
+## Results
+
+| Check | Result | Source |
+|---|---|---|
+| Timing at 60 MHz | setup met in all corners (slow +1.26 ns), hold +0.093 ns | local harden, PLAN section 16 |
+| Layout | 0 routing DRC, 0 LVS, 0 antenna errors; 49.8% standard-cell use | local harden |
+| Tiny Tapeout precheck | 10 of 10 checks | `scripts/precheck.sh` |
+| Gate-level simulation | 15 of 15 chip tests | `scripts/gl.sh` |
+| Chip tests (RTL) | 18 tests through the pins, with the SRAM model and a Python SPI host | `test/` |
+| Golden model and lockstep | 218 Python tests; 11 lockstep tests, about 46,000 clocks against the RTL | `tools/tests/`, `test/lockstep/` |
+| Formal | engine FIFO proven against a shadow queue | `formal/fifo` |
+
+The layout numbers are from the frozen RTL. The bug fix B-01 needs one more harden, which is running.
+
+## Run it
+
+Linux tools run in WSL from a space-free path (setup in [PLAN section 10](docs/PLAN.md)):
+
+```bash
+scripts/setup_wsl.sh   # one-time toolchain install, no sudo
+scripts/check.sh       # generation, expect tests, lint, chip tests, pytest, lockstep, formal
+scripts/harden.sh      # LibreLane flow to GDS
+scripts/precheck.sh    # Tiny Tapeout precheck on the last harden
+scripts/gl.sh          # gate-level simulation of the hardened netlist
+```
+
+## Docs
+
+- [Write-up](docs/writeup.md): the whole project for a first-time reader
+- [Architecture](docs/architecture.md), [ISA](docs/isa.md), [host interface](docs/host-interface.md)
+- [Explainers](docs/explainers): engines and lanes, golden model, lockstep, host interface, crossbar, making it route
+- [AI usage log](docs/ai-log.md): how the work was split between agents, and every spec dispute
+- [Plan](docs/PLAN.md): status, decision log, schedule and risks
+- [Datasheet page](docs/info.md): pinout and quick start
+
+## Competition
+
 - **Competition:** [Jane Street Protocol Emulator ASIC Competition](https://blog.janestreet.com/protocol-emulator-asic-competition/)
 - **Competitor:** Vignesh Nagarajan ([vignesh-nagarajan-vn](https://github.com/vignesh-nagarajan-vn)), solo entry
-- **Target:** Tiny Tapeout IHP SG13CMOS5L shuttle, 8x4 tiles, 60 MHz, top module `tt_um_vignesh_nagarajan_vn_chameleon`
-- **Prize:** about four entries are fabricated on the March 2027 shuttle
-- **Schedule:** build sprint Dec 15 to 20, 2026; done by Dec 24; competition deadline Jan 18, 2027
-- **Status:** day 1 in progress: toolchain, Tiny Tapeout template, ISA and architecture drafts ([docs/isa.md](docs/isa.md), [docs/architecture.md](docs/architecture.md)), gate G1 Hardcaml build
-- **Plan:** [docs/PLAN.md](docs/PLAN.md) covers architecture, ISA, verification, schedule and decisions
+- **Target:** Tiny Tapeout IHP SG13CMOS5L, 8x4 tiles, 60 MHz, top module `tt_um_vignesh_nagarajan_vn_chameleon`
+- **AI use:** Claude Code wrote the RTL, tools, tests and docs; the owner made the design decisions. Details in the write-up and the AI usage log.
