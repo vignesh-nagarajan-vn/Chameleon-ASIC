@@ -26,7 +26,7 @@ flowchart LR
 | Checks that must fail | Done | The lane reports a wrong CRC16 (`CRC_OK` 0); the host refuses a chip packet with a one-bit glitch on the wire; the host gives up on a silent bus after 16 to 18 bit times. sigrok reports a corrupted CRC16 |
 | USB device on the chip (ISA v1.3) | Done, RTL | `sim/test_usb_device_chip.py`: `usbsim.hostctl` enumerates the chip in 5.7 ms of bus time on one shared D+/D- pair (reset, address, device, configuration and string descriptors), configures it and reads the typed key reports from endpoint 1. Firmware `firmware/usb_dev.cham`; the MCU on SPI is `sim/mcu.py` |
 | Device checks that must fail | Done | A SETUP with a wrong CRC16 gets no ACK and never reaches the device logic; a reply the host does not ACK goes out again with the same data toggle; NAK before configuration, STALL on an endpoint the keyboard lacks |
-| Linux enumerating the chip itself, RTL | Done | `qemu/linux-rtl-run.txt`: Linux 6.8 finds `1209:0001` at 1.5 Mb/s on the chip RTL, binds `usbhid` and `hid-generic`, and the line the chip types arrives on `tty1`. `BUS=chip qemu/run.sh`, about 30 min. Gate level: not run (needs the netlist and cell models) |
+| Linux enumerating the chip itself, RTL | Done | `qemu/linux-rtl-run.txt`: Linux 6.8 finds `1209:0001` at 1.5 Mb/s on the chip RTL, binds `usbhid` and `hid-generic`, and the line the chip types arrives on `tty1`. `BUS=chip qemu/run.sh`, about 25 min. Gate level: not run (needs the netlist and cell models) |
 
 ## Run it
 
@@ -37,7 +37,7 @@ python3 -m pytest -q demos/usb/tests        # link layer, sigrok, enumeration (a
 make -C demos/usb/sim                       # host side and the USB device, chip RTL (Icarus, about 6 min)
 make -C demos/usb/sim COCOTB_TEST_MODULES=test_usb_host_chip   # host side only (about 35 s)
 demos/usb/qemu/run.sh                       # Linux in QEMU enumerates the reference keyboard
-BUS=chip demos/usb/qemu/run.sh              # Linux enumerates the chip RTL (about 30 min)
+BUS=chip demos/usb/qemu/run.sh              # Linux enumerates the chip RTL (about 25 min)
 ```
 
 `qemu/run.sh` needs `qemu-system-x86_64`, a static `busybox`, `zstd`, `cpio` and Python 3, and no root. It fetches Ubuntu's 6.8 kernel and its modules with `apt-get download` unless `KERNEL` and `MODULES` point at a kernel image and its module tree. Without KVM it boots under TCG in about 5 seconds. The guest uses a PIIX3 UHCI controller, whose driver is built into Ubuntu's kernel and takes low-speed devices directly. Output goes to `qemu/out/`; `TYPE` sets what the keyboard types.
@@ -82,7 +82,7 @@ How it meets the bus rules:
 - **Turnaround.** A device must start its reply within 6.5 bit times of the host's end of packet (USB 2.0 7.1.18.1). Engine 0 waits 2 bit times (`nop [19]`), then sends. The reply is already in engine 1's or 2's TX FIFO, so the time to answer does not depend on the MCU. Measured over the 101 replies of the enumeration test: 3.05 to 4.08 bit times. The test fails above 6.5.
 - **Missed tokens.** Engine 0's RX FIFO holds 2 words and a SETUP record is 4. While the MCU drains it, engine 0 can miss the next token; the host times out and asks again, as it does after any lost packet. The enumeration test passes with the host's usual 3 tries per transaction.
 - **The MCU is slow.** One SPI word costs about 20 bit times. While no reply is staged, the chip answers NAK and the host asks again. Flags F6 (bus reset) and F7 (SETUP seen) make the chip NAK every IN until the MCU has caught up, so a reply staged before a SETUP or a reset cannot go out after it.
-- **The MCU sleeps.** Engine 0 raises the host interrupt (`HOST_IRQ`, `uo_out[6]`) at each SETUP or OUT token and with each IN report, engine 3 on a bus reset. The MCU sleeps until then, and once per 1 ms keyboard scan, which also catches a missed interrupt. Raising it at the token, not at the end of the data, lets the MCU read the data words while they arrive. Raised at the end, engine 0 stalled on a full RX FIFO and missed the host's next IN. In the enumeration test the MCU moves 350 SPI frames, against 521 when it polls (`H1_MCU_POLL=1`).
+- **The MCU sleeps.** Engine 0 raises the host interrupt (`HOST_IRQ`, `uo_out[6]`) at each SETUP or OUT token and with each IN report, engine 3 on a bus reset. The MCU sleeps until then, and once per 1 ms keyboard scan, which also catches a missed interrupt. Raising it at the token, not at the end of the data, lets the MCU read the data words while they arrive. Raised at the end, engine 0 stalled on a full RX FIFO and missed the host's next IN. In the enumeration test the MCU moves 350 SPI frames, against 521 when it polls (`H1_MCU_POLL=1`). Over the whole Linux run it averages 32 frames per ms of bus time; polling runs the SPI bus all the time, at 63.
 - **Zero-length packets.** The CRC16 of no data is 0x0000. The replier sends those 16 bits as data instead of `lane crc emit`, so it does not depend on spec review S-03.
 - **Lost replies.** If the host does not ACK, engine 0 reports it and the MCU stages the same packet again, with the same data toggle.
 

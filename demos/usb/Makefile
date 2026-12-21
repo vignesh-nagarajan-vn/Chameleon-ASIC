@@ -2,7 +2,7 @@
 #   test        link layer, bridge and enumeration in Python (about 1 s)
 #   sim         host side and USB device on the chip RTL, cocotb (about 6 min)
 #   linux       Linux in QEMU enumerates the reference keyboard (about 1 min)
-#   linux-chip  Linux in QEMU enumerates the chip RTL (about 30 min)
+#   linux-chip  Linux in QEMU enumerates the chip RTL (about 25 min)
 #   figure      the IN transaction figure from a fresh device run (about 3 min)
 REPO := $(abspath $(CURDIR)/../..)
 WIRE ?= $(CURDIR)/sim/wire.json

@@ -48,7 +48,7 @@ The simulation also stops between requests: it blocks on the socket, so its cloc
 
 The bridge pauses the guest during interrupt polls too, so the guest's clocks move only by the poll interval between polls. That exposed a detail of Linux worth knowing: `usbhid` drops reports for 50 ms after it opens a device. At full speed that never matters. With the guest's time crawling, the first keys fell inside that window and vanished. The same loss shows with the fast reference keyboard slowed to 1.4 s per poll, so it is a timing effect, not the chip. The fix is to count the typing delay in guest time.
 
-**Why this counts as evidence.** Every request Linux makes goes to the chip RTL: QEMU's probe, SeaBIOS, then the kernel's enumeration, about 1,800 bus requests in all (1,807 in the logged run). Nothing on the Linux side knows the device is simulated.
+**Why this counts as evidence.** Every request Linux makes goes to the chip RTL: QEMU's probe, SeaBIOS, then the kernel's enumeration, about 1,750 bus requests in all (1,747 in the logged run). Nothing on the Linux side knows the device is simulated.
 
 ## What to concede if asked
 
