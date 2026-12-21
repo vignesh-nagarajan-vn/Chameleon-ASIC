@@ -1,6 +1,6 @@
-"""Chameleon ISA v1: one table of opcodes, fields and operand codes.
+"""Chameleon ISA v1.4: one table of opcodes, fields and operand codes.
 
-Source: docs/isa.md (ISA v1, decision D-13). Used by the assembler, the
+Source: docs/isa.md (ISA v1, decision D-13; v1.4, decision D-28). Used by the assembler, the
 disassembler and the golden model.
 
 MicroPython-compatible subset: no dataclasses, no f-strings, no typing.
@@ -23,7 +23,7 @@ PROGRAM_WORDS = 1024
 OPCODES = {
     'nop': 0, 'jmp': 1, 'call': 2, 'ret': 3, 'wait': 4, 'set': 5,
     'out': 6, 'in': 7, 'mov': 8, 'pull': 9, 'push': 10, 'lane': 11,
-    'evt': 12,
+    'evt': 12, 'ld': 13, 'st': 14,
     'add': 16, 'sub': 17, 'and': 18, 'or': 19, 'xor': 20, 'shl': 21,
     'shr': 22, 'cmp': 23,
     'halt': 30,
@@ -31,12 +31,14 @@ OPCODES = {
 OP_NAMES = {}
 for _k in OPCODES:
     OP_NAMES[OPCODES[_k]] = _k
-RESERVED_OPS = (13, 14, 15, 24, 25, 26, 27, 28, 29, 31)
+RESERVED_OPS = (15, 24, 25, 26, 27, 28, 29, 31)
 ALU_OPS = ('add', 'sub', 'and', 'or', 'xor', 'shl', 'shr', 'cmp')
 
 # Operand fields per opcode: (name, hi, lo). isa.md section 4.
 _FLOW = (('cond', 17, 13), ('idx', 12, 10), ('addr', 9, 0))
 _ALU = (('dst', 17, 17), ('src_kind', 16, 16), ('imm', 15, 0))
+# LD and ST, isa.md section 4.7 (v1.4). Bits 11:10 are unused (R6).
+_MEM = (('reg', 17, 15), ('base', 14, 13), ('inc', 12, 12), ('off', 9, 0))
 FIELDS = {
     'nop': (),
     'jmp': _FLOW,
@@ -52,6 +54,8 @@ FIELDS = {
     'push': (('block', 17, 17),),
     'lane': (('sub', 17, 15), ('arg', 14, 0)),
     'evt': (('action', 17, 16), ('mask', 7, 0)),
+    'ld': _MEM,
+    'st': _MEM,
     'halt': (),
 }
 for _k in ALU_OPS:
@@ -82,6 +86,14 @@ WAIT_SRC_USES_IDX = (0, 1, 3, 4)
 # LANE sub-operations, isa.md section 4.5. 6, 7 reserved.
 LANE_SUBS = ('sel', 'mode', 'crc reset', 'crc emit', 'line', 'rx arm')
 LANE_LINE = ('normal', 'se0', 'idle', 'active')
+
+# crc reset argument bits (isa.md 4.5, v1.4): 0 TX, 1 RX, 2 preset B.
+CRC_RESET_TX, CRC_RESET_RX, CRC_RESET_PRESET_B = 1, 2, 4
+
+# LD and ST, isa.md section 4.7. Index = code; later codes are reserved.
+LD_REGS = ('x', 'y', 'xy', 'osr', 'isr', 'pc')           # 6, 7 reserved
+ST_REGS = ('x', 'y', 'xy', 'osr', 'isr', 'pins', 'cycles')  # 7 reserved
+MEM_BASES = ('abs', 'x', 'y')                            # 3 reserved
 
 # EVT actions, isa.md section 4.6. 3 reserved.
 EVT_ACTIONS = ('sig', 'clr', 'irq')
@@ -206,7 +218,23 @@ def illegal_reason(d):
     elif name == 'evt':
         if d['action'] >= len(EVT_ACTIONS):
             return 'reserved evt action %d' % d['action']
+    elif name in ('ld', 'st'):
+        regs = LD_REGS if name == 'ld' else ST_REGS
+        if d['reg'] >= len(regs):
+            return 'reserved %s register %d' % (name, d['reg'])
+        if d['base'] >= len(MEM_BASES):
+            return 'reserved %s base %d' % (name, d['base'])
     return None
+
+
+def mem_operand_text(base, inc, off):
+    """Address operand of LD and ST in assembler syntax."""
+    if base == 0:
+        return '[%d]' % off
+    r = MEM_BASES[base] + ('++' if inc else '')
+    if off:
+        return '[%s + %d]' % (r, off)
+    return '[%s]' % r
 
 
 def _cond_text(cond, idx):
@@ -269,7 +297,9 @@ def disasm(word, side_count=MAX_SIDE_COUNT):
         elif sub == 1:
             t = 'lane mode 0x%04x' % a
         elif sub == 2:
-            t = 'lane crc reset %d' % (a & 3)
+            t = 'lane crc reset %s' % ('none', 'tx', 'rx', 'both')[a & 3]
+            if a & CRC_RESET_PRESET_B:
+                t += ' preset b'
         elif sub == 3:
             t = 'lane crc emit'
         elif sub == 4:
@@ -278,6 +308,10 @@ def disasm(word, side_count=MAX_SIDE_COUNT):
             t = 'lane rx arm'
     elif name == 'evt':
         t = 'evt %s 0x%02x' % (EVT_ACTIONS[d['action']], d['mask'])
+    elif name in ('ld', 'st'):
+        regs = LD_REGS if name == 'ld' else ST_REGS
+        t = '%s %s, %s' % (name, regs[d['reg']],
+                           mem_operand_text(d['base'], d['inc'], d['off']))
     elif name in ALU_OPS:
         dst = 'xy'[d['dst']]
         if d['src_kind']:
