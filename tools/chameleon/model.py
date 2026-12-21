@@ -177,6 +177,7 @@ class Engine:
         self.mem_req = None     # (kind, addr, value) for clock s + 2
         self.mem_word = 0
         self.mem_addr = 0
+        self.mem_busy = False   # between the issue and completion ticks
 
     def command(self, name, clock):
         """Record a host command pulse in `clock` (see Model.command).
@@ -267,6 +268,17 @@ class Engine:
                     return
                 self.cur = d
                 self.issues += 1
+            elif not self.mem_busy:
+                # V-44 (RTL): a stalled instruction is re-fetched (arch 2)
+                # and the word fetched now is evaluated, so an ST by another
+                # engine over a stalled instruction takes effect at once.
+                # It is not a new issue: no trace issue, no timeout reload.
+                # The completion tick of an LD or ST keeps its instruction.
+                d = isa.decode(self.m.fetched[self.index])
+                if d['illegal'] is not None:
+                    self._halt(ILLEGAL, d['illegal'])
+                    return
+                self.cur = d
             d = self.cur
             done = self._exec(d, issue)
             # R3: side-set is applied on every evaluation tick of the
@@ -474,7 +486,9 @@ class Engine:
         if name == 'lane':
             return self._lane(d)
         if name in ('ld', 'st'):
-            return self._mem(d, issue)
+            # The access phase follows the instruction's own state, not
+            # the issue flag, so a re-fetched LD or ST starts with it (V-44).
+            return self._mem(d, not self.mem_busy)
         if name == 'evt':
             a, mask = d['action'], d['mask']
             if a == 0:
@@ -708,6 +722,7 @@ class Engine:
                 r = self.x if base == 1 else self.y
                 addr = (r + d['off']) & PC_MASK
             self.mem_addr = addr
+            self.mem_busy = True
             if name == 'ld':
                 self.mem_req = ('ld', addr, 0)
             else:
@@ -729,6 +744,7 @@ class Engine:
             return False
         # Completion tick: index increment first, so a loaded value of the
         # same register wins (isa.md 4.7).
+        self.mem_busy = False
         if base and d['inc']:
             if base == 1:
                 self.x = (self.x + 1) & MASK16

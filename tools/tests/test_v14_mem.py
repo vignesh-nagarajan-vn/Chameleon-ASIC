@@ -286,3 +286,45 @@ def test_reserved_register_or_base_is_illegal_without_effect():
         assert eng.status == model.ILLEGAL and eng.pc == 1
         assert eng.out == 0 and eng.x == 9
         assert m.mem == before
+
+
+# ---------------------------------------------------------- V-44
+
+def _over_stalled(new):
+    """Engine 1 stalls on WAIT at 100; engine 0 writes `new` over it."""
+    neww = asm.assemble_one('.program q\n' + new + '\n').words[0]
+    m = model.Model()
+    p0 = asm.assemble_one('.program p0\n    ld isr, [w]\n    st isr, [100]\n'
+                          '    halt\nw: .word 0x%08x\n' % neww, 0)
+    p1 = asm.assemble_one('.program p1\n    wait 1 flag 0\n    halt\n', 100)
+    m.load_program(0, p0, start=True)
+    m.load_program(1, p1, start=True)
+    m.mem[1001] = 0x1234
+    m.run(120)
+    return m, m.engines[1]
+
+
+def test_stalled_instruction_is_refetched():
+    # V-44 (RTL): the stalled WAIT is re-fetched, so the word written over
+    # it runs at the next tick, without a new issue.
+    m, e1 = _over_stalled('set y, 0x77')
+    assert e1.y == 0x77 and e1.status == model.HALTED
+    assert e1.issues == 2                 # the WAIT and the HALT
+    m, e1 = _over_stalled('st cycles, [1000]')
+    assert m.mem[1000] != 0 and e1.status == model.HALTED
+    m, e1 = _over_stalled('ld y, [1001]')
+    assert e1.y == 0x1234 and e1.status == model.HALTED
+
+
+def test_completion_keeps_the_ld_written_over():
+    # V-44: the completion tick of an LD keeps the LD even if its word
+    # changed while the engine was stopped between the ticks.
+    neww = asm.assemble_one('.program q\n    set x, 0x17\n').words[0]
+    m, eng = make(LD_HELD)           # issue 4, completion was 8
+    run_to(m, 5)
+    m.stop(0)
+    run_to(m, 20)
+    m.mem[0] = neww                  # the LD's own address
+    m.resume(0)
+    m.run(40)
+    assert eng.x == 0x1234 and eng.status == model.HALTED
