@@ -216,3 +216,25 @@ def cfg_words(program_config, div, out_right=True, in_right=True, autopull=False
             | side_base << 8 | program_config['side_count'] << 12
             | out_base << 16 | in_base << 20)
     return [entry, wrap_bottom | wrap_top << 16, div & 0xFFFFFF, cfg3]
+
+
+def line_order_words(bits):
+    """Pack a list of line bits into words, first bit in bit 0, for an
+    engine that queues them with OUT lane and OUT_RIGHT = 1."""
+    words = []
+    for k in range(0, len(bits), 32):
+        words.append(sum(b << i for i, b in enumerate(bits[k:k + 32])))
+    return words
+
+
+def can_words(ident, data):
+    """Host words for programs/can/can_tx.cham: a CAN 2.0A data frame with an
+    11-bit ID and 1 to 8 data bytes, fields MSB first in line order."""
+    if not 0 <= ident < 1 << 11 or not 1 <= len(data) <= 8:
+        raise ValueError('CAN 2.0A frame needs an 11-bit ID and 1 to 8 bytes')
+    def field(v, n):
+        return [(v >> (n - 1 - i)) & 1 for i in range(n)]
+    header = [0] + field(ident, 11) + [0, 0, 0] + field(len(data), 4)
+    word0 = line_order_words(header)[0] | (len(data) - 1) << 24
+    bits = [b for byte in data for b in field(byte, 8)]
+    return [word0] + line_order_words(bits)

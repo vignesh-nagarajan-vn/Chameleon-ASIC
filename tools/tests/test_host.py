@@ -94,3 +94,14 @@ def test_lane_addresses_and_words():
         host.lane_addr(2, 0)
     with pytest.raises(ValueError):
         host.lane_addr(0, 8)
+
+
+def test_can_words_line_order():
+    # ID 0x400: SOF 0, then ID bit 10 (1) is the second bit on the line.
+    w = host.can_words(0x400, [0x80])
+    # Line: SOF 0, ID 10000000000, RTR 0, IDE 0, r0 0, DLC 0001.
+    assert w[0] & 0x7FFFF == (1 << 1) | (1 << 18)
+    assert w[0] >> 24 == 0
+    assert w[1] == 1  # 0x80 sends its 1 first
+    with pytest.raises(ValueError):
+        host.can_words(0x800, [1])

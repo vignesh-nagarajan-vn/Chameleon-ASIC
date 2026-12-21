@@ -1,0 +1,32 @@
+; CAN 2.0A (11-bit ID) data frame transmit through lane 0, firmware only.
+; Written after the RTL freeze (blind protocol challenge): nothing in the
+; chip names CAN. The lane does the CRC15 and the bit stuffing (5 identical
+; bits); the engine sends the fields and the fixed-form tail.
+; OUT lane queues bit 0 first, and CAN sends fields MSB first, so the host
+; packs each frame in line order (tools/chameleon/host.py can_words):
+;   word 0: 18:0 SOF, ID, RTR, IDE, r0, DLC in line order (bit 0 is SOF),
+;           31:24 data bytes - 1 (1 to 8 bytes)
+;   then the data bits in line order, 32 per word.
+; Lane registers: LDIV = clocks per bit, CRC_POLY 0x8B320000 (0x4599
+; left-aligned), CRC_INIT 0, CRC_XOROUT 0, CTRL 0x250F (CRC width 15,
+; STUFF_N 5, stuff kind 2 = identical bits).
+; Config: OUT_RIGHT = 1, AUTOPULL = 1, PULL_BITS = 32. Any DIV.
+; The line idles recessive (1). With no other node, the ACK slot stays
+; recessive.
+.program can_tx
+    lane sel 0
+.wrap_target
+    pull block                ; word 0
+    lane mode 0x15            ; tx_en, crc_tx, stuff, NRZ
+    lane crc reset tx         ; the CRC starts at SOF
+    out lane, 19              ; SOF, ID, RTR, IDE, r0, DLC
+    out null, 5
+    out x, 8                  ; data bytes - 1
+bytes:
+    out lane, 8               ; autopull fetches each data word
+    jmp x--, bytes
+    lane crc emit             ; CRC15, stuffed
+    lane mode 0x05            ; no stuffing from here on
+    mov osr, ~null            ; 32 recessive bits
+    out lane, 10              ; CRC delimiter, ACK slot, ACK delimiter, EOF
+.wrap
