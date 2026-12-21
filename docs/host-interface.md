@@ -61,7 +61,7 @@ READ:  0x02, ADDR[15:8], ADDR[7:0], 0x00 (turnaround), then D0, D1, ... on MISO,
 | `0x08` | `CONTROL` | W | Bit 0 start, 1 stop, 2 resume, 3 FIFO clear, 4 sticky clear (`IRQ`, `RX_OVERFLOW`). Each set bit is a one-clock command pulse (R14, R15). Reads 0 |
 | `0x10-0x17` | `DEBUG0-7` | R | Debug read port registers 0 to 7 (architecture.md 3.1: `PC`, `X`, `Y`, `OSR`, `ISR`, STATUS, `TMO`, `IRQ_CODE` and delay) |
 | `0x20` | `TX_FIFO` | W | Push a word into the engine's TX FIFO. A push to a full FIFO is ignored (R18) and sets `TX_DROP` in `HOST_STATUS`. Does not auto-increment |
-| `0x21` | `RX_FIFO` | R | Pop a word from the engine's RX FIFO; an empty FIFO returns 0. Does not auto-increment |
+| `0x21` | `RX_FIFO` | R | Pop a word from the engine's RX FIFO; an empty FIFO returns 0. Does not auto-increment. The word is popped on the SCK rising edge where the host samples its first bit, so a frame that ends before that edge pops nothing, even though the interface fetched the word early (B-01) |
 | `0x22` | `FIFO_STATUS` | R | 1:0 TX level, 3:2 RX level, 4 TX full, 5 RX empty |
 
 The pop happens when the word is fetched (during the turnaround or the previous word's last byte), so ending a frame early can lose one popped word. The host driver reads `FIFO_STATUS` first and reads exactly that many words.

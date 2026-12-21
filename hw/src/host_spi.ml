@@ -13,7 +13,12 @@
             [rd] pulses with [addr] after the address (first word) and after
             bit 24 of each word (the next word). The register bus answers
             with [rvalid] and [rdata] some clocks later, before the word is
-            due on MISO.
+            due on MISO. [consume] pulses on the SCK rising edge where the
+            host samples a read word's first bit: from then on the word
+            counts as read. In mode 0, SCK falls once more after a frame's
+            last bit and MISO shows the next word's first bit, but no rising
+            edge follows, so that word is not consumed. A FIFO read pops
+            on [consume] (B-01).
    After each word the address increments, except for the engine FIFO ports
    ([fifo_port]). Unknown commands ignore the rest of the frame. Raising
    CS_N ends a frame and drops a partial word. *)
@@ -52,6 +57,7 @@ module O = struct
     ; wdata : 'a [@bits 32]
     ; miso : 'a
     ; active : 'a
+    ; consume : 'a
     }
   [@@deriving hardcaml]
 end
@@ -84,6 +90,7 @@ let create (i : _ I.t) : _ O.t =
   let rbuf = V.reg spec ~width:32 in
   let sout = V.reg spec ~width:32 in
   let miso = V.reg spec ~width:1 in
+  let consume = V.wire ~default:gnd in
   let sin_next = lsbs sin.value @: mosi in
   let is_read = cmd.value ==:. cmd_read in
   let next_addr = mux2 (fifo_port addr.value) addr.value (addr.value +:. 1) in
@@ -125,6 +132,7 @@ let create (i : _ I.t) : _ O.t =
                   ; when_ (hdr.value ==:. 31) [ data <--. 1 ]
                   ]
                   [ bitn <-- bitn.value +:. 1
+                  ; when_ (is_read &: (bitn.value ==:. 0)) [ consume <--. 1 ]
                   ; when_
                       (~:is_read &: (bitn.value ==:. 31))
                       [ wr <--. 1; wdata <-- sin_next; addr <-- next_addr ]
@@ -151,5 +159,6 @@ let create (i : _ I.t) : _ O.t =
   ; wdata = wdata.value
   ; miso = miso.value
   ; active
+  ; consume = consume.value
   }
 ;;

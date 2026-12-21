@@ -83,6 +83,16 @@ let create
   let glob_wr k = wr &: in_glob &: (goff ==:. k) in
   let pulses k bit = mux2 (eng_wr k &: Signal.bit bus.wdata bit) onehot_e (zero 4) in
   let rx_empty_e = mux e (bits_lsb eb.rx_empty) in
+  (* RX_FIFO reads look at the head early and pop it only when the word's
+     first bit goes out on MISO ([bus.consume]); a frame that ends first pops
+     nothing (B-01). *)
+  let rx_peek = eng_go &: (off ==:. 0x21) &: ~:rx_empty_e in
+  let rx_pend = wire 1 in
+  let rx_pend_e = reg spec ~enable:rx_peek e in
+  let rx_take = bus.consume &: rx_pend in
+  rx_pend
+  <== reg_fb spec ~width:1 ~f:(fun p ->
+    mux2 (~:(bus.active)) gnd (mux2 rx_peek vdd (mux2 rx_take gnd p)));
   let tx_full_e = mux e (bits_lsb eb.tx_full) in
   (* Program memory: a request held until the port grants it, or dropped
      after [pm_tries] clocks. *)
@@ -191,7 +201,7 @@ let create
     ; sticky_clear = pulses 0x08 4
     ; tx_push = mux2 (eng_wr 0x20) onehot_e (zero 4)
     ; tx_data = bus.wdata
-    ; rx_pop = mux2 (eng_go &: (off ==:. 0x21) &: ~:rx_empty_e) onehot_e (zero 4)
+    ; rx_pop = mux2 rx_take (binary_to_onehot rx_pend_e) (zero 4)
     ; pm_we = pm_busy_req.value &: pm_is_write.value
     ; pm_re = pm_busy_req.value &: ~:(pm_is_write.value)
     ; pm_addr = pm_addr.value

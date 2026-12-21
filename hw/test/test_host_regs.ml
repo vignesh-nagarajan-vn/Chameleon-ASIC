@@ -17,6 +17,8 @@ module Bus_sys = struct
       ; rd : 'a
       ; addr : 'a [@bits 16]
       ; wdata : 'a [@bits 32]
+      ; active : 'a
+      ; consume : 'a
       }
     [@@deriving hardcaml]
   end
@@ -39,7 +41,8 @@ module Bus_sys = struct
       ; addr = i.addr
       ; wdata = i.wdata
       ; miso = gnd
-      ; active = vdd
+      ; active = i.active
+      ; consume = i.consume
       }
     in
     let eb_o = Engine_block.O.Of_signal.wires () in
@@ -107,6 +110,7 @@ let create () =
   i.clear := Bits.vdd;
   Cyclesim.reset sim;
   i.clear := Bits.gnd;
+  i.active := Bits.vdd;
   sim
 ;;
 
@@ -138,6 +142,10 @@ let read sim addr =
     Cyclesim.cycle sim;
     if get o.rvalid = 1 && Option.is_none !got then got := Some (get o.rdata)
   done;
+  (* The word's first bit goes out on MISO: Host_spi pulses [consume]. *)
+  set i.consume 1;
+  Cyclesim.cycle sim;
+  set i.consume 0;
   !got
 ;;
 
@@ -232,6 +240,18 @@ let%expect_test "FIFO ports, FIFO_STATUS and TX_DROP" =
   write sim (eng 1 8) 1;
   idle sim 64;
   show sim "status" (eng 1 0x22);
+  (* A read fetched early whose frame ends before the word starts on MISO
+     pops nothing (B-01). *)
+  let (i : _ Bus_sys.I.t) = Cyclesim.inputs sim in
+  set i.rd 1;
+  set i.addr (eng 1 0x21);
+  Cyclesim.cycle sim;
+  set i.rd 0;
+  idle sim gap;
+  set i.active 0;
+  Cyclesim.cycle sim;
+  set i.active 1;
+  show sim "status" (eng 1 0x22);
   show sim "rx" (eng 1 0x21);
   show sim "rx" (eng 1 0x21);
   show sim "rx" (eng 1 0x21);
@@ -241,6 +261,7 @@ let%expect_test "FIFO ports, FIFO_STATUS and TX_DROP" =
     status       00000032
     HOST_STATUS  00000002
     rx empty     00000000
+    status       00000008
     status       00000008
     rx           0000aaaa
     rx           0000bbbb
@@ -276,6 +297,6 @@ let%expect_test "flags, IRQ_STATUS, IRQ_MASK, CYCLES" =
     irq pin, mask 1: 1
     IRQ code     00000700
     irq pin after sticky clear: 0
-    CYCLES advances by 8 per read
+    CYCLES advances by 9 per read
     |}]
 ;;

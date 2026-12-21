@@ -869,7 +869,7 @@ For any Claude Code session working in this repo.
 | D-04 | Engine count (4 proposed) | Open | | Confirm after the day-1 area study |
 | D-05 | Host pins permanently reserved, or released after load | Open | | Default: reserved (simpler, safer) |
 | D-06 | Program memory in SRAM macros or flops; macro size | Open | | Default: SRAM; decide in the area study |
-| D-07 | Repo **private until submission** | Decided | 2026-12-04 | Owner flips to public before submitting |
+| D-07 | Repo **private until submission**; changed: **public from 2026-12-20** | Decided, changed | 2026-12-20 | Owner made the repo public on 2026-12-20, after the RTL freeze, so GitHub Actions runs while the account's billing is blocked |
 | D-08 | Standalone boot from SPI flash | Open | | Could tier; default no |
 | D-09 | Stretch protocol order | Proposed | 2026-12-04 | CAN, JTAG/SWD, 1-Wire, WS2812, 10BASE-T TX, PS/2 |
 | D-10 | Working copy in `Projects\Jane Street ASIC Comp`, tools in WSL2 | Decided | 2026-12-04 | Owner kept the local name with spaces; WSL works through the `~/chameleon` symlink (section 10.1) |
@@ -914,6 +914,12 @@ What Claude Code cannot do: test real silicon or physical boards, make the judgm
 **As of 2026-12-20, afternoon (one-hour sprint).** The lanes are in the chip (D-27, provisional). Lane 0 sends UART frames out of a pin, the pin loops back into lane 1, and the bytes and the sigrok decode match. USB low-speed transmit works in firmware: `programs/usb_ls/usb_ls_tx.cham` sends a DATA0 packet through lane 0 with NRZI, bit stuffing and CRC16 done by the lane, and sigrok's `usb_signalling` decoder reads it with a CRC16 that matches a separate Python implementation. Gate G4 is met for transmit only, which is the G4 fallback ("ship USB as transmit-only"). `scripts/check.sh` passes: 15 chip tests, 217 Python tests, 11 lockstep tests and the FIFO proof. A full `scripts/harden.sh` run with the lanes and the final settings (no resumed steps) closes: setup slack slow +1.26 ns, typical +6.87 ns, fast +10.13 ns; worst hold slack +0.093 ns (fast); 0 routing DRC errors, 0 LVS errors, 0 antenna violations; standard-cell utilization 49.8%. Warnings: 34 slew violations (slow corner) and 14 capacitance violations, against 20 and 6 before the lanes; the same 46 Magic illegal overlaps at the SRAM; no IR drop number yet. The SRAM power stripes step added 19 stripes per rail over the macro columns. Precheck passes all 10 checks, including KLayout DRC. All 15 chip tests pass on the gate-level netlist. The write-up draft is `docs/writeup.md`. **RTL frozen on 2026-12-20:** tag `rtl-freeze` on `a690066` (owner decision). From here `hw/` and `src/` change only for logged bug fixes; new protocols go in firmware for the blind challenge.
 
 **As of 2026-12-19, end of day.** Gates G2 and G3 are met on the current layout. The 8x4 layout with the SRAM macro routes with 0 violations, LVS has 0 errors, no net violates the antenna rule, and setup and hold pass in all three corners at 60 MHz. UART, SPI and I2C pass all 12 chip tests on the gate-level netlist. The Tiny Tapeout precheck passes all 10 checks, including the KLayout design rules (2026-12-20). Known warnings: 20 slew and 6 capacitance violations, and 46 Magic illegal overlaps at the SRAM. The layout was finished by resuming the run after clock tree synthesis with the new setup margin; one full run of `scripts/harden.sh` with the final settings is still to do. Gate G4 and the RTL freeze, both due today, are not met, because the lanes are not built. The freeze can move to Dec 21 at the latest.
+
+**Post-freeze bug fixes (allowed by the freeze rule, each logged):**
+
+| # | Found by | Bug | Fix |
+|---|---|---|---|
+| B-01 | `chip_usb_ls_rx` (2026-12-20), the first test where the host drains the RX FIFO while the engine still pushes | The SPI target fetches the next read word after bit 24 of the current one. For `RX_FIFO` that fetch popped the FIFO, so a frame ending there lost the word. Any receive stream could drop data | Reads look at the head early and pop on the SCK edge where the host samples the word's first bit (`Host_spi.consume`). Expect test in `test_host_regs.ml` fails on the old logic. Needs a new harden |
 
 **What blocked G2, and the fixes (D-26, `docs/explainers/06-making-it-route.md`):**
 
