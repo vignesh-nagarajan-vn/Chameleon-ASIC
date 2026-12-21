@@ -325,3 +325,46 @@ def swd_line_reset():
         out += [SWD_RAW, w]
     return out
 
+
+
+# RX and TX words of the Must-tier firmware (changed 2026-12-21; each
+# program's README has the table). Host firmware decodes them here, so a
+# format change is made in one place.
+
+def uart_rx_frame(word):
+    """programs/uart_rx RX word -> (byte, framing_error). Bit 8 is set when
+    the stop bit was low; a break reads as (0, True), once per break."""
+    return word & 0xFF, bool(word >> 8 & 1)
+
+
+I2C_TARGET_READ = 0x200
+
+
+def i2c_target_event(word):
+    """programs/i2c_target RX word -> (kind, byte). kind is 'read' (0x200:
+    the controller addressed a read; queue the reply bytes), 'first' (bit 8:
+    the first byte after the write address, often a register pointer) or
+    'data' (a later byte of the same write)."""
+    if word & I2C_TARGET_READ:
+        return 'read', None
+    return ('first' if word & 0x100 else 'data'), word & 0xFF
+
+
+def i2c_transfer_write(byte, start=False, stop=False):
+    """programs/i2c_controller/i2c_transfer TX word that sends `byte` and
+    releases SDA for the target's ACK. START (repeated after a byte) comes
+    before it, STOP after it."""
+    oe = (~byte & 0xFF) << 1          # pull SDA low for each 0 bit
+    return int(start) << 15 | oe << 6 | int(stop) << 5
+
+
+def i2c_transfer_read(ack, start=False, stop=False):
+    """i2c_transfer TX word that releases SDA for 8 bits and then ACKs
+    (ack=True) or NACKs the byte read."""
+    return int(start) << 15 | int(ack) << 6 | int(stop) << 5
+
+
+def i2c_transfer_result(word):
+    """i2c_transfer RX word -> (byte, acked): the 8 SDA bits seen and
+    whether the ninth bit was low (ACK)."""
+    return (word >> 1) & 0xFF, not word & 1

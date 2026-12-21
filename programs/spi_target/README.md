@@ -33,6 +33,12 @@ margins have not been characterized.
 **Aborted bytes.** If chip select rises in the middle of a byte, the bits
 received so far are dropped and the next selection starts on a byte boundary.
 
+**Changed on 2026-12-21.** The RX and TX word formats did not change. Before,
+the program handled one byte per selection and the host preloaded one reply
+before each selection. Now a selection carries any number of bytes, an
+empty TX FIFO sends `0xFF`, and an unsent reply waits for the next
+selection instead of being lost.
+
 Tests: [test_spi_target_chip.py](../../test/test_spi_target_chip.py) through
 the chip pins, with sigrok's `spi` decoder checking every byte pair and the
 number of selections; model tests in

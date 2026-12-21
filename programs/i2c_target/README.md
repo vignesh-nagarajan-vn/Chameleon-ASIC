@@ -41,6 +41,13 @@ Tests use at least 80 chip clocks for each high and low half-cycle of SCL.
 Higher rates and timing margins have not been characterized. The program does
 not support 10-bit addresses, general call, or arbitration.
 
+**Changed on 2026-12-21.** Before, the program took one-byte writes only
+and pushed the byte as `0x0nn`. Now the first byte of each write has bit 8
+set (`0x1nn`), later bytes are `0x0nn`, and `0x200` announces a read. It
+also needs `OUT_BASE`, `OUT_RIGHT` and `PULL_BITS`, which the old program
+did not use. A host that read bits 7:0 of every word must now look at bits
+9:8 first (`chameleon.host.i2c_target_event`).
+
 Tests: [test_i2c_target_chip.py](../../test/test_i2c_target_chip.py) through
 the chip pins, with a controller model written from the I2C specification
 ([test/i2c_bus.py](../../test/i2c_bus.py)) and sigrok's `i2c` decoder
