@@ -178,3 +178,99 @@ async def chip_usb_ls_rx(dut):
     words = await read_words(3)
     assert words[2] & 0xFF == len(packet)
     assert words[2] >> 15 & 1 == 0, 'CRC_OK must be 0 for a bad CRC: %#x' % words[2]
+
+
+PID_SETUP, PID_IN, PID_ACK = 0x2D, 0x69, 0xD2
+SETUP_DATA = [0x80, 0x06, 0x00, 0x01, 0x00, 0x00, 0x12, 0x00]  # GET_DESCRIPTOR device
+
+
+def token_word(pid, addr, ep):
+    return 0x80 | pid << 8 | 1 << 16 | (addr | ep << 7) << 18
+
+
+def data_words(pid, data):
+    words = [0x80 | pid << 8 | (len(data) - 1) << 18]
+    padded = list(data) + [0] * (-len(data) % 4)
+    for k in range(0, len(padded), 4):
+        words.append(sum(b << (8 * i) for i, b in enumerate(padded[k:k + 4])))
+    return words
+
+
+def handshake_word(pid):
+    return 0x80 | pid << 8 | 2 << 16
+
+
+async def usb_packets_run(dut, crc5_init):
+    """usb_ls_packets.cham sends SETUP, DATA0, ACK and IN on uo_out[1:0];
+    returns sigrok usb_packet's output for the line."""
+    spi = await reset(dut)
+    prog = asm.assemble_file(os.path.join(ROOT, 'programs', 'usb_ls', 'usb_ls_packets.cham'))[0]
+    await spi.write(prog.base, prog.words)
+    writes = [(host.L_DIV, BIT_CLOCKS * 256), (host.L_CTRL, host.lane_ctrl(16, stuff_n=6))]
+    writes += host.lane_crc_preset('a', 16, 0x8005, 0xFFFF, 0xFFFF)
+    writes += host.lane_crc_preset('b', 5, 0x05, crc5_init, 0x1F)
+    for off, value in writes:
+        await spi.write(host.lane_addr(0, off), [value])
+    await spi.write(host.xbar_out_addr(0),
+                    [host.route(host.src_lane(0)), host.route(host.src_lane(0, n=True))])
+    samples = []
+
+    async def probe():
+        while True:
+            await FallingEdge(dut.clk)
+            uo = int(dut.uo_out.value)
+            samples.append(((uo >> 1) & 1) | (uo & 1) << 1)  # bit 0 D+, bit 1 D-
+
+    probing = cocotb.start_soon(probe())
+    await spi.write(host.engine_addr(0, host.CFG0),
+                    host.cfg_words(prog.config(), 0x100, autopull=True, pull_bits=32))
+    await spi.write(host.engine_addr(0, host.CONTROL), [host.CTRL_START])
+    await ClockCycles(dut.clk, 8 * BIT_CLOCKS)
+    # Host SPI moves a word in about 37 bit times, slower than the line, so
+    # each packet goes in one SPI frame (at most 3 words: the engine pops the
+    # first at once, the 2-deep FIFO holds the rest). The next frame waits
+    # until the FIFO is empty and the packet is on the wire.
+    packets = [[token_word(PID_SETUP, 5, 0)], data_words(PID_DATA0, SETUP_DATA),
+               [handshake_word(PID_ACK)], [token_word(PID_IN, 5, 1)]]
+    for words in packets:
+        await spi.write(host.engine_addr(0, host.TX_FIFO), words)
+        while (await spi.read(host.engine_addr(0, host.FIFO_STATUS)))[0] & 3:
+            await ClockCycles(dut.clk, BIT_CLOCKS)
+        await ClockCycles(dut.clk, (32 * len(words) + 8) * BIT_CLOCKS)
+    host_status = (await spi.read(host.global_addr(host.G_HOST_STATUS)))[0]
+    assert not host_status & host.HOST_STATUS_TX_DROP, 'no TX word dropped'
+    probing.cancel()
+    assert samples[-1] == 0b10, 'line back at J after the packets'
+    low = oracle.decode('usb_signalling', samples, CLOCK_HZ, {'dp': 0, 'dm': 1},
+                        {'signalling': 'low-speed'})
+    errs = [s // BIT_CLOCKS for s, _, d in low if d[0] == 'ERR']
+    assert not errs, 'usb_signalling errors at bits %r' % errs
+    return [d for _, _, d in oracle.decode_stacked('usb_packet', low)]
+
+
+@cocotb.test(skip=oracle is None)
+async def chip_usb_ls_packets(dut):
+    """One lane, two CRCs (ISA v1.4): the tokens end in a CRC5 from preset
+    B, the data packet in a CRC16 from preset A, the ACK in no CRC. sigrok's
+    usb_packet decoder checks both CRCs with its own code."""
+    out = await usb_packets_run(dut, crc5_init=0x1F)
+    packets = [d[1][1] for d in out if d[0] == 'PACKET']
+    assert packets == ['SETUP', 'DATA0', 'ACK', 'IN'], packets
+    fields = [(d[0], d[1]) for d in out if d[0] != 'PACKET']
+    assert fields.count(('ADDR', 5)) == 2
+    assert ('EP', 0) in fields and ('EP', 1) in fields
+    assert [k for k, _ in fields].count('CRC5') == 2, fields
+    assert ('DATABYTES', SETUP_DATA) in fields
+    assert 'CRC16' in [k for k, _ in fields], fields
+    assert not [k for k, _ in fields if 'ERROR' in k], fields
+
+
+@cocotb.test(skip=oracle is None)
+async def chip_usb_ls_packets_wrong_preset_b(dut):
+    """Check that must fail: a wrong init value in preset B only breaks the
+    tokens' CRC5. The data packet's CRC16 (preset A) stays good."""
+    out = await usb_packets_run(dut, crc5_init=0x00)
+    kinds = [d[0] for d in out]
+    assert kinds.count('CRC5 ERROR') == 2, kinds
+    assert 'CRC5' not in kinds
+    assert 'CRC16' in kinds and 'CRC16 ERROR' not in kinds, kinds

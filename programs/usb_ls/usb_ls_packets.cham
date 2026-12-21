@@ -1,0 +1,47 @@
+; USB low-speed packets of every kind through lane 0 (ISA v1.4).
+; Token and SOF packets end in a CRC5, data packets in a CRC16, handshakes
+; in no CRC. The lane holds both CRCs: preset A is CRC16, preset B is CRC5,
+; and `lane crc reset tx` picks one per packet (isa.md 4.5).
+; Host words per packet (OUT_RIGHT = 1, so bit 0 goes first):
+;   word 0: 7:0 SYNC (0x80), 15:8 PID, 17:16 kind
+;     kind 0, data:      25:18 data bytes - 1, then the data bytes,
+;                        4 per word, first byte in 7:0
+;     kind 1, token/SOF: 28:18 the 11 bits after the PID (address and
+;                        endpoint, or frame number), bit 18 first
+;     kind 2, handshake: nothing else
+; Lane registers: LDIV = 40.0 (1.5 Mbit/s at 60 MHz), CTRL 0x610 (preset A
+; width 16, STUFF_N 6, stuff ones), preset A: CRC-16/USB (poly 0x8005, init
+; 0xFFFF, xorout 0xFFFF), preset B: CRC-5/USB (poly 0x05, init 0x1F,
+; xorout 0x1F, width 5). host.lane_crc_preset() gives the register words.
+; Config: OUT_RIGHT = 1, AUTOPULL = 1, PULL_BITS = 32. Any DIV.
+.program usb_ls_packets
+    lane sel 0
+    lane mode 0xB5            ; tx_en, crc_tx, stuff, NRZI, diff
+.wrap_target
+    pull block                ; word 0
+    out lane, 16              ; SYNC and PID
+    out y, 2                  ; kind
+    jmp !y, data
+    cmp y, 1
+    jmp !z, eop               ; handshake: no CRC
+token:
+    lane crc reset tx preset b ; CRC5 from the next queued bit
+    out lane, 11
+    jmp crc
+data:
+    lane crc reset tx         ; preset A: CRC16
+    out x, 8                  ; data bytes - 1
+    out null, 6
+bytes:
+    out lane, 8               ; autopull fetches each data word
+    jmp x--, bytes
+crc:
+    lane crc emit             ; the selected preset's width, stuffed
+eop:
+    mov osr, null             ; 32 filler bits for the line states below
+    lane line se0             ; end of packet: SE0 for 2 bits, then J
+    out lane, 2
+    lane line idle
+    out lane, 1
+    lane line normal          ; release the bus
+.wrap
