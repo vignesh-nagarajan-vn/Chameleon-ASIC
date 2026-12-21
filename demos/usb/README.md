@@ -19,7 +19,8 @@ flowchart LR
 | Host transactions, control transfers, enumeration | Done | `tests/test_enumerate.py`: full enumeration, typing, LEDs, stall recovery, lost ACK |
 | Reference HID boot keyboard | Done | Same tests, and the Linux run below |
 | usbredir bridge to QEMU | Done | `qemu/linux-run.txt`: Linux 6.8 enumerates the keyboard at 1.5 Mb/s, `usbhid` and `hid-generic` bind, and the line it types arrives on `tty1` |
-| Host side against the chip's lanes, through the pins | Done for today's firmware | `sim/test_usb_host_chip.py`: lane 1 accepts the host's SETUP DATA0 packet with `CRC_OK`; the host decodes a DATA1 packet from lane 0 |
+| Host side against the chip's lanes, through the pins | Done for today's firmware | `sim/test_usb_host_chip.py`, 6 tests: lane 1 accepts the host's SETUP DATA0 packet with `CRC_OK`; the host decodes a DATA1 packet from lane 0; both again on one shared D+/D- pair (`uio[1:0]`), where the chip drives only while it sends and never at the same time as the host |
+| Checks that must fail | Done | The lane reports a wrong CRC16 (`CRC_OK` 0); the host refuses a chip packet with a one-bit glitch on the wire; the host gives up on a silent bus after 16 to 18 bit times. sigrok reports a corrupted CRC16 |
 | USB device firmware on the chip | Not started | Needs ISA v1.4 `LD` for descriptors in program memory, and v1.4 CRC presets for CRC5 tokens. See below |
 | Linux enumerating the chip itself (RTL, then gate level) | Not started | Needs the firmware. The bridge already takes any bus with `send`, `receive` and `reset` |
 
@@ -27,7 +28,7 @@ flowchart LR
 
 ```bash
 python3 -m pytest -q demos/usb/tests        # link layer, sigrok, enumeration (about 1 s)
-make -C demos/usb/sim                       # host side against the chip RTL (Icarus, about 10 s)
+make -C demos/usb/sim                       # host side against the chip RTL (Icarus, about 35 s)
 demos/usb/qemu/run.sh                       # Linux in QEMU enumerates the reference keyboard
 ```
 
@@ -53,7 +54,7 @@ demos/usb/qemu/run.sh                       # Linux in QEMU enumerates the refer
 - **Two CRCs on one lane.** Tokens carry CRC5, data packets CRC16. ISA v1.4 adds a second CRC preset per lane. `docs/spec-review-v1.4.md` S-02 gives the time budget for switching it after the PID: about 39 clocks.
 - **Zero-length packets.** Every control transfer ends with a zero-length DATA1. `programs/usb_ls/usb_ls_tx.cham` needs at least one data byte, and spec review S-03 asks what a CRC reset followed by an emit does.
 - **Descriptors.** 18 + 34 + 63 bytes plus three strings, about 50 words of program memory, read with `LD`.
-- **Bus sharing.** A real device uses one D+/D- pair for both directions. The crossbar's bidirectional `uio` pins, the lane's `oe` and the lane input select make this possible. The cocotb test uses separate pins for now, because today's firmware has separate TX and RX programs.
+- **Bus sharing.** A real device uses one D+/D- pair for both directions. `shared_pair_both_ways` shows the chip can: lane 0 drives `uio[1:0]` through the crossbar with the lane's `oe` as the output enable, and lane 1 listens to the same pins. The device firmware has to ignore what lane 1 hears while lane 0 sends (its own packet).
 - **Bus reset and addresses.** SE0 for more than 2.5 us resets the device to address 0. `SET_ADDRESS` takes effect after its status stage.
 
 ## Notes
