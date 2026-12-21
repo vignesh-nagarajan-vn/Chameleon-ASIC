@@ -66,7 +66,7 @@ BUS=chip demos/usb/qemu/run.sh              # Linux enumerates the chip RTL (abo
 
 ## The USB device on the chip
 
-The device runs on today's chip, ISA v1.3, without `LD` or CRC presets. The split is by deadline. The chip does everything that has a deadline on the bus. The MCU on SPI does the rest, with no deadline. Where a real device would answer a request from descriptors in its own memory, the MCU stages the answer before the host asks for it.
+The device runs on today's chip, ISA v1.3, without `LD` or CRC presets. The split is by deadline. The chip does everything that has a deadline on the bus. The MCU on SPI does the rest, with no deadline. Where a real device would answer a request from descriptors in its own memory, the MCU stages the answer before the host asks for it. [Explainer 10](../../docs/explainers/10-usb-device.md) gives the reasons in plain language.
 
 | Engine | Program | Does |
 |---|---|---|
