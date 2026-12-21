@@ -576,11 +576,13 @@ Sprint 2 runs several Claude Code sessions in parallel, one per workstream, each
 | Stream | Session | Reads RTL | Owns |
 |---|---|---|---|
 | RTL | RTL agent | yes | `hw/`, `src/`, hardens |
-| Verification | Verification agent | never (D6) | `tools/chameleon` model and assembler, lockstep, formal properties, coverage, mutation |
-| USB and debug demos | Demo agent | ports and docs only | H1 bridge and firmware, H2 |
-| Playground | Web agent | compiles the Hardcaml source | H3, the Pages site |
-| Protocols | Protocol agent | no | `programs/`, chip tests, the preregistration |
-| Write-up | Docs agent, from Dec 27 | yes | `docs/writeup.md`, figures |
+| Verification | Verification agent | never (D6) | `tools/chameleon` model and assembler, lockstep, formal properties, mutation |
+| H1 USB demo | Codex (`codex-gl-usb`) | ports and docs only | `demos/usb/`, its Verilator harness and firmware |
+| H2 debug demo and playground | Second Claude session (`h2-gdb`) | ports and docs only | `demos/jtag-gdb/`, `playground/`, the Pages workflow |
+| Protocols | Protocol agent | no | `programs/`, protocol chip tests, the preregistration |
+| Figures, netlist checks, bring-up | Codex (`codex-s2`, merged) | reads netlists | `scripts/figures/`, `eqy/`, `bringup/`, `docs/images/`, `docs/netlist-checks.md` |
+| Write-up | Docs agent, from Dec 27 | yes | `docs/writeup.md` |
+| Integration | Planner session | yes | merges into `main`, `docs/PLAN.md`, tags with owner approval |
 
 Limits: one udocker harden at a time on the owner's machine, so hardens go to the CI `gds` workflow where possible. WSL sees about 7 GB of RAM.
 
@@ -922,28 +924,13 @@ What Claude Code cannot do: test real silicon or physical boards, make the judgm
 
 ## 16. Status
 
-**As of 2026-12-21: ISA v1.4 RTL built, on branch `claude/distracted-nobel-4fdec7`, not merged.** The RTL agent added `LD` and `ST` on the program memory (two ticks, data access in the engine's own fetch clock, the D-26 ring kept) and CRC preset B per lane (`LCFG8-12`, select per direction, TX select travels with the reset marker). `ID` reads `0x4348_0002`. New expect tests in `test_engine_mem.ml` and `test_lane_presets.ml`, and two chip tests through the pins in `test/test_mem_chip.py` (an `LD` table player with `ST` capture, and USB token CRC5 then data CRC16 on one lane). `scripts/check.sh` passes: 25 chip tests, 220 Python tests, 12 lockstep tests, the FIFO proof. Three RTL interpretations wait for the owner as proposed spec fixes RTL-01 to RTL-03 in `docs/ai-log.md`. 4-deep FIFOs were not tried (they need a spec change and owner approval).
+**As of 2026-12-21, midday: all sprint 2 branches merged into `main`.** The RTL, verification, protocol and spike sessions, and three Codex branches, are in `main` (merge commits `df62085` to `cc6853d`). The lockstep testbenches now use the v1.4 port widths (`lc_crc_reset` 3 bits, `lcfg_addr` 4 bits). Gate G5 is met: every spike has a verdict in [demos/spikes/G5.md](../demos/spikes/G5.md).
+
+**ISA v1.4 RTL (RTL agent).** `LD` and `ST` on the program memory (two ticks, data access in the engine's own fetch clock, the D-26 ring kept) and CRC preset B per lane (`LCFG8-12`, select per direction, TX select travels with the reset marker). `ID` reads `0x4348_0002`. New expect tests in `test_engine_mem.ml` and `test_lane_presets.ml`, and chip tests through the pins in `test/test_mem_chip.py` (an `LD` table player with `ST` capture, and USB token CRC5 then data CRC16 on one lane). Three RTL interpretations wait for the owner as proposed spec fixes RTL-01 to RTL-03 in `docs/ai-log.md`. 4-deep FIFOs were not tried.
 
 - **Area** (`scripts/area.sh`, Yosys): chip top 28,938 cells, 4,404 flops, 0.588 mm² with the SRAM macro, against 25,767 cells, 3,937 flops, 0.539 mm² at `a8d789d` (+12% cells, +0.049 mm²). Preset B registers are about 268 flops, `LD` and `ST` 128.
 - **Harden** (GitHub Actions `gds` run 50773160388 on `7fd8742`; the branch head `d762fe2` adds docs only): setup slack slow +1.05 ns, typical +6.81 ns, fast +10.17 ns; hold slack fast +0.081 ns, typical +0.268 ns, slow +0.584 ns; 0 setup or hold violations at 60 MHz. 0 routing DRC errors, 0 LVS errors, 0 antenna violations. Standard-cell utilization 54.9% (49.8% before). The SRAM power-stripe step ran (19 stripes per rail over the macro). Warnings: 117 slew violations (slow corner, 6 typical, against 34 at the lane harden) and 26 capacitance violations; 24 Magic illegal overlaps.
 - **Precheck** 10 of 10. **Gate level** 25 of 25 chip tests, including both new ones.
-- Open for the verification agent: `test/lockstep/lockstep_tb.v` declares `lc_crc_reset` as 2 bits; the RTL port is now 3 bits, and `lcfg_addr` is 4 bits. The golden model needs `LD`, `ST` and preset B before lockstep covers them.
-- Next: owner review, merge into `main`, then G6 (tag `rtl-freeze-2`).
-**2026-12-21, codex-s2.** [Figures F2 to F8, F11 and F12](images/README.md)
-and the [demo board kit](../bringup/README.md) are ready for review.
-The self-test passed through the v1 chip pins. The SDK transport also
-passed synthetic ID tests for both versions. Physical bring-up is pending.
-The main CI run 50735215514 passed the UART sigrok test that the older
-gate-level run skipped.
-
-[Netlist checks](netlist-checks.md) on the B-01 layout passed all six EQY
-partitions with the SRAM black-boxed. Verilator passed 24 chip tests.
-Line coverage was 46.76% and toggle coverage was 60.07%. Slow SDF
-propagation simulation passed 20 of 24 tests so far. Four results are
-pending. Icarus cannot check the SDF timing constraints. Repeat these
-measurements with the v1.4 harden at G6.
-
-**As of 2026-12-20, late night: sprint 2 planned (D-28 to D-31).** The owner approved ISA v1.4 and a bounded hardware window until Dec 24, with everything done by Dec 31. The specs are updated: [isa.md](isa.md) v1.4 (`LD`, `ST`, CRC presets), [architecture.md](architecture.md) (memory access in the fetch clock, firmware capture and replay, preset B registers) and [host-interface.md](host-interface.md) v0.2 (`ID` version 2, `LCFG8-12`). No RTL has changed yet: the chip in `hw/` and `src/` is still `rtl-freeze` plus B-01. PLAN sections 3 and 4 now describe prior art and design goals instead of competition strategy. The plan is in section 9.2; targets in section 7.2.
 
 **Verification workstream, 2026-12-21 (verification agent, from the specs only).**
 
@@ -954,22 +941,34 @@ measurements with the v1.4 harden at G6.
 - Formal: 19 tasks pass, from 2 (`formal/fifo`, `formal/engine`, `formal/lane`, run by `scripts/formal.sh`). Lane: RX CRC against a reference CRC, TX CRC emit at widths 5, 8 and 16, stuffing then destuffing as the identity for three kinds, NRZI and both Manchester round trips, status invariants (unbounded proof) and covers. Engine block, for any program and any input: the time-slice contract, event flag writes, lane commands only on a tick, FIFO status and the cycle counter. Except the lane status proof, these are bounded checks (24 to 124 clocks). Each check was confirmed to fail on a deliberately broken property. Crossbar and host SPI are not done: the generator has no target for them, so they cannot be checked apart from the chip.
 - Mutation: rerunning the 11 survivors of the 50-mutant run kills 6 more (lane command ports and `cfg_rdata`), so 45 of 50 (90%). Mutants 8, 19, 29, 34 and 46 still survive lockstep and `formal/engine`; the RTL agent should classify them (`docs/mutation.md`).
 
-**The chip at `rtl-freeze` plus B-01 (the fallback for G6).** GitHub Actions passes `gds` (GDS, precheck, gate level) on `aa30338`, which includes B-01, and `test` on every push; the CI log shows the SRAM power-stripe step running. Local harden: 0 DRC, 0 LVS, 0 antenna errors, setup slack +1.14 ns (slow corner), hold slack +0.077 ns at 60 MHz; precheck 10 of 10; gate level 23 of 23 chip tests. 23 chip tests at RTL, 219 Python tests, lockstep, FIFO proof. Mutation: 39 of 50 engine-block mutants caught (`docs/mutation.md`). Protocols after the first freeze, in firmware: USB low-speed receive, CAN 2.0A transmit, WS2812, JTAG, SWD, PS/2 device; plus four protocols at once and UART sniff and alter in transit.
+**Protocols stream (Dec 21).** The protocol list is sealed: 37 protocols, SHA-256 `844c2ce9...1343` committed alone in [prereg.md](prereg.md) (`d234a18`), plaintext outside the repo until `rtl-freeze-2`. The Must-tier firmware gaps are closed: I2C controller reads, repeated START and per-byte STOP (`programs/i2c_controller/i2c_transfer.cham`), I2C target reads with clock stretching and multi-byte writes, UART RX framing errors and breaks, multi-byte SPI target selections. Each has model, lockstep and chip tests with a sigrok check. Three RX word formats changed (`uart_rx` bit 8, `i2c_target` bit 8, the `0x200` read marker). Gate level runs in the next CI `gds` build.
 
-**Protocols stream (Dec 21).** The protocol list is sealed: 37 protocols, SHA-256 `844c2ce9...1343` committed in [prereg.md](prereg.md), plaintext outside the repo until `rtl-freeze-2`. The Must-tier firmware gaps are closed on the current chip: I2C controller reads, repeated START and per-byte STOP (`programs/i2c_controller/i2c_transfer.cham`), I2C target reads with clock stretching and multi-byte writes, UART RX framing errors and breaks, multi-byte SPI target selections. Each has model, lockstep and chip tests with a sigrok check; gate level runs in the next CI `gds` build.
+**Demos (spike session and Codex).**
+
+- **H1, honest state.** Linux 6.8 in QEMU enumerates a USB-LS HID keyboard through usbredir, but that keyboard is a Python model. Separately, the chip (RTL) answers a full enumeration from a Python host model in 5.5 ms of bus time, with replies 3.05 to 4.08 bit times after the host packet; a Python MCU model stages the descriptors, token CRC5 and the device address are not checked. Linux enumerating the chip itself is not done: cocotb runs about 30 s of wall time per ms of bus time. Next step: a Verilator C++ harness and v1.4 firmware ([demos/usb/README.md](../demos/usb/README.md), [usb-gate-checks.md](usb-gate-checks.md)).
+- **H2: yes, with conditions.** Hazard3 with its JTAG DTM, OpenOCD and GDB run without sudo; GDB loads, breaks and steps a program in 5 s directly. Through Chameleon the session needs about 287,000 JTAG clocks, so the bridge must run in a C++ harness (about 40 s estimated).
+- **H3: built.** The Hardcaml chip compiles to JavaScript and shows UART and SPI pin traces in the browser ([playground/README.md](../playground/README.md)), at 2,555 simulated clocks per second. The `playground` workflow builds it on manual dispatch and deploys only when asked.
+
+**Codex: figures, netlist checks, bring-up.** [Figures F2 to F8, F11 and F12](images/README.md) are generated by `scripts/figures/build.sh` from the docs and reports. [Netlist checks](netlist-checks.md) on the B-01 layout: all six EQY partitions equivalent with the SRAM black-boxed; Verilator line coverage 46.76%, toggle 60.07%; slow-corner SDF simulation passed 20 of 24 chip tests, four pending. The [demo board kit](../bringup/README.md) (MicroPython driver and self-test) passes through the RTL pins in `test/test_bringup.py`. All of these predate v1.4 and must be rerun on the v1.4 harden at G6.
+
+**The chip at `rtl-freeze` plus B-01 (the fallback for G6).** GitHub Actions passes `gds` (GDS, precheck, gate level) on `aa30338`, which includes B-01, and `test` on every push; the CI log shows the SRAM power-stripe step running. Local harden: 0 DRC, 0 LVS, 0 antenna errors, setup slack +1.14 ns (slow corner), hold slack +0.077 ns at 60 MHz; precheck 10 of 10; gate level 23 of 23 chip tests. 23 chip tests at RTL, 219 Python tests, lockstep, FIFO proof. Mutation: 39 of 50 engine-block mutants caught (`docs/mutation.md`). Protocols after the first freeze, in firmware: USB low-speed receive, CAN 2.0A transmit, WS2812, JTAG, SWD, PS/2 device; plus four protocols at once and UART sniff and alter in transit.
 
 **Waiting on the owner (agents remind on these dates)**
 
+- **Before G6 (Dec 24):** decide RTL-01 to RTL-03 (RTL interpretations of `LD` and `ST`) and V-32, V-35, V-37 (spec against RTL on lane idle count, DPLL edge window, fractional `LDIV` sample point). Default: the spec follows the RTL.
+- **Dec 24 (G6):** approve tag `rtl-freeze-2`, then the sealed list is opened.
 - **By Dec 28:** turn on GitHub Pages (repo Settings, Pages, Source: GitHub Actions). The playground (H3) and the `viewer` job deploy there.
 - **Dec 30:** review the full write-up draft.
 
 **Next, in order**
 
-1. Dec 21: check that the next CI run passes `chip_uart_tx_sigrok`; it showed SKIP before the sigrok packages went into `test/requirements.txt`. Run the G5 spikes. Seal the protocol list (D-31). Start the RTL agent on v1.4 and the verification agent on the v1.4 model, assembler and lanes in the model.
-2. Dec 22 to 24: v1.4 RTL, lockstep, CI harden, then G6.
-3. Dec 25 onward: H1, verification targets, protocols, H3, write-up (section 9.2).
+1. Dec 21 to 22: `LD`, `ST` and presets into lockstep; CI `gds` on `main` (gate level for the new protocol tests); rerun the netlist checks on the v1.4 harden. H1 on the chip through a Verilator harness (Codex). H2 harness and playground additions (second Claude session).
+2. Dec 23 to 24: mutants 8, 19, 29, 34 and 46 classified; formal toward 30 tasks; G6.
+3. Dec 25 onward: blind protocols from the sealed list, verification targets, write-up (section 9.2).
 
 ### History
+
+**As of 2026-12-20, late night: sprint 2 planned (D-28 to D-31).** The owner approved ISA v1.4 and a bounded hardware window until Dec 24, with everything done by Dec 31. The specs are updated: [isa.md](isa.md) v1.4 (`LD`, `ST`, CRC presets), [architecture.md](architecture.md) (memory access in the fetch clock, firmware capture and replay, preset B registers) and [host-interface.md](host-interface.md) v0.2 (`ID` version 2, `LCFG8-12`). No RTL has changed yet: the chip in `hw/` and `src/` is still `rtl-freeze` plus B-01. PLAN sections 3 and 4 now describe prior art and design goals instead of competition strategy. The plan is in section 9.2; targets in section 7.2.
 
 **As of 2026-12-20, night (second sprint after the freeze).** GitHub Actions passes `gds` (GDS, precheck and gate level) on the `rtl-freeze` tag and on `main` with the B-01 fix, and `test` on every push. More firmware since the tag, each with a chip test and a judge written apart from the program: JTAG (TAP model and sigrok), SWD (debug-port model with an injected WAIT and parity error, and sigrok), PS/2 device (open-drain bus model, timing, sigrok) and WS2812. One test runs four protocols on four engines and both lanes at once; another sniffs UART through the crossbar and then alters it in transit. Mutation testing (`scripts/mutate.py`, `docs/mutation.md`): 37 of 50 engine block mutants killed by lockstep at first; a new lockstep test for every event flag and RX overflow raised it to 39 of 50. The survivors trace to lanes (not in the model), debug readback, a flag-register write path and one PC path. The harden with B-01 is clean: 0 DRC, 0 LVS, 0 antenna, setup slow +1.14 ns, hold +0.077 ns. Precheck on it: 10 of 10 checks pass. Gate level on it: 23 of 23 chip tests. Chip tests: 23 on RTL, 219 Python tests. Commits stay on `main`; the repo is now `Chameleon-ASIC`.
 

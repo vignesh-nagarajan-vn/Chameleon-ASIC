@@ -58,7 +58,8 @@ module lockstep_tb;
   wire [5:0]  lc_tx_n, lc_rx_n;
   wire [31:0] lc_tx_data;
   wire [14:0] lc_mode;
-  wire [1:0]  lc_crc_reset, lc_line;
+  wire [2:0]  lc_crc_reset;
+  wire [1:0]  lc_line;
 
   // Program SRAM, 1024 x 32.
   wire        pmem_men, pmem_wen, pmem_ren;

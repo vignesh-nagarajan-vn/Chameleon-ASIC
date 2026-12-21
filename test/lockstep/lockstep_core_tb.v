@@ -54,7 +54,7 @@ module lockstep_core_tb;
   wire [9:0]  trace_pc;
   // Lane config and lines (engine core only).
   reg         lcfg_we = 0, lcfg_lane = 0;
-  reg  [2:0]  lcfg_addr = 0;
+  reg  [3:0]  lcfg_addr = 0;
   reg  [31:0] lcfg_data = 0;
   reg  [1:0]  lane_rx_p = 0, lane_rx_n = 0;
   wire [1:0]  lane_tx_p, lane_tx_n, lane_tx_oe;
@@ -69,7 +69,8 @@ module lockstep_core_tb;
   wire [5:0]  lc_tx_n, lc_rx_n;
   wire [31:0] lc_tx_data;
   wire [14:0] lc_mode;
-  wire [1:0]  lc_crc_reset, lc_line;
+  wire [2:0]  lc_crc_reset;
+  wire [1:0]  lc_line;
 
   // Program SRAM, 1024 x 32.
   wire        pmem_men, pmem_wen, pmem_ren;
