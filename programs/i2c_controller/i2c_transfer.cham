@@ -1,0 +1,40 @@
+; I2C controller, one byte per TX FIFO word: writes, reads, START, repeated
+; START and STOP, all chosen by the host. Engine pin 0 is SCL, pin 1 is SDA;
+; both need pull-ups. Output latches stay low: a line is pulled low or released.
+; TX word (16 bits): bit 15 START before the byte, bits 14:6 the nine SDA
+; output enables (1 pulls low; 8 data bits then the ACK bit), bit 5 STOP after.
+; RX word: the nine SDA bits seen, byte in bits 8:1 and ACK in bit 0.
+.program i2c_transfer
+    set pins, 3, 0             ; open drain only
+    set pindirs, 3, 0          ; release both lines
+.wrap_target
+top:
+    pull block
+    out x, 1                   ; START flag
+    jmp !x, byte
+    set pindirs, 2, 0          ; release SDA while SCL is low or the bus idle
+    set pindirs, 1, 0          ; release SCL
+    wait 1 pin 0               ; SCL high, honors clock stretching
+    wait 1 pin 1               ; SDA high
+    nop [1]                    ; START setup time
+    set pindirs, 2, 2          ; START: SDA falls while SCL is high
+    nop [1]                    ; START hold time
+    set pindirs, 1, 1          ; SCL low
+byte:
+    set y, 8                   ; eight data bits and the ACK bit
+bit:
+    out pindirs, 1 [1]         ; SDA: 1 pulls low, 0 releases
+    set pindirs, 1, 0          ; release SCL
+    wait 1 pin 0               ; honors clock stretching
+    in pins, 1 [1]             ; sample SDA while SCL is high (IN_BASE = 1)
+    set pindirs, 1, 1          ; SCL low
+    jmp y--, bit
+    push block                 ; nine bits seen
+    out x, 1                   ; STOP flag
+    jmp !x, top
+    set pindirs, 2, 2          ; SDA low while SCL is low
+    set pindirs, 1, 0          ; release SCL
+    wait 1 pin 0
+    nop [1]                    ; STOP setup time
+    set pindirs, 2, 0          ; STOP: SDA rises while SCL is high
+.wrap

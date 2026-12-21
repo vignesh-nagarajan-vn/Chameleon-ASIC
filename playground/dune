@@ -1,0 +1,4 @@
+(executable
+ (name chip_js)
+ (modes js)
+ (libraries chameleon_hw hardcaml js_of_ocaml zarith_stubs_js))

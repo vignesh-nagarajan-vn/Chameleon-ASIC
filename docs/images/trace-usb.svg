@@ -1,0 +1,34 @@
+<svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" viewBox="0 0 800 264" font-family="Arial, sans-serif" fill="#172d46">
+<title>USB low speed   /   packet start</title><rect width="800" height="264" fill="white"/>
+<text x="24" y="34" text-anchor="start" fill="#172d46" font-size="22" font-weight="bold">USB low speed   /   packet start</text>
+<text x="24" y="58" text-anchor="start" fill="#46596d" font-size="15" font-weight="normal">chip_usb_ls_data0   /   sigrok usb_signalling   /   elapsed time (µs)</text>
+<rect x="138.29" y="78" width="140.46" height="144" fill="#edf4fb"/>
+<rect x="138.29" y="78" width="140.46" height="3" fill="#255aa1"/>
+<rect x="278.75" y="78" width="140.03" height="144" fill="#e3f6f1"/>
+<rect x="278.75" y="78" width="140.03" height="3" fill="#007666"/>
+<rect x="418.78" y="78" width="140.47" height="144" fill="#edf4fb"/>
+<rect x="418.78" y="78" width="140.47" height="3" fill="#255aa1"/>
+<rect x="559.25" y="78" width="158.46" height="144" fill="#e3f6f1"/>
+<rect x="559.25" y="78" width="158.46" height="3" fill="#007666"/>
+<text x="208.51999999999998" y="101" text-anchor="middle" fill="#255aa1" font-size="15" font-weight="bold">SYNC  0x80</text>
+<text x="348.765" y="101" text-anchor="middle" fill="#007666" font-size="15" font-weight="bold">PID  0xC3</text>
+<text x="489.015" y="101" text-anchor="middle" fill="#255aa1" font-size="15" font-weight="bold">Payload  0x01</text>
+<text x="638.48" y="101" text-anchor="middle" fill="#007666" font-size="15" font-weight="bold">Payload  0xFF</text>
+<text x="24" y="136" text-anchor="start" fill="#172d46" font-size="15" font-weight="bold">D+</text>
+<path d="M90.0 145H138.29V118H155.84V145H173.4V118H190.96V145H208.52V118H226.08V145H243.64V118H313.87V145H331.43V118H348.99V145H366.55V118H436.78V145H454.34V118H471.9V145H489.45V118H507.01V145H524.57V118H542.13V145H665.04V118H766.0" stroke="#172d46" stroke-width="2" fill="none"/>
+<text x="24" y="187" text-anchor="start" fill="#172d46" font-size="15" font-weight="bold">D−</text>
+<path d="M90.0 169H138.29V196H155.84V169H173.4V196H190.96V169H208.52V196H226.08V169H243.64V196H313.87V169H331.43V196H348.99V169H366.55V196H436.78V169H454.34V196H471.9V169H489.45V196H507.01V169H524.57V196H542.13V169H665.04V196H766.0" stroke="#172d46" stroke-width="2" fill="none"/>
+<path d="M90 222h676" stroke="#91a0af" stroke-width="1" fill="none"/>
+<path d="M90.0 222v6" stroke="#91a0af" stroke-width="1" fill="none"/>
+<text x="90.0" y="246" text-anchor="middle" fill="#172d46" font-size="13" font-weight="normal">0.00</text>
+<path d="M225.2 222v6" stroke="#91a0af" stroke-width="1" fill="none"/>
+<text x="225.2" y="246" text-anchor="middle" fill="#172d46" font-size="13" font-weight="normal">5.13</text>
+<path d="M360.4 222v6" stroke="#91a0af" stroke-width="1" fill="none"/>
+<text x="360.4" y="246" text-anchor="middle" fill="#172d46" font-size="13" font-weight="normal">10.27</text>
+<path d="M495.6 222v6" stroke="#91a0af" stroke-width="1" fill="none"/>
+<text x="495.6" y="246" text-anchor="middle" fill="#172d46" font-size="13" font-weight="normal">15.40</text>
+<path d="M630.8 222v6" stroke="#91a0af" stroke-width="1" fill="none"/>
+<text x="630.8" y="246" text-anchor="middle" fill="#172d46" font-size="13" font-weight="normal">20.53</text>
+<path d="M766.0 222v6" stroke="#91a0af" stroke-width="1" fill="none"/>
+<text x="766.0" y="246" text-anchor="middle" fill="#172d46" font-size="13" font-weight="normal">25.67</text>
+</svg>

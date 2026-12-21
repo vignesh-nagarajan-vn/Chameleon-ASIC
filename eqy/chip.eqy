@@ -1,0 +1,21 @@
+[gold]
+read_json gold_cut.json
+prep -top chip
+check -assert
+
+[gate]
+read_json gate_cut.json
+prep -top chip
+check -assert
+
+[collect chip]
+group clock_*
+group reset_*
+group /(next_.*|sram\..*)/
+join u*
+
+[strategy proof]
+use sby
+engine abc &get -n; &fraig -x -C 10000; &put; pdr
+depth 1
+timeout 600

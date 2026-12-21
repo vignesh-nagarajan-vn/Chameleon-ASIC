@@ -1,0 +1,34 @@
+<svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" viewBox="0 0 800 264" font-family="Arial, sans-serif" fill="#172d46">
+<title>I²C controller   /   resolved bus with clock stretching</title><rect width="800" height="264" fill="white"/>
+<text x="24" y="34" text-anchor="start" fill="#172d46" font-size="22" font-weight="bold">I²C controller   /   resolved bus with clock stretching</text>
+<text x="24" y="58" text-anchor="start" fill="#46596d" font-size="15" font-weight="normal">chip_i2c_controller   /   sigrok i2c   /   elapsed time (µs)</text>
+<rect x="174.5" y="78" width="225.33" height="144" fill="#edf4fb"/>
+<rect x="174.5" y="78" width="225.33" height="3" fill="#255aa1"/>
+<rect x="399.83" y="78" width="28.17" height="144" fill="#e3f6f1"/>
+<rect x="399.83" y="78" width="28.17" height="3" fill="#007666"/>
+<rect x="428" y="78" width="225.33" height="144" fill="#edf4fb"/>
+<rect x="428" y="78" width="225.33" height="3" fill="#255aa1"/>
+<rect x="653.33" y="78" width="28.17" height="144" fill="#e3f6f1"/>
+<rect x="653.33" y="78" width="28.17" height="3" fill="#007666"/>
+<text x="287.16499999999996" y="101" text-anchor="middle" fill="#255aa1" font-size="15" font-weight="bold">Address Write  0x50</text>
+<text x="413.91499999999996" y="101" text-anchor="middle" fill="#007666" font-size="13" font-weight="bold">ACK</text>
+<text x="540.665" y="101" text-anchor="middle" fill="#255aa1" font-size="15" font-weight="bold">Data Write  0x5A</text>
+<text x="667.415" y="101" text-anchor="middle" fill="#007666" font-size="13" font-weight="bold">NACK</text>
+<text x="24" y="136" text-anchor="start" fill="#172d46" font-size="15" font-weight="bold">SCL</text>
+<path d="M90.0 118H104.08V145H174.5V118H192.1V145H202.67V118H220.27V145H230.83V118H248.44V145H259.0V118H276.6V145H287.17V118H304.77V145H315.33V118H332.94V145H343.5V118H361.1V145H371.67V118H389.27V145H399.83V118H413.92V145H428.0V118H445.6V145H456.17V118H473.77V145H484.33V118H501.94V145H512.5V118H530.1V145H540.67V118H558.27V145H568.83V118H586.44V145H597.0V118H614.6V145H625.17V118H642.77V145H653.33V118H667.42V145H677.98V118H766.0" stroke="#172d46" stroke-width="2" fill="none"/>
+<text x="24" y="187" text-anchor="start" fill="#172d46" font-size="15" font-weight="bold">SDA</text>
+<path d="M90.0 169H100.56V196H114.65V169H199.15V196H227.31V169H255.48V196H414.8V169H424.48V196H452.65V169H480.81V196H508.98V169H565.31V196H593.48V169H621.65V196H649.81V169H674.46V196H688.54V169H766.0" stroke="#172d46" stroke-width="2" fill="none"/>
+<path d="M90 222h676" stroke="#91a0af" stroke-width="1" fill="none"/>
+<path d="M90.0 222v6" stroke="#91a0af" stroke-width="1" fill="none"/>
+<text x="90.0" y="246" text-anchor="middle" fill="#172d46" font-size="13" font-weight="normal">0.00</text>
+<path d="M225.55 222v6" stroke="#91a0af" stroke-width="1" fill="none"/>
+<text x="225.55" y="246" text-anchor="middle" fill="#172d46" font-size="13" font-weight="normal">2.57</text>
+<path d="M360.22 222v6" stroke="#91a0af" stroke-width="1" fill="none"/>
+<text x="360.22" y="246" text-anchor="middle" fill="#172d46" font-size="13" font-weight="normal">5.12</text>
+<path d="M495.78 222v6" stroke="#91a0af" stroke-width="1" fill="none"/>
+<text x="495.78" y="246" text-anchor="middle" fill="#172d46" font-size="13" font-weight="normal">7.68</text>
+<path d="M630.45 222v6" stroke="#91a0af" stroke-width="1" fill="none"/>
+<text x="630.45" y="246" text-anchor="middle" fill="#172d46" font-size="13" font-weight="normal">10.23</text>
+<path d="M766.0 222v6" stroke="#91a0af" stroke-width="1" fill="none"/>
+<text x="766.0" y="246" text-anchor="middle" fill="#172d46" font-size="13" font-weight="normal">12.80</text>
+</svg>

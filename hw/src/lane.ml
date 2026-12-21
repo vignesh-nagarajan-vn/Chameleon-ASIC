@@ -18,6 +18,15 @@ let addr_crc_residue = 4
 let addr_ctrl = 5
 let addr_sync = 6
 
+(* CRC preset B (v1.4, D-28): the same layout as preset A's 1 to 4, and
+   width and output reflection in 12. *)
+let addr_crc_b = 8
+let addr_crc_poly_b = 8
+let addr_crc_init_b = 9
+let addr_crc_xorout_b = 10
+let addr_crc_residue_b = 11
+let addr_crc_ctrl_b = 12
+
 (* MODE bits (architecture.md section 4.2). *)
 let mode_tx_en = 0
 let mode_rx_en = 1
@@ -55,7 +64,7 @@ module I = struct
     { clock : 'a
     ; clear : 'a
     ; cfg_we : 'a
-    ; cfg_addr : 'a [@bits 3]
+    ; cfg_addr : 'a [@bits 4]
     ; cfg_data : 'a [@bits 32]
     ; cmd : 'a Engine.Lane_cmd.t [@rtlprefix "cmd_"]
     ; rx_p : 'a
@@ -88,14 +97,30 @@ let create (i : _ I.t) : _ O.t =
       (select i.cfg_data (width - 1) 0)
   in
   let ldiv = cfg_reg ~reset:0x200 addr_ldiv 24 in
-  let poly = cfg_reg addr_crc_poly 32 in
-  let init = cfg_reg addr_crc_init 32 in
-  let xorout = cfg_reg addr_crc_xorout 32 in
-  let residue = cfg_reg addr_crc_residue 32 in
   let ctrl = cfg_reg addr_ctrl 24 in
   let sync = cfg_reg addr_sync 32 in
-  let crc_w = select ctrl 4 0 in
-  let refout = bit ctrl 5 in
+  (* CRC presets A and B (isa.md 4.5). Each direction picks one with its
+     select bit: [preset sel] is B's parameters when [sel] is 1. *)
+  let preset_a =
+    ( cfg_reg addr_crc_poly 32
+    , cfg_reg addr_crc_init 32
+    , cfg_reg addr_crc_xorout 32
+    , cfg_reg addr_crc_residue 32
+    , select ctrl 5 0 )
+  in
+  let preset_b =
+    ( cfg_reg addr_crc_poly_b 32
+    , cfg_reg addr_crc_init_b 32
+    , cfg_reg addr_crc_xorout_b 32
+    , cfg_reg addr_crc_residue_b 32
+    , cfg_reg addr_crc_ctrl_b 6 )
+  in
+  let preset sel =
+    let pa, ia, xa, ra, ca = preset_a in
+    let pb, ib, xb, rb, cb = preset_b in
+    let m a b = mux2 sel b a in
+    m pa pb, m ia ib, m xa xb, m ra rb, m ca cb
+  in
   let stuff_n = select ctrl 11 8 in
   let stuff_kind = select ctrl 13 12 in
   let idle_bits = select ctrl 23 16 in
@@ -119,7 +144,7 @@ let create (i : _ I.t) : _ O.t =
   (* A run of identical bits ending in [last] is of the counted kind. *)
   let counted last = mux stuff_kind [ last; ~:last; vdd; vdd ] in
   let stuff_due cnt last = (stuff_n <>:. 0) &: (cnt ==: stuff_n) &: counted last in
-  let crc_step crc b =
+  let crc_step ~poly crc b =
     let fb = msb crc ^: b in
     sll crc 1 ^: mux2 fb poly (zero 32)
   in
@@ -147,8 +172,14 @@ let create (i : _ I.t) : _ O.t =
   let emit_stuff = r 1 in
   let emitting = r 1 in
   let emit_left = r 5 in
+  (* Bits of the CRC already sent: the register is not shifted, so it still
+     holds the CRC after the emit (B-02, architecture.md 4.5). *)
+  let emit_idx = r 5 in
   let qf = r 32 in (* reset marks: load the CRC init before this bit *)
+  let qfp = r 32 in (* the preset select of each reset mark *)
   let rst_next = r 1 in
+  let rst_preset = r 1 in (* select of the pending TX reset; the last wins *)
+  let tx_sel = r 1 in (* preset of the TX CRC *)
   let out_p = r 1 in
   let out_n = r 1 in
   let out_oe = r 1 in
@@ -165,15 +196,21 @@ let create (i : _ I.t) : _ O.t =
   in
   let pop = sym_start &: take_pop in
   let rst_apply = pop &: lsb qf.value in
+  (* A reset mark at the head brings its preset with it. *)
+  let poly_t, init_t, xorout_t, _, ctrl_t = preset (mux2 rst_apply (lsb qfp.value) tx_sel.value) in
+  let crc_w_t = select ctrl_t 4 0 in
   let head_line = concat_msb [ lsb ql1.value; lsb ql0.value ] in
   let head_forced = head_line <>:. line_normal in
   let sym_data = take_stuff |: take_emit |: take_emit_start |: (take_pop &: ~:head_forced) in
-  let emit_v = crc_tx.value ^: xorout in
+  let emit_v = crc_tx.value ^: xorout_t in
   let sym_bit =
     mux2
       take_stuff
       ~:(run_last.value)
-      (mux2 take_emit (msb crc_tx.value) (mux2 take_emit_start (msb emit_v) (lsb q.value)))
+      (mux2
+         take_emit
+         (mux ~:(emit_idx.value) (bits_lsb emit_v))
+         (mux2 take_emit_start (msb emit_v) (lsb q.value)))
   in
   let sym_stuffable = mux2 take_pop (lsb qs.value) emit_stuff.value in
   (* State shown when the symbol is not a data bit. *)
@@ -192,7 +229,7 @@ let create (i : _ I.t) : _ O.t =
   let run_same = sym_bit ==: run_last.value in
   let run_next = mux2 run_same (sat_inc4 run_cnt.value) (of_int ~width:4 1) in
   (* CRC update when the symbol is not part of an emitted CRC. *)
-  let crc_base = mux2 rst_apply init crc_tx.value in
+  let crc_base = mux2 rst_apply init_t crc_tx.value in
   let crc_fed = take_pop &: ~:head_forced &: crc_tx_on &: (feed_on.value |: lsb qf.value) in
   (* Queue: pop at the boundary, push from the engine in the same clock. *)
   let base = qcnt.value -: uresize pop 6 in
@@ -217,6 +254,10 @@ let create (i : _ I.t) : _ O.t =
     ; ql1 <-- (shift1 ql1.value |: push_if (bit line_q 1) ins_mask)
     ; qs <-- (shift1 qs.value |: push_if stuff_on ins_mask)
     ; qf <-- (shift1 qf.value |: push_if rst_next.value (ins_mask &: ~:(sll ins_mask 1)))
+    ; qfp
+      <-- (shift1 qfp.value
+           |: push_if (rst_next.value &: rst_preset.value) (ins_mask &: ~:(sll ins_mask 1)))
+    ; when_ rst_apply [ tx_sel <-- lsb qfp.value ]
     ; when_ c.tx_push [ rst_next <--. 0 ]
     ; qcnt <-- base +: mux2 c.tx_push c.tx_n (zero 6)
     ; emit_pos <-- dec_pos emit_pos.value
@@ -248,26 +289,26 @@ let create (i : _ I.t) : _ O.t =
             ; (* CRC. *)
               if_
                 take_emit
-                [ crc_tx <-- sll crc_tx.value 1
+                [ emit_idx <-- emit_idx.value +:. 1
                 ; emit_left <-- emit_left.value -:. 1
                 ; emitting <-- (emit_left.value <>:. 1)
                 ]
               @@ elif
                    take_emit_start
-                   [ crc_tx <-- sll emit_v 1
+                   [ emit_idx <--. 1
                    ; emit_pend <--. 0
                    ; feed_on <--. 0
-                   ; emit_left <-- crc_w -:. 1
-                   ; emitting <-- (crc_w <>:. 1)
+                   ; emit_left <-- crc_w_t -:. 1
+                   ; emitting <-- (crc_w_t <>:. 1)
                    ]
-                   [ crc_tx <-- mux2 crc_fed (crc_step crc_base (lsb q.value)) crc_base
+                   [ crc_tx <-- mux2 crc_fed (crc_step ~poly:poly_t crc_base (lsb q.value)) crc_base
                    ; when_ rst_apply [ feed_on <--. 1 ]
                    ]
             ]
         ; when_ second [ out_p <-- sec_p.value; out_n <-- sec_n.value; half <--. 0 ]
         ]
     ; (* Engine commands (after the boundary logic, so they win). *)
-      when_ (bit c.crc_reset 0) [ rst_next <--. 1 ]
+      when_ (bit c.crc_reset 0) [ rst_next <--. 1; rst_preset <-- bit c.crc_reset 2 ]
     ; when_ c.crc_emit [ emit_pend <--. 1; emit_pos <-- base; emit_stuff <-- stuff_on ]
     ]
   in
@@ -317,7 +358,12 @@ let create (i : _ I.t) : _ O.t =
   let take = c.rx_take in
   let cnt_after = bcnt.value -: mux2 take c.rx_n (zero 6) in
   let store = data_bit &: (cnt_after <:. 32) in
-  let crc_rx_base = mux2 (bit c.crc_reset 1) init crc_rx.value in
+  (* The RX select changes at once, with the RX reset, before this clock's
+     bit is fed. *)
+  let rx_sel = r 1 in
+  let rx_reset = bit c.crc_reset 1 in
+  let poly_r, init_r, _, _, _ = preset (mux2 rx_reset (bit c.crc_reset 2) rx_sel.value) in
+  let crc_rx_base = mux2 rx_reset init_r crc_rx.value in
   let rx_logic =
     [ if_
         ~:rx_en
@@ -354,7 +400,8 @@ let create (i : _ I.t) : _ O.t =
         ; when_ (is_stuff &: d_same) [ stuff_err <--. 1 ]
         ]
     ; crc_rx
-      <-- mux2 (data_bit &: crc_rx_on) (crc_step crc_rx_base rbit) crc_rx_base
+      <-- mux2 (data_bit &: crc_rx_on) (crc_step ~poly:poly_r crc_rx_base rbit) crc_rx_base
+    ; when_ rx_reset [ rx_sel <-- bit c.crc_reset 2 ]
     ; buf
       <-- (mux2 take (log_shift srl buf.value c.rx_n) buf.value
           |: mux2 store (log_shift sll (uresize rbit 32) cnt_after) (zero 32))
@@ -381,8 +428,12 @@ let create (i : _ I.t) : _ O.t =
     &: ~:(emit_pend.value)
     &: ~:(busy.value)
   in
-  let crc_v = crc_rx.value ^: xorout in
-  let crc_read = mux2 refout (reverse crc_v) (log_shift srl crc_v (zero 5 -: crc_w)) in
+  let _, _, xorout_r, residue_r, ctrl_r = preset rx_sel.value in
+  let crc_w_r = select ctrl_r 4 0 in
+  let crc_v = crc_rx.value ^: xorout_r in
+  let crc_read =
+    mux2 (bit ctrl_r 5) (reverse crc_v) (log_shift srl crc_v (zero 5 -: crc_w_r))
+  in
   let status = Array.create ~len:8 gnd in
   status.(st_tx_idle) <- tx_idle;
   status.(st_tx_ready) <- qcnt.value <=:. 24;
@@ -391,7 +442,7 @@ let create (i : _ I.t) : _ O.t =
   status.(st_se0) <- se0_in;
   status.(st_rx_idle) <- rx_idle;
   status.(st_stuff_err) <- stuff_err.value;
-  status.(st_crc_ok) <- crc_rx.value ==: residue;
+  status.(st_crc_ok) <- crc_rx.value ==: residue_r;
   { O.status =
       { Engine.Lane_status.status = concat_lsb (Array.to_list status)
       ; tx_room = of_int ~width:6 32 -: qcnt.value

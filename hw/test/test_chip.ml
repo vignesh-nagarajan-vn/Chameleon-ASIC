@@ -99,10 +99,51 @@ let%expect_test "ID, program memory and FIFO status over SPI" =
   printf "FIFO_STATUS e0 %08x\n" (List.hd_exn (read t 0x1022 1));
   printf "HOST_IRQ %d\n" ((get t.o.uo_out lsr 6) land 1);
   [%expect {|
-    ID 43480001
+    ID 43480002
     pm 11112222
     pm 33334444
     FIFO_STATUS e0 00000021
     HOST_IRQ 0
+    |}]
+;;
+
+let%expect_test "CRC preset B through LCFG8-LCFG12 of both lanes (v1.4)" =
+  let module A = Asm in
+  let open Isa in
+  let t = create () in
+  (* MODE stays 0, so no bit is fed: IN crc shows the selected preset's init,
+     shifted down to the 16-bit width. *)
+  let lane l off = 0x1200 + (0x80 * l) + off in
+  write t (lane 0 2) [ 0x1111_0000 ];
+  write t (lane 0 5) [ 16 ];
+  write t (lane 0 9) [ 0x2222_0000 ];
+  write t (lane 0 12) [ 16 ];
+  write t (lane 1 9) [ 0x3333_0000 ];
+  write t (lane 1 12) [ 16 ];
+  (* reserved offsets: ignored *)
+  write t (lane 0 13) [ 0xFFFF_FFFF ];
+  write t (lane 0 7) [ 0xFFFF_FFFF ];
+  write
+    t
+    0
+    [ A.lane lane_crc_reset 0b110 (* RX, preset B *)
+    ; A.in_ in_crc 16
+    ; A.lane lane_crc_reset 0b010 (* RX, preset A *)
+    ; A.in_ in_crc 16
+    ; A.push ()
+    ; A.lane lane_sel 1
+    ; A.lane lane_crc_reset 0b110
+    ; A.in_ in_crc 16
+    ; A.push ()
+    ; A.halt ()
+    ];
+  (* CFG3: OUT_RIGHT 1, IN_RIGHT 0, so the first IN ends in the high half *)
+  write t 0x1003 [ 1 ];
+  write t 0x1008 [ 1 ];
+  cycles t 200;
+  List.iter (read t 0x1021 2) ~f:(printf "RX %08x\n");
+  [%expect {|
+    RX 22221111
+    RX 00003333
     |}]
 ;;

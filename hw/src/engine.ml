@@ -6,7 +6,7 @@
    slot (FIFO pops and pushes, event flags, lane commands). [Engine_block]
    holds the four contexts and calls [step] once per clock.
 
-   Behavior follows docs/isa.md v1 exactly; section references below point
+   Behavior follows docs/isa.md v1.4 exactly; section references below point
    there. Clarifications made while building this are in isa.md section 8. *)
 
 open! Core
@@ -63,6 +63,13 @@ module Ctx = struct
     ; stalled : 'a (* the instruction at [pc] has issued and is stalled *)
     ; wcnt : 'a [@bits 16] (* WAIT ticks: ticks still to pass *)
     ; tcnt : 'a [@bits 16] (* WAIT timeout counter *)
+      (* LD and ST (isa.md 4.7). Between the issue tick and the completion tick,
+         {tcnt, wcnt} holds the ST value, then the word LD read. A WAIT and an
+         LD or ST are never in flight together, so they share these flops. *)
+    ; ldst : 'a (* an LD or ST has issued and waits for its completion tick *)
+    ; macc : 'a (* its memory access is due in the engine's next fetch clock *)
+    ; mop : 'a [@bits 20] (* bits 31:12 of that LD or ST *)
+    ; maddr : 'a [@bits 10] (* its memory address *)
     }
   [@@deriving hardcaml]
 end
@@ -94,7 +101,7 @@ module Lane_cmd = struct
     ; rx_n : 'a [@bits 6]
     ; mode_we : 'a
     ; mode : 'a [@bits 15]
-    ; crc_reset : 'a [@bits 2]
+    ; crc_reset : 'a [@bits 3] (* 0 TX, 1 RX, 2 preset B (v1.4) *)
     ; crc_emit : 'a
     ; line_we : 'a
     ; line : 'a [@bits 2]
@@ -133,9 +140,9 @@ module Decoded = struct
     let lane_sub = select instr 17 15 in
     let evt_action = select instr 17 16 in
     let wait_src = select instr 15 12 in
-    let reserved_op =
-      (op >=:. 13 &: (op <=:. 15)) |: (op >=:. 24 &: (op <=:. 29)) |: (op ==:. 31)
-    in
+    let reserved_op = op ==:. 15 |: (op >=:. 24 &: (op <=:. 29)) |: (op ==:. 31) in
+    let mem_reg = select instr 17 15 in
+    let mem_base = select instr 14 13 in
     { instr
     ; op_onehot = binary_to_onehot op
     ; n
@@ -148,6 +155,8 @@ module Decoded = struct
         |: (is op_lane &: (lane_sub >=:. 6))
         |: (is op_evt &: (evt_action ==:. 3))
         |: (is op_wait &: (wait_src >=:. 6))
+        |: (is op_ld &: (mem_reg >=:. 6 |: (mem_base ==:. 3)))
+        |: (is op_st &: (mem_reg ==:. 7 |: (mem_base ==:. 3)))
     }
   ;;
 end
@@ -314,10 +323,11 @@ let step
   in
   (* IN and autopush *)
   let in_src = select instr 17 15 in
+  let pins_rot = uresize (rotr_dyn sample cfg.in_base) 32 in
   let in_val =
     mux
       in_src
-      [ uresize (rotr_dyn sample cfg.in_base) 32
+      [ pins_rot
       ; uresize cur.x 32
       ; uresize cur.y 32
       ; zero 32
@@ -338,6 +348,33 @@ let step
   let ibits_in = mux2 (ibits_sum >:. 32) (c6 32) (sel_bottom ibits_sum 6) in
   let autopush_hit = cfg.autopush &: (ibits_in >=: threshold cfg.push_bits) in
   let in_stall = in_src ==:. in_lane &: (lane.rx_count <: n) |: (autopush_hit &: rx_full) in
+  (* LD and ST (isa.md 4.7). The issue tick computes the address and the ST
+     value and stalls; the engine block does the memory access in the
+     engine's next fetch clock. The completion tick (the next tick, with
+     [cur.ldst] set) writes the LD word and the index increment. *)
+  let mem_reg = select instr 17 15 in
+  let mem_base = select instr 14 13 in
+  let mem_inc = bit instr 12 in
+  let is_mem = is op_ld |: is op_st in
+  let mem_index =
+    mux mem_base [ zero 10; sel_bottom cur.x 10; sel_bottom cur.y 10; zero 10 ]
+  in
+  let st_val =
+    mux
+      mem_reg
+      [ uresize cur.x 32
+      ; uresize cur.y 32
+      ; cur.y @: cur.x
+      ; cur.osr
+      ; cur.isr
+      ; pins_rot
+      ; cycles
+      ; zero 32
+      ]
+  in
+  let ld_word = cur.tcnt @: cur.wcnt in
+  let inc_x = mem_inc &: (mem_base ==:. base_x) in
+  let inc_y = mem_inc &: (mem_base ==:. base_y) in
   (* PULL, PUSH *)
   let block = bit instr 17 in
   let stall =
@@ -347,6 +384,7 @@ let step
     |: (is op_pull &: block &: tx_empty)
     |: (is op_push &: block &: rx_full)
     |: (is op_lane &: (lane_sub ==:. lane_crc_emit) &: ~:(lane.crc_emit_ready))
+    |: (is_mem &: ~:(cur.ldst))
   in
   (* MOV *)
   let status16 =
@@ -443,6 +481,7 @@ let step
   let case o body = of_int ~width:5 o, body in
   let execute =
     [ nx.stalled <--. 0
+    ; nx.ldst <--. 0
     ; nx.delay <-- delay
     ; nx.pc <-- pc_adv
     ; switch
@@ -549,7 +588,7 @@ let step
                  lane_sub
                  [ of_int ~width:3 lane_sel, [ nx.lsel <-- bit instr 0 ]
                  ; of_int ~width:3 lane_mode, [ lc.mode_we <--. 1; lc.mode <-- select instr 14 0 ]
-                 ; of_int ~width:3 lane_crc_reset, [ lc.crc_reset <-- select instr 1 0 ]
+                 ; of_int ~width:3 lane_crc_reset, [ lc.crc_reset <-- select instr 2 0 ]
                  ; of_int ~width:3 lane_crc_emit, [ lc.crc_emit <--. 1 ]
                  ; of_int ~width:3 lane_line, [ lc.line_we <--. 1; lc.line <-- select instr 1 0 ]
                  ; of_int ~width:3 lane_rx_arm, [ lc.rx_arm <--. 1 ]
@@ -567,6 +606,26 @@ let step
          ; case
              op_halt
              [ nx.state <--. state_halted; nx.pc <-- cur.pc; nx.delay <--. 0 ]
+         ; (* Completion ticks. The increment comes first, so a loaded value
+              wins over it (isa.md 4.7). *)
+           case
+             op_ld
+             [ when_ inc_x [ nx.x <-- cur.x +:. 1 ]
+             ; when_ inc_y [ nx.y <-- cur.y +:. 1 ]
+             ; switch
+                 mem_reg
+                 [ of_int ~width:3 mem_x, [ nx.x <-- sel_bottom ld_word 16 ]
+                 ; of_int ~width:3 mem_y, [ nx.y <-- sel_bottom ld_word 16 ]
+                 ; ( of_int ~width:3 mem_xy
+                   , [ nx.x <-- sel_bottom ld_word 16; nx.y <-- select ld_word 31 16 ] )
+                 ; of_int ~width:3 mem_osr, [ nx.osr <-- ld_word; nx.osr_bits <--. 32 ]
+                 ; of_int ~width:3 mem_isr, [ nx.isr <-- ld_word; nx.isr_bits <--. 32 ]
+                 ; of_int ~width:3 ld_pc, [ nx.pc <-- sel_bottom ld_word 10 ]
+                 ]
+             ]
+         ; case
+             op_st
+             [ when_ inc_x [ nx.x <-- cur.x +:. 1 ]; when_ inc_y [ nx.y <-- cur.y +:. 1 ] ]
          ]
          @ List.map
              [ op_add; op_sub; op_and; op_or; op_xor; op_shl; op_shr; op_cmp ]
@@ -624,6 +683,16 @@ let step
                                     (is op_wait)
                                     [ when_ (wait_src ==:. wait_ticks) [ nx.wcnt <-- remaining -:. 1 ]
                                     ; when_ tmo_en [ nx.tcnt <-- tc -:. 1 ]
+                                    ]
+                                ; (* LD or ST issue tick *)
+                                  when_
+                                    is_mem
+                                    [ nx.ldst <--. 1
+                                    ; nx.macc <--. 1
+                                    ; nx.mop <-- select instr 31 12
+                                    ; nx.maddr <-- mem_index +: addr
+                                    ; nx.tcnt <-- select st_val 31 16
+                                    ; nx.wcnt <-- select st_val 15 0
                                     ]
                                 ]
                                 execute

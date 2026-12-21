@@ -64,7 +64,7 @@ READ:  0x02, ADDR[15:8], ADDR[7:0], 0x00 (turnaround), then D0, D1, ... on MISO,
 | `0x21` | `RX_FIFO` | R | Pop a word from the engine's RX FIFO; an empty FIFO returns 0. Does not auto-increment. The word is popped on the SCK rising edge where the host samples its first bit, so a frame that ends before that edge pops nothing, even though the interface fetched the word early (B-01) |
 | `0x22` | `FIFO_STATUS` | R | 1:0 TX level, 3:2 RX level, 4 TX full, 5 RX empty |
 
-The pop happens when the word is fetched (during the turnaround or the previous word's last byte), so ending a frame early can lose one popped word. The host driver reads `FIFO_STATUS` first and reads exactly that many words.
+The interface fetches each read word early, during the turnaround or the previous word's last byte, but for `RX_FIFO` that fetch only looks at the head. The word leaves the FIFO on the SCK rising edge where the host samples its first bit (B-01). A frame that ends before that edge leaves the word in the FIFO, so ending a frame early loses no data. The host driver still reads `FIFO_STATUS` first and reads exactly that many words, because an empty FIFO returns 0.
 
 ### 3.3 Global registers (`0x1400 + offset`)
 

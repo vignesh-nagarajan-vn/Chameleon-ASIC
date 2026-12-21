@@ -1,0 +1,52 @@
+c[?7l[2J[0mSeaBIOS (version 1.17.0-debian-1.17.0-1ubuntu1)
+
+
+iPXE (https://ipxe.org) 00:03.0 CA00 PCI2.10 PnP PMM+1EFC8B80+1EF08B80 CA00
+Press Ctrl-B to configure iPXE (PCI 00:03.0)...                                                                               
+
+
+Booting from ROM...
+c[?7l[2JG5: waiting for the redirected device
+G5: ---- dmesg (usb, hid, input) ----
+[    3.968344] ACPI: bus type USB registered
+[    5.174093] pci 0000:00:04.0: quirk_usb_early_handoff+0x0/0x180 took 62208 usecs
+[    5.573275] input: Power Button as /devices/platform/LNXPWRBN:00/input/input0
+[    6.302772] uhci_hcd 0000:00:04.0: new USB bus registered, assigned bus number 1
+[    6.403400] usb usb1: New USB device found, idVendor=1d6b, idProduct=0001, bcdDevice= 7.00
+[    6.403663] usb usb1: New USB device strings: Mfr=3, Product=2, SerialNumber=1
+[    6.403729] usb usb1: Product: UHCI Host Controller
+[    6.403787] usb usb1: Manufacturer: Linux 7.0.0-14-generic uhci_hcd
+[    6.403831] usb usb1: SerialNumber: 0000:00:04.0
+[    6.432881] hub 1-0:1.0: USB hub found
+[    6.540470] input: AT Translated Set 2 keyboard as /devices/platform/i8042/serio0/input/input1
+[    6.700465] usb 1-1: new low-speed USB device number 2 using uhci_hcd
+[    6.906362] usb 1-1: New USB device found, idVendor=1209, idProduct=0001, bcdDevice= 1.00
+[    6.906497] usb 1-1: New USB device strings: Mfr=1, Product=2, SerialNumber=0
+[    6.906527] usb 1-1: Product: Chameleon USB LS keyboard (spike)
+[    6.906551] usb 1-1: Manufacturer: Chameleon
+[    9.194116] hid: raw HID events driver (C) Jiri Kosina
+[    9.280400] usbhid: USB HID core driver
+[    9.321805] input: Chameleon Chameleon USB LS keyboard (spike) as /devices/pci0000:00/0000:00:04.0/usb1/1-1/1-1:1.0/0003:1209:0001.0001/input/input3
+[    9.386247] hid-generic 0003:1209:0001.0001: input,hidraw0: USB HID v1.11 Keyboard [Chameleon Chameleon USB LS keyboard (spike)] on usb-0000:00:04.0-1/input0
+G5: ---- sysfs ----
+1-1 1209:0001 speed=1.5 Chameleon USB LS keyboard (spike)
+G5: ---- key events on the keyboard (6 s) ----
+event0: Power Button
+event1: AT Translated Set 2 keyboard
+event2: Chameleon Chameleon USB LS keyboard (spike)
+Terminated
+G5: 1296 bytes of input events
+G5 key code 35 down
+G5 key code 35 up
+G5 key code 23 down
+G5 key code 23 up
+G5 key code 28 down
+G5 key code 28 up
+G5 key code 35 down
+G5 key code 35 up
+G5 key code 23 down
+G5 key code 23 up
+G5 key code 28 down
+G5 key code 28 up
+G5: done
+[   22.326308] reboot: Power down

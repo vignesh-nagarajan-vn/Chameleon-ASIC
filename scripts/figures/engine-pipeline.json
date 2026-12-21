@@ -1,0 +1,11 @@
+{
+  "signal": [
+    {"name":"Clock", "wave":"p........"},
+    {"name":"Relative", "wave":"=========", "data":"s−2 s−1 s s+1 s+2 s+3 s+4 s+5 s+6"},
+    {"name":"SRAM", "wave":"4===3===4", "data":"E0 E1 E2 E3 Data E1 E2 E3 E0"},
+    {"name":"Decode", "wave":"=4===z===", "data":"E3 E0 E1 E2 E3 E1 E2 E3"},
+    {"name":"Execute", "wave":"==4===4==", "data":"E2 E3 E0 E1 E2 E3 E0 E1 E2"},
+    {"name":"E0", "wave":"4z4z3z4z4", "data":"Fetch Issue Data Done Next"}
+  ],
+  "config":{"hscale":2}
+}

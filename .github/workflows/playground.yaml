@@ -1,0 +1,49 @@
+name: Chameleon playground
+
+on:
+  workflow_dispatch:
+    inputs:
+      deploy:
+        description: Deploy to GitHub Pages after the owner has enabled it
+        type: boolean
+        default: false
+
+permissions:
+  contents: read
+
+jobs:
+  build:
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-node@v7
+        with:
+          node-version: 26
+      - uses: ocaml/setup-ocaml@v3
+        with:
+          ocaml-compiler: 5.3.0
+      - name: Install simulator dependencies
+        run: opam install -y dune.3.25.0 hardcaml.v0.17.1 core.v0.17.2 ppx_jane.v0.17.0 ppx_hardcaml.v0.17.1 js_of_ocaml.6.5.0 js_of_ocaml-compiler.6.5.0 zarith_stubs_js.v0.17.0
+      - name: Build the chip and assemble uart_tx
+        run: opam exec -- playground/build.sh
+      - name: Benchmark and compare every TX clock
+        run: |
+          node playground/bench.cjs
+          playground/test.sh
+      - uses: actions/upload-pages-artifact@v5
+        with:
+          path: playground/dist
+
+  deploy:
+    if: inputs.deploy
+    needs: build
+    runs-on: ubuntu-24.04
+    permissions:
+      pages: write
+      id-token: write
+    environment:
+      name: github-pages
+      url: ${{ steps.publish.outputs.page_url }}
+    steps:
+      - id: publish
+        uses: actions/deploy-pages@v5

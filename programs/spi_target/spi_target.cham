@@ -1,18 +1,33 @@
-; SPI mode 0 target, one 8-bit MSB-first word per selection.
+; SPI mode 0 target, any number of 8-bit MSB-first words per selection.
 ; Pins: SCK 0, MOSI 1, MISO 2, CS_N 3.
+; One TX FIFO word is the reply to one received byte; an empty FIFO sends 0xFF.
 .program spi_target
     set pindirs, 4, 0         ; release MISO before waiting for selection
+    set x, 0x0900             ; WAIT pattern: SCK (pin 0) and CS_N (pin 3) both low
 .wrap_target
-    pull block                ; preload reply before the controller selects us
-    wait 0 pin 3
+idle:
+    wait 0 pin 3              ; selection
     set pindirs, 4, 4         ; enable MISO after detecting selection
-    set x, 7
+next_byte:
+    mov osr, ~null            ; all ones: the reply if the host queued none
+    pull noblock              ; the host's reply for this byte, if any
+    set y, 7
 bitloop:
     out pins, 1               ; present next MISO bit while SCK is low
-    wait 1 pin 0
-    in pins, 1                ; sample MOSI
+clock:
+    wait 0 pattern            ; until SCK rises or CS_N is released
+    jmp pin 3, deselect
+    in pins, 1                ; sample MOSI; autopush after 8 bits
     wait 0 pin 0
-    jmp x--, bitloop
-    wait 1 pin 3              ; require deselection between words
+    jmp y--, bitloop
+    jmp next_byte
+deselect:
     set pindirs, 4, 0         ; release MISO after detecting deselection
+    mov isr, null             ; drop the bits of an unfinished byte
+    jmp osre, idle            ; no host reply was loaded for this byte
+    cmp y, 7
+    jmp !z, idle              ; the reply was partly sent: drop the rest
+    wait 0 pin 3              ; keep the unsent reply for the next selection;
+    set pindirs, 4, 4         ; its first bit is still on the MISO latch
+    jmp clock
 .wrap

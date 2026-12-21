@@ -467,19 +467,8 @@ def test_alu(name, a, b, use_reg, c_in):
     assert eng.x == (a if name == 'cmp' else r)
 
 
-# ------------------------------------------------------------ lanes (stub)
-
-def test_lane_out_in_and_status():
-    m, eng = make('set x, 0xA5\nmov osr, x\nout lane, 8\nin lane, 8\nhalt\n',
-                  in_right=0)
-    lane = m.lanes[0]
-    m.run(40)
-    assert lane.drain_tx() == [1, 0, 1, 0, 0, 1, 0, 1]
-    assert eng.stalled
-    lane.feed_rx([1, 1, 0, 0, 0, 0, 0, 0])
-    m.run(8)
-    assert eng.isr == 0x03 and eng.status == model.HALTED
-
+# ------------------------------------------------------------ lanes
+# Full lane behavior is in test_lane.py.
 
 def test_lane_select_and_jmp_lane():
     m, eng = make('lane sel 1\njmp lane 0, 3\nhalt\nset x, 1\nhalt\n')
@@ -693,6 +682,21 @@ def test_resume_mid_stall_reevaluates():
     assert eng.x == 0x5A
 
 
+def test_pulse_in_the_consuming_slot_stays_pending():
+    # V-38 (RTL, lockstep seed 4): a resume pulsed in clock 10 is consumed
+    # in slot clock 12; a second resume pulsed in clock 12 itself sets the
+    # flag again and acts in slot 16, so the halted engine re-evaluates its
+    # HALT at 20, not 16.
+    m, eng = make('halt\n')
+    m.run(9)
+    assert eng.status == model.HALTED
+    m.run(1)                     # now at clock 10
+    m.resume(0)                  # s = 12
+    m.run(2)
+    m.resume(0)                  # pulse in slot clock 12: acts at 16
+    assert issue_clocks(m, eng, 12) == [20]
+
+
 def _pending_commands(first, second, gap=1):
     """Pulse two commands into a STOPPED engine 0 before slot clock 4."""
     m = model.Model()
@@ -764,7 +768,7 @@ def test_r16_resume_reevaluates_halt_illegal_and_stack():
     m.resume(0)
     m.run(12)
     assert eng.status == model.STACK and eng.ticks == t + 1 and eng.x == 3
-    m, eng = make('.word 0x68000000\n')
+    m, eng = make('.word 0x78000000\n')   # opcode 15, reserved
     m.run(20)
     t = eng.ticks
     m.stop(0)

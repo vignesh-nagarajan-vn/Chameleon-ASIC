@@ -51,7 +51,7 @@ let create () =
 
 let cfg t addr v =
   set t.i.cfg_we 1 1;
-  set t.i.cfg_addr 3 addr;
+  set t.i.cfg_addr 4 addr;
   t.i.cfg_data := Bits.of_int64 ~width:32 (Int64.of_int v);
   cycle t;
   set t.i.cfg_we 1 0
@@ -67,7 +67,7 @@ let pulse t f =
 let mode t m = pulse t (fun c -> set c.mode_we 1 1; set c.mode 15 m)
 let line t s = pulse t (fun c -> set c.line_we 1 1; set c.line 2 s)
 let emit t = pulse t (fun c -> set c.crc_emit 1 1)
-let crc_reset t which = pulse t (fun c -> set c.crc_reset 2 which)
+let crc_reset t which = pulse t (fun c -> set c.crc_reset 3 which)
 let arm t = pulse t (fun c -> set c.rx_arm 1 1)
 
 let status t = geti t.o.status.status

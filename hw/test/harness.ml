@@ -155,6 +155,22 @@ let write_word t ~addr w =
   set t.i.pm_we 0
 ;;
 
+(* One host read of program memory; waits for the port. The word is on
+   [pm_rdata] in the clock after the grant. *)
+let read_word t ~addr =
+  set t.i.pm_re 1;
+  set t.i.pm_addr addr;
+  let rec go n =
+    if n > 64 then failwith "program read never acknowledged";
+    cycle t;
+    if geti t.ob.core.pm_ack = 0 then go (n + 1)
+  in
+  go 0;
+  set t.i.pm_re 0;
+  cycle t;
+  Bits.to_int !(t.ob.core.pm_rdata)
+;;
+
 let load t ?(addr = 0) words =
   List.iteri words ~f:(fun k w -> write_word t ~addr:(addr + k) w)
 ;;

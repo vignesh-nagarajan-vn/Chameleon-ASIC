@@ -13,7 +13,7 @@ module I = struct
     ; clear : 'a
     ; lcfg_we : 'a
     ; lcfg_lane : 'a
-    ; lcfg_addr : 'a [@bits 3]
+    ; lcfg_addr : 'a [@bits 4]
     ; lcfg_data : 'a [@bits 32]
     ; cmd : 'a Lane_cmd.t [@rtlprefix "lc_"]
     ; rx_p : 'a [@bits 2]

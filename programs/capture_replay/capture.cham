@@ -1,0 +1,19 @@
+; Capture: four 8-pin samples per word, one sample every 4 ticks, into the
+; shared program memory with ST (v1.4). Trigger: engine input 0 reads low.
+; TX word: (words - 1) << 16 | buffer address.
+; Config: IN_BASE = first pin, IN_RIGHT = 0, OUT_RIGHT = 0, PULL_BITS = 32.
+; The first sample of a word is in bits 31:24.
+.program capture
+    pull block
+    out x, 16                  ; words to store, minus one
+    out y, 16                  ; buffer address
+    wait 0 pin 0               ; trigger
+sample:
+    in pins, 8 [3]             ; samples at t, t + 4, t + 8, t + 12
+    in pins, 8 [3]
+    in pins, 8 [3]
+    in pins, 8
+    st isr, [y++]              ; two ticks
+    jmp x--, sample            ; next word's first sample at t + 16
+    evt irq 1                  ; tell the host the buffer is full
+    halt

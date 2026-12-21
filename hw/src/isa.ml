@@ -17,6 +17,8 @@ let op_pull = 9
 let op_push = 10
 let op_lane = 11
 let op_evt = 12
+let op_ld = 13
+let op_st = 14
 let op_add = 16
 let op_sub = 17
 let op_and = 18
@@ -108,6 +110,19 @@ let lane_crc_reset = 2
 let lane_crc_emit = 3
 let lane_line = 4
 let lane_rx_arm = 5
+
+(* LD and ST (v1.4, isa.md 4.7): registers 17:15, base 14:13, inc 12 *)
+let mem_x = 0
+let mem_y = 1
+let mem_xy = 2
+let mem_osr = 3
+let mem_isr = 4
+let ld_pc = 5
+let st_pins = 5
+let st_cycles = 6
+let base_abs = 0
+let base_x = 1
+let base_y = 2
 
 (* EVT actions, bits 17:16 *)
 let evt_sig = 0

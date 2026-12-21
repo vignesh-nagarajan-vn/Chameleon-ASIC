@@ -1,0 +1,6 @@
+(executable
+ (name bench)
+ (modes native js wasm)
+ (libraries core hardcaml chameleon_hw zarith_stubs_js)
+ (preprocess
+  (pps ppx_jane)))

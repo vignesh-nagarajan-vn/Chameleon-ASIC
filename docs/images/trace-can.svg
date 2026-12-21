@@ -1,0 +1,41 @@
+<svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" viewBox="0 0 800 213" font-family="Arial, sans-serif" fill="#172d46">
+<title>CAN transmit   /   500,000 bit/s   ·   header and payload</title><rect width="800" height="213" fill="white"/>
+<text x="24" y="34" text-anchor="start" fill="#172d46" font-size="22" font-weight="bold">CAN transmit   /   500,000 bit/s   ·   header and payload</text>
+<text x="24" y="58" text-anchor="start" fill="#46596d" font-size="15" font-weight="normal">chip_can_tx   /   sigrok can   /   elapsed time (µs)</text>
+<rect x="138.29" y="78" width="102.8" height="93" fill="#edf4fb"/>
+<rect x="138.29" y="78" width="102.8" height="3" fill="#255aa1"/>
+<rect x="269.12" y="78" width="37.39" height="93" fill="#e3f6f1"/>
+<rect x="269.12" y="78" width="37.39" height="3" fill="#007666"/>
+<rect x="306.51" y="78" width="84.11" height="93" fill="#edf4fb"/>
+<rect x="306.51" y="78" width="84.11" height="3" fill="#255aa1"/>
+<rect x="390.62" y="78" width="84.11" height="93" fill="#e3f6f1"/>
+<rect x="390.62" y="78" width="84.11" height="3" fill="#007666"/>
+<rect x="474.73" y="78" width="84.11" height="93" fill="#edf4fb"/>
+<rect x="474.73" y="78" width="84.11" height="3" fill="#255aa1"/>
+<rect x="558.84" y="78" width="74.76" height="93" fill="#e3f6f1"/>
+<rect x="558.84" y="78" width="74.76" height="3" fill="#007666"/>
+<rect x="633.6" y="78" width="84.11" height="93" fill="#edf4fb"/>
+<rect x="633.6" y="78" width="84.11" height="3" fill="#255aa1"/>
+<text x="189.69" y="101" text-anchor="middle" fill="#255aa1" font-size="15" font-weight="bold">ID 0x123</text>
+<text x="287.815" y="101" text-anchor="middle" fill="#007666" font-size="13" font-weight="bold">DLC 5</text>
+<text x="348.565" y="101" text-anchor="middle" fill="#255aa1" font-size="15" font-weight="bold">0x00</text>
+<text x="432.675" y="101" text-anchor="middle" fill="#007666" font-size="15" font-weight="bold">0x0F</text>
+<text x="516.7850000000001" y="101" text-anchor="middle" fill="#255aa1" font-size="15" font-weight="bold">0xF0</text>
+<text x="596.22" y="101" text-anchor="middle" fill="#007666" font-size="15" font-weight="bold">0xA5</text>
+<text x="675.655" y="101" text-anchor="middle" fill="#255aa1" font-size="15" font-weight="bold">0x80</text>
+<text x="24" y="136" text-anchor="start" fill="#172d46" font-size="15" font-weight="bold">TX</text>
+<path d="M90.0 118H128.94V145H156.98V118H166.32V145H185.01V118H194.36V145H222.4V118H241.09V145H278.47V118H287.82V145H297.16V118H306.51V145H353.24V118H362.58V145H409.31V118H418.65V145H437.35V118H484.07V145H493.42V118H521.46V145H558.84V118H568.18V145H577.53V118H586.88V145H605.57V118H614.91V145H624.26V118H642.95V145H689.68V118H699.02V145H745.75V118H764.44V145H766.0" stroke="#172d46" stroke-width="2" fill="none"/>
+<path d="M90 171h676" stroke="#91a0af" stroke-width="1" fill="none"/>
+<path d="M90.0 171v6" stroke="#91a0af" stroke-width="1" fill="none"/>
+<text x="90.0" y="195" text-anchor="middle" fill="#172d46" font-size="13" font-weight="normal">0.00</text>
+<path d="M225.2 171v6" stroke="#91a0af" stroke-width="1" fill="none"/>
+<text x="225.2" y="195" text-anchor="middle" fill="#172d46" font-size="13" font-weight="normal">28.93</text>
+<path d="M360.4 171v6" stroke="#91a0af" stroke-width="1" fill="none"/>
+<text x="360.4" y="195" text-anchor="middle" fill="#172d46" font-size="13" font-weight="normal">57.86</text>
+<path d="M495.6 171v6" stroke="#91a0af" stroke-width="1" fill="none"/>
+<text x="495.6" y="195" text-anchor="middle" fill="#172d46" font-size="13" font-weight="normal">86.80</text>
+<path d="M630.8 171v6" stroke="#91a0af" stroke-width="1" fill="none"/>
+<text x="630.8" y="195" text-anchor="middle" fill="#172d46" font-size="13" font-weight="normal">115.73</text>
+<path d="M766.0 171v6" stroke="#91a0af" stroke-width="1" fill="none"/>
+<text x="766.0" y="195" text-anchor="middle" fill="#172d46" font-size="13" font-weight="normal">144.66</text>
+</svg>

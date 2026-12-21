@@ -79,3 +79,16 @@ let alu op ?delay ?side ~dst_y src =
   in
   enc ?delay ?side op (((if dst_y then 1 else 0) lsl 17) lor (kind lsl 16) lor v)
 ;;
+
+(* LD and ST (v1.4, isa.md 4.7): [~base] is [base_abs], [base_x] or [base_y]. *)
+let mem op ?delay ?side ?(inc = false) ?(base = base_abs) reg off =
+  assert (off >= 0 && off < 1024);
+  enc
+    ?delay
+    ?side
+    op
+    ((reg lsl 15) lor (base lsl 13) lor ((if inc then 1 else 0) lsl 12) lor off)
+;;
+
+let ld = mem op_ld
+let st = mem op_st

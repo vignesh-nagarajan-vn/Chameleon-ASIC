@@ -1,19 +1,55 @@
 # i2c_target
 
-Accepts one-byte I2C writes addressed to 7-bit address `0x50`. The program
-ACKs a matching write address and the data byte, then pushes the byte in bits
-7:0 of an RX FIFO word. Other address bytes, including reads, are ignored
-until a STOP. Both lines require external pull-ups. Engine pin 0 is SCL and
-pin 1 is SDA. SDA is only pulled low or released; the program never drives
-it high. It never drives SCL.
+An I2C target at 7-bit address `0x50`: writes of any length, reads, and
+repeated START. Engine pin 0 is SCL and pin 1 is SDA, and both need
+external pull-ups. The program keeps both output latches low and only pulls
+a line low or releases it; it never drives a line high.
 
-Configure `DIV = 0x100`, `IN_BASE = 1`, `IN_RIGHT = 0`, and `AUTOPUSH = 0`.
-The address is a literal in the program and can be changed by assembling a
-modified copy. The controller must provide enough time for input synchronizers
-and engine instructions; the tests use at least 80 chip clocks for each high
-and low half-cycle. Higher rates and timing margins are not characterized.
+Configure `DIV = 0x100`, `IN_BASE = 1`, `IN_RIGHT = 0`, `AUTOPUSH = 0`,
+`OUT_BASE = 1`, `OUT_RIGHT = 0`, and `PULL_BITS = 8`. The address is a
+literal in the program (`0xa0` and `0xa1` in the two `cmp` lines) and can be
+changed by assembling a modified copy.
 
-This is a minimal example. It expects one data byte and a STOP, does not
-support reads, repeated START, or multiple data bytes, and does not detect
-an aborted transfer. It ACKs before pushing to the RX FIFO; a full FIFO can
-stall the target and cause it to miss the STOP. The host must drain it in time.
+**RX FIFO words.**
+
+| Word | Meaning |
+|---|---|
+| `0x1nn` | First data byte `nn` after the write address (for example a register pointer) |
+| `0x0nn` | A later data byte of the same write |
+| `0x200` | The controller addressed a read; queue the bytes to send |
+
+**Reads.** After it ACKs a read address, the target pushes `0x200`. Before
+every byte it sends, it holds SCL low (clock stretching) until the TX FIFO has
+a byte, so the host can answer at its own pace. A combined transfer such as
+"write register pointer, repeated START, read" therefore works: the host sees
+`0x1nn` with the pointer, then `0x200`, and queues the bytes from that
+register. The read ends when the controller NACKs a byte; the target then
+releases SDA and waits for the next START.
+
+**Writes.** Every byte is ACKed. If the RX FIFO is full, the target holds SCL
+low after the byte until the host drains it, so no byte is lost. It holds
+SCL only then, so a host that keeps up never sees stretching on writes.
+
+**START and STOP detection.** In the first bit of each written byte and while
+idle, the program waits on a pattern of both lines, so it sees a STOP or a
+repeated START wherever the specification allows one. It does not check for
+them in the middle of a byte or during reads, where a correct controller does
+not send them. Addresses other than `0x50` are not acknowledged, and the
+target waits for the next START.
+
+Tests use at least 80 chip clocks for each high and low half-cycle of SCL.
+Higher rates and timing margins have not been characterized. The program does
+not support 10-bit addresses, general call, or arbitration.
+
+**Changed on 2026-12-21.** Before, the program took one-byte writes only
+and pushed the byte as `0x0nn`. Now the first byte of each write has bit 8
+set (`0x1nn`), later bytes are `0x0nn`, and `0x200` announces a read. It
+also needs `OUT_BASE`, `OUT_RIGHT` and `PULL_BITS`, which the old program
+did not use. A host that read bits 7:0 of every word must now look at bits
+9:8 first (`chameleon.host.i2c_target_event`).
+
+Tests: [test_i2c_target_chip.py](../../test/test_i2c_target_chip.py) through
+the chip pins, with a controller model written from the I2C specification
+([test/i2c_bus.py](../../test/i2c_bus.py)) and sigrok's `i2c` decoder
+checking every START, repeated START, address, byte, ACK and STOP; model
+tests in [tools/tests/test_i2c_target.py](../../tools/tests/test_i2c_target.py).

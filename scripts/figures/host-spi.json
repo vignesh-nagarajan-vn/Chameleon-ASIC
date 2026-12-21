@@ -1,0 +1,12 @@
+{
+  "signal": [
+    {"name":"Byte", "wave":"z========z", "data":"Cmd High Low +1 +2 +3 +4 +5"},
+    {"name":"READ CS_N", "wave":"10.......1"},
+    {"name":"MOSI", "wave":"z4443x...z", "data":"0x02 Addr Addr 0x00"},
+    {"name":"MISO", "wave":"0x...55550", "data":"31:24 23:16 15:8 7:0"},
+    {},
+    {"name":"WRITE CS_N", "wave":"10......1."},
+    {"name":"MOSI", "wave":"z4445555z.", "data":"0x01 Addr Addr 31:24 23:16 15:8 7:0"}
+  ],
+  "config":{"hscale":2}
+}

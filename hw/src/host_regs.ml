@@ -15,7 +15,8 @@ open! Core
 open! Hardcaml
 open! Signal
 
-let id = 0x4348_0001
+(* "CH" and interface version 2: the v1.4 chip (host-interface.md 3.3, D-28). *)
+let id = 0x4348_0002
 let pm_tries = 4
 
 (* The engine block inputs this map drives. *)
@@ -215,8 +216,9 @@ let create
   let in_lane = select addr 15 8 ==:. 0x12 in
   { host
   ; xbar_we = wr &: in_xbar
-  ; lcfg_we = wr &: in_lane &: (select addr 6 3 ==:. 0)
+  ; (* LCFG0-LCFG12; the lane ignores 7 and 13 to 15 (host-interface.md 3.5) *)
+    lcfg_we = wr &: in_lane &: (select addr 6 4 ==:. 0)
   ; lcfg_lane = bit addr 7
-  ; lcfg_addr = select addr 2 0
+  ; lcfg_addr = select addr 3 0
   ; rvalid; rdata; irq = reduce ~f:( |: ) (bits_lsb (eb.irq &: irq_mask)) }
 ;;

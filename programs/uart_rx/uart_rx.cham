@@ -1,11 +1,21 @@
-; UART receive, 8 data bits, LSB first. One tick is one quarter of a bit.
-; Input is engine pin 0. IN_RIGHT = 1, IN_BASE = 0, AUTOPUSH = 1, PUSH_BITS = 32.
+; UART receive, 8 data bits, LSB first, with stop-bit check. One tick is one
+; quarter of a bit. Input is engine pin 0.
+; IN_RIGHT = 1, IN_BASE = 0, AUTOPUSH = 1, PUSH_BITS = 32.
+; RX word: bits 7:0 data, bit 8 set when the stop bit was low (framing error).
 .program uart_rx
 .wrap_target
-    wait 0 pin 0            ; detect the start bit
-    set x, 7 [4]            ; first data sample 6 ticks after detection
+start:
+    wait 0 pin 0            ; detect the start bit at tick t
+    set x, 6 [4]            ; first data sample at t + 6
 bitloop:
-    in pins, 1 [2]          ; sample at one-bit intervals
+    in pins, 1 [2]          ; data bits 0 to 6, one bit apart
     jmp x--, bitloop
-    in null, 24             ; align byte and autopush in the same tick
-.wrap
+    in pins, 1 [2]          ; data bit 7 at t + 34
+    jmp !pin 0, framing     ; stop bit at t + 37, a quarter bit in
+    in null, 24             ; byte to bits 7:0, bit 8 clear, autopush
+.wrap                       ; next start detection from t + 39
+framing:
+    in x, 1                 ; X is 0xFFFF after the loop: bit 8 set
+    in null, 23             ; byte to bits 7:0, autopush
+    wait 1 pin 0            ; a break holds the line low: wait for idle
+    jmp start

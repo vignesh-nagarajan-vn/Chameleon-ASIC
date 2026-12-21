@@ -25,11 +25,18 @@ Clock model (architecture.md sections 2 and 5):
 Command and host-access details follow rulings R14 to R19 (ISA v1.2,
 decision D-21).
 
-Lanes are a stub (`LaneStub`) with the documented status bits and queue
-interfaces; full lane modeling comes later.
+Lanes are modeled in `lane.py` (architecture.md section 4). An engine reads
+a lane's registers as they were after the previous clock and its lane
+commands act at the end of its slot clock.
+
+ISA v1.4 (decision D-28): `LD` and `ST` (isa.md 4.7) use the engine's own
+fetch clock: the model fetches engine e's next word in clock s - 2 for slot
+s, and an `LD` or `ST` issued in slot s accesses memory in clock s + 2
+instead of a fetch.
 """
 
 from . import isa
+from .lane import Lane
 
 MASK16 = 0xFFFF
 MASK32 = 0xFFFFFFFF
@@ -74,9 +81,11 @@ class EngineConfig:
         self.side_count = 0
         self.out_base = 0
         self.in_base = 0
+        self.codes = None   # (PULL_BITS, PUSH_BITS) codes as last written
         self.update(**kw)
 
     def update(self, **kw):
+        self.codes = None
         for k in kw:
             if k not in self.FIELDS:
                 raise ValueError('unknown engine config %r' % k)
@@ -106,84 +115,6 @@ class EngineConfig:
         self.update(**prog.config())
 
 
-class LaneStub:
-    """Lane placeholder: queues and status bits only (architecture.md 4).
-
-    The TX queue only drains when a test calls `drain_tx`; RX bits arrive
-    only through `feed_rx`. CRC values are whatever the test sets.
-    """
-
-    TX_CAP = 32
-    RX_CAP = 32
-
-    def __init__(self):
-        self.mode = 0
-        self.line = 0
-        self.txq = []          # bits, first to send at index 0
-        self.rxq = []          # bits, first received at index 0
-        self.crc_width = 16
-        self.crc_tx_out = 0    # TX CRC after reflection and final XOR
-        self.crc_rx_out = 0    # RX CRC after reflection and final XOR
-        self.crc_resets = []   # log of `lane crc reset` arguments
-        self.rx_arms = 0
-        self.flags = 0         # SYNC .. CRC_OK, set by tests
-
-    # engine side
-    def tx_room(self, n):
-        return len(self.txq) + n <= self.TX_CAP
-
-    def push_tx(self, value, n):
-        for i in range(n):
-            self.txq.append((value >> i) & 1)
-
-    def rx_count(self):
-        return len(self.rxq)
-
-    def peek_rx(self, n):
-        v = 0
-        for i in range(n):
-            v |= self.rxq[i] << i
-        return v
-
-    def pop_rx(self, n):
-        v = self.peek_rx(n)
-        del self.rxq[:n]
-        return v
-
-    def crc_reset(self, which):
-        self.crc_resets.append(which)
-
-    def crc_emit(self):
-        self.push_tx(self.crc_tx_out, self.crc_width)
-
-    def rx_arm(self):
-        self.rxq = []
-        self.flags &= ~((1 << SYNC) | (1 << STUFF_ERR))
-        self.rx_arms += 1
-
-    def status(self):
-        s = self.flags & ~0x07
-        if not self.txq:
-            s |= 1 << TX_IDLE
-        if self.tx_room(8):
-            s |= 1 << TX_READY
-        if len(self.rxq) >= 8:
-            s |= 1 << RX_AVAIL
-        return s & 0xFF
-
-    # test side
-    def drain_tx(self, n=None):
-        n = len(self.txq) if n is None else n
-        out = self.txq[:n]
-        del self.txq[:n]
-        return out
-
-    def feed_rx(self, bits):
-        for b in bits:
-            if len(self.rxq) < self.RX_CAP:
-                self.rxq.append(b & 1)
-
-
 class Engine:
     """One engine context: architectural state plus timing state."""
 
@@ -200,7 +131,7 @@ class Engine:
         self.tx = []
         self.rx = []
         self.status = STOPPED
-        self.cmds = {}         # pending host commands: name -> pulse clock
+        self.cmds = {}         # pending host commands: name -> pulse clocks
         self.ticks = 0         # ticks seen (for tests)
         self.issues = 0        # instructions issued (for tests)
         self.out = 0           # chip reset clears pins (R17)
@@ -241,17 +172,23 @@ class Engine:
         self.cur = None        # decoded instruction being executed
         self.wait_tmo = 0
         self.wait_cnt = 0
+        # LD and ST in flight (isa.md 4.7): the access of clock s + 2 and
+        # the word an LD read, held until the completion tick.
+        self.mem_req = None     # (kind, addr, value) for clock s + 2
+        self.mem_word = 0
+        self.mem_addr = 0
+        self.mem_busy = False   # between the issue and completion ticks
 
     def command(self, name, clock):
         """Record a host command pulse in `clock` (see Model.command).
 
         R15: each command has its own pending flag; a repeated pulse keeps
-        the flag set.
+        the flag set. V-38: a pulse in the slot clock that consumes the
+        flag sets it again, for the next slot.
         """
         if name not in COMMANDS:
             raise ValueError('unknown engine command %r' % name)
-        if name not in self.cmds:
-            self.cmds[name] = clock
+        self.cmds.setdefault(name, []).append(clock)
 
     def _due_command(self, clock):
         """The command that takes effect in this slot clock, or None.
@@ -260,11 +197,15 @@ class Engine:
         slot clock waits for the next). R15: start wins over stop, which
         wins over resume. V-21: all due flags clear, losers included.
         """
-        due = [n for n in self.cmds if self.cmds[n] < clock]
+        due = [n for n in self.cmds if min(self.cmds[n]) < clock]
         if not due:
             return None
         for n in due:
-            del self.cmds[n]
+            later = [c for c in self.cmds[n] if c >= clock]
+            if later:
+                self.cmds[n] = later[:1]
+            else:
+                del self.cmds[n]
         for n in COMMANDS:          # priority order: start, stop, resume
             if n in due:
                 return n
@@ -320,12 +261,24 @@ class Engine:
                 # Trace: the first evaluation of the word at PC, faults
                 # included (V-23).
                 tr['issue'] = 1
-                d = isa.decode(self.m.mem[self.pc])
+                # The word fetched in clock s - 2 (architecture.md 2).
+                d = isa.decode(self.m.fetched[self.index])
                 if d['illegal'] is not None:
                     self._halt(ILLEGAL, d['illegal'])
                     return
                 self.cur = d
                 self.issues += 1
+            elif not self.mem_busy:
+                # V-44 (RTL): a stalled instruction is re-fetched (arch 2)
+                # and the word fetched now is evaluated, so an ST by another
+                # engine over a stalled instruction takes effect at once.
+                # It is not a new issue: no trace issue, no timeout reload.
+                # The completion tick of an LD or ST keeps its instruction.
+                d = isa.decode(self.m.fetched[self.index])
+                if d['illegal'] is not None:
+                    self._halt(ILLEGAL, d['illegal'])
+                    return
+                self.cur = d
             d = self.cur
             done = self._exec(d, issue)
             # R3: side-set is applied on every evaluation tick of the
@@ -532,6 +485,10 @@ class Engine:
             return True
         if name == 'lane':
             return self._lane(d)
+        if name in ('ld', 'st'):
+            # The access phase follows the instruction's own state, not
+            # the issue flag, so a re-fetched LD or ST starts with it (V-44).
+            return self._mem(d, not self.mem_busy)
         if name == 'evt':
             a, mask = d['action'], d['mask']
             if a == 0:
@@ -601,7 +558,7 @@ class Engine:
         need_pull = self.cfg.autopull and self.osr_bits == 0
         if need_pull and not self.tx:
             return False
-        if dst == 5 and not self.lane().tx_room(n):
+        if dst == 5 and self.lane().tx_room < n:
             return False
         if need_pull:
             self._load_osr(self.tx.pop(0))
@@ -643,9 +600,9 @@ class Engine:
         if src == 3:
             return 0
         if src == 4:
-            return self.lane().peek_rx(n)
+            return self.lane().rx_data & ((1 << n) - 1)
         if src == 5:
-            return self.lane().crc_rx_out & MASK32
+            return self.lane().crc_read() & MASK32
         if src == 6:
             return self.osr
         return self.m.cycle & MASK32
@@ -653,7 +610,7 @@ class Engine:
     def _in(self, d):
         n = d['n'] or 32
         src = d['src']
-        if src == 4 and self.lane().rx_count() < n:
+        if src == 4 and self.lane().rx_count < n:
             return False
         s = self._in_source(src, n) & ((1 << n) - 1)
         if self.cfg.in_right:
@@ -665,7 +622,7 @@ class Engine:
         if push and len(self.rx) >= FIFO_DEPTH:
             return False     # R2: nothing commits until the push can
         if src == 4:
-            self.lane().pop_rx(n)
+            self.lane().take_rx(n)
         if push:
             self.rx.append(isr)
             self.isr = 0
@@ -736,18 +693,81 @@ class Engine:
         if sub == 0:
             self.lsel = arg & 1
         elif sub == 1:
-            self.lane().mode = arg
+            self.lane().write_mode(arg)
         elif sub == 2:
-            self.lane().crc_reset(arg & 3)
+            # R6 (v1.4): bits 2:0, TX, RX and the preset select.
+            self.lane().crc_reset(arg & 7)
         elif sub == 3:
             lane = self.lane()
-            if not lane.tx_room(lane.crc_width):
+            # The CRC takes no queue room; only an earlier emit stalls it
+            # (isa.md 4.5).
+            if not lane.crc_emit_ready():
                 return False
             lane.crc_emit()
         elif sub == 4:
-            self.lane().line = arg & 3
+            self.lane().write_line(arg & 3)
         else:
             self.lane().rx_arm()
+        self._advance()
+        return True
+
+    def _mem(self, d, issue):
+        """LD and ST (isa.md 4.7): issue tick, then the completion tick."""
+        name, reg, base = d['name'], d['reg'], d['base']
+        if issue:
+            # Address and ST value from the state at the issue tick.
+            if base == 0:
+                addr = d['off']
+            else:
+                r = self.x if base == 1 else self.y
+                addr = (r + d['off']) & PC_MASK
+            self.mem_addr = addr
+            self.mem_busy = True
+            if name == 'ld':
+                self.mem_req = ('ld', addr, 0)
+            else:
+                if reg == 0:
+                    v = self.x
+                elif reg == 1:
+                    v = self.y
+                elif reg == 2:
+                    v = (self.y << 16) | self.x
+                elif reg == 3:
+                    v = self.osr
+                elif reg == 4:
+                    v = self.isr
+                elif reg == 5:
+                    v = self._in_source(0, 8)
+                else:
+                    v = self.m.cycle & MASK32
+                self.mem_req = ('st', addr, v & MASK32)
+            return False
+        # Completion tick: index increment first, so a loaded value of the
+        # same register wins (isa.md 4.7).
+        self.mem_busy = False
+        if base and d['inc']:
+            if base == 1:
+                self.x = (self.x + 1) & MASK16
+            else:
+                self.y = (self.y + 1) & MASK16
+        if name == 'ld':
+            w = self.mem_word
+            if reg == 0:
+                self.x = w & MASK16
+            elif reg == 1:
+                self.y = w & MASK16
+            elif reg == 2:
+                self.x = w & MASK16
+                self.y = (w >> 16) & MASK16
+            elif reg == 3:
+                self.osr = w
+                self.osr_bits = 32
+            elif reg == 4:
+                self.isr = w
+                self.isr_bits = 32
+            else:
+                self.pc = w & PC_MASK
+                return True
         self._advance()
         return True
 
@@ -833,13 +853,20 @@ class Model:
 
     def __init__(self):
         self.mem = [0] * isa.PROGRAM_WORDS
+        # Word fetched for each engine's next slot (clock s - 2).
+        self.fetched = [0, 0, 0, 0]
         self.flags = 0
         self.cycle = 0
         self.irqs = []
         # What the slot engine did in the last clock (arch 3.1 trace port).
         self.trace = {'tick': 0, 'issue': 0, 'retire': 0, 'engine': 0,
                       'pc': 0}
-        self.lanes = [LaneStub(), LaneStub()]
+        self.lanes = [Lane(0), Lane(1)]
+        self.lane_in = [(0, 0), (0, 0)]   # (rx_p, rx_n) per lane this clock
+        self._lane_cfg = []               # host lane config writes
+        self._cfg_writes = []             # host engine config writes
+        self._host_flag_bits = None       # (set, clear) for this clock
+        self.last_lane_cmds = []          # lane commands of the last clock
         self.engines = [Engine(self, e) for e in range(4)]
         self.pad_in = [0, 0, 0, 0]
         self._host_flags = None   # (value, mask) applied at the next clock
@@ -940,6 +967,66 @@ class Model:
         self._host_rx_pops[engine] = k + 1
         return eng.rx[k]
 
+    def lane_cfg(self, lane, addr, data):
+        """Host lane config write in clock `cycle`, acting at its end."""
+        self._lane_cfg.append((lane, addr, data))
+
+    def write_cfg_word(self, engine, addr, data):
+        """Engine config register write (architecture.md 3.1 layout)."""
+        cfg = self.engines[engine].cfg
+        data &= MASK32
+        if addr == 0:
+            cfg.entry = data & PC_MASK
+        elif addr == 1:
+            cfg.wrap_bottom = data & PC_MASK
+            cfg.wrap_top = (data >> 16) & PC_MASK
+        elif addr == 2:
+            cfg.div = data & 0xFFFFFF
+        else:
+            bits = {0: 32, 1: 8, 2: 16, 3: 32}
+            cfg.out_right = data & 1
+            cfg.in_right = (data >> 1) & 1
+            cfg.autopull = (data >> 2) & 1
+            cfg.autopush = (data >> 3) & 1
+            cfg.pull_bits = bits[(data >> 4) & 3]
+            cfg.push_bits = bits[(data >> 6) & 3]
+            cfg.side_base = (data >> 8) & 7
+            cfg.side_count = (data >> 12) & 3
+            cfg.out_base = (data >> 16) & 7
+            cfg.in_base = (data >> 20) & 7
+            # Code 3 also means 32; readback keeps the code as written
+            # (V-26).
+            cfg.codes = ((data >> 4) & 3, (data >> 6) & 3)
+
+    def cfg_write(self, engine, addr, data):
+        """Host config write in clock `cycle`, taking effect at its end
+        (architecture.md 3.1)."""
+        self._cfg_writes.append((engine, addr, data))
+
+    def host_flag_write(self, set_mask, clr_mask):
+        """`host_flag_set` and `host_flag_clr` in clock `cycle`
+        (architecture.md 3.1): a set from either side wins over a clear
+        from either side, engines see the change from the next clock."""
+        self._host_flag_bits = (set_mask & 0xFF, clr_mask & 0xFF)
+
+    def cfg_read_word(self, engine, addr):
+        """`cfg_rdata` (architecture.md 3.1): the register in the write
+        layout. PULL_BITS and PUSH_BITS of 32 read back as code 0."""
+        cfg = self.engines[engine].cfg
+        if addr == 0:
+            return cfg.entry
+        if addr == 1:
+            return cfg.wrap_bottom | cfg.wrap_top << 16
+        if addr == 2:
+            return cfg.div
+        code = {32: 0, 8: 1, 16: 2}
+        pull, push = cfg.codes or (code[cfg.pull_bits], code[cfg.push_bits])
+        return (cfg.out_right | cfg.in_right << 1 | cfg.autopull << 2
+                | cfg.autopush << 3 | pull << 4
+                | push << 6 | cfg.side_base << 8
+                | cfg.side_count << 12 | cfg.out_base << 16
+                | cfg.in_base << 20)
+
     # ------------------------------------------------------------ pins
     def pad_out(self, engine):
         """(out, oe) of the engine's 8 pins at the pads in clock `cycle`."""
@@ -952,7 +1039,31 @@ class Model:
         self._eng_set = self._eng_clr = 0
         self.trace = {'tick': 0, 'issue': 0, 'retire': 0, 'engine': e,
                       'pc': 0}
+        # Lane line inputs: SE0 status follows them in this clock (V-34).
+        for l in range(2):
+            self.lanes[l].present(*self.lane_in[l])
+        # Program memory port: this clock serves the engine whose slot is
+        # c + 2. Its LD or ST access if it issued one in slot c - 2, else
+        # its fetch (architecture.md 2 and 3.1, isa.md 4.7).
+        k = (c + 2) & 3
+        fe = self.engines[k]
+        if fe.mem_req is not None:
+            kind, addr, v = fe.mem_req
+            fe.mem_req = None
+            if kind == 'ld':
+                fe.mem_word = self.mem[addr]
+            else:
+                self.mem[addr] = v      # at the end of this clock
+        else:
+            self.fetched[k] = self.mem[fe.pc]
         self.engines[e].slot(self._in_hist[e][0], c)
+        self.last_lane_cmds = [(l, cmd) for l in range(2)
+                               for cmd in self.lanes[l]._cmds]
+        for l in range(2):
+            self.lanes[l].step()
+        for l, addr, data in self._lane_cfg:
+            self.lanes[l].write_cfg(addr, data)
+        self._lane_cfg = []
         for k in range(4):
             eng = self.engines[k]
             if self._host_rx_pops[k]:
@@ -961,6 +1072,14 @@ class Model:
             if self._host_tx[k]:
                 eng.tx.extend(self._host_tx[k])
                 self._host_tx[k] = []
+        for k, addr, data in self._cfg_writes:
+            self.write_cfg_word(k, addr, data)
+        self._cfg_writes = []
+        if self._host_flag_bits is not None:
+            h_set, h_clr = self._host_flag_bits
+            self._host_flag_bits = None
+            self.flags = ((self.flags | h_set)
+                          & ~(h_clr & ~(h_set | self._eng_set)) & 0xFF)
         if self._host_flags is not None:
             value, mask = self._host_flags
             self._host_flags = None

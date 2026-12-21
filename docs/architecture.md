@@ -331,6 +331,8 @@ Yosys 0.71 synthesis mapped to the IHP SG13CMOS5L standard cells, typical corner
 
 | Block | Cells | Flops | Area (mm²) | Source |
 |---|---|---|---|---|
+| Chip top, v1.4: engine block with `LD`/`ST`, lanes with CRC preset B, host SPI, register map, crossbar | 28,938 | 4,404 | 0.448 logic, 0.588 with SRAM | measured 2026-12-21, `docs/area/top.txt` |
+| Chip top, v1.3 with lanes (`main` at `a8d789d`) | 25,767 | 3,937 | 0.399 logic, 0.539 with SRAM | measured 2026-12-21 |
 | Chip top: engine block, host SPI, register map, crossbar | 15,477 | 2,641 | 0.251 logic, 0.391 with SRAM | measured 2026-12-19, after D-26 |
 | Same, before D-26 | 20,020 | 2,608 | 0.289 logic, 0.429 with SRAM | measured |
 | Engine block alone | 15,261 | 1,958 | 0.220 | measured; overstated, see below |

@@ -388,7 +388,7 @@ let%expect_test "HALT keeps pins and PC" =
 let%expect_test "reserved encodings halt with ILLEGAL and change nothing" =
   let enc op operands = A.enc op operands ~side:1 in
   let reserved =
-    List.map [ 13; 14; 15; 24; 25; 26; 27; 28; 29; 31 ] ~f:(fun op ->
+    List.map [ 15; 24; 25; 26; 27; 28; 29; 31 ] ~f:(fun op ->
       sprintf "op %d" op, enc op 0)
     @ List.map [ 22; 31 ] ~f:(fun c ->
       sprintf "jmp cond %d" c, enc op_jmp ((c lsl 13) lor 1))
@@ -412,8 +412,6 @@ let%expect_test "reserved encodings halt with ILLEGAL and change nothing" =
     printf "%-13s %s pc=%d x=%04x out=%02x flags=%02x\n" name (H.state_name c.state) c.pc c.x c.pins_out (H.flags t));
   [%expect
     {|
-    op 13         ILLEGAL pc=1 x=0055 out=00 flags=00
-    op 14         ILLEGAL pc=1 x=0055 out=00 flags=00
     op 15         ILLEGAL pc=1 x=0055 out=00 flags=00
     op 24         ILLEGAL pc=1 x=0055 out=00 flags=00
     op 25         ILLEGAL pc=1 x=0055 out=00 flags=00

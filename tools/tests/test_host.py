@@ -92,8 +92,27 @@ def test_lane_addresses_and_words():
     assert host.lane_sync(0b10, 2) == 0x0003_0002
     with pytest.raises(ValueError):
         host.lane_addr(2, 0)
+    for bad in (7, 13):
+        with pytest.raises(ValueError):
+            host.lane_addr(0, bad)
+
+
+def test_lane_crc_preset_b_words():
+    # v1.4: preset B at LCFG8-LCFG12 (architecture.md 3.1).
+    assert host.lane_addr(1, host.L_CRC_CTRL_B) == 0x128C
+    assert host.crc_left(16, 0x8005) == 0x8005_0000
+    assert host.crc_left(5, 0x05) == 0x2800_0000
+    assert host.crc_left(32, 0x04C11DB7) == 0x04C11DB7
+    assert host.lane_crc_preset('b', 16, 0x8005, 0xFFFF, 0xFFFF, 0x800D, refout=True) == [
+        (8, 0x8005_0000), (9, 0xFFFF_0000), (10, 0xFFFF_0000), (11, 0x800D_0000), (12, 0x30)]
+    assert host.lane_crc_preset('a', 5, 0x05, 0x1F, 0x1F, 0x0C) == [
+        (1, 0x2800_0000), (2, 0xF800_0000), (3, 0xF800_0000), (4, 0x6000_0000)]
+    assert host.lane_crc_preset('b', 32, 1, 0, 0)[-1] == (12, 0)
+    assert host.lane_ctrl(crc_width=5, refout=True, stuff_n=6, idle_bits=8) == 0x0008_0625
     with pytest.raises(ValueError):
-        host.lane_addr(0, 8)
+        host.lane_crc_preset('c', 16, 0, 0, 0)
+    with pytest.raises(ValueError):
+        host.crc_left(0, 1)
 
 
 def test_can_words_line_order():
@@ -116,3 +135,25 @@ def test_jtag_words_pack_and_unpack():
     assert (w[0] >> 2) & 0x3 == 0b11    # second pair: TMS 1, TDI 1
     assert w[1] & 0x3 == 0b10           # 17th pair: TMS 0, TDI 1
     assert host.jtag_tdo([0x0005_0000, 0x0001_0000], 18) == [1, 0, 1] + [0] * 13 + [1, 0]
+
+
+def test_uart_rx_frame():
+    assert host.uart_rx_frame(0x5A) == (0x5A, False)
+    assert host.uart_rx_frame(0x100) == (0, True)       # a break
+
+
+def test_i2c_target_event():
+    assert host.i2c_target_event(0x15A) == ('first', 0x5A)
+    assert host.i2c_target_event(0x05A) == ('data', 0x5A)
+    assert host.i2c_target_event(0x200) == ('read', None)
+
+
+def test_i2c_transfer_words():
+    # 0xA0 = 1010_0000: OE (pull low) for bits 6, 4 and 3..0, then the ACK
+    # slot released. MSB first, so bit 14 is the first SDA bit.
+    w = host.i2c_transfer_write(0xA0, start=True)
+    assert w == 1 << 15 | 0b0_1011_1110 << 6
+    assert host.i2c_transfer_write(0xFF, stop=True) == 1 << 5
+    assert host.i2c_transfer_read(True, stop=True) == 1 << 6 | 1 << 5
+    assert host.i2c_transfer_result(0x5A << 1) == (0x5A, True)
+    assert host.i2c_transfer_result(0x5A << 1 | 1) == (0x5A, False)

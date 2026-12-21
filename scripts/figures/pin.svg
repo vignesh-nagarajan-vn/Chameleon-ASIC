@@ -1,0 +1,54 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 800 405" font-family="Arial, sans-serif" fill="#172d46" font-size="15">
+  <title>Crossbar   /   one bidirectional pin</title>
+  <defs>
+    <marker id="a" orient="auto" markerWidth="7" markerHeight="7" refX="6" refY="3.5">
+      <path d="M0 0L7 3.5 0 7Z" fill="#405568"/>
+    </marker>
+    <style>
+      .logic {fill:#edf4fb;stroke:#255aa1}
+      .state {fill:#e3f6f1;stroke:#007666}
+      .ctrl {fill:#fff3df;stroke:#a04b11}
+      .w {fill:none;stroke:#405568;stroke-width:1.7;marker-end:url(#a)}
+    </style>
+  </defs>
+  <rect width="800" height="405" fill="white"/>
+  <text x="24" y="34" font-size="22" font-weight="bold">Crossbar   /   one bidirectional pin</text>
+  <text x="24" y="58">Inversion precedes open drain. The input path reads the pad even when the output drives it.</text>
+  <g text-anchor="middle">
+    <rect x="24" y="108" width="132" height="48" rx="6" class="logic"/>
+    <text x="90" y="137" font-weight="bold">Source mux</text>
+    <rect x="203" y="108" width="132" height="48" rx="6" class="logic"/>
+    <text x="269" y="137" font-weight="bold">XOR inv</text>
+    <rect x="24" y="191" width="132" height="48" rx="6" class="logic"/>
+    <text x="90" y="220" font-weight="bold">Enable mux</text>
+    <rect x="419" y="148" width="164" height="48" rx="6" class="ctrl"/>
+    <text x="501" y="177" font-weight="bold">Open drain</text>
+    <rect x="649" y="148" width="127" height="48" rx="6" class="state"/>
+    <text x="712.5" y="177" font-weight="bold">Pad</text>
+    <rect x="649" y="293" width="127" height="48" rx="6" class="logic"/>
+    <text x="712.5" y="322" font-weight="bold">Synchronizer</text>
+    <rect x="467" y="293" width="127" height="48" rx="6" class="logic"/>
+    <text x="530.5" y="322" font-weight="bold">Glitch filter</text>
+    <rect x="285" y="293" width="127" height="48" rx="6" class="logic"/>
+    <text x="348.5" y="322" font-weight="bold">Input mux</text>
+    <rect x="103" y="293" width="127" height="48" rx="6" class="state"/>
+    <text x="166.5" y="322" font-weight="bold">Register</text>
+  </g>
+  <path class="w" d="M156 132H201"/>
+  <path class="w" d="M335 132H383V161H417"/>
+  <path class="w" d="M156 215H383V184H417"/>
+  <path class="w" d="M583 172H647"/>
+  <path class="w" d="M712 196V291"/>
+  <path class="w" d="M649 317H596"/>
+  <path class="w" d="M467 317H414"/>
+  <path class="w" d="M285 317H232"/>
+  <path class="w" d="M103 317H25"/>
+  <path class="w" d="M532 293V265H11V132H22"/>
+  <path class="w" d="M11 215H22"/>
+  <text x="24" y="92">Engine, lane, constant or filtered pad</text>
+  <text x="180" y="205">Selected output enable</text>
+  <text x="420" y="126">Drive low or release</text>
+  <text x="254" y="256">Filtered passthrough</text>
+  <text x="24" y="362">To engine</text>
+  <text x="24" y="389">Filter off · pad to engine in three clocks · engine write to pad in two clocks</text>
+</svg>
