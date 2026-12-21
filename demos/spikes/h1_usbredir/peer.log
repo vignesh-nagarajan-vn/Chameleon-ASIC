@@ -1,0 +1,40 @@
+[  724.666] listening on 127.0.0.1:4000
+[  725.684] QEMU connected
+[  725.891] hello from 'qemu usb-redir guest 10.2.1' caps=0xff
+[  725.891] sent interface_info, ep_info, device_connect (low speed)
+[  726.047] reset
+[  726.092] reset
+[  726.114] control rt=80 req=06 val=0100 idx=0000 len=8 -> 8 bytes
+[  726.115] control rt=80 req=06 val=0200 idx=0000 len=9 -> 9 bytes
+[  726.116] control rt=80 req=06 val=0200 idx=0000 len=34 -> 34 bytes
+[  726.117] SET_CONFIGURATION 1
+[  726.118] control rt=21 req=0b val=0000 idx=0000 len=0 -> 0 bytes
+[  726.119] control rt=21 req=0a val=0800 idx=0000 len=0 -> 0 bytes
+[  726.126] start_interrupt_receiving ep=0x81
+[  728.429] typed h, i, Enter on EP1
+[  730.732] typed h, i, Enter on EP1
+[  733.034] typed h, i, Enter on EP1
+[  734.604] reset
+[  735.763] reset
+[  736.031] reset
+[  736.162] control rt=80 req=06 val=0100 idx=0000 len=64 -> 18 bytes
+[  736.171] reset
+[  736.318] control rt=80 req=06 val=0100 idx=0000 len=18 -> 18 bytes
+[  736.324] control rt=80 req=06 val=0200 idx=0000 len=9 -> 9 bytes
+[  736.333] control rt=80 req=06 val=0200 idx=0000 len=34 -> 34 bytes
+[  736.341] control rt=80 req=06 val=0300 idx=0000 len=255 -> 4 bytes
+[  736.346] control rt=80 req=06 val=0302 idx=0409 len=255 -> 68 bytes
+[  736.357] control rt=80 req=06 val=0301 idx=0409 len=255 -> 20 bytes
+[  736.380] SET_CONFIGURATION 1
+[  738.715] control rt=21 req=0a val=0000 idx=0000 len=0 -> 0 bytes
+[  738.718] control rt=81 req=06 val=2200 idx=0000 len=63 -> 63 bytes
+[  738.776] control rt=21 req=09 val=0200 idx=0000 len=1 -> 0 bytes
+[  738.783] start_interrupt_receiving ep=0x81
+[  739.338] typed h, i, Enter on EP1
+[  741.642] typed h, i, Enter on EP1
+[  743.944] typed h, i, Enter on EP1
+[  746.246] typed h, i, Enter on EP1
+[  748.550] typed h, i, Enter on EP1
+[  750.852] typed h, i, Enter on EP1
+[  751.778] reset
+[  751.797] QEMU closed the connection
