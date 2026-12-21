@@ -93,23 +93,21 @@ def device_connect(device, with_version):
 class Bridge:
     """One usbredir connection, backed by a hostctl.Host on any bus.
 
-    The device is enumerated on its own bus first (reset, SET_ADDRESS, the
-    descriptors), then announced to QEMU, which runs its own enumeration
-    through control packets."""
+    Read only the descriptors required to announce the device. Guest
+    requests always go back to the bus, even for those descriptors."""
 
-    def __init__(self, host, reader, writer, address=1, log=print, on_configured=None):
+    def __init__(self, host, reader, writer, address=1, log=print, on_poll=None):
         self.host = host
         self.reader = reader
         self.writer = writer
         self.address = address
         self.log = log
-        self.on_configured = on_configured
+        self.on_poll = on_poll
         self.peer_caps = 0
         self.configuration = 0
         self.lock = asyncio.Lock()
         self.pollers = {}
         self.next_id = 0
-        self.info = None
         self.stats = {'control': 0, 'stall': 0, 'reports': 0}
 
     def mutual(self, cap):
@@ -126,20 +124,29 @@ class Bridge:
         body = await self.reader.readexactly(length)
         return kind, ident, body
 
-    async def attach(self):
+    async def reset(self):
+        self.log('bus reset and SET_ADDRESS %d' % self.address)
         async with self.lock:
-            self.info = await self.host.enumerate(self.address)
-        interfaces, endpoints = hostctl.parse_config(self.info['config'])
+            await self.host.bus.reset()
+            await self.host.control(0, hostctl.request(0x00, 5, self.address, 0, 0))
+            self.configuration = 0
+            self.host.toggles.clear()
+
+    async def attach(self):
+        await self.reset()
+        self.log('reading device and configuration for usbredir metadata')
+        d = await self.host.get_descriptor(self.address, 1, 0, 18)
+        header = await self.host.get_descriptor(self.address, 2, 0, 9)
+        total = int.from_bytes(header[2:4], 'little')
+        config = await self.host.get_descriptor(self.address, 2, 0, total)
+        interfaces, endpoints = hostctl.parse_config(config)
         self.endpoints = {e['address']: e for e in endpoints}
         self.send(INTERFACE_INFO, interface_info(interfaces))
         self.send(EP_INFO, ep_info(endpoints, self.mutual(CAP_EP_INFO_MAX_PACKET_SIZE)))
-        self.send(DEVICE_CONNECT, device_connect(self.info['device'],
-                                                 self.mutual(CAP_CONNECT_DEVICE_VERSION)))
+        self.send(DEVICE_CONNECT, device_connect(d, self.mutual(CAP_CONNECT_DEVICE_VERSION)))
         await self.writer.drain()
-        d = self.info['device']
-        self.log('attached %04x:%04x "%s" at address %d' % (
-            d[8] | d[9] << 8, d[10] | d[11] << 8,
-            self.info['strings'].get(d[15], ''), self.address))
+        self.log('attached %04x:%04x at address %d' % (
+            d[8] | d[9] << 8, d[10] | d[11] << 8, self.address))
 
     async def run(self):
         self.send(HELLO, hello())
@@ -165,20 +172,22 @@ class Bridge:
             await self.control(ident, body)
         elif kind == SET_CONFIGURATION:
             value = body[0]
-            status = await self.request(hostctl.request(0x00, 9, value, 0, 0))
+            status, _ = await self.request(hostctl.request(0x00, 9, value, 0, 0))
             if status == SUCCESS:
                 self.configuration = value
             self.send(CONFIGURATION_STATUS, bytes([status, self.configuration]), ident)
-            if status == SUCCESS and value and self.on_configured:
-                self.on_configured(self)
+            if status == SUCCESS:
+                self.host.toggles.clear()
         elif kind == GET_CONFIGURATION:
-            self.send(CONFIGURATION_STATUS, bytes([SUCCESS, self.configuration]), ident)
+            status, data = await self.request(hostctl.request(0x80, 8, 0, 0, 1))
+            self.send(CONFIGURATION_STATUS, bytes([status, data[0] if data else 0]), ident)
         elif kind == SET_ALT_SETTING:
             iface, alt = body[0], body[1]
-            status = await self.request(hostctl.request(0x01, 11, alt, iface, 0))
+            status, _ = await self.request(hostctl.request(0x01, 11, alt, iface, 0))
             self.send(ALT_SETTING_STATUS, bytes([status, iface, alt]), ident)
         elif kind == GET_ALT_SETTING:
-            self.send(ALT_SETTING_STATUS, bytes([SUCCESS, body[0], 0]), ident)
+            status, data = await self.request(hostctl.request(0x81, 10, 0, body[0], 1))
+            self.send(ALT_SETTING_STATUS, bytes([status, body[0], data[0] if data else 0]), ident)
         elif kind == START_INTERRUPT_RECEIVING:
             ep = body[0]
             if ep not in self.pollers:
@@ -191,41 +200,39 @@ class Bridge:
                 task.cancel()
             self.send(INTERRUPT_RECEIVING_STATUS, bytes([SUCCESS, ep]), ident)
         elif kind == RESET:
-            # A port reset puts the device back at address 0.
-            async with self.lock:
-                await self.host.bus.reset()
-                await self.host.control(0, hostctl.request(0x00, 5, self.address, 0, 0))
-            self.configuration = 0
+            await self.reset()
         elif kind in (CANCEL_DATA_PACKET, FILTER_FILTER, FILTER_REJECT, DEVICE_DISCONNECT_ACK):
             pass   # transfers finish before the next packet is read, so nothing to cancel
         elif kind == INTERRUPT_PACKET:
             ep, _, length = INTERRUPT.unpack_from(body)
-            self.send(INTERRUPT_PACKET, INTERRUPT.pack(ep, STALL, 0), ident)
+            async with self.lock:
+                toggle = self.host.toggles.get((self.address, ep), 0)
+                data = body[INTERRUPT.size:][:length]
+                result = await self.host.data_out(self.address, ep & 15, data, toggle)
+                if result == 'ACK':
+                    self.host.toggles[(self.address, ep)] = toggle ^ 1
+            status = {'ACK': SUCCESS, 'STALL': STALL, 'NAK': TIMEOUT}.get(result, IOERROR)
+            self.send(INTERRUPT_PACKET, INTERRUPT.pack(ep, status, length if not status else 0), ident)
         else:
             self.log('ignored usbredir packet %s' % NAMES.get(kind, kind))
 
     async def request(self, setup, out_data=b''):
+        self.stats['control'] += 1
+        self.log('control %s' % setup.hex())
         async with self.lock:
             try:
-                await self.host.control(self.address, setup, out_data)
-                return SUCCESS
-            except hostctl.UsbError:
+                reply = await self.host.control(self.address, setup, out_data)
+                return SUCCESS, reply
+            except hostctl.UsbError as e:
+                self.log('control %s: %s' % (setup.hex(), e))
                 self.stats['stall'] += 1
-                return STALL
+                return STALL, b''
 
     async def control(self, ident, body):
         ep, req, rtype, _, value, index, length = CONTROL.unpack_from(body)
         data = body[CONTROL.size:]
         setup = hostctl.request(rtype, req, value, index, length)
-        self.stats['control'] += 1
-        async with self.lock:
-            try:
-                reply = await self.host.control(self.address, setup, data)
-                status = SUCCESS
-            except hostctl.UsbError as e:
-                self.log('control %s: %s' % (setup.hex(), e))
-                reply, status = b'', STALL
-                self.stats['stall'] += 1
+        status, reply = await self.request(setup, data)
         if rtype & 0x80:
             self.send(CONTROL_PACKET, CONTROL.pack(ep, req, rtype, status, value, index,
                                                    len(reply)) + reply, ident)
@@ -241,6 +248,8 @@ class Bridge:
                 try:
                     data = await self.host.interrupt_in(self.address, ep & 0x0F)
                     status = SUCCESS
+                    if self.configuration and ep == 0x81 and self.on_poll:
+                        await self.on_poll(data)
                 except hostctl.UsbError:
                     data, status = b'', STALL
             if data is not None:
