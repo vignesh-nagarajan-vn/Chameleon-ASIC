@@ -580,7 +580,8 @@ async def lockstep_i2c_target(dut):
     await h.reset()
     (p,) = asm.assemble_file(I2C_TARGET)
     await h.load(p.words, p.base)
-    cfg = model.EngineConfig(div=0x100, in_base=1, in_right=0, autopush=0)
+    cfg = model.EngineConfig(div=0x100, in_base=1, in_right=0, autopush=0,
+                             out_base=1, out_right=0, pull_bits=8)
     cfg.apply_program(p)
     await h.configure(0, cfg)
     await h.cycle(cmds={0: 'start'}, pads=[3, 0, 0, 0])
@@ -613,7 +614,7 @@ async def lockstep_i2c_target(dut):
         return kw
 
     await h.run(len(waveform), traffic)
-    assert received == [0x5a]
+    assert received == [0x15a]   # bit 8: first byte after the address
     assert len(rising) == 19 and rising[8] == rising[17] == 0
     assert not (h.m.pad_out(0)[1] & 2)
     dut._log.info('lockstep i2c_target: %d clocks clean', h.m.cycle)
