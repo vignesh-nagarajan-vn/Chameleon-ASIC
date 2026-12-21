@@ -14,7 +14,7 @@ real device wires it, and checks that must fail: a corrupted CRC16 from the
 host, a glitch on the wire under a chip packet, and a silent bus.
 
 That is the bit level of H1 checked both ways on today's chip. The device
-firmware that answers on its own needs ISA v1.4 (LD and ST).
+itself, firmware that answers the host, is in test_usb_device_chip.py.
 """
 
 import os
@@ -26,139 +26,7 @@ from cocotb.triggers import ClockCycles, FallingEdge
 from test import reset, ROOT
 from chameleon import asm, host
 from usbsim import device, hostctl, link
-
-BIT = 40  # clocks per bit at 1.5 Mbit/s and 60 MHz
-
-
-class SplitPins:
-    """The host drives D- on ui_in[0] and D+ on ui_in[1] and listens to D- on
-    uo_out[0] and D+ on uo_out[1]."""
-
-    def __init__(self, dut, spi):
-        self.dut, self.spi = dut, spi
-        self.drive(link.J)
-
-    def drive(self, sym):
-        dp, dm = sym
-        self.spi._pin(0, dm)
-        self.spi._pin(1, dp)
-
-    def release(self):
-        self.drive(link.J)
-
-    def line(self):
-        uo = int(self.dut.uo_out.value)
-        return ((uo >> 1) & 1, uo & 1)
-
-
-class SharedPair:
-    """One D+/D- pair for both directions: D- on uio[0], D+ on uio[1]. Each
-    clock the pair shows the host's drive, else the chip's (by its output
-    enables), else the low-speed pull-up on D- (USB 2.0 7.1.5.1), which is J.
-    Counts clocks where host and chip drive at once. glitch(c, n) inverts
-    the pair for n clocks starting c clocks from now, as noise would."""
-
-    def __init__(self, dut):
-        self.dut = dut
-        self.host = None
-        self.value = link.J
-        self.conflicts = 0
-        self.chip_clocks = 0
-        self.glitch_window = None
-        self.clock = 0
-        cocotb.start_soon(self._resolve())
-
-    def drive(self, sym):
-        self.host = sym
-
-    def release(self):
-        self.host = None
-
-    def line(self):
-        return self.value
-
-    def glitch(self, start, length):
-        self.glitch_window = (self.clock + start, self.clock + start + length)
-
-    async def _resolve(self):
-        dut = self.dut
-        while True:
-            await FallingEdge(dut.clk)
-            self.clock += 1
-            oe, out = int(dut.uio_oe.value) & 3, int(dut.uio_out.value) & 3
-            if oe:
-                self.chip_clocks += 1
-                if self.host is not None:
-                    self.conflicts += 1
-            if self.host is not None:
-                dp, dm = self.host
-            elif oe:
-                dm, dp = out & 1, (out >> 1) & 1
-            else:
-                dp, dm = link.J
-            w = self.glitch_window
-            if w and w[0] <= self.clock < w[1] and (dp, dm) in (link.J, link.K):
-                dp, dm = dm, dp
-            self.value = (dp, dm)
-            dut.uio_in.value = (int(dut.uio_in.value) & ~3) | dm | dp << 1
-
-
-class PinBus:
-    """hostctl's packet bus on chip pins (SplitPins or SharedPair)."""
-
-    def __init__(self, dut, pins, period=BIT):
-        self.dut, self.pins, self.period = dut, pins, period
-        self.last_error = None
-
-    def drive(self, sym):
-        self.pins.drive(sym)
-
-    def line(self):
-        return self.pins.line()
-
-    async def send(self, packet):
-        t = 0.0
-        for sym in link.encode(packet):
-            self.drive(sym)
-            nxt = t + self.period
-            await ClockCycles(self.dut.clk, round(nxt) - round(t))
-            t = nxt
-        self.pins.release()
-
-    async def receive(self, timeout_bits=18):
-        """Wait for the line to leave J, then sample each bit in its middle,
-        re-centring on every transition (the receiver of USB 2.0 7.1.15)."""
-        clk = self.dut.clk
-        for _ in range(timeout_bits * self.period):
-            await FallingEdge(clk)
-            if self.line() != link.J:
-                break
-        else:
-            return None
-        symbols, phase, prev = [], 0, self.line()
-        for _ in range(200 * self.period):
-            await FallingEdge(clk)
-            cur = self.line()
-            phase += 1
-            if cur != prev:
-                phase = 1
-                prev = cur
-            if phase == self.period // 2:
-                symbols.append(cur)
-                if cur == link.SE0:
-                    break
-            if phase >= self.period:
-                phase = 0
-        packet, error = link.decode(symbols)
-        self.last_error = error
-        if error:
-            return None   # a host ignores a damaged packet and times out
-        return packet
-
-    async def reset(self):
-        self.drive(link.SE0)
-        await ClockCycles(self.dut.clk, 20 * self.period)
-        self.pins.release()
+from pins import BIT, PinBus, SharedPair, SplitPins
 
 
 def lane_regs(lane, residue=False):
