@@ -75,7 +75,7 @@ ln -s "/mnt/c/Users/<you>/Projects/Jane Street ASIC Comp" ~/chameleon
 wsl.exe -d Ubuntu bash -lc "source ~/asic/env.sh && cd ~/chameleon && <command>"
 ```
 
-Scripts (`mutate.py` is still planned):
+Scripts:
 
 | Script | Does |
 | --- | --- |
@@ -88,7 +88,8 @@ Scripts (`mutate.py` is still planned):
 | `scripts/setup_wsl.sh` | One-time toolchain install without sudo (D-17) |
 | `scripts/gl.sh` | Gate-level simulation of the last hardened netlist |
 | `scripts/precheck.sh` | Tiny Tapeout precheck on the last local harden (KLayout venv, magic through udocker) |
-| `scripts/mutate.py` | Mutation testing run and report |
+| `scripts/mutate.py` | Mutation testing: one operator change at a time in the engine block, killed or not by lockstep; report in `docs/mutation.md` |
+| `scripts/render_gds.py` | PNG of a GDS with the PDK layer colors (KLayout, precheck venv) |
 
 Full environment setup is in PLAN section 10.
 

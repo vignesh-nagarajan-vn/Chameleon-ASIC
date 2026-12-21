@@ -3,7 +3,7 @@
 <p align="center"><b>A reprogrammable protocol emulator ASIC</b></p>
 
 <p align="center">
-Chameleon is a chip that learns digital protocols after fabrication: UART, SPI and I2C in both roles, low-speed USB in both directions, CAN and WS2812 LEDs, all from firmware.
+Chameleon is a chip that learns digital protocols after fabrication: UART, SPI and I2C in both roles, low-speed USB in both directions, JTAG, SWD, PS/2, CAN and WS2812 LEDs, several at once, all from firmware.
 Four cycle-exact engines run the control flow, and two protocol-neutral lanes do the bit work (CRC, bit stuffing, line coding, clock recovery) at the full clock rate.
 It is designed in Hardcaml and checked against an independently written Python model, third-party sigrok decoders and a formal proof.
 </p>
@@ -62,22 +62,27 @@ The RTL was frozen on 2026-12-20 (tag [`rtl-freeze`](https://github.com/vignesh-
 | USB low-speed | TX, RX (data packets) | lane: NRZI, stuffing, CRC16, clock recovery | [usb_ls](programs/usb_ls) |
 | CAN 2.0A | TX (after the freeze) | lane: CRC15, stuffing | [can](programs/can) |
 | WS2812 LEDs | TX (after the freeze) | engine | [ws2812](programs/ws2812) |
+| JTAG | controller (after the freeze) | engine | [jtag](programs/jtag) |
+| SWD | controller (after the freeze) | engine: ACK branch, parity check and generation | [swd](programs/swd) |
+| PS/2 | device (after the freeze) | engine: open drain, odd parity, host inhibit | [ps2](programs/ps2) |
 
-Every protocol has a test on the full chip through its pins. sigrok's decoders, or a reference encoder written separately in Python, judge the waveforms.
+Every protocol has a test on the full chip through its pins. sigrok's decoders, or a reference encoder or target model written separately in Python, judge the waveforms. One more test runs USB, UART in both directions and WS2812 on four engines and both lanes at the same time. Another puts the chip between two UART devices: it sniffs the traffic through the crossbar, then rewrites it in transit.
 
 ## Results
 
 | Check | Result | Source |
 |---|---|---|
-| Timing at 60 MHz | setup met in all corners (slow +1.26 ns), hold +0.093 ns | local harden, PLAN section 16 |
-| Layout | 0 routing DRC, 0 LVS, 0 antenna errors; 49.8% standard-cell use | local harden |
+| Timing at 60 MHz | setup met in all corners (slow +1.14 ns), hold +0.077 ns | local harden, PLAN section 16 |
+| Layout | 0 routing DRC, 0 LVS, 0 antenna errors; 49.5% standard-cell use | local harden |
+| GitHub Actions `gds` workflow | GDS, precheck and gate-level test pass on the `rtl-freeze` tag and on `main` with the B-01 fix | `.github/workflows/gds.yaml` |
 | Tiny Tapeout precheck | 10 of 10 checks | `scripts/precheck.sh` |
-| Gate-level simulation | 15 of 15 chip tests | `scripts/gl.sh` |
-| Chip tests (RTL) | 18 tests through the pins, with the SRAM model and a Python SPI host | `test/` |
-| Golden model and lockstep | 218 Python tests; 11 lockstep tests, about 46,000 clocks against the RTL | `tools/tests/`, `test/lockstep/` |
+| Gate-level simulation | 23 of 23 chip tests on the routed netlist | `scripts/gl.sh` |
+| Chip tests (RTL) | 23 tests through the pins, with the SRAM model and a Python SPI host | `test/` |
+| Golden model and lockstep | 219 Python tests; 12 lockstep tests, about 46,000 clocks against the RTL | `tools/tests/`, `test/lockstep/` |
 | Formal | engine FIFO proven against a shadow queue | `formal/fifo` |
+| Mutation testing | 39 of 50 engine block mutants killed by lockstep; survivors traced | [docs/mutation.md](docs/mutation.md) |
 
-The layout numbers are from the frozen RTL. The bug fix B-01 needs one more harden, which is running.
+The layout rows are for the layout with the B-01 fix, the one to submit. The frozen RTL's layout was also clean (write-up section 10).
 
 ## Run it
 
@@ -95,7 +100,8 @@ scripts/gl.sh          # gate-level simulation of the hardened netlist
 
 - [Write-up](docs/writeup.md): the whole project for a first-time reader
 - [Architecture](docs/architecture.md), [ISA](docs/isa.md), [host interface](docs/host-interface.md)
-- [Explainers](docs/explainers): engines and lanes, golden model, lockstep, host interface, crossbar, making it route
+- [Adding a protocol](docs/adding-a-protocol.md): the four steps every post-freeze protocol took, with PS/2 as the example
+- [Explainers](docs/explainers): engines and lanes, golden model, lockstep, host interface, crossbar, making it route, after the freeze (blind challenge and mutation testing)
 - [AI usage log](docs/ai-log.md): how the work was split between agents, and every spec dispute
 - [Plan](docs/PLAN.md): status, decision log, schedule and risks
 - [Datasheet page](docs/info.md): pinout and quick start

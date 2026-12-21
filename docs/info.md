@@ -4,7 +4,7 @@ This file generates the Tiny Tapeout datasheet page. Images must be under 512 kB
 
 ## How it works
 
-Chameleon is a protocol emulator: a chip that is reprogrammed after fabrication to speak digital protocols such as UART, SPI, I2C and low-speed USB. Four cycle-exact protocol engines run programs from a shared 1024 x 32 program memory (an IHP SRAM macro), time-sliced on one pipeline. A host microcontroller loads the programs, configures and starts the engines, and moves data through each engine's FIFOs over SPI.
+Chameleon is a protocol emulator: a chip that is reprogrammed after fabrication to speak digital protocols. The repository has tested programs for UART, SPI and I2C in both roles, low-speed USB transmit and receive, CAN, JTAG, SWD, PS/2 and WS2812 LEDs, in `programs/`. Four cycle-exact protocol engines run programs from a shared 1024 x 32 program memory (an IHP SRAM macro), time-sliced on one pipeline. A host microcontroller loads the programs, configures and starts the engines, and moves data through each engine's FIFOs over SPI.
 
 The design is written in Hardcaml. Architecture: `docs/architecture.md`. Instruction set: `docs/isa.md`. Host protocol and register map: `docs/host-interface.md`.
 

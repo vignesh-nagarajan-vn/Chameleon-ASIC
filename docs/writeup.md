@@ -1,25 +1,26 @@
 # Chameleon: a protocol emulator ASIC
 
-**Draft, 2026-12-20.** Sections marked *Pending* wait on work that is not done yet. Every number here cites the report or test it comes from; numbers with no source get removed, not rounded.
+**2026-12-20, before the owner's final review.** Every number here cites the report or test it comes from; numbers with no source get removed, not rounded. Work that is not done is marked *Not done* or listed in section 13.
 
 ## 1. Summary
 
-Chameleon is a chip that learns digital protocols after fabrication. A host microcontroller loads small programs over SPI, and the chip then speaks UART, SPI or I2C, in either role, on any of its 19 protocol pins. It targets the Tiny Tapeout IHP SG13CMOS5L 130 nm shuttle at 8x4 tiles and 60 MHz, and is written in Hardcaml.
+Chameleon is a chip that learns digital protocols after fabrication. A host microcontroller loads small programs over SPI, and the chip then speaks UART, SPI and I2C in either role, USB low-speed in both directions, JTAG, SWD, PS/2, CAN and WS2812, several at once, on any of its 19 protocol pins. It targets the Tiny Tapeout IHP SG13CMOS5L 130 nm shuttle at 8x4 tiles and 60 MHz, and is written in Hardcaml.
 
-```mermaid
-flowchart LR
-  HOST[Host MCU<br/>SPI] --> HIF[Host interface<br/>and register map]
-  HIF --> PMEM[(Program SRAM<br/>1024 x 32)]
-  PMEM --> PIPE[4 engines<br/>time-sliced pipeline]
-  HIF <--> FIFO[FIFOs per engine]
-  FIFO <--> PIPE
-  PIPE <--> LANES[2 lanes<br/>CRC, stuffer, codec, DPLL, sync]
-  PIPE <--> XBAR[Pin crossbar]
-  LANES <--> XBAR
-  XBAR <--> PADS[19 protocol pins]
-```
+![Chameleon block diagram: host SPI interface, shared program SRAM, four engines on one pipeline, two lanes for bit-level work, and a crossbar to 19 pins](images/chameleon-block.svg)
 
 The design splits protocol work in two. **Engines** run control flow: framing, addressing, handshakes, timeouts. **Lanes** run the bit-level data path every clock: serializing, CRC, bit stuffing, line coding and clock recovery. Neither contains anything specific to one protocol.
+
+**Where each deliverable is.**
+
+| The competition asks for | In this repo |
+|---|---|
+| RTL | `hw/src/` (Hardcaml); generated Verilog in `src/chameleon.v` |
+| A passing GDS and precheck | `gds` workflow on GitHub; local harden, precheck and gate-level results in section 10 |
+| Architecture and ISA | [architecture.md](architecture.md), [isa.md](isa.md), [host-interface.md](host-interface.md) |
+| Toolchain and example programs | assembler, golden model and host library in `tools/chameleon/`; 15 programs in `programs/`, each with a README |
+| Tests and verification write-up | `test/`, `tools/tests/`, `formal/`; section 9 |
+| Protocols added after the design | section 7 (blind challenge), each one a program and a chip test |
+| AI use | section 12 and [ai-log.md](ai-log.md) |
 
 ## 2. Why this architecture
 
@@ -99,11 +100,16 @@ Source: architecture.md section 4.4. Each column is one register setting; nothin
 | UART through lanes | TX, RX | `lane_uart_tx`, `lane_uart_rx` | no (model lanes are a stub) | yes | yes | yes |
 | SPI | controller, target, streaming | `spi_controller`, `spi_stream`, `spi_target` | yes | yes | yes | yes |
 | I2C | controller, target | `i2c_controller`, `i2c_target` | yes | yes | yes | yes |
-| USB low-speed | TX and RX (DATA packets) | `usb_ls_tx`, `usb_ls_rx` | no (model lanes are a stub) | yes | TX yes, RX *Pending* | TX: `usb_signalling`, CRC16 checked separately. RX: packets built in Python, 1% slow sender, good and bad CRC |
-| CAN 2.0A (after freeze) | TX | `can_tx` | no | yes | *Pending* | yes, `can`, plus every line bit against a separate CAN encoder |
-| WS2812 (after freeze) | TX | `ws2812` | no | yes | *Pending* | no python output in sigrok; pulse widths checked against the datasheet |
+| USB low-speed | TX and RX (DATA packets) | `usb_ls_tx`, `usb_ls_rx` | no (model lanes are a stub) | yes | yes | TX: `usb_signalling`, CRC16 checked separately. RX: packets built in Python, 1% slow sender, good and bad CRC |
+| CAN 2.0A (after freeze) | TX | `can_tx` | no | yes | yes | yes, `can`, plus every line bit against a separate CAN encoder |
+| WS2812 (after freeze) | TX | `ws2812` | no | yes | yes | no python output in sigrok; pulse widths checked against the datasheet |
+| JTAG (after freeze) | controller | `jtag` | no | yes | yes | yes, `jtag`: IDCODE, IR scan into BYPASS, against a TAP model |
+| SWD (after freeze) | controller | `swd` | no | yes | yes | yes, `swd`: line reset, JTAG-to-SWD, DPIDR, write and read back, WAIT, read parity error, against a target model |
+| PS/2 (after freeze) | device (keyboard) | `ps2_device` | no | yes | yes | yes, `ps2` (annotations): every frame and its parity, plus clock timing and host inhibit |
 
-"Gate level" means the chip test passed on the routed netlist of the 2026-12-20 layout with lanes: 15 of 15 (PLAN section 16).
+**Several protocols at once.** `test/test_concurrent_chip.py` runs four engines and both lanes together: USB low-speed transmit on lane 0, UART transmit from engine timing, UART receive on lane 1 (looped back from that transmitter), and WS2812 on a fourth pin. The four transfers overlap in time, and each line is decoded separately, by sigrok where it has a decoder. The engines share one pipeline, so this is the case most likely to show a slot or arbitration bug.
+
+"Gate level" means the chip test passed on the routed netlist of the layout with the B-01 fix: 23 of 23 (PLAN section 16).
 
 Known limits of the programs: UART RX does not report framing errors; the SPI target takes one byte per selection; the I2C programs do writes only, with no repeated START.
 
@@ -116,14 +122,22 @@ The RTL was frozen on 2026-12-20 (tag `rtl-freeze`, public on GitHub). Every pro
 | USB low-speed receive | yes | Lane: DPLL, NRZI decode, destuffing, sync match, CRC16 residue check |
 | CAN 2.0A transmit | yes | Lane: CRC15 by register, stuffing after 5 identical bits; engine turns stuffing off for the fixed-form tail |
 | WS2812 LEDs | yes | Engine only: side-set and delays shape each 1.25 us bit |
+| JTAG controller | yes | Engine only: a two-instruction loop shifts host-built (TMS, TDI) vectors and returns TDO, the Xilinx Virtual Cable model |
+| SWD controller | yes | Engine only, whole transactions on chip: turnaround cycles, a branch on the 3-bit ACK, write parity computed and read parity checked with the ALU, write data dropped after WAIT or FAULT |
+| PS/2 device | yes | Engine only: open drain through output enables, odd parity with the ALU, waits out a host inhibit |
 
 None of these needed a register, opcode or mode that names the protocol. CAN, for example, is a CRC polynomial, a stuff rule and 12 instructions.
 
-Honest scope: CAN and USB low-speed appear in the helper matrix of section 5, so the lanes were designed with them in mind, though not with any CAN or USB specific logic. WS2812 was not considered at all during design.
+Honest scope: CAN and USB low-speed appear in the helper matrix of section 5, so the lanes were designed with them in mind, though not with any CAN or USB specific logic. WS2812, JTAG, SWD and PS/2 were not considered at all during design.
 
 ## 8. Reverse-engineering features
 
-*Pending.* The capture unit (logic-analyzer capture with triggers into a data SRAM) is not built. Passthrough with glitch filtering exists in the crossbar (source codes 40 to 52) and is tested through the chip pins.
+The planned capture unit (logic-analyzer capture with triggers into a data SRAM) was cut to fit the area. Sniffing and a man in the middle still work, from the crossbar and firmware alone. `test/test_sniff_chip.py` puts the chip between two devices that talk UART:
+
+1. **Passthrough and sniff.** The crossbar forwards device A's line to device B (source code 40, two-flop synchronizer, optional glitch filter). Engine 0 runs the ordinary `uart_rx` program on the same input, so the host reads `temp=21` while device B receives it unchanged.
+2. **Man in the middle.** The host rewrites one crossbar register, so device B's pin now comes from engine 2's UART transmitter. The host forwards each sniffed byte and changes one field on the way. sigrok reads `temp=91` on device B's line.
+
+The same pattern works for any protocol with a receive program. What is missing without the capture unit is a raw sample buffer: the host sees decoded data, not waveforms.
 
 ## 9. Verification
 
@@ -132,45 +146,51 @@ Layers, from the spec outward:
 | Layer | What it checks | Numbers | Source |
 |---|---|---|---|
 | Hardcaml expect tests | Every opcode, condition, wait source, timeout, stall, command, host register, crossbar source code, lane TX and RX | run in `scripts/check.sh` | `hw/test/` |
-| Golden model | ISA semantics, written from the spec by an agent that never read the RTL | 216 pytest tests pass | `tools/tests/` |
-| Lockstep | RTL engine block against the model, every output every clock | 11 tests; about 46,000 clocks; 50 random scenarios of 3,000 clocks for two extra seeds | `test/lockstep/`, PLAN 16 |
-| Chip tests | The full chip through its pins, with the SRAM model and a Python SPI host | 18 tests | `test/` |
-| sigrok oracle | Third-party protocol decoders read our waveforms | UART, SPI, I2C | `chameleon.oracle` |
+| Golden model | ISA semantics, written from the spec by an agent that never read the RTL | 219 pytest tests pass (model, assembler, host library, oracle) | `tools/tests/` |
+| Lockstep | RTL engine block against the model, every output every clock | 12 tests; about 46,000 clocks; 50 random scenarios of 3,000 clocks for two extra seeds | `test/lockstep/`, PLAN 16 |
+| Chip tests | The full chip through its pins, with the SRAM model and a Python SPI host | 23 tests, one of them four protocols at once | `test/` |
+| sigrok oracle | Third-party protocol decoders read our waveforms | UART, SPI, I2C, USB signalling, CAN, JTAG, SWD, PS/2 | `chameleon.oracle` |
+| Protocol models | Targets written in the tests: JTAG TAP, SWD debug port with injected WAIT and parity errors, open-drain PS/2 bus, CAN and USB encoders | one per protocol | `test/` |
 | Formal | The engine FIFO against a shadow queue, for all inputs | proof and cover pass | `formal/fifo` |
-| Gate level | The chip tests on the hardened netlist | 15 of 15 on the 2026-12-20 layout | `scripts/gl.sh` |
+| Gate level | The chip tests on the hardened netlist | 23 of 23 on the layout with the B-01 fix | `scripts/gl.sh` |
 
 **Spec-isolated, dual-agent verification.** One agent wrote the RTL. A second agent wrote the ISA table, assembler, golden model and lockstep harness from the spec alone, without reading `hw/` or the generated Verilog. Every disagreement became a spec ruling. The log has 24 of them (V-01 to V-24 in [ai-log.md](ai-log.md)). Four were real disagreements where the model and the RTL had both built something defensible; the owner ruled all four for the RTL.
 
-**What is not independent.** The protocol programs from 2026-12-18 on, the crossbar and the lanes were tested by sessions that had read the RTL. For those, only the sigrok decoders are an independent oracle. The model's lanes are a stub, so the lanes are not in lockstep.
+**What is not independent.** The protocol programs from 2026-12-18 on, the crossbar and the lanes were tested by sessions that had read the RTL. The same session wrote each post-freeze program and the target model in its test (JTAG TAP, SWD debug port, PS/2 bus). For those, the sigrok decoders are the independent oracle, and every post-freeze protocol except WS2812 has one. The model's lanes are a stub, so the lanes are not in lockstep.
 
 **A bug the tests found after the freeze (B-01).** The USB receive test was the first where the host drains the RX FIFO while an engine is still pushing. It lost one word per read burst. The engine's debug registers showed the engine had pushed everything, which moved the search to the host side. The SPI target fetches the next read word early, while the current word is still shifting out, so the reply is ready in time. For the RX FIFO that early fetch was a pop, and a frame that ended there threw the word away. The fix pops on the SCK edge where the host samples the word's first bit. The first attempt popped on the falling edge instead, and the same test caught that too: SPI mode 0 has one more falling edge after the last bit. A new expect test fails on the old logic. Every earlier test read the FIFO only after the engine stopped, which is why none of them saw it.
 
-*Pending:* mutation score, coverage numbers, formal properties beyond the FIFO.
+**Mutation testing.** `scripts/mutate.py` changes one operator at a time in the generated engine block (`&` to `|`, `==` to `!=`, a swapped mux, `+` to `-`) and runs the lockstep tests against the golden model. The first run of 50 random mutants, out of 1,524 sites, killed 37 (74%). Tracing the survivors showed that no test overflowed a FIFO or exercised every event flag. A new lockstep test, `lockstep_flags_and_overflow`, now does both. The same 50 mutants then gave 39 killed (78%). [mutation.md](mutation.md) lists every mutant and traces each survivor to the signal it drives. Of the 11 left, five sit on the lane command ports, which lockstep cannot see because the model's lanes are a stub. Two are on debug readback and two on a flag-register write path not yet tied to an instruction. One is on a program-counter path, and one may be equivalent. The hand classification was wrong once: a mutant called equivalent in the first run was killed by the new test.
+
+*Not done:* coverage numbers, formal properties beyond the FIFO.
 
 ## 10. Physical design
 
-The 2026-12-20 layout with lanes, from one full run of `scripts/harden.sh` (PLAN section 16):
+Two layouts, each from one full run of `scripts/harden.sh` (PLAN section 16). The first is the frozen RTL. The second adds the B-01 fix and is the one to submit. GitHub Actions hardened both on its own runners (the `rtl-freeze` tag and `main` at the B-01 fix), and both passed GDS, precheck and the gate-level test.
 
-| Item | Result |
-|---|---|
-| Routing | 0 DRC errors |
-| LVS | 0 errors |
-| Antenna | no violating nets |
-| Setup slack at 60 MHz | slow +1.26 ns, typical +6.87 ns, fast +10.13 ns |
-| Hold slack | worst +0.093 ns (fast corner) |
-| Tiny Tapeout precheck | 10 of 10 checks pass |
-| Standard-cell use | 49.8% |
-| Open warnings | 34 slew (slow corner), 14 capacitance, 46 Magic overlaps at the SRAM |
+| Item | `rtl-freeze` | With B-01 |
+|---|---|---|
+| Routing | 0 DRC errors | 0 DRC errors |
+| LVS | 0 errors | 0 errors |
+| Antenna | no violating nets | no violating nets |
+| Setup slack at 60 MHz | slow +1.26 ns, typical +6.87 ns, fast +10.13 ns | slow +1.14 ns, typical +6.98 ns, fast +10.25 ns |
+| Hold slack | worst +0.093 ns (fast corner) | worst +0.077 ns (fast corner) |
+| Tiny Tapeout precheck | 10 of 10 checks pass | 10 of 10 checks pass |
+| Gate-level chip tests | 15 of 15 | 23 of 23 |
+| Standard-cell use | 49.8% | 49.5% |
+| Open warnings | 34 slew (slow corner), 14 capacitance, 46 Magic overlaps at the SRAM | 11 slew (slow corner), 8 capacitance |
+
+![The layout with the B-01 fix: the SRAM macro at bottom left, standard cells and routing over the rest of the 8x4 tiles](images/chameleon-layout.png)
 
 **Making it route** ([explainer 06](explainers/06-making-it-route.md), D-26). The first full layout had 13,764 Metal3 routing overflows. Most came from the PDK's default synthesis strategy, `DELAY 4`, whose buffer trees crowd the routing. Switching to area-driven synthesis removed the overflow on the old RTL. Rebuilding the engine contexts as a ring cut logic area by a further 19%. Moving SRAM access and decode out of the execute path, and a 6 ns setup margin in the pre-route resizer, closed timing in all corners.
 
 **SRAM integration.** The program memory is the IHP `RM_IHPSG13_1P_1024x32` macro. Its power comes from a LibreLane plugin step adapted from Tiny Tapeout's SRAM example (D-24), with PDN stripes matched to the macro's power columns.
 
-*Pending:* an IR drop number, a GDS render.
+*Not done:* an IR drop number (the SRAM's layout view blocks OpenROAD's report).
 
 ## 11. Using the chip
 
-[docs/info.md](info.md) has the pinout and a quick start. In short: read `ID` at `0x1400`, write a program to address 0, write the engine config, start the engine and push data to its TX FIFO. `tools/chameleon/host.py` computes every address and config word.
+[docs/info.md](info.md) has the pinout and a quick start. In short: read `ID` at `0x1400`, write a program to address 0, write the engine config, start the engine and push data to its TX FIFO. `tools/chameleon/host.py` computes every address and config word. [adding-a-protocol.md](adding-a-protocol.md) walks through writing, loading and testing a new protocol.
 
 ## 12. How it was built
 
@@ -180,7 +200,14 @@ What worked: spec-first changes, the separate verification agent, and asking onl
 
 ## 13. Limitations and future work
 
-- The capture unit is not built. USB covers data packets; handshakes and the device stack are host firmware still to write. CAN is transmit only, without arbitration.
-- Lane configuration is write-only; the host must keep its own copy.
-- No IR drop analysis yet; the SRAM's layout view blocks OpenROAD's report.
-- The FIFOs are 2 entries deep (D-20), so the host refills often at high rates.
+| Area | Limitation |
+|---|---|
+| Reverse engineering | The capture unit is not built; sniffing gives decoded data, not raw samples. |
+| USB and CAN | USB covers data packets; handshakes and the device stack are host firmware still to write. CAN is transmit only, without arbitration. |
+| PS/2 | PS/2 is device to host only, and checks for a host inhibit only before a frame. |
+| SWD | SWD has no overrun detection, and reports a missing reply without retrying. |
+| JTAG | JTAG leaves every TAP sequence to the host. |
+| Golden model | The golden model has no lanes, so lane logic is checked by chip tests and sigrok, not cycle by cycle. |
+| Lanes | Lane configuration is write-only; the host must keep its own copy. |
+| Physical design | No IR drop analysis yet; the SRAM's layout view blocks OpenROAD's report. |
+| FIFOs | The FIFOs are 2 entries deep (D-20), so the host refills often at high rates. |
