@@ -1,0 +1,142 @@
+# Checks on the B-01 layout
+
+These results cover the first frozen ISA with the B-01 fix. They predate the
+v1.4 hardware. Run all three commands again on the matching RTL and layout
+after each harden. Run from the repo root after sourcing `~/asic/env.sh`.
+
+```sh
+scripts/eqy.sh
+scripts/sdf_sim.sh
+scripts/coverage.sh
+```
+
+## Inputs and provenance
+
+The default layout directory is `~/build/chameleon/runs/wokwi/final`.
+Set `BUILD` to the project directory above `runs` for another local build.
+Keep the matching Yosys synthesis step and PDK. The scripts print the
+scratch directories for the logs. No command runs a harden.
+
+The local build metadata names `0b70c0ac`. The GitHub
+[gds run 50710868472](https://github.com/vignesh-nagarajan-vn/Chameleon-ASIC/actions/runs/50710868472)
+names `aa30338`. The input RTL and the final logical netlist match the
+downloaded submission byte for byte. Their SHA-256 digests follow.
+
+```text
+0c13f13cc03a0cc172416c5727a6c00e891c904ebd720568414961a0eda39dd3  src/chameleon.v
+f5855241b4a03d0a07c7f6a3161769ab886759d20f61cb8f67a85f04262d51cd  final/nl/tt_um_vignesh_nagarajan_vn_chameleon.nl.v
+```
+
+```sh
+gh run list --workflow gds
+gh run download 50710868472 -n tt_submission -n gatelevel_test_results -n precheck_reports -D test/sim_build/ci50710868472
+```
+
+That run passed 10 prechecks. Its gate-level XML has 17 passes and one
+`<skipped message="Test was skipped" />` for `chip_uart_tx_sigrok`.
+[Later RTL CI](https://github.com/vignesh-nagarajan-vn/Chameleon-ASIC/actions/runs/50735215514)
+reported `TESTS=23 PASS=23 FAIL=0 SKIP=0` including UART.
+The results below are local.
+
+## L9 · Logical equivalence
+
+Yosys 0.71+245 (db1aa28dd), EQY v0.71-3-gd35005d, ABC via SBY.
+[Run script](../scripts/eqy.sh) and [configuration](../eqy/chip.eqy).
+
+The SRAM uses `src/sram_bb.v` on both sides. Its read data is a shared
+arbitrary input. Its request and control pins are compared as outputs.
+The script drops physical-only cells and reads buffer logic from Liberty.
+Yosys flattens the designs. Boolean simplification merges five duplicate
+flops and removes a constant bit. [State matching](../eqy/state.py)
+uses preserved names and source locations from the same run's
+`*-yosys-synthesis/*.nl.v.json`. A changed synthesis naming convention
+or an ambiguous mapping can stop the script.
+
+All 3,937 state bits match. Both copies receive the same arbitrary current
+state after reset polarity normalization. EQY checks the outputs and every
+clock, reset and next-state equation. This establishes the digital transition
+relation for matching states. It assumes the SRAM contract and equivalent
+initialization. It cannot prove the memory array or physical timing.
+
+The first split produced counterexamples with inconsistent internal
+cut points. Keeping the SRAM requests and next state together closed the
+proof. The final `partitions.tsv` contains all six results.
+
+```text
+chip.uo_out       PASS
+chip.uio_out      PASS
+chip.uio_oe       PASS
+chip.next_0000    PASS
+chip.reset_0000   PASS
+chip.clock_0000   PASS
+EQY: Successfully proved designs equivalent
+```
+
+## L5 · Slow-corner gate simulation
+
+Icarus Verilog 13.0 stable, cocotb 2.1.0, IHP SG13CMOS5L.
+The [wrapper](../scripts/sdf_sim.sh) copies the chip bench, uses its
+`GATES=yes` path and suppresses the waveform dump in the copy. It uses
+`nom_slow_1p08V_125C` and the chip tests' 16,666 ps clock (about 60 MHz).
+Set `SDF_JOBS` to split the registered modules among workers. Default 1.
+
+An early direct annotation attempt gave
+`SDF ERROR: cell.sdf:9752: Unable to match ModPath A1 -> Y`.
+[The translator](../scripts/sdf_prepare.py) instead binds the SDF
+rise and fall delays at elaboration. It takes the maximum entry and
+combines conditional variants by the largest delay per edge. It retains
+IHP logic, inserts specify paths and models each wire endpoint and SRAM
+data output with a delayed assignment. The [runner](../scripts/sdf_run.py)
+checks the two histograms of compiled delay pairs against the source
+values. That check detects missing or altered values but cannot detect
+two delays swapped between endpoints.
+
+```text
+Annotating 74975 cell paths, 79305 interconnects, 32 SRAM outputs
+Verified 74975 elaborated cells delays
+Verified 79337 elaborated links delays
+```
+
+Icarus does not enforce the 3,938 SDF TIMINGCHECK blocks. No timing
+diagnostic appeared in completed tests. This is a propagation-delay
+simulation. Separate static timing results from `final/metrics.csv`
+show zero setup and zero hold violations at this corner. Worst slacks
+are +1.140 ns setup and +0.586 ns hold.
+
+The runs overlap. Count each distinct cocotb pass once. The original
+suite started before registration of the board test. Two more workers
+used the same compiled model with selected modules, including bring-up.
+
+**20 of 24 distinct tests passed at the snapshot.** No failures or
+skips in the completed tests. Four results are pending. The full
+slow-corner suite is not yet green.
+
+```text
+PASS chip_id_and_program_memory chip_uart_tx_sigrok chip_debug_and_flags
+PASS chip_uart_rx chip_spi_controller chip_spi_stream chip_spi_target
+PASS chip_i2c_controller chip_i2c_target chip_crossbar_registers
+PASS chip_crossbar_passthrough chip_crossbar_uart_bridge
+PASS chip_lane_registers chip_lane_uart_loop chip_usb_ls_data0 chip_usb_ls_rx
+PASS chip_swd chip_sniff_and_mitm chip_ws2812 chip_bringup
+PENDING chip_can_tx chip_four_protocols_at_once chip_jtag chip_ps2_device
+```
+
+## L6 · RTL coverage
+
+Verilator 5.055 devel rev v5.054-621-gdca5d296d (mod), cocotb 2.1.0.
+[The coverage wrapper](../scripts/coverage.sh) ran the chip suite with
+`--coverage-line --coverage-toggle --coverage-underscore`. The last
+flag includes internal Hardcaml names. Without it the initial run counted
+only 90 toggle directions. The final run passed all 24 tests. No skips.
+
+| Measure | Hit | Total | Percent |
+| --- | ---: | ---: | ---: |
+| Instrumented lines | 3,309 | 7,076 | 46.76% |
+| Bit transition directions | 48,797 | 81,232 | 60.07% |
+
+[The report](coverage/summary.txt) includes the RTL digest and missed
+line ranges. The [parser](../scripts/coverage_report.py) counts nonzero
+DA lines from the line-only LCOV export. It counts both bit directions
+separately in the raw toggle records. Both include reset and only count
+`src/chameleon.v`. The bench and SRAM model are excluded. These figures
+do not measure functional coverage of the ISA.
