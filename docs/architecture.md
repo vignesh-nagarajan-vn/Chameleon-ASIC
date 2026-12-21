@@ -1,24 +1,22 @@
 # Chameleon architecture v1
 
-**Status: v1 baseline, accepted by the owner on 2026-12-14** (D-15, D-16), together with [isa.md](isa.md). Numbers marked "est." are estimates until the area study replaces them with synthesis results (rule: measure, do not guess).
+**Status: v1 baseline, accepted by the owner on 2026-12-14** (D-15, D-16), together with [isa.md](isa.md). **v1.4 changes accepted on 2026-12-20 (D-28):** engine loads and stores on the program memory (sections 2, 3.1 and 7) and a second CRC preset per lane (sections 3.1 and 4.5). Numbers marked "est." are estimates until the area study replaces them with synthesis results (rule: measure, do not guess).
 
 ## 1. Overview
 
 ```mermaid
 flowchart LR
   HOST[RP2350 host<br/>SPI] --> HIF[Host interface]
-  HIF --> PMEM[(Program SRAM<br/>1024 x 32)]
+  HIF <--> PMEM[(Program and data SRAM<br/>1024 x 32)]
   HIF --> CFG[Config and status]
   HIF <--> FIFO[TX/RX FIFOs<br/>per engine]
-  PMEM --> PIPE[Engine pipeline<br/>4 engine contexts, time-sliced]
+  PMEM <-->|fetch, LD, ST| PIPE[Engine pipeline<br/>4 engine contexts, time-sliced]
   FIFO <--> PIPE
   PIPE <--> EV[Event flags F0-F7]
   PIPE <--> LANES[Lane 0, Lane 1<br/>CRC, stuffer, codec, DPLL, sync]
   PIPE <--> XBAR[Crossbar]
   LANES <--> XBAR
   XBAR <--> PADS[19 protocol pins]
-  XBAR --> CAP[Capture] --> DMEM[(Data SRAM)]
-  DMEM <--> HIF
 ```
 
 Two levels of work:
@@ -58,13 +56,15 @@ Bit-rate work that needs more than 15 M instructions per second runs in the lane
 
 **Host access to program memory** uses the fetch slot of a halted engine. If no engine is halted, the access waits. A host never needs to write the program of a running engine, so this costs nothing in practice and keeps running engines cycle-exact.
 
+**Engine loads and stores (v1.4, D-28).** An `LD` or `ST` issued in slot clock `s` uses the engine's own next fetch clock, `s + 2`, for its data access instead of a fetch. The instruction then completes on the engine's next tick without a new fetch, and the instruction after it is fetched as usual two clocks before its slot. Each engine owns its fetch clocks, so a data access never delays another engine or the host, and the memory needs no second port. The word an `LD` reads is held per engine until its completion tick, also across a stop (isa.md section 4.7). There is no separate data memory: programs and data share the 1024 words, which today's programs use less than half of.
+
 ## 3. Engines
 
 State, instructions and timing: [isa.md](isa.md). Hardware per context (est.): about 170 flops (PC, X, Y, OSR, ISR, counters, stack, divider accumulator, config).
 
-**FIFOs.** Each engine has a TX FIFO (host to engine) and an RX FIFO (engine to host), 32 bits wide, 2 entries deep (decision D-20, to save area; deeper FIFOs return if area is left at the end). The TX FIFO of an engine can instead be fed from another engine's RX FIFO (`FIFO_LINK` config). This lets two engines bridge protocols (UART in, SPI out) with no host traffic.
+**FIFOs.** Each engine has a TX FIFO (host to engine) and an RX FIFO (engine to host), 32 bits wide, 2 entries deep (decision D-20, to save area; deeper FIFOs return if area is left at the end). Two engines bridge protocols (PS/2 in, USB out) with no host traffic through a mailbox in program memory: one engine stores a word with `ST` and sets an event flag, the other waits on the flag and loads the word with `LD`. This replaces the `FIFO_LINK` option planned in v1, which was never built.
 
-**Event flags.** 8 shared flags. Any engine can set, clear, wait on or branch on any flag. They synchronize engines: a clock engine and a data engine for SPI, or a sniffer that triggers capture.
+**Event flags.** 8 shared flags. Any engine can set, clear, wait on or branch on any flag. They synchronize engines: a clock engine and a data engine for SPI, a mailbox between two engines, or a sniffer that triggers a capture engine.
 
 **Debug.** The host can halt, single-step (one tick) and resume each engine, set one breakpoint address per engine, and read PC, X, Y, ISR, OSR and status.
 
@@ -77,7 +77,8 @@ State, instructions and timing: [isa.md](isa.md). Hardware per context (est.): a
 - **Run states** (STATUS bits 2:0): 0 STOPPED (after reset), 1 RUNNING, 2 HALTED, 3 ILLEGAL, 4 STACK.
 - **Pins.** An engine's pin and output-enable registers change at the end of the slot clock `c`, so the block output shows them from `c + 1`; the crossbar register adds one clock (pad at `c + 2`). The block samples `pins_in` in the slot clock; the crossbar supplies the 3 clocks of input latency.
 - **FIFOs.** 2 x 32 bits each (D-20). A host push or pop in clock `c` is visible to the engine from `c + 1`, and an engine pop or push in its slot clock is visible to the host from the next clock. A push to a full FIFO is ignored.
-- **Program memory.** One single-port read per clock: the fetch for the engine whose slot is two clocks later. A host write takes the port only in a clock where that engine will not execute (not RUNNING, or a start or stop is pending), and is acknowledged in that clock.
+- **Program memory.** One single-port access per clock, for the engine whose slot is two clocks later: its fetch, or its data access if it issued `LD` or `ST` in its last slot (v1.4).
+- **Host program memory writes** take the port only in a clock where that engine will not execute (not RUNNING, or a start or stop is pending), and are acknowledged in that clock. Such an engine has no `LD` or `ST` in flight, so host and engine accesses never meet.
 
 Config registers, per engine (written with `cfg_engine`, `cfg_addr`, 32-bit `cfg_data`; reset values per R9):
 
@@ -88,18 +89,24 @@ Config registers, per engine (written with `cfg_engine`, `cfg_addr`, 32-bit `cfg
 | 2 | `DIV` 23:0 (stored as written, below 1.0 acts as 1.0, R10) |
 | 3 | `OUT_RIGHT` 0, `IN_RIGHT` 1, `AUTOPULL` 2, `AUTOPUSH` 3, `PULL_BITS` 5:4, `PUSH_BITS` 7:6 (0: 32, 1: 8, 2: 16, 3: 32), `SIDE_BASE` 10:8, `SIDE_COUNT` 13:12, `OUT_BASE` 18:16, `IN_BASE` 22:20 |
 
-Lane config registers, per lane (written with `lcfg_lane`, `lcfg_addr`, 32-bit `lcfg_data`; all reset to 0 except `LDIV`; section 4.5) (provisional, RTL day 3):
+Lane config registers, per lane (written with `lcfg_lane`, `lcfg_addr`, 32-bit `lcfg_data`; all reset to 0 except `LDIV`; section 4.5) (provisional, RTL day 3). `lcfg_addr` is 4 bits from v1.4. Addresses 1 to 5 hold CRC preset A, addresses 8 to 12 preset B (D-28):
 
 | Addr | Bits |
 |---|---|
 | 0 | `LDIV` 23:0 (16.8 clocks per bit, or per half bit in Manchester; reset 2.0; below 2.0 acts as 2.0) |
-| 1 | `CRC_POLY` (left-aligned) |
-| 2 | `CRC_INIT` (left-aligned) |
-| 3 | `CRC_XOROUT` (left-aligned) |
-| 4 | `CRC_RESIDUE` (left-aligned) |
-| 5 | `CRC_WIDTH` 4:0 (0 means 32), `CRC_REFOUT` 5, `STUFF_N` 11:8 (0: off), `STUFF_KIND` 13:12 (0 ones, 1 zeros, 2 and 3 identical), `IDLE_BITS` 23:16 |
+| 1 | `CRC_POLY` (left-aligned), preset A |
+| 2 | `CRC_INIT` (left-aligned), preset A |
+| 3 | `CRC_XOROUT` (left-aligned), preset A |
+| 4 | `CRC_RESIDUE` (left-aligned), preset A |
+| 5 | `CRC_WIDTH` 4:0 (0 means 32) and `CRC_REFOUT` 5 of preset A; `STUFF_N` 11:8 (0: off), `STUFF_KIND` 13:12 (0 ones, 1 zeros, 2 and 3 identical), `IDLE_BITS` 23:16 |
 | 6 | `SYNC_PATTERN` 15:0 (bit 0 newest), `SYNC_MASK` 31:16 |
 | 7 | reserved |
+| 8 | `CRC_POLY`, preset B |
+| 9 | `CRC_INIT`, preset B |
+| 10 | `CRC_XOROUT`, preset B |
+| 11 | `CRC_RESIDUE`, preset B |
+| 12 | `CRC_WIDTH` 4:0 and `CRC_REFOUT` 5, preset B. Other bits ignored |
+| 13 to 15 | reserved |
 
 Lane lines (provisional, RTL day 3): the block has per-lane inputs `lane_rx_p` and `lane_rx_n` and registered outputs `lane_tx_p`, `lane_tx_n` and `lane_tx_oe`. The engine block with its lanes is `hw/src/engine_core.ml`. The chip (`hw/src/chip.ml`) uses it. The crossbar (section 5) routes `lane_tx_p` and `lane_tx_n` to pins as sources 32 to 35 and picks each lane input from the input pins (`XL`, host-interface.md section 3.4). The host writes lane config at `0x1200` (host-interface.md section 3.5).
 
@@ -146,7 +153,7 @@ Trace port (for lockstep): in each clock, `trace_tick` marks a tick of the slot'
 
 **Host flag writes.** `host_flag_set` and `host_flag_clr` in clock `c` change the flags at the end of `c`, so engines see them from `c + 1` (R19). A set from either side wins over a clear from either side in the same clock (R12, R19).
 
-Not yet built: single-step, breakpoints, `FIFO_LINK`.
+Not yet built: single-step, breakpoints. `FIFO_LINK` is dropped in favor of mailboxes in program memory (v1.4).
 
 ## 4. Lanes
 
@@ -167,6 +174,7 @@ flowchart LR
 - **Bit clock.** Each lane has a 16.8 divider (`LDIV`, in clocks, at least 2.0) that sets the nominal bit period. TX uses it directly. RX uses it as the DPLL's nominal period.
 - **TX queue.** Engines append bits with `OUT lane, n` and `LANE crc emit`. The lane sends one bit per bit period while bits are queued. When the queue runs empty the encoder holds the idle state.
 - **CRC.** Any polynomial up to 32 bits: `CRC_WIDTH`, `CRC_POLY`, `CRC_INIT`, `CRC_XOROUT`, reflect in and out. Bit-serial, one bit per lane bit. Separate TX and RX registers. `CRC_OK` compares the RX register against `CRC_RESIDUE`.
+- **CRC presets (v1.4).** Two per lane, A and B. `LANE crc reset` picks one per direction (isa.md section 4.5).
 - **Stuffer.** After `STUFF_N` (1 to 15) consecutive bits of the counted kind (ones, zeros, or identical bits), insert the complement. The destuffer removes it and flags `STUFF_ERR` when a run is longer than allowed.
 - **Codec.** NRZ, NRZI (a 0 is a transition, as in USB), Manchester in both conventions. A Manchester bit uses two half-bit periods, so `LDIV` is the half-bit period in that mode.
 - **Differential.** `line_n` is driven as the complement of `line_p`, except during forced `SE0`. On RX, `SE0` is both lines low.
@@ -192,7 +200,7 @@ The sync matcher sits before the destuffer, because an HDLC flag (`0x7E`) holds 
 | 11 | `tx_inv` | Invert sent line |
 | 14:12 | reserved | Write 0 |
 
-Other lane parameters (`LDIV`, CRC, `STUFF_N`, stuff kind, sync pattern, `IDLE_BITS`) are host-written registers, because they do not change during a protocol.
+Other lane parameters (`LDIV`, CRC presets, `STUFF_N`, stuff kind, sync pattern, `IDLE_BITS`) are host-written registers, because they do not change during a protocol. The one exception, a CRC that changes from packet to packet (USB CRC5 and CRC16), is covered by the two presets, which the engine picks with `crc reset`.
 
 ### 4.3 Status bits (`WAIT lane`, `JMP lane`)
 
@@ -247,6 +255,8 @@ Section 4.1 to 4.4 leave these points open. The RTL agent chose the simplest rul
 
 **CRC.**
 
+- **Presets (v1.4).** Each direction's CRC uses the preset its last `crc reset` selected (isa.md section 4.5). Width, polynomial, init, final XOR, residue and `CRC_REFOUT` all come from it.
+- **Preset timing.** The TX select travels with the TX reset marker; the RX select acts at once. Both reset to A. Every rule below applies to the selected preset.
 - **Bit order.** Both CRC registers take bits in line order, MSB-first: `fb = reg[31] ^ bit`, `reg = (reg << 1) ^ (fb ? CRC_POLY : 0)`. A CRC of width `w` lives in bits 31 to `32 - w`. `CRC_POLY`, `CRC_INIT`, `CRC_XOROUT` and `CRC_RESIDUE` are written in this left-aligned register form. The host driver converts the usual catalogue values. There is no reflect-in bit, because the line order already fixes the bit order; the engine chooses it with `OUT_RIGHT`. (provisional, RTL day 3)
 - **Width.** `CRC_WIDTH` is 5 bits; 0 means 32. (provisional, RTL day 3)
 - **Emit.** `crc emit` sends `w` bits of `reg ^ CRC_XOROUT`, bit 31 first, which is the order USB, CAN, HDLC and Ethernet send their CRC in. The emitted bits are stuffed if `stuff` was on when `crc emit` was issued. After the emit, the TX CRC is not fed until the next TX reset (isa.md: bits queued after it are not fed). (provisional, RTL day 3)
@@ -303,9 +313,17 @@ These fill gaps in the table above. The register layout is in host-interface.md 
 
 SPI target, mode 0, `HOST_CS_N`, `HOST_SCK`, `HOST_MOSI` on `ui_in[7:5]`, `HOST_MISO` on `uo_out[7]`, `HOST_IRQ` on `uo_out[6]`. SCK up to 5 MHz (D-23), sampled with the 60 MHz clock. Frame: 1 command byte (READ or WRITE), 16-bit word address, 32-bit data words with auto-increment. Commands, memory map and register layout: `docs/host-interface.md`.
 
-## 7. Capture
+## 7. Capture and replay (firmware, v1.4)
 
-Samples up to 8 selected pins into data SRAM every `CAP_DIV` clocks, with a trigger on a pin pattern, an edge or an event flag, pre- and post-trigger depth, and a change-only mode that stores (value, time delta) pairs. Details on day 5.
+The dedicated capture unit planned in v1 was cut for area and time. From v1.4, capture is firmware on an engine:
+
+- **Sampling.** `IN pins, 8` four times and `ST isr, [y++ + buffer]` stores four 8-pin samples per word at the engine's tick rate. `ST pins` stores one sample per word.
+- **Change-only mode.** The engine waits for a pin change (`WAIT pattern` against the last value), then stores `ST pins` and `ST cycles`, a value and a time stamp.
+- **Triggers.** A pin pattern, an edge or an event flag set by another engine (a sniffer that decodes the bus) starts or stops the capture.
+- **Replay.** Another engine (or the same one later) loads the words with `LD osr` and plays them out with `OUT pins` at the same tick rate, or waits out the stored time stamps.
+- **Readout.** The engine halts when done, which frees its fetch clock, and the host reads the buffer through the program memory window (host-interface.md section 3.1).
+
+Depth: the words programs do not use, about 500 of the 1024 today. Rate: one stored word per two ticks of the capturing engine, so up to 4 samples every 2 slots at `DIV` 1.0.
 
 ## 8. Area (measured for the engine block)
 
@@ -318,7 +336,7 @@ Yosys 0.71 synthesis mapped to the IHP SG13CMOS5L standard cells, typical corner
 | Engine block alone | 15,261 | 1,958 | 0.220 | measured; overstated, see below |
 | of which 8 FIFOs (2 x 32 bits each, D-20) | 2,032 | 544 | 0.045 | measured (8 x one FIFO) |
 | 2 lanes | 5,000 | | | est. |
-| Capture | 1,000 | | | est. |
+| Capture unit | 0 | | | cut; capture is firmware with `ST` (v1.4, section 7) |
 | **Total** | **about 21,500** against about 32,000 | | | |
 | Program SRAM `1P_1024x32` | macro | | 0.140 | LEF |
 

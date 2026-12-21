@@ -1,6 +1,6 @@
 # Chameleon ISA v1
 
-**Status: v1.3, accepted by the owner on 2026-12-14 (decisions D-13, D-19, D-21) with R20 to R22 added on 2026-12-19 (D-22, D-26), with the rulings in section 8.** Changes follow the spec-first rule and are logged in `docs/ai-log.md`.
+**Status: v1.4, accepted by the owner on 2026-12-20 (decision D-28).** v1 was accepted on 2026-12-14 (D-13, D-19, D-21), R20 to R22 were added on 2026-12-19 (D-22, D-26), and the rulings are in section 8. v1.4 adds the memory instructions `LD` and `ST` (section 4.7) and a second CRC preset per lane (section 4.5). Every v1.3 program runs unchanged on v1.4. Section 9 lists the changes. Changes follow the spec-first rule and are logged in `docs/ai-log.md`.
 
 This document is the contract between the RTL agent and the verification agent. Both build from it alone. If something here is ambiguous, fix this file first, then the code (logged in `docs/ai-log.md`).
 
@@ -27,7 +27,7 @@ Each of the 4 engines has this architectural state:
 
 Per-engine configuration registers, written by the host (see `host-interface.md`): `ENTRY`, `WRAP_BOTTOM`, `WRAP_TOP`, `DIV` (16.8 clock divider), `OUT_RIGHT` and `IN_RIGHT` (shift directions), `PULL_BITS` and `PUSH_BITS` (8, 16 or 32), `AUTOPULL`, `AUTOPUSH`, `SIDE_BASE` and `SIDE_COUNT` (0 to 3), `OUT_BASE`, `IN_BASE`.
 
-Shared state: 8 event flags `F0` to `F7`, a free-running 32-bit cycle counter `CYCLES`, and the two lanes.
+Shared state: 8 event flags `F0` to `F7`, a free-running 32-bit cycle counter `CYCLES`, the two lanes, and the 1024 x 32 program memory, which engines also read and write as data with `LD` and `ST` (section 4.7).
 
 Pin arithmetic on engine pins wraps modulo 8. For example `OUT_BASE = 6` with `OUT pins, 4` drives pins 6, 7, 0, 1.
 
@@ -81,7 +81,9 @@ Side-set drives the selected engine pin outputs at the tick the instruction issu
 | 10 | `PUSH` | 31 | reserved |
 | 11 | `LANE` | | |
 | 12 | `EVT` | | |
-| 13 to 15 | reserved | | |
+| 13 | `LD` | | |
+| 14 | `ST` | | |
+| 15 | reserved | | |
 
 **Reserved encodings** (reserved opcodes, reserved operand values) halt the engine with status `ILLEGAL` and do not change any other state. The host sees this in the engine status register.
 
@@ -235,13 +237,20 @@ All write `r` to `dst` except `CMP`, and set `Z = (r == 0)`. Shifts of 16 or mor
 |---|---|---|
 | 0 | `sel k` | `LSEL = k` (bit 0) |
 | 1 | `mode m` | Write the lane `MODE` register (15 bits, architecture.md section 4.2) |
-| 2 | `crc reset` (bit 0: TX, bit 1: RX) | Load the CRC register(s) with the configured init value |
+| 2 | `crc reset` (bit 0: TX, bit 1: RX, bit 2: `preset`) | Select CRC preset A (`preset` = 0) or B (1) for the named direction(s) and load their CRC register(s) with that preset's init value |
 | 3 | `crc emit` | Queue the TX CRC (configured width, after reflection and final XOR) on the TX queue. Bits queued after it are not fed to the CRC. Stalls until the queue has room |
 | 4 | `line s` | Line override, from the next lane bit boundary: 0 normal, 1 force `SE0` (both lines low), 2 force idle, 3 force active (K for USB) |
 | 5 | `rx arm` | Clear the RX buffer, sync flag and error flags; start searching for the sync pattern (or accept all bits if the pattern is disabled) |
 | 6, 7 | reserved | |
 
 Lane commands in queue order (provisional, RTL day 3, details in architecture.md section 4.5). `line s` applies to the bits queued after it and, with an empty queue, from the next bit boundary. `crc emit` acts when all bits queued before it have been sent; the TX half of `crc reset` acts just before the next bit queued after it is sent. The CRC takes no queue room: `crc emit` stalls only while an earlier emit is pending or being sent. `IN crc` reads the RX CRC.
+
+**CRC presets (v1.4).** Each lane holds two CRC configurations, preset A and preset B. A preset is a full set of CRC parameters: width, polynomial, init value, final XOR, residue and output reflection (architecture.md sections 3.1 and 4.5). The TX CRC and the RX CRC each have a 1-bit preset select, 0 (A) after reset. `crc reset` writes the select of each direction it names, from bit 2:
+
+- **TX:** the select is stored with the TX reset marker and takes effect together with it, just before the next queued bit is sent. If several TX resets wait for the same bit, the last one's preset applies.
+- **RX:** the select takes effect at once, together with the RX reset.
+
+From then on, that direction uses only its selected preset: for feeding bits, `crc emit` (width and final XOR), `IN crc` (width, final XOR, reflection) and `CRC_OK` (residue). This lets one engine check a USB token's CRC5 and a data packet's CRC16 on the same lane: it reads the PID, then issues `lane crc reset rx` with the preset that PID needs. v1.3 programs write 0 in bit 2, so they use preset A, the registers they already configure.
 
 ### 4.6 Events
 
@@ -256,6 +265,58 @@ Lane commands in queue order (provisional, RTL day 3, details in architecture.md
 
 If two engines write the same flag in the same clock, set wins over clear.
 
+### 4.7 Memory (v1.4)
+
+`LD` and `ST` read and write the shared 1024 x 32 program memory as data. Lookup tables, USB descriptors, jump tables, mailboxes between engines and capture buffers live in the same memory as the programs.
+
+Operands: 17:15 `reg`, 14:13 `base`, 12 `inc`, 11:10 unused, 9:0 `off`.
+
+| Field | Meaning |
+|---|---|
+| `base` | 0 `abs`: address `off`. 1 `x`: address `(X + off) mod 1024`. 2 `y`: address `(Y + off) mod 1024`. 3 reserved |
+| `inc` | With `base` `x` or `y`: that register increments by 1 (16 bits, `0xFFFF` wraps to 0) on the completion tick. Ignored with `base` `abs` |
+| `off` | 10-bit offset or absolute address |
+
+**LD reg, address.** Reads word `w`:
+
+| reg | Name | Effect on the completion tick |
+|---|---|---|
+| 0 | `x` | `X = w[15:0]` |
+| 1 | `y` | `Y = w[15:0]` |
+| 2 | `xy` | `X = w[15:0]`, `Y = w[31:16]` |
+| 3 | `osr` | `OSR = w`, `osr_bits = 32` |
+| 4 | `isr` | `ISR = w`, `isr_bits = 32` |
+| 5 | `pc` | `PC = w[9:0]` (jump table). The next instruction is fetched from the new `PC` |
+| 6, 7 | reserved | |
+
+If `inc` names a register that `LD` also loads (for example `ld x, [x++]`), the loaded value wins.
+
+**ST reg, address.** Writes word `v`:
+
+| reg | Name | `v` |
+|---|---|---|
+| 0 | `x` | `X`, zero-extended |
+| 1 | `y` | `Y`, zero-extended |
+| 2 | `xy` | `Y` in 31:16, `X` in 15:0 |
+| 3 | `osr` | `OSR` (unchanged) |
+| 4 | `isr` | `ISR` (unchanged, `isr_bits` unchanged) |
+| 5 | `pins` | Engine inputs as `IN pins` sees them (rotated so `IN_BASE` is bit 0), zero-extended |
+| 6 | `cycles` | `CYCLES` at the issue tick |
+| 7 | reserved | |
+
+**Timing.** `LD` and `ST` always take exactly two ticks: the issue tick `t` and the completion tick `t + 1`. They never stall for any other reason. The next instruction issues at tick `t + 2 + delay`.
+
+- The address uses `X` or `Y` as they are at tick `t`. `ST` takes `v` at tick `t` (for `pins`, the input sample of tick `t`).
+- The memory access takes the clock of the engine's next fetch: issue in slot clock `s`, access in clock `s + 2` (architecture.md section 2). Nothing else waits for it, so every engine stays cycle-exact.
+- `LD` changes its register, and `inc` its index register, on the completion tick. Before that tick, both keep their old values.
+- `ST` changes the memory word at the end of clock `s + 2`. Any fetch or `LD` in a later clock, by any engine, sees the new word. This includes the writing engine's own next instruction, so self-modifying code is well defined.
+- Side-set applies on both ticks (R3). Between the ticks, STATUS shows the engine as stalled. The trace port marks the issue at tick `t` and the retire at tick `t + 1`.
+- **Commands between the ticks.** A stop before the completion tick freezes the engine as for any stall (R16). Resume completes the instruction: `LD` writes the word it read in clock `s + 2`, held across the stop. A start abandons the completion.
+- Commands act only at slot clocks, so the access in clock `s + 2` always happens once the instruction has issued. An `ST` write is never undone.
+- **Faults.** A reserved `reg` or `base` halts with `ILLEGAL` and has no effect (R4). No memory access happens.
+
+Engines can write any word, including code that is running. Keeping programs and data apart is the job of the program and the assembler, which places data with `.word` (section 5). The host reads memory written by `ST` through the same port as programs (host-interface.md section 3.1).
+
 ## 5. Assembler syntax (summary)
 
 ```asm
@@ -267,6 +328,8 @@ label:
 ```
 
 Examples: `out pins, 1`, `jmp x--, bitloop`, `wait 1 edge 2 timeout`, `add x, 3`, `mov isr, ~osr`, `lane crc emit`, `evt sig 0b0001 side 1 [3]`. The full grammar ships with the assembler in `tools/chameleon/asm.py`.
+
+v1.4 additions: `ld osr, [y + table]`, `ld x, [0x3F0]`, `st isr, [y++ + buffer]`, `ld pc, [x + jumps]`, `lane crc reset rx preset b`. The directive `.word value` places a 32-bit data word at the current address, and a label on it names the address.
 
 ## 6. Worked example: UART transmit
 
@@ -305,7 +368,7 @@ The RTL agent and the verification agent each found gaps in v1 while building fr
 | R3 (V-04) | Side-set | Side-set is applied on every tick the instruction is evaluated (issue, stall, completion) and wins over the instruction's own write to the same pin |
 | R4 (V-09, V-11) | Faults | An instruction that halts with `STACK` or `ILLEGAL` has no effect at all: no side-set, no `x--`/`y--`, no write. `PC` stays on it. A `HALT` instruction applies its side-set; `PC` stays on the `HALT` |
 | R5 (V-09) | CALL at wrap | The return address `CALL` pushes is the advanced address, so `WRAP_BOTTOM` when `PC == WRAP_TOP` |
-| R6 (V-05) | Unused bits | Operand bits no field uses are ignored. The assembler writes them as 0. Only listed reserved codes halt with `ILLEGAL`. `LANE sel` uses bit 0; `crc reset` and `line` use bits 1:0; `MODE` stores all 15 bits |
+| R6 (V-05) | Unused bits | Operand bits no field uses are ignored. The assembler writes them as 0. Only listed reserved codes halt with `ILLEGAL`. `LANE sel` uses bit 0; `crc reset` uses bits 1:0 (2:0 from v1.4) and `line` bits 1:0; `MODE` stores all 15 bits |
 | R7 (V-06) | Assembler | Bare `pull` and `push` are errors: write `block` or `noblock` |
 | R8 (V-07) | `CYCLES` | 32-bit count of clocks since reset was released, starting at 0. An instruction executing in clock `c` reads `c` |
 | R9 (V-08) | Config reset | `ENTRY` 0, `WRAP_BOTTOM` 0, `WRAP_TOP` 1023, `DIV` 1.0, `OUT_RIGHT` 1, `IN_RIGHT` 1, `PULL_BITS` 32, `PUSH_BITS` 32, `AUTOPULL` 0, `AUTOPUSH` 0, all bases 0, `SIDE_COUNT` 0 |
@@ -322,3 +385,13 @@ The RTL agent and the verification agent each found gaps in v1 while building fr
 | R20 (D-22) | Resume of a running engine | Resume acts as in any other state: nothing executes in slot `s` and the divider accumulator clears, so the engine loses one tick. Hosts should not resume a running engine. Kept because both sides already do this |
 | R21 (D-22) | Resume after a fault on a started `WAIT` | A fault changes nothing, so the stall state is kept: resume continues the `WAIT` as still stalled (no new issue, no `T` reset, no timeout reload). No instruction can fault after stalling in v1.2, so this cannot happen yet |
 | R22 (V-24) | Start clears `IRQ_CODE` | Start clears `IRQ_CODE` to 0 along with the sticky `IRQ` bit, so a code never outlives the interrupt it belongs to. Resume and stop keep it |
+
+## 9. Changes in v1.4 (D-28, 2026-12-20)
+
+The owner reopened the RTL for one bounded change after the first freeze (tag `rtl-freeze`). Each item is backward compatible: a v1.3 program assembles to the same words and behaves the same.
+
+| Change | Section | Why |
+|---|---|---|
+| `LD` (opcode 13) and `ST` (opcode 14) on the shared program memory, two ticks each, in the engine's own fetch clock | 4.7 | Tables and descriptors on chip (a USB device that enumerates without the host in the loop), capture to memory and replay, jump tables, mailboxes between engines. Replaces the planned capture unit and `FIFO_LINK` |
+| A second CRC preset per lane, chosen per direction by `crc reset` bit 2 | 4.5 | One lane checks both a USB token's CRC5 and a data packet's CRC16. Before, only the host could change CRC parameters |
+| Opcode 15 stays reserved | 3 | |

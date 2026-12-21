@@ -1,6 +1,6 @@
 # Chameleon host interface
 
-**Status: v0.1, 2026-12-14. Accepted on 2026-12-19 (decision D-23). Written from PLAN section 5.5 and the engine block ports in `docs/architecture.md` section 3.1.** Built on 2026-12-16 in `hw/src/host_spi.ml` and `hw/src/host_regs.ml`, inside the chip `hw/src/chip.ml`, and tested end to end through the pins in `test/test.py`. Python frame helpers: `tools/chameleon/host.py`.
+**Status: v0.1, 2026-12-14. Accepted on 2026-12-19 (decision D-23). Written from PLAN section 5.5 and the engine block ports in `docs/architecture.md` section 3.1.** Built on 2026-12-16 in `hw/src/host_spi.ml` and `hw/src/host_regs.ml`, inside the chip `hw/src/chip.ml`, and tested end to end through the pins in `test/test.py`. Python frame helpers: `tools/chameleon/host.py`. **v0.2 (D-28, 2026-12-20):** `ID` reads interface version 2, the lane window has CRC preset B at `LCFG8-LCFG12`, and engines can write program memory with `ST`. Nothing else changes.
 
 The host (the demo board's RP2040, or any SPI host) loads programs, configures engines, lanes and the crossbar, starts and stops engines, and moves data through the FIFOs. Everything is memory-mapped. There are only two commands, read and write.
 
@@ -41,16 +41,16 @@ READ:  0x02, ADDR[15:8], ADDR[7:0], 0x00 (turnaround), then D0, D1, ... on MISO,
 
 | Word address | Contents |
 |---|---|
-| `0x0000-0x03FF` | Program memory, 1024 x 32, shared by all engines |
+| `0x0000-0x03FF` | Program and data memory, 1024 x 32, shared by all engines (engines read and write data in it with `LD` and `ST`) |
 | `0x1000-0x10FF` | Engine blocks, 0x40 words per engine (engine `e` at `0x1000 + 0x40 e`) |
 | `0x1100-0x117F` | Crossbar (section 3.4) |
 | `0x1200-0x12FF` | Lanes, 0x80 words per lane (layout in architecture.md section 4) |
 | `0x1400-0x140F` | Global registers |
-| `0x2000-0x3FFF` | Data SRAM window (capture buffer; reserved until capture exists) |
 
 ### 3.1 Program memory
 
 - **Reads and writes go through the single memory port.** A host access uses the port in a clock where the slot's engine will not fetch (architecture.md 3.1), and completes within 4 clocks if any engine is not RUNNING.
+- **Engine data.** Words written by an engine's `ST` (capture buffers, results) read back here like program words. Halt the writing engine first (`HALT` in its program, or a stop), so its fetch clock is free and the buffer no longer changes.
 - **All four engines RUNNING:** a host program-memory write is dropped and sets the sticky `PM_BUSY` bit in `HOST_STATUS`, and a read returns 0. Stop at least one engine before loading code. A stopped engine's code can be replaced while the others keep running.
 
 ### 3.2 Engine block (offsets from `0x1000 + 0x40 e`)
@@ -70,7 +70,7 @@ The pop happens when the word is fetched (during the turnaround or the previous 
 
 | Offset | Name | Access | Contents |
 |---|---|---|---|
-| `0x0` | `ID` | R | `0x4348_0001`: "CH" and interface version 1. The host driver checks it after selecting the design |
+| `0x0` | `ID` | R | `0x4348_0002`: "CH" and interface version 2 (v1.4 chip, D-28; the `rtl-freeze` chip reads version 1). The host driver checks it after selecting the design |
 | `0x1` | `FLAGS` | R | Event flags 7:0 |
 | `0x2` | `FLAGS_SET` | W | Set the flags whose bits are 1 (R12, R19: engines see the change from the next clock) |
 | `0x3` | `FLAGS_CLR` | W | Clear the flags whose bits are 1. An engine set in the same clock wins (R12, R19) |
@@ -116,7 +116,7 @@ Lane inputs take the same path as engine inputs: 2 synchronizer flops, the pin's
 
 | Offset | Name | Meaning |
 |---|---|---|
-| `0x0-0x7` | `LCFG0-LCFG7` | Lane `l` config registers 0 to 7 (architecture.md section 3.1 table: `LDIV`, CRC parameters, control, sync). Write-only; reads return 0 |
+| `0x0-0xC` | `LCFG0-LCFG12` | Lane `l` config registers 0 to 12 (architecture.md section 3.1 table: `LDIV`, CRC preset A, control, sync, CRC preset B at 8 to 12). Write-only; reads return 0 |
 
 Other offsets in the lane window are reserved: writes are ignored and reads return 0.
 
