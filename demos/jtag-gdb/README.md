@@ -89,6 +89,13 @@ of order.
 `rtl-freeze` plus B-01 (ID reads interface version 1). GDB transcript
 (`build/gdb.log`, `+` lines are the commands from `session.gdb`):
 
+**Rerun on the v1.4 chip.** After ISA v1.4 merged to `main` the same
+`run.sh` passed again: chip ID `0x43480002`, wall 75.2 s, 58,538,538
+clocks, 578,368 JTAG clocks, 36,148 words through engine 0, `HOST_STATUS`
+0 and both FIFOs empty. The GDB transcript was the same as below. The
+v1.4 chip simulates a little slower in Verilator (0.78 M clocks/s against
+0.84 M). The numbers below are from the first run.
+
 ```
 +target extended-remote 127.0.0.1:3333
 _start () at start.S:5
