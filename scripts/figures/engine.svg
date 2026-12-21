@@ -1,0 +1,61 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 800 416" font-family="Arial, sans-serif" fill="#172d46" font-size="15">
+  <title>Engine datapath   /   one shared pipeline</title>
+  <defs>
+    <marker id="a" orient="auto" markerWidth="7" markerHeight="7" refX="6" refY="3.5">
+      <path d="M0 0L7 3.5 0 7Z" fill="#405568"/>
+    </marker>
+    <style>
+      .logic {fill:#edf4fb;stroke:#255aa1}
+      .state {fill:#e3f6f1;stroke:#007666}
+      .ctrl {fill:#fff3df;stroke:#a04b11}
+      .w {fill:none;stroke:#405568;stroke-width:1.7;marker-end:url(#a)}
+    </style>
+  </defs>
+  <rect width="800" height="416" fill="white"/>
+  <text x="24" y="34" font-size="22" font-weight="bold">Engine datapath   /   one shared pipeline</text>
+  <text x="24" y="58">Contexts rotate every clock. Each engine keeps its own FIFOs and pin registers.</text>
+  <g text-anchor="middle">
+    <rect x="24" y="93" width="140" height="48" rx="6" class="state"/>
+    <text x="94" y="122" font-weight="bold">Read · 0</text>
+    <rect x="230" y="93" width="140" height="48" rx="6" class="state"/>
+    <text x="300" y="122" font-weight="bold">Stage 1</text>
+    <rect x="436" y="93" width="140" height="48" rx="6" class="state"/>
+    <text x="506" y="122" font-weight="bold">PC tap · 2</text>
+    <rect x="641" y="93" width="135" height="48" rx="6" class="state"/>
+    <text x="708.5" y="122" font-weight="bold">Write · 3</text>
+    <rect x="436" y="201" width="140" height="48" rx="6" class="logic"/>
+    <text x="506" y="230" font-weight="bold">SRAM</text>
+    <rect x="230" y="201" width="140" height="48" rx="6" class="logic"/>
+    <text x="300" y="230" font-weight="bold">Decoder</text>
+    <rect x="24" y="201" width="140" height="48" rx="6" class="logic"/>
+    <text x="94" y="230" font-weight="bold">Execute</text>
+    <rect x="24" y="286" width="140" height="48" rx="6" class="logic"/>
+    <text x="94" y="315" font-weight="bold">ALU</text>
+    <rect x="230" y="286" width="140" height="48" rx="6" class="logic"/>
+    <text x="300" y="315" font-weight="bold">Shifters</text>
+    <rect x="436" y="286" width="140" height="48" rx="6" class="state"/>
+    <text x="506" y="315" font-weight="bold">TX FIFO</text>
+    <rect x="436" y="356" width="140" height="48" rx="6" class="state"/>
+    <text x="506" y="385" font-weight="bold">RX FIFO</text>
+    <rect x="641" y="286" width="135" height="48" rx="6" class="ctrl"/>
+    <text x="708.5" y="315" font-weight="bold">Host</text>
+  </g>
+  <path class="w" d="M230 117H166"/>
+  <path class="w" d="M436 117H372"/>
+  <path class="w" d="M641 117H578"/>
+  <path class="w" d="M506 141V199"/>
+  <path class="w" d="M436 225H372"/>
+  <path class="w" d="M230 225H166"/>
+  <path class="w" d="M94 141V199"/>
+  <path class="w" d="M94 249V284"/>
+  <path class="w" d="M164 239H192V310H228"/>
+  <path class="w" d="M436 310H372"/>
+  <path class="w" d="M300 334V380H434"/>
+  <path class="w" d="M641 310H578"/>
+  <path class="w" d="M576 380H710V336"/>
+  <path class="w" d="M164 297H179V267H708V143"/>
+  <path class="w" d="M370 297H392V267H708V143"/>
+  <text x="516" y="177">Fetch</text>
+  <text x="602" y="221">Write-back</text>
+  <text x="24" y="380">OSR / ISR in context</text>
+</svg>

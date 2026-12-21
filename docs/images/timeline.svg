@@ -1,0 +1,35 @@
+<svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" viewBox="0 0 800 336" font-family="Arial, sans-serif" fill="#172d46">
+<title>Firmware history   /   first freeze</title><rect width="800" height="336" fill="white"/>
+<text x="24" y="34" text-anchor="start" fill="#172d46" font-size="22" font-weight="bold">Firmware history   /   first freeze</text>
+<text x="24" y="58" text-anchor="start" fill="#46596d" font-size="15" font-weight="normal">Commits touching programs/ after the tag   ·   author time with UTC offset   ·   rows in git order</text>
+<rect x="32" y="89" width="2" height="40" fill="#bdcad4"/>
+<rect x="27" y="83" width="12" height="12" fill="#a04b11"/>
+<text x="58" y="94" text-anchor="start" fill="#172d46" font-size="15" font-weight="normal">2026-12-20 17:30:51 -0700</text>
+<text x="318" y="94" text-anchor="start" fill="#255aa1" font-size="15" font-weight="normal">a690066</text>
+<text x="430" y="94" text-anchor="start" fill="#172d46" font-size="15" font-weight="bold">rtl-freeze</text>
+<rect x="32" y="129" width="2" height="40" fill="#bdcad4"/>
+<rect x="27" y="123" width="12" height="12" fill="#007666"/>
+<text x="58" y="134" text-anchor="start" fill="#172d46" font-size="15" font-weight="normal">2026-12-20 18:42:21 -0700</text>
+<text x="318" y="134" text-anchor="start" fill="#255aa1" font-size="15" font-weight="normal">0b70c0a</text>
+<text x="430" y="134" text-anchor="start" fill="#172d46" font-size="15" font-weight="bold">usb_ls</text>
+<rect x="32" y="169" width="2" height="40" fill="#bdcad4"/>
+<rect x="27" y="163" width="12" height="12" fill="#007666"/>
+<text x="58" y="174" text-anchor="start" fill="#172d46" font-size="15" font-weight="normal">2026-12-20 18:48:25 -0700</text>
+<text x="318" y="174" text-anchor="start" fill="#255aa1" font-size="15" font-weight="normal">d06db84</text>
+<text x="430" y="174" text-anchor="start" fill="#172d46" font-size="15" font-weight="bold">can</text>
+<rect x="32" y="209" width="2" height="40" fill="#bdcad4"/>
+<rect x="27" y="203" width="12" height="12" fill="#007666"/>
+<text x="58" y="214" text-anchor="start" fill="#172d46" font-size="15" font-weight="normal">2026-12-20 18:52:26 -0700</text>
+<text x="318" y="214" text-anchor="start" fill="#255aa1" font-size="15" font-weight="normal">20b2297</text>
+<text x="430" y="214" text-anchor="start" fill="#172d46" font-size="15" font-weight="bold">ws2812</text>
+<rect x="32" y="249" width="2" height="40" fill="#bdcad4"/>
+<rect x="27" y="243" width="12" height="12" fill="#007666"/>
+<text x="58" y="254" text-anchor="start" fill="#172d46" font-size="15" font-weight="normal">2026-12-20 19:37:36 -0700</text>
+<text x="318" y="254" text-anchor="start" fill="#255aa1" font-size="15" font-weight="normal">24c1e6a</text>
+<text x="430" y="254" text-anchor="start" fill="#172d46" font-size="15" font-weight="bold">jtag, ps2</text>
+<rect x="32" y="289" width="2" height="0" fill="#bdcad4"/>
+<rect x="27" y="283" width="12" height="12" fill="#007666"/>
+<text x="58" y="294" text-anchor="start" fill="#172d46" font-size="15" font-weight="normal">2026-12-20 19:45:51 -0700</text>
+<text x="318" y="294" text-anchor="start" fill="#255aa1" font-size="15" font-weight="normal">1da6f65</text>
+<text x="430" y="294" text-anchor="start" fill="#172d46" font-size="15" font-weight="bold">swd</text>
+</svg>

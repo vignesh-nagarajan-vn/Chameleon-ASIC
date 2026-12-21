@@ -1,0 +1,63 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 800 376" font-family="Arial, sans-serif" fill="#172d46" font-size="15">
+  <title>Lane datapath   /   transmit and receive</title>
+  <defs>
+    <marker id="a" orient="auto" markerWidth="7" markerHeight="7" refX="6" refY="3.5">
+      <path d="M0 0L7 3.5 0 7Z" fill="#405568"/>
+    </marker>
+    <style>
+      .logic {fill:#edf4fb;stroke:#255aa1}
+      .state {fill:#e3f6f1;stroke:#007666}
+      .ctrl {fill:#fff3df;stroke:#a04b11}
+      .w {fill:none;stroke:#405568;stroke-width:1.7;marker-end:url(#a)}
+    </style>
+  </defs>
+  <rect width="800" height="376" fill="white"/>
+  <text x="24" y="34" font-size="22" font-weight="bold">Lane datapath   /   transmit and receive</text>
+  <text x="24" y="58">Each direction selects its CRC preset independently. A reset loads the selected initial value.</text>
+  <g text-anchor="middle">
+    <rect x="24" y="104" width="104" height="48" rx="6" class="state"/>
+    <text x="76" y="133" font-weight="bold">TX queue</text>
+    <rect x="160" y="104" width="104" height="48" rx="6" class="logic"/>
+    <text x="212" y="133" font-weight="bold">CRC tap</text>
+    <rect x="292" y="104" width="104" height="48" rx="6" class="logic"/>
+    <text x="344" y="133" font-weight="bold">Stuffer</text>
+    <rect x="424" y="104" width="104" height="48" rx="6" class="logic"/>
+    <text x="476" y="133" font-weight="bold">Encoder</text>
+    <rect x="556" y="104" width="108" height="48" rx="6" class="logic"/>
+    <text x="610" y="133" font-weight="bold">Override</text>
+    <rect x="696" y="104" width="80" height="48" rx="6" class="state"/>
+    <text x="736" y="133" font-weight="bold">Pins</text>
+    <rect x="150" y="197" width="172" height="48" rx="6" class="ctrl"/>
+    <text x="236" y="226" font-weight="bold">CRC presets A / B</text>
+    <rect x="24" y="285" width="104" height="48" rx="6" class="state"/>
+    <text x="76" y="314" font-weight="bold">RX buffer</text>
+    <rect x="160" y="285" width="104" height="48" rx="6" class="logic"/>
+    <text x="212" y="314" font-weight="bold">CRC tap</text>
+    <rect x="292" y="285" width="104" height="48" rx="6" class="logic"/>
+    <text x="344" y="314" font-weight="bold">Destuffer</text>
+    <rect x="424" y="285" width="104" height="48" rx="6" class="logic"/>
+    <text x="476" y="314" font-weight="bold">Sync</text>
+    <rect x="556" y="285" width="108" height="48" rx="6" class="logic"/>
+    <text x="610" y="314" font-weight="bold">Decoder</text>
+    <rect x="696" y="285" width="80" height="48" rx="6" class="logic"/>
+    <text x="736" y="314" font-weight="bold">DPLL</text>
+  </g>
+  <path class="w" d="M128 128H158"/>
+  <path class="w" d="M264 128H290"/>
+  <path class="w" d="M396 128H422"/>
+  <path class="w" d="M528 128H554"/>
+  <path class="w" d="M664 128H694"/>
+  <path class="w" d="M212 197V154"/>
+  <path class="w" d="M212 245V283"/>
+  <path class="w" d="M696 309H666"/>
+  <path class="w" d="M556 309H530"/>
+  <path class="w" d="M424 309H398"/>
+  <path class="w" d="M292 309H266"/>
+  <path class="w" d="M160 309H130"/>
+  <path class="w" d="M736 152V283"/>
+  <text x="24" y="91">OUT lane</text>
+  <text x="345" y="218">TX uses the divider directly.</text>
+  <text x="345" y="239">RX tracks transitions from the pins.</text>
+  <text x="24" y="361">IN lane</text>
+  <text x="426" y="361">Sync matching precedes destuffing.</text>
+</svg>
