@@ -924,6 +924,16 @@ What Claude Code cannot do: test real silicon or physical boards, make the judgm
 
 ## 16. Status
 
+**As of 2026-12-21, evening: H1 and H2 run on the v1.4 chip; the playground has v1.4 examples.** Merged into `main` after review: `codex-gl-usb` (H1) and `h2-gdb` (H2 and the playground). `scripts/check.sh` passed on the merge in a cloud container: 34 of 34 chip tests, 349 Python tests, 160 H1 tests, lockstep on both tops, 28 of 28 formal tasks. The playground checks (`playground/test.sh`) passed on `h2-gdb` before the merge.
+
+- **H1, reviewed and rerun in a cloud container.** Linux (Ubuntu 6.8.0-155 kernel in QEMU, UHCI) enumerates the v1.4 RTL as a low-speed HID keyboard through usbredir and a Verilator pin harness, and reads `chameleon typed this` from `tty1`: 13 control transfers, 18 s wall. The bridge log reads `QEMU connected to chip`, so no Python device answers Linux. `sim.chip_checks` (enumeration, bad CRC5 and CRC16, lost ACK, wrong address, reset, unknown endpoints) passes on the harness. Codex also reports a gate-level run with guest-clock pauses ([demos/usb/README.md](../demos/usb/README.md)); not rerun here, because the CI artifacts could not be downloaded from the cloud container.
+- **H2, done.** `demos/jtag-gdb/run.sh`: GDB loads a C program into Hazard3, stops twice at a breakpoint (value 0, then 1), prints a backtrace, steps with `next` and `stepi`, continues and detaches. Every JTAG clock goes through engine 0 running `programs/jtag`, loaded and fed over the host SPI pins. On v1.4: 75 s wall, 578,368 JTAG clocks, 36,148 words, no TX drop, both FIFOs empty at the end ([README](../demos/jtag-gdb/README.md), [explainer 11](explainers/11-gdb-through-jtag.md)). Hazard3's DTM idle hint is raised to 7, a parameter. Reviewed by the session that wrote it; OpenOCD, GDB and Hazard3's debug module are the outside judges.
+- **H3, ready for Pages.** The playground runs the v1.4 chip (`ID` `0x43480002`) and has four examples: UART TX, a hex printer with an `LD` digit table and an `ST` counter, an I2C register read with repeated START and clock stretching against a target model, and capture then replay. Each loads its programs over host SPI and checks the pads; `playground/test.sh` judges them with the golden model and sigrok. Runs take 4 to 16 s in Chromium (about 1,700 clocks/s). `playground/site.py` builds the playground and `docs/images` into one site. The `playground` workflow now runs on pushes to `main` and deploys only when Pages is on with GitHub Actions as its source, so it stays green until then.
+- **Toolchain note.** Ubuntu's boolector 1.5 rejects the SMT2 `set-option` that `yosys-smtbmc` sends, so four v1.4 formal tasks errored in the cloud container until boolector 3.2.3 was built from source. The owner's OSS CAD Suite is not affected.
+- **Not merged:** `claude/h1-usb-bridge`, an earlier H1 session (cocotb with an interrupt-driven Python MCU, a sigrok wire check, an IN-transaction SVG and a USB explainer numbered 10). It conflicts with the Codex rewrite in `demos/usb/` and with explainer 10 on `main`. Owner to decide whether to salvage parts.
+- **CI `gds` run 50853495624** on `609ec97` (harden, precheck, v1.4 gate level): still in its Build GDS step at this entry (started 17:05 UTC). The RTL agent reports the result.
+- **Netlist checks on the v1.4 harden:** not rerun yet. `coverage.sh` needs only the RTL; `eqy.sh` and `sdf_sim.sh` need the harden's `final/` directory and the PDK; run them locally in WSL or from the RTL agent's harden.
+
 **As of 2026-12-21, midday: all sprint 2 branches merged into `main`.** The RTL, verification, protocol and spike sessions, and three Codex branches, are in `main` (merge commits `df62085` to `cc6853d`). The lockstep testbenches now use the v1.4 port widths (`lc_crc_reset` 3 bits, `lcfg_addr` 4 bits). Gate G5 is met: every spike has a verdict in [demos/spikes/G5.md](../demos/spikes/G5.md).
 
 **ISA v1.4 RTL (RTL agent).** `LD` and `ST` on the program memory (two ticks, data access in the engine's own fetch clock, the D-26 ring kept) and CRC preset B per lane (`LCFG8-12`, select per direction, TX select travels with the reset marker). `ID` reads `0x4348_0002`. New expect tests in `test_engine_mem.ml` and `test_lane_presets.ml`, and chip tests through the pins in `test/test_mem_chip.py` (an `LD` table player with `ST` capture, and USB token CRC5 then data CRC16 on one lane). Three RTL interpretations wait for the owner as proposed spec fixes RTL-01 to RTL-03 in `docs/ai-log.md`. 4-deep FIFOs were not tried.
@@ -958,12 +968,13 @@ What Claude Code cannot do: test real silicon or physical boards, make the judgm
 
 - **Before G6 (Dec 24):** decide RTL-01 to RTL-03 (RTL interpretations of `LD` and `ST`) and V-32, V-35, V-37 (spec against RTL on lane idle count, DPLL edge window, fractional `LDIV` sample point). Default: the spec follows the RTL.
 - **Dec 24 (G6):** approve tag `rtl-freeze-2`, then the sealed list is opened.
-- **By Dec 28:** turn on GitHub Pages (repo Settings, Pages, Source: GitHub Actions). The playground (H3) and the `viewer` job deploy there.
+- **By Dec 28:** turn on GitHub Pages (repo Settings, Pages, Source: GitHub Actions). The `playground` workflow then deploys the playground and figures on the next push to `main` (or a manual run). The `viewer` job in `gds.yaml` deploys to the same Pages site, so re-enabling it as is would overwrite the playground. Decide which one owns the site root, or move the viewer under a subpath.
+- **Any time:** whether to salvage parts of `claude/h1-usb-bridge` (not merged).
 - **Dec 30:** review the full write-up draft.
 
 **Next, in order**
 
-1. Dec 21 to 22: `LD`, `ST` and presets into lockstep; CI `gds` on `main` (gate level for the new protocol tests); rerun the netlist checks on the v1.4 harden. H1 on the chip through a Verilator harness (Codex). H2 harness and playground additions (second Claude session).
+1. Dec 21 to 22: `LD`, `ST` and presets into lockstep; CI `gds` on `main` (gate level for the new protocol tests); `eqy.sh` and `sdf_sim.sh` on the v1.4 harden. H1, H2 and the playground examples are merged.
 2. Dec 23 to 24: mutants 8, 19, 29, 34 and 46 classified; formal toward 30 tasks; G6.
 3. Dec 25 onward: blind protocols from the sealed list, verification targets, write-up (section 9.2).
 
