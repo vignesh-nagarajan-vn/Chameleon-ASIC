@@ -1,0 +1,56 @@
+     -.--ns INFO     gpi                                ../gpi/GpiCommon.cpp:242  in gpi_load_users                  Loaded entry library: '~/asic/sys/lib/libpython3.12.so.1.0'
+     -.--ns INFO     gpi                                ../gpi/GpiCommon.cpp:233  in gpi_load_users                  Running entry func 'initialize' from loaded library '~/asic/venv/lib/python3.12/site-packages/cocotb/simulator.cpython-312-x86_64-linux-gnu.so'
+     -.--ns INFO     pygpi                              ..ib/pygpi/embed.cpp:114  in initialize                      Using Python 3.12.12 interpreter at ~/asic/venv/bin/python3
+     -.--ns INFO     gpi                                ../gpi/GpiCommon.cpp:74   in gpi_print_registered_impl       GPI: VPI support registered
+     0.00ns INFO     cocotb.initialize                  Seeding Python random module with 1797840279
+     0.00ns INFO     cocotb.initialize                  Initialized cocotb v2.1.0 from ~/asic/venv/lib/python3.12/site-packages/cocotb
+     0.00ns INFO     cocotb.initialize                  Running on Icarus Verilog version 13.0 (stable)
+     0.00ns INFO     cocotb.regression                  Running tests
+     0.00ns INFO     cocotb.regression                  running test_usb_host_chip.chip_receives_host_setup (1/6)
+957195.04ns WARNING  cocotb.regression                  test_usb_host_chip.chip_receives_host_setup failed
+                                                        Traceback (most recent call last):
+                                                          File "<run>/demos/usb/sim/test_usb_host_chip.py", line 109, in chip_receives_host_setup
+                                                            assert got == packet, (bytes(got).hex(), bytes(packet).hex())
+                                                        AssertionError: ('c38006000100004000ab0b', 'c38006000100004000dd94')
+                                                        assert [195, 128, 6, 0, 1, 0, ...] == [195, 128, 6, 0, 1, 0, ...]
+957195.04ns INFO     cocotb.regression                  running test_usb_host_chip.chip_rejects_bad_host_crc (2/6)
+                                                            Must fail: one CRC bit wrong, well encoded, and the lane says so.
+1914406.75ns WARNING  cocotb.regression                  test_usb_host_chip.chip_rejects_bad_host_crc failed
+                                                        Traceback (most recent call last):
+                                                          File "<run>/demos/usb/sim/test_usb_host_chip.py", line 124, in chip_rejects_bad_host_crc
+                                                            assert got == packet
+                                                        AssertionError: assert [195, 128, 6, 0, 1, 0, ...] == [195, 128, 6, 0, 1, 0, ...]
+1914406.75ns INFO     cocotb.regression                  running test_usb_host_chip.host_receives_chip_data (3/6)
+2222236.11ns INFO     cocotb.regression                  test_usb_host_chip.host_receives_chip_data passed
+2222236.11ns INFO     cocotb.regression                  running test_usb_host_chip.shared_pair_both_ways (4/6)
+                                                            One D+/D- pair on uio[1:0]: the host sends a SETUP DATA0, releases
+3405422.11ns WARNING  cocotb.regression                  test_usb_host_chip.shared_pair_both_ways failed
+                                                        Traceback (most recent call last):
+                                                          File "<run>/demos/usb/sim/test_usb_host_chip.py", line 157, in shared_pair_both_ways
+                                                            assert got == packet and status >> 15 & 1, (bytes(got).hex(), hex(status))
+                                                        AssertionError: ('c38006000100004000ab0b', '0xab0b')
+                                                        assert ([195, 128, 6, 0, 1, 0, ...] == [195, 128, 6, 0, 1, 0, ...])
+3405422.11ns INFO     cocotb.regression                  running test_usb_host_chip.host_rejects_glitched_chip_packet (5/6)
+                                                            Must fail: a one-bit glitch on the shared pair under the chip's
+3713251.47ns INFO     cocotb.regression                  test_usb_host_chip.host_rejects_glitched_chip_packet passed
+3713251.47ns INFO     cocotb.regression                  running test_usb_host_chip.host_times_out_on_a_silent_bus (6/6)
+                                                            Must fail: no device answers, and receive gives up after the bus
+3728225.87ns INFO     cocotb.regression                  test_usb_host_chip.host_times_out_on_a_silent_bus passed
+3728225.87ns INFO     cocotb.regression                  **************************************************************************************************************
+                                                        ** TEST                                                  STATUS  SIM TIME (ns)  REAL TIME (s)  RATIO (ns/s) **
+                                                        **************************************************************************************************************
+                                                        ** test_usb_host_chip.chip_receives_host_setup            FAIL      957195.04         564.70       1695.05  **
+                                                        ** test_usb_host_chip.chip_rejects_bad_host_crc           FAIL      957211.71         956.31       1000.94  **
+                                                        ** test_usb_host_chip.host_receives_chip_data             PASS      307829.35         245.39       1254.45  **
+                                                        ** test_usb_host_chip.shared_pair_both_ways               FAIL     1183186.00         955.27       1238.59  **
+                                                        ** test_usb_host_chip.host_rejects_glitched_chip_packet   PASS      307829.35         158.64       1940.41  **
+                                                        ** test_usb_host_chip.host_times_out_on_a_silent_bus      PASS       14974.40           7.63       1963.67  **
+                                                        **************************************************************************************************************
+                                                        ** TESTS=6 PASS=3 FAIL=3 SKIP=0                                    3728225.87        2888.50       1290.71  **
+                                                        **************************************************************************************************************
+VCD info: dumping is suppressed.
+make: *** [~/asic/venv/lib/python3.12/site-packages/cocotb_tools/makefiles/simulators/Makefile.icarus:69: <run>/results.xml] Error 3
+
+real	48m40.446s
+user	48m13.087s
+sys	0m11.694s

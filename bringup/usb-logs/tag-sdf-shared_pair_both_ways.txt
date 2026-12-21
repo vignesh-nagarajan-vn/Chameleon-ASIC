@@ -1,0 +1,28 @@
+     -.--ns INFO     gpi                                ../gpi/GpiCommon.cpp:242  in gpi_load_users                  Loaded entry library: '~/asic/sys/lib/libpython3.12.so.1.0'
+     -.--ns INFO     gpi                                ../gpi/GpiCommon.cpp:233  in gpi_load_users                  Running entry func 'initialize' from loaded library '~/asic/venv/lib/python3.12/site-packages/cocotb/simulator.cpython-312-x86_64-linux-gnu.so'
+     -.--ns INFO     pygpi                              ..ib/pygpi/embed.cpp:114  in initialize                      Using Python 3.12.12 interpreter at ~/asic/venv/bin/python3
+     -.--ns INFO     gpi                                ../gpi/GpiCommon.cpp:74   in gpi_print_registered_impl       GPI: VPI support registered
+     0.00ns INFO     cocotb.initialize                  Seeding Python random module with 1797840715
+     0.00ns INFO     cocotb.initialize                  Initialized cocotb v2.1.0 from ~/asic/venv/lib/python3.12/site-packages/cocotb
+     0.00ns INFO     cocotb.initialize                  Running on Icarus Verilog version 13.0 (stable)
+     0.00ns INFO     cocotb.regression                  Running tests
+     0.00ns INFO     cocotb.regression                  running test_usb_host_chip.shared_pair_both_ways (1/1)
+                                                            One D+/D- pair on uio[1:0]: the host sends a SETUP DATA0, releases
+1183186.00ns WARNING  cocotb.regression                  test_usb_host_chip.shared_pair_both_ways failed
+                                                        Traceback (most recent call last):
+                                                          File "<run>/demos/usb/sim/test_usb_host_chip.py", line 157, in shared_pair_both_ways
+                                                            assert got == packet and status >> 15 & 1, (bytes(got).hex(), hex(status))
+                                                        AssertionError: ('c38006000100004000ab0b', '0xab0b')
+                                                        assert ([195, 128, 6, 0, 1, 0, ...] == [195, 128, 6, 0, 1, 0, ...])
+1183186.00ns INFO     cocotb.regression                  **************************************************************************************************
+                                                        ** TEST                                      STATUS  SIM TIME (ns)  REAL TIME (s)  RATIO (ns/s) **
+                                                        **************************************************************************************************
+                                                        ** test_usb_host_chip.shared_pair_both_ways   FAIL     1183186.00        2410.60        490.83  **
+                                                        **************************************************************************************************
+                                                        ** TESTS=1 PASS=0 FAIL=1 SKIP=0                        1183186.00        2410.75        490.80  **
+                                                        **************************************************************************************************
+make: *** [~/asic/venv/lib/python3.12/site-packages/cocotb_tools/makefiles/simulators/Makefile.icarus:69: <run>/shared_pair_both_ways/results.xml] Error 1
+
+real	40m42.992s
+user	40m17.771s
+sys	0m8.044s
