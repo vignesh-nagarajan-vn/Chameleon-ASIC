@@ -653,6 +653,36 @@ def test_tx_preset_waits_for_its_bit():
     assert r.symbols(1, 8 + 16)[8:] == crc_ref_bits(a, CRC16_USB)
 
 
+def test_second_emit_repeats_the_crc():
+    # B-02 (V-42): the TX CRC is not fed after an emit (architecture.md
+    # 4.5), so a second emit with no TX reset between sends the same CRC.
+    # The final XOR makes the CRC 01101: it starts with a 0, after the
+    # idle line, and differs from the final XOR sent alone.
+    a = [1, 1, 1]
+    raw = crc_ref_bits(a, dict(CRC5_USB, xorout=0))
+    want = [0, 1, 1, 0, 1]
+    x = 0
+    for i in range(5):
+        x = x << 1 | (raw[i] ^ want[i])
+    assert x != 0b01101
+    p = dict(CRC5_USB, xorout=left(x, 5))
+    r = Rig(TX_EN | CRC_TX)
+    set_preset(r.lane, 0, p)
+    r.lane.crc_reset(1)
+    r.lane.push_tx(0b111, 3)
+    r.lane.crc_emit()
+    r.step()
+    r.run(40)
+    r.lane.crc_emit()
+    r.run(40)
+    line = r.symbols(1, 40)
+    assert line[3:8] == want == crc_ref_bits(a, p)
+    rest = line[8:]
+    while rest and rest[0] == 1:        # the idle line between the emits
+        rest = rest[1:]
+    assert rest[:5] == want
+
+
 def test_rx_reset_does_not_change_tx_preset():
     r = preset_rig()
     r.lane.crc_reset(2 | 4)

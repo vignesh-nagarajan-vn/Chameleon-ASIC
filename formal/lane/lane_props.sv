@@ -16,6 +16,12 @@
 //              data arrives as sent.
 //   CRC_RX     free line input, NRZ: the RX CRC equals a reference CRC fed
 //              with the received bits, for a free polynomial and init.
+//   PRESET_B   with CRC_RX or CRC_TX: the parameters go to preset B
+//              (config words 8 to 12) and both resets select B, while
+//              preset A keeps its reset values (isa.md 4.5, v1.4).
+//   EMIT2      with CRC_TX: after the first CRC has arrived the RX is
+//              armed again and a second emit follows with no TX reset
+//              between; it sends the same CRC again (B-02, V-42).
 //   CRC_TX     loop mode: the CRC the lane emits after 8 free data bits
 //              equals a reference CRC of WIDTH bits over them.
 //
@@ -27,13 +33,13 @@ module lane_props (
     input clock,
     // Free inputs, used by the STATUS check.
     input f_push, f_take, f_mode_we, f_emit, f_line_we, f_arm,
-    input [1:0] f_crc_reset,
+    input [2:0] f_crc_reset,
     input [5:0] f_tx_n, f_rx_n,
     input [31:0] f_tx_data,
     input [14:0] f_mode,
     input [1:0] f_line,
     input f_cfg_we,
-    input [2:0] f_cfg_addr,
+    input [3:0] f_cfg_addr,
     input [31:0] f_cfg_data,
     input f_rx_p, f_rx_n_line
 );
@@ -41,11 +47,12 @@ module lane_props (
   reg clear;
   reg cmd_tx_push, cmd_rx_take, cmd_mode_we, cmd_crc_emit, cmd_line_we,
       cmd_rx_arm, cfg_we;
-  reg [1:0] cmd_crc_reset, cmd_line;
+  reg [2:0] cmd_crc_reset;
+  reg [1:0] cmd_line;
   reg [5:0] cmd_tx_n, cmd_rx_n;
   reg [31:0] cmd_tx_data, cfg_data;
   reg [14:0] cmd_mode;
-  reg [2:0] cfg_addr;
+  reg [3:0] cfg_addr;
   reg rx_p, rx_n;
   wire [7:0] st_status;
   wire [5:0] st_tx_room, st_rx_count;
@@ -84,7 +91,7 @@ module lane_props (
   // The engine side's rules (isa.md 4.5): one lane command per clock; OUT
   // lane waits for room, IN lane for bits; crc emit waits for ready.
   wire [2:0] ncmd = f_push + f_take + f_mode_we + f_emit + f_line_we + f_arm
-                    + (f_crc_reset != 2'd0);
+                    + (f_crc_reset != 3'd0);
   always @(*) begin
     cmd_tx_push = f_push; cmd_tx_n = f_tx_n; cmd_tx_data = f_tx_data;
     cmd_rx_take = f_take; cmd_rx_n = f_rx_n;
@@ -182,6 +189,23 @@ module lane_props (
 `else
   localparam integer W = 32;
 `endif
+`ifdef PRESET_B
+  localparam [3:0] PB = 4'd1;
+`else
+  localparam [3:0] PB = 4'd0;
+`endif
+  reg rearmed = 1'b0, emitted2 = 1'b0;
+`ifdef EMIT2
+  always @(posedge clock) begin
+    if (init) begin
+      rearmed <= 1'b0;
+      emitted2 <= 1'b0;
+    end else begin
+      if (cmd_rx_arm && t > 8'd12) rearmed <= 1'b1;
+      if (rearmed && cmd_crc_emit) emitted2 <= 1'b1;
+    end
+  end
+`endif
   wire [31:0] WMASK = 32'hFFFF_FFFF << (32 - W);
 
   // CRC parameters are written left-aligned to the width (4.5, Bit order).
@@ -217,26 +241,31 @@ module lane_props (
     rx_p = f_rx_p; rx_n = 0;
     if (!init) case (t)
       8'd0: begin cfg_we = 1; cfg_addr = 0; cfg_data = 32'h200; end
-      8'd1: begin cfg_we = 1; cfg_addr = 5; cfg_data = W[4:0]
+      8'd1: begin cfg_we = 1; cfg_addr = 5 + PB * 7; cfg_data = W[4:0]
 `ifdef RT_STUFF
                   | (SN << 8) | (`KIND << 12)
 `endif
                   ; end
       8'd2: begin cfg_we = 1; cfg_addr = 6; cfg_data = SYNCW; end
-      8'd3: begin cfg_we = 1; cfg_addr = 1; cfg_data = POLY; end
-      8'd4: begin cfg_we = 1; cfg_addr = 2; cfg_data = INIT; end
-      8'd5: begin cfg_we = 1; cfg_addr = 3; cfg_data = XOROUT; end
+      8'd3: begin cfg_we = 1; cfg_addr = 1 + PB * 7; cfg_data = POLY; end
+      8'd4: begin cfg_we = 1; cfg_addr = 2 + PB * 7; cfg_data = INIT; end
+      8'd5: begin cfg_we = 1; cfg_addr = 3 + PB * 7; cfg_data = XOROUT; end
       8'd6: begin cmd_mode_we = 1; cmd_mode = MODE; end
-      8'd7: cmd_crc_reset = 2'b10;         // RX CRC = INIT, before rx arm
+      8'd7: cmd_crc_reset = {PB[0], 2'b10};   // RX CRC = INIT, before arm
       8'd8: cmd_rx_arm = 1;
       8'd9: begin cmd_tx_push = 1; cmd_tx_n = NPRE; cmd_tx_data = PRE; end
-      8'd10: cmd_crc_reset = 2'b01;        // TX CRC starts with D
+      8'd10: cmd_crc_reset = {PB[0], 2'b01};  // TX CRC starts with D
       8'd11: begin cmd_tx_push = 1; cmd_tx_n = 8; cmd_tx_data = D; end
 `ifdef CRC_TX
       8'd12: cmd_crc_emit = 1;
 `endif
       default: ;
     endcase
+`ifdef EMIT2
+    if (!init && t > 8'd12 && !rearmed && st_rx_count >= 8 + W)
+      cmd_rx_arm = 1;
+    if (!init && rearmed && !emitted2) cmd_crc_emit = 1;
+`endif
   end
 
   // Reference CRC (4.5, Bit order): fb = reg[31] ^ bit,
@@ -267,7 +296,7 @@ module lane_props (
   // Round trips: the received bits are the sent ones.
   integer i;
   always @(*) begin
-    if (!init) begin
+    if (!init && !rearmed) begin
       for (i = 0; i < 8; i = i + 1)
         if (st_rx_count > i) assert (st_rx_data[i] == D[i]);
 `ifdef RT_STUFF
@@ -286,12 +315,25 @@ module lane_props (
     r = INIT;
     for (k = 0; k < 8; k = k + 1) r = crc_feed(r, D[k]);
     r = r ^ XOROUT;
-    if (!init)
+    if (!init && !rearmed)
       for (k = 0; k < W; k = k + 1)
         if (st_rx_count > 8 + k) assert (st_rx_data[8 + k] == r[31 - k]);
+`ifdef EMIT2
+    // B-02 (V-42): the TX CRC is not fed after an emit (architecture.md
+    // 4.5), so the second emit sends the same CRC. Its first bit, a 0,
+    // is the sync pattern; the rest arrives as data.
+    assume (!r[31]);
+    if (!init && rearmed)
+      for (k = 0; k < W - 1; k = k + 1)
+        if (st_rx_count > k) assert (st_rx_data[k] == r[30 - k]);
+`endif
   end
   // All of it arrives within the bound (TEND set by lane.sby).
+`ifdef EMIT2
+  always @(*) if (!init && t == `TEND) assert (rearmed && st_rx_count >= W - 1);
+`else
   always @(*) if (!init && t == `TEND) assert (st_rx_count >= 8 + W);
+`endif
 `else
   always @(*) if (!init && t == `TEND) assert (st_rx_count >= 6'd8);
 `endif

@@ -13,6 +13,10 @@ crc_rx
 crc_tx_5
 crc_tx_8
 crc_tx_16
+crc_rx_b
+crc_tx_b_5
+crc_tx_b_16
+crc_tx_twice
 
 [options]
 status_prove: mode prove
@@ -38,6 +42,14 @@ crc_tx_8: mode bmc
 crc_tx_8: depth 58
 crc_tx_16: mode bmc
 crc_tx_16: depth 74
+crc_rx_b: mode bmc
+crc_rx_b: depth 44
+crc_tx_b_5: mode bmc
+crc_tx_b_5: depth 52
+crc_tx_b_16: mode bmc
+crc_tx_b_16: depth 74
+crc_tx_twice: mode bmc
+crc_tx_twice: depth 84
 
 [engines]
 status_prove: abc pdr
@@ -52,6 +64,10 @@ crc_rx: smtbmc boolector
 crc_tx_5: smtbmc boolector
 crc_tx_8: smtbmc boolector
 crc_tx_16: smtbmc boolector
+crc_rx_b: smtbmc boolector
+crc_tx_b_5: smtbmc boolector
+crc_tx_b_16: smtbmc boolector
+crc_tx_twice: smtbmc boolector
 
 [script]
 status_prove: verilog_defines -DSTATUS
@@ -66,6 +82,10 @@ crc_rx: verilog_defines -DCRC_RX -DTEND=40
 crc_tx_5: verilog_defines -DCRC_TX -DWIDTH=5 -DTEND=48
 crc_tx_8: verilog_defines -DCRC_TX -DWIDTH=8 -DTEND=54
 crc_tx_16: verilog_defines -DCRC_TX -DWIDTH=16 -DTEND=70
+crc_rx_b: verilog_defines -DCRC_RX -DPRESET_B -DTEND=40
+crc_tx_b_5: verilog_defines -DCRC_TX -DPRESET_B -DWIDTH=5 -DTEND=48
+crc_tx_b_16: verilog_defines -DCRC_TX -DPRESET_B -DWIDTH=16 -DTEND=70
+crc_tx_twice: verilog_defines -DCRC_TX -DEMIT2 -DWIDTH=8 -DTEND=80
 read -formal lane.v
 read -formal -sv lane_props.sv
 prep -top lane_props

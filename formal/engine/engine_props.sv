@@ -17,6 +17,21 @@
 //   LANECMD lane commands come only from a ticking engine.
 //   FIFO    FIFO status: full means level 2, empty means level 0 (D-20).
 //   CYCLES  the cycle counter reads c in clock c (R8).
+//   MEM_*   ISA v1.4 LD and ST (isa.md 4.7, architecture.md 2 and 3.1).
+//           COVER: an absolute ST, an ST cycles, an indexed LD, and a host
+//           write after an LD or ST completed are all reachable, and so
+//           is an ST written over a stalled instruction (V-44).
+//           The SRAM read data is free but acts like the macro: it changes
+//           only in the clock after a read. FETCH: an issue in clock s
+//           fetched its word at address PC in clock s - 2. ACCESS: an LD
+//           or ST issued in s accesses memory in s + 2 (ST writes there,
+//           with the address of an absolute operand and, for ST cycles,
+//           the value s); any other write is the host's word. TICKS:
+//           an LD or ST does not retire at its issue tick, and its next
+//           tick is a completion, not an issue, unless a start comes
+//           first. HOST: pm_ack only when the engine whose slot is two
+//           clocks later will not execute, and a host write takes the
+//           port in its ack clock.
 
 module engine_props (
     input clock,
@@ -60,7 +75,8 @@ module engine_props (
   wire [5:0] lc_tx_n, lc_rx_n;
   wire [31:0] lc_tx_data;
   wire [14:0] lc_mode;
-  wire [1:0] lc_crc_reset, lc_line;
+  wire [2:0] lc_crc_reset;
+  wire [1:0] lc_line;
   wire pmem_men, pmem_wen, pmem_ren;
   wire [9:0] pmem_addr;
   wire [31:0] pmem_din;
@@ -180,5 +196,162 @@ module engine_props (
 
 `ifdef CYCLES
   always @(*) if (!init) assert (cycles == c);
+`endif
+`ifdef MEM
+  // The macro's registered read: data changes only after a read clock.
+  reg [31:0] dout_q = 0;
+  reg rd_q = 1'b0, init_q = 1'b1;
+  always @(posedge clock) begin
+    dout_q <= pmem_dout;
+    rd_q <= pmem_men && pmem_ren && !init;
+    init_q <= init;
+  end
+  always @(*) if (!init && !init_q && !rd_q) assume (pmem_dout == dout_q);
+
+  // The word of an issue in clock s is the read data of clock s - 1.
+  wire [4:0] op = dout_q[31:27];
+  wire is_ld = op == 5'd13, is_st = op == 5'd14;
+  wire [2:0] mreg = dout_q[17:15];
+  wire [1:0] mbase = dout_q[14:13];
+  wire [9:0] moff = dout_q[9:0];
+  wire mem_ok = (is_ld || is_st) && mbase != 2'd3
+                && (is_ld ? mreg <= 3'd5 : mreg <= 3'd6);
+  wire mem_issue = !init && trace_issue && mem_ok;
+  // V-44: a stalled instruction is re-fetched, so an ST written over it
+  // runs at a tick with no issue and no retire.
+  wire st_cont = !init && trace_tick && !trace_issue && !trace_retire
+                 && mem_ok && is_st;
+
+  // Two-clock histories.
+  reg [1:0] iss_h = 0, ld_h = 0, st_h = 0, abs_h = 0, cyc_h = 0;
+  reg [9:0] off_h0 = 0, off_h1 = 0;
+  reg [31:0] c_h0 = 0, c_h1 = 0;
+  reg [9:0] pc_h0 = 0, pc_h1 = 0;
+  reg [1:0] tick_h = 0, stc_h = 0;
+  always @(posedge clock) begin
+    iss_h <= {iss_h[0], !init && trace_issue};
+    tick_h <= {tick_h[0], !init && trace_tick};
+    ld_h <= {ld_h[0], mem_issue && is_ld};
+    st_h <= {st_h[0], mem_issue && is_st};
+    stc_h <= {stc_h[0], st_cont};
+    abs_h <= {abs_h[0], mbase == 2'd0};
+    cyc_h <= {cyc_h[0], mreg == 3'd6};
+    off_h1 <= off_h0; off_h0 <= moff;
+    c_h1 <= c_h0; c_h0 <= c;
+  end
+  // Fetch addresses two clocks back.
+  reg [9:0] fa_q1 = 0, fa_q2 = 0;
+  reg fr_q1 = 0, fr_q2 = 0;
+  always @(posedge clock) begin
+    fa_q2 <= fa_q1; fa_q1 <= pmem_addr;
+    fr_q2 <= fr_q1; fr_q1 <= !init && pmem_men && pmem_ren && !pmem_wen;
+  end
+
+`ifdef MEM_FETCH
+  always @(*) begin
+    if (!init && c >= 2 && trace_issue) begin
+      assert (fr_q2);
+      assert (fa_q2 == trace_pc);
+    end
+  end
+`endif
+
+`ifdef MEM_ACCESS
+  always @(*) begin
+    if (!init && c >= 2) begin
+      if (st_h[1]) begin
+        assert (pmem_men && pmem_wen);
+        if (abs_h[1]) assert (pmem_addr == off_h1);
+        if (cyc_h[1]) assert (pmem_din == c_h1);
+      end
+      if (ld_h[1]) begin
+        assert (pmem_men && pmem_ren && !pmem_wen);
+        if (abs_h[1]) assert (pmem_addr == off_h1);
+      end
+      // Any other write is the host's word at the host's address. The
+      // RTL may write it in a clock before pm_ack (V-43); the host holds
+      // the same word until the ack, so that is harmless.
+      // A tick with no issue that evaluates a re-fetched ST (V-44) may
+      // write as well, with the same address and value rules.
+      if (pmem_men && pmem_wen && !st_h[1]) begin
+        assert ((pm_we && pmem_addr == pm_addr && pmem_din == pm_data)
+                || stc_h[1]);
+        if (stc_h[1] && !(pm_we && pmem_addr == pm_addr)) begin
+          if (abs_h[1]) assert (pmem_addr == off_h1);
+          if (cyc_h[1]) assert (pmem_din == c_h1);
+        end
+      end
+    end
+  end
+`endif
+
+`ifdef MEM_TICKS
+  reg [3:0] inflight = 0, started = 0;
+  integer e;
+  always @(posedge clock) begin
+    for (e = 0; e < 4; e = e + 1) begin
+      if (init) begin
+        inflight[e] <= 1'b0;
+        started[e] <= 1'b0;
+      end else begin
+        if (trace_tick && trace_engine == e) begin
+          inflight[e] <= mem_issue;
+          started[e] <= 1'b0;
+        end
+        if (start[e] && (inflight[e] || (mem_issue && trace_engine == e)))
+          started[e] <= 1'b1;
+      end
+    end
+  end
+  always @(*) begin
+    if (!init) begin
+      if (mem_issue) assert (!trace_retire);
+      if (trace_tick && inflight[trace_engine] && !started[trace_engine]
+          && !start[trace_engine])
+        assert (!trace_issue && trace_retire);
+    end
+  end
+`endif
+
+`ifdef MEM_COVER
+  // The MEM_* checks are not vacuous: each access they constrain occurs.
+  reg ld_done = 0;
+  always @(posedge clock)
+    if (!init && trace_tick && trace_retire && !trace_issue) ld_done <= 1'b1;
+  always @(*) begin
+    if (!init && c >= 2) begin
+      cover (st_h[1] && abs_h[1] && pmem_wen);
+      cover (st_h[1] && cyc_h[1] && pmem_wen);
+      cover (ld_h[1] && !abs_h[1] && pmem_ren);
+      cover (ld_done && pm_ack && pm_we);
+      cover (stc_h[1] && !st_h[1] && pmem_wen && !pm_we);   // V-44
+    end
+  end
+`endif
+
+`ifdef MEM_HOST
+  // A start or stop pulse is pending from the clock after it until the
+  // engine's next slot clock (arch 3.1, V-38).
+  reg [3:0] pend = 0;
+  integer e;
+  always @(posedge clock) begin
+    for (e = 0; e < 4; e = e + 1)
+      if (init) pend[e] <= 1'b0;
+      else if (start[e] || stop[e]) pend[e] <= 1'b1;
+      else if (slot == e) pend[e] <= 1'b0;
+  end
+  wire [1:0] k = slot + 2'd2;
+  wire [2:0] st_k = k == 0 ? state0 : k == 1 ? state1 : k == 2 ? state2
+                    : state3;
+  always @(*) begin
+    if (!init) begin
+      if (pm_ack) assert (st_k != 3'd1 || pend[k] || start[k] || stop[k]);
+      if (pm_ack && pm_we) begin
+        assert (pmem_men && pmem_wen);
+        assert (pmem_addr == pm_addr && pmem_din == pm_data);
+      end
+    end
+  end
+`endif
 `endif
 endmodule
