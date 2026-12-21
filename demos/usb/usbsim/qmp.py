@@ -52,10 +52,12 @@ class Qmp:
     @contextlib.asynccontextmanager
     async def paused(self):
         self.depth += 1
-        if self.depth == 1:
-            await self.command('stop')
-            self.t0 = time.monotonic()
         try:
+            # inside the try: a caller cancelled during 'stop' still
+            # brings the depth back down and resumes the guest
+            if self.depth == 1:
+                self.t0 = time.monotonic()
+                await self.command('stop')
             yield
         finally:
             self.depth -= 1

@@ -17,6 +17,7 @@ gives the device its bus address itself when it attaches.
 
 import asyncio
 import contextlib
+import traceback
 import struct
 
 from . import hostctl
@@ -168,8 +169,10 @@ class Bridge:
                     self.log('<- %s %s' % (NAMES.get(kind, kind), body[:16].hex()))
                 await self.handle(kind, ident, body)
                 await self.writer.drain()
-        except (asyncio.IncompleteReadError, ConnectionError):
-            self.log('peer closed the connection')
+        except (asyncio.IncompleteReadError, ConnectionError) as e:
+            self.log('connection closed: %r' % e)
+            if self.trace:
+                self.log(''.join(traceback.format_exc()))
         finally:
             for task in self.pollers.values():
                 task.cancel()

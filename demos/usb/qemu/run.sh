@@ -76,6 +76,7 @@ rm -f "$QMP"
 BRIDGE_ARGS=(--port "$PORT" --type "$TYPE" --delay "${DELAY:-0}")
 [ "${PAUSE:-0}" = 1 ] && BRIDGE_ARGS+=(--qmp "$QMP")
 [ "${VERBOSE:-0}" = 1 ] && BRIDGE_ARGS+=(--verbose)
+[ "${PAUSE_POLLS:-0}" = 1 ] && BRIDGE_ARGS+=(--pause-polls)
 SIM=
 if [ "${BUS:-model}" = chip ]; then
   # The device is the chip RTL: the cocotb simulation serves its pins to the

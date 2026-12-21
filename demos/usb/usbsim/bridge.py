@@ -76,7 +76,7 @@ async def serve(args):
                 yield
 
         bridge = usbredir.Bridge(host, reader, writer, log=log, on_leds=leds_set,
-                                 paused=paused, pause_polls=bool(args.bus))
+                                 paused=paused, pause_polls=bool(args.bus) or args.pause_polls)
         bridge.trace = args.verbose
         log('QEMU connected')
         await bridge.run()
@@ -105,6 +105,8 @@ def main(argv=None):
     p.add_argument('--verbose', action='store_true')
     p.add_argument('--qmp', help="QEMU's QMP socket: stop the guest while the device works")
     p.add_argument('--bus', help='HOST:PORT of a simulation that serves the bus (the chip RTL)')
+    p.add_argument('--pause-polls', action='store_true',
+                   help='also stop the guest during interrupt polls (always on with --bus)')
     p.add_argument('--delay', type=float, default=0.0,
                    help='seconds each request takes, to stand in for a slow device')
     args = p.parse_args(argv)

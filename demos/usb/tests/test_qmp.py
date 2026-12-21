@@ -42,3 +42,41 @@ def test_nested_pauses_stop_and_cont_once_each(tmp_path):
     guest = asyncio.run(run())
     assert seen == ['qmp_capabilities', 'stop', 'cont'], seen
     assert guest.depth == 0 and guest.pauses == 1
+
+
+def test_cancel_during_stop_still_resumes(tmp_path):
+    path = str(tmp_path / 'qmp.sock')
+    seen = []
+
+    async def slow_qemu(reader, writer):
+        writer.write(b'{"QMP": {}}\n')
+        await writer.drain()
+        while True:
+            line = await reader.readline()
+            if not line:
+                return
+            seen.append(json.loads(line)['execute'])
+            await asyncio.sleep(0.05)
+            writer.write(b'{"return": {}}\n')
+            await writer.drain()
+
+    async def run():
+        server = await asyncio.start_unix_server(slow_qemu, path)
+        guest = qmp.Qmp(path)
+        await guest.command('query-status')
+
+        async def poll():
+            async with guest.paused():
+                await asyncio.sleep(1)
+
+        task = asyncio.ensure_future(poll())
+        await asyncio.sleep(0.02)          # inside 'stop'
+        task.cancel()
+        await asyncio.gather(task, return_exceptions=True)
+        await asyncio.sleep(0.2)
+        server.close()
+        return guest
+
+    guest = asyncio.run(run())
+    assert guest.depth == 0
+    assert seen[-2:] == ['stop', 'cont'], seen
