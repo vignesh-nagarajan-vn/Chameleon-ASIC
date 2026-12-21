@@ -1,0 +1,112 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1040 620" font-family="Helvetica, Arial, sans-serif">
+  <defs>
+    <marker id="a" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+      <path d="M0,0 L10,5 L0,10 z" fill="#4b5563"/>
+    </marker>
+    <style>
+      .t { font-size: 15px; font-weight: 700; fill: #111827; }
+      .s { font-size: 12px; fill: #374151; }
+      .x { font-size: 11px; fill: #6b7280; }
+      .w { stroke: #4b5563; stroke-width: 1.6; fill: none; }
+    </style>
+  </defs>
+  <rect x="0" y="0" width="1040" height="620" fill="#ffffff"/>
+
+  <!-- chip outline -->
+  <rect x="190" y="20" width="830" height="580" rx="14" fill="#f9fafb" stroke="#9ca3af" stroke-width="2" stroke-dasharray="6 4"/>
+  <text x="206" y="44" class="t">Chameleon: Tiny Tapeout 8x4 tiles, IHP SG13CMOS5L 130 nm, 60 MHz</text>
+
+  <!-- host MCU -->
+  <rect x="20" y="70" width="140" height="110" rx="10" fill="#e0e7ff" stroke="#4f46e5" stroke-width="1.6"/>
+  <text x="90" y="100" class="t" text-anchor="middle">Host MCU</text>
+  <text x="90" y="120" class="s" text-anchor="middle">RP2350 on the</text>
+  <text x="90" y="136" class="s" text-anchor="middle">demo board</text>
+  <text x="90" y="160" class="x" text-anchor="middle">loads, starts, feeds</text>
+
+  <!-- host interface -->
+  <rect x="220" y="70" width="190" height="110" rx="10" fill="#e0e7ff" stroke="#4f46e5" stroke-width="1.6"/>
+  <text x="315" y="96" class="t" text-anchor="middle">Host interface</text>
+  <text x="315" y="116" class="s" text-anchor="middle">SPI target, mode 0</text>
+  <text x="315" y="132" class="s" text-anchor="middle">READ / WRITE, 32-bit words</text>
+  <text x="315" y="148" class="s" text-anchor="middle">register map, HOST_IRQ</text>
+  <text x="315" y="168" class="x" text-anchor="middle">ui[7:5], uo[7:6]</text>
+  <line x1="160" y1="125" x2="218" y2="125" class="w" marker-end="url(#a)" marker-start="url(#a)"/>
+  <text x="189" y="117" class="x" text-anchor="middle">SPI</text>
+
+  <!-- program SRAM -->
+  <rect x="460" y="70" width="200" height="110" rx="10" fill="#fef3c7" stroke="#d97706" stroke-width="1.6"/>
+  <text x="560" y="98" class="t" text-anchor="middle">Program SRAM</text>
+  <text x="560" y="118" class="s" text-anchor="middle">1024 x 32, IHP macro</text>
+  <text x="560" y="134" class="s" text-anchor="middle">shared by all engines</text>
+  <text x="560" y="160" class="x" text-anchor="middle">host writes through a halted slot</text>
+  <line x1="410" y1="110" x2="458" y2="110" class="w" marker-end="url(#a)"/>
+
+  <!-- event flags -->
+  <rect x="710" y="70" width="290" height="110" rx="10" fill="#f3f4f6" stroke="#6b7280" stroke-width="1.6"/>
+  <text x="855" y="98" class="t" text-anchor="middle">Event flags F0 to F7</text>
+  <text x="855" y="118" class="s" text-anchor="middle">set, clear, wait between engines</text>
+  <text x="855" y="134" class="s" text-anchor="middle">and the host; IRQ codes</text>
+
+  <!-- engine block -->
+  <rect x="220" y="215" width="440" height="190" rx="10" fill="#dcfce7" stroke="#16a34a" stroke-width="1.6"/>
+  <text x="440" y="241" class="t" text-anchor="middle">Engine block: 4 engines, one pipeline</text>
+  <rect x="240" y="256" width="120" height="58" rx="6" fill="#ffffff" stroke="#16a34a"/>
+  <text x="300" y="278" class="s" text-anchor="middle">fetch 2 clocks</text>
+  <text x="300" y="294" class="s" text-anchor="middle">ahead, decode 1</text>
+  <rect x="380" y="256" width="120" height="58" rx="6" fill="#ffffff" stroke="#16a34a"/>
+  <text x="440" y="278" class="s" text-anchor="middle">execute: ALU,</text>
+  <text x="440" y="294" class="s" text-anchor="middle">shifts, waits</text>
+  <rect x="520" y="256" width="120" height="58" rx="6" fill="#ffffff" stroke="#16a34a"/>
+  <text x="580" y="278" class="s" text-anchor="middle">context ring</text>
+  <text x="580" y="294" class="s" text-anchor="middle">E0 E1 E2 E3</text>
+  <line x1="360" y1="285" x2="378" y2="285" class="w" marker-end="url(#a)"/>
+  <line x1="500" y1="285" x2="518" y2="285" class="w" marker-end="url(#a)"/>
+  <text x="440" y="338" class="s" text-anchor="middle">engine e issues in slot e of every 4 clocks: 15 M instructions/s each</text>
+  <text x="440" y="356" class="s" text-anchor="middle">fractional clock divider per engine, side-set, timeouts, X, Y, OSR, ISR</text>
+  <text x="440" y="384" class="x" text-anchor="middle">TX and RX FIFOs per engine (2 x 32) to the host</text>
+  <line x1="560" y1="180" x2="560" y2="213" class="w" marker-end="url(#a)"/>
+  <text x="572" y="201" class="x">fetch</text>
+  <line x1="315" y1="180" x2="315" y2="213" class="w" marker-end="url(#a)" marker-start="url(#a)"/>
+  <text x="327" y="201" class="x">config, FIFOs, debug</text>
+  <path d="M662 232 L 685 232 L 685 125 L 708 125" class="w" marker-end="url(#a)" marker-start="url(#a)"/>
+
+  <!-- lanes -->
+  <rect x="220" y="440" width="440" height="140" rx="10" fill="#fce7f3" stroke="#db2777" stroke-width="1.6"/>
+  <text x="440" y="464" class="t" text-anchor="middle">Lane 0, Lane 1: bit work every clock</text>
+  <text x="236" y="490" class="s">TX: queue 32 bits, CRC up to 32 bits, bit stuffer,</text>
+  <text x="236" y="506" class="s">     NRZ / NRZI / Manchester, line states (SE0, idle)</text>
+  <text x="236" y="530" class="s">RX: DPLL clock recovery, decoder, sync match,</text>
+  <text x="236" y="546" class="s">     destuffer, CRC residue check, 32-bit buffer</text>
+  <text x="440" y="570" class="x" text-anchor="middle">configured by registers; nothing in a lane names a protocol</text>
+  <line x1="440" y1="405" x2="440" y2="438" class="w" marker-end="url(#a)" marker-start="url(#a)"/>
+  <text x="452" y="426" class="x">OUT lane, IN lane, LANE, WAIT lane</text>
+
+  <!-- crossbar -->
+  <rect x="710" y="215" width="160" height="365" rx="10" fill="#e0f2fe" stroke="#0284c7" stroke-width="1.6"/>
+  <text x="790" y="243" class="t" text-anchor="middle">Crossbar</text>
+  <text x="790" y="270" class="s" text-anchor="middle">any source to</text>
+  <text x="790" y="286" class="s" text-anchor="middle">any output pin</text>
+  <text x="790" y="314" class="s" text-anchor="middle">invert, open drain,</text>
+  <text x="790" y="330" class="s" text-anchor="middle">output enable</text>
+  <text x="790" y="358" class="s" text-anchor="middle">input sync and</text>
+  <text x="790" y="374" class="s" text-anchor="middle">glitch filters</text>
+  <text x="790" y="402" class="s" text-anchor="middle">pin passthrough</text>
+  <text x="790" y="440" class="x" text-anchor="middle">sources: 32 engine pins,</text>
+  <text x="790" y="455" class="x" text-anchor="middle">4 lane lines, 13 inputs,</text>
+  <text x="790" y="470" class="x" text-anchor="middle">constants</text>
+  <line x1="660" y1="310" x2="708" y2="310" class="w" marker-end="url(#a)" marker-start="url(#a)"/>
+  <text x="684" y="302" class="x" text-anchor="middle">pins</text>
+  <line x1="660" y1="510" x2="708" y2="510" class="w" marker-end="url(#a)" marker-start="url(#a)"/>
+  <text x="684" y="502" class="x" text-anchor="middle">lines</text>
+
+  <!-- pins -->
+  <rect x="900" y="215" width="100" height="365" rx="10" fill="#ffffff" stroke="#6b7280" stroke-width="1.6"/>
+  <text x="950" y="243" class="t" text-anchor="middle">19 pins</text>
+  <text x="950" y="290" class="s" text-anchor="middle">ui[4:0]</text>
+  <text x="950" y="306" class="x" text-anchor="middle">5 inputs</text>
+  <text x="950" y="360" class="s" text-anchor="middle">uo[5:0]</text>
+  <text x="950" y="376" class="x" text-anchor="middle">6 outputs</text>
+  <text x="950" y="430" class="s" text-anchor="middle">uio[7:0]</text>
+  <text x="950" y="446" class="x" text-anchor="middle">8 bidirectional</text>
+  <line x1="870" y1="398" x2="898" y2="398" class="w" marker-end="url(#a)" marker-start="url(#a)"/>
+</svg>

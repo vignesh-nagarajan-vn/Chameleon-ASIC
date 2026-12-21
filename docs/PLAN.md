@@ -44,7 +44,7 @@ House conventions that follow from these:
 
 - Commits are authored by the owner and carry **no AI co-author trailers**. AI usage is disclosed in the write-up, not in commit metadata.
 - The repo stays **private until submission** (allowed by the rules), then becomes public, which the rules require.
-- The working copy lives in the owner's Windows `Projects` folder, in a directory named `Jane Street ASIC Comp` (the GitHub repo itself is `Jane-Street-ASIC`). Linux tools run through WSL2, from a space-free symlink to that directory (section 10.1).
+- The working copy lives in the owner's Windows `Projects` folder, in a directory named `Jane Street ASIC Comp` (the GitHub repo itself is `Chameleon-ASIC`). Linux tools run through WSL2, from a space-free symlink to that directory (section 10.1).
 
 ## 2. The competition, condensed
 
@@ -638,7 +638,7 @@ Everything below is free software. No physical hardware is needed: all validatio
 
 ### 10.1 Layout on the owner's machine
 
-- Repo: `C:\Users\<you>\Projects\Jane Street ASIC Comp` on Windows. The GitHub repo is `vignesh-nagarajan-vn/Jane-Street-ASIC`; only the local directory name differs.
+- Repo: `C:\Users\<you>\Projects\Jane Street ASIC Comp` on Windows. The GitHub repo is `vignesh-nagarajan-vn/Chameleon-ASIC`; only the local directory name differs.
 - Inside WSL it is `/mnt/c/Users/<you>/Projects/Jane Street ASIC Comp`.
 - The directory name contains spaces, which break Make, many shell scripts and some EDA tools. So inside WSL, always work through a symlink with no spaces, created once:
 

@@ -11,9 +11,9 @@ It is designed in Hardcaml and checked against an independently written Python m
 <!--- Status --->
 <p align="center"><sub><b>Status:</b></sub></p>
 <p align="center">
-  <a href="https://github.com/vignesh-nagarajan-vn/Jane-Street-ASIC/actions/workflows/test.yaml"><img src="https://github.com/vignesh-nagarajan-vn/Jane-Street-ASIC/actions/workflows/test.yaml/badge.svg"></a>
-  <a href="https://github.com/vignesh-nagarajan-vn/Jane-Street-ASIC/actions/workflows/gds.yaml"><img src="https://github.com/vignesh-nagarajan-vn/Jane-Street-ASIC/actions/workflows/gds.yaml/badge.svg"></a>
-  <a href="https://github.com/vignesh-nagarajan-vn/Jane-Street-ASIC/actions/workflows/docs.yaml"><img src="https://github.com/vignesh-nagarajan-vn/Jane-Street-ASIC/actions/workflows/docs.yaml/badge.svg"></a>
+  <a href="https://github.com/vignesh-nagarajan-vn/Chameleon-ASIC/actions/workflows/test.yaml"><img src="https://github.com/vignesh-nagarajan-vn/Chameleon-ASIC/actions/workflows/test.yaml/badge.svg"></a>
+  <a href="https://github.com/vignesh-nagarajan-vn/Chameleon-ASIC/actions/workflows/gds.yaml"><img src="https://github.com/vignesh-nagarajan-vn/Chameleon-ASIC/actions/workflows/gds.yaml/badge.svg"></a>
+  <a href="https://github.com/vignesh-nagarajan-vn/Chameleon-ASIC/actions/workflows/docs.yaml"><img src="https://github.com/vignesh-nagarajan-vn/Chameleon-ASIC/actions/workflows/docs.yaml/badge.svg"></a>
   <a href="LICENSE"><img src="https://img.shields.io/badge/license-Apache%202.0-1a5fb4.svg"></a>
 </p>
 
@@ -40,13 +40,17 @@ It is designed in Hardcaml and checked against an independently written Python m
 
 <p align="center"><b>Read the write-up: <a href="docs/writeup.md">docs/writeup.md</a></b></p>
 
+<p align="center">
+  <img src="docs/images/chameleon-block.svg" width="900" alt="Block diagram: the host MCU talks SPI to the host interface, which loads the shared program SRAM and feeds four engines that share one pipeline. The engines drive two lanes that do CRC, stuffing, line coding and clock recovery, and a crossbar routes engine pins and lane lines to 19 chip pins.">
+</p>
+
 ## What it is
 
 A protocol emulator has to speak protocols nobody listed when the chip was made. The RP2040's PIO shows that small cycle-exact state machines get you far, but every bit costs instructions, so CRC, bit stuffing and NRZI at USB rates are out of reach.
 
 Chameleon splits the work. **Engines** run framing, addressing, handshakes and timeouts from a shared 1024-word SRAM, with an ALU, pattern waits with timeouts and cross-engine event flags. **Lanes** handle the bit level every clock, and are configured by registers, not by protocol: a CRC polynomial, a stuff rule, a line code, a sync pattern. CAN, for example, is a CRC15 polynomial, a 5-identical-bits stuff rule and a 12-instruction program. A **crossbar** puts any engine pin or lane line on any of the 19 protocol pins.
 
-The RTL was frozen on 2026-12-20 (tag [`rtl-freeze`](https://github.com/vignesh-nagarajan-vn/Jane-Street-ASIC/releases/tag/rtl-freeze)). Protocols added after it are firmware only, and the git history shows it: `git log rtl-freeze.. -- hw/ src/` lists only logged bug fixes.
+The RTL was frozen on 2026-12-20 (tag [`rtl-freeze`](https://github.com/vignesh-nagarajan-vn/Chameleon-ASIC/releases/tag/rtl-freeze)). Protocols added after it are firmware only, and the git history shows it: `git log rtl-freeze.. -- hw/ src/` lists only logged bug fixes.
 
 ## Protocols
 

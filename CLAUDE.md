@@ -94,7 +94,7 @@ Full environment setup is in PLAN section 10.
 
 ## Gotchas
 
-- **The local folder has spaces** (`Jane Street ASIC Comp`); the GitHub repo is `Jane-Street-ASIC`. Make and EDA tools break on spaces, so always work from `~/chameleon` in WSL and never resolve it with `realpath` or `pwd -P`.
+- **The local folder has spaces** (`Jane Street ASIC Comp`); the GitHub repo is `Chameleon-ASIC`. Make and EDA tools break on spaces, so always work from `~/chameleon` in WSL and never resolve it with `realpath` or `pwd -P`.
 - **WSL distro is `Ubuntu` (26.04 LTS)**, not `Ubuntu-24.04`. If a package is missing for 26.04, use the OSS CAD Suite binaries.
 - **`sudo` in WSL needs the owner's password.** Agents cannot run `apt install`. The toolchain is installed without sudo by `scripts/setup_wsl.sh` (D-17); add missing system libraries through micromamba into `~/asic/sys`.
 - **`wsl.exe` expands `$VAR` in its arguments** before bash sees them. Put any command with `$` in a script file and run `wsl.exe -d Ubuntu bash <script>`.
