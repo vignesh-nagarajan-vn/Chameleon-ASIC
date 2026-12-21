@@ -985,6 +985,7 @@ Open after this entry: the test gaps mutation found (lanes in the golden model, 
 | # | Found by | Bug | Fix |
 |---|---|---|---|
 | B-01 | `chip_usb_ls_rx` (2026-12-20), the first test where the host drains the RX FIFO while the engine still pushes | The SPI target fetches the next read word after bit 24 of the current one. For `RX_FIFO` that fetch popped the FIFO, so a frame ending there lost the word. Any receive stream could drop data | Reads look at the head early and pop on the SCK edge where the host samples the word's first bit (`Host_spi.consume`). Expect test in `test_host_regs.ml` fails on the old logic. Needs a new harden |
+| B-02 | Lockstep of the engine core against the v1.4 model (2026-12-21, random seed 1, scenario 1), the first check of a second `crc emit` with no TX reset in between | The lane shifted the TX CRC register out while sending it, so the register was empty after an emit. A second emit sent the final XOR alone instead of the same CRC again (architecture.md 4.5: the CRC is not fed until the next TX reset). In the RTL since the lanes (v1.3) | The register stays as it is during an emit; a 5-bit index picks each bit (`Lane`, `emit_idx`). Expect test "crc emit leaves the CRC" in `test_lane_tx.ml` fails on the old logic. Needs a new harden |
 
 **What blocked G2, and the fixes (D-26, `docs/explainers/06-making-it-route.md`):**
 

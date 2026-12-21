@@ -172,6 +172,9 @@ let create (i : _ I.t) : _ O.t =
   let emit_stuff = r 1 in
   let emitting = r 1 in
   let emit_left = r 5 in
+  (* Bits of the CRC already sent: the register is not shifted, so it still
+     holds the CRC after the emit (B-02, architecture.md 4.5). *)
+  let emit_idx = r 5 in
   let qf = r 32 in (* reset marks: load the CRC init before this bit *)
   let qfp = r 32 in (* the preset select of each reset mark *)
   let rst_next = r 1 in
@@ -204,7 +207,10 @@ let create (i : _ I.t) : _ O.t =
     mux2
       take_stuff
       ~:(run_last.value)
-      (mux2 take_emit (msb crc_tx.value) (mux2 take_emit_start (msb emit_v) (lsb q.value)))
+      (mux2
+         take_emit
+         (mux ~:(emit_idx.value) (bits_lsb emit_v))
+         (mux2 take_emit_start (msb emit_v) (lsb q.value)))
   in
   let sym_stuffable = mux2 take_pop (lsb qs.value) emit_stuff.value in
   (* State shown when the symbol is not a data bit. *)
@@ -283,13 +289,13 @@ let create (i : _ I.t) : _ O.t =
             ; (* CRC. *)
               if_
                 take_emit
-                [ crc_tx <-- sll crc_tx.value 1
+                [ emit_idx <-- emit_idx.value +:. 1
                 ; emit_left <-- emit_left.value -:. 1
                 ; emitting <-- (emit_left.value <>:. 1)
                 ]
               @@ elif
                    take_emit_start
-                   [ crc_tx <-- sll emit_v 1
+                   [ emit_idx <--. 1
                    ; emit_pend <--. 0
                    ; feed_on <--. 0
                    ; emit_left <-- crc_w_t -:. 1

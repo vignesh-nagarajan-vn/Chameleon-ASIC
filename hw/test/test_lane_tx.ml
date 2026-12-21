@@ -296,6 +296,57 @@ let%expect_test "CRC markers act in queue order" =
     |}]
 ;;
 
+let%expect_test "crc emit leaves the CRC: a second emit sends it again (B-02)" =
+  (* architecture.md 4.5: after an emit the TX CRC is not fed until the next
+     TX reset, so a second emit with no reset in between sends the same
+     value. A reset issued before the second emit, with no bit queued after
+     it yet, waits for the next queued bit and does not touch that emit. *)
+  let w, poly, init, xorout = 16, 0x8005, 0xFFFF, 0xFFFF in
+  let t, from =
+    start
+      ~setup:(fun t ->
+        ignore (crc_cfg t ~w ~poly ~init ~xorout ~residue:0 ~refout:true : int * bool);
+        ctrl t ~crc_w:w ())
+      (m_tx lor m_crc_tx)
+  in
+  let a = [ 0; 1; 1; 0; 1; 0; 0; 1 ] in
+  let c = [ 1; 0; 1; 1; 0; 0; 1; 0 ] in
+  let emit_when_ready () =
+    while geti t.o.status.crc_emit_ready = 0 do
+      cycle t
+    done;
+    emit t
+  in
+  crc_reset t 1;
+  push_bits t a;
+  emit t;
+  crc_reset t 1;
+  emit_when_ready ();
+  push_bits t c;
+  emit_when_ready ();
+  wait_status t L.st_tx_idle 1;
+  cycles t period;
+  let line =
+    samples t ~from ~period ~count:((t.clock - from) / period)
+    |> List.map ~f:(fun (p, _, _) -> p)
+    |> List.drop_while ~f:(fun p -> p = 1)
+  in
+  let crc_a = ref_crc ~w ~poly ~init ~xorout a in
+  let expect = a @ crc_a @ crc_a @ c @ ref_crc ~w ~poly ~init ~xorout c in
+  printf
+    "second CRC %s\nfirst CRC  %s\n%s\n"
+    (bits_to_string (List.sub line ~pos:(8 + w) ~len:w))
+    (bits_to_string crc_a)
+    (if List.equal Int.equal (List.take line (List.length expect)) expect
+     then "matches reference"
+     else "WRONG");
+  [%expect {|
+    second CRC 0000001110001011
+    first CRC  0000001110001011
+    matches reference
+    |}]
+;;
+
 let%expect_test "TX status: room, ready, idle" =
   let t, _ = start m_tx in
   let show label =
