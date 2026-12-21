@@ -96,22 +96,23 @@ Source: architecture.md section 4.4. Each column is one register setting; nothin
 
 | Protocol | Roles | Program | Model and lockstep | Chip pins (RTL) | Gate level | sigrok decode |
 |---|---|---|---|---|---|---|
-| UART | TX, RX | `uart_tx`, `uart_rx` | yes | yes | yes | yes |
+| UART | TX, RX with framing errors | `uart_tx`, `uart_rx` | yes | yes | yes | yes, including frames sigrok marks invalid |
 | UART through lanes | TX, RX | `lane_uart_tx`, `lane_uart_rx` | no (model lanes are a stub) | yes | yes | yes |
-| SPI | controller, target, streaming | `spi_controller`, `spi_stream`, `spi_target` | yes | yes | yes | yes |
-| I2C | controller, target | `i2c_controller`, `i2c_target` | yes | yes | yes | yes |
-| USB low-speed | TX and RX (DATA packets) | `usb_ls_tx`, `usb_ls_rx` | no (model lanes are a stub) | yes | yes | TX: `usb_signalling`, CRC16 checked separately. RX: packets built in Python, 1% slow sender, good and bad CRC |
+| SPI | controller, target (any length), streaming | `spi_controller`, `spi_stream`, `spi_target` | yes | yes | yes | yes |
+| I2C | controller and target: reads, writes, repeated START | `i2c_controller`, `i2c_transfer`, `i2c_target` | yes | yes | yes | yes, against a controller and a target model written from the I2C specification |
+| USB low-speed | TX (token, data, handshake) and RX (DATA packets) | `usb_ls_tx`, `usb_ls_packets`, `usb_ls_rx` | lockstep | yes | yes | TX: `usb_signalling`, CRC16 checked separately; `usb_packet` checks the CRC5 (preset B) and CRC16 (preset A) of `usb_ls_packets`. RX: packets built in Python, 1% slow sender, good and bad CRC |
 | CAN 2.0A (after freeze) | TX | `can_tx` | no | yes | yes | yes, `can`, plus every line bit against a separate CAN encoder |
 | WS2812 (after freeze) | TX | `ws2812` | no | yes | yes | no python output in sigrok; pulse widths checked against the datasheet |
 | JTAG (after freeze) | controller | `jtag` | no | yes | yes | yes, `jtag`: IDCODE, IR scan into BYPASS, against a TAP model |
 | SWD (after freeze) | controller | `swd` | no | yes | yes | yes, `swd`: line reset, JTAG-to-SWD, DPIDR, write and read back, WAIT, read parity error, against a target model |
 | PS/2 (after freeze) | device (keyboard) | `ps2_device` | no | yes | yes | yes, `ps2` (annotations): every frame and its parity, plus clock timing and host inhibit |
+| Capture and replay (v1.4) | 8 pins in, 8 pins out | `capture`, `replay` | model | yes | no | yes: `uart` decodes the original line, the stored samples and the replay identically; one corrupted word changes the replay |
 
 **Several protocols at once.** `test/test_concurrent_chip.py` runs four engines and both lanes together: USB low-speed transmit on lane 0, UART transmit from engine timing, UART receive on lane 1 (looped back from that transmitter), and WS2812 on a fourth pin. The four transfers overlap in time, and each line is decoded separately, by sigrok where it has a decoder. The engines share one pipeline, so this is the case most likely to show a slot or arbitration bug.
 
 "Gate level" means the chip test passed on the routed netlist of the layout with the B-01 fix: 23 of 23 (PLAN section 16).
 
-Known limits of the programs: UART RX does not report framing errors; the SPI target takes one byte per selection; the I2C programs do writes only, with no repeated START.
+Earlier limits fixed on 2026-12-21: UART RX reports framing errors, the SPI target takes any number of bytes per selection, and both I2C programs do reads and repeated START. The "Gate level" column predates these changes; the new tests have run at RTL only.
 
 ## 7. The blind protocol challenge
 
