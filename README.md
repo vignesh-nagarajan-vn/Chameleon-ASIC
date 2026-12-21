@@ -3,7 +3,7 @@
 <p align="center"><b>A reprogrammable protocol emulator ASIC</b></p>
 
 <p align="center">
-Chameleon is a chip that learns digital protocols after fabrication: UART, SPI and I2C in both roles, low-speed USB in both directions, JTAG, SWD, PS/2, CAN and WS2812 LEDs, several at once, all from firmware.
+Chameleon is a chip that learns digital protocols after fabrication: UART, SPI and I2C in both roles, low-speed USB in both directions, JTAG, SWD, PS/2, CAN, WS2812 LEDs and 10BASE-T Ethernet transmit, several at once, all from firmware.
 Four cycle-exact engines run the control flow, and two protocol-neutral lanes do the bit work (CRC, bit stuffing, line coding, clock recovery) at the full clock rate.
 It is designed in Hardcaml and checked against an independently written Python model, third-party sigrok decoders and a formal proof.
 </p>
@@ -65,6 +65,7 @@ The RTL was frozen on 2026-12-20 (tag [`rtl-freeze`](https://github.com/vignesh-
 | JTAG | controller (after the freeze) | engine | [jtag](programs/jtag) |
 | SWD | controller (after the freeze) | engine: ACK branch, parity check and generation | [swd](programs/swd) |
 | PS/2 | device (after the freeze) | engine: open drain, odd parity, host inhibit | [ps2](programs/ps2) |
+| 10BASE-T Ethernet | TX at 10 Mbit/s: frames from program memory, link pulses (after the freeze) | lane: Manchester, CRC-32, line states; engine: `LD` | [10base_t](programs/10base_t) |
 | Capture and replay | any 8 input pins, then any 8 output pins | engine: `ST` and `LD` on program memory | [capture_replay](programs/capture_replay) |
 
 Every protocol has a test on the full chip through its pins. sigrok's decoders, or a reference encoder or target model written separately in Python, judge the waveforms. One more test runs USB, UART in both directions and WS2812 on four engines and both lanes at the same time. Another puts the chip between two UART devices: it sniffs the traffic through the crossbar, then rewrites it in transit.

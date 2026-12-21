@@ -1,0 +1,80 @@
+; 10BASE-T transmit (IEEE 802.3 clause 14) through lane 0, after the
+; RTL freeze in firmware only.
+; The frame sits in program memory and LD feeds it to the lane 16 bits at a
+; time: the host FIFO is too slow for 10 Mbit/s, the lane is not.
+; Each host word sends the frame once. The value of the word is ignored.
+; Between frames the line is at zero differential (SE0) and a link pulse
+; (NLP, one 100 ns positive symbol) goes out every 16 ms.
+; Lane registers: LDIV = 3.0 (a 50 ns half bit at 60 MHz), CTRL width 32,
+; preset A: CRC-32 (poly 0x04C11DB7, init 0xFFFFFFFF, xorout 0xFFFFFFFF).
+; Config: OUT_RIGHT = 1 (bytes go least significant bit first), DIV 1,
+; AUTOPULL = 0.
+.program eth10_tx
+    lane sel 0
+    lane mode 0xC5            ; tx_en, crc_tx, Manchester (0 = high, low), diff
+    lane line se0             ; empty queue: zero differential
+.wrap_target
+idle:
+    set y, 159                ; 160 steps of 100 us
+gap:
+    jmp txe, step
+    jmp frame                 ; a host word ends the gap early
+step:
+    set x, 1497               ; 1500 ticks with the jmp and set
+    wait ticks
+    jmp y--, gap
+    mov osr, null             ; link pulse: 5 symbols queued in one go,
+    lane line se0             ; so the line state never shows on an
+    out lane, 2               ; empty queue
+    lane line idle
+    out lane, 1               ; 100 ns positive
+    lane line se0
+    out lane, 2
+    jmp idle
+frame:
+    pull block
+    lane line se0             ; filler, so the state change below is
+    out lane, 3               ; queued behind it
+    lane line normal
+    set x, 0
+preamble:
+    ld osr, [x++ + table]     ; 7 bytes 0x55, then SFD 0xD5
+    out lane, 16
+    out lane, 16
+    cmp x, 2
+    jmp !z, preamble
+    lane crc reset tx         ; FCS covers destination to padding
+data:
+    ld osr, [x++ + table]
+    out lane, 16
+    out lane, 16
+    cmp x, 17
+    jmp !z, data
+    lane crc emit             ; 32 bits, x^31 term first
+    lane line idle            ; TP_IDL: 300 ns positive, then zero
+    mov osr, null
+    out lane, 3
+    lane line se0
+    set x, 260                ; 17 us: up to 7 us of queued symbols, then
+    wait ticks                ; at least the 9.6 us gap between frames
+.wrap
+table:
+    .word 0x55555555          ; preamble
+    .word 0xD5555555          ; preamble and SFD
+    ; 60 bytes: broadcast ARP request from 02:00:00:43:48:4d,
+    ; who has 192.168.0.1, tell 192.168.0.2. First byte in bits 7:0.
+    .word 0xFFFFFFFF
+    .word 0x0002FFFF
+    .word 0x4D484300
+    .word 0x01000608
+    .word 0x04060008
+    .word 0x00020100
+    .word 0x4D484300
+    .word 0x0200A8C0
+    .word 0x00000000
+    .word 0xA8C00000
+    .word 0x00000100
+    .word 0x00000000
+    .word 0x00000000
+    .word 0x00000000
+    .word 0x00000000

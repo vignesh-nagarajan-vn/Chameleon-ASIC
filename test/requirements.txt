@@ -4,3 +4,4 @@ cocotb==2.1.0
 # Without them the sigrok checks skip, so CI must install them.
 pysigrok==0.4.2
 pysigrok-libsigrokdecode==0.0.2
+scapy==2.8.0  # parses the 10BASE-T frames in test_eth10_chip (test-only)
