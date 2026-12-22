@@ -381,7 +381,7 @@ Pool size v0: 2 of each, so two complex protocols can run at once. Final count a
 | JTAG, SWD | Up to several MHz | 10 or more | Easy; SWD needs turnaround on a bidirectional pin |
 | USB low-speed | 1.5 Mbit/s | 40 | Good; the stated stretch goal |
 | USB full-speed | 12 Mbit/s | 5 | Transmit feasible, receive marginal |
-| 10BASE-T | 10 Mbit/s | 6 (3 per half-bit) | Transmit and link pulses feasible; receive hard; needs external magnetics and a ±100 ppm oscillator |
+| 10BASE-T | 10 Mbit/s | 6 (3 per half-bit) | Transmit, receive and link pulses work in firmware; receive takes 8.3 ns of edge jitter against 13.5 ns in the standard; needs external magnetics and a ±100 ppm oscillator |
 
 ### 5.9 Area budget (engine block measured 2026-12-14)
 

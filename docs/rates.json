@@ -2,6 +2,7 @@
  "chameleon.v sha256": "3964163ec66e",
  "pad_ns": 10,
  "programs": [
+  "10base_t/eth10_rx",
   "10base_t/eth10_tx",
   "can/can_tx",
   "capture_replay/capture",
