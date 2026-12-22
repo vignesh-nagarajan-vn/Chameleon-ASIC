@@ -14,7 +14,7 @@ For an agent session that starts with no memory of this project. Written 2026-12
 
 1. **No session changes `hw/` or `src/` now.** The list is public, so every new session can have seen it. A real hardware bug is logged as B-xx in [ai-log.md](ai-log.md) and goes to the owner.
 2. **Commits** are authored as `Vignesh Nagarajan <nrvignesh08@gmail.com>` with no AI trailer (D-11), even if a tool asks for one. A fresh cloud container has another default identity, so pass `git -c user.name=... -c user.email=...` every time.
-3. **Nobody types a sealed-list result.** `scripts/blind_score.py` writes prereg.md section 6 from CI runs on `main`. A change to a program, its test, `test/test.py`, `test/tb.v` or four files in `tools/chameleon/` voids the saved result until both workflows have run again.
+3. **Nobody types a sealed-list result.** `scripts/blind_score.py` writes prereg.md section 6 from CI runs on `main`. A change to a program, its first test, `test/test.py`, `test/tb.v`, `test/blind_bench.py` or four files in `tools/chameleon/` voids the saved result until both workflows have run again.
 4. **Nothing leaves the list.** "Failed" needs a reason: a chip limit, or a decoder bug shown against the standard. Lack of time is "unfinished".
 5. **`docs/evidence.md` and the tables** in `lane-matrix.md`, `rates.md` and prereg.md section 6 are written by scripts. Do not edit them by hand.
 6. **Prose:** short sentences, no em dashes, no marketing words, every number with a source.
@@ -43,7 +43,7 @@ gh api -X POST repos/vignesh-nagarajan-vn/Chameleon-ASIC/actions/workflows/blind
 python3 scripts/blind_score.py --fetch
 ```
 
-The RTL level needs nothing: `test.yaml` runs on every push to `main`. A gate-level job takes 5 to 15 minutes. Run `scripts/check.sh` before the push.
+The RTL level needs nothing: `test.yaml` runs on every push to `main`. The example names two modules; list every one you changed. A gate-level job takes 5 to 20 minutes. Before the push, run `python3 scripts/blind_score.py` and `python3 scripts/evidence.py`: they mark the changed protocols unfinished until the new runs are in. Without that the `check` workflow is red, because the pages are stale. Run `scripts/check.sh` before the push.
 
 ### 2. Test the rest a second time
 
@@ -91,7 +91,7 @@ Cloud sessions cannot push tags or delete branches here. Those are the owner's s
 
 ## Practical Notes
 
-- A full `scripts/check.sh` takes over 23 minutes on 4 cores. Run one at a time on a machine. `scripts/check_jobs.py --only REGEX` runs a part.
+- A full `scripts/check.sh` took over 23 minutes on 4 cores before the 28 cross-test modules were added. Expect longer now. Run one at a time on a machine. `scripts/check_jobs.py --only REGEX` runs a part.
 - The `test` workflow uses four runners at once. `blind.yaml` uses one per protocol. About 20 jobs run at the same time.
 - In a cloud container, `gh` works only as `gh api` (REST).
 - Session history and who did what: [ai-log.md](ai-log.md).
