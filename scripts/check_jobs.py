@@ -29,9 +29,10 @@ TOP = 'tt_um_vignesh_nagarajan_vn_chameleon'
 # Started first, slowest first, so the run does not end waiting for one of
 # them (order measured on a 4-core cloud container). A name covers its tests.
 SLOW = ('formal:host_spi:reads', 'formal:host_spi:cover', 'chip:test_crossbar_sweep_chip',
-        'chip:test_eth10_chip', 'formal:host_spi:writes', 'formal:host_spi:pops',
+        'chip:test_eth10_chip', 'chip:test_eth10_rx_chip', 'chip:test_demoboard_chip',
+        'formal:host_spi:writes', 'formal:host_spi:pops',
         'formal:host_spi:miso', 'chip:test_lane_matrix_chip', 'lockstep:core')
-SPLIT = ('test_crossbar_sweep_chip', 'test_eth10_chip')
+SPLIT = ('test_crossbar_sweep_chip', 'test_eth10_chip', 'test_eth10_rx_chip')
 
 
 def modules():
@@ -95,7 +96,8 @@ def count(results):
         return 0, 1
     bad = sum(c.find('failure') is not None or c.find('error') is not None
               for c in cases)
-    return len(cases), bad
+    # A skipped test has checked nothing, so it is not counted.
+    return sum(c.find('skipped') is None for c in cases), bad
 
 
 def environ(cwd, extra=None):
