@@ -1,0 +1,87 @@
+name: demos
+
+# The two headline demos, judged by software this project did not write.
+#   H1: a Linux kernel enumerates the chip as a USB keyboard and reads what
+#       it types (demos/usb).
+#   H2: OpenOCD and GDB load, break and step a RISC-V core through the chip
+#       (demos/jtag-gdb).
+# Each job runs the demo's own launcher, which fails unless the outside
+# program saw the exact result, and keeps the transcript.
+on:
+  workflow_dispatch:
+    inputs:
+      type:
+        description: What the USB keyboard types (letters, digits and spaces)
+        default: chameleon typed this
+  push:
+    branches: [main]
+    paths:
+      - src/chameleon.v
+      - demos/usb/**
+      - demos/jtag-gdb/**
+      - programs/jtag/**
+      - tools/chameleon/**
+      - .github/workflows/demos.yaml
+
+permissions:
+  contents: read
+
+# Named so that GitHub adds pipefail: a failing demo must fail through tee.
+defaults:
+  run:
+    shell: bash
+
+jobs:
+  linux:
+    name: Linux enumerates the chip over USB
+    runs-on: ubuntu-26.04
+    timeout-minutes: 40
+    env:
+      TYPE: ${{ inputs.type || 'chameleon typed this' }}
+    steps:
+      - uses: actions/checkout@v7
+      - name: Install QEMU, BusyBox and Verilator
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y --no-install-recommends \
+            qemu-system-x86 busybox-static zstd cpio verilator g++ make
+      - name: Run the demo
+        run: |
+          export PYTHONPATH="$PWD/tools:$PWD/demos/usb"
+          QEMU_TIMEOUT=900 bash demos/usb/qemu/run.sh | tee h1.txt
+      - name: Show the transcript
+        if: always()
+        run: |
+          { echo '```text'; grep '^H1:' h1.txt; echo '```'; } >> "$GITHUB_STEP_SUMMARY"
+      - uses: actions/upload-artifact@v7
+        if: always()
+        with:
+          name: demo-linux
+          path: |
+            h1.txt
+            demos/usb/qemu/out/
+
+  gdb:
+    name: GDB debugs a RISC-V core through the chip
+    runs-on: ubuntu-26.04
+    timeout-minutes: 40
+    steps:
+      - uses: actions/checkout@v7
+      - name: Install OpenOCD, GDB, the RISC-V compiler and Verilator
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y --no-install-recommends \
+            openocd gdb-multiarch gcc-riscv64-unknown-elf verilator g++ make bc
+      - name: Run the demo
+        run: demos/jtag-gdb/run.sh | tee h2.txt
+      - name: Show the transcript
+        if: always()
+        run: |
+          { echo '```text'; grep -v '^build:' h2.txt; echo '```'; } >> "$GITHUB_STEP_SUMMARY"
+      - uses: actions/upload-artifact@v7
+        if: always()
+        with:
+          name: demo-gdb
+          path: |
+            h2.txt
+            demos/jtag-gdb/build/*.log
