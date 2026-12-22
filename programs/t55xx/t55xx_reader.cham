@@ -1,0 +1,42 @@
+; T55xx reader to tag commands (fixed bit length downlink of the T5557 and
+; ATA5577). The pin is the coil drive: a 125 kHz square wave that is the
+; field, switched off for each gap. One tick = half a field clock (4 us).
+; Gaps in field clocks: start gap 30, write gap 24. Field on between gaps:
+; 24 for a 0, 54 for a 1. The gap after the last bit ends it. The field stays
+; on while the engine waits, because it powers the tag.
+; Host words: first 31:16 number of bits - 1, 15:0 field clocks - 1 that the
+; field stays on after the command (more than 64; about 700 to program).
+; Then the bits, most significant bit first, left-aligned.
+; Config: OUT_RIGHT = 0, AUTOPULL = 1, PULL_BITS = 32. Engine pin 0.
+.program t55xx_reader
+.side_set 1
+    set pindirs, 1, 1 side 0
+.wrap_target
+idle:
+    nop               side 1
+    jmp txe, idle     side 0
+    pull block        side 1
+    out y, 16         side 0
+    out x, 16         side 1
+    mov isr, x        side 0
+bits:                               ; no gap before the first bits are here
+    nop               side 1
+    jmp txe, bits     side 0
+    nop               side 0 [31]   ; start gap: 60 ticks with the next bit's 16
+    nop               side 0 [11]
+next:
+    out x, 1          side 0 [12]
+    jmp !x, zero      side 0
+    set x, 53         side 0
+    jmp on            side 0
+zero:
+    set x, 23         side 0 [1]
+on:
+    nop               side 1
+    jmp x--, on       side 0
+    jmp y--, next     side 0 [31]   ; write gap: 48 ticks with the next bit's 16
+    mov x, isr        side 0 [15]
+hold:
+    nop               side 1
+    jmp x--, hold     side 0
+.wrap

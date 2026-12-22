@@ -1,0 +1,86 @@
+; NEC infrared remote receiver for a demodulated signal (idle high, mark
+; low), as an IR receiver module gives it. One tick = T / 16, T = 562.5 us.
+; Host word: 15:0 address field, 23:16 command, 31:24 status:
+;   0x00 frame, 0x80 frame whose inverted command does not match,
+;   0x01 repeat code (rest 0), 0x40 timing error after a leader mark (rest 0).
+; Marks shorter than 12T outside a frame are noise and are ignored.
+; Config: IN_RIGHT = 1, OUT_RIGHT = 1. Input on engine input 0.
+.program nec_rx
+.wrap_target
+idle:
+    wait 1 pin 0
+    set x, 191
+    mov tmo, x
+    wait 0 pin 0
+    wait 1 pin 0 timeout      ; leader mark, 16T: more than 12T
+    jmp !t, idle
+    set x, 127
+    mov tmo, x
+    wait 1 pin 0 timeout      ; and less than 20T
+    jmp t, timing
+    set x, 39
+    mov tmo, x
+    wait 0 pin 0 timeout      ; space: more than 2.5T
+    jmp !t, timing
+    set x, 52
+    mov tmo, x
+    wait 0 pin 0 timeout      ; less than 6T: the 4T of a repeat code
+    jmp !t, repeat
+    set x, 63
+    mov tmo, x
+    wait 0 pin 0 timeout      ; less than 10T: the 8T of a frame
+    jmp t, timing
+    set x, 25
+    mov tmo, x
+    set y, 31
+bit:
+    nop [4]                   ; mark: more than T / 3
+    jmp pin 0, timing
+    wait 1 pin 0 timeout      ; and less than 2.1T
+    jmp t, timing
+    nop [4]
+    jmp !pin 0, timing        ; space shorter than T / 3
+    wait 0 pin 0 timeout      ; space longer than 2T: a 1
+    set x, 0
+    jmp !t, store
+    wait 0 pin 0 timeout      ; but shorter than 3.75T
+    jmp t, timing
+    set x, 1
+store:
+    in x, 1
+    jmp y--, bit
+    nop [4]                   ; stop mark: more than T / 3
+    jmp pin 0, timing
+    wait 1 pin 0 timeout      ; and less than 2.1T
+    jmp t, timing
+    mov osr, isr
+    mov isr, null
+    in osr, 24
+    out null, 16
+    out x, 8
+    out y, 8
+    xor x, y
+    set y, 0
+    cmp x, 0xFF
+    jmp z, good
+    set y, 0x80
+good:
+    in y, 8
+    push noblock
+.wrap
+repeat:
+    set x, 25
+    mov tmo, x
+    nop [4]                   ; mark: more than T / 3
+    jmp pin 0, timing
+    wait 1 pin 0 timeout      ; and less than 2.1T
+    jmp t, timing
+    set x, 0x0100
+    jmp report
+timing:
+    set x, 0x4000
+report:
+    mov isr, null
+    in x, 16
+    push noblock
+    jmp idle

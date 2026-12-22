@@ -1,0 +1,61 @@
+; NEC infrared remote transmitter, demodulated signal (idle high, mark low).
+; T = 562.5 us; one tick = T / 16.
+; Frame: mark 16T, space 8T, 32 bits LSB first (address low, address high or
+; ~address, command, ~command), stop mark T. A bit is a mark T and a space T
+; (0) or 3T (1). Repeat code: mark 16T, space 4T, mark T. Frames and repeats
+; start 192T (108 ms) apart, whatever the data.
+; Host word: 15:0 address field as sent, 23:16 command, 31:24 repeat count.
+; The engine makes the inverted command.
+; Config: OUT_RIGHT = 1, IN_RIGHT = 1. Output on engine pin 0.
+.program nec_tx
+    set pins, 1, 1
+    set pindirs, 1, 1
+.wrap_target
+    pull block                ; last gap + these 10 ticks = whole 192T
+    in osr, 24                ; address and command
+    out null, 16
+    mov osr, ~osr
+    in osr, 8                 ; ISR = the 32 frame bits
+    out null, 8
+    out x, 8                  ; inverted repeat count
+    xor x, 0xFF
+    mov osr, isr
+    mov isr, x                ; ISR keeps the repeat count
+    set y, 165                ; gap counter: 192 - 25 - 2
+    set pins, 1, 0            ; leader mark: 256 ticks
+    set x, 253
+    wait ticks
+    set pins, 1, 1            ; leader space: 128 ticks
+    set x, 125
+    wait ticks
+bit:
+    set pins, 1, 0 [14]       ; mark: 16 ticks
+    sub y, 2                  ; a 0 bit takes 2T of the period
+    set pins, 1, 1
+    out x, 1
+    jmp !x, zero
+    sub y, 2                  ; a 1 bit takes 4T
+    set x, 29                 ; 32 more ticks of space
+    wait ticks
+zero:
+    nop [11]
+    jmp !osre, bit
+stop:
+    set pins, 1, 0 [15]
+    set pins, 1, 1 [2]        ; 3 ticks, then the gap loop
+gap:
+    jmp y--, gap [15]
+    mov x, isr
+    jmp x--, repeat
+.wrap
+repeat:
+    mov isr, x
+    set y, 169                ; 192 - 21 - 2
+    nop [8]                   ; as long as the path through pull
+    set pins, 1, 0            ; 256 ticks
+    set x, 253
+    wait ticks
+    set pins, 1, 1            ; 64 ticks
+    set x, 60
+    wait ticks
+    jmp stop

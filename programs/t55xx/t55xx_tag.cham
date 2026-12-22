@@ -1,0 +1,70 @@
+; T55xx tag side: receives reader commands. The input is the field as a
+; square wave (the limited coil signal). The tag has no other clock, so the
+; program counts field clocks. One tick = a quarter of a field clock (2 us).
+; Three field clocks without a rising edge are a gap. Field clocks between
+; gaps: 16 to 31 a 0, 48 to 63 a 1, 64 the end of the command.
+; Host words: the bits in words of 32, most significant bit first, the last
+; word right-aligned. Then one word: 7:0 number of bits, bit 8 set when an
+; interval was no legal bit (the tag then ignores the rest of the command).
+; Config: IN_RIGHT = 0, AUTOPUSH = 1, PUSH_BITS = 32. Engine input 0.
+.program t55xx_tag
+    set x, 11
+    mov tmo, x
+resync:                       ; the field must be on for 64 clocks
+    wait 1 edge 0
+    set y, 62
+settle:
+    wait 1 edge 0 timeout
+    jmp t, resync
+    jmp y--, settle
+.wrap_target
+ready:
+    wait 1 edge 0 timeout     ; read mode: any gap starts a command
+    jmp !t, ready
+    set x, 0
+    st x, [count]
+    mov isr, null
+interval:
+    wait 1 edge 0             ; field on again: field clock 1
+    set y, 63
+clocks:
+    wait 1 edge 0 timeout
+    jmp t, gap
+    jmp y--, clocks
+    ld x, [count]             ; 64 clocks without a gap: end
+    cmp x, 0
+    jmp z, ready
+    and x, 31
+    jmp z, status
+    push block
+status:
+    ld x, [count]
+    in x, 16
+    push block
+.wrap
+gap:                          ; Y = 64 - field clocks
+    cmp y, 17
+    jmp !c, one
+    cmp y, 33
+    jmp !c, bad
+    cmp y, 49
+    jmp c, bad
+    in null, 1
+    jmp counted
+one:
+    set x, 1
+    in x, 1
+counted:
+    ld x, [count]
+    add x, 1
+    st x, [count]
+    jmp interval
+bad:
+    ld x, [count]
+    mov isr, null
+    or x, 0x100
+    in x, 16
+    push block
+    jmp resync
+count:
+    .word 0

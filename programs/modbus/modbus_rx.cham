@@ -1,0 +1,174 @@
+; Modbus RTU frame receiver (client or server side), 8E1, frames told apart
+; by silence. One tick = 1/16 bit. Input on engine input 0.
+; Host word in: 9:0 address of a 64-word buffer for one frame. Bytes go in
+; four to a word, first byte in bits 7:0, CRC included.
+; Host word out, after 3.5 characters of silence: 15:0 number of bytes,
+; 31:16 status bits (0 = good frame):
+;   1 CRC wrong, 2 parity, 4 stop bit, 8 silence of more than 1.5 characters
+;   inside the frame, 16 fewer than 4 bytes, 32 more than 256 bytes (the
+;   buffer and the byte count started again).
+; Config: OUT_RIGHT = 1, IN_RIGHT = 1, IN_BASE = 0.
+; Y holds the CRC. OSR is all ones while the count of 1 bits is odd.
+.program modbus_rx
+sync:                         ; after a start or an overrun: find a silence
+    ld x, [idle]
+    mov tmo, x
+busy:
+    wait 1 pin 0
+    wait 0 pin 0 timeout
+    jmp !t, busy
+.wrap_target
+    set x, 0
+    st x, [length]
+    st x, [status]
+    mov isr, null
+    set y, 0xFFFF
+quiet:                        ; silent: a buffer may come at any time
+    jmp txe, empty
+    jmp ready
+empty:
+    jmp pin 0, quiet
+    jmp sync                  ; a frame without a buffer is skipped whole
+ready:
+    pull block
+    out x, 16
+    st x, [ptr]
+    st x, [base]
+    wait 0 pin 0 [1]          ; first start bit
+byte:                         ; 2 ticks into the start bit; bit 0 is sampled at 24
+    set x, 7
+    st x, [count]
+    mov osr, null
+    ld x, [t15]
+    mov tmo, x
+    ld x, [length]
+    add x, 1
+    st x, [length]
+    cmp x, 257
+    jmp c, long
+    nop [7]
+bit:                          ; 16 ticks
+    mov x, pins
+    and x, 1
+    in x, 1
+    jmp x--, one
+    jmp shift [1]
+one:
+    xor y, 1
+    mov osr, ~osr
+shift:                        ; CRC-16, reflected, polynomial 0xA001
+    shr y, 1
+    jmp c, poly
+    jmp next
+poly:
+    xor y, 0xA001
+next:
+    ld x, [count]
+    jmp x--, more
+    nop [3]
+    mov x, pins               ; parity bit, 16 ticks after the last data bit
+    and x, 1
+    jmp !x, even
+    mov osr, ~osr
+even:
+    mov x, osr
+    jmp x--, parity
+store:                        ; every fourth byte completes a word
+    ld x, [length]
+    and x, 3
+    jmp !z, wait_stop
+    ld x, [ptr]
+    st isr, [x++]
+    st x, [ptr]
+    jmp stop
+wait_stop:
+    nop [5]
+stop:
+    jmp !pin 0, framing
+silent:                       ; 1.5 characters after the stop bit
+    wait 0 pin 0 timeout
+    jmp !t, byte
+    ld x, [t35]               ; and on to 3.1, which leaves time to finish
+    mov tmo, x
+    ld x, [status]
+    st x, [before]
+    or x, 8                   ; a byte before that breaks the 1.5 rule
+    st x, [status]
+    wait 0 pin 0 timeout
+    jmp !t, byte
+    ld x, [before]            ; end of frame
+    cmp y, 0                  ; data and CRC together leave 0
+    jmp z, crc_good
+    or x, 1
+crc_good:
+    st x, [status]
+    ld x, [length]
+    cmp x, 4
+    jmp c, enough
+    ld x, [status]
+    or x, 16
+    st x, [status]
+    ld x, [length]
+enough:
+    and x, 3
+    jmp z, full
+pad:                          ; right-align the last, partial word
+    in null, 8
+    add x, 1
+    and x, 3
+    jmp !z, pad
+    ld x, [ptr]
+    st isr, [x]
+full:
+    mov isr, null
+    ld x, [length]
+    in x, 16
+    ld x, [status]
+    in x, 16
+    jmp rxf, stalled
+    push block
+.wrap
+stalled:                      ; the host is slow: find a silence again
+    push block
+    jmp sync
+more:
+    st x, [count]
+    jmp bit [1]
+parity:
+    ld x, [status]
+    or x, 2
+    st x, [status]
+    jmp store
+framing:
+    ld x, [status]
+    or x, 4
+    st x, [status]
+    wait 1 pin 0
+    jmp silent
+long:                         ; stay inside the buffer
+    ld x, [base]
+    st x, [ptr]
+    ld x, [status]
+    or x, 32
+    st x, [status]
+    set x, 1
+    st x, [length]
+    jmp bit
+idle:                         ; ticks of silence before the first frame
+    .word 615
+t15:                          ; from inside the stop bit to 1.5 characters after it
+    .word 280
+t35:                          ; from there to the end of the frame
+    .word 260
+ptr:
+    .word 0
+base:
+    .word 0
+length:
+    .word 0
+status:
+    .word 0
+before:
+    .word 0
+count:
+    .word 0

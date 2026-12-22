@@ -1,6 +1,6 @@
 {
-  "tlc5620": {"roles": "controller and DAC (device side), 1 MHz CLK"},
-  "caliper": {"roles": "caliper and reader; tested at 200 times the nominal rate"},
-  "dcf77": {"roles": "time source and receiver; tested at 60000 times the nominal rate"},
-  "avr_pdi": {"roles": "programmer, and target physical layer; 1 MHz"}
+  "ir_nec": {"roles": "transmitter, receiver; tested at 500 times the nominal rate"},
+  "modbus": {"roles": "client, server; tested at 49 times 19200 bit/s"},
+  "t55xx": {"roles": "reader, tag (downlink); tested at 60 and 30 times the nominal rate"},
+  "usb_power_delivery": {"roles": "source, sink; tested at 300 kbit/s and at 4 times that rate"}
 }
