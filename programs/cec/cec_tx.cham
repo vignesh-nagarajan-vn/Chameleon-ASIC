@@ -1,0 +1,63 @@
+; HDMI-CEC initiator: sealed list #2, sigrok decoder `cec` (docs/prereg.md).
+; Pins: engine pin 0 is the bus, open drain in the crossbar, also input 0.
+; Host words, one per block: 15:8 data (first the header), 7 EOM, 6 the level
+; the acknowledge bit must have: 0 for one receiver, 1 for a broadcast.
+; The host always queues the whole frame, up to the word with EOM = 1.
+; RX word, one per frame: 0 sent, 1 not acknowledged, 2 arbitration lost.
+; Config: one tick is 150 us, OUT_RIGHT = 0, PULL_BITS = 16.
+.program cec_tx
+.side_set 1
+    set pindirs, 1, 1 side 1
+.wrap_target
+    pull block side 1
+free:
+    set y, 56                     ; 7 bit periods of idle bus
+idle:
+    jmp !pin 0, free
+    jmp y--, idle
+    nop side 0 [24]               ; start bit: 3.75 ms low, 4.5 ms in all
+    set x, 8 side 1 [4]           ; 8 data bits and EOM
+bit:
+    out y, 1 side 0 [2]
+    jmp !y, zero side 0
+    nop side 1 [2]                ; a 1 is low for 0.6 ms
+    jmp !pin 0, lost              ; somebody else sends a 0
+    jmp high [1]
+zero:
+    nop side 0 [5]                ; a 0 is low for 1.5 ms
+high:
+    jmp x--, bit side 1 [5]
+    nop side 0 [3]                ; acknowledge: a 1 the receiver may hold low
+    nop side 1 [1]
+    out x, 1
+    jmp pin 0, released           ; 1.05 ms after the falling edge
+    jmp !x, good
+    jmp nack
+released:
+    jmp x--, good
+nack:
+    set x, 1
+drain:
+    jmp y--, report               ; Y is EOM: drop the rest of the frame
+    pull block
+    out null, 8
+    out y, 1
+    jmp drain
+good:
+    jmp y--, sent
+    pull block [3]
+    set x, 8
+    jmp bit
+lost:
+    jmp x--, skip                 ; leave EOM of this word in Y
+    set x, 2
+    jmp drain
+skip:
+    out y, 1
+    jmp lost
+sent:
+    set x, 0
+report:
+    mov isr, x
+    push block
+.wrap

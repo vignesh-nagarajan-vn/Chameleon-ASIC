@@ -1,0 +1,76 @@
+; HDMI-CEC follower: sealed list #2, sigrok decoder `cec` (docs/prereg.md).
+; Pins: engine pin 0 is the bus, open drain in the crossbar, also input 0.
+; Host word, once after the start: the own logical address (15: none).
+; RX words, one per block of a frame to the own address or to all (15):
+; 8:1 data, 0 EOM, and bit 9 set on the header.
+; A block is acknowledged when the host has room for it. A frame for
+; somebody else gives no words and no acknowledge.
+; Config: one tick is 50 us, IN_RIGHT = 0.
+.program cec_rx
+    set pins, 1, 1
+    set pindirs, 1, 1
+    pull block                    ; OSR keeps the address
+.wrap_target
+hunt:
+    mov isr, null
+    wait 0 edge 0
+    set x, 62
+start:
+    mov tmo, x
+    wait 1 pin 0 timeout          ; a start bit is low for 3.5 ms at least
+    jmp !t, hunt
+    set x, 9
+    mov tmo, x
+    wait 1 pin 0 timeout          ; and for 3.9 ms at most
+    jmp t, hunt
+    set x, 36
+    mov tmo, x                    ; longest wait for the next falling edge
+    set x, 1
+    in x, 1                       ; marks the header
+block:
+    set x, 8
+bit:
+    wait 0 edge 0 timeout
+    jmp t, broken
+    nop [17]
+    in pins, 1                    ; 1.0 to 1.05 ms after the edge
+    jmp x--, bit
+    mov x, isr
+    cmp x, 0x200
+    jmp !c, ack                   ; not a header: Y stays
+    shr x, 1
+    and x, 15
+    set y, 0
+    cmp x, 15
+    jmp z, ack                    ; to all: a 0 would reject it
+    mov y, osr
+    cmp x, y
+    jmp !z, hunt
+    set y, 1
+ack:
+    wait 0 edge 0 timeout
+    jmp t, broken
+    jmp rxf, full
+    jmp !y, leave
+    set pins, 1, 0 [27]           ; low until 1.5 ms after the edge
+    set pins, 1, 1
+    jmp take
+leave:
+    nop [20]                      ; past the sample point, as after an acknowledge
+take:
+    mov x, isr
+    push noblock
+    and x, 1
+    jmp z, block
+    jmp hunt
+full:
+    jmp y--, hunt                 ; no acknowledge
+    set pins, 1, 0 [27]           ; reject a broadcast
+    set pins, 1, 1
+    jmp hunt
+broken:
+    mov isr, null
+    jmp pin 0, hunt               ; the initiator stopped
+    set x, 10                     ; low for 2.8 ms: perhaps a new start bit
+    jmp start
+.wrap
