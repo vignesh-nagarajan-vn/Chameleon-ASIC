@@ -54,6 +54,10 @@ defaults of `host.cfg_words`, apart from `DIV`.
 `can_node_tx_words` for the sender, `can_rx_lane_regs` and
 `can_node_tx_lane_regs` for the lanes. Frames travel in line order, because
 CAN sends the highest bit first and the lane takes the lowest one first.
+`can_tx` runs on lane 0 with the lane registers of `can_node_tx_lane_regs`. Its
+engine needs `AUTOPULL` 1. It does not wait for data in the middle of a frame:
+write the first two words in one SPI frame, or the line goes idle inside the
+frame at 1 Mbit/s.
 Buffers are at 0x3EC to 0x3EF (sending) and 0x3F0 to 0x3FF (4 received
 frames). Each RX FIFO word of `can_rx` is the address of a received frame
 (0x3F0, 0x3F4, 0x3F8 or 0x3FC). Read 4 words from there. Do not run all four engines while the host writes a frame
