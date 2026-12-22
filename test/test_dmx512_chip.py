@@ -93,7 +93,7 @@ def edges(samples):
 
 
 def check_timing(samples, sent):
-    """E1.11 table 6, transmitter: break at least 92 us, mark after break at
+    """Limits of E1.11 for a transmitter, from general knowledge: break at least 92 us, mark after break at
     least 12 us, break to break at least 1204 us, bit 3.92 to 4.08 us, two
     stop bits. Every bit is checked in its middle from the start bit."""
     e = edges(samples)

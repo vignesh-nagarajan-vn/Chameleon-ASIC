@@ -41,3 +41,6 @@ waits, `ISR` as storage for the repeats.
 
 Limits: the 36 kHz carrier is not generated. An LED needs an outside
 modulator. The host changes the toggle bit for each new key press.
+
+Source: general knowledge of Philips RC-5 and the bit time in the sigrok
+decoder. No Philips document was opened in this session.

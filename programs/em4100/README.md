@@ -41,3 +41,7 @@ Limits: only the demodulated signal. The field, the load modulation and the
 demodulator are outside, and biphase and PSK tags are not covered. The reader
 cannot read an inverted signal. Every frame is reported, so the host drops the
 repeats. If the host does not read, the reader stops and then searches again.
+
+Source: general knowledge of the EM4100 frame, and the polarity and options of
+the sigrok decoder. No EM Microelectronic data sheet was opened in this
+session.

@@ -42,3 +42,7 @@ ISA features used: side-set clock, `OUT pindirs` for open drain, `JMP !pin`.
 Limits: the card side is not built. If the host does not read the replies, CLK
 stops low, below the 7 kHz minimum. A real write takes 2.5 to 5 ms; the model
 is busy for 12 clocks. Power-on and card detection are left to the host.
+
+Source: Siemens data sheet SLE 4432 / SLE 4442, 07.95, opened in this session as
+text. Its timing figures did not come through, so the place of the first data
+bit after a stop condition follows the text (sections 2.2.2 and 2.3.1).

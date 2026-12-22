@@ -147,7 +147,7 @@ async def key(dut, spi, items, unit, rng):
 
 @cocotb.test(skip=oracle is None)
 async def chip_morse_send(dut):
-    """Every sign of the standard, in random order and words, without a gap
+    """All letters, figures and punctuation marks, in random order and words, without a gap
     between the characters; then two signs given as signal codes."""
     rng = random.Random(1677)
     spi = await reset(dut)

@@ -30,8 +30,8 @@ is a dash, a space of 2 units ends a letter, a space of 5 units ends a word.
 
 Tested, in [test_morse_chip.py](../../test/test_morse_chip.py), with a scaled
 clock divider: the sender at 33 333 times 20 words per minute, the receiver at
-30 000 and 15 000 times. sigrok reads every sign of the standard from the
-sender, and the test checks the length of every signal and space. An uneven
+30 000 and 15 000 times. sigrok reads all letters, figures and punctuation marks
+and two of the other signs from the sender, and the test checks the length of every signal and space. An uneven
 keyer in the test (lengths up to 20 % off, two seeds) drives the receiver.
 Negative control: a dot stretched to a dash changes the letter, and a signal of
 2 units is reported.
@@ -42,3 +42,7 @@ count, timed waits.
 Limits: the receiver does not follow a changing speed. The host sets the unit.
 It has no glitch filter of its own; the crossbar has one of up to 8 clocks.
 Letters that arrive late from the host lengthen the space between letters.
+
+Source: Recommendation ITU-R M.1677-1, not opened in this session. The signal
+table and the lengths come from general knowledge and were compared with the
+table in the sigrok decoder, which cites the standard.

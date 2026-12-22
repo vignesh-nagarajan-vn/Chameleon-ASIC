@@ -25,7 +25,7 @@ ROW_ERROR, COLUMN_ERROR, TAG = 5, 7, 9
 
 
 def frame(tag):
-    """The 64 bits of the EM4100 data sheet for a 40-bit number."""
+    """The 64 bits of an EM4100 frame for a 40-bit number."""
     nibbles = [tag >> k & 15 for k in range(36, -1, -4)]
     bits = [1] * 9
     for n in nibbles:

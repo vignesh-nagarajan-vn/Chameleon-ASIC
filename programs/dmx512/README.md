@@ -35,3 +35,7 @@ Limits: full packets of 513 bytes are not simulated. The receiver takes a low
 as a break from about 87 us and has no limit for a lost signal (1 s in the
 standard). It reports every slot, so the host must read one word per 44 us.
 There is no driver enable output, because a controller always drives the line.
+
+Source: ANSI E1.11, not opened in this session. The times (break, mark after
+break, break to break, bit time) come from general knowledge and should be
+compared with the standard.
