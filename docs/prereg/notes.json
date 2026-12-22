@@ -1,6 +1,6 @@
 {
-  "microwire": {"roles": "controller, device (93C46 EEPROM)"},
-  "tdm_audio": {"roles": "controller, target (both full duplex)"},
-  "am230x": {"roles": "host, sensor (tested at 7.5 times the nominal rate)"},
-  "dsi": {"roles": "controller, gear (tested at 100 times the nominal rate)"}
+  "onewire_link": {"roles": "controller"},
+  "sdcard_sd": {"roles": "host (CMD line)"},
+  "swim": {"roles": "debugger (activation sequence tested at 6.25 times the nominal rate)"},
+  "dali": {"roles": "control device, control gear (tested at 64 times the nominal rate)"}
 }

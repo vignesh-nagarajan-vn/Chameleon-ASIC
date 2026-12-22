@@ -1,0 +1,85 @@
+; DALI control gear (IEC 62386): receives forward frames and sends backward
+; frames. Sealed list #32.
+; Pins: TX engine pin 0, RX engine input 0. Both use the level of the bus:
+; high is idle. Set the crossbar's invert bit if the bus driver inverts.
+; Te, half a bit, is 416.7 us and lasts 16 ticks: DIV = 390.625 (0x186A0).
+; A 1 is low then high. Frames are MSB first.
+; Every valid forward frame gives one RX word: address byte in 15:8, data
+; byte in 7:0. To answer, the host writes one word with the answer in bits
+; 31:24 within 14 Te (5.8 ms). The answer starts 18 Te after the frame. With no
+; word there is no answer. A word that comes too late is dropped when the next
+; frame arrives. Frames with an error give nothing.
+; Config: OUT_RIGHT = 0, IN_RIGHT = 0, PULL_BITS = 32, OUT_BASE = 0,
+; IN_BASE = 0.
+.program dali_gear
+    set pins, 1, 1
+    set pindirs, 1, 1
+bad:                          ; wait for the stop time, 4 Te high
+    set x, 64
+    mov tmo, x
+    wait 1 pin 0
+    wait 0 pin 0 timeout
+    jmp !t, bad
+.wrap_target
+    wait 0 edge 0
+
+; Read 16 Manchester bits after the falling edge of the start bit. Each bit is
+; sampled in its first half, 3/4 of a bit after the middle edge before it, and
+; its own middle edge must then come within half a bit. ISR gets the first
+; halves, which are the inverted bits. Jumps to `bad` on any error.
+    set x, 16
+    mov tmo, x [4]
+    jmp pin 0, bad            ; the first half of the start bit is low
+    wait 1 pin 0 timeout      ; its middle edge
+    jmp t, bad
+    mov isr, null
+    set y, 15
+rx_bit:
+    nop [18]
+    in pins, 1
+    jmp pin 0, rx_zero
+    wait 1 pin 0 timeout      ; a 1 rises
+    jmp t, bad
+    jmp y--, rx_bit
+    jmp rx_stop
+rx_zero:
+    wait 0 pin 0 timeout      ; a 0 falls
+    jmp t, bad
+    jmp y--, rx_bit
+rx_stop:
+    set x, 46
+    mov tmo, x [20]
+    jmp !pin 0, bad           ; the line must be high for the stop time
+    wait 0 pin 0 timeout
+    jmp !t, bad
+    mov y, ~isr
+    mov isr, y
+    pull noblock              ; drop answers to earlier frames
+    pull noblock
+    push noblock
+    set x, 218
+    wait ticks                ; 18 Te after the last bit
+    pull noblock
+    jmp osre, listen          ; nothing to say
+    set y, 7
+
+    set pins, 1, 0 [15]       ; start bit: a 1
+    set pins, 1, 1 [13]
+tx_bit:                       ; 32 ticks a bit
+    out x, 1
+    jmp !x, tx_zero
+    set pins, 1, 0 [15]       ; a 1: low, then high
+    set pins, 1, 1 [11]
+    jmp tx_next
+tx_zero:
+    set pins, 1, 1 [15]       ; a 0: high, then low
+    set pins, 1, 0 [12]
+tx_next:
+    jmp y--, tx_bit
+    nop [1]
+    set pins, 1, 1            ; idle, the stop time begins
+    set x, 62
+    wait ticks                ; stop time
+listen:
+    nop
+.wrap
