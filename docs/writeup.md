@@ -100,6 +100,10 @@ The programs are short because the lanes and the ALU do the heavy lifting. JTAG 
 
 **In the middle of a link.** The crossbar can forward one device's line to another while an engine listens. In [test_sniff_chip.py](../test/test_sniff_chip.py) the host reads `temp=21` from a UART link in passing. It then changes one crossbar register, and from then on the chip rewrites the field in transit: sigrok reads `temp=91` at the far end. With `ST`, a 12-word program records 8 pins into memory, and a 14-word program plays them back.
 
+![Capture and replay: a UART line recorded from a device at one pin and played back at another 767 µs later; sigrok reads the same bytes from both lines](images/trace-replay.svg)
+
+*Capture and replay. Edges move by up to one sample period, 0.27 µs here, which UART tolerates.*
+
 **At the edge.** 10BASE-T receive has three clocks for each half bit, and the lane's clock recovery needs four to track a sender. An earlier page in this repository said receive could not be done. A register setting got around it: with the idle length at 0, every edge restarts the bit timer, and Manchester has an edge in every bit. The chip then receives 800 of 800 full-length frames from a sender whose clock is 100 ppm off, with every edge moved by 8 ns ([margin report](eth10-rx-margin.md)). The Ethernet standard asks for 13.5 ns, so this is a working receiver and not a compliant one.
 
 ## 3. Judged by Software I Did Not Write

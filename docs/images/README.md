@@ -34,6 +34,10 @@ F2 and F4 illustrate the accepted ISA v1.4 specification. The layout and traces 
 | [USB low speed](trace-usb.svg) | [chip_usb_ls_data0](../../test/test_usb_chip.py) | `usb_signalling`, initial bytes assembled LSB first from decoded bits |
 | [CAN](trace-can.svg) | [chip_can_tx](../../test/test_can_chip.py) | `can`, transmit header and payload. There is no receiver to acknowledge this frame. |
 
+## F13 · capture and replay
+
+[Capture and replay](trace-replay.svg) comes from [chip_capture_replay](../../test/test_capture_replay_chip.py). [replay.py](../../scripts/figures/replay.py) reads the test's VCD dump and lets sigrok's `uart` decode the recorded and the replayed pin separately. To make the dump, run the test in a copy of `test/` with `make FST= COCOTB_TEST_MODULES=test_capture_replay_chip`; Icarus then writes `tb.fst` as VCD.
+
 ## Reports and history
 
 [charts.py](../../scripts/figures/charts.py) reads each source directly.

@@ -1,0 +1,56 @@
+<svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" viewBox="0 0 800 304" font-family="Arial, sans-serif" fill="#172d46">
+<title>Capture and replay   /   UART at 1 Mbaud</title><rect width="800" height="304" fill="white"/>
+<text x="24" y="34" text-anchor="start" fill="#172d46" font-size="22" font-weight="bold">Capture and replay   /   UART at 1 Mbaud</text>
+<text x="24" y="58" text-anchor="start" fill="#46596d" font-size="15" font-weight="normal">chip_capture_replay   /   sigrok uart on each line   /   µs from the first start bit</text>
+<rect x="103" y="78" width="130" height="74" fill="#edf4fb"/>
+<rect x="103" y="78" width="130" height="3" fill="#255aa1"/>
+<text x="168.0" y="100" text-anchor="middle" fill="#255aa1" font-size="15" font-weight="bold">0x43  &#x27;C&#x27;</text>
+<rect x="233" y="78" width="130" height="74" fill="#e3f6f1"/>
+<rect x="233" y="78" width="130" height="3" fill="#007666"/>
+<text x="298.0" y="100" text-anchor="middle" fill="#007666" font-size="15" font-weight="bold">0x68  &#x27;h&#x27;</text>
+<rect x="363" y="78" width="130" height="74" fill="#edf4fb"/>
+<rect x="363" y="78" width="130" height="3" fill="#255aa1"/>
+<text x="428.0" y="100" text-anchor="middle" fill="#255aa1" font-size="15" font-weight="bold">0x61  &#x27;a&#x27;</text>
+<rect x="493" y="78" width="130" height="74" fill="#e3f6f1"/>
+<rect x="493" y="78" width="130" height="3" fill="#007666"/>
+<text x="558.0" y="100" text-anchor="middle" fill="#007666" font-size="15" font-weight="bold">0x6D  &#x27;m&#x27;</text>
+<rect x="623" y="78" width="130" height="74" fill="#edf4fb"/>
+<rect x="623" y="78" width="130" height="3" fill="#255aa1"/>
+<text x="688.0" y="100" text-anchor="middle" fill="#255aa1" font-size="15" font-weight="bold">0x65  &#x27;e&#x27;</text>
+<text x="8" y="100" text-anchor="start" fill="#172d46" font-size="12" font-weight="bold">RECORDED</text>
+<text x="8" y="118" text-anchor="start" fill="#172d46" font-size="12" font-weight="normal">ui_in[0]</text>
+<text x="8" y="136" text-anchor="start" fill="#46596d" font-size="11" font-weight="normal">from a device</text>
+<path d="M90.0 114H103.0V141H116.0V114H142.0V141H194.0V114H207.0V141H220.0V114H233.0V141H285.0V114H298.0V141H311.0V114H337.0V141H350.0V114H363.0V141H376.0V114H389.0V141H441.0V114H467.0V141H480.0V114H493.0V141H506.0V114H519.0V141H532.0V114H558.0V141H571.0V114H597.0V141H610.0V114H623.0V141H636.0V114H649.0V141H662.0V114H675.0V141H701.0V114H727.0V141H740.0V114H753.0V141H766.0" stroke="#172d46" stroke-width="2" fill="none"/>
+<rect x="103" y="170" width="130" height="74" fill="#edf4fb"/>
+<rect x="103" y="170" width="130" height="3" fill="#255aa1"/>
+<text x="168.0" y="192" text-anchor="middle" fill="#255aa1" font-size="15" font-weight="bold">0x43  &#x27;C&#x27;</text>
+<rect x="234.73" y="170" width="130" height="74" fill="#e3f6f1"/>
+<rect x="234.73" y="170" width="130" height="3" fill="#007666"/>
+<text x="299.73" y="192" text-anchor="middle" fill="#007666" font-size="15" font-weight="bold">0x68  &#x27;h&#x27;</text>
+<rect x="363" y="170" width="130" height="74" fill="#edf4fb"/>
+<rect x="363" y="170" width="130" height="3" fill="#255aa1"/>
+<text x="428.0" y="192" text-anchor="middle" fill="#255aa1" font-size="15" font-weight="bold">0x61  &#x27;a&#x27;</text>
+<rect x="494.73" y="170" width="130" height="74" fill="#e3f6f1"/>
+<rect x="494.73" y="170" width="130" height="3" fill="#007666"/>
+<text x="559.73" y="192" text-anchor="middle" fill="#007666" font-size="15" font-weight="bold">0x6D  &#x27;m&#x27;</text>
+<rect x="623" y="170" width="130" height="74" fill="#edf4fb"/>
+<rect x="623" y="170" width="130" height="3" fill="#255aa1"/>
+<text x="688.0" y="192" text-anchor="middle" fill="#255aa1" font-size="15" font-weight="bold">0x65  &#x27;e&#x27;</text>
+<text x="8" y="192" text-anchor="start" fill="#172d46" font-size="12" font-weight="bold">REPLAYED</text>
+<text x="8" y="210" text-anchor="start" fill="#172d46" font-size="12" font-weight="normal">uo_out[0]</text>
+<text x="8" y="228" text-anchor="start" fill="#46596d" font-size="11" font-weight="normal">767 µs later</text>
+<path d="M90.0 233H100.4V206H103.0V233H116.87V206H141.13V233H193.13V206H207.0V233H220.87V206H234.73V233H286.73V206H297.13V233H311.0V206H338.73V233H349.13V206H363.0V233H376.87V206H390.73V233H442.73V206H467.0V233H480.87V206H494.73V233H505.13V206H519.0V233H532.87V206H557.13V233H571.0V206H598.73V233H609.13V206H623.0V233H636.87V206H650.73V233H661.13V206H675.0V233H702.73V206H727.0V233H740.87V206H754.73V233H766.0" stroke="#172d46" stroke-width="2" fill="none"/>
+<path d="M90 254h676" stroke="#91a0af" stroke-width="1" fill="none"/>
+<path d="M103.0 254v6" stroke="#91a0af" stroke-width="1" fill="none"/>
+<text x="103.0" y="278" text-anchor="middle" fill="#172d46" font-size="13" font-weight="normal">0</text>
+<path d="M233.0 254v6" stroke="#91a0af" stroke-width="1" fill="none"/>
+<text x="233.0" y="278" text-anchor="middle" fill="#172d46" font-size="13" font-weight="normal">10</text>
+<path d="M363.0 254v6" stroke="#91a0af" stroke-width="1" fill="none"/>
+<text x="363.0" y="278" text-anchor="middle" fill="#172d46" font-size="13" font-weight="normal">20</text>
+<path d="M493.0 254v6" stroke="#91a0af" stroke-width="1" fill="none"/>
+<text x="493.0" y="278" text-anchor="middle" fill="#172d46" font-size="13" font-weight="normal">30</text>
+<path d="M623.0 254v6" stroke="#91a0af" stroke-width="1" fill="none"/>
+<text x="623.0" y="278" text-anchor="middle" fill="#172d46" font-size="13" font-weight="normal">40</text>
+<path d="M753.0 254v6" stroke="#91a0af" stroke-width="1" fill="none"/>
+<text x="753.0" y="278" text-anchor="middle" fill="#172d46" font-size="13" font-weight="normal">50</text>
+</svg>
