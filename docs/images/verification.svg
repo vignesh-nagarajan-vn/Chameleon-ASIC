@@ -22,27 +22,27 @@
 <line x1="174" y1="266" x2="296" y2="306" stroke="#5b6b7b" stroke-width="1.6" marker-end="url(#a)"/>
 <line x1="626" y1="266" x2="504" y2="306" stroke="#5b6b7b" stroke-width="1.6" marker-end="url(#a)"/>
 <path d="M550 340 H786 V110 H552" stroke="#5b6b7b" stroke-width="1.6" fill="none" stroke-dasharray="5 4" marker-end="url(#a)"/>
-<text x="778" y="100" text-anchor="end" fill="#5b6b7b" font-size="11.5" font-weight="normal">disagreements: 44 rulings, V-01 to V-44</text>
+<text x="778" y="100" text-anchor="end" fill="#5b6b7b" font-size="11.5" font-weight="normal">disagreements become V rows in ai-log.md</text>
 <rect x="24" y="418" width="136" height="76" rx="6" fill="#eaf1fa" stroke="#255aa1" stroke-width="1.5"/>
 <text x="92.0" y="440" text-anchor="middle" fill="#255aa1" font-size="13.5" font-weight="bold">Expect tests</text>
 <text x="92.0" y="459" text-anchor="middle" fill="#172d46" font-size="12" font-weight="normal">Hardcaml, per</text>
 <text x="92.0" y="475" text-anchor="middle" fill="#172d46" font-size="12" font-weight="normal">block</text>
 <rect x="178" y="418" width="136" height="76" rx="6" fill="#eaf1fa" stroke="#255aa1" stroke-width="1.5"/>
 <text x="246.0" y="440" text-anchor="middle" fill="#255aa1" font-size="13.5" font-weight="bold">Formal</text>
-<text x="246.0" y="459" text-anchor="middle" fill="#172d46" font-size="12" font-weight="normal">28 SymbiYosys</text>
-<text x="246.0" y="475" text-anchor="middle" fill="#172d46" font-size="12" font-weight="normal">tasks</text>
+<text x="246.0" y="459" text-anchor="middle" fill="#172d46" font-size="12" font-weight="normal">lanes, crossbar,</text>
+<text x="246.0" y="475" text-anchor="middle" fill="#172d46" font-size="12" font-weight="normal">host SPI, FIFO</text>
 <rect x="332" y="418" width="136" height="76" rx="6" fill="#eaf1fa" stroke="#255aa1" stroke-width="1.5"/>
 <text x="400.0" y="440" text-anchor="middle" fill="#255aa1" font-size="13.5" font-weight="bold">Chip tests</text>
-<text x="400.0" y="459" text-anchor="middle" fill="#172d46" font-size="12" font-weight="normal">34, through the</text>
-<text x="400.0" y="475" text-anchor="middle" fill="#172d46" font-size="12" font-weight="normal">Tiny Tapeout pins</text>
+<text x="400.0" y="459" text-anchor="middle" fill="#172d46" font-size="12" font-weight="normal">through the Tiny</text>
+<text x="400.0" y="475" text-anchor="middle" fill="#172d46" font-size="12" font-weight="normal">Tapeout pins</text>
 <rect x="486" y="418" width="136" height="76" rx="6" fill="#eaf1fa" stroke="#255aa1" stroke-width="1.5"/>
 <text x="554.0" y="440" text-anchor="middle" fill="#255aa1" font-size="13.5" font-weight="bold">Mutation</text>
-<text x="554.0" y="459" text-anchor="middle" fill="#172d46" font-size="12" font-weight="normal">45 of 50 mutants</text>
-<text x="554.0" y="475" text-anchor="middle" fill="#172d46" font-size="12" font-weight="normal">killed</text>
+<text x="554.0" y="459" text-anchor="middle" fill="#172d46" font-size="12" font-weight="normal">would the tests</text>
+<text x="554.0" y="475" text-anchor="middle" fill="#172d46" font-size="12" font-weight="normal">notice a bug?</text>
 <rect x="640" y="418" width="136" height="76" rx="6" fill="#eaf1fa" stroke="#255aa1" stroke-width="1.5"/>
 <text x="708.0" y="440" text-anchor="middle" fill="#255aa1" font-size="13.5" font-weight="bold">Gate level</text>
-<text x="708.0" y="459" text-anchor="middle" fill="#172d46" font-size="12" font-weight="normal">25 of 25 chip</text>
-<text x="708.0" y="475" text-anchor="middle" fill="#172d46" font-size="12" font-weight="normal">tests, routed netlist</text>
+<text x="708.0" y="459" text-anchor="middle" fill="#172d46" font-size="12" font-weight="normal">the chip tests on</text>
+<text x="708.0" y="475" text-anchor="middle" fill="#172d46" font-size="12" font-weight="normal">the routed netlist</text>
 <text x="24" y="408" text-anchor="start" fill="#172d46" font-size="13" font-weight="bold">Checks on the RTL and the layout</text>
 <text x="24" y="528" text-anchor="start" fill="#007666" font-size="13" font-weight="bold">Outside judges on the chip&#x27;s pins:   sigrok protocol decoders   ·   the Linux USB stack   ·   OpenOCD and GDB</text>
 </svg>

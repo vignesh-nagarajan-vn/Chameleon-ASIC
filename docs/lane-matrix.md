@@ -8,7 +8,7 @@ An empty row is a program that uses no lane: the engine does all the work.
 
 8 of 23 programs use a lane.
 
-![Lane features used by each program](images/lane-matrix.svg)
+![Lane features used by each program that has a lane](images/lane-matrix.svg)
 
 | Protocol | Program | Lane | Path | Codec | Differential | Stuffing | CRC bits | CRC preset | DPLL | Sync | Line states | Arm | Idle |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |

@@ -31,7 +31,7 @@ const page = `<!doctype html><style>
   const tab = await context.newPage();
   await tab.setContent(page);
   await tab.evaluate(({ events, speed, title }) => new Promise((done) => {
-    const clean = (s) => s.replace(/\x1b\[[0-9;?]*[A-Za-z]/g, '').replace(/\r\n/g, '\n').replace(/\r/g, '\n');
+    const clean = (s) => s.replace(/\x1b\[[0-9;?]*[A-Za-z]/g, '').replace(/\r+\n/g, '\n').replace(/\r/g, '\n');
     document.getElementById('t').textContent = title;
     document.getElementById('s').textContent = speed > 1.05 ? `${speed.toFixed(1)}x speed` : 'real time';
     const o = document.getElementById('o');

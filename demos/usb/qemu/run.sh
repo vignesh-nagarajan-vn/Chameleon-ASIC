@@ -101,12 +101,14 @@ done
 
 ACCEL=tcg
 [ -w /dev/kvm ] && ACCEL=kvm
+# No terminal on stdin: timeout runs QEMU in a background process group, and
+# setting up a terminal from there would stop it.
 timeout "${QEMU_TIMEOUT:-300}" "${QEMU:-qemu-system-x86_64}" "$@" -nic none -accel "$ACCEL" -m 512 -nographic -no-reboot \
   -kernel "$KERNEL" -initrd "$WORK/initramfs.gz" \
   -append "console=ttyS0 quiet loglevel=4 panic=-1" \
   -device piix3-usb-uhci,id=uhci \
   -chardev "socket,id=redir0,host=127.0.0.1,port=$PORT" \
-  -device usb-redir,chardev=redir0,bus=uhci.0 \
+  -device usb-redir,chardev=redir0,bus=uhci.0 < /dev/null \
   | tee "$OUT/guest.log" | grep --line-buffered '^H1:'
 wait "$BRIDGE"
 tr -d '\r' < "$OUT/guest.log" | grep -Fx "H1: RESULT typed '$TYPE'" > /dev/null

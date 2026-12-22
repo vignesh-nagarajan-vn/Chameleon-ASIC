@@ -250,7 +250,7 @@ def markdown(table):
         'assembled words. The register values come from the host writes of its chip tests.',
         'An empty row is a program that uses no lane: the engine does all the work.', '',
         f'{len(using)} of {len(table)} programs use a lane.', '',
-        '![Lane features used by each program](images/lane-matrix.svg)', '',
+        '![Lane features used by each program that has a lane](images/lane-matrix.svg)', '',
         '| Protocol | Program | ' + ' | '.join(COLUMNS) + ' |',
         '| --- | --- |' + ' --- |' * len(COLUMNS)]
     for path, used in table:
@@ -277,9 +277,9 @@ def markdown(table):
 def svg(table):
     from art import Figure, BLUE, TEAL
     left, width, top, step = 188, 49, 112, 27
-    using = sum(bool(f) for _, f in table)
+    total, table = len(table), [row for row in table if row[1]]
     fig = Figure('Lane features by program',
-                 f'{using} of {len(table)} programs use a lane   ·   from the assembled words '
+                 f'{len(table)} of {total} programs use a lane   ·   from the assembled words '
                  'and the register writes', top + step * len(table) + 20)
     for k, column in enumerate(COLUMNS):
         words = {'Differential': ['Differ-', 'ential']}.get(column, column.split())

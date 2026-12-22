@@ -1,5 +1,6 @@
 """Write-up figures that need no harden: program sizes, the two outside-judge
-demos and the verification flow. Run from the repository root:
+demos and the verification flow. The flow has no counts, because they change:
+docs/evidence.md has them. Run from the repository root:
 
     PYTHONPATH=tools python scripts/figures/writeup.py
 
@@ -31,6 +32,8 @@ PROGRAMS = [
     ("USB HID keyboard device (H1)", "demos/usb/firmware/usb_dev.cham"),
     ("SWD controller", "programs/swd/swd.cham"),
     ("I2C target", "programs/i2c_target/i2c_target.cham"),
+    ("10BASE-T receive", "programs/10base_t/eth10_rx.cham"),
+    ("10BASE-T transmit, with a frame", "programs/10base_t/eth10_tx.cham"),
     ("PS/2 device", "programs/ps2/ps2_device.cham"),
     ("I2C controller, any transfer", "programs/i2c_controller/i2c_transfer.cham"),
     ("USB LS tokens and data", "programs/usb_ls/usb_ls_packets.cham"),
@@ -146,13 +149,13 @@ def verification():
     arrow(fig, 626, 266, 504, 306)
     fig.parts.append(f'<path d="M550 340 H786 V110 H552" stroke="{GREY}" stroke-width="1.6" fill="none" '
                      'stroke-dasharray="5 4" marker-end="url(#a)"/>')
-    fig.label(778, 100, "disagreements: 44 rulings, V-01 to V-44", GREY, 11.5, "end")
+    fig.label(778, 100, "disagreements become V rows in ai-log.md", GREY, 11.5, "end")
     checks = [
         (BLUE, "Expect tests", ["Hardcaml, per", "block"]),
-        (BLUE, "Formal", ["28 SymbiYosys", "tasks"]),
-        (BLUE, "Chip tests", ["34, through the", "Tiny Tapeout pins"]),
-        (BLUE, "Mutation", ["45 of 50 mutants", "killed"]),
-        (BLUE, "Gate level", ["25 of 25 chip", "tests, routed netlist"]),
+        (BLUE, "Formal", ["lanes, crossbar,", "host SPI, FIFO"]),
+        (BLUE, "Chip tests", ["through the Tiny", "Tapeout pins"]),
+        (BLUE, "Mutation", ["would the tests", "notice a bug?"]),
+        (BLUE, "Gate level", ["the chip tests on", "the routed netlist"]),
     ]
     x = 24
     for color, title, lines in checks:

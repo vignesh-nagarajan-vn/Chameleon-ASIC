@@ -125,7 +125,7 @@ def read(path):
 
 
 def find(path, pattern):
-    m = re.search(pattern, read(path))
+    m = re.search(pattern, read(path), re.S)
     if not m:
         sys.exit(f'evidence.py: {path} has no match for {pattern!r}')
     return m
@@ -260,11 +260,15 @@ def rows(ci):
         'Both agents are the same kind of model and can share a blind spot. That is why '
         'the outside judges matter'))
     block = find('docs/mutation.md', r'\*\*Killed (\d+) of (\d+)')
+    now = find('docs/mutation.md', r'score on the 48 mutants that can be killed is (\d+) of (\d+)')
     core = find('docs/mutation-core.md', r'\*\*Killed (\d+) of (\d+)')
+    traced = find('docs/mutation-core.md', r'current tests: (\d+) of (\d+) killed.*?(\d+)\s+equivalent, '
+                  r'(\d+) open')
     trust.append((
         'The lockstep tests notice broken hardware',
-        f'first runs: {block[1]} of {block[2]} mutants killed in the engine block, '
-        f'{core[1]} of {core[2]} in the core with lanes',
+        f'core with lanes: {traced[1]} of {traced[2]} mutants killed, {traced[3]} proven '
+        f'equivalent, {traced[4]} open ({core[1]} in the first run). Engine block: {now[1]} of '
+        f'{now[2]} that can be killed ({block[1]} in the first run)',
         '[mutation.md](mutation.md), [mutation-core.md](mutation-core.md)',
         'One operator change at a time, a sample of all sites. The pages trace the survivors'))
     line = find('docs/coverage/summary.txt', r'Lines\s+(\d+) /\s+(\d+)\s+([\d.]+)%')
