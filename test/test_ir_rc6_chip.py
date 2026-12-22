@@ -10,6 +10,7 @@ import random
 
 import cocotb
 from cocotb.triggers import ClockCycles
+from cocotb.utils import get_sim_time
 
 from test import reset, ROOT, oracle, CLOCK_HZ
 from chameleon import asm, host
@@ -178,10 +179,11 @@ async def chip_ir_rc6_rx(dut):
     for frame, delta, scale in cases:
         await send_to_chip(dut, spi, samples,
                            skewed(waveform(*frame), delta, scale) + [(1, 8)])
+        begin = get_sim_time('ns')
         got = await rx_words(spi)
         assert got == rx_words_of(*frame), [hex(w) for w in got]
-        # The bus was idle during the read as well.
-        samples += [1] * 200
+        # The line was idle during the read as well.
+        samples += [1] * round((get_sim_time('ns') - begin) * CLOCK_HZ / 1e9 / STEP)
     got = decoded(samples)
     assert got == [fields(*c[0]) for c in cases], got
 
