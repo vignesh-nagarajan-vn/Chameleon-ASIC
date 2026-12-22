@@ -40,8 +40,8 @@ register. Then one status word:
 | 15 | Transmission bit of the response, 0 from a card |
 
 Tested: 395 kHz (card identification) and 7.5 MHz, in
-[test_sdcard_sd_chip.py](../../test/test_sdcard_sd_chip.py). A card model
-written from the SD Physical Layer Simplified Specification runs CMD0, CMD8,
+[test_sdcard_sd_chip.py](../../test/test_sdcard_sd_chip.py). A card
+model runs CMD0, CMD8,
 ACMD41 twice, CMD2 and CMD3. At 7.5 MHz it takes random arguments and answers
 after 2 to 64 clocks. The test checks the 74 start-up clocks, the 8 clocks
 between a response and the next command, and that CMD never moves within one
@@ -56,3 +56,8 @@ Limits: the CMD line only. Data blocks on DAT0 to DAT3 and the busy signal of
 R1b are not handled. SCLK does not stop between commands. 7.5 MHz is the
 fastest clock an engine can make this way; the standard allows 25 MHz.
 CMD is push-pull at both rates.
+
+Source: general knowledge of the SD Physical Layer Simplified Specification. It
+was not opened in the session that wrote this. The sigrok decoder was read for
+its channels, its output and the order of responses it expects. The test also checks
+the published CMD0 and CMD8 frames (CRC bytes 0x95 and 0x87).

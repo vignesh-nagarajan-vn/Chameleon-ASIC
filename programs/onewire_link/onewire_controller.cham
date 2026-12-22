@@ -2,7 +2,7 @@
 ; Pin: DQ engine pin 0 and input 0, open drain: the output latch stays 0 and
 ; the direction bit pulls the line low.
 ; One tick is 1 us at standard speed and 1/8 us in overdrive. All times below
-; are in ticks and fit the datasheet windows of both speeds.
+; are in ticks and fit the 1-Wire windows of both speeds.
 ; Host word: bits 7:0 = n, bits 31:8 = data, first bit in bit 8.
 ;   n = 0       reset pulse and presence detect
 ;   n = 1..24   n time slots: a data 0 writes 0; a data 1 writes 1 or reads

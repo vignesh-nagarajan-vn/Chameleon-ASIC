@@ -1,9 +1,9 @@
 """SD card host on the CMD line through the Tiny Tapeout pins (sealed list
 #16).
 
-The card model is written from the SD Physical Layer Simplified
-Specification (sections 4.2 to 4.12: identification, CRC7, responses, NCR,
-NRC and NCC). It is a separate reading of the standard: it computes its own
+The card model follows general knowledge of the SD Physical Layer Simplified
+Specification (identification, CRC7, responses, NCR, NRC and NCC), which was
+not opened when this was written. It shares no code with the program: it computes its own
 CRC7 and ignores a command whose CRC is wrong. sigrok's sdcard_sd decoder
 reads the same lines."""
 

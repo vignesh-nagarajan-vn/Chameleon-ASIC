@@ -1,7 +1,8 @@
 """DALI control device and control gear through the Tiny Tapeout pins (sealed
 list #32).
 
-The bus partners are written from IEC 62386-101 and -102: Manchester bits of
+The bus partners follow general knowledge of IEC 62386-101 and -102, which
+were not opened when this was written: Manchester bits of
 two half bits Te = 416.7 us, a start bit, 16 or 8 data bits MSB first and
 4 Te of stop time; an answer comes 7 to 22 Te after the stop time, and the
 next forward frame at least 22 Te after it. Frames take 14 ms at the real

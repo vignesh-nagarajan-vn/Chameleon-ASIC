@@ -1,9 +1,10 @@
 """1-Wire controller through the Tiny Tapeout pins (sealed list #8).
 
-The bus model and the devices are written from the Maxim DS18B20 and
-DS2431 datasheets (reset, presence and slot timing at standard and overdrive speed) and
-application notes 187 (ROM search) and 27 (CRC-8). sigrok's onewire_link
-decoder reads the same line."""
+The bus model and the devices follow general knowledge of the Maxim 1-Wire
+documents: the DS18B20 and DS2431 datasheets (reset, presence and slot
+timing) and application notes 187 (ROM search) and 27 (CRC-8). They were not
+opened when this was written. sigrok's onewire_link decoder reads the same
+line."""
 
 import os
 import random
@@ -24,7 +25,7 @@ RISE = 0.3                        # us the pull-up needs to a high level
 RESET, TRIPLET = 0, 0x80
 PRESENT, ABSENT, SHORTED = 0b01, 0b11, 0b00
 
-# Datasheet windows in us: (standard, overdrive).
+# Time windows in us: (standard, overdrive).
 T_RSTL, T_RSTH = ((480, 960), (48, 80)), (480, 48)
 T_W1L, T_W0L = ((1, 15), (1, 2)), ((60, 120), (6, 16))
 T_SLOT, T_REC = (60, 6), (1, 1)
@@ -204,7 +205,7 @@ def pulses(driven):
 
 
 def check_timing(bus, od, begin=0):
-    """Datasheet limits on what the chip itself drives, at one speed."""
+    """1-Wire limits on what the chip itself drives, at one speed."""
     p = pulses(bus.driven[begin:])
     for (t, low), (after, _) in zip(p, p[1:] + [(None, 0)]):
         rst = low >= T_RSTL[od][0]

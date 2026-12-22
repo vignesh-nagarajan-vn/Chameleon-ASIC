@@ -34,7 +34,7 @@ FIFO as fast as words are sent.
 
 Tested: standard and overdrive speed at their nominal rates, in
 [test_onewire_link_chip.py](../../test/test_onewire_link_chip.py). Device
-models answer with presence pulses near the ends of the datasheet window and
+models answer with presence pulses near the ends of the allowed window and
 hold a read 0 only until the last allowed moment. The test covers Read ROM,
 Overdrive-Skip, random data written and read back with a CRC-8, the first six
 steps of a ROM search among two devices, an empty bus and a shorted bus. It
@@ -47,3 +47,8 @@ ISA features used: `WAIT ticks`, `OUT pindirs` for open drain, calls.
 Limits: the device role is not written. There is no strong pull-up for
 parasite power. The host computes the CRC-8. The model line rises in 0.3 us.
 In overdrive the line must rise within 0.6 us of a release to read a 1.
+
+Source: general knowledge of the Maxim 1-Wire documents (DS18B20 and DS2431
+datasheets, application notes 27 and 187). None was opened in the session that
+wrote this. The time windows agree with the constants in sigrok's decoder, which
+was read for its options and output.

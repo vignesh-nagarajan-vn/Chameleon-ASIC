@@ -53,3 +53,8 @@ ISA features used: timed edge and level waits, `PULL` without blocking.
 Limits: not run at the real rate in simulation. The controller checks that the
 bus is free before a frame, but does not look for a collision while it sends.
 24-bit frames of IEC 62386-103 are not supported.
+
+Source: general knowledge of IEC 62386-101 and -102 (first edition timing). The
+standard was not opened in the session that wrote this, so check the 7 to 22 Te
+windows against it before use. The sigrok decoder was read for its options and
+output.

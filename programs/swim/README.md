@@ -61,3 +61,9 @@ edge waits, open drain through `OUT pindirs`.
 Limits: the target role is not written. The host must drive the target's NRST
 pin itself. sigrok reads every fifth clock (12 MHz), because it allows pulses of
 the activation sequence to differ by two samples only.
+
+Source: ST UM0470 Rev 4. The program was first written from general knowledge,
+then the manual was opened in the same session and checked for the activation
+sequence, the synchronization frame, the low speed bit format and its
+threshold, NACK rules and the line reset. The copy came from a third-party
+site, not from st.com.
