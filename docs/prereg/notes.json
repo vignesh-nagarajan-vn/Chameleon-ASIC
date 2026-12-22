@@ -1,5 +1,8 @@
 {
   "mdio": {
     "roles": "station manager (clause 22 and 45), PHY (clause 22)"
+  },
+  "sdq": {
+    "roles": "host, device; tested at the nominal rate and at 15 times the nominal rate"
   }
 }

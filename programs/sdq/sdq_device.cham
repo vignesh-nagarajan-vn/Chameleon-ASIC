@@ -1,0 +1,79 @@
+; TI SDQ device (bq26100 datasheet SLUS696C): presence pulse, Read ID (0x33)
+; from program memory, and Skip ID (0xCC) with the bytes that follow it sent
+; to the host.
+; Pin: engine pin 0 and engine input 0 on the SDQ line, open drain.
+; One tick is 1 us: DIV = 15.0 (0xF00).
+; Data in program memory: the two words at `id` hold the 64-bit ID, first bit
+; on the line in bit 0 of the first word. The host may change them.
+; RX word: one byte written by the bus host in bits 7:0. It is dropped
+; (RX_OVERFLOW) if the FIFO is full.
+; Other ROM commands are ignored until the next reset.
+; Config: OUT_RIGHT = 1, IN_RIGHT = 1, OUT_BASE = 0, IN_BASE = 0.
+.program sdq_device
+    set pins, 1, 0
+    set pindirs, 1, 0
+    set x, 200                  ; low for 230 us or more is a reset
+    mov tmo, x
+ignore:
+    wait 1 pin 0 timeout
+    jmp t, reset
+    wait 0 pin 0
+    jmp ignore
+reset:
+    wait 1 pin 0 [23]           ; presence pulse 25 us after the release
+    set pindirs, 1, 1
+    set x, 118
+    wait ticks
+    set pindirs, 1, 0           ; low for 121 us
+    mov isr, null
+    set y, 7
+    wait 1 pin 0
+cmd:
+    wait 0 pin 0 [28]
+    in pins, 1                  ; 30 us into the slot
+    jmp y--, cmdnext
+    in null, 24                 ; the ROM command, while the slot still runs
+    mov x, isr
+    mov isr, null
+    set y, 7
+    cmp x, 0xCC
+    jmp z, datanext
+    cmp x, 0x33
+    jmp z, readid
+    jmp ignore
+cmdnext:
+    wait 1 pin 0 timeout
+    jmp !t, cmd
+    jmp reset
+.wrap_target
+datanext:
+    wait 1 pin 0 timeout
+    jmp t, reset
+    wait 0 pin 0 [28]
+    in pins, 1
+    jmp y--, datanext
+    in null, 24
+    push noblock
+    set y, 7
+.wrap
+readid:
+    set x, 0
+idword:
+    ld osr, [x++ + id]
+    mov osr, ~osr               ; a 0 pulls the line low
+    set y, 31
+idbit:
+    wait 1 pin 0 timeout
+    jmp t, reset
+    wait 0 pin 0                ; the host starts a read slot
+    out pindirs, 1 [31]
+    nop [9]
+    set pindirs, 1, 0           ; a 0 is held for about 43 us
+    jmp y--, idbit
+    cmp x, 2
+    jmp !z, idword
+    set y, 7                    ; selected: a memory command may follow
+    jmp datanext
+id:
+    .word 0
+    .word 0
