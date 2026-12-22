@@ -89,6 +89,14 @@ def fetch():
         gl = junit(artifact(run['id'], 'gatelevel_test_results').read('results.xml'))
         out['gds'] = {**head(run), 'gate_level': gl,
                       'metrics': {k: float(v) for k, v in metrics.items() if keep.match(k)}}
+    for run in runs('gates.yaml'):
+        art = artifact(run['id'], 'base-gates')
+        results = [junit(art.read(n)) for n in art.namelist() if n.endswith('.xml')] if art else []
+        if len(results) < 60:           # a run of a few tests only
+            continue
+        out['gates'] = {**head(run), 'gds_run': int(art.read('source.txt').split()[2]),
+                        **{k: sum(r[k] for r in results) for k in ('tests', 'passed')}}
+        break
     for run in runs('test.yaml')[:1]:
         text = artifact(run['id'], 'test-results').read('test/results.xml') \
             if 'test/results.xml' in artifact(run['id'], 'test-results').namelist() \
@@ -112,15 +120,20 @@ def fetch():
         break
     for run in runs('demos.yaml'):
         linux, gdb = artifact(run['id'], 'demo-linux'), artifact(run['id'], 'demo-gdb')
-        if not linux or not gdb:       # a run of one demo only
+        ping = artifact(run['id'], 'demo-ping')
+        if not (linux and gdb and ping):
             continue
         h1, h2 = linux.read('h1.txt').decode(), gdb.read('h2.txt').decode()
+        h4 = ping.read('h4.txt').decode()
         out['demos'] = {
             **head(run),
             'kernel': re.search(r'Manufacturer: Linux (\S+) uhci_hcd', h1)[1],
             'typed': re.search(r"^H1: RESULT typed '(.*?)'", h1, re.M)[1],
             'jtag_clocks': int(re.search(r'(\d+) JTAG clocks', h2)[1]),
-            'gdb': re.search(r'^run\.sh: (PASS|FAIL)', h2, re.M)[1]}
+            'gdb': re.search(r'^run\.sh: (PASS|FAIL)', h2, re.M)[1],
+            'ping_kernel': re.search(r'^Linux (\S+)$', h4, re.M)[1],
+            'pings': [[int(n) for n in m] for m in re.findall(
+                r'^(\d+) packets transmitted, (\d+) received', h4, re.M)]}
         break
     lockstep = []
     for run in runs('lockstep.yaml'):
@@ -246,6 +259,16 @@ def rows(ci):
         (f"all {demo['jtag_clocks']:,} JTAG clocks" if demo else 'every JTAG clock'),
         seen + '[demos/jtag-gdb](../demos/jtag-gdb/README.md)',
         'RTL in simulation. One target core'))
+    if demo and 'pings' in demo:
+        *good, alone = demo['pings']
+        judges.append((
+            'Linux pings the chip over 10BASE-T',
+            f"{sum(r for _, r in good)} of {sum(t for t, _ in good)} pings answered, up to "
+            f"1,500-byte packets; {alone[1]} of {alone[0]} for another address. The kernel "
+            f"(Linux {demo['ping_kernel']}) checks every checksum",
+            seen + '[demos/ping](../demos/ping/README.md)',
+            'RTL in simulation, on an ideal line. The receiver takes less edge jitter than '
+            'the standard asks for ([eth10-rx-margin.md](eth10-rx-margin.md))'))
     if 'test' in ci:
         t = ci['test']
         oracle = sum('oracle' in read('test/' + f) for f in os.listdir(
@@ -329,10 +352,16 @@ def rows(ci):
             f"{m['design__max_cap_violation__count']:.0f} capacitance and "
             f"{m['design__max_fanout_violation__count']:.0f} fanout warnings remain (the "
             'worst corner). Static analysis, not silicon'))
+        where, limits = link(g), 'Long tests marked RTL only are left out. '
+        if 'gates' in ci:
+            gl, limits = ci['gates'], 'One test that needs the demo board SDK is left out. '
+            where = f"{link(gl)}, for gds run {gl['gds_run']}"
         trust.append((
             'The routed netlist still runs the protocols',
-            f"{gl['passed']} of {gl['tests']} chip tests pass at gate level", link(g),
-            'Zero-delay cells. Long tests marked RTL only are left out. The method of both '
+            f"{gl['passed']} of {gl['tests']} chip tests pass at gate level, those of the "
+            'firmware written after the freeze included' if 'gates' in ci else
+            f"{gl['passed']} of {gl['tests']} chip tests pass at gate level", where,
+            f'Zero-delay cells. {limits}The method of both '
             'netlist checks is in [netlist-checks.md](netlist-checks.md)'))
     if 'netlist' in ci:
         n = ci['netlist']

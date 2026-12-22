@@ -1,10 +1,11 @@
 name: demos
 
-# The two headline demos, judged by software this project did not write.
+# The headline demos, judged by software this project did not write.
 #   H1: a Linux kernel enumerates the chip as a USB keyboard and reads what
 #       it types (demos/usb).
 #   H2: OpenOCD and GDB load, break and step a RISC-V core through the chip
 #       (demos/jtag-gdb).
+#   H4: the Linux network stack pings the chip over 10BASE-T (demos/ping).
 # Each job runs the demo's own launcher, which fails unless the outside
 # program saw the exact result, and keeps the transcript.
 on:
@@ -19,6 +20,8 @@ on:
       - src/chameleon.v
       - demos/usb/**
       - demos/jtag-gdb/**
+      - demos/ping/**
+      - programs/ping/**
       - programs/jtag/**
       - tools/chameleon/**
       - .github/workflows/demos.yaml
@@ -85,3 +88,29 @@ jobs:
           path: |
             h2.txt
             demos/jtag-gdb/build/*.log
+
+  ping:
+    name: Linux pings the chip over 10BASE-T
+    runs-on: ubuntu-26.04
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v7
+      - name: Install ping, ip and Verilator
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y --no-install-recommends \
+            iputils-ping iproute2 verilator g++ make
+      - name: Run the demo
+        run: bash demos/ping/run.sh | tee h4.txt
+      - name: Show the transcript
+        if: always()
+        run: |
+          { echo '```text'; cat h4.txt; echo '```'; } >> "$GITHUB_STEP_SUMMARY"
+      - uses: actions/upload-artifact@v7
+        if: always()
+        with:
+          name: demo-ping
+          path: |
+            h4.txt
+            demos/ping/build/*.log
+            demos/ping/build/ping.pcap

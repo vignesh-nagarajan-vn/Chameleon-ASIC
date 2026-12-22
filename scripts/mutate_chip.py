@@ -16,8 +16,8 @@ changed.
 `run` changes one operator of shell.v at a time and runs every chip test
 module, several at once, until one fails. Killed: a test failed or timed
 out. Survived: all passed. There is no sampling: the shards together cover
-every site. The first thing each shard does is run all tests on the
-unmutated split chip, which must pass.
+every site. The first shard starts with all tests on the unmutated split
+chip, which must pass.
 """
 import json
 import os
@@ -88,7 +88,7 @@ def test_jobs():
     for m in mods:
         text = open(os.path.join(TEST, m + '.py')).read()
         names = re.findall(r'^@cocotb\.test.*\nasync def (\w+)\(', text, re.M)
-        out += [(m, n) for n in names] if m.startswith(('test_crossbar_sweep', 'test_eth10')) \
+        out += [(m, n) for n in names] if m.startswith(('test_crossbar_sweep', 'test_eth10', 'test_can_', 'test_ping')) \
             else [(m, '')]
     return out
 
@@ -154,9 +154,11 @@ def run(folder, out, shard, *only):
     if not todo:
         return
     with tempfile.TemporaryDirectory() as tmp:
-        why = simulate(os.path.join(folder, 'shell.v'), core, os.path.join(tmp, 'base'), workers)
-        assert not why, 'the unmutated chip fails ' + why
-        print('unmutated chip passes', flush=True)
+        if k == 0:
+            why = simulate(os.path.join(folder, 'shell.v'), core, os.path.join(tmp, 'base'),
+                           workers)
+            assert not why, 'the unmutated chip fails ' + why
+            print('unmutated chip passes', flush=True)
         for i in todo:
             mutated, desc = mutate.apply(lines, cands[i])
             work = os.path.join(tmp, str(i))

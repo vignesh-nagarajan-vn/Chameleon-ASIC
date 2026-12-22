@@ -1,0 +1,218 @@
+; Answers ARP requests and IPv4 pings on 10BASE-T, with no host: once started,
+; this program and ping_send.cham need nothing over SPI. Firmware only, for
+; the frozen chip.
+; This half receives a frame through lane 1 (as eth10_rx.cham does), checks
+; that it is for us, turns it into the answer in place and hands it to
+; ping_send with event flag 0, which that program clears when it starts to
+; read the buffer. From then on the next frame may be written over the one
+; being sent: both go through the buffer at 10 Mbit/s, and the reader is
+; ahead. A frame that starts before that is dropped.
+; Buffer: words 0x280 to 0x3FF, first byte of the frame in bits 7:0. A whole
+; 1518-byte frame fits. Word 0x27F is for ping_send: 31:16 the address of the
+; last word to send, 15:0 how many bytes of it. Two bytes are one 16-bit half with the first byte in
+; the low bits, so the EtherType 08 06 reads as 0x0608.
+; Answered:
+;   ARP request, Ethernet and IPv4, for our address
+;   ICMP echo request to our address, IPv4 without options, not a fragment
+; The FCS decides whether a frame is good. The IPv4 and ICMP checksums are
+; not checked: swapping the addresses leaves the first one right, and the
+; second is corrected for the one byte that changes, so an error in a
+; request is still an error in the answer.
+; Our addresses are the words at `mac01`, `mac25` and `ip`; the host can
+; write others there.
+; Lane 1 registers, pins and config: as for eth10_rx (host.eth10_rx_lane_regs).
+.program ping_answer
+    lane sel 1
+    lane mode 0x14A           ; rx_en, crc_rx, Manchester (0 = high, low), sync
+    set x, 24                 ; every timeout is 24 slots (1.6 us)
+    mov tmo, x
+quiet:                        ; after a frame we did not follow to its end
+    wait 1 pin 0 timeout      ; no high level for 1.6 us
+    jmp !t, quiet
+.wrap_target
+ready:                        ; the next preamble may be on the line already
+    lane rx arm
+    lane crc reset rx         ; not fed before the SFD
+idle:
+    wait 1 pin 0              ; link pulse or preamble
+    nop [2]
+    wait 1 pin 0 timeout
+    jmp t, idle               ; a lone pulse of up to 200 ns
+    set y, 4                  ; look for the SFD for about 8 us
+hunt:
+    wait 1 lane 3 timeout
+    jmp !t, synced
+    jmp y--, hunt
+    jmp quiet
+synced:
+    jmp flag 0, busy
+    set y, 0x280
+    set x, 0x400
+word:                         ; 48 slots per word on the line
+    wait 1 lane 2 timeout
+    jmp t, end0
+    in lane, 8
+    wait 1 lane 2 timeout
+    jmp t, end1
+    in lane, 8
+    wait 1 lane 2 timeout
+    jmp t, end2
+    in lane, 8
+    wait 1 lane 2 timeout
+    jmp t, end3
+    in lane, 8
+    st isr, [y++]
+    jmp x!=y, word
+    jmp quiet                 ; longer than any frame
+end0:
+    set x, 0
+    jmp check
+end1:
+    set x, 1
+    in null, 24
+    jmp partial
+end2:
+    set x, 2
+    in null, 16
+    jmp partial
+end3:
+    set x, 3
+    in null, 8
+partial:
+    st isr, [y]
+check:
+    jmp !lane 7, bad          ; FCS
+    sub y, 1                  ; without the 4 bytes of FCS
+    st xy, [0x27F]            ; for ping_send
+    cmp y, 0x28F              ; 60 bytes at least
+    jmp !c, ready
+    ld xy, [0x283]            ; EtherType, next two bytes
+    cmp x, 0x0608
+    jmp z, arp
+    cmp x, 0x0008
+    jmp !z, ready
+
+    and y, 0x00FF             ; IPv4 with a header of 20 bytes
+    cmp y, 0x0045
+    jmp !z, ready
+    ld xy, [0x285]            ; fragment field; TTL, protocol
+    and x, 0xFFBF
+    jmp !z, ready
+    and y, 0xFF00
+    cmp y, 0x0100             ; ICMP
+    jmp !z, ready
+    ld xy, [0x288]            ; destination bytes 3 and 4; type, code
+    cmp y, 0x0008             ; echo request
+    jmp !z, ready
+    mov osr, x
+    ld xy, [0x287]            ; source bytes 3 and 4; destination 1 and 2
+    mov x, osr
+    call ours
+    jmp !z, ready
+    ld x, [0x287]             ; new destination bytes 3 and 4
+    set y, 0                  ; echo reply
+    st xy, [0x288]
+    ld xy, [0x286]            ; checksum; source bytes 1 and 2
+    mov osr, y
+    ld y, [ip]
+    st xy, [0x286]
+    ld xy, [ip]
+    mov x, y
+    mov y, osr
+    st xy, [0x287]
+    ld xy, [0x289]            ; ICMP checksum: 8 less in the type, 8 more
+    add x, 8                  ; here, in ones' complement
+    jmp !c, sum
+    add x, 1
+sum:
+    st xy, [0x289]
+    call reply_to_sender
+    jmp send
+
+arp:
+    cmp y, 0x0100             ; Ethernet
+    jmp !z, ready
+    ld xy, [0x284]            ; IPv4, address lengths 6 and 4
+    cmp x, 0x0008
+    jmp !z, ready
+    cmp y, 0x0406
+    jmp !z, ready
+    ld x, [0x285]
+    cmp x, 0x0100             ; request
+    jmp !z, ready
+    ld xy, [0x289]            ; target address
+    ld x, [0x28A]
+    call ours
+    jmp !z, ready
+    ld xy, [0x287]            ; sender's IP address becomes the target's
+    st y, [0x28A]
+    mov osr, x
+    ld xy, [0x282]
+    mov x, y
+    mov y, osr
+    st xy, [0x289]
+    call reply_to_sender
+    ld osr, [0x280]
+    st osr, [0x288]
+    set x, 0x0200             ; reply
+    ld y, [mac01]
+    st xy, [0x285]
+    ld osr, [mac25]
+    st osr, [0x286]
+    ld osr, [ip]
+    st osr, [0x287]
+send:
+    ld x, [answers]
+    add x, 1
+    st x, [answers]
+    evt sig 1
+.wrap
+bad:
+    ld x, [bad_fcs]
+    add x, 1
+    st x, [bad_fcs]
+    jmp ready
+
+busy:
+    ld x, [dropped]
+    add x, 1
+    st x, [dropped]
+    jmp quiet
+
+ours:                         ; Z = 1 if y, x are our IP address
+    mov isr, x
+    ld x, [ip]
+    cmp x, y
+    ret !z
+    ld xy, [ip]
+    mov x, isr
+    cmp x, y
+    ret
+
+reply_to_sender:              ; destination = source, source = our MAC
+    ld xy, [0x281]
+    mov osr, y                ; source bytes 1 and 2
+    ld xy, [0x282]
+    mov isr, y                ; 5 and 6
+    mov y, x                  ; 3 and 4
+    mov x, osr
+    st xy, [0x280]
+    mov x, isr
+    ld y, [mac01]
+    st xy, [0x281]
+    ld osr, [mac25]
+    st osr, [0x282]
+    ret
+
+mac01:                        ; 02:00:00:43:48:4d
+    .word 0x00000002
+mac25:
+    .word 0x4D484300
+ip:                           ; 192.168.0.2
+    .word 0x0200A8C0
+answers:                      ; frames answered
+    .word 0
+bad_fcs:                      ; frames with a wrong FCS
+    .word 0
+dropped:                      ; frames that came before the last was taken
+    .word 0

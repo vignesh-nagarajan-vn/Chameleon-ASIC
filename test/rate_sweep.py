@@ -175,6 +175,13 @@ SPECS = {
     'eth10_tx': spec('10base_t/eth10_tx', 'test_eth10_chip.chip_eth10_frames', eth10, 3,
                      floor=2, step=1, unit='LDIV', scale=1, clocks=lambda v: 2 * v,
                      standard=(10e6, 'IEEE 802.3 clause 14')),
+    'ping sender': spec('ping/ping_answer ping/ping_send',
+                        'test_ping_chip.chip_ping_arp_and_echo',
+                        arg_run('test_ping_chip', 'chip_ping_arp_and_echo', 'ppm',
+                                lambda v: (1000 / v - 1) * 1e6), 1000, floor=700, step=10,
+                        unit='sender bit time, share of nominal', scale=1000,
+                        clocks=lambda v: 6 * v / 1000, both=True,
+                        standard=(10e6, 'IEEE 802.3 clause 14, sender rate')),
 }
 
 

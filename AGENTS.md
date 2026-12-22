@@ -26,7 +26,7 @@ AI builds, the owner decides. Codex writes all RTL, tools, tests and docs. The o
 | **G1 to G4** | Daily sprint gates (PLAN section 9). A missed gate takes its listed fallback the same day |
 | **RTL freeze** | Tag `rtl-freeze` (2026-12-20, v1.3) and `rtl-freeze-2` (gate G6, 2026-12-22, v1.4). After a freeze, RTL changes only for logged bug fixes |
 | **Blind challenge** | Protocols added after the freeze in firmware only, proving flexibility through git history. v2 uses a protocol list sealed by hash and opened after `rtl-freeze-2` (D-31) |
-| **H1, H2, H3** | Sprint 2 headline demos (D-30): Linux enumerates Chameleon as a USB device; GDB debugs a RISC-V core through it; the Hardcaml chip in the browser |
+| **H1 to H4** | Headline demos (D-30, D-41): Linux enumerates Chameleon as a USB device; GDB debugs a RISC-V core through it; the Hardcaml chip in the browser; Linux pings it over 10BASE-T (`demos/ping`) |
 | **RTL agent / verification agent** | Two separate sessions. The verification agent never reads the RTL (differentiator D6) |
 | **Golden model** | The Python reference model the RTL is checked against cycle by cycle |
 

@@ -30,6 +30,8 @@ def words(path):
 # Program sizes -------------------------------------------------------------
 PROGRAMS = [
     ("USB HID keyboard device (H1)", "demos/usb/firmware/usb_dev.cham"),
+    ("ARP and ping, receive and answer", "programs/ping/ping_answer.cham"),
+    ("ARP and ping, send", "programs/ping/ping_send.cham"),
     ("CAN receive with ACK", "programs/can/can_rx.cham"),
     ("CAN transmit on a shared bus", "programs/can/can_node_tx.cham"),
     ("SWD controller", "programs/swd/swd.cham"),
@@ -114,7 +116,7 @@ def chain(fig, y, heading, boxes):
 
 def judges():
     fig = Figure("Judged by software we did not write",
-                 "Two end-to-end demos in simulation   ·   every bit crosses the chip's pins", 360)
+                 "Three end-to-end demos in simulation   ·   every bit crosses the chip's pins", 484)
     defs(fig)
     chain(fig, 92, "H1   ·   Linux enumerates Chameleon as a USB keyboard   (demos/usb)", [
         (TEAL, "Linux kernel", ["uhci_hcd, usbhid", "reads the typed line"]),
@@ -130,7 +132,14 @@ def judges():
         (BLUE, "Chameleon RTL", ["engine 0 runs", "programs/jtag"]),
         (TEAL, "Hazard3", ["RISC-V core,", "JTAG debug module"]),
     ])
-    legend(fig, 346, [(TEAL, "Outside software, unmodified"), (GREY, "Glue written for the demo"),
+    chain(fig, 340, "H4   ·   Linux pings Chameleon over 10BASE-T   (demos/ping)", [
+        (TEAL, "ping", ["compares every", "data byte"]),
+        (TEAL, "Linux kernel", ["ARP, IPv4, ICMP", "and checksums"]),
+        (GREY, "Harness", ["TAP device to", "Manchester edges"]),
+        (GREY, "Verilator", ["ui_in[0] and", "uo_out[1:0]"]),
+        (BLUE, "Chameleon RTL", ["engine 1 answers,", "engine 0 sends"]),
+    ])
+    legend(fig, 470, [(TEAL, "Outside software, unmodified"), (GREY, "Glue written for the demo"),
                       (BLUE, "The chip: generated Verilog")])
     fig.save("judges")
 

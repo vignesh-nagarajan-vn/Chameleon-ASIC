@@ -1,0 +1,71 @@
+; Sends the answers that ping_answer.cham makes, on 10BASE-T through lane 0,
+; and a link pulse every 16 ms while there are none. Firmware only.
+; Event flag 0 says that a frame is ready in the buffer at word 0x280. The
+; word at 0x27F describes it: 31:16 address of the last word, 15:0 how
+; many bytes of that word to send. The program clears the flag when it starts
+; to read: the next frame may then follow into the buffer behind it. The lane
+; adds the FCS.
+; Lane 0 registers, pins and config: as for eth10_tx.
+.program ping_send
+    lane sel 0
+    lane mode 0xC5            ; tx_en, crc_tx, Manchester (0 = high, low), diff
+    lane line se0             ; empty queue: zero differential
+    set x, 60000              ; 4 ms
+    mov tmo, x
+.wrap_target
+idle:
+    set y, 3
+gap:
+    wait 1 flag 0 timeout
+    jmp !t, frame
+    jmp y--, gap
+    mov osr, null             ; link pulse: 5 symbols queued in one go,
+    lane line se0             ; so the line state never shows on an
+    out lane, 2               ; empty queue
+    lane line idle
+    out lane, 1               ; 100 ns positive
+    lane line se0
+    out lane, 2
+    jmp idle
+frame:
+    mov osr, null
+    lane line se0             ; filler, so the state change below is
+    out lane, 3               ; queued behind it
+    lane line normal
+    ld osr, [preamble]
+    out lane, 16
+    out lane, 16
+    ld osr, [sfd]
+    out lane, 16
+    out lane, 16
+    lane crc reset tx
+    ld xy, [0x27F]            ; y: address of the last word
+    mov isr, x                ; x: bytes of it
+    set x, 0x280
+    evt clr 1                 ; the next frame may come in behind us
+data:
+    ld osr, [x++]
+    out lane, 16
+    out lane, 16
+    jmp x!=y, data
+    ld osr, [x]
+    mov x, isr
+    jmp !x, fcs
+rest:
+    out lane, 8
+    sub x, 1
+    jmp !z, rest
+fcs:
+    lane crc emit             ; 32 bits, x^31 term first
+    lane line idle            ; TP_IDL: 300 ns positive, then zero
+    mov osr, null
+    out lane, 3
+    lane line se0
+    wait 1 lane 0             ; the last symbol has gone
+    set x, 131                ; with the code around it, the 9.6 us gap
+    wait ticks
+.wrap
+preamble:
+    .word 0x55555555
+sfd:
+    .word 0xD5555555

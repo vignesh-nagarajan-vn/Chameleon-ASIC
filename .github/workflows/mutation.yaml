@@ -15,7 +15,7 @@ permissions:
   contents: read
 
 env:
-  SHARDS: 16
+  SHARDS: 40
 
 defaults:
   run:
@@ -46,7 +46,6 @@ jobs:
     timeout-minutes: 350
     strategy:
       fail-fast: false
-      max-parallel: 14
       matrix:
         shard: ${{ fromJSON(needs.split.outputs.shards) }}
     env:
@@ -61,7 +60,14 @@ jobs:
           sudo apt-get update -q
           sudo apt-get install -y -q iverilog
           pip install -q -r test/requirements.txt
-      - uses: actions/download-artifact@v7
+      - id: first
+        uses: actions/download-artifact@v7
+        continue-on-error: true
+        with:
+          name: split
+          path: split
+      - if: steps.first.outcome == 'failure'   # a dropped connection
+        uses: actions/download-artifact@v7
         with:
           name: split
           path: split

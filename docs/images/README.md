@@ -53,7 +53,7 @@ F2 and F4 illustrate the accepted ISA v1.4 specification. The layout and traces 
 | Figure | Source |
 | --- | --- |
 | [Program sizes](programs.svg) | Each program assembled with `chameleon.asm`; words counted per program |
-| [Outside judges](judges.svg) | [demos/usb](../../demos/usb/README.md) and [demos/jtag-gdb](../../demos/jtag-gdb/README.md) |
+| [Outside judges](judges.svg) | [demos/usb](../../demos/usb/README.md), [demos/jtag-gdb](../../demos/jtag-gdb/README.md) and [demos/ping](../../demos/ping/README.md) |
 | [Verification flow](verification.svg) | [PLAN section 7](../PLAN.md), [ai-log.md](../ai-log.md) rulings, [mutation.md](../mutation.md) |
 | [Playground](playground.png) | Screenshot of the I2C example after a full run in Chromium, from `playground/site.py` output |
 

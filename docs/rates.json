@@ -15,6 +15,8 @@
   "jtag/jtag",
   "lane_uart/lane_uart_rx",
   "lane_uart/lane_uart_tx",
+  "ping/ping_answer",
+  "ping/ping_send",
   "ps2/ps2_device",
   "spi_controller/spi_controller",
   "spi_controller/spi_stream",
@@ -1259,6 +1261,75 @@
     "runs": {
      "2": false,
      "3": true
+    }
+   }
+  },
+  "ping sender": {
+   "programs": [
+    "ping/ping_answer",
+    "ping/ping_send"
+   ],
+   "test": "test_ping_chip.chip_ping_arp_and_echo",
+   "unit": "sender bit time, share of nominal",
+   "scale": 1000,
+   "step": 10,
+   "standard": [
+    10000000.0,
+    "IEEE 802.3 clause 14, sender rate"
+   ],
+   "rtl": {
+    "default": {
+     "value": 1000,
+     "clocks": 6.0
+    },
+    "fast": {
+     "value": 840,
+     "clocks": 5.04,
+     "stop": "AssertionError: assert (0 == 1)",
+     "odd": []
+    },
+    "slow": {
+     "value": 1300,
+     "clocks": 7.8,
+     "stop": null,
+     "odd": []
+    },
+    "runs": {
+     "700": false,
+     "780": false,
+     "820": false,
+     "830": false,
+     "840": true,
+     "850": true,
+     "1000": true,
+     "1300": true
+    }
+   },
+   "pads": {
+    "default": {
+     "value": 1000,
+     "clocks": 6.0
+    },
+    "fast": {
+     "value": 840,
+     "clocks": 5.04,
+     "stop": "AssertionError: assert (0 == 1)",
+     "odd": []
+    },
+    "slow": {
+     "value": 1300,
+     "clocks": 7.8,
+     "stop": null,
+     "odd": []
+    },
+    "runs": {
+     "700": false,
+     "820": false,
+     "830": false,
+     "840": true,
+     "850": true,
+     "1000": true,
+     "1300": true
     }
    }
   }

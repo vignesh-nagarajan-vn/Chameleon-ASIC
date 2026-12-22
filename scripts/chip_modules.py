@@ -3,8 +3,8 @@
     python scripts/chip_modules.py [--blind]    # one line, comma separated
 
 COCOTB_TEST_MODULES holds the base suite, which also runs at gate level in
-the gds workflow and, one job per test, in gates.yaml. BLIND_TEST_MODULES holds the sealed-list protocols, which
-run at gate level in blind.yaml. With --blind, only the second list.
+the gds workflow and, one job per test, in gates.yaml. BLIND_TEST_MODULES
+holds the sealed-list protocols, which run at gate level in blind.yaml. With --blind, only the second list.
 """
 import os
 import re
@@ -27,7 +27,9 @@ def _names(text, var):
 
 
 def tests():
-    """module.test of every test in the base suite."""
+    """module.test of every test in the base suite that needs nothing but the
+    chip. cocotb runs a test that is named even if it has skip=, so a test
+    left out of long gate-level runs for its length only is in the list."""
     folder = os.path.dirname(MAKEFILE)
     with open(MAKEFILE) as f:
         names = base(f.read())
@@ -40,7 +42,9 @@ def tests():
                            text, re.M)
         assert len(found) == len(set(found)) and \
             set(found) == set(re.findall(r'^async def (chip_\w+|board_\w+)\(dut', text, re.M)), m
-        out += [f'{m}.{t}' for t in found]
+        needs = re.findall(r'^@cocotb\.test\(skip=.*\bSDK\b.*\n(?:@.*\n)*async def (\w+)\(',
+                           text, re.M)      # a copy of the demo board's SDK
+        out += [f'{m}.{t}' for t in found if t not in needs]
     return out
 
 

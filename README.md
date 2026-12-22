@@ -3,7 +3,7 @@
 <p align="center"><b>A chip judged by software it did not write, built by AI agents that check each other</b></p>
 
 <p align="center">
-Chameleon is a protocol emulator ASIC. It learns digital protocols after fabrication, from firmware: UART, SPI and I2C in both roles, low-speed USB in both directions, JTAG, SWD, PS/2, CAN, WS2812 LEDs and 10BASE-T Ethernet, several at once.
+Chameleon is a protocol emulator ASIC. It learns digital protocols after fabrication, from firmware: UART, SPI and I2C in both roles, low-speed USB in both directions, JTAG, SWD, PS/2, CAN, WS2812 LEDs and 10BASE-T Ethernet (Linux can ping it), several at once.
 Four cycle-exact engines run the control flow. Two protocol-neutral lanes do the bit work (CRC, bit stuffing, line coding, clock recovery) on every clock.
 </p>
 
@@ -59,17 +59,18 @@ Then:
 The project rests on three things:
 
 1. **Protocol-neutral hardware.** No protocol is named in the engines, lanes or crossbar. A protocol is a program and a few register values.
-2. **Outside judges.** The Linux USB stack, GDB and OpenOCD, sigrok, scapy and zlib decide whether the pins are right.
+2. **Outside judges.** The Linux USB and network stacks, GDB and OpenOCD, sigrok, scapy and zlib decide whether the pins are right.
 3. **Agents that check each other.** One AI agent wrote the hardware. Another, which never read it, wrote the model and the proofs. Every disagreement is [logged](docs/ai-log.md), with the bugs it found on both sides.
 
 <p align="center">
   <img src="docs/images/chameleon-block.svg" width="900" alt="Block diagram: the host MCU talks SPI to the host interface, which loads the shared program SRAM and feeds four engines that share one pipeline. The engines drive two lanes that do CRC, stuffing, line coding and clock recovery, and a crossbar routes engine pins and lane lines to 19 chip pins.">
 </p>
 
-## Three demos
+## Four demos
 
 - **Linux enumerates Chameleon as a USB keyboard.** Ubuntu in QEMU, through a usbredir bridge to the simulated chip, binds `usbhid` and reads a line the chip types. Linux picks every control request itself ([demos/usb](demos/usb/README.md)).
 - **GDB debugs a RISC-V core through Chameleon's JTAG.** OpenOCD drives a simulated Hazard3 core, and one of Chameleon's engines generates every JTAG clock. GDB loads, breaks and single-steps ([demos/jtag-gdb](demos/jtag-gdb/README.md)).
+- **Linux pings the chip over 10BASE-T.** Two programs on the chip answer ARP and ping with no host involved. The Linux network stack checks the answers: 500 of 500 in a flood, and packets up to 1,500 bytes ([demos/ping](demos/ping/README.md)).
 - **The Hardcaml chip runs in a browser.** The same source, compiled to JavaScript, loads programs and shows the pins: [vigneshnagarajan.me/Chameleon-ASIC](https://vigneshnagarajan.me/Chameleon-ASIC/).
 
 ## What it is
@@ -94,6 +95,7 @@ The RTL was first frozen on 2026-12-20 (tag [`rtl-freeze`](https://github.com/vi
 | SWD | controller (after the freeze) | engine: ACK branch, parity check and generation | [swd](programs/swd) |
 | PS/2 | device (after the freeze) | engine: open drain, odd parity, host inhibit | [ps2](programs/ps2) |
 | 10BASE-T Ethernet | TX and RX at 10 Mbit/s, both at once (after the freeze). RX tolerates 8.3 ns of edge jitter; the standard asks for 13.5 | lane: Manchester, CRC-32, clock recovery, line states; engine: `LD`, `ST` | [10base_t](programs/10base_t) |
+| ARP and ping | answers requests on its own (after the second freeze) | lanes: as 10BASE-T; engine: header checks, reply built in place | [ping](programs/ping) |
 | Capture and replay | any 8 input pins, then any 8 output pins | engine: `ST` and `LD` on program memory | [capture_replay](programs/capture_replay) |
 
 Every protocol has a test on the full chip through its pins. sigrok's decoders, or a reference encoder or target model written separately in Python, judge the waveforms. One more test runs USB, UART in both directions and WS2812 on four engines and both lanes at the same time. Another puts the chip between two UART devices: it sniffs the traffic through the crossbar, then rewrites it in transit.
@@ -109,7 +111,7 @@ The [rate table](docs/rates.md) gives the fastest setting at which each program 
 | Timing at 60 MHz | setup met in all corners (slow +0.897 ns), hold met (fast +0.092 ns); 63.4 MHz worst-corner maximum | CI [gds run 50956439588](https://github.com/vignesh-nagarajan-vn/Chameleon-ASIC/actions/runs/50956439588) |
 | Layout | 0 routing DRC, 0 LVS, 0 antenna errors; 56.1% standard-cell use; Tiny Tapeout precheck passes | same run |
 | The netlist is the RTL | routed netlist proved equivalent, all 4,414 state bits matched (Yosys EQY); 60 of 60 chip tests run on it pass with slow-corner delays | [netlist-checks.md](docs/netlist-checks.md) |
-| Chip tests (RTL) | 105 tests through the pins; they reach every line of the RTL and 80.2% of toggle directions | [test/](test), [docs/coverage](docs/coverage) |
+| Chip tests (RTL) | 111 tests through the pins; they reach every line of the RTL and 80.2% of toggle directions | [test/](test), [docs/coverage](docs/coverage) |
 | Lockstep with the golden model | every output on every clock: 20.5 million random clocks, no mismatch; a nightly run takes new seeds | [test/lockstep](test/lockstep) |
 | Formal | 39 SymbiYosys tasks: 10 unbounded proofs (FIFO, crossbar, host SPI, lane status), 24 bounded checks, 5 covers | [formal/](formal) |
 | Mutation testing | core with lanes: 148 of 150 killed, 2 proven equivalent; engine block: 45 of 48 | [mutation-core.md](docs/mutation-core.md), [mutation.md](docs/mutation.md) |
@@ -134,7 +136,7 @@ scripts/gl.sh          # gate-level simulation of the hardened netlist
 - [Write-up](docs/writeup.md): the whole project for a first-time reader
 - [Architecture](docs/architecture.md), [ISA](docs/isa.md), [host interface](docs/host-interface.md)
 - [Adding a protocol](docs/adding-a-protocol.md): the four steps every post-freeze protocol took, with PS/2 as the example
-- [Explainers](docs/explainers): engines and lanes, golden model, lockstep, host interface, crossbar, making it route, a CAN bus, after the freeze (blind challenge and mutation testing)
+- [Explainers](docs/explainers): engines and lanes, golden model, lockstep, host interface, crossbar, making it route, a CAN bus, answering a ping, after the freeze (blind challenge and mutation testing)
 - [AI usage log](docs/ai-log.md): how the work was split between agents, and every spec dispute
 - [Plan](docs/PLAN.md): status, decision log, schedule and risks
 - [Datasheet page](docs/info.md): pinout and quick start

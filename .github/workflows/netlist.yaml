@@ -4,6 +4,8 @@ name: netlist checks
 # logical equivalence (Yosys EQY), and the chip tests with the slow corner's
 # cell and wire delays, one job per test module. Runs on every successful gds
 # run, or by hand with the number of one. Method: docs/netlist-checks.md.
+# The tests and scripts are those of main, which may be newer than the layout;
+# the first job checks that the layout was made from the RTL on main.
 on:
   workflow_dispatch:
     inputs:
@@ -35,8 +37,6 @@ jobs:
       pdk: ${{ steps.pick.outputs.pdk }}
     steps:
       - uses: actions/checkout@v7
-        with:
-          ref: ${{ github.event.workflow_run.head_sha || github.sha }}
       - name: Get the layout and check that it was made from this RTL
         env:
           GH_TOKEN: ${{ github.token }}
@@ -73,8 +73,6 @@ jobs:
     timeout-minutes: 60
     steps:
       - uses: actions/checkout@v7
-        with:
-          ref: ${{ github.event.workflow_run.head_sha || github.sha }}
       - uses: actions/download-artifact@v7
         with:
           name: layout
@@ -103,8 +101,6 @@ jobs:
         module: ${{ fromJSON(needs.layout.outputs.modules) }}
     steps:
       - uses: actions/checkout@v7
-        with:
-          ref: ${{ github.event.workflow_run.head_sha || github.sha }}
       - uses: actions/setup-python@v7
         with:
           python-version: '3.11'

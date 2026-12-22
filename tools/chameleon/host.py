@@ -376,6 +376,12 @@ def i2c_transfer_result(word):
 ETH10_RX_RESIDUE = 0x8AC8A741
 
 
+def eth10_tx_lane_regs():
+    """(offset, word) pairs for the lane eth10_tx runs on (lane 0)."""
+    return [(L_DIV, 0x300), (L_CTRL, lane_ctrl(32))] + \
+        lane_crc_preset('a', 32, 0x04C11DB7, 0xFFFFFFFF, 0xFFFFFFFF, 0xC704DD7B)
+
+
 def eth10_rx_lane_regs():
     """(offset, word) pairs for the lane eth10_rx runs on (lane 1)."""
     return [(L_DIV, 0x2FF), (L_CTRL, lane_ctrl(32)), (L_SYNC, lane_sync(0xAAAB, 16))] + \

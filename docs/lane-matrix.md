@@ -6,7 +6,7 @@ Each row is one program in [programs/](../programs/). The instructions come from
 assembled words. The register values come from the host writes of its chip tests.
 An empty row is a program that uses no lane: the engine does all the work.
 
-10 of 25 programs use a lane.
+12 of 27 programs use a lane.
 
 ![Lane features used by each program that has a lane](images/lane-matrix.svg)
 
@@ -25,6 +25,8 @@ An empty row is a program that uses no lane: the engine does all the work.
 | [jtag](../programs/jtag/) | `jtag` |  |  |  |  |  |  |  |  |  |  |  |  |
 | [lane_uart](../programs/lane_uart/) | `lane_uart_rx` | 1 | RX | NRZ |  |  |  |  | tracks | 2 bits |  | yes |  |
 | [lane_uart](../programs/lane_uart/) | `lane_uart_tx` | 0 | TX | NRZ |  |  |  |  |  |  |  |  |  |
+| [ping](../programs/ping/) | `ping_answer` | 1 | RX | Manchester |  |  | 32 | A | hard sync | 16 bits |  | yes |  |
+| [ping](../programs/ping/) | `ping_send` | 0 | TX | Manchester | yes |  | 32 | A |  |  | SE0, idle |  |  |
 | [ps2](../programs/ps2/) | `ps2_device` |  |  |  |  |  |  |  |  |  |  |  |  |
 | [spi_controller](../programs/spi_controller/) | `spi_controller` |  |  |  |  |  |  |  |  |  |  |  |  |
 | [spi_controller](../programs/spi_controller/) | `spi_stream` |  |  |  |  |  |  |  |  |  |  |  |  |
@@ -37,7 +39,7 @@ An empty row is a program that uses no lane: the engine does all the work.
 | [usb_ls](../programs/usb_ls/) | `usb_ls_tx` | 0 | TX | NRZI | yes | 6 ones | 16 | A |  |  | SE0, idle |  |  |
 | [ws2812](../programs/ws2812/) | `ws2812` |  |  |  |  |  |  |  |  |  |  |  |  |
 | [ws2812](../programs/ws2812/) | `ws2812_framebuffer` |  |  |  |  |  |  |  |  |  |  |  |  |
-| | **Programs using it** | 10 | 10 | 10 | 4 | 6 | 8 | 8 | 4 | 4 | 3 | 4 | 2 |
+| | **Programs using it** | 12 | 12 | 12 | 5 | 6 | 10 | 10 | 5 | 5 | 4 | 5 | 2 |
 
 Column meanings, from [architecture.md](architecture.md) section 4:
 
