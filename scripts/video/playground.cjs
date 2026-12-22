@@ -1,0 +1,44 @@
+// Record the browser playground at 1920x1080, one clip per example.
+//   node scripts/video/playground.cjs outdir [url]
+// Default url: the deployed playground. Use a local build with
+//   python3 -m http.server -d playground/dist 8000
+const { chromium } = require('playwright');
+const fs = require('fs');
+const path = require('path');
+
+const out = path.resolve(process.argv[2]);
+const url = process.argv[3] || 'https://vigneshnagarajan.me/Chameleon-ASIC/';
+const examples = ['uart', 'hex', 'i2c', 'capture'];
+fs.mkdirSync(out, { recursive: true });
+
+async function clip(browser, example) {
+  const dir = fs.mkdtempSync(path.join(out, 'rec-'));
+  const context = await browser.newContext({
+    viewport: { width: 1920, height: 1080 },
+    recordVideo: { dir, size: { width: 1920, height: 1080 } },
+  });
+  const page = await context.newPage();
+  await page.goto(url);
+  const ready = () => page.waitForSelector('button.run:not([disabled])', { timeout: 120000 });
+  await ready();
+  await page.click(`[data-example=${example}]`);
+  await page.waitForTimeout(1200);
+  await ready();
+  await page.click('button.run');
+  await page.waitForTimeout(500);
+  await ready();                       // enabled again when the run is done
+  const decoded = (await page.textContent('#decoded')).trim();
+  if (!decoded) throw new Error(`${example}: nothing decoded`);
+  await page.waitForTimeout(4000);
+  await context.close();
+  const file = path.join(out, `playground-${example}.webm`);
+  fs.renameSync(path.join(dir, fs.readdirSync(dir)[0]), file);
+  fs.rmdirSync(dir);
+  console.log(`${file}: decoded ${decoded.slice(0, 60)}`);
+}
+
+(async () => {
+  const browser = await chromium.launch();
+  for (const example of examples) await clip(browser, example);
+  await browser.close();
+})();
