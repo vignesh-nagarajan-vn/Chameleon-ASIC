@@ -1,4 +1,5 @@
 {
   "ir_nec": {"roles": "transmitter, receiver; tested at 500 times the nominal rate"},
-  "modbus": {"roles": "client, server; tested at 49 times 19200 bit/s"}
+  "modbus": {"roles": "client, server; tested at 49 times 19200 bit/s"},
+  "t55xx": {"roles": "reader, tag (downlink); tested at 60 and 30 times the nominal rate"}
 }
