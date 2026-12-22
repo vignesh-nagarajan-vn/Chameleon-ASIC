@@ -5,10 +5,8 @@ Two roles: the controller that sends dimming levels, and the control gear
 (ballast side) that receives them. Sealed list #31; decoder `dsi`. Engine only,
 no lane.
 
-Frame, from Tridonic's DSI specification V2.0, read through quotations and
-search extracts because the original file could not be downloaded: 21 line bits
-of 833 us +-10 %. A start bit 1, eight data bits MSB first, each sent as the
-bit and then its complement, and four stop bits 0. The line idles at 0. At
+Frame: 21 line bits of 833 us +-10 %. A start bit 1, eight data bits MSB first,
+each sent as the bit and then its complement, and four stop bits 0. The line idles at 0. At
 least 5 ms of settling time follows. The 1200 bit/s of the interface are line
 bits, so a data bit takes 1667 us and a frame 17.5 ms. The decoder uses the
 same times.
@@ -50,4 +48,12 @@ Limits:
 - sigrok drops a frame with a missing edge only when the line stays low. With the
   line high it reads a 0. The gear program reports both.
 - The DSI voltage levels are not part of the test.
-- Not simulated at the nominal rate.
+- The committed tests run only at 100 times the nominal rate. By hand, one
+  controller frame was simulated at the nominal rate at RTL and sigrok read its
+  level. The gear was not simulated at the nominal rate.
+
+Source: web search extracts of Tridonic's "DSI Spezifikation V2.0" (frame, 833 us
+line bits, 10 % tolerance, 5 ms settling time) and of Zilog's reference design
+RD0038 (idle level low). Neither document could be downloaded, so neither was
+opened. RD0038 gives two stop bits, V2.0 gives four. The program sends four. The
+decoder was read, and it reads only this polarity and bit time.

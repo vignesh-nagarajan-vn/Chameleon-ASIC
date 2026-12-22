@@ -1,6 +1,6 @@
 """AM230x (DHT22) single-wire sensor bus through the Tiny Tapeout pins (sealed
 list #23): the host program against a sensor model, and the sensor program
-against a host model. Times are from the AM2302 datasheet.
+against a host model. LIMITS has the AM2302's times (source in README).
 
 A reading takes 5.3 ms on the line, so the tests run SPEED times faster: the
 clock divider is SPEED times smaller, and the decoder gets a sample rate SPEED
@@ -108,7 +108,7 @@ def expected(reading):
 
 async def sensor(bus, bits, rng, cut=None):
     """Sensor model: waits for a start pulse of 0.8 to 20 ms, then sends `bits`
-    with every time drawn from the datasheet range. It stops after `cut` bits."""
+    with every time drawn from LIMITS. It stops after `cut` bits."""
     while bus.samples[-1]:
         await bus.wait(1)
     n = 0
@@ -193,7 +193,7 @@ async def chip_am230x_host_errors(dut):
 
 
 def check_sensor(samples):
-    """Every time of the sensor's answers is inside the datasheet's range."""
+    """Every time of the sensor's answers is inside LIMITS."""
     line = runs(samples)
     n = 0
     for k, (level, _, us) in enumerate(line):

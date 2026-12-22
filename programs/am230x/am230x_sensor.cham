@@ -1,6 +1,6 @@
 ; AM230x / DHT22 sensor: answers a start pulse with the last reading that the
-; host gave. Sealed list #23, sigrok decoder `am230x`. Timing from the AM2302
-; datasheet, typical values.
+; host gave. Sealed list #23, sigrok decoder `am230x`. Typical times of the
+; AM2302, see README.
 ; Pin: SDA 0, open drain, as in am230x_host.
 ; Host word: humidity in 0.1 % in 31:16, temperature in 0.1 C in 15:0 (bit 15
 ; is the sign). The program adds the checksum. With no new word it sends the

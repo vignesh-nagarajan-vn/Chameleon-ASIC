@@ -4,8 +4,8 @@ Time-division multiplexed (TDM) audio, two roles: the controller, which makes
 BCLK and FS, and the target, which follows them. Both send and receive at the
 same time. Sealed list #15; decoder `tdm_audio`. Engine only, no lane.
 
-TDM has no single standard. The programs use the framing that codec datasheets
-call DSP mode A: MSB first, data and FS change when BCLK falls and are sampled
+TDM has no single standard. The programs use the framing that is often
+called DSP mode A: MSB first, data and FS change when BCLK falls and are sampled
 when it rises, and FS is high for one bit clock, the one before the first bit
 of slot 0.
 
@@ -60,3 +60,7 @@ Limits:
   stays high for a whole slot.
 - `DIV` is fractional, so BCLK has up to 67 ns of jitter unless `DIV` is a
   whole number.
+
+Source: general knowledge of the DSP mode A framing of audio codecs. No datasheet
+was opened. The decoder was read for its options and output, and it starts slot
+0 at the bit after FS, which is this framing.

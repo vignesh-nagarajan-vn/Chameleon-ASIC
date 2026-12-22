@@ -1,5 +1,5 @@
 ; DSI (Digital Serial Interface, lighting) controller: sends dimming levels.
-; Sealed list #31, sigrok decoder `dsi`. Frame of Tridonic's DSI V2.0: line
+; Sealed list #31, sigrok decoder `dsi`. Frame (source in README): line
 ; bits of 833 us; a start bit 1, 8 data bits MSB first, each sent as the bit
 ; and then its complement, 4 stop bits 0. The line idles at 0.
 ; Pin: DSI 0 (to the bus driver).

@@ -1,5 +1,5 @@
 ; Microwire device: a 93C46 EEPROM of 64 words of 16 bits, kept in the program
-; memory. Sealed list #7, sigrok decoder `microwire`. From the NM93C46 datasheet.
+; memory. Sealed list #7, sigrok decoder `microwire`. See README.
 ; Pins: SK 0, SI 1, SO 2 (driven only when selected and talking), CS 3.
 ; All seven instructions work without the host: READ, WRITE, ERASE, EWEN,
 ; EWDS, ERAL and WRAL. The array is at label `mem`, one word in bits 15:0.

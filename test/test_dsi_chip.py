@@ -1,7 +1,7 @@
 """DSI lighting interface through the Tiny Tapeout pins (sealed list #31): the
-controller, and the gear against a bit-banged controller. Frame of Tridonic's
-DSI V2.0: line bits of 833 us +-10 %, start 1, each data bit followed by its
-complement (MSB first), 4 stop bits 0, and 5 ms of settling time.
+controller, and the gear against a bit-banged controller. Frame of
+Tridonic's DSI V2.0, from search extracts (README): line bits of 833
+us +-10 %, start 1, each data bit followed by its complement (MSB first), 4 stop bits 0, and 5 ms of settling time.
 
 A frame takes 22.5 ms, so the tests run SPEED times faster: the divider is
 SPEED times smaller, and the decoder gets a sample rate SPEED times lower."""

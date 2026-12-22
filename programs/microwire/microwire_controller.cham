@@ -1,5 +1,5 @@
 ; Microwire controller (93C46 class devices): sealed list #7, sigrok decoder
-; `microwire`. Written from National's NM93C46 datasheet.
+; `microwire`. Rules and times of the 93C46, see README.
 ; Pins: SK 0, SI 1 (to the device), SO 2 (from the device), CS 3, high active.
 ; SI changes when SK falls and the device samples it when SK rises. The
 ; device changes SO after SK rises, so SO is read just before the next rise.

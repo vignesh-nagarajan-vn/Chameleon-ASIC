@@ -1,6 +1,6 @@
 """Microwire through the Tiny Tapeout pins (sealed list #7): the controller
 program against a 93C46 model, and the EEPROM program against a bit-banged
-controller. Both sides here are written from the NM93C46 datasheet: DI is
+controller. Both sides here are written from the usual 93C46 rules (README): DI is
 sampled when SK rises, DO changes at most 500 ns after SK rises, a 0 comes
 before D15, and DO shows READY or BUSY while CS is high after a write."""
 
@@ -113,7 +113,7 @@ def edges(samples, mask, rising):
 
 
 def check_timing(samples):
-    """The datasheet's limits for the controller side, on the pins."""
+    """The 93C46 limits for the controller side, on the pins."""
     ns = lambda n: n / NS                                       # noqa: E731
     up, down = edges(samples, SK, True), edges(samples, SK, False)
     assert len(up) == len(down)

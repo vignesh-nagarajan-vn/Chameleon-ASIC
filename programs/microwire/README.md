@@ -2,7 +2,7 @@
 
 National Semiconductor Microwire, two roles: a controller for 93C46 class
 devices, and the device itself (a 93C46 EEPROM). Sealed list #7; decoder
-`microwire`. Written from the NM93C46 datasheet. Engine only, no lane.
+`microwire`. Engine only, no lane.
 
 ## Controller (`microwire_controller.cham`)
 
@@ -46,7 +46,7 @@ In [test_microwire_chip.py](../../test/test_microwire_chip.py), at 1 MHz:
 - the controller against a 93C46 model with random delays of 100 to 500 ns on
   SO: eight queued transactions, a read of two words, a status check that sees
   busy and then ready, and a device that never gets ready;
-- the pin timing of the datasheet: SK high and low, SI setup and hold, CS
+- the pin timing expected of a 93C46: SK high and low, SI setup and hold, CS
   setup and the 250 ns with CS low between transactions;
 - the EEPROM with a bit-banged controller, 267 ns of CS low after a write, and
   the final memory read back over the host interface;
@@ -64,8 +64,12 @@ with an index, jump tables in program memory.
 - The controller does not check the 0 before the first data bit.
 - The EEPROM needs SI to hold until SK falls. Microwire controllers change SI
   at that edge.
-- The EEPROM releases SO up to about 400 ns after CS falls. The datasheet
-  allows 100 ns.
+- The EEPROM releases SO up to about 400 ns after CS falls. A real
+  93C46 is expected to do it within 100 ns.
 - The EEPROM reads one word per selection. The busy time after WRITE and ERASE
   is under 1 us, and about 26 us after ERAL and WRAL, not milliseconds.
 - The memory is in SRAM and does not survive power-off.
+
+Source: general knowledge of the 93C46 family (instruction set, 1 MHz clock, 250
+ns, 500 ns and 100 ns limits). No datasheet was opened. The decoder was read for
+its channels and output format, and for the edges on which it samples SI and SO.

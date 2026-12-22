@@ -1,5 +1,5 @@
 ; AM230x / DHT22 host: starts a reading and takes the 40 bits. Sealed list
-; #23, sigrok decoder `am230x`. Timing from the AM2302 datasheet.
+; #23, sigrok decoder `am230x`. Times of the AM2302, see README.
 ; Pin: SDA 0, open drain: the latch stays 0 and the pin drives while its
 ; direction bit is 1. The bus has a pull-up.
 ; Host word for a reading: 31:16 pause before it, in units of 64 us (31250 is
