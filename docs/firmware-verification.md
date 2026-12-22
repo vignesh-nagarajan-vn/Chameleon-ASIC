@@ -72,8 +72,8 @@ Seed 401 at scale 20 ran every test of `can_rx`, `can_node_tx`, `ping_answer`, `
 | `can_tx` | 1,000 frames before the fix and 1,000 after it, at 4 bit times; 119 pairs queued together after it | 403, 406 | FV-08. Every frame was right by itself. After the fix the gap is 3.0 bits |
 | `capture`, `replay` | 60 captures of pins that change at any clock; 60 replays, exact to the clock; 30 captures played back | 403 | Pass. The first sample is at most one sample period after the trigger |
 | `ws2812`, `ws2812_framebuffer` | 80 frames of 1 to 3 times 4 LEDs; 50 tables rewritten while a frame runs | 403, 405 | Pass. High for 333 to 399 ns (0) and 866 to 933 ns (1) |
-| `usb_ls_tx`, `usb_ls_packets` | 400 data packets of 1 to 8 bytes; 800 tokens, data packets and handshakes in random order | 405 | FV-09. SYNC, PID, stuffing, both CRCs and EOP were right in all |
-| `usb_ls_rx` | 1,800 packets of every kind from senders up to 1.5% off, with edges up to 75 ns early or late and one wrong bit in some; keep-alive, bus reset and packets cut off | 1, 405 | FV-10 and FV-11. Every whole packet arrived unless it followed a broken one, and `CRC_OK` was right for every data packet |
+| `usb_ls_tx`, `usb_ls_packets` | 800 data packets of 1 to 8 bytes; 1,600 tokens, data packets and handshakes in random order; half of each on the fixed programs | 405, 407 | FV-09. SYNC, PID, stuffing, both CRCs and EOP were right in all |
+| `usb_ls_rx` | 1,800 packets of every kind from senders up to 1.5% off, with edges up to 75 ns early or late and one wrong bit in some; keep-alive, bus reset and packets cut off | 1, 405 | FV-10 and FV-11. Every whole packet arrived unless it followed a broken one, and `CRC_OK` was right for every data packet. On the fixed program 600 more packets pass, and a good packet arrives after each of 240 keep-alives, resets and cut packets (407) |
 
 One failure in round two looked like a finding and was not. `uart_rx` read a byte wrong with a sender 2% fast. A trace showed that the RX FIFO was full at that moment, which the README names as a limit: the host model read slower than the line sent.
 
