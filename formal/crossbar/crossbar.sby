@@ -1,0 +1,40 @@
+# Crossbar properties from architecture.md 5 and host-interface.md 3.4
+# (crossbar_props.sv says which). Run through scripts/formal.sh, which
+# generates build/crossbar.v first. Every task except cover is an
+# unbounded proof.
+[tasks]
+regs
+out
+in
+reset
+cover
+
+[options]
+regs: mode prove
+out: mode prove
+in: mode prove
+reset: mode prove
+cover: mode cover
+cover: depth 24
+
+[engines]
+regs: abc pdr
+out: abc pdr
+in: abc pdr
+reset: abc pdr
+cover: smtbmc boolector
+
+[script]
+regs: verilog_defines -DREGS
+out: verilog_defines -DOUT
+in: verilog_defines -DIN
+reset: verilog_defines -DRESET
+cover: verilog_defines -DCOVER
+read -formal crossbar.v
+read -formal -sv crossbar_props.sv
+prep -top crossbar_props
+async2sync
+
+[files]
+../build/crossbar.v
+crossbar_props.sv
