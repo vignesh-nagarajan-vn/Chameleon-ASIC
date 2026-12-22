@@ -22,6 +22,18 @@ reruns the survivors listed in the report with a longer random test
 (MUTATE_PROGRAMS programs of MUTATE_CLOCKS clocks, default 8 of 20,000)
 and appends the verdicts to the report.
 
+    python scripts/mutate.py --survivors
+
+reruns the same survivors at the report's own length with the tests as they
+are now, and prints a table with the names of the tests that fail. It does
+not change the report: the traced table there is written by hand.
+
+    python scripts/mutate.py --equiv 25 48
+
+proves with Yosys that these mutants of the report cannot be told from the
+original: with every register matched by name, each register input and
+output is equal for all states and inputs (no bound on time).
+
 Mutants run in a copy of test/lockstep (test/mutate_work), so the real
 harness is never touched. Prints a Markdown report and writes it to
 docs/mutation.md.
@@ -96,8 +108,9 @@ def apply(lines, cand):
     return mutated, '%s: `%s` -> `%s`' % (m.group(2), rhs, new)
 
 
-def run_lockstep(lock=LOCK):
-    """Return 'killed', 'survived' or 'invalid'."""
+def run_lockstep(lock=LOCK, names=False):
+    """Return 'killed', 'survived' or 'invalid', and the count of failed
+    tests or, with names, which ones."""
     for f in ('results.xml',):
         p = os.path.join(lock, f)
         if os.path.exists(p):
@@ -121,6 +134,9 @@ def run_lockstep(lock=LOCK):
             f.write(log)
         return 'invalid', 'did not compile or run'
     tests, passed, failed = map(int, m.groups())
+    if failed and names:
+        # A result line reads '** test_lockstep.<name> FAIL ...'.
+        return 'killed', ', '.join(re.findall(r'test_lockstep\.lockstep_(\S+)\s+FAIL', log))
     if failed:
         return 'killed', '%d of %d tests failed' % (failed, tests)
     return 'survived', '%d tests passed' % tests
@@ -154,20 +170,67 @@ def worker(k, jobs, lines, cands, count, results, lock_all):
         shutil.rmtree(lock, ignore_errors=True)
 
 
-def recheck():
-    """Rerun the report's survivors with a longer random test."""
-    import threading
-    global PROGRAMS, CLOCKS, TIMEOUT_S
-    PROGRAMS = os.environ.get('MUTATE_PROGRAMS', '8')
-    CLOCKS = os.environ.get('MUTATE_CLOCKS', '20000')
-    TIMEOUT_S = TIMEOUT_S * 20
-    report = open(REPORT).read().split('\n## Recheck')[0].rstrip('\n') + '\n'
+def survivors(lines):
+    """(number, candidate) of each survivor in the report's first table."""
+    report = open(REPORT).read().split('\n## ')[0]
     rows = re.findall(r'^\| (\d+) \| [^|]+ \| (.+?) \| survived \|', report, re.M)
-    lines = open(os.path.join(LOCKSTEP, 'gen', GEN)).readlines()
     by_desc = {}
     for c in candidates(lines):
         by_desc[apply(lines, c)[1].replace('\\|', '|')] = c
-    todo = [(n, by_desc[d.replace('\\|', '|')]) for n, d in rows]
+    return [(n, by_desc[d.replace('\\|', '|')]) for n, d in rows]
+
+
+EQUIV = '''read_verilog {gold}
+prep -top {top}
+rename {top} gold
+design -stash gold
+read_verilog {gate}
+prep -top {top}
+rename {top} gate
+design -stash gate
+design -copy-from gold gold
+design -copy-from gate gate
+equiv_make gold gate equiv
+hierarchy -top equiv
+opt -full
+equiv_simple
+equiv_status -assert
+'''
+
+
+def equiv(numbers):
+    import tempfile
+    gold = os.path.join(LOCKSTEP, 'gen', GEN)
+    lines = open(gold).readlines()
+    todo = dict(survivors(lines))
+    bad = 0
+    for n in numbers:
+        with tempfile.TemporaryDirectory() as tmp:
+            gate, script = os.path.join(tmp, 'mutant.v'), os.path.join(tmp, 'equiv.ys')
+            mutated, desc = apply(lines, todo[n])
+            open(gate, 'w').writelines(mutated)
+            open(script, 'w').write(EQUIV.format(
+                gold=gold, gate=gate, top='chameleon_' + GEN[:-2]))
+            r = subprocess.run(['yosys', '-q', script], stdout=subprocess.PIPE,
+                               stderr=subprocess.STDOUT, text=True)
+        print('%s %s: %s' % (n, desc, 'equivalent' if r.returncode == 0
+                             else 'NOT proven: ' + r.stdout.strip()[-200:]))
+        bad += r.returncode != 0
+    return bad
+
+
+def recheck(directed=False):
+    """Rerun the report's survivors with a longer random test, or (directed)
+    at the same length with the tests as they are now."""
+    import threading
+    global PROGRAMS, CLOCKS, TIMEOUT_S
+    if not directed:
+        PROGRAMS = os.environ.get('MUTATE_PROGRAMS', '8')
+        CLOCKS = os.environ.get('MUTATE_CLOCKS', '20000')
+        TIMEOUT_S = TIMEOUT_S * 20
+    report = open(REPORT).read().split('\n## Recheck')[0].rstrip('\n') + '\n'
+    lines = open(os.path.join(LOCKSTEP, 'gen', GEN)).readlines()
+    todo = survivors(lines)
     shutil.rmtree(LOCK, ignore_errors=True)
     shutil.copytree(LOCKSTEP, LOCK, ignore=shutil.ignore_patterns(
         'sim_build*', 'results.xml', '__pycache__', '*.log'))
@@ -188,7 +251,7 @@ def recheck():
             for n, c in todo[k::JOBS]:
                 open(os.path.join(lock, 'gen', GEN), 'w').writelines(apply(lines, c)[0])
                 t = time.time()
-                verdict, why = run_lockstep(lock)
+                verdict, why = run_lockstep(lock, names=directed)
                 with lock_all:
                     out[n] = (verdict, why, time.time() - t)
                     print('| %s | %s | %s |' % (n, verdict, why), flush=True)
@@ -200,6 +263,11 @@ def recheck():
     for th in threads:
         th.join()
     killed = sum(v[0] == 'killed' for v in out.values())
+    if directed:
+        print('\nKilled %d of %d\n' % (killed, len(todo)))
+        for n, _ in todo:
+            print('| %s | %s | %s |' % ((n,) + out[n][:2]))
+        return
     sec = ['', '## Recheck with a longer random test', '',
            'Generated by `%sscripts/mutate.py --recheck`: the %d survivors above, '
            'with the random test at %s programs of %s clocks.' % (
@@ -214,6 +282,10 @@ def main():
     import threading
     if sys.argv[1:] == ['--recheck']:
         return recheck()
+    if sys.argv[1:] == ['--survivors']:
+        return recheck(directed=True)
+    if sys.argv[1:2] == ['--equiv']:
+        sys.exit(equiv(sys.argv[2:]))
     count = int(sys.argv[1]) if len(sys.argv) > 1 else 40
     seed = int(sys.argv[2]) if len(sys.argv) > 2 else 1
     global SEED

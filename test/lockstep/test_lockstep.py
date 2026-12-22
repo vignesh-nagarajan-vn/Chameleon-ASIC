@@ -7,6 +7,8 @@ golden model (`tools/chameleon/model.py`) and compares:
   FIFO head, sticky RX_OVERFLOW and IRQ, IRQ codes, event flags, the trace
   port (tick, issue, retire, and engine and pc where they are defined),
   and pm_ack while loading;
+- every clock since 2026-12-22: the slot views slot_cfg, slot_dbg and
+  slot_rx of the engine that owns the slot;
 - every DEBUG_EVERY clocks and at the end: debug registers 0 to 7 of all
   four engines.
 
@@ -101,6 +103,7 @@ class Harness:
         self.dut = dut
         self.label = label
         self.core = is_core(dut)
+        self.slots = True                  # compare the slot_* outputs
         self.m = model.Model()
         self.lane_rx = [(0, 0), (0, 0)]   # current lane line inputs
         self.rx_log = []
@@ -218,12 +221,15 @@ class Harness:
 
     async def cycle(self, cmds=None, cfg=None, pm=None, push=None, pop=None,
                     pads=None, debug=False, cfg_read=None, hflags=None,
-                    lcfg=None, lane_rx=None):
+                    lcfg=None, lane_rx=None, sticky_clear=0, fifo_clear=0):
         """One clock. cmds: {engine: 'start'|'stop'|'resume'}; cfg:
         (engine, addr, word); pm: (addr, word); push: (engine, word);
         pop: engine; pads: 4 pad values; cfg_read: (engine, addr) to compare
         cfg_rdata on; hflags: (set mask, clear mask); lcfg: (lane, addr,
-        word); lane_rx: [(p, n), (p, n)]. Returns pm_ack."""
+        word); lane_rx: [(p, n), (p, n)]; sticky_clear, fifo_clear: engine
+        masks, for engines that are not running (the model has no such port,
+        so the harness clears its state at the end of the clock).
+        Returns pm_ack."""
         d, m = self.dut, self.m
         c = m.cycle
         exp, exp_flags = self.expected_registered()
@@ -247,6 +253,9 @@ class Harness:
             getattr(d, name).value = 0
         d.host_flag_set.value = 0
         d.host_flag_clr.value = 0
+        d.sticky_clear.value = sticky_clear
+        d.fifo_clear.value = fifo_clear
+        d.dbg_reg.value = (c >> 2) & 7
         if self.core:
             d.lcfg_we.value = 0
         else:
@@ -338,6 +347,18 @@ class Harness:
             ce, ca = rd(d.cfg_engine), rd(d.cfg_addr)
             self.check('cfg_rdata %d' % ca, ce, rd(d.cfg_rdata),
                        m.cfg_read_word(ce, ca))
+            if self.slots:
+                self.check('slot_cfg %d' % ca, c & 3, rd(d.slot_cfg),
+                           m.cfg_read_word(c & 3, ca))
+        # The slot views show the engine that owns this clock's slot
+        # (architecture.md 3.1).
+        reg = rd(d.dbg_reg)
+        if self.slots:
+            self.check('slot_dbg %d' % reg, c & 3, rd(d.slot_dbg),
+                       m.engines[c & 3].debug_read(reg))
+        if self.slots and exp[c & 3]['rx_data'] is not None:
+            self.check('slot_rx', c & 3, rd(d.slot_rx),
+                       exp[c & 3]['rx_data'])
         if self.core:
             self.compare_lanes(exp_lanes, exp_lines)
         if pop is not None and popped is not None:
@@ -351,6 +372,12 @@ class Harness:
 
         # Combinational trace: what happens in clock c.
         m.step()
+        for e in range(4):
+            if sticky_clear >> e & 1:
+                m.engines[e].irq = m.engines[e].rx_overflow = 0
+            if fifo_clear >> e & 1:
+                m.engines[e].tx.clear()
+                m.engines[e].rx.clear()
         t = m.trace
         rt = (rd(d.trace_tick), rd(d.trace_issue), rd(d.trace_retire),
               rd(d.trace_engine), rd(d.trace_pc))
@@ -1282,10 +1309,12 @@ async def lockstep_random(dut):
 
 # Harness self-check -----------------------------------------------------------
 
-async def _expect_mismatch(dut, label, sabotage, signal):
+async def _expect_mismatch(dut, label, sabotage, signal, slots=True):
     """Run uart_tx with a deliberately broken model; a mismatch on `signal`
-    must be reported, or the harness is not really comparing."""
+    must be reported, or the harness is not really comparing. slots=False
+    leaves the slot_* outputs out, so that another port has to catch it."""
     h = Harness(dut, 'self-check: ' + label)
+    h.slots = slots
     await h.reset()
     (p,) = asm.assemble_file(UART)
     await h.load(p.words, p.base)
@@ -1318,6 +1347,10 @@ async def lockstep_self_check(dut):
         real = eng.debug_read
         eng.debug_read = lambda reg: real(reg) + (reg == 1)
 
+    def engine_1_config(m):
+        real = m.cfg_read_word
+        m.cfg_read_word = lambda e, addr: real(e, addr) ^ (e == 1)
+
     def late_retire(m):
         real = m.step
 
@@ -1328,7 +1361,10 @@ async def lockstep_self_check(dut):
         m.step = step
 
     await _expect_mismatch(dut, 'no side-set', no_side_set, 'pins_out')
-    await _expect_mismatch(dut, 'debug X', x_off_by_one, 'debug register 1')
+    await _expect_mismatch(dut, 'debug X', x_off_by_one, 'debug register 1',
+                           slots=False)
+    await _expect_mismatch(dut, 'slot debug X', x_off_by_one, 'slot_dbg 1')
+    await _expect_mismatch(dut, 'slot config', engine_1_config, 'slot_cfg')
     await _expect_mismatch(dut, 'trace retire', late_retire, 'trace_retire')
 
 
@@ -2040,3 +2076,207 @@ async def lockstep_i2c_transfer(dut):
                         (regs[0x31] << 1) | 1], received
     assert target.starts == 2 and target.stops == 1
     dut._log.info('lockstep i2c_transfer: %d clocks clean', h.m.cycle)
+
+
+# Directed tests for the core mutation survivors (docs/mutation-core.md) ------
+# Expected values are the golden model's, plus asserts from docs/isa.md.
+
+STICKY = """.program sticky
+    pull noblock                ; nothing or a word: both FIFO pointers move
+    mov isr, osr
+    push noblock
+    set x, %d
+    mov isr, x
+    push noblock
+    mov isr, ~x
+    push noblock                ; the third word is dropped: RX_OVERFLOW
+    evt irq %d
+    halt
+"""
+
+
+@cocotb.test()
+async def lockstep_sticky_all_engines(dut):
+    """IRQ, IRQ_CODE and RX_OVERFLOW of every engine: set by the program,
+    cleared by sticky_clear and by start (isa.md R22), with both words of
+    every FIFO used, and FIFO clear with one and with two words inside."""
+    start_clock(dut)
+    h = Harness(dut, 'sticky, all engines')
+    await h.reset()
+    for e in range(4):
+        (p,) = asm.assemble(STICKY % (0x100 + e, 0xA1 + e), base=32 * e)
+        await h.load(p.words, p.base)
+        cfg = model.EngineConfig()
+        cfg.apply_program(p)
+        await h.configure(e, cfg)
+    for rounds in range(3):
+        for e in range(4):
+            eng = h.m.engines[e]
+            await h.cycle(push=(e, 0x5A0000 + 16 * rounds + e))
+            await h.cycle(cmds={e: 'start'})
+            await h.run(8)
+            # Start cleared the bits of the last round.
+            assert not eng.irq and not eng.rx_overflow and eng.irq_code == 0
+            await h.run(50)
+            assert eng.status == model.HALTED
+            assert eng.irq and eng.irq_code == 0xA1 + e and eng.rx_overflow
+            if rounds == 0:
+                await h.cycle(sticky_clear=1 << e)
+                await h.run(2)
+                assert not eng.irq and not eng.rx_overflow
+                # The code stays until the next start (R22).
+                assert eng.irq_code == 0xA1 + e
+            got = []
+            for _ in range(2 - (rounds == 1)):
+                got.append(eng.rx[0])
+                await h.cycle(pop=e)
+            assert got == [0x5A0000 + 16 * rounds + e, 0x100 + e][:len(got)]
+            await h.cycle(push=(e, 1))
+            await h.cycle(fifo_clear=1 << e)
+            await h.run(2)
+    dut._log.info('sticky, all engines: %d clocks clean', h.m.cycle)
+
+
+@cocotb.test()
+async def lockstep_alu_table(dut):
+    """Every ALU operation (isa.md 4.4) into X and into Y, with an immediate
+    and each register as the source. Both registers go to the host after
+    each one, so a write to the wrong register shows."""
+    start_clock(dut)
+    h = Harness(dut, 'alu table')
+    await h.reset()
+    pairs = [(0x8421, 0x0004), (0xFFFF, 0x0011), (0x1234, 0x1234)]
+    for op in isa.ALU_OPS:
+        words = {}
+        for e, (a, b) in enumerate(pairs):
+            src = ['.program alu%d' % e]
+            for dst in 'xy':
+                for rhs in ('x', 'y', '0x%x' % b):
+                    src += ['    set x, 0x%x' % (a if dst == 'x' else b),
+                            '    set y, 0x%x' % (b if dst == 'x' else a),
+                            '    %s %s, %s' % (op, dst, rhs),
+                            '    in x, 16', '    in y, 16', '    push block']
+            (p,) = asm.assemble('\n'.join(src + ['    halt', '']), base=128 * e)
+            words[e] = p
+        for e, p in words.items():
+            await h.load(p.words, p.base)
+            cfg = model.EngineConfig()
+            cfg.apply_program(p)
+            await h.configure(e, cfg)
+        await h.cycle(cmds={e: 'start' for e in words})
+
+        def traffic(hh, i):
+            return {'pop': i % 3} if hh.m.engines[i % 3].rx else {}
+        await h.run(4 * 6 * 6 + 60, traffic)
+        assert all(h.m.engines[e].status == model.HALTED for e in words), op
+    dut._log.info('alu table: %d clocks clean', h.m.cycle)
+
+
+@cocotb.test()
+async def lockstep_wait_ticks(dut):
+    """`wait ticks` passes X further ticks (isa.md 4.3). The trace port shows
+    the tick each wait retires on."""
+    start_clock(dut)
+    h = Harness(dut, 'wait ticks')
+    await h.reset()
+    for e, div in enumerate((0x100, 0x180, 0x200, 0x100)):
+        src = '.program wt\n' + ''.join(
+            '    set x, %d\n    wait ticks\n    in x, 4\n' % n
+            for n in (0, 1, 2, 3, 5 + e, 17)) + '    halt\n'
+        (p,) = asm.assemble(src, base=32 * e)
+        await h.load(p.words, p.base)
+        cfg = model.EngineConfig(div=div)
+        cfg.apply_program(p)
+        await h.configure(e, cfg)
+    await h.cycle(cmds={0: 'start', 1: 'start', 2: 'start', 3: 'start'})
+    await h.run(450)
+    for e in range(4):
+        assert h.m.engines[e].status == model.HALTED, e
+    dut._log.info('wait ticks: %d clocks clean', h.m.cycle)
+
+
+LANE_SELF = """.program lane_self
+    lane sel %(lane)d
+    lane mode %(mode)#x         ; tx, rx, both CRCs, loop, codec and options
+next:
+    lane crc reset both
+    lane rx arm
+    pull block
+    out lane, 32
+    lane crc emit               ; preset A
+    wait 1 lane 2               ; 8 bits received: take them in small pieces
+    in lane, 3
+    in lane, 2
+    in lane, 1
+    push noblock
+    out lane, 0x7               ; after the emit: not in the CRC
+    lane crc reset both preset b
+    pull block
+    out lane, 32
+    lane crc emit               ; preset B
+    in crc, 32
+    push noblock
+    wait 1 lane 0               ; TX_IDLE
+    mov x, lane
+    in x, 8
+    push noblock
+    lane line se0
+    out null, 1
+    lane line active
+    mov osr, ~null
+    out lane, 2
+    lane line normal
+    wait 1 lane 0
+    jmp next
+"""
+
+
+@cocotb.test(skip=not CORE)
+@cocotb.parametrize(codec=[0, 1, 2, 3], stuffed=[0, 1])
+async def lockstep_lane_self(dut, codec, stuffed):
+    """Both lanes at once, each sending to itself, on every line code, with
+    and without stuffing: CRC emits on preset A and B with different widths
+    and final XORs, runs long enough to stuff, idle and forced states, and
+    partial takes from the RX buffer. Mutation testing found that lane 1
+    never sent a CRC, a stuff bit or a Manchester bit in lockstep."""
+    start_clock(dut)
+    h = Harness(dut, 'lane self codec %d stuffed %d' % (codec, stuffed))
+    await h.reset()
+    left = lambda v, w: (v << (32 - w)) & 0xFFFFFFFF
+    rng = random.Random(8 * codec + stuffed)
+    for l in range(2):
+        kind = (codec + l) % 4
+        n = 3 + codec + l
+        await h.lane_configure(l, {
+            0: (0x480, 0x300)[l], 6: 0,
+            1: left(0x8005, 16), 2: left(0xFFFF, 16), 3: left(0xFFFF, 16),
+            4: 0x800D0000, 5: 16 | 1 << 5 | n << 8 | kind << 12 | 3 << 16,
+            8: left(0x05, 5), 9: left(0x1F, 5), 10: left(0x0A, 5),
+            11: 0x60000000, 12: 5})
+        mode = 0x1 | 0x2 | 0x4 | 0x8 | 0x200 | codec << 5 | stuffed << 4
+        mode |= rng.choice([0, 0x80]) | rng.choice([0, 0xC00])
+        (p,) = asm.assemble(LANE_SELF % {'lane': l, 'mode': mode}, base=64 * l)
+        await h.load(p.words, p.base)
+        cfg = model.EngineConfig()
+        cfg.apply_program(p)
+        await h.configure(l, cfg)
+    await h.cycle(cmds={0: 'start', 1: 'start'})
+    sent = [collections.Counter(), collections.Counter()]
+
+    def traffic(hh, i):
+        for l, lane in enumerate(hh.m.lanes):
+            sent[l]['crc'] += len(lane.crc_out) > 0
+            sent[l]['stuff'] += lane.stuff_due is not None
+        e = i & 1
+        if len(hh.m.engines[e].tx) < model.FIFO_DEPTH and i % 8 < 2:
+            return {'push': (e, rng.choice([0xFFFF0000, 0x00FFFF07,
+                                            rng.randrange(1 << 32)]))}
+        if hh.m.engines[e].rx:
+            return {'pop': e}
+        return {}
+    await h.run(1800 if codec >= 2 else 1200, traffic)
+    for l in range(2):
+        assert sent[l]['crc'] and (sent[l]['stuff'] > 0) == bool(stuffed), (l, sent)
+    dut._log.info('lane self codec %d stuffed %d: %d clocks clean, clocks with '
+                  'a CRC or a stuff bit due %s', codec, stuffed, h.m.cycle,
+                  [dict(c) for c in sent])
