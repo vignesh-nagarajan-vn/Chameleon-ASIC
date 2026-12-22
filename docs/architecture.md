@@ -252,6 +252,7 @@ Section 4.1 to 4.4 leave these points open. The RTL agent chose the simplest rul
 - **`oe`.** 1 while `tx_en` is 1 and the line shows a queued symbol or a forced state (`SE0`, idle or active). 0 when the line idles in the normal state, so a USB device releases the bus after the end of packet. The crossbar can ignore it and drive the pin always (section 5). (provisional, RTL day 3)
 - **Restarts.** On every symbol that is not a data bit (idle, override), the NRZI level returns to the shown level and the stuff run count restarts at 0. So every packet starts from the idle level with a fresh stuff count. (provisional, RTL day 3)
 - **Manchester.** A symbol takes two `LDIV` periods. Idle and forced states also last two periods. (provisional, RTL day 3)
+- **MODE changes while sending.** A symbol takes `tx_inv` and `diff` at its first boundary, and a Manchester second half keeps them. A codec change acts at the next boundary, also in the middle of a Manchester symbol. Clearing `tx_en` drops the rest of a Manchester symbol. The NRZI level toggles on every 0 data bit in every codec, and is 1 after `SE0`, so USB resumes from J. (V-52)
 
 **CRC.**
 
@@ -267,7 +268,7 @@ Section 4.1 to 4.4 leave these points open. The RTL agent chose the simplest rul
 
 **Stuffing.**
 
-- **Run rule.** The run count tracks identical consecutive bits. After a bit that makes the count equal `STUFF_N` while the run's value is of the counted kind (kind 0 ones, 1 zeros, 2 and 3 identical bits), a stuff bit of the opposite value follows. The stuff bit starts a new run of 1, as CAN and USB both require. `STUFF_N` = 0 disables stuffing. A stuff bit due after the last queued bit is still sent before the line idles. (provisional, RTL day 3)
+- **Run rule.** The run count tracks identical consecutive bits. After a bit that makes the count equal `STUFF_N` while the run's value is of the counted kind (kind 0 ones, 1 zeros, 2 and 3 identical bits), a stuff bit of the opposite value follows. The stuff bit starts a new run of 1, as CAN and USB both require. `STUFF_N` = 0 disables stuffing. `STUFF_N` = 1 with kind 2 or 3 is not supported: the stuff bit itself would complete a run (V-41). A stuff bit due after the last queued bit is still sent before the line idles. (provisional, RTL day 3)
 - **Destuffing.** After `STUFF_N` counted bits, the next bit is removed. If it equals the run's value, `STUFF_ERR` is set (sticky until `rx arm`). It counts in the run like the TX side. (provisional, RTL day 3)
 
 **RX.**
@@ -276,6 +277,8 @@ Section 4.1 to 4.4 leave these points open. The RTL agent chose the simplest rul
 - **DPLL.** A phase counter runs at the `LDIV` period (the half-bit period in Manchester). The bit is sampled when the counter is at the middle of the period. An edge resets the phase to the start of a period, so the next sample falls ceil(floor(`LDIV`) / 2) clocks after the edge: 1 clock for `LDIV` 2.5, 8 for 16.5 (V-37). An edge is used when it falls within a quarter period of the expected boundary, counted in whole clocks: with n = floor(`LDIV`), q = floor(`LDIV` / 4) and a the whole clocks left in the period, an edge is used when a < q (late, the boundary clock included) or a >= n - q (early), or at any phase while `RX_IDLE` is 1 (hard sync at the start of a frame). Below `LDIV` 4.0, q is 0, so only hard sync moves the phase (V-35). Other edges, in the middle of a bit, are ignored as glitches, and any edge clears the idle count. With `IDLE_BITS` = 0, `RX_IDLE` is always 1, so every edge resyncs. (provisional, RTL day 3)
 - **`RX_IDLE`.** A count of RX bit periods since the last edge, saturating at 255, reset to 255. The previous line value resets to 1, so a line low after reset counts as an edge. Any edge clears the count, also while RX is off. While RX is off the DPLL phase restarts, so the first clock with RX on ends a period, which the count counts. `IDLE_BITS` is 8 bits. (V-49, which corrects V-32: that measurement had the line low after reset.)
 - **Decoders.** NRZ takes the sample. NRZI gives 1 when the sample equals the previous one. Manchester takes two half-bit samples; if they differ they make one bit (codec 2: first half high is 0; codec 3: first half high is 1), and if they are equal the first is dropped, which aligns the decoder to the bit cells within a few bits of any preamble. (provisional, RTL day 3)
+- **State across changes.** `rx arm` drops a held Manchester first half. The NRZI previous sample resets to 1, the idle level. Both decoders follow every sample in every codec, so a codec change keeps their state. The destuffer and the sync match use `MODE` as it is when each bit arrives; with `sync` cleared after the arm, `SYNC` never sets. (V-50)
+- **Lane register writes** act at the end of their clock: a bit sampled in that clock uses the old value. Set them before the protocol starts. (V-51)
 - **Sync.** A 16-bit shift register takes every decoded bit. `SYNC_PATTERN` bit 0 is the newest bit. A match uses only bits received since `rx arm`: a masked position that holds an older bit never matches. On a match the destuffer starts with the last pattern bit as a run of 1 (USB counts the sync's final 1, CAN its start bit). The matched bits are not stored. With `sync` = 0 at `rx arm`, `SYNC` is set at once and all later bits are accepted. Before the first `rx arm`, nothing is accepted. (provisional, RTL day 3)
 - **RX buffer.** 32 bits, first received bit in bit 0. When full, new bits are dropped without a flag; at 1.5 Mbit/s the engine has 21 µs to take them. (provisional, RTL day 3)
 
@@ -304,10 +307,10 @@ These fill gaps in the table above. The register layout is in host-interface.md 
 - **Output enable source.** For an engine source, `oe_src` selects that engine pin's output enable, not its value. For a lane source it selects the lane's `oe`. Passthrough and constants mean the same as in `src`.
 - **Input path.** Pad, 2 synchronizer flops, glitch filter, input select, 1 register, engine.
 - **Passthrough** takes the input after the synchronizer and filter, so a pad change reaches the output pad 3 clocks later with the filter off.
-- **Glitch filter.** Set per input-capable pin. With a filter of N clocks, the output takes a new value once the synchronized input has differed from it for N clocks in a row. A shorter pulse has no effect.
+- **Glitch filter.** Set per input-capable pin. With a filter of N clocks, the output takes a new value once the synchronized input has differed from it for N clocks in a row. A shorter pulse has no effect. The result of changing the length while a filter is counting is not specified: set it before the engines start (V-45).
 - **Reset map.** `uo_out[5:0]` is engine 0 pins 5 to 0. `uio[7:0]` is engine 1 pins 7 to 0 with that engine's output enables. Every engine sees `ui_in[4:0]` on inputs 4 to 0 and `uio[2:0]` on inputs 7 to 5. Filters are off. No bidirectional pin drives after reset, because engine output enables reset to 0.
 - **Changing a route** takes effect at the end of the write's clock and can glitch the pad. Configure routes before starting the engines that use them.
-- **Lanes.** Lane sources read 0 until the lanes exist.
+- **Lanes.** Source codes 32 to 35 are lane 0 `line_p`, lane 0 `line_n`, lane 1 `line_p` and lane 1 `line_n`; as `oe_src` they select that lane's `oe` (V-48).
 
 ## 6. Host interface
 

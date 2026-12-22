@@ -4,7 +4,7 @@
 
 One job per cocotb chip test module (one per test for the slowest modules),
 one per lockstep top, one per formal task, and one each for the Python
-tests, the H1 tests and the Verilator lint. Every job has its own results
+tests, the H1 tests, the Verilator lint and the evidence page. Every job has its own results
 file, log and work directory in .check/, so none can read another's result.
 The checks are the ones the serial scripts run (scripts/lockstep.sh,
 scripts/formal.sh, test/Makefile). Waveform dumps are off here (vvp -none):
@@ -50,7 +50,8 @@ def jobs(ocaml):
     out = [dict(name='lint', cmd=[
         'verilator', '--lint-only', '-Wall', '-Wno-DECLFILENAME',
         '-Wno-UNUSEDSIGNAL', '-Wno-COMBDLY', '--top-module', TOP,
-        'src/chameleon.v', 'src/sram_bb.v'])]
+        'src/chameleon.v', 'src/sram_bb.v']),
+        dict(name='evidence', cmd=[sys.executable, 'scripts/evidence.py', '--check'])]
     for m in modules():
         tests = ['']
         if m in SPLIT:     # each test of a slow module is its own job

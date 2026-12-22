@@ -1,14 +1,13 @@
 name: gds
 
-# The repo is private until submission (2,000 Actions minutes a month), so the
-# GDS build runs only when asked: at gates, before merges that touch RTL, and on
-# pushes of gate tags. See docs/PLAN.md section 10.10.
+# A GDS build takes over an hour, so it runs only when asked: at gates, before
+# merges that touch RTL, and on pushes of gate tags. See docs/PLAN.md section 10.10.
 on:
   workflow_dispatch:
   push:
     tags:
       - 'gate-*'
-      - 'rtl-freeze'
+      - 'rtl-freeze*'
       - 'harden-*'
 
 jobs:

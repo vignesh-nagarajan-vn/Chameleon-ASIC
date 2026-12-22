@@ -16,7 +16,7 @@ The host (the demo board's RP2040, or any SPI host) loads programs, configures e
 
 - **SPI mode 0.** The target samples MOSI on SCK rising edges and changes MISO after SCK falling edges. MSB first.
 - **Oversampled.** SCK, MOSI and CS_N pass through 2-flop synchronizers on the 60 MHz clock, and edges are detected on the synchronized SCK.
-- **SCK limit: 5 MHz.** MISO changes about 4 clocks (67 ns) after a falling SCK edge: 2 synchronizer flops, the edge detector and the output register. At 5 MHz the host samples 100 ns after the falling edge, which leaves margin. 10 MHz (PLAN 5.5) would not.
+- **SCK limit: 5 MHz.** MISO changes 3 clocks (50 ns) after a falling SCK edge, measured by simulation and by `formal/host_spi` (V-46). At 5 MHz the host samples 100 ns after the falling edge, which leaves margin. 10 MHz (PLAN 5.5) would not.
 - **SCK high and low time:** each at least 3 clocks (50 ns).
 - **CS_N high time:** at least 4 clocks between frames.
 - **Abort:** raising CS_N ends a frame at any point. A partial 32-bit word is dropped.

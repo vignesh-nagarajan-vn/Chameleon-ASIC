@@ -224,15 +224,18 @@ def rows(ci):
             'independent of the RTL ([ai-log.md](ai-log.md))'))
 
     if 'lockstep' in ci:
-        total, clean = 0, 0
+        # A seed counts once per top, with its longest run.
+        longest = {}
         for run in ci['lockstep']:
             for line in run['lines']:
-                m = re.search(r'(\d+) scenarios x (\d+) clocks clean', line)
-                total += int(m[1]) * int(m[2])
-                clean += 1
+                top, seed, n, clocks = re.match(
+                    r'(\w+) .*seed (\d+), (\d+) scenarios x (\d+) clocks clean', line).groups()
+                key = (top, int(seed))
+                longest[key] = max(longest.get(key, 0), int(n) * int(clocks))
+        total, clean = sum(longest.values()), len(longest)
         trust.append((
             'The RTL matches a model written by an agent that never read it',
-            f'{total:,} clocks compared, every output, in {clean} random runs with no mismatch',
+            f'{total:,} clocks compared, every output, in {clean} random runs, each a different seed or top, with no mismatch',
             ', '.join(link(r) for r in ci['lockstep']),
             'The crossbar, host interface and SRAM macro are outside the compared block. '
             'Where the spec was silent the model took the behavior measured on the RTL; '
