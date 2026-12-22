@@ -7,5 +7,8 @@
  },
  "ir_rc5": {
   "roles": "transmitter, receiver; tested at 784 times the nominal rate"
+ },
+ "sle44xx": {
+  "roles": "reader; answer-to-reset at the real 50 kHz, commands at 8 times that rate"
  }
 }
