@@ -34,3 +34,5 @@ Tested: at four times 300 kbit/s, the chip as sink receives capabilities, answer
 ISA features used: NRZI codec with DPLL and sync on lane 0, CRC in loop mode on lane 1, `ld` tables for 4b5b, messages in memory, `jmp lane` polling.
 
 Limits: digital only. The CC line needs an outside driver and receiver for its 1.125 V swing, and Rp or Rd for attach detection. Retries, timers and the policy engine are host software. Extended messages longer than 7 objects are not supported. The host sees no error for a packet with an unreadable preamble. The program uses both lanes.
+
+Source: general knowledge of the USB PD physical layer (BMC, 4b5b, ordered sets, CRC, timing limits). The specification was not opened in this session. The sigrok decoder was read for its options and output format. It holds the same 4b5b table.

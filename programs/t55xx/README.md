@@ -25,3 +25,5 @@ Tested: reader at 60 times and tag at 30 times the nominal rate, with the sample
 ISA features used: side-set carrier in every instruction, `wait edge` with timeout, autopull and autopush, a counter in memory.
 
 Limits: the downlink only. The tag does not answer by load modulation and does not execute commands. The coil needs an outside driver, and the tag input an outside limiter. The tag host must read the RX FIFO at least every 32 bits. The nominal rate was not simulated: a 38-bit write takes about 19 ms.
+
+Source: general knowledge of the T5557 and a search extract of its datasheet, which gave the ranges in field clocks (start gap 10 to 50, write gap 8 to 30, 0 is 16 to 31, 1 is 48 to 63) and the nominal 24 and 54. The datasheet itself was not opened in this session, nor that of the ATA5577. The write gap of 24 was chosen above the sigrok decoder's default minimum of 20.

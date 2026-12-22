@@ -24,7 +24,7 @@ def field(value, width):
 
 
 def write_bits(data, addr, lock=0, page=0, password=None):
-    """Standard or protected write (datasheet, reader commands)."""
+    """Standard or protected write (reader commands)."""
     bits = [1, page]
     if password is not None:
         bits += field(password, 32)
@@ -245,7 +245,7 @@ async def start_tag(dut):
 @cocotb.test(skip=oracle is None)
 async def chip_t55xx_tag(dut):
     """A write with nominal times, then a reset and a password write at the
-    corners of the datasheet's ranges."""
+    corners of the legal ranges."""
     spi, line, rx = await start_tag(dut)
     rng = random.Random(55)
     data, password = rng.getrandbits(32), rng.getrandbits(32)

@@ -1,6 +1,6 @@
 """USB Power Delivery on one CC line through the Tiny Tapeout pins (sealed
 list #34). The chip's port program plays the sink and then the source against
-a port partner written from the standard. Most traffic runs at four times
+a separate port partner in Python. Most traffic runs at four times
 300 kbit/s; one message runs at the real rate."""
 
 import os
@@ -19,7 +19,7 @@ NOMINAL = 100                  # clocks in half a bit at 300 kbit/s
 FAST = 25                      # and at four times that
 MESSAGES = 0x380               # host's transmit buffers
 
-# USB PD table 5-1: data symbols 0 to F, then the K codes. Bit 0 goes first.
+# 4b5b: data symbols 0 to F, then the K codes. Bit 0 goes first.
 SYMBOLS = [0b11110, 0b01001, 0b10100, 0b10101, 0b01010, 0b01011, 0b01110, 0b01111,
            0b10010, 0b10011, 0b10110, 0b10111, 0b11010, 0b11011, 0b11100, 0b11101]
 S1, S2, S3, R1, R2, EOP = 0b11000, 0b10001, 0b00110, 0b00111, 0b11001, 0b01101
@@ -158,7 +158,7 @@ class Port:
             self.chip_oe.append(oe)
 
     async def send(self, symbols, scale=1.0, stop=None):
-        """Partner: one packet, then the end of transmission of 5.8.1."""
+        """Partner: one packet, then the closing edge and a low level."""
         bits = packet_bits(symbols)[:stop]
         level, at, done = 0, 0.0, 0
         halves = []

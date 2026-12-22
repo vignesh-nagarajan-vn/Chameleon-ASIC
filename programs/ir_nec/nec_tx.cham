@@ -1,5 +1,5 @@
 ; NEC infrared remote transmitter, demodulated signal (idle high, mark low).
-; Written from the NEC uPD6121 frame timing. T = 562.5 us; one tick = T / 16.
+; T = 562.5 us; one tick = T / 16.
 ; Frame: mark 16T, space 8T, 32 bits LSB first (address low, address high or
 ; ~address, command, ~command), stop mark T. A bit is a mark T and a space T
 ; (0) or 3T (1). Repeat code: mark 16T, space 4T, mark T. Frames and repeats

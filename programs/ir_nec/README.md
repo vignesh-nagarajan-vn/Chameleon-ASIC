@@ -22,3 +22,7 @@ Tested: at 500 times the nominal rate (`DIV` 270), with the sample rate given to
 ISA features used: `wait ticks`, timed waits as pulse-width windows, `mov` invert, a gap counter that subtracts the length of each bit.
 
 Limits: no 38 kHz carrier, only the demodulated line. The nominal rate itself was not simulated: one frame takes 108 ms. A repeat count is fixed when the frame is queued. The receiver drops a word and sets `RX_OVERFLOW` if the host leaves two unread.
+
+Decoder note: after a repeat code the `ir_nec` decoder assigns `self.samplenum`. libsigrokdecode allows this. pysigrok 0.4.2 has a read-only property and raises. The test gives the decoder class a settable property with the behavior of the C library. The decoder's code is unchanged.
+
+Source: general knowledge of the NEC frame. No datasheet was opened in this session. The sigrok decoder was read for its options and output format, and its time constants agree with the ones used here.

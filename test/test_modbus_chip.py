@@ -23,7 +23,7 @@ CRC_BAD, PARITY, STOP, GAP, SHORT = 1, 2, 4, 8, 16
 
 
 def crc16(data):
-    """Modbus over Serial Line V1.02, section 6.2.2: bytes low, high."""
+    """CRC-16/MODBUS, bit by bit: bytes low, high."""
     crc = 0xFFFF
     for byte in data:
         crc ^= byte

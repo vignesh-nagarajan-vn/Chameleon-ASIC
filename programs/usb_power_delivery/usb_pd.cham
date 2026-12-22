@@ -1,6 +1,5 @@
 ; USB Power Delivery port on one CC line (source or sink), BMC at 300 kbit/s.
 ; Sends messages, receives messages and answers each good one with GoodCRC.
-; Written from USB PD R3.x chapter 5 (physical layer).
 ; Lane 0 is the line. BMC is NRZI at the half-bit rate: every bit starts with
 ; a transition (half symbol 0), a 1 has another in the middle (0), a 0 has
 ; none (1). So a bit b is the pair 0, ~b, and a 5-bit symbol ten half symbols.
