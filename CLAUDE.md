@@ -1,7 +1,7 @@
 # CLAUDE.md
 
 Orientation for agents working on Chameleon. Read this before making changes.
-**Last verified: 2026-12-20.**
+**Last verified: 2026-12-22.**
 
 ## What this project is
 
@@ -11,7 +11,7 @@ AI builds, the owner decides. Claude Code writes all RTL, tools, tests and docs.
 
 [docs/PLAN.md](docs/PLAN.md) is the single source of truth: architecture, ISA draft, verification plan, schedule, risks and the decision log. Read its Status (section 16) and Decision log (section 14) before any task. Decided items are binding; do not reopen one without new evidence.
 
-**Current state:** sprint 2 (Dec 21 to 31, D-28 to D-31). The owner reopened the RTL until Dec 24 for ISA v1.4: `LD` and `ST` on the program memory and a second CRC preset per lane (`docs/isa.md` sections 4.5, 4.7 and 9). The specs are updated; the RTL is not yet. The chip (`hw/src/chip.ml`) has the engine block, two lanes, host SPI interface, register map, pin crossbar and the program SRAM macro; the capture unit was cut (capture is firmware with `ST` from v1.4). Tag `rtl-freeze` (v1.3 plus bug fix B-01) is the fallback. Gate G6 on Dec 24 tags `rtl-freeze-2`; after it, `hw/` and `src/` change only for logged bug fixes. Headline demos: Linux enumerates Chameleon over USB in simulation (H1), the Hardcaml chip in the browser (H3), GDB through Chameleon's JTAG (H2, cut first). Work runs in parallel sessions, one per workstream (PLAN section 9.3). Read PLAN sections 9.2 and 16 first. Done by Dec 31, deadline 2027-01-18 AoE.
+**Current state:** sprint 2 finish (D-35, D-36). ISA v1.4 is in the RTL with fix B-02; the chip (`hw/src/chip.ml`) has four engines, two lanes, host SPI, register map, pin crossbar and the program SRAM. The RTL window closes at gate G6 (tag `rtl-freeze-2`, no later than Dec 24); D-36 allows a logged reopening when it is worth it. Everything must be submission-ready by **Dec 31**; January is grace time. The thesis to lead with: a chip judged by software it did not write, built by AI agents that check each other. Headline demos H1 (Linux enumerates Chameleon over USB), H2 (GDB through Chameleon's JTAG) and H3 (the Hardcaml chip in the browser at vigneshnagarajan.me/Chameleon-ASIC/) all work. Read PLAN sections 14 (D-29 to D-36) and 16 first.
 
 ## Vocabulary
 
@@ -109,7 +109,7 @@ Full environment setup is in PLAN section 10.
 - **Keep `SYNTH_STRATEGY` at `AREA 0`** and the 6 ns setup margin in `src/config.json`. The PDK default strategy makes the layout unroutable (D-26).
 - **Line endings:** `.gitattributes` forces LF. Shell scripts with CRLF fail inside WSL.
 - **The `viewer` job is still disabled** in `.github/workflows/gds.yaml`. It needs GitHub Pages, which the owner turns on by Dec 28 (remind them). Then re-enable it; the playground deploys to Pages too.
-- **Other entries are not a source.** Do not copy code, text or figures from other competition entries (PLAN rule 14). Do not name them in public files.
+- **Other entries are inspiration, not a source** (PLAN rule 14, D-36). Study them for ideas and build our own version with a twist that serves the thesis. No verbatim copying of their text or figures; generic tooling code only with its Apache-2.0 notice and a credit in `docs/ai-log.md`. Do not name them in public files except in such a credit.
 - **Silicon behavior:** flops do not power up at 0, and a deselected Tiny Tapeout design loses state. Every register needs a reset value, and the host driver reloads after selecting the design.
 - **Sigrok oracle runs on `pysigrok`**, not `sigrok-cli` (no conda-forge build; AppImages clash with Ubuntu 26.04 glib). Import it as `sigrokdecode`. Load decoders through `chameleon.oracle.get_decoder`, because `sigrokdecode.get_decoder` breaks on Python 3.12.
 - **SRAM macro power** comes from the `Project.ExtendPowerStripes` step (`librelane_plugin_sram_pdn.py` and `odb_stripes.py` at the repo root, from TinyTapeout/ttihp-cmos5l-sram-example). LibreLane loads the plugin because it runs from the repo root. Keep `PDN_VPITCH` 44.96, `PDN_VSPACING` 3.52, `PDN_VOFFSET` 6.15 and the macro at x = 3.36 so stripes land on the macro's power columns. After a harden, check the `*-project-extendpowerstripes` log, LVS and the IR drop report.
