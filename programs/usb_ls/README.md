@@ -48,6 +48,15 @@ and bit 14 `STUFF_ERR`. `CRC_OK` means nothing after a handshake or a token.
 The RX FIFO holds two words. While it is full the program waits, and a packet
 that starts then is lost.
 
+**Limit: a data word can look like a status word (FV-11).** Nothing marks the
+status word. DATA0 with the payload `55` gives `0xC3558080, 0x0000AB04`, and DATA0
+with the payload `55 80 80 00 00 AB 04` begins with the same two words. A host can
+do two things. It can check that the byte count in 7:0 matches the words received
+since the last status word: with n words before it, the count is 4n - 3 to 4n. That
+rejects most data words but not the one above. And it can wait until the bus is
+quiet, so no more words come, and take the last word as the status word. A host that
+knows the length to expect needs neither.
+
 ## Tests
 
 The chip test `test/test_usb_chip.py` sends a DATA0 packet on `uo_out[1:0]`.

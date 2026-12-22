@@ -24,7 +24,9 @@ with a transmitter 1% fast, and with a bad stop bit and a 25-bit break that
 sigrok's `uart` decoder also flags as invalid frames
 ([test_uart_rx_chip.py](../../test/test_uart_rx_chip.py)). The model tests
 cover dividers from 1 to 4.9 slots, every start phase, and senders 1% fast
-or slow. A complete baud error tolerance has not been characterized.
+or slow. At 500 kbaud (a divider of 7.5) senders
+from 2.5% slow to 2.5% fast worked at 160 phases of the start edge, with the
+host reading in time. Other rates were not swept.
 
 **Changed on 2026-12-21.** Before, the program did not check the stop bit:
 a bad frame read back as an ordinary byte, and a break as one or more
