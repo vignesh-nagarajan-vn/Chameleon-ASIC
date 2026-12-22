@@ -1,4 +1,5 @@
 {
   "microwire": {"roles": "controller, device (93C46 EEPROM)"},
-  "tdm_audio": {"roles": "controller, target (both full duplex)"}
+  "tdm_audio": {"roles": "controller, target (both full duplex)"},
+  "am230x": {"roles": "host, sensor (tested at 7.5 times the nominal rate)"}
 }

@@ -1,0 +1,57 @@
+; AM230x / DHT22 host: starts a reading and takes the 40 bits. Sealed list
+; #23, sigrok decoder `am230x`. Timing from the AM2302 datasheet.
+; Pin: SDA 0, open drain: the latch stays 0 and the pin drives while its
+; direction bit is 1. The bus has a pull-up.
+; Host word for a reading: 31:16 pause before it, in units of 64 us (31250 is
+; the 2 s that the sensor needs); 15:0 length of the start pulse in us (1000).
+; RX: 32 bits (humidity 31:16, temperature 15:0), then the checksum in 7:0.
+; 0xFFFFFFFF in place of either word ends the reading: no sensor, or the
+; line stood still for more than 200 us.
+; Config: OUT_RIGHT = 1, IN_RIGHT = 0, AUTOPUSH = 1, PUSH_BITS = 32, IN_BASE = 0.
+; One tick is 1 us: DIV = 15.0.
+.program am230x_host
+    set pins, 1, 0
+    set pindirs, 1, 0
+    set x, 200
+    mov tmo, x
+.wrap_target
+next:
+    pull block
+    out y, 16
+    out x, 16
+pause:
+    jmp x--, pause_64
+full:
+    jmp rxf, full             ; the last reading must be taken first
+    mov x, y
+    set pindirs, 1, 1         ; start pulse
+    wait ticks
+    set pindirs, 1, 0
+    wait 1 pin 0 timeout
+    jmp t, failed
+    wait 0 pin 0 timeout      ; response: low 80 us, high 80 us
+    jmp t, failed
+    wait 1 pin 0 timeout
+    jmp t, failed
+    wait 0 pin 0 timeout
+    jmp t, failed
+    set y, 39
+bit:
+    wait 1 pin 0 timeout
+    jmp t, failed
+    nop [31]                  ; a 0 is high for 26 us, a 1 for 70 us
+    nop [12]
+    in pins, 1
+    wait 0 pin 0 timeout
+    jmp t, failed
+    jmp y--, bit
+    push block
+    wait 1 pin 0 timeout      ; the sensor lets go after 50 us
+.wrap
+pause_64:
+    nop [31]
+    jmp pause [30]
+failed:
+    mov isr, ~null
+    push block
+    jmp next
