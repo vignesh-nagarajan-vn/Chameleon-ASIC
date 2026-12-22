@@ -1,0 +1,104 @@
+; EM4205/EM4305 reader-to-tag commands (forward link), reader side.
+; Sealed list #6. Pin: engine pin 0 (side-set), 1 = RF field on.
+; One tick is one RF field period (8 us at 125 kHz). A bit is 32 periods:
+; 1 = field on for all of it, 0 = field on for 16, then off for 16.
+; A command is the first field stop (55 periods off), a 0, three command
+; bits with parity, then optional address and data parts. The engine
+; computes the row parities, the column parity and the stop bit.
+; Host words: a header, then the data word if bit 10 is set.
+;   2:0 command bits, bit 0 sent first; 3 has an address; 7:4 address;
+;   9:8 zero; 10 has data. Data goes out bit 0 first.
+; Both words are read before the field stops, so a late host cannot
+; stretch a bit. The field stays on for 320 periods after a command.
+; Config: OUT_RIGHT = 1, PULL_BITS = 32, SIDE_BASE = 0.
+.program em4305_reader
+.side_set 1
+    set pindirs, 1, 1       side 1
+    evt sig 1               side 1      ; start the carrier in step
+.wrap_target
+    pull block              side 1
+    mov isr, osr
+    mov x, osr
+    and x, 0x400
+    jmp z, go
+    pull block                          ; data: keep it, fold the columns
+    st osr, [data]
+    out x, 16
+    out y, 16
+    xor x, y
+    mov y, x
+    shr y, 8
+    xor x, y
+    and x, 0xFF                         ; bit 8 stays 0: the stop bit
+    st x, [column]
+go:
+    mov osr, isr            side 0      ; first field stop: 55 periods
+    nop                     side 0 [31]
+    nop                     side 0 [21]
+    nop                     side 1 [15] ; the leading 0
+    nop                     side 0 [13]
+    set y, 4
+    call row                            ; 3 command bits
+    out x, 1                            ; 10 ticks to the next bit
+    jmp !x, no_addr
+    set y, 10               [6]
+    call row                            ; 4 address bits, two 0s
+    nop                     [2]
+    jmp has_data
+no_addr:
+    out null, 6             [1]
+has_data:                               ; 6 ticks to the next bit
+    out x, 1
+    jmp !x, short
+    ld osr, [data]
+    call data_row
+    nop                     [7]
+    call data_row
+    nop                     [7]
+    call data_row
+    nop                     [7]
+    call data_row
+    ld osr, [column]
+    set y, 8                [7]
+cbit:                                   ; column parity and stop bit
+    out x, 1                side 1 [14]
+    jmp !x, czero
+    jmp cnext               side 1
+czero:
+    nop                     side 0
+cnext:
+    nop                     [13]
+    jmp y--, cbit
+    jmp done                side 1
+short:
+    nop                     [3]
+done:
+    set x, 320              side 1
+    wait ticks              side 1
+.wrap
+; Y = 2 (n - 1): send n bits of OSR, then their even parity. Y bit 0 holds
+; the parity. Returns at tick 21 of the parity bit.
+data_row:
+    set y, 14
+row:
+    out x, 1                side 1
+    xor y, x                       [13]
+    jmp !x, zero
+    jmp next                side 1
+zero:
+    nop                     side 0
+next:
+    sub y, 2                [13]
+    jmp c, row
+    and y, 1                side 1 [14]
+    jmp !y, pzero
+    jmp pnext               side 1
+pzero:
+    nop                     side 0
+pnext:
+    nop                     [3]
+    ret
+data:
+    .word 0
+column:
+    .word 0

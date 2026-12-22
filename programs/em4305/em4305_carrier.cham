@@ -1,0 +1,11 @@
+; The 125 kHz carrier for the EM4205/EM4305 reader. Sealed list #6.
+; Pin: engine pin 0, a square wave of one high and one low tick, with DIV at
+; half of the reader's. The crossbar passes it to the coil driver only while
+; the reader's field pin is 1. Event flag 0 starts it in step with the reader.
+.program em4305_carrier
+    set pindirs, 1, 1
+    wait 1 flag 0
+.wrap_target
+    set pins, 1, 1
+    set pins, 1, 0
+.wrap

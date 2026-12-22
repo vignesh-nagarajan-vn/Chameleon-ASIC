@@ -1,0 +1,72 @@
+; SAE J1850 VPW receiver with CRC check. Sealed list #30.
+; Pin: engine input 0 reads the bus (1 = active).
+; One tick is 2 us at 10.4 kbit/s. The limit between a short and a long
+; symbol is near 94 us, and a passive bus for 164 us ends the frame (EOD).
+; SOF is 164 to 236 us. A symbol of 91 to 97 us may read either way.
+; RX words: one for each byte, the CRC byte included, then a status word:
+; 0x101 frame with a good CRC, 0x100 bad CRC, 0x102 active for too long (a
+; break). An in-frame response is not reported.
+; Config: IN_RIGHT = 0, AUTOPUSH = 1, PUSH_BITS = 8, IN_BASE = 0.
+.program sae_j1850_vpw_rx
+    set x, 32
+    mov tmo, x                          ; 33 ticks
+.wrap_target
+idle:
+    wait 0 pin 0
+    wait 1 pin 0
+    wait 0 pin 0 timeout
+    jmp !t, idle
+    wait 0 pin 0 timeout
+    jmp !t, idle            [12]
+    jmp !pin 0, idle                    ; under 164 us: not a SOF
+    wait 0 pin 0 timeout
+    jmp !t, sof             [2]
+    jmp pin 0, break                    ; over 240 us
+sof:
+    set y, 0xFF00
+    mov isr, null           [10]
+passive:
+    wait 1 pin 0 timeout                ; to 96 us
+    set x, 0
+    jmp !t, first
+    set x, 1
+    wait 1 pin 0 timeout                ; to 164 us
+    jmp t, eod              [1]
+first:
+    call feed
+    nop
+    wait 0 pin 0 timeout
+    set x, 1
+    jmp !t, second
+    set x, 0
+    wait 0 pin 0 timeout
+    jmp t, break            [1]
+second:
+    call feed
+    jmp passive
+break:
+    set x, 0x102
+    wait 0 pin 0
+    jmp report
+eod:
+    set x, 0x101
+    cmp y, 0xC400                       ; the CRC of a frame with its CRC
+    jmp z, report
+    set x, 0x100
+report:
+    mov isr, x
+    push block
+.wrap
+; One bit to the host and the CRC. Every path from an edge to the next timed
+; wait takes the same time, so the limits do not depend on the data.
+feed:
+    in x, 1
+    shl x, 15
+    xor y, x
+    shl y, 1                [1]
+    jmp !c, fed
+    xor y, 0x1D00
+    ret
+fed:
+    nop
+    ret

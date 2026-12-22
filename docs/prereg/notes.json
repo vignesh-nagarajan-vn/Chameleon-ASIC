@@ -1,17 +1,14 @@
 {
- "morse": {
-  "roles": "sender, receiver; tested at 33 333 times 20 words per minute (sender) and up to 30 000 times (receiver)"
- },
- "dmx512": {
-  "roles": "controller, receiver"
- },
- "ir_rc5": {
-  "roles": "transmitter, receiver; tested at 784 times the nominal rate"
- },
- "sle44xx": {
-  "roles": "reader; answer-to-reset at the real 50 kHz, commands at 8 times that rate"
- },
- "em4100": {
-  "roles": "tag, reader; tested at 240 times (tag) and 120 times (reader) the nominal rate"
- }
+  "em4305": {
+    "roles": "reader (commands on a gated carrier) and tag (command receiver); tested at 60 times the nominal 125 kHz"
+  },
+  "cjtag": {
+    "roles": "probe and target adapter (OScan1), at 0.78 MHz mean TCKC"
+  },
+  "wiegand": {
+    "roles": "reader (26-bit, 34-bit and raw frames) and controller; tested at 100 times the nominal rate"
+  },
+  "sae_j1850_vpw": {
+    "roles": "node (transmitter with arbitration, receiver); tested at 15 times the nominal rate"
+  }
 }

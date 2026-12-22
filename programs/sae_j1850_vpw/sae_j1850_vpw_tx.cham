@@ -1,0 +1,122 @@
+; SAE J1850 VPW transmitter with arbitration and CRC. Sealed list #30.
+; Pins: engine pin 0 drives the bus (1 = active), engine input 0 reads it.
+; One tick is 2 us at 10.4 kbit/s. Symbols: SOF active 200 us. In a passive
+; symbol 64 us is a 0 and 128 us a 1; in an active one 64 us is a 1.
+; Host words, one for each byte: the byte in 31:24, bit 0 set on the last
+; one. The engine adds the CRC (polynomial 0x1D, start 0xFF, inverted).
+; RX word after each frame: 1 sent, 0 lost arbitration (send it again),
+; 2 the host was late with a byte.
+; It starts after 300 us of passive bus. In a passive symbol another node
+; that turns active in the last 16 us is followed; earlier means lost.
+; Config: OUT_RIGHT = 0, PULL_BITS = 32, OUT_BASE = 0, IN_BASE = 0.
+.program sae_j1850_vpw_tx
+    set pins, 1, 0
+    set pindirs, 1, 1
+.wrap_target
+    pull block
+    st osr, [word]
+    evt clr 2                           ; flag 1: arbitration lost
+    set y, 0xFF00                       ; CRC in the high byte
+    set x, 149
+    mov tmo, x
+    set x, 7
+busy:
+    wait 0 pin 0
+    wait 1 pin 0 timeout                ; 300 us of passive bus
+    jmp !t, busy
+    mov tmo, x
+    set pins, 1, 1          [31]        ; SOF, 100 ticks
+    nop                     [31]
+    nop                     [31]
+    nop                     [2]
+byte:
+    call pair
+    jmp flag 1, lost        [9]
+    call pair
+    jmp flag 1, lost        [9]
+    call pair
+    jmp flag 1, lost        [9]
+    call pair
+    jmp flag 1, lost                    ; 10 ticks to the next call
+    mov x, osr
+    and x, 0x100
+    jmp !z, crc
+    jmp txe, late
+    pull block
+    st osr, [word]
+    jmp byte                [1]
+crc:
+    mov osr, ~y
+    out null, 16            [4]
+    call pair
+    jmp flag 1, lost        [9]
+    call pair
+    jmp flag 1, lost        [9]
+    call pair
+    jmp flag 1, lost        [9]
+    call pair
+    jmp flag 1, lost        [10]
+    set pins, 1, 0
+    set x, 1
+    jmp report
+late:
+    nop                     [5]
+    set pins, 1, 0
+    set x, 2
+    jmp report
+lost:
+    set pins, 1, 0
+drop:                                   ; the rest of the frame
+    ld x, [word]
+    and x, 1
+    jmp !z, dropped
+    pull block
+    st osr, [word]
+    jmp drop
+dropped:
+    set x, 0
+report:
+    mov isr, x
+    push block
+.wrap
+; A passive and an active symbol. Returns 12 ticks before the end of the
+; active one.
+pair:
+    set pins, 1, 0
+    out x, 1
+    call feed                           ; X stays 0 for a 0
+    jmp !x, short0
+    set x, 21
+    jmp watch
+short0:
+    set x, 5
+    nop
+watch:
+    jmp pin 0, loss
+    jmp x--, watch
+    wait 1 pin 0 timeout                ; the last 8 ticks: follow
+    set pins, 1, 1
+    out x, 1
+    call feed
+    jmp !x, long0
+    nop                     [9]
+    ret
+long0:
+    nop                     [31]
+    nop                     [9]
+    ret
+loss:
+    evt sig 2
+    ret
+feed:                                   ; one bit into the CRC, 6 ticks
+    shl x, 15
+    xor y, x
+    shl y, 1
+    jmp !c, fed
+    xor y, 0x1D00
+    ret
+fed:
+    nop
+    ret
+word:
+    .word 0

@@ -1,0 +1,80 @@
+; Wiegand card reader: sends card numbers on DATA0 and DATA1. Sealed list #22.
+; Pins: engine pin 0 DATA0, pin 1 DATA1, idle high.
+; One tick is 20 us. A bit is a 60 us low pulse on one line, one each 1 ms.
+; Host words, two for each frame:
+;   header: bits 7:0 = 2 (n - 1). Bit 8 = 1: the frame is an even parity
+;     bit over n data bits, those n bits, n more bits and an odd parity bit
+;     over them (n = 12 for the 26-bit format, 16 for 34 bits).
+;     Bit 8 = 0: n bits as they are, for key codes and other formats.
+;   data: first bit sent in bit 31.
+; At least 30 ms of idle follow each frame.
+; Config: OUT_RIGHT = 0, PULL_BITS = 32, OUT_BASE = 0.
+.program wiegand_reader
+    set pins, 3, 3
+    set pindirs, 3, 3
+.wrap_target
+    pull block
+    mov y, osr
+    mov x, y
+    and y, 0xFF
+    st y, [length]
+    pull block
+    and x, 0x100
+    jmp z, raw
+    mov isr, osr
+fold:                                   ; Y bit 0 gathers the parity
+    out x, 1
+    xor y, x
+    sub y, 2
+    jmp c, fold
+    and y, 1
+    mov x, y
+    mov osr, isr
+    call bit                            ; even parity
+    ld y, [length]          [2]
+first:
+    out x, 1
+    xor y, x
+    call bit
+    sub y, 2
+    jmp !c, half
+    jmp first               [1]
+half:
+    ld y, [length]
+second:
+    out x, 1
+    xor y, x
+    call bit
+    sub y, 2
+    jmp !c, last
+    jmp second              [1]
+last:
+    and y, 1
+    xor y, 1
+    mov x, y                [1]
+    call bit                            ; odd parity
+    jmp idle
+raw:
+    out x, 1                [1]
+    call bit
+    sub y, 2
+    jmp !c, idle
+    jmp raw                 [1]
+idle:
+    set x, 1500
+    wait ticks
+.wrap
+; One bit: 45 ticks with the call, 50 with the loop around it.
+bit:
+    jmp !x, zero
+    set pins, 3, 1          [1]         ; DATA1 low for 3 ticks
+    jmp high
+zero:
+    set pins, 3, 2          [1]         ; DATA0 low for 3 ticks
+    nop
+high:
+    set pins, 3, 3          [31]
+    nop                     [5]
+    ret
+length:
+    .word 0
