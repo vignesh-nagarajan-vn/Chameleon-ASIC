@@ -1,0 +1,83 @@
+; Modbus RTU frame sender (client requests or server replies), 8E1.
+; One tick = 1/16 bit. The message lies in the shared memory, four bytes to a
+; word, first byte in bits 7:0. The engine adds even parity, the CRC-16 and
+; the 3.5 character silence after the frame.
+; Host word: 9:0 buffer address, 31:16 number of bytes without the CRC (1 to 254).
+; Engine pin 0: serial line, idle high. Engine pin 1: driver enable (RS-485),
+; high from one bit before the first start bit to the end of the last stop bit.
+; Config: OUT_RIGHT = 1.
+; Y holds the CRC. ISR is all ones while the count of 1 bits is odd.
+.program modbus_tx
+    set pins, 3, 1
+    set pindirs, 3, 3
+.wrap_target
+    pull block
+    out x, 16
+    st x, [ptr]
+    out x, 16
+    st x, [left]
+    set y, 0xFFFF
+    set pins, 2, 2 [7]
+word:
+    ld x, [ptr]
+    ld osr, [x++]
+    st x, [ptr]
+byte:
+    call send
+    ld x, [left]
+    sub x, 1
+    st x, [left]
+    jmp z, crc
+    jmp !osre, byte
+    jmp word
+crc:
+    mov osr, y                ; low byte first; the copy is not disturbed
+    call send
+    call send
+    set pins, 2, 0
+    ld x, [silence]
+    wait ticks
+.wrap
+send:                         ; start, 8 bits of OSR, parity, stop
+    mov isr, null
+    set x, 7
+    st x, [count]
+    set pins, 1, 0 [13]
+bit:                          ; 16 ticks; the line changes at tick 2
+    out x, 1
+    jmp !x, zero
+    set pins, 1, 1
+    xor y, 1
+    mov isr, ~isr
+    jmp shift
+zero:
+    set pins, 1, 0 [3]
+shift:                        ; CRC-16, reflected, polynomial 0xA001
+    shr y, 1
+    jmp c, poly
+    jmp next
+poly:
+    xor y, 0xA001
+next:
+    ld x, [count]
+    jmp x--, more
+    mov x, isr
+    jmp !x, even [4]
+    set pins, 1, 1 [14]       ; parity bit 1
+    jmp stop
+even:
+    set pins, 1, 0 [15]       ; parity bit 0
+stop:
+    set pins, 1, 1 [14]
+    ret
+more:
+    st x, [count]
+    jmp bit [1]
+silence:                      ; ticks after a frame: 3.5 characters of 11 bits
+    .word 616
+ptr:
+    .word 0
+left:
+    .word 0
+count:
+    .word 0
