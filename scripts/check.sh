@@ -12,6 +12,8 @@
 # and 7), for cloud sessions without them (scripts/setup_cloud.sh). That is
 # not a full check: say so when reporting it.
 # The sigrok oracle runs inside the Python and cocotb tests.
+# Steps 3 to 8 do not depend on each other. scripts/check_jobs.py runs them side
+# by side, one job per core (CHECK_JOBS to change that), with logs in .check/.
 set -euo pipefail
 source "$(dirname "${BASH_SOURCE[0]}")/env.sh"
 
@@ -25,52 +27,32 @@ if [ "$NO_OCAML" = 1 ]; then
   skip "Hardcaml expect tests"
 else
   step "generated Verilog"
-  scripts/gen.sh --check
+  bash scripts/gen.sh --check
 
   step "Hardcaml expect tests"
   (cd hw && dune runtest 2>&1)
 fi
 
-step "Verilator lint"
-# COMBDLY: Hardcaml emits '<=' inside its 'always @*' case muxes, which acts
-# as '='. src/sram_bb.v declares the SRAM macro as a black box.
-verilator --lint-only -Wall -Wno-DECLFILENAME -Wno-UNUSEDSIGNAL -Wno-COMBDLY \
-  --top-module tt_um_vignesh_nagarajan_vn_chameleon src/chameleon.v src/sram_bb.v
-
-step "cocotb (RTL)"
-(cd test && rm -f results.xml && make -s > sim_build.log 2>&1) || true
-if ! python -m cocotb_tools.check_results test/results.xml; then
-  tail -40 test/sim_build.log
-  exit 1
+if [ "$NO_OCAML" != 1 ]; then
+  step "Verilog for lockstep and formal"
+  mkdir -p test/lockstep/gen formal/build
+  for target in engine_block engine_core engine_fifo lane crossbar host_spi; do
+    (cd hw && dune exec --no-print-directory ./bin/generate.exe "$target") \
+      > "formal/build/$target.v"
+  done
+  cp formal/build/engine_block.v formal/build/engine_core.v test/lockstep/gen/
 fi
 
-if [ -d tools/chameleon ]; then
-  step "Python tests"
-  python -m pytest -q tools
-fi
-
-if [ -d demos/usb/tests ]; then
-  step "H1 USB demo tests"
-  python -m pytest -q demos/usb/tests
-fi
-
+# COMBDLY is off in the lint: Hardcaml emits '<=' inside its 'always @*' case
+# muxes, which acts as '='. src/sram_bb.v declares the SRAM macro as a black box.
+step "lint, chip tests, Python tests, H1 tests, lockstep, formal"
 if [ "$NO_OCAML" = 1 ]; then
-  skip "lockstep"
-  skip "formal"
+  python scripts/check_jobs.py --no-ocaml --jobs "${CHECK_JOBS:-$(nproc)}"
   echo
   echo "check.sh: passed, but without the OCaml steps (not a full check)"
   exit 0
 fi
-
-if [ -d test/lockstep ]; then
-  step "lockstep (RTL engine block against the golden model)"
-  bash scripts/lockstep.sh
-fi
-
-if [ -d formal ]; then
-  step "formal (SymbiYosys)"
-  bash scripts/formal.sh
-fi
+python scripts/check_jobs.py --jobs "${CHECK_JOBS:-$(nproc)}"
 
 echo
 echo "check.sh: all passed"

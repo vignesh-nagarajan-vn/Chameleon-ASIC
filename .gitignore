@@ -41,3 +41,5 @@ test/lockstep/results_core.xml
 test/lockstep/sim_build_core.log
 test/lockstep/sim_build_block.log
 test/lockstep/sim_build_block/
+.check/
+demos/video/out/

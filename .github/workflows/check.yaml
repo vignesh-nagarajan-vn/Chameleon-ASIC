@@ -1,0 +1,52 @@
+name: check
+
+# scripts/check.sh in full, on a clean machine: generated Verilog up to date,
+# expect tests, lint, chip tests, Python tests, lockstep, formal and the H1
+# tests. docs/evidence.md reads the summary this run uploads.
+on:
+  workflow_dispatch:
+  push:
+    branches: [main]
+    paths-ignore:
+      - 'docs/**'
+      - '*.md'
+
+permissions:
+  contents: read
+
+env:
+  OSS_CAD: https://github.com/YosysHQ/oss-cad-suite-build/releases/download/2026-12-21/oss-cad-suite-linux-x64-20261221.tgz
+
+jobs:
+  check:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 120
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          fetch-depth: 0
+      - uses: actions/setup-python@v7
+        with:
+          python-version: '3.11'
+      - run: |
+          sudo apt-get update -q
+          sudo apt-get install -y -q iverilog verilator
+          pip install -q -r test/requirements.txt hypothesis
+      - name: OSS CAD Suite (SymbiYosys and solvers)
+        run: |
+          curl -sSL "$OSS_CAD" | tar xz -C "$HOME"
+          # Last in PATH: cocotb and the lint use the system Icarus and Verilator.
+          echo "PATH=$PATH:$HOME/oss-cad-suite/bin" >> "$GITHUB_ENV"
+      - uses: ocaml/setup-ocaml@v3
+        with:
+          ocaml-compiler: 5.3.0
+      - run: opam install -y dune.3.25.0 hardcaml.v0.17.1 hardcaml_waveterm.v0.17.0 core.v0.17.2 core_unix.v0.17.1 ppx_jane.v0.17.0 ppx_expect.v0.17.3 ppx_hardcaml.v0.17.1
+      - run: opam exec -- bash scripts/check.sh
+      - name: Evidence page up to date
+        run: python scripts/evidence.py --check
+      - uses: actions/upload-artifact@v7
+        if: always()
+        with:
+          name: check-summary
+          path: .check/summary.json
+          include-hidden-files: true

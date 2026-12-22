@@ -1,0 +1,116 @@
+name: long lockstep
+
+# The RTL against the Python golden model, every clock, on random programs,
+# for much longer than the run in scripts/check.sh. Eight seeds on two tops
+# (the engine block, and the engine block with both lanes). A manual run
+# takes its first seed from the form. A scheduled run starts at a seed no
+# earlier scheduled run used. A mismatch fails its job and prints the seed
+# and scenario that reproduce it.
+on:
+  workflow_dispatch:
+    inputs:
+      first_seed:
+        description: First of eight seeds
+        default: '1'
+      programs:
+        description: Random programs per seed and top
+        default: '64'
+      clocks:
+        description: Clocks per program
+        default: '10000'
+  schedule:
+    - cron: '17 3 * * *'
+
+permissions:
+  contents: read
+
+env:
+  LOCKSTEP_PROGRAMS: ${{ inputs.programs || '64' }}
+  LOCKSTEP_CLOCKS: ${{ inputs.clocks || '10000' }}
+  FIRST_SEED: ${{ inputs.first_seed || '' }}
+
+jobs:
+  generate:
+    runs-on: ubuntu-24.04
+    outputs:
+      seeds: ${{ steps.seeds.outputs.seeds }}
+    steps:
+      - uses: actions/checkout@v7
+      - uses: ocaml/setup-ocaml@v3
+        with:
+          ocaml-compiler: 5.3.0
+      - run: opam install -y dune.3.25.0 hardcaml.v0.17.1 hardcaml_waveterm.v0.17.0 core.v0.17.2 core_unix.v0.17.1 ppx_jane.v0.17.0 ppx_expect.v0.17.3 ppx_hardcaml.v0.17.1
+      - name: Generate both tops and check src/chameleon.v
+        run: |
+          opam exec -- bash scripts/gen.sh --check
+          mkdir -p gen
+          cd hw
+          for top in engine_block engine_core; do
+            opam exec -- dune exec --no-print-directory ./bin/generate.exe $top > ../gen/$top.v
+          done
+      - uses: actions/upload-artifact@v7
+        with:
+          name: lockstep-verilog
+          path: gen/
+      - id: seeds
+        run: |
+          first=${FIRST_SEED:-$((1000 + 8 * GITHUB_RUN_NUMBER))}
+          echo "seeds=[$(seq -s, "$first" $((first + 7)))]" >> "$GITHUB_OUTPUT"
+
+  lockstep:
+    needs: generate
+    runs-on: ubuntu-24.04
+    timeout-minutes: 120
+    strategy:
+      fail-fast: false
+      matrix:
+        top: [block, core]
+        seed: ${{ fromJSON(needs.generate.outputs.seeds) }}
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-python@v7
+        with:
+          python-version: '3.11'
+      - run: sudo apt-get update -q && sudo apt-get install -y -q iverilog
+      - run: pip install -q -r test/requirements.txt
+      - uses: actions/download-artifact@v7
+        with:
+          name: lockstep-verilog
+          path: test/lockstep/gen
+      - name: Random lockstep
+        env:
+          LOCKSTEP_TOP: ${{ matrix.top }}
+          LOCKSTEP_SEED: ${{ matrix.seed }}
+          COCOTB_TEST_FILTER: lockstep_random
+        run: |
+          cd test/lockstep
+          make -s FST=-none COCOTB_RESULTS_FILE=results.xml > run.log 2>&1 || true
+          grep -E 'lockstep random|opcodes|lane coverage|reproduce|Mismatch' run.log || tail -40 run.log
+          python -m cocotb_tools.check_results results.xml
+          grep -oE 'lockstep random: seed [0-9]+, [0-9]+ scenarios x [0-9]+ clocks clean' run.log \
+            | sed "s/^/${{ matrix.top }} /" > clean.txt
+          test -s clean.txt
+      - uses: actions/upload-artifact@v7
+        with:
+          name: clean-${{ matrix.top }}-${{ matrix.seed }}
+          path: test/lockstep/clean.txt
+
+  summary:
+    needs: lockstep
+    if: always()
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/download-artifact@v7
+        with:
+          pattern: clean-*
+          path: clean
+      - name: Clocks compared
+        run: |
+          cat clean/*/clean.txt | sort > clean.txt
+          awk '{ n += $6 * $9; print }
+            END { printf "\n%d clean runs, %d clocks compared\n", NR, n }' \
+            clean.txt | tee -a "$GITHUB_STEP_SUMMARY"
+      - uses: actions/upload-artifact@v7
+        with:
+          name: lockstep-summary
+          path: clean.txt
