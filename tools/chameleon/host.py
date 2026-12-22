@@ -368,3 +368,31 @@ def i2c_transfer_result(word):
     """i2c_transfer RX word -> (byte, acked): the 8 SDA bits seen and
     whether the ninth bit was low (ACK)."""
     return (word >> 1) & 0xFF, not word & 1
+
+
+# programs/10base_t/eth10_rx.cham. The fall at the end of TP_IDL decodes as
+# one more 0 bit, so CRC_OK compares with the CRC-32 residue 0xC704DD7B fed
+# one 0 bit.
+ETH10_RX_RESIDUE = 0x8AC8A741
+
+
+def eth10_rx_lane_regs():
+    """(offset, word) pairs for the lane eth10_rx runs on (lane 1)."""
+    return [(L_DIV, 0x2FF), (L_CTRL, lane_ctrl(32)), (L_SYNC, lane_sync(0xAAAB, 16))] + \
+        lane_crc_preset('a', 32, 0x04C11DB7, 0xFFFFFFFF, 0xFFFFFFFF, ETH10_RX_RESIDUE)
+
+
+def eth10_rx_buffer(base, words):
+    """eth10_rx TX word that hands the program a free buffer. A 1518-byte
+    frame needs 380 words."""
+    _check('buffer end', base + words, PM_WORDS + 1)
+    return base | (base + words) << 16
+
+
+def eth10_rx_frame(word, base):
+    """eth10_rx RX word -> (bytes stored with the FCS, fcs_ok, too_long) for
+    a frame in the buffer at `base`."""
+    extra = word >> 16 & 7
+    too_long = extra == 4
+    length = 4 * ((word & 0xFFFF) - base) + (0 if too_long else extra)
+    return length, bool(word >> 31) and not too_long, too_long

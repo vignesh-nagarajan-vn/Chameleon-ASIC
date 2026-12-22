@@ -1,0 +1,111 @@
+; 10BASE-T receive (IEEE 802.3 clause 14) through lane 1, after the RTL
+; freeze in firmware only.
+; Clock recovery: IDLE_BITS = 0 keeps RX_IDLE at 1, so every edge restarts
+; the DPLL phase (architecture.md 4.5). LDIV = 2.996 (0x2FF) then samples
+; 1, 4 and 7 clocks after an edge: 2 to 4 clocks between edges read as one
+; half bit, 5 or more as two. No phase error builds up along a frame.
+; The frame goes to a buffer in program memory, because the host SPI is
+; slower than the line.
+; Host words (TX FIFO), one per free buffer: 15:0 first word address,
+;   31:16 address after the last word. Taken when a frame arrives; without
+;   one the frame is dropped and counted.
+; RX FIFO, one word per frame: 15:0 address after the last full word,
+;   18:16 bytes in the next word (0 to 3; 4 means the buffer was too small),
+;   31:24 lane status (bit 31 CRC_OK).
+; The frame is stored from the destination address to the FCS, first byte in
+; bits 7:0.
+; Lane registers: LDIV 0x2FF, SYNC 0xAAAB on 16 bits (preamble and SFD),
+; CTRL width 32 with IDLE_BITS 0, CRC-32. The fall at the end of TP_IDL
+; decodes as one more 0 bit, so CRC_RESIDUE is the CRC-32 residue fed one 0
+; bit (host.ETH10_RX_RESIDUE).
+; Pins: receive pair on lane 1 rx_p and on engine input 0, low when the line
+; is quiet. Config: IN_RIGHT = 1, OUT_RIGHT = 1, no autopush, DIV 1.0.
+.program eth10_rx
+    lane sel 1
+    lane mode 0x14A           ; rx_en, crc_rx, Manchester (0 = high, low), sync
+    set x, 24                 ; every timeout is 24 slots (1.6 us)
+    mov tmo, x
+.wrap_target
+quiet:
+    wait 1 pin 0 timeout      ; no high level for 1.6 us
+    jmp !t, quiet
+    lane rx arm
+    lane crc reset rx         ; not fed before the SFD
+idle:
+    wait 1 pin 0              ; link pulse or preamble
+    nop [2]
+    wait 1 pin 0 timeout
+    jmp !t, frame
+    ld x, [pulses]            ; a lone pulse of up to 200 ns
+    add x, 1
+    st x, [pulses]
+    st cycles, [pulse_time]
+    jmp idle
+frame:
+    set y, 4                  ; look for the SFD for about 8 us
+hunt:
+    wait 1 lane 3 timeout
+    jmp !t, synced
+    jmp y--, hunt
+    ld x, [no_sfd]
+    add x, 1
+    st x, [no_sfd]
+    jmp quiet
+synced:
+    pull noblock
+    jmp osre, drop
+    out y, 16                 ; write address
+    out x, 16                 ; end of the buffer
+word:                         ; 48 slots per word on the line
+    wait 1 lane 2 timeout
+    jmp t, end0
+    in lane, 8
+    wait 1 lane 2 timeout
+    jmp t, end1
+    in lane, 8
+    wait 1 lane 2 timeout
+    jmp t, end2
+    in lane, 8
+    wait 1 lane 2 timeout
+    jmp t, end3
+    in lane, 8
+    st isr, [y++ + 0]
+    jmp x!=y, word
+    set x, 4                  ; buffer full
+    jmp report
+drop:
+    ld x, [dropped]
+    add x, 1
+    st x, [dropped]
+    jmp quiet
+end0:
+    set x, 0
+    jmp report
+end1:
+    set x, 1
+    in null, 16
+    jmp partial
+end2:
+    set x, 2
+    in null, 8
+    jmp partial
+end3:
+    set x, 3
+partial:
+    in null, 8
+    st isr, [y + 0]
+report:
+    in y, 16
+    in x, 8
+    mov x, lane
+    in x, 8
+    push block
+.wrap
+pulses:                       ; link pulses seen (16 bits)
+    .word 0
+pulse_time:                   ; CYCLES at the last one
+    .word 0
+no_sfd:                       ; activity without an SFD
+    .word 0
+dropped:                      ; frames that found no free buffer
+    .word 0
