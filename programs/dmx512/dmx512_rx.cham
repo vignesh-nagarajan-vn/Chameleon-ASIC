@@ -1,0 +1,51 @@
+; DMX512-A receiver, ANSI E1.11. Sealed list #13.
+; Pin: data on engine input 0, 1 = mark. One tick is 1 us (DIV 15.0).
+; A packet starts with a break of 88 us or more and a mark of 8 us or more.
+; Nothing is reported before the first one.
+; RX words: byte in bits 7:0, bit 8 = framing error (a stop bit at 0), slot
+; number in bits 18:9; slot 0 is the start code. After a framing error the
+; receiver drops the rest of the packet and waits for the next break.
+; The host reads one word per 44 us. A word that finds the FIFO full is lost
+; and sets RX_OVERFLOW.
+; Config: IN_RIGHT = 1, IN_BASE = 0.
+.program dmx512_rx
+.wrap_target
+search:                       ; a low of 88 us from here is a break
+    wait 1 pin 0
+low:
+    wait 0 pin 0
+    set x, 83
+    mov tmo, x
+    wait 1 pin 0 timeout
+    jmp !t, low
+broken:                       ; low for 87 us and still low
+    wait 1 pin 0 [5]
+    jmp !pin 0, low           ; the mark after break lasts 8 us or more
+    set y, 0xFFFE             ; Y = 2 x slot number
+slot:
+    wait 0 pin 0              ; start bit at tick t
+    set x, 7
+    add y, 2 [3]
+bit:
+    in pins, 1 [2]            ; t + 6 and every 4 ticks
+    jmp x--, bit
+    jmp !pin 0, stop_low      ; first stop bit at t + 38
+    in y, 24
+    push noblock
+    jmp slot                  ; waits from t + 42; the fastest slot is 43.1 us
+stop_low:
+    in null, 24               ; byte to bits 7:0
+    mov x, isr
+    cmp x, 0
+    jmp !z, bad
+    set x, 41                 ; 87 us from the start bit
+    mov tmo, x
+    wait 1 pin 0 timeout
+    set x, 0
+    jmp t, broken
+bad:
+    or y, 1
+    in x, 8
+    in y, 24
+    push noblock
+.wrap

@@ -1,5 +1,8 @@
 {
  "morse": {
   "roles": "sender, receiver; tested at 33 333 times 20 words per minute (sender) and up to 30 000 times (receiver)"
+ },
+ "dmx512": {
+  "roles": "controller, receiver"
  }
 }
