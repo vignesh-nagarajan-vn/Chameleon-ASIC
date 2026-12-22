@@ -57,3 +57,7 @@ F2 and F4 illustrate the accepted ISA v1.4 specification. The layout and traces 
 | [Verification flow](verification.svg) | [PLAN section 7](../PLAN.md), [ai-log.md](../ai-log.md) rulings, [mutation.md](../mutation.md) |
 | [Playground](playground.png) | Screenshot of the I2C example after a full run in Chromium, from `playground/site.py` output |
 
+## Lane reuse
+
+[lane_matrix.py](../../scripts/lane_matrix.py) draws [Lane reuse](lane-matrix.svg) from the assembled programs and the lane registers that the chip tests write. The table is in [lane-matrix.md](../lane-matrix.md). `python scripts/lane_matrix.py` rebuilds both, and `tools/tests/test_lane_matrix.py` fails when they are stale.
+
