@@ -61,7 +61,7 @@ def usb(test):
         m = module('test_usb_chip')
         # sigrok reads the line on a stretched time axis, so that its fixed
         # 1.5 Mbit/s matches the faster line.
-        m.CLOCK_HZ *= m.BIT_CLOCKS / clocks
+        m.CLOCK_HZ *= clocks / m.BIT_CLOCKS
         m.BIT_CLOCKS = clocks
         await getattr(m, test).func(dut)
     return run

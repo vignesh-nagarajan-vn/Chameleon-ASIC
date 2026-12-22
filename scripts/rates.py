@@ -72,7 +72,7 @@ The derated runs do not model everything:
 - These are simulations of the RTL. They are not silicon measurements.
 """
 
-MIDDLE = """An empty row is a program that has no entry in the sweep yet.
+MIDDLE = """A row without numbers is a program that has no entry in the sweep.
 "Lowest setting" means the divider or the bus model has no faster setting.
 For a controller the rate is the most common clock period seen at the pin.
 
@@ -84,7 +84,13 @@ check by the same factor. It shows how much time the program has left."""
 
 LAST = """The second table changes the rate and leaves the time axis alone. It shows the
 rates that still meet the limits in the test. For the USB receiver the
-sender's rate moves and the chip stays at its nominal setting."""
+sender's rate moves and the chip stays at its nominal setting. The PS/2 test
+allows 1 us around a 30 us low time, so its range is the test's, not the
+standard's. The frame buffer test also needs a 280 us reset gap."""
+
+
+# Programs whose rate margin has its own report.
+CITED = {'10base_t/eth10_rx': 'eth10-rx-margin.md'}
 
 
 class Runner:
@@ -220,6 +226,9 @@ def main():
     args = ap.parse_args()
     if not args.render:
         sweep(args.entries)
+    else:                  # new programs get a row without a new sweep
+        data = json.loads(DATA.read_text())
+        DATA.write_text(json.dumps({**data, 'programs': programs()}, indent=1) + '\n')
     REPORT.write_text(render(json.loads(DATA.read_text())))
 
 
@@ -274,8 +283,9 @@ def render(data):
         out.append('| ' + ' | '.join(cells) + ' |')
     for p in listed:
         if p not in covered:
-            out.append(f'| `{p}` | no sweep is defined in `test/rate_sweep.py` '
-                       + '| | ' * 3 + '|')
+            why = (f'measured in [{CITED[p]}]({CITED[p]})' if p in CITED
+                   else 'no sweep is defined in `test/rate_sweep.py`')
+            out.append(f'| `{p}` | {why} |' + ' |' * 6)
     out += ['', MIDDLE, '',
             '| Program | Standard rate | Chip runs at | Fastest passing run, RTL only '
             '| Fastest passing run, derated for pads |',
