@@ -1,5 +1,5 @@
-; TLC5620 quad DAC, controller side (sealed list #9). Written from the
-; Texas Instruments TLC5620C datasheet, after the RTL freeze.
+; TLC5620 quad DAC, controller side (sealed list #9). Checked against
+; the Texas Instruments TLC5620C datasheet. Written after the RTL freeze.
 ; Pins: CLK engine pin 0 (side-set), DATA 1, LOAD 2, LDAC 3, all driven.
 ; The DAC takes DATA on each falling CLK edge, 11 bits, MSB first:
 ; A1 A0 RNG D7..D0. LOAD low moves them to the selected register. While LDAC

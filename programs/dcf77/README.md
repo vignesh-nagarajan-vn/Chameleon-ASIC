@@ -2,8 +2,7 @@
 
 DCF77 time code (the demodulated pulse signal of the 77.5 kHz transmitter),
 both sides: time source (`dcf77_source.cham`) and receiver
-(`dcf77_receiver.cham`). Sealed list #25; decoder `dcf77`. Written from the
-time code that PTB publishes. Engine only.
+(`dcf77_receiver.cham`). Sealed list #25; decoder `dcf77`. Engine only.
 
 Each second starts with a pulse: 100 ms for a 0, 200 ms for a 1. The last
 second of a minute has no pulse. Seconds 0 to 58 carry the time of the next
@@ -74,3 +73,10 @@ ISA features used: `wait ticks`, timed waits, autopull, 60000 as a divider.
   waits, and marks the minute after that as bad.
 - The radio part (77.5 kHz carrier, amplitude and phase modulation) is outside
   the chip.
+
+Source: PTB, "DCF77 time code" (ptb.de), opened in this session after the
+programs were written from general knowledge. It confirms the pulse lengths, the
+parities, the zone and announcement bits, and the leap second. The positions of
+the BCD bits are only in a picture there, so they come from general knowledge
+and agree with sigrok. The limits of the receiver (40 ms, 148 ms, 1.35 s) are our
+own.

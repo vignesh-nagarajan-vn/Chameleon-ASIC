@@ -1,5 +1,6 @@
 ; AVR XMEGA Program and Debug Interface, programmer side (sealed list #33).
-; Written from the PDI chapter of Atmel's XMEGA manual, after the RTL freeze.
+; Checked against the PDI chapter of Atmel's XMEGA AU manual. Written after
+; the RTL freeze.
 ; Pins: PDI_CLK (the target's RESET) engine pin 0 (side-set), PDI_DATA engine
 ; pin 1 (out and in).
 ; At the start DATA goes high for 8 us with CLK high, then CLK runs without a

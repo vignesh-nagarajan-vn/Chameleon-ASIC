@@ -1,5 +1,6 @@
 ; DCF77 time code, sender side (sealed list #25): the demodulated pulse
-; signal. Written from the published PTB time code, after the RTL freeze.
+; signal. Checked against the time code page of PTB. Written after the
+; RTL freeze.
 ; Pin: engine pin 0 (side-set), high while the carrier is reduced.
 ; Each second starts with a pulse: 100 ms for a 0, 200 ms for a 1. The last
 ; second of the minute has no pulse.

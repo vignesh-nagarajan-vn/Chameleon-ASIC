@@ -31,8 +31,8 @@ def bcd(value, n):
 
 
 def minute_bits(t, summer=False, special=0, leap=False, leap_now=False):
-    """Seconds 0 to 58 (or 59) of the minute that announces time t, from the
-    published code table."""
+    """Seconds 0 to 58 (or 59) of the minute that announces time t, in the
+    order of the time code."""
     bits = [0] + [special >> k & 1 for k in range(14)]
     bits += [0, 0, int(summer), int(not summer), int(leap), 1]
     for group in (bcd(t.minute, 7), bcd(t.hour, 6),

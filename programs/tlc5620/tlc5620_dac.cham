@@ -1,6 +1,6 @@
 ; TLC5620 quad DAC, device side (sealed list #9): takes the frames a
-; controller sends and reports what the DAC would do. Written from the Texas
-; Instruments TLC5620C datasheet, after the RTL freeze.
+; controller sends and reports what the DAC would do. Checked against the
+; Texas Instruments TLC5620C datasheet. Written after the RTL freeze.
 ; Engine inputs: CLK 0, DATA 1, LOAD 2, LDAC 3. No outputs.
 ; RX words:
 ;   LOAD fell: a marker 1, then every bit since the last LOAD, then the pins

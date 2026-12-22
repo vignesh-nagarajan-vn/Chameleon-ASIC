@@ -2,7 +2,7 @@
 
 TI TLC5620 quad 8-bit DAC serial interface, both sides: controller
 (`tlc5620_controller.cham`) and DAC (`tlc5620_dac.cham`). Sealed list #9;
-decoder `tlc5620`. Written from the TLC5620C datasheet. Engine only.
+decoder `tlc5620`. Engine only.
 
 A command is 11 bits, MSB first: DAC select A1 A0, range RNG, D7 to D0. The
 DAC takes DATA on the falling edge of CLK. LOAD low writes the selected
@@ -72,3 +72,8 @@ bit in `ISR`.
   `RX_OVERFLOW` is set. At 1 MHz a host with a 5 MHz SPI must read all the
   time.
 - The program reports register values. The analog output needs a real DAC.
+
+Source: the TI TLC5620C/TLC5620I datasheet, opened in this session (the copy on
+mikrocontroller.net). The programs were first written from general knowledge.
+The time limits in the test come from its table of recommended operating
+conditions, and the behavior was compared with its text on the data interface.

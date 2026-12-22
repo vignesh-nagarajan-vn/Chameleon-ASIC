@@ -1,6 +1,6 @@
 ; AVR XMEGA Program and Debug Interface, target side (sealed list #33): the
-; physical layer of the device. Written from the PDI chapter of Atmel's XMEGA
-; manual, after the RTL freeze.
+; physical layer of the device. Checked against the PDI chapter of Atmel's XMEGA
+; AU manual. Written after the RTL freeze.
 ; Engine inputs: PDI_CLK 0, PDI_DATA 1. PDI_DATA is also engine pin 1.
 ; The link is on after 16 clocks with DATA high, and off when CLK stops for
 ; 100 us.

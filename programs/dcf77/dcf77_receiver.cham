@@ -1,5 +1,5 @@
-; DCF77 time code, receiver side (sealed list #25). Written from the
-; published PTB time code, after the RTL freeze.
+; DCF77 time code, receiver side (sealed list #25). Checked
+; against the time code page of PTB. Written after the RTL freeze.
 ; Engine input 0: the pulse signal, high while the carrier is reduced.
 ; A line that stays low for 1.35 s after a pulse marks the end of a minute. A
 ; pulse is read 148 ms after its start: high is a 1. A pulse that is over

@@ -66,7 +66,7 @@ async def load(dut, name, div):
 
 
 class Xmega:
-    """The device, from the XMEGA manual: enable sequence, frames, guard time
+    """The device, as in the XMEGA AU manual: enable sequence, frames, guard time
     and the eight instructions on a small memory. step() gets one bus sample
     and returns the level it drives on DATA, or None."""
 

@@ -64,3 +64,9 @@ the word in `ISR`.
 - The other caliper format (two groups of 23 bits at 77 kHz) is not covered.
 - The reader takes a sample every 17 us. For a faster instrument, use a
   smaller `DIV`; the 2 ms limit becomes shorter with it.
+
+Source: no specification exists that we know of. The format comes from the pages
+of two GitHub projects, dave-herbert/DialIndicator and
+thisisdibbo/DialIndicatorReader. The packet and quiet times also come from a
+NerdKits forum thread. All were opened in this session. The time of a single bit
+(272 us) is our own choice: it fits 605 us between groups and 8.5 ms per packet.

@@ -2,8 +2,7 @@
 
 Atmel AVR XMEGA Program and Debug Interface (PDI), both sides: programmer
 (`pdi_programmer.cham`) and the target's physical layer (`pdi_target.cham`).
-Sealed list #33; decoder `avr_pdi`. Written from the PDI chapter of the XMEGA
-manual. Engine only.
+Sealed list #33; decoder `avr_pdi`. Engine only.
 
 PDI has a clock, PDI_CLK, on the target's RESET pin, and one data line for both
 directions. A frame has 12 bits: start 0, 8 data bits LSB first, even parity,
@@ -81,7 +80,13 @@ ISA features used: `jmp txe` to keep CLK running, side-set, timed edge waits,
   3.75 MHz is its upper bound.
 - The target does not run instructions itself, and has no guard time setting.
   The time of its answer depends on the host. It does not detect collisions.
+- The target drives DATA for the whole answer. A real XMEGA drives it only when
+  the bit changes and leaves the rest to its bus keeper.
 - Sigrok takes a BREAK after 11 zeros and the twelfth zero for a start bit. It
   then shows one broken frame. Send at least 11 idle bits after the last BREAK
   if sigrok must read what follows. The device does not need them.
 - PDI over JTAG is not covered.
+
+Source: Atmel XMEGA AU manual, 8331F, chapter 32, opened in this session after
+the programs were written from general knowledge. It confirms the enable
+sequence, the frame, BREAK, the clock edges, the guard times and the key.
