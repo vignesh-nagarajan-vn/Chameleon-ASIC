@@ -135,7 +135,9 @@ async def chip_indep_uart_rx(dut):
                 items.append((rng.choice([0, 0xFF, 0x80, rng.randrange(256)]), int(not bad),
                               rng.randrange(0, 30) if bad else 0,
                               rng.uniform(1.5, 9) if bad or rng.random() < 0.3 else 0))
-                if baud > 5e5 and len(items) % 2 == 0:       # the host's SPI is slower
+                # The host's SPI needs 26 us for a word. A full RX FIFO stalls the
+                # receiver, and the next byte is then sampled late (README).
+                if baud >= 5e5 and len(items) % (3 if baud == 5e5 else 2) == 0:
                     items[-1] = (*items[-1][:3], 60 + rng.random())
 
             async def collect():
@@ -147,8 +149,8 @@ async def chip_indep_uart_rx(dut):
 
 @cocotb.test(skip=GATES or SHORT)
 async def chip_indep_uart_rx_rates(dut):
-    """How far off a sender can be, at 16 phases of the start edge. The README
-    names 1%; what works beyond that is reported."""
+    """How far off a sender can be, at 16 or more phases of the start edge. The
+    README names 1%; what works beyond that is reported."""
     rng = seeded(dut, 'uart_rx_rates')
     spi = await reset(dut)
     d = div(500_000, 4)
@@ -164,9 +166,10 @@ async def chip_indep_uart_rx_rates(dut):
     for off in [x / 2 for x in range(-10, 15)]:
         bit = 16 * d / 256 * CLOCK_PS / (1 + off / 100)
         items = []
-        for k in range(16):
-            items.append((rng.choice([0x00, 0x7F, 0x80, 0xFF, 0x55, 0xAA]), 1, 0,
-                          12 + (k + rng.random()) / 16))
+        n = max(16, cases(16))
+        for k in range(n):
+            # A fast sender shows in the last data bit, a slow one in the stop bit.
+            items.append((rng.choice([0x00, 0x7F]), 1, 0, 12 + (k + rng.random()) / n))
         if await listen(wire, rng, collect, items, bit) == [b for b, *_ in items]:
             good.append(off)
     dut._log.info('sender offsets that work, percent: %s', good)

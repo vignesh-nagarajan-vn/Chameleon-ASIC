@@ -9,6 +9,11 @@ Bit timing at a 125 ns tick: a 0 is 375 ns high and 875 ns low, a 1 is
 (T0H 400 ns, T1H 800 ns, each +-150 ns). The fractional divider gives ticks
 of 7 or 8 clocks, so each edge moves by at most one 16.7 ns clock.
 
+Setup of `ws2812.cham`: `DIV = 0x1E0`, `OUT_RIGHT = 0`, `AUTOPULL = 1`,
+`PULL_BITS = 32` and `SIDE_BASE` at the data pin. Each TX word holds 4 bytes in
+GRB order, first byte in 31:24, so 3 words are 4 LEDs. The line rests low while
+the TX FIFO is empty, which ends the frame after the reset time.
+
 The chip test `test/test_ws2812_chip.py` sends four LEDs, decodes the line by
 pulse width, and checks every high time and bit period against the
 datasheet windows.

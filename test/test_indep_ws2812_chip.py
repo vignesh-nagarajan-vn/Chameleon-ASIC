@@ -5,8 +5,8 @@ and the README without seeing the programs or their first tests."""
 import cocotb
 from cocotb.triggers import Timer, ValueChange
 
-from indep import (GATES, cases, host, load, now_ps, program, reset, seeded, spawn,
-                   start)
+from indep import (GATES, cases, host, load, now_ps, program, push, reset, seeded,
+                   spawn, start)
 
 E = 1
 PIN = 2                           # uo_out bit
@@ -106,3 +106,25 @@ async def chip_indep_ws2812_framebuffer(dut):
     assert min(led.gaps[1:]) >= 280 * US, led.gaps
     dut._log.info('high times ns %s, longest period %d ns, gaps from %d us', led.widths,
                   max(led.periods) // 1000, min(led.gaps[1:]) // US)
+
+
+@cocotb.test(skip=GATES)
+async def chip_indep_ws2812(dut):
+    """Random GRB bytes from the TX FIFO, bit 31 first, with random pauses
+    long enough to end a frame."""
+    rng = seeded(dut, 'ws2812')
+    spi = await setup(dut, program('ws2812/ws2812.cham'), autopull=True)
+    await start(spi, E)
+    await Timer(60, 'us')
+    led = Led(dut)
+    want = []
+    for _ in range(cases(8)):
+        words = [rng.choice([0, 0xFFFFFFFF, rng.getrandbits(32)])
+                 for _ in range(3 * rng.randrange(1, 4))]
+        for w in words:
+            await push(spi, E, w)
+        want.append(b''.join(w.to_bytes(4, 'big') for w in words))
+        await Timer(140 + rng.randrange(300), 'us')
+    got = [led.data(k) for k in range(len(led.frames)) if led.frames[k]]
+    assert got == want, ([g.hex() for g in got], [w.hex() for w in want])
+    assert not led.faults, led.faults[:5]
