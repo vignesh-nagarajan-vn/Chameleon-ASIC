@@ -141,14 +141,14 @@ async def run_uart(dut, spi, baud, data):
 
 
 @cocotb.test(skip=oracle is None)
-async def chip_uart_tx_sigrok(dut):
+async def chip_uart_tx_sigrok(dut, runs=None):
     """uart_tx loaded over SPI into the SRAM macro: sigrok decodes the bytes
     pushed into the TX FIFO at 1 Mbaud and 115200 baud."""
     spi = await reset(dut)
-    runs = [(1_000_000, [0x55, 0x00, 0xFF, 0xA3, 0x3C])]
-    if not GATES:  # 115200 baud is slow at gate level; the RTL run covers it
-        runs.append((115_200, [0x48, 0x69, 0x0A]))
-    for baud, data in runs:
+    todo = runs or [(1_000_000, [0x55, 0x00, 0xFF, 0xA3, 0x3C])]
+    if not GATES and runs is None:  # 115200 baud is slow at gate level; the RTL run covers it
+        todo.append((115_200, [0x48, 0x69, 0x0A]))
+    for baud, data in todo:
         line = await run_uart(dut, spi, baud, data)
         got = oracle.uart_bytes(line, CLOCK_HZ, baud)
         assert got == data, '%d baud: sigrok decoded %s' % (baud, [hex(b) for b in got])

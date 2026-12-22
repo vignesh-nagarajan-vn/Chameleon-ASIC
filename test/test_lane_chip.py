@@ -46,8 +46,8 @@ async def chip_lane_registers(dut):
 
 
 @cocotb.test()
-async def chip_lane_uart_loop(dut):
-    spi, tx, rx = await setup(dut)
+async def chip_lane_uart_loop(dut, bit_clocks=BIT_CLOCKS):
+    spi, tx, rx = await setup(dut, bit_clocks)
     line = []
 
     async def wire():
@@ -65,16 +65,16 @@ async def chip_lane_uart_loop(dut):
     await spi.write(host.engine_addr(0, host.CFG0), host.cfg_words(tx.config(), 0x100))
     await spi.write(host.engine_addr(1, host.CONTROL), [host.CTRL_START])
     await spi.write(host.engine_addr(0, host.CONTROL), [host.CTRL_START])
-    await ClockCycles(dut.clk, 4 * BIT_CLOCKS)
+    await ClockCycles(dut.clk, 4 * bit_clocks)
     assert line[-1] == 1, 'idle line is high'
 
     data = [0xA5, 0x00]
     await spi.write(host.engine_addr(0, host.TX_FIFO), [(1 << 9) | (b << 1) for b in data])
-    await ClockCycles(dut.clk, (10 * len(data) + 4) * BIT_CLOCKS)
+    await ClockCycles(dut.clk, (10 * len(data) + 4) * bit_clocks)
     status = (await spi.read(host.engine_addr(1, host.FIFO_STATUS)))[0]
     assert (status >> 2) & 3 == len(data), hex(status)
     got = await spi.read(host.engine_addr(1, host.RX_FIFO), len(data))
     assert [w & 0xFF for w in got] == data, [hex(w) for w in got]
     if oracle is not None:
-        assert oracle.uart_bytes(line, CLOCK_HZ, CLOCK_HZ / BIT_CLOCKS) == data
+        assert oracle.uart_bytes(line, CLOCK_HZ, CLOCK_HZ / bit_clocks) == data
     wiring.cancel()

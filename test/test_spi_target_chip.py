@@ -10,7 +10,7 @@ from chameleon import asm, host
 
 
 @cocotb.test()
-async def chip_spi_target(dut):
+async def chip_spi_target(dut, half=80):
     spi = await reset(dut)
     spi._pin(3, 1)  # CS_N idle
     program = asm.assemble_file(os.path.join(ROOT, 'programs', 'spi_target',
@@ -44,12 +44,12 @@ async def chip_spi_target(dut):
         for bit in range(7, -1, -1):
             spi._pin(1, (byte >> bit) & 1)
             spi._pin(0, 0)
-            await ClockCycles(dut.clk, 80)
-            spi._pin(0, 1)
-            await ClockCycles(dut.clk, 40)
+            await ClockCycles(dut.clk, half)
+            # A mode 0 controller samples MISO at the rising edge.
             assert int(dut.uio_oe.value) & 4
             result = (result << 1) | ((int(dut.uio_out.value) >> 2) & 1)
-            await ClockCycles(dut.clk, 40)
+            spi._pin(0, 1)
+            await ClockCycles(dut.clk, half)
         spi._pin(0, 0)
         await ClockCycles(dut.clk, 80)
         spi._pin(3, 1)

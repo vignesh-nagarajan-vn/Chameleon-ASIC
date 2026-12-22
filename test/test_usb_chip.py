@@ -115,7 +115,7 @@ def usb_ls_symbols(pid, data, bad_crc=False):
 
 
 @cocotb.test()
-async def chip_usb_ls_rx(dut):
+async def chip_usb_ls_rx(dut, period=1.01):
     """Lane 1 receives packets driven on ui_in[0] (D-) and ui_in[1] (D+): a
     good DATA1 packet, then one with a wrong CRC. The lane recovers the
     clock, decodes NRZI, destuffs and checks the CRC16."""
@@ -163,8 +163,8 @@ async def chip_usb_ls_rx(dut):
     pid_data1 = 0x4B
     crc = crc16_usb(data)
     packet = [pid_data1] + data + [crc & 0xFF, crc >> 8]
-    # A sender 1% slow, so the DPLL has to track it.
-    await send(usb_ls_symbols(pid_data1, data), BIT_CLOCKS * 1.01)
+    # A sender 1% slow by default, so the DPLL has to track it.
+    await send(usb_ls_symbols(pid_data1, data), BIT_CLOCKS * period)
     await ClockCycles(dut.clk, 4 * BIT_CLOCKS)
     words = await read_words(3)
     assert words[0] == int.from_bytes(bytes(packet[:4]), 'big'), [hex(w) for w in words]

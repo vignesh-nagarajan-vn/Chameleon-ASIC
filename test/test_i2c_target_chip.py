@@ -82,7 +82,7 @@ async def chip_i2c_target(dut):
 
 
 @cocotb.test()
-async def chip_i2c_target_register_read(dut):
+async def chip_i2c_target_register_read(dut, half=80):
     """Write a register pointer, then a repeated START and a three-byte read.
     The target asks the host for bytes with RX word 0x200 and holds SCL low
     until they arrive. The controller is a bus model from the I2C spec."""
@@ -100,7 +100,7 @@ async def chip_i2c_target_register_read(dut):
            ('start',), ('write', 0xa1), ('read', True), ('read', True),
            ('read', False), ('stop',),
            ('start',), ('write', 0xa6), ('write', 0x00), ('stop',)]
-    ctrl = Controller(ops, half=80)
+    ctrl = Controller(ops, half=half)
     samples = []
     held = [0]
 

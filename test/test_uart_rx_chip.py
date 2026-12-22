@@ -44,7 +44,7 @@ def frame(byte, stop=1):
 
 
 @cocotb.test()
-async def chip_uart_rx_framing_error(dut):
+async def chip_uart_rx_framing_error(dut, bit_clocks=60):
     """A low stop bit sets bit 8 of the RX word; a break gives one such word.
     The sigrok uart decoder, which shares no code with the program, must
     flag the same frames as invalid."""
@@ -53,13 +53,13 @@ async def chip_uart_rx_framing_error(dut):
     program = asm.assemble_file(os.path.join(ROOT, 'programs', 'uart_rx',
                                              'uart_rx.cham'))[0]
     await spi.write(program.base, program.words)
-    cfg = host.cfg_words(program.config(), 0x3c0, in_base=0, in_right=True,
+    cfg = host.cfg_words(program.config(), bit_clocks * 16,  # 4 ticks a bit
+                         in_base=0, in_right=True,
                          autopush=True, push_bits=32)
     await spi.write(host.engine_addr(0, host.CFG0), cfg)
     await spi.write(host.engine_addr(0, host.CONTROL), [host.CTRL_START])
     await ClockCycles(dut.clk, 120)
 
-    bit_clocks = 60  # 1 Mbaud
     line = []
     received = []
 
