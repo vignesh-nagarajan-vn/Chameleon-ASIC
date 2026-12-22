@@ -53,3 +53,7 @@ Limits:
 - A longer interval than 106.7 ms between frames is up to the host.
 - If the host does not read, the receiver waits with a full FIFO and misses
   frames. The two words of a frame always stay together.
+
+Source: no Philips document was opened in this session. The format and times
+are from general knowledge. The sigrok decoder, read for its options and
+output, has the same bit time of 0.889 ms.

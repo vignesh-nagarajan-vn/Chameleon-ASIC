@@ -2,7 +2,7 @@
 #19), at 230.4 kbit/s, 12 times the usual 19.2 kbit/s.
 
 The bus is modelled as a transceiver gives it: a wired AND of the chip's TXD
-and a second node written here from ISO 17987. The listed sigrok decoder (on
+and a second node written here (rules: see Source in programs/lin/README.md). The listed sigrok decoder (on
 the uart decoder) reads every frame on the bus."""
 
 import os

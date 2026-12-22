@@ -74,7 +74,7 @@ def runs(samples):
 
 
 def waveform(bits, count):
-    """(level, T) pairs of one frame, from the SIRC description."""
+    """(level, T) pairs of one frame in SIRC form."""
     out = [(0, 4), (1, 1)]
     for i in range(count):
         out += [(0, 2 if bits >> i & 1 else 1), (1, 1)]

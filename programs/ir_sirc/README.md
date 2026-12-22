@@ -46,3 +46,7 @@ Limits:
   chip or a second engine.
 - The receiver reports repeats as separate frames.
 - A receiver whose host does not read drops words and sets `RX_OVERFLOW`.
+
+Source: no Sony document was opened in this session. The format and times are
+from general knowledge. The sigrok decoder, read for its options and output,
+has the same 2400, 1200 and 600 us.

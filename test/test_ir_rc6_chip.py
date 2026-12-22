@@ -75,7 +75,7 @@ def decoded(samples):
 
 
 def waveform(mode, toggle, data, count):
-    """(level, t) pairs of one frame, from the RC-6 description, with equal
+    """(level, t) pairs of one frame in RC-6 form, with equal
     neighbours joined."""
     halves = [(0, 6), (1, 2)]
     bits = [(1, 1)] + [(mode >> i & 1, 1) for i in (2, 1, 0)] + [(toggle, 2)]

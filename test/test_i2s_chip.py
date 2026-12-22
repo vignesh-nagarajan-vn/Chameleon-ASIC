@@ -1,8 +1,8 @@
 """I2S controller and target through the Tiny Tapeout pins (sealed list #11).
 
 The listed sigrok decoder reads every word the chip sends. A second device
-in this file, written from the Philips I2S bus specification, supplies the
-other direction, and the specification's timing is checked on the pins."""
+in this file supplies the other direction, and the bus timing is checked on
+the pins. Rules and limits: see Source in programs/i2s/README.md."""
 
 import os
 import random

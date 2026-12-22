@@ -53,3 +53,6 @@ Limits:
   the 0.8 T output delay of the specification up to an SCK of 1.38 MHz.
 - With slots longer than 32 bits the target keeps the last 32 bits, not the
   first.
+
+Source: the Philips I2S bus specification, not opened in this session. The framing
+and the timing limits (0.35 T, 0.8 T) are from general knowledge of it.

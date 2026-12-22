@@ -31,7 +31,8 @@ sends the 4 bytes at `0x340`. The TX word `0x11` then starts the frame.
 
 Tested at 230.4 kbit/s, 12 times the nominal 19.2 kbit/s, in
 [test_lin_chip.py](../../test/test_lin_chip.py). The second node on the wire is
-written from the standard, and its bit rate is 1.5% off in each direction.
+written in the test and shares no code with the program. Its bit rate is 1.5%
+off in each direction.
 
 - Commander: two headers queued together, data from the chip, data from the
   other node, a frame nobody answers, and a diagnostic frame. The break is at
@@ -59,3 +60,7 @@ Limits:
 - Wake-up signals, sleep and schedule tables are for the host.
 - The host must not change a buffer while its frame
   is on the bus.
+
+Source: ISO 17987 and the LIN 2.x specification, not opened in this session. The
+frame, the ID parity, the checksums and the break and time limits are from
+general knowledge of them.
