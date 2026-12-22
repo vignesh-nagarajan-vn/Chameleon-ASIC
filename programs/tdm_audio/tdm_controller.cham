@@ -1,0 +1,50 @@
+; TDM audio controller, both directions at once (DSP mode A framing): sealed
+; list #15, sigrok decoder `tdm_audio`.
+; Pins: BCLK 0, FS 1, DOUT 2 (outputs), DIN 3 (input).
+; Data and FS change when BCLK falls and are sampled when it rises. FS is high
+; for one bit clock, the one before the first bit of slot 0, so it covers the
+; last bit of the frame before.
+; Host words: 32 bits of the frame, first bit in bit 31, in both directions
+; (two 16-bit slots, or one of 32). A frame is 1 or more words: the operand of
+; the `set y` at label `frame` is the number of words minus 1.
+; BCLK never stops: a missing TX word is sent as 0, and an RX word that the
+; host does not take in time is dropped with RX_OVERFLOW set.
+; Config: OUT_RIGHT = 0, IN_RIGHT = 0, OUT_BASE = 2, IN_BASE = 3, SIDE_BASE = 0.
+; Four ticks for each bit: DIV = 60e6 / (16 x BCLK).
+.program tdm_controller
+.side_set 2
+    set pins, 0b0111, 0 side 0
+    set pindirs, 0b0111, 0b0111 side 0
+    pull block side 0
+    nop side 0b10 [1]               ; FS before the first frame
+    nop side 0b11
+    jmp frame side 0b11
+.wrap_target
+second:                             ; bit 1 of the word
+    out pins, 1 side 0
+    set x, 27 side 0
+    in pins, 1 side 1 [1]
+bit:                                ; bits 2 to 29
+    out pins, 1 side 0 [1]
+    in pins, 1 side 1
+    jmp x--, bit side 1
+    out pins, 1 side 0 [1]          ; bit 30
+    in pins, 1 side 1
+    jmp y--, more side 1
+    out pins, 1 side 0b10           ; last bit of the frame
+    pull noblock side 0b10
+    in pins, 1 side 0b11
+    push noblock side 0b11
+frame:                              ; bit 0 of the first word
+    out pins, 1 side 0
+    set y, 3 side 0                 ; words in a frame - 1
+    in pins, 1 side 1 [1]
+.wrap
+more:                               ; last bit of an inner word
+    out pins, 1 side 0
+    pull noblock side 0
+    in pins, 1 side 1
+    push noblock side 1
+    out pins, 1 side 0 [1]          ; bit 0 of the next word
+    in pins, 1 side 1
+    jmp second side 1

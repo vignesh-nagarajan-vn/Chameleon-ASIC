@@ -1,0 +1,27 @@
+; DSI (Digital Serial Interface, lighting) controller: sends dimming levels.
+; Sealed list #31, sigrok decoder `dsi`. Frame (source in README): line
+; bits of 833 us; a start bit 1, 8 data bits MSB first, each sent as the bit
+; and then its complement, 4 stop bits 0. The line idles at 0.
+; Pin: DSI 0 (to the bus driver).
+; Host word: the level, 0 to 255, in 7:0. After the stop bits the program waits
+; 6 more line bits, the settling time of 5 ms.
+; Config: OUT_RIGHT = 0, PULL_BITS = 8. 8 ticks for each line bit:
+; DIV = 1562.5 (0x61A80).
+.program dsi_controller
+    set pins, 1, 0
+    set pindirs, 1, 1
+.wrap_target
+    pull block
+    set pins, 1, 1 [5]        ; start bit
+    set y, 7
+bit:
+    out x, 1
+    mov pins, x [6]
+    xor x, 1
+    mov pins, x [5]
+    jmp y--, bit
+    nop
+    set pins, 1, 0 [31]       ; 4 stop bits and the settling time
+    nop [31]
+    nop [15]
+.wrap

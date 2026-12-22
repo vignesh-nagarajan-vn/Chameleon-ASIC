@@ -1,0 +1,60 @@
+; AM230x / DHT22 sensor: answers a start pulse with the last reading that the
+; host gave. Sealed list #23, sigrok decoder `am230x`. Typical times of the
+; AM2302, see README.
+; Pin: SDA 0, open drain, as in am230x_host.
+; Host word: humidity in 0.1 % in 31:16, temperature in 0.1 C in 15:0 (bit 15
+; is the sign). The program adds the checksum. With no new word it sends the
+; last one again. RX: nothing.
+; Config: OUT_RIGHT = 0, IN_RIGHT = 0, IN_BASE = 0. One tick is 1 us: DIV = 15.0.
+.program am230x_sensor
+    set pins, 1, 0
+    set pindirs, 1, 0
+    set x, 500
+    mov tmo, x
+.wrap_target
+idle:
+    wait 1 pin 0
+    wait 0 pin 0
+    wait 1 pin 0 timeout      ; a start pulse is longer than 500 us
+    jmp !t, idle
+    wait 1 pin 0              ; the host lets go: answer after 30 us
+    pull noblock
+    jmp osre, repeat
+    st osr, [last]
+repeat:
+    ld osr, [last]
+    mov isr, osr
+    out x, 8                  ; checksum: the sum of the four bytes
+    out y, 8
+    add x, y
+    out y, 8
+    add x, y
+    out y, 8
+    add x, y
+    mov osr, isr
+    mov isr, x
+    in null, 24 [11]
+    set pindirs, 1, 1 [31]    ; response: 80 us low
+    nop [31]
+    nop [15]
+    set pindirs, 1, 0 [31]    ; 80 us high
+    nop [31]
+    set y, 39 [15]
+bit:
+    set pindirs, 1, 1 [31]    ; 50 us low
+    jmp !osre, more
+    mov osr, isr              ; 32 bits sent: the checksum is next
+more:
+    out x, 1 [16]
+    set pindirs, 1, 0 [23]    ; 26 us high for a 0
+    jmp !x, sent
+    nop [31]                  ; 70 us for a 1
+    nop [11]
+sent:
+    jmp y--, bit
+    set pindirs, 1, 1 [31]    ; end: 50 us low
+    nop [17]
+    set pindirs, 1, 0
+.wrap
+last:
+    .word 0

@@ -1,14 +1,6 @@
 {
-  "em4305": {
-    "roles": "reader (commands on a gated carrier) and tag (command receiver); tested at 60 times the nominal 125 kHz"
-  },
-  "cjtag": {
-    "roles": "probe and target adapter (OScan1), at 0.78 MHz mean TCKC"
-  },
-  "wiegand": {
-    "roles": "reader (26-bit, 34-bit and raw frames) and controller; tested at 100 times the nominal rate"
-  },
-  "sae_j1850_vpw": {
-    "roles": "node (transmitter with arbitration, receiver); tested at 15 times the nominal rate"
-  }
+  "microwire": {"roles": "controller, device (93C46 EEPROM)"},
+  "tdm_audio": {"roles": "controller, target (both full duplex)"},
+  "am230x": {"roles": "host, sensor (tested at 7.5 times the nominal rate)"},
+  "dsi": {"roles": "controller, gear (tested at 100 times the nominal rate)"}
 }
