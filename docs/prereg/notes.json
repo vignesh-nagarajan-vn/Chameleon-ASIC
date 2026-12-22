@@ -1,4 +1,5 @@
 {
   "tlc5620": {"roles": "controller and DAC (device side), 1 MHz CLK"},
-  "caliper": {"roles": "caliper and reader; tested at 200 times the nominal rate"}
+  "caliper": {"roles": "caliper and reader; tested at 200 times the nominal rate"},
+  "dcf77": {"roles": "time source and receiver; tested at 60000 times the nominal rate"}
 }
