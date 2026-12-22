@@ -1,0 +1,41 @@
+; WPC Qi packets, the side that sends (the power receiver): sealed list #3,
+; sigrok decoder `qi` (docs/prereg.md). 2 kbit/s differential bi-phase.
+; Pins: engine pin 0 is the modulator, on a bidirectional pin that is also
+; input 0. The program inverts the level it reads there.
+; Host words, one per byte: 0 start bit (0), 8:1 data, 9 odd parity, 10 stop
+; bit (1), 11 set on the last byte of the packet (the checksum).
+; Config: one tick is 25 us.
+.program qi_tx
+    set pindirs, 1, 1
+.wrap_target
+    pull block
+    set x, 14                     ; preamble: 15 ones
+preamble:
+    mov pins, ~pins [9]
+    mov pins, ~pins [8]
+    jmp x--, preamble
+    set x, 10
+bit:
+    mov pins, ~pins               ; every bit starts with a transition
+    out y, 1
+    jmp !y, zero
+    nop [6]
+    mov pins, ~pins               ; a 1 has a second one in the middle
+    jmp next
+zero:
+    nop [8]
+next:
+    jmp !x, char
+    jmp x--, bit [6]
+char:
+    out y, 1
+    jmp y--, last
+    pull block [2]
+    set x, 10
+    jmp bit
+last:
+    nop [4]
+    mov pins, ~pins               ; ends the stop bit
+    set x, 280
+    wait ticks                    ; 7 ms of silence between packets
+.wrap

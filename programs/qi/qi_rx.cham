@@ -1,0 +1,62 @@
+; WPC Qi packets, the side that receives (the power transmitter): sealed
+; list #3, sigrok decoder `qi` (docs/prereg.md).
+; Pins: engine input 0 is the demodulated signal, either polarity.
+; RX words: 7:0 data, 8 parity bit, 9 stop bit, one per byte, and 0x400 when
+; the packet has ended, complete or cut off. Parity and checksum are left to the host.
+; A bit is 1 when the level 0.66 bits after its first transition equals the
+; level before it. X = 0x100 + last level, for the pattern wait.
+; Config: one tick is 6.25 us.
+.program qi_rx
+    jmp hunt
+getbit:                           ; Y = next bit, or T = 1 after 1.25 bits
+    wait 0 pattern timeout
+    ret t
+    nop [18]
+    nop [31]
+    mov y, x
+    mov x, pins
+    and x, 1
+    or x, 0x100
+    cmp x, y
+    set y, 0
+    jmp !z, bitdone
+    set y, 1
+bitdone:
+    ret
+.wrap_target
+hunt:
+    set x, 33
+    mov tmo, x
+    mov isr, null
+    mov x, pins
+    and x, 1
+    or x, 0x100
+    mov osr, null                 ; OSR counts the ones: at least 4
+ones:
+    call getbit
+    jmp t, hunt
+    jmp !y, start
+    out null, 8
+    jmp ones
+start:
+    jmp !osre, hunt
+byte:
+    mov osr, null
+    out null, 2
+data:
+    call getbit                   ; 8 data bits, parity, stop
+    jmp t, end                    ; what looked like a start bit was the last edge
+    in y, 1
+    out null, 3
+    jmp !osre, data
+    in null, 22
+    push noblock
+    call getbit                   ; the next start bit
+    jmp t, end
+    jmp !y, byte
+    jmp hunt
+end:
+    set x, 0x400
+    mov isr, x
+    push noblock
+.wrap
