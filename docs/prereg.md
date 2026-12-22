@@ -58,6 +58,8 @@ A protocol passes when all of these are in the repository, on top of the frozen 
 - The gate-level runs of these protocols use the [blind workflow](../.github/workflows/blind.yaml), one job per protocol, on the netlist that the `gds` workflow made from the tagged commit. The `gds` job itself runs its tests one after the other and stops at six hours, which 37 more protocols would pass.
 - [blind_score.py](../scripts/blind_score.py) applies the criteria to the CI results and writes section 6. Nobody types a result. No test may be skipped at either level.
 
+**Clarified on 2026-12-22, after the opening (D-43).** The owner asked for more agents at once to save time. The list is dealt out in list order, one number to each worker in turn, and each worker takes its numbers in order. So several protocols are in work at the same time, but nobody chose which ones. The criteria and the scoring are unchanged. The workers' brief is [worker-brief.md](prereg/worker-brief.md).
+
 Protocols are attempted in list order. A protocol that cannot pass is recorded as failed with the reason (for example, a decoder bug confirmed against the specification, or a chip limit) and the next one is started. Nothing is removed from the list. The result table goes in section 6 and in the write-up, with the count of passes out of 37.
 
 ## 5. The seal
