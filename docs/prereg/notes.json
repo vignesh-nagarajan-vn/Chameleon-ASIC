@@ -4,5 +4,8 @@
   },
   "sdq": {
     "roles": "host, device; tested at the nominal rate and at 15 times the nominal rate"
+  },
+  "pjdl": {
+    "roles": "sender, receiver with synchronous response; tested at the nominal rate and at 16.25 times the nominal rate"
   }
 }
