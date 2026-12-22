@@ -101,7 +101,7 @@ async def chip_indep_usb_ls_packets(dut):
     check(bus, want)
 
 
-@cocotb.test(skip=GATES, expect_fail=True)     # FV-09
+@cocotb.test(skip=GATES)
 async def chip_indep_usb_ls_tx_gap(dut):
     """7.1.18.1: at least 2 bit times from the end of SE0 to the next SYNC,
     here between a token and its data packet, as a host sends them."""
@@ -262,7 +262,7 @@ async def chip_indep_usb_ls_rx_line(dut):
             assert [b for b, _ in got] == [want] and got[0][1] & 0x80, (name, got, want)
 
 
-@cocotb.test(skip=GATES, expect_fail=True)     # FV-10
+@cocotb.test(skip=GATES)
 async def chip_indep_usb_ls_rx_no_eop(dut):
     """A packet that stops without an EOP, then 200 idle bits. Seven 1s in a
     row are a bit stuff violation (7.1.9): the receiver ignores that packet, and

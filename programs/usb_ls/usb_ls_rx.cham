@@ -6,7 +6,8 @@
 ;   data words: 4 bytes each, PID first; a partial last word holds its
 ;   bytes in the low bits
 ;   then a status word: 7:0 byte count (PID included), 15:8 lane status
-;   after the last byte (bit 15 CRC_OK, bit 14 STUFF_ERR)
+;   after the last byte (bit 15 CRC_OK, bit 14 STUFF_ERR). A packet that
+;   breaks off without SE0 ends at the stuff error of the idle line
 ; Lane registers: LDIV = 40.0, SYNC = lane_sync(0x01, 8), CRC_POLY
 ; 0x80050000, CRC_INIT 0xFFFF0000, CRC_RESIDUE 0x800D0000, CTRL 0x610.
 ; Config: IN_RIGHT = 0, AUTOPUSH = 1, PUSH_BITS = 32, DIV = 1.0.
@@ -23,6 +24,7 @@
 next:
     jmp lane 2, take          ; a full byte is waiting
     jmp !lane 4, next         ; no SE0 yet
+end:
     mov x, y                  ; end of packet
     and x, 3
     jmp z, status
@@ -36,4 +38,6 @@ take:
     in lane, 8
     add y, 1
     mov osr, lane             ; keep the status (CRC_OK) after this byte
-    jmp next
+    jmp !lane 6, next
+    mov osr, lane             ; STUFF_ERR: seven 1s, the packet broke off
+    jmp end

@@ -1165,7 +1165,7 @@
     "slow": {
      "value": 1070,
      "clocks": 42.8,
-     "stop": "AssertionError: ['0x4bdeeff7', '0x7baf', '0x6b06']",
+     "stop": "AssertionError: RX FIFO gave ['0x4bdeef', '0x6b03'], debug ['0x4', '0x3', '0x0', '0x6b', '0x0', '0x2089', '0x0', '0x0']",
      "odd": []
     },
     "runs": {
@@ -1201,7 +1201,7 @@
     "slow": {
      "value": 1070,
      "clocks": 42.8,
-     "stop": "AssertionError: ['0x4bdeeff7', '0x7baf', '0x6b06']",
+     "stop": "AssertionError: RX FIFO gave ['0x4bdeef', '0x6b03'], debug ['0x4', '0x3', '0x0', '0x6b', '0x0', '0x2089', '0x0', '0x0']",
      "odd": []
     },
     "runs": {

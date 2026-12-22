@@ -56,8 +56,8 @@
 <text x="776" y="459" text-anchor="end" fill="#172d46" font-size="14" font-weight="bold">22</text>
 <text x="24" y="489" text-anchor="start" fill="#172d46" font-size="14" font-weight="normal">USB LS receive</text>
 <rect x="290" y="476" width="420" height="16" fill="#eff3f7"/>
-<rect x="290" y="476" width="21" height="16" fill="#255aa1"/>
-<text x="776" y="489" text-anchor="end" fill="#172d46" font-size="14" font-weight="bold">20</text>
+<rect x="290" y="476" width="23.1" height="16" fill="#255aa1"/>
+<text x="776" y="489" text-anchor="end" fill="#172d46" font-size="14" font-weight="bold">22</text>
 <text x="24" y="519" text-anchor="start" fill="#172d46" font-size="14" font-weight="normal">WS2812 frame buffer (LD)</text>
 <rect x="290" y="506" width="420" height="16" fill="#eff3f7"/>
 <rect x="290" y="506" width="18.9" height="16" fill="#255aa1"/>

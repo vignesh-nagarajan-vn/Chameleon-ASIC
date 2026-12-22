@@ -940,7 +940,7 @@ What Claude Code cannot do: test real silicon or physical boards, make the judgm
 - **H4.** Linux pings the chip over 10BASE-T (`demos/ping`, D-41). The CAN node in firmware receives, acknowledges and arbitrates.
 - **The chip outside the core is proved.** `formal/shell` holds the host SPI, register map and crossbar to `host-interface.md` for all time, with no assumption about the host. `formal/split` ties that build to the committed Verilog. It found bug B-03 (reserved offsets 8 to 15 read `HOST_STATUS`), which stays (D-42, provisional).
 - **Mutation outside the core.** All 527 single-operator changes were run through the chip tests, without sampling. The first pass missed 30; four new host tests catch 25 of them, so 522 of 527 are killed. A host that keeps to the spec cannot see the other 5 ([mutation-chip.md](mutation-chip.md)).
-- **Second firmware check.** 8 findings so far, 7 fixed (below).
+- **Second firmware check.** 11 findings, 9 fixed (below).
 - **Power.** Static IR drop estimated from the final layout ([ir-drop.md](ir-drop.md)).
 
 **As of 2026-12-22, morning: hardware frozen again (gate G6, tag `rtl-freeze-2` on `4f2eff7`, D-39).** One 10-hour run by a coordinator session with four other sessions. The RTL did not change; the layout did.
@@ -949,7 +949,7 @@ What Claude Code cannot do: test real silicon or physical boards, make the judgm
 - **Layout.** A cap on wire length and wider repair margins (D-38): slow-corner setup slack +0.253 to +0.897 ns, slew warnings 206 to 32. EQY and the slow-corner delay simulation now run in CI after every harden (`netlist.yaml`).
 - **Depth.** 10BASE-T receive in firmware, 800 of 800 frames at 100 ppm and 8 ns of edge jitter (`docs/eth10-rx-margin.md`); the standard asks for 13.5 ns. The demo-board driver runs unchanged against the RTL. The highest passing rate of every program (`docs/rates.md`) and the lane reuse matrix (`docs/lane-matrix.md`) are generated.
 - **Presentation.** The write-up and README are rewritten around the thesis; every number in `docs/evidence.md` has its source and what it does not prove. `scripts/quickstart.py` needs only Python. The video script and renders are in `demos/video/`; the voice is the owner's.
-- **Second firmware check.** A session that did not see the firmware or its first tests wrote chip tests from the standards. 8 findings (FV-01 to FV-08), each with a test: [firmware-verification.md](firmware-verification.md). Seven are fixed in the firmware; FV-03 stays as a documented limit of the CAN receiver.
+- **Second firmware check.** A session that did not see the firmware or its first tests wrote chip tests from the standards. 11 findings (FV-01 to FV-11), each with a test: [firmware-verification.md](firmware-verification.md). Nine are fixed in the firmware; FV-03 (CAN receiver) and FV-11 (USB receive words) stay as documented limits.
 - **Waiting on the owner.** `list.txt` and `make_list.py` from the sealed folder, sent to a session that did not touch `hw/`. The voiceover. Review of the write-up and of the provisional decisions D-37 and D-38.
 - **Next.** Open the list as `docs/prereg.md` says, then attempt the 37 protocols in order, each with a chip test at RTL and gate level.
 

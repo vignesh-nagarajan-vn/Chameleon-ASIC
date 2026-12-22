@@ -24,7 +24,7 @@ bytes:
     mov osr, null             ; 32 filler bits for the line states below
     lane line se0             ; end of packet: SE0 for 2 bits, then J
     out lane, 2
-    lane line idle
-    out lane, 1
+    lane line idle            ; and 2 more: the gap to a next packet
+    out lane, 3
     lane line normal          ; release the bus
 .wrap
