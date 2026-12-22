@@ -1,0 +1,80 @@
+; EM4205/EM4305 reader-to-tag commands (forward link), tag side.
+; Sealed list #6. Pin: engine input 0, 1 = RF field on.
+; One tick is one RF field period. A field stop of 28 periods or more starts
+; a command, also in the middle of another one. Each bit is read 24 periods
+; after its start, and every return of the field sets the bit clock again.
+; The three command bits choose the length from a table: 12 bits for a read,
+; 50 for login and disable, 57 for write and protect, 6 for anything else.
+; Two RX words per command, first bit in the highest place: the first 32
+; bits (12 or 6 for a short one), then the rest or 0. Parities are included.
+; Config: IN_RIGHT = 0, PUSH_BITS = 32, IN_BASE = 0.
+.program em4305_tag
+    set x, 20
+    mov tmo, x
+    wait 1 pin 0                        ; no stop before there was a field
+.wrap_target
+top:
+    wait 0 pin 0            [7]
+    wait 1 pin 0 timeout
+    jmp !t, top                         ; an ordinary gap
+stop:
+    wait 1 pin 0 timeout                ; ends with T = 0
+    jmp t, stop
+    set x, 4
+    mov isr, null
+    call bits
+    jmp t, stop
+    mov x, isr
+    shr x, 1
+    and x, 15
+    ld xy, [x + lengths]    [2]
+    call late
+    jmp t, stop
+    mov osr, isr
+    mov isr, null
+    jmp !y, report
+    mov x, y                [3]
+    call late
+    jmp t, stop
+report:
+    st isr, [rest]
+    mov isr, osr
+    push block
+    ld isr, [rest]
+    push block
+.wrap
+; Receive X + 1 bits. "late" is the entry 10 ticks into a bit. Returns with
+; T = 1 if a field stop came in the middle.
+bits:
+    nop                     [9]
+late:
+    nop                     [10]
+    in pins, 1
+    jmp pin 0, one
+    wait 1 pin 0 timeout
+    ret t
+    jmp x--, bits
+    ret
+one:
+    jmp x--, bits           [8]
+    ret
+rest:
+    .word 0
+; Y = bits after the first 32, less 1. X = bits up to there, less 6.
+lengths:
+    .word 0
+    .word 0x0011001A                    ; login
+    .word 0x0018001A                    ; write word
+    .word 0
+    .word 0x00000006                    ; read word
+    .word 0x0011001A                    ; disable
+    .word 0x0018001A                    ; protect
+    .word 0
+    .word 0
+    .word 0
+    .word 0
+    .word 0
+    .word 0
+    .word 0
+    .word 0
+    .word 0

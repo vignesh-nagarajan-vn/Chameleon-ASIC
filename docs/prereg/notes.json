@@ -1,0 +1,5 @@
+{
+  "em4305": {
+    "roles": "reader (commands on a gated carrier) and tag (command receiver); tested at 60 times the nominal 125 kHz"
+  }
+}
