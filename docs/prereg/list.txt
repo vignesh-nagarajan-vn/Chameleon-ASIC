@@ -1,0 +1,186 @@
+Chameleon sealed protocol list, blind challenge v2 (D-31)
+Method: docs/prereg.md in the Chameleon-ASIC repository
+Catalogue: pysigrok-libsigrokdecode 0.0.2 (entry-point group pysigrok.decoders)
+Salt: 637c96fdbd9ea3c2541496c960069ba17ce8abc04ba7624f7eb689a2eec12618
+Order: ascending SHA-256 of the UTF-8 string salt + sigrok id
+
+Sealed list, in implementation order (37 protocols)
+n | sigrok id | protocol | lines | roles | sort key
+1 | sda2506 | Siemens SDA 2506 serial EEPROM protocol | 3 | controller, memory | 0772ac5eff2759c905fdcad1ae888a2365eeea2e73d52873b55959bdf23152ba
+2 | cec | HDMI-CEC | 1 open drain | initiator, follower | 1385d86fd72df8363df32ff358dea49d71705006413247ba34b82382ad622429
+3 | qi | WPC Qi charger backscatter communication (2 kbit/s biphase) | 1 | receiver (sender of packets), transmitter | 13a647ac054b8c40d248773147371d2a53ffe3567911331c7e67a7ad80bfa888
+4 | rc_encode | PT2262-style remote control encoder frame | 1 | encoder, decoder | 1cbd0747de9cc28fc0d07304180bc9aed38713a5559307b7ebcadbc97fb485e4
+5 | morse | Morse code, ITU-R M.1677 | 1 | sender, receiver | 1db7eb4bc48e7304be0e570cccedfcfa300cdbc7ad09f627088a4ba0c455f7d2
+6 | em4305 | EM4205/EM4305 RFID reader-to-tag commands | 1 | reader, tag | 24f7e2db0c355efc66e7d0ff594bdb1fad8033e355fc5fe02c5ecd6df52b7f59
+7 | microwire | National Semiconductor Microwire | 4 | controller, device | 2f95f050a93fe7ac9619120319ae2f5ae276b7a1205fbf2a2373ed63a8b622af
+8 | onewire_link | Dallas/Maxim 1-Wire link layer | 1 open drain | controller, device | 3df59e2f609866581812f3a5a0b27a82fa004110a246110b65a78ef3d302ee87
+9 | tlc5620 | TI TLC5620 DAC serial interface | 2 to 4 | controller, DAC | 4edc11ffffac8b954b30424f94ea91459c8363aaf5325df2e755f84183fb5190
+10 | ir_nec | NEC infrared remote frame (demodulated) | 1 | transmitter, receiver | 5c6627661fcb62415eb1362ed431361649e3ced5b9400334d42796a501dc2d89
+11 | i2s | Philips I2S audio bus | 3 | controller, target | 61cd3434329a3cbd02ac41bd0e3ac1c396f1cf7a4c2b7a80f7648a1ea53a979d
+12 | mdio | MDIO / MDC, IEEE 802.3 clause 22 and 45 | 2 | station manager, PHY | 687836c4b70d828f64954156aff8428df7720451c414f9b816fd3aad4bbaeebd
+13 | dmx512 | DMX512-A, ANSI E1.11, with break and mark-after-break | 1 | controller, receiver | 6bbc2aaad5124e118e7a591f3c0e45d336f211ae5f0f24287c7b6dc4c6643944
+14 | cjtag | IEEE 1149.7 compact JTAG (two wire) | 2 | probe, target | 72a78f035ad24c689d4dabe4df086f903f6d1879f598ead0a96912e5c31d44fb
+15 | tdm_audio | Time-division multiplexed audio (TDM) | 3 | controller, target | 7373f892eabb41e8b81dc304cfbe5843620ae12e8b5159221de8897ce3bfc4d4
+16 | sdcard_sd | SD card native SD-mode bus (CMD line) | 2 to 6 | host, card | 790bb2b17d5f055118ec0b23bf39b870f193aa6c2f1a04600f919da1ee959ba5
+17 | caliper | Digital caliper 24-bit clocked serial output | 2 | caliper, reader | 794cee27505982675faa45b535d23192025bfaafc7194bc0979a145ddfb32468
+18 | modbus | Modbus RTU framing by silent intervals | 1 | client, server | 8c133c34c640f33177cb103b42189f78fd409e5948897df0dc7dc1a8f1ba7a4f
+19 | lin | LIN bus, ISO 17987, with break and sync field | 1 | commander, responder | 8c726750c2873caa310523a116d051297dcc0c9115060b43c34c118644a3db02
+20 | sdq | TI SDQ single-wire interface | 1 open drain | host, device | 8d69285305b847ac25a077a4ece9009985dc3d38445f3670cd5618618916a6db
+21 | ir_rc5 | Philips RC-5 infrared frame (demodulated) | 1 | transmitter, receiver | 9933d7a1557c45251a9d7460579421e325377a287c7385ee30f8cb7079ea4cd8
+22 | wiegand | Wiegand access-control interface | 2 | reader, controller | a22323bb69925a7b84d6addd5f9cbc20715fca3ca5348bad6c6cf6b31f51109f
+23 | am230x | Aosong AM230x / DHTxx single-wire sensor bus | 1 open drain | host, sensor | a3a479f632760f332e3523992a418fe4b14be31a5367deda93d71f494345c8f3
+24 | swim | STM8 Single Wire Interface Module | 1 open drain | debugger, target | a7ec8b5bbfd57cf2b8af588cc4a3d728b182eee7eefc7ca08fa2e14241d25c32
+25 | dcf77 | DCF77 time code (demodulated pulse signal) | 1 | time source, decoder | b358a5bd16f4aef0a97688fb0823cfffdd2078bef1b34d36b3d7ec509a85743b
+26 | t55xx | Atmel T55xx RFID reader-to-tag commands | 1 | reader, tag | be8d6c10862460b828ede89421c7415e407e7c75d59ef7dda67f382bdb2083e9
+27 | ir_sirc | Sony SIRC infrared frame (demodulated) | 1 | transmitter, receiver | c2156673ef2e5cf7f2d5ff832ac1229bed59a87daa0c279c239db9fc6a5566bb
+28 | pjdl | PJON PJDL padded jittering data link | 1 open drain | node | c49c1aa6b061f73a3f2d805790608ca521a6fc88f77e457220b9b6728dd63406
+29 | sle44xx | Siemens/Infineon SLE44xx synchronous memory card | 3 | reader, card | cd7ddb735c1ed4398235e3deb297beba3fe42791b6d578db93a0e282ac7c0c11
+30 | sae_j1850_vpw | SAE J1850 VPW, 10.4 kbit/s | 1 | node | cfcd05fefbfffa3226bae087d632b74fae9d789b69dca1d1ecafcf950fdcac10
+31 | dsi | DSI lighting interface (Manchester, 1200 bit/s) | 1 | controller, gear | d240508bf03fb12db90e0b4ceafccea2cc0dab21fbd13d515ac404214bf9e005
+32 | dali | DALI lighting bus, IEC 62386 forward and backward frames | 1 (TX, RX logic) | control device, control gear | dffe8bdb9b48f63d7c3351cfd50e515ee5ac387b65a6ec903efe782e38649b94
+33 | avr_pdi | Atmel AVR XMEGA Program and Debug Interface | 2 | programmer, target | e1e87254765f0c7e6031a3530d2c1c3daa7f8e2ae35daf2eb40c1344a9bced64
+34 | usb_power_delivery | USB Power Delivery BMC on CC | 1 | source, sink | e44d0ae39f040d9a7a3598e3df0f133d0be25a9a789b530b8cd9b433f9ab2ac2
+35 | ir_rc6 | Philips RC-6 infrared frame (demodulated) | 1 | transmitter, receiver | f6445a85ee9a0d7b76126ca0dc2901d27b525ff4a2a0b5ca2b436ad3117890af
+36 | aud | Renesas SH Advanced User Debugger trace port | 6 | target, debugger | f6bcfacedf839b12c2f43876eeb69a208f732ad4c9de366b592289c04018b3b9
+37 | em4100 | EM4100 RFID tag data (demodulated, Manchester) | 1 | tag, reader | fe1133ea7709b031ae8712d7a57abe698b0fac1ce3434c979c23df2322ffeeef
+
+Exclusion codes
+X-DONE: already has a program in programs/ (rtl-freeze plus firmware)
+X-NOPROTO: subject is a measurement, a modulation or line code alone, or the state of parallel lines, not messages framed in time
+X-PINS: one role needs more than 8 lines
+X-RATE: no standard-conforming rate at or below 1.5 Mbit/s
+X-SAMEBITS: bit-level framing equals an implemented protocol, plus sideband lines only
+X-STACK: stacked decoder: a message format or device command set on a lower protocol, with no pin-level framing of its own (a break field or a timed gap)
+X-UMBRELLA: one decoder for many unrelated protocols (counting rule)
+
+Classification of every catalogue entry (130)
+ac97: X-RATE
+ad5626: X-STACK
+ad79x0: X-STACK
+ade77xx: X-STACK
+adf435x: X-STACK
+adns5020: X-STACK
+adxl345: X-STACK
+am230x: I
+amulet_ascii: X-STACK
+arm_etmv3: X-STACK
+arm_itm: X-STACK
+arm_tpiu: X-STACK
+atsha204a: X-STACK
+aud: I
+avr_isp: X-STACK
+avr_pdi: I
+caliper: I
+can: X-DONE
+cc1101: X-STACK
+cec: I
+cfp: X-STACK
+cjtag: I
+counter: X-NOPROTO
+dali: I
+dcf77: I
+dmx512: I
+ds1307: X-STACK
+ds2408: X-STACK
+ds243x: X-STACK
+ds28ea00: X-STACK
+dsi: I
+edid: X-STACK
+eeprom24xx: X-STACK
+eeprom93xx: X-STACK
+em4100: I
+em4305: I
+enc28j60: X-STACK
+flexray: X-RATE
+graycode: X-NOPROTO
+guess_bitrate: X-NOPROTO
+hdcp: X-STACK
+i2c: X-DONE
+i2cdemux: X-STACK
+i2cfilter: X-STACK
+i2s: I
+ieee488: X-PINS
+ir_irmp: X-UMBRELLA
+ir_nec: I
+ir_rc5: I
+ir_rc6: I
+ir_sirc: I
+jitter: X-NOPROTO
+jtag: X-DONE
+jtag_ejtag: X-STACK
+jtag_stm32: X-STACK
+lfast: X-RATE
+lin: I
+lm75: X-STACK
+lpc: X-RATE
+ltc242x: X-STACK
+ltc26x7: X-STACK
+maple_bus: X-RATE
+max7219: X-STACK
+mcs48: X-PINS
+mdio: I
+microwire: I
+midi: X-STACK
+miller: X-NOPROTO
+mlx90614: X-STACK
+modbus: I
+morse: I
+mrf24j40: X-STACK
+mxc6225xu: X-STACK
+nes_gamepad: X-STACK
+nrf24l01: X-STACK
+nrf905: X-STACK
+numbers_and_state: X-NOPROTO
+nunchuk: X-STACK
+onewire_link: I
+onewire_network: X-STACK
+ook: X-NOPROTO
+ook_oregon: X-STACK
+ook_vis: X-STACK
+pan1321: X-STACK
+parallel: X-NOPROTO
+pca9571: X-STACK
+pjdl: I
+pjon: X-STACK
+ps2: X-DONE
+pwm: X-NOPROTO
+qi: I
+rc_encode: I
+rfm12: X-STACK
+rgb_led_spi: X-STACK
+rgb_led_ws281x: X-DONE
+rtc8564: X-STACK
+sae_j1850_vpw: I
+sbus_futaba: X-STACK
+sda2506: I
+sdcard_sd: I
+sdcard_spi: X-STACK
+sdq: I
+seven_segment: X-NOPROTO
+signature: X-NOPROTO
+sipi: X-STACK
+sle44xx: I
+spdif: X-RATE
+spi: X-DONE
+spiflash: X-STACK
+ssi32: X-STACK
+st25r39xx_spi: X-STACK
+st7735: X-SAMEBITS
+stepper_motor: X-NOPROTO
+swd: X-DONE
+swim: I
+t55xx: I
+tca6408a: X-STACK
+tdm_audio: I
+timing: X-NOPROTO
+tlc5620: I
+uart: X-DONE
+usb_packet: X-STACK
+usb_power_delivery: I
+usb_request: X-STACK
+usb_signalling: X-DONE
+wiegand: I
+x2444m: X-STACK
+xfp: X-STACK
+xy2_100: X-RATE
+z80: X-PINS
