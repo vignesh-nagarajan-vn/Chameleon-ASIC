@@ -1,0 +1,185 @@
+; Morse code receiver, Recommendation ITU-R M.1677-1. Sealed list #5.
+; Pin: key on engine input 0, 1 = signal on.
+; One tick is 1/24 of the time unit (one dot): DIV = unit * 15 MHz / 24.
+; Decisions, half way between the lengths of the standard: a signal of 2
+; units or more is a dash, a space of 2 units ends the letter, a space of 5
+; units ends the word.
+; RX words, the same as the TX words of morse_tx: ASCII (upper case) in bits
+; 7:0, 0x20 for a word space, or bit 15 set and the signal code in bits 14:0
+; when the code has no ASCII character. 0x8000: more than 14 elements.
+.program morse_rx
+.wrap_target
+letter:
+    wait 1 pin 0
+    set x, 0                  ; dashes seen, first element in bit 0
+    set y, 1                  ; bit of the next element
+element:
+    ld osr, [two_units]
+    mov tmo, osr
+    wait 0 pin 0 timeout
+    jmp !t, dot
+    or x, y
+    wait 0 pin 0              ; the rest of the dash
+dot:
+    shl y, 1
+    wait 1 pin 0 timeout      ; the same 2 units
+    jmp !t, element
+    and y, 0x7FFF
+    jmp z, long               ; over 14 elements: the marker is gone
+    or x, y
+    cmp x, 128
+    jmp c, code
+    mov y, x
+    ld x, [x + letters]
+    cmp x, 0
+    jmp !z, deliver
+    mov x, y
+    jmp code
+long:
+    set x, 0
+code:
+    or x, 0x8000
+deliver:
+    mov isr, x
+    push noblock
+    ld osr, [word_rest]
+    mov tmo, osr
+    wait 1 pin 0 timeout
+    jmp !t, letter
+    set x, 0x20
+    mov isr, x
+    push noblock
+.wrap
+two_units:
+    .word 43                  ; plus the ticks around the wait
+word_rest:
+    .word 58                  ; from 2 units to 5 units
+letters:                      ; ASCII by code 0 to 127; 0: not a signal of M.1677-1
+    .word 0x00
+    .word 0x00
+    .word 0x45              ; E
+    .word 0x54              ; T
+    .word 0x49              ; I
+    .word 0x4E              ; N
+    .word 0x41              ; A
+    .word 0x4D              ; M
+    .word 0x53              ; S
+    .word 0x44              ; D
+    .word 0x52              ; R
+    .word 0x47              ; G
+    .word 0x55              ; U
+    .word 0x4B              ; K
+    .word 0x57              ; W
+    .word 0x4F              ; O
+    .word 0x48              ; H
+    .word 0x42              ; B
+    .word 0x4C              ; L
+    .word 0x5A              ; Z
+    .word 0x46              ; F
+    .word 0x43              ; C
+    .word 0x50              ; P
+    .word 0x00
+    .word 0x56              ; V
+    .word 0x58              ; X
+    .word 0x00
+    .word 0x51              ; Q
+    .word 0x00
+    .word 0x59              ; Y
+    .word 0x4A              ; J
+    .word 0x00
+    .word 0x35              ; 5
+    .word 0x36              ; 6
+    .word 0x00
+    .word 0x37              ; 7
+    .word 0x00
+    .word 0x00
+    .word 0x00
+    .word 0x38              ; 8
+    .word 0x00
+    .word 0x2F              ; /
+    .word 0x2B              ; +
+    .word 0x00
+    .word 0x00
+    .word 0x28              ; (
+    .word 0x00
+    .word 0x39              ; 9
+    .word 0x34              ; 4
+    .word 0x3D              ; =
+    .word 0x00
+    .word 0x00
+    .word 0x00
+    .word 0x00
+    .word 0x00
+    .word 0x00
+    .word 0x33              ; 3
+    .word 0x00
+    .word 0x00
+    .word 0x00
+    .word 0x32              ; 2
+    .word 0x00
+    .word 0x31              ; 1
+    .word 0x30              ; 0
+    .word 0x00
+    .word 0x00
+    .word 0x00
+    .word 0x00
+    .word 0x00
+    .word 0x00
+    .word 0x00
+    .word 0x3A              ; :
+    .word 0x00
+    .word 0x00
+    .word 0x00
+    .word 0x00
+    .word 0x3F              ; ?
+    .word 0x00
+    .word 0x00
+    .word 0x00
+    .word 0x00
+    .word 0x00
+    .word 0x22              ; quote
+    .word 0x00
+    .word 0x00
+    .word 0x00
+    .word 0x40              ; @
+    .word 0x00
+    .word 0x00
+    .word 0x00
+    .word 0x00
+    .word 0x00
+    .word 0x00
+    .word 0x00
+    .word 0x27              ; apostrophe
+    .word 0x00
+    .word 0x00
+    .word 0x2D              ; -
+    .word 0x00
+    .word 0x00
+    .word 0x00
+    .word 0x00
+    .word 0x00
+    .word 0x00
+    .word 0x00
+    .word 0x00
+    .word 0x2E              ; .
+    .word 0x00
+    .word 0x00
+    .word 0x29              ; )
+    .word 0x00
+    .word 0x00
+    .word 0x00
+    .word 0x00
+    .word 0x00
+    .word 0x2C              ; ,
+    .word 0x00
+    .word 0x00
+    .word 0x00
+    .word 0x00
+    .word 0x00
+    .word 0x00
+    .word 0x00
+    .word 0x00
+    .word 0x00
+    .word 0x00
+    .word 0x00
+    .word 0x00
