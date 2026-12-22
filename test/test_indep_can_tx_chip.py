@@ -98,7 +98,7 @@ async def chip_indep_can_tx_only(dut):
                       min(gaps))
 
 
-@cocotb.test(skip=GATES, expect_fail=True)     # FV-08
+@cocotb.test(skip=GATES)
 async def chip_indep_can_tx_intermission(dut):
     """Two frames queued together have 3 recessive bits between them."""
     rng = seeded(dut, 'can_tx_intermission')

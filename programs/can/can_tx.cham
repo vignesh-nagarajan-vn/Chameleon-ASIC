@@ -28,5 +28,6 @@ bytes:
     lane crc emit             ; CRC15, stuffed
     lane mode 0x05            ; no stuffing from here on
     mov osr, ~null            ; 32 recessive bits
-    out lane, 10              ; CRC delimiter, ACK slot, ACK delimiter, EOF
+    out lane, 13              ; CRC delimiter, ACK slot, ACK delimiter, EOF
+                              ; and the 3 bits of intermission
 .wrap

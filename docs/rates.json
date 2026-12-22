@@ -906,25 +906,25 @@
      "clocks": 3600
     },
     "fast": {
-     "value": 14144,
-     "clocks": 3536,
-     "stop": "AssertionError: [58.664320000000004, 58.664320000000004, 58.664320000000004, 58.664320000000004, 58.664320000000004, 58.664320000000004, ...]",
+     "value": 13952,
+     "clocks": 3488,
+     "stop": "AssertionError: 28.932176000000002",
      "odd": []
     },
     "slow": {
      "value": 14848,
      "clocks": 3712,
-     "stop": "AssertionError: 32",
+     "stop": "AssertionError: 31.065424",
      "odd": []
     },
     "runs": {
      "12288": false,
      "13376": false,
+     "13824": false,
      "13888": false,
-     "14016": false,
-     "14080": false,
+     "13952": true,
+     "14016": true,
      "14144": true,
-     "14208": true,
      "14400": true,
      "14656": true,
      "14784": true,
@@ -941,23 +941,23 @@
      "clocks": 3600
     },
     "fast": {
-     "value": 14144,
-     "clocks": 3536,
-     "stop": "AssertionError: [58.664320000000004, 58.664320000000004, 58.664320000000004, 58.664320000000004, 58.664320000000004, 58.664320000000004, ...]",
+     "value": 13952,
+     "clocks": 3488,
+     "stop": "AssertionError: 28.932176000000002",
      "odd": []
     },
     "slow": {
      "value": 14848,
      "clocks": 3712,
-     "stop": "AssertionError: 32",
+     "stop": "AssertionError: 31.065424",
      "odd": []
     },
     "runs": {
      "12288": false,
-     "14016": false,
-     "14080": false,
-     "14144": true,
-     "14208": true,
+     "13824": false,
+     "13888": false,
+     "13952": true,
+     "14016": true,
      "14400": true,
      "14784": true,
      "14848": true,

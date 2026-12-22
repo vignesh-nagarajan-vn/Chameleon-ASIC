@@ -37,20 +37,21 @@ metrics only in tool run times. So a check on one of them holds for all.
 **EQY: equivalent.** All 4,414 state bits match, and all six partitions pass
 in 53 s in a cloud container.
 
-**Gate level, without delays: 111 of 111 chip tests pass** in CI
-[run 51028641800](https://github.com/vignesh-nagarajan-vn/Chameleon-ASIC/actions/runs/51028641800), one job per
+**Gate level, without delays: 115 of 115 chip tests pass** in CI
+[run 51077168878](https://github.com/vignesh-nagarajan-vn/Chameleon-ASIC/actions/runs/51077168878), one job per
 test ([gates.yaml](../.github/workflows/gates.yaml)). This includes the tests
 of the CAN and ping firmware, which was written after the layout, and the long
-tests that the `gds` workflow leaves out. That workflow runs 80 of the tests
+tests that the `gds` workflow leaves out. The tests of the second firmware
+session run on the RTL only. That workflow runs 80 of the tests
 that existed at the freeze, one after another, and all pass.
 
-**SDF slow corner: 71 of 71 chip tests pass**, at `nom_slow_1p08V_125C` and the
+**SDF slow corner: 73 of 73 chip tests pass**, at `nom_slow_1p08V_125C` and the
 tests' 60 MHz clock, in CI
-[run 51024463300](https://github.com/vignesh-nagarajan-vn/Chameleon-ASIC/actions/runs/51024463300),
-which also repeats the equivalence proof. The CAN node is among them. Of the
-105 chip tests at that commit, 34 did not run here. 26 are the demo-board and
-lookup-table modules, which are 275 ms of line time. The other 8 are marked
-RTL only for the same reason.
+[run 51035116771](https://github.com/vignesh-nagarajan-vn/Chameleon-ASIC/actions/runs/51035116771),
+which also repeats the equivalence proof. The CAN node and two of
+the ping tests are among them. Of the 111 chip tests at that commit, 38 did not
+run here. 26 are the demo-board and lookup-table modules, which are 275 ms of
+line time. The other 12 are marked RTL only for the same reason.
 
 ```text
 Annotating 83476 cell paths, 88181 interconnects, 32 SRAM outputs
