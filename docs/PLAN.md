@@ -936,6 +936,8 @@ What Claude Code cannot do: test real silicon or physical boards, make the judgm
 
 ## 16. Status
 
+**Final to-do, 2026-12-22, night.** What is left until submission is in [TODO.md](TODO.md): a proposed headline demo (breakpoints on a live bus, not yet proven feasible), a simulated bench, the ten open faults, a shorter write-up, the website and the video. No code changed in this session.
+
 **Sealed list, opened 2026-12-22.** The hash matches, the order re-derives from the salt and the classes cover all 130 decoders. The 37 protocols are attempted in list order. The current count is in [prereg.md](prereg.md) section 6, written by `scripts/blind_score.py` from CI results. No change to `hw/` or `src/`.
 
 **As of 2026-12-22, evening: the sealed list is done (gate G8).** What is left is in [HANDOFF.md](HANDOFF.md).
