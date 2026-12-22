@@ -1,0 +1,64 @@
+; Microwire controller (93C46 class devices): sealed list #7, sigrok decoder
+; `microwire`. Written from National's NM93C46 datasheet.
+; Pins: SK 0, SI 1 (to the device), SO 2 (from the device), CS 3, high active.
+; SI changes when SK falls and the device samples it when SK rises. The
+; device changes SO after SK rises, so SO is read just before the next rise.
+; Host words, two for each transaction:
+;   header: 31:27 command bits - 1; 26:16 status time limit in units of 1024
+;           ticks; 15:8 words to read; 7 status check; 4:0 bits per word - 1
+;   command: start bit, opcode, address and data to write, first bit in 31
+; RX: one word for each word read, then one status word if bit 7 was set:
+;   bit 2 is 1 if the device was still busy at the time limit.
+; Config: OUT_RIGHT = 0, IN_RIGHT = 0, OUT_BASE = 1, IN_BASE = 2, SIDE_BASE = 0.
+; An SK period is 15 ticks, high 9 and low 6: DIV = 1.0 gives 1 MHz.
+.program microwire_controller
+.side_set 1
+    set pins, 0b1010, 0 side 0
+    set pindirs, 0b1011, 0b1011 side 0
+    set x, 1023 side 0
+    mov tmo, x side 0
+.wrap_target
+    pull block side 0
+    mov isr, osr side 0             ; keep the header
+    out y, 5 side 0
+    pull block side 0
+    set pins, 0b1000, 0b1000 side 0 ; select
+command:
+    out pins, 1 side 0 [5]
+    nop side 1 [7]
+    jmp y--, command side 1
+    set pins, 0b0010, 0 side 0
+    mov osr, isr side 0
+    mov x, osr side 0
+    shr x, 8 side 0                 ; words to read
+    jmp words side 0
+word:
+    mov y, osr side 0
+    and y, 31 side 0
+    mov isr, null side 0
+bit:
+    nop side 1 [8]
+    nop side 0 [3]
+    in pins, 1 side 0
+    jmp y--, bit side 0
+    push block side 0
+words:
+    jmp x--, word side 0
+    set pins, 0b1000, 0 side 0 [3]  ; deselect
+    mov y, osr side 0
+    and y, 0x80 side 0
+    jmp z, done side 0
+    out null, 5 side 0
+    out x, 11 side 0
+    set pins, 0b1000, 0b1000 side 0 [9] ; select without a clock: SO is the status
+busy:
+    wait 1 pin 2 timeout side 0
+    jmp !t, ready side 0
+    jmp x--, busy side 0
+ready:
+    set pins, 0b1000, 0 side 0
+    mov isr, status side 0
+    push block side 0
+done:
+    nop side 0
+.wrap

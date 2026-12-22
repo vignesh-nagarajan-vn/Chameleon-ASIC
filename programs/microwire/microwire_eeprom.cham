@@ -1,0 +1,179 @@
+; Microwire device: a 93C46 EEPROM of 64 words of 16 bits, kept in the program
+; memory. Sealed list #7, sigrok decoder `microwire`. From the NM93C46 datasheet.
+; Pins: SK 0, SI 1, SO 2 (driven only when selected and talking), CS 3.
+; All seven instructions work without the host: READ, WRITE, ERASE, EWEN,
+; EWDS, ERAL and WRAL. The array is at label `mem`, one word in bits 15:0.
+; Config: OUT_RIGHT = 0, IN_RIGHT = 0, OUT_BASE = 2, IN_BASE = 1, DIV = 1.0.
+.program microwire_eeprom
+idle:
+    set pindirs, 4, 0
+    set x, 0x0908             ; pattern: selected and SK low
+    mov isr, null
+    wait 1 pin 3
+start:
+    wait 0 pattern            ; until SK rises or CS falls
+    jmp !pin 3, idle
+    jmp pin 1, started
+    wait 0 pin 0              ; a 0 before the start bit is ignored
+    jmp start
+started:
+    set pindirs, 4, 0         ; the start bit ends a READY status
+    set y, 6
+    wait 0 pin 0
+command:                      ; opcode and A5 to A1
+    wait 0 pattern
+    in pins, 1
+    jmp !pin 3, idle
+    wait 0 pin 0
+    jmp y--, command
+    mov y, isr                ; dispatch before A0: opcode, A5 and A4
+    shr y, 3
+    ld pc, [y + decode]
+
+read:
+    set pins, 4, 0
+    wait 0 pattern            ; A0
+    in pins, 1
+    jmp !pin 3, idle
+    set pindirs, 4, 4         ; the dummy 0 before D15
+    mov y, isr
+    and y, 63
+    ld osr, [y + mem]
+    out null, 16
+    set y, 15
+read_bit:
+    wait 0 pin 0
+    wait 0 pattern
+    jmp !pin 3, idle
+    out pins, 1
+    jmp y--, read_bit
+ignore:
+    wait 0 pin 3
+    jmp idle
+
+enable:                       ; the write instructions jump through two words
+    ld y, [go_fill]
+    wait 0 pattern            ; A0
+    jmp !pin 3, idle
+    ld x, [go_store]
+    jmp lock
+disable:
+    ld y, [go_idle]
+    wait 0 pattern            ; A0
+    jmp !pin 3, idle
+    mov x, y
+lock:
+    st x, [commit]
+    st y, [commit_all]
+    jmp ignore
+go_store:
+    .word store
+go_fill:
+    .word fill
+go_idle:
+    .word idle
+
+write:
+    wait 0 pattern            ; A0
+    in pins, 1
+    jmp !pin 3, idle
+    mov osr, isr
+    out null, 26
+    set pins, 4, 4
+    set y, 15
+write_bit:
+    wait 0 pin 0
+    wait 0 pattern
+    in pins, 1
+    jmp !pin 3, idle          ; CS fell before D0: no write
+    jmp y--, write_bit
+    out y, 6
+    mov x, isr
+    wait 0 pin 3              ; CS low starts the write
+    ld pc, [commit]
+erase:
+    set pins, 4, 4
+    wait 0 pattern            ; A0
+    in pins, 1
+    jmp !pin 3, idle
+    mov y, isr
+    and y, 63
+    mov x, ~null
+    wait 0 pin 3
+    ld pc, [commit]
+store:
+    st x, [y + mem]
+
+ready:                        ; SO high while selected, until a start bit
+    wait 1 pin 3
+    set pindirs, 4, 4
+    set x, 0x0908
+    mov isr, null
+ready_wait:
+    wait 0 pattern
+    jmp !pin 3, ready_off
+    jmp pin 1, started
+    wait 0 pin 0
+    jmp ready_wait
+ready_off:
+    set pindirs, 4, 0
+    jmp ready
+
+write_all:
+    wait 0 pattern            ; A0
+    in pins, 1
+    jmp !pin 3, idle
+    set y, 15
+all_bit:
+    wait 0 pin 0
+    wait 0 pattern
+    in pins, 1
+    jmp !pin 3, idle
+    jmp y--, all_bit
+    mov x, isr
+    jmp fill_start
+erase_all:
+    wait 0 pattern            ; A0
+    jmp !pin 3, idle
+    mov x, ~null
+fill_start:
+    set pins, 4, 0
+    set y, 0
+    wait 0 pin 3
+    ld pc, [commit_all]
+fill:                         ; X to every word, SO low while busy
+    st x, [y++ + mem]
+    jmp pin 3, show_busy
+    set pindirs, 4, 0
+    jmp fill_next
+show_busy:
+    set pindirs, 4, 4
+fill_next:
+    cmp y, 64
+    jmp !z, fill
+    set pins, 4, 4
+    jmp ready
+
+commit:                       ; store when writes are enabled, else idle
+    .word idle
+commit_all:                   ; fill or idle
+    .word idle
+decode:                       ; by opcode, A5 and A4
+    .word disable
+    .word write_all
+    .word erase_all
+    .word enable
+    .word write
+    .word write
+    .word write
+    .word write
+    .word read
+    .word read
+    .word read
+    .word read
+    .word erase
+    .word erase
+    .word erase
+    .word erase
+mem:
+    .word 0xFFFF

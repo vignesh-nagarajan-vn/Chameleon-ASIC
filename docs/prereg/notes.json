@@ -1,0 +1,3 @@
+{
+  "microwire": {"roles": "controller, device (93C46 EEPROM)"}
+}
