@@ -1,0 +1,74 @@
+; Compact JTAG (IEEE 1149.7) target adapter: turns OScan1 on two wires into
+; four-wire JTAG for a TAP behind it. Sealed list #14.
+; Inputs: 0 TCKC, 1 TMSC. Pins: 0 TCK, 1 TMS, 2 TDI. The output enable of
+; pin 3 is the output enable of TMSC; the crossbar passes TDO to that pad.
+; Offline until a selection escape (6 or 7 edges on TMSC while TCKC is high)
+; and the activation code 0x08C (OAC 1100, EC 1000, CP 0000, each least
+; significant bit first). A reset escape (8 edges or more) goes offline from
+; the first cycle of a scan. Offline, TMS is 1 and TCK is still.
+; Config: IN_RIGHT = 1, IN_BASE = 1, DIV = 1.0.
+.program cjtag_target
+offline:
+    set pins, 15, 2
+    set pindirs, 15, 7
+idle:
+    wait 0 pin 0
+    wait 1 pin 0
+high:
+    set y, 0
+    set x, 0x0301
+    jmp !pin 1, watch
+    set x, 0x0303
+watch:                                  ; any change of TCKC or TMSC
+    wait 0 pattern
+    jmp !pin 0, fell
+    add y, 1
+    xor x, 2
+    jmp watch
+fell:
+    cmp y, 8
+    jmp c, offline                      ; reset
+    cmp y, 6
+    jmp !c, offline
+    set x, 11                           ; selected: read 12 bits
+    mov isr, null
+code:
+    wait 1 pin 0
+    in pins, 1
+    wait 0 pin 0
+    jmp x--, code
+    in null, 20
+    mov x, isr
+    cmp x, 0x08C
+    jmp !z, offline
+scan:
+    wait 1 pin 0                        ; cycle 1: not TDI
+    jmp pin 1, tdi0
+    set pins, 4, 4
+    set x, 0x0301
+    jmp hold
+tdi0:
+    set pins, 4, 0
+    set x, 0x0303
+hold:
+    wait 0 pattern
+    jmp pin 0, escape                   ; TMSC moved while TCKC is high
+    wait 1 pin 0                        ; cycle 2: TMS
+    jmp pin 1, tms1
+    set pins, 2, 0
+    jmp turn
+tms1:
+    set pins, 2, 2
+turn:
+    wait 0 pin 0
+    set pindirs, 8, 8                   ; cycle 3: TDO on TMSC
+    wait 1 pin 0
+    set pins, 1, 1                      ; the TAP takes TMS and TDI
+    wait 0 pin 0
+    set pindirs, 8, 0
+    set pins, 1, 0                      ; the TAP changes TDO
+    jmp scan
+escape:
+    set y, 1
+    xor x, 2
+    jmp watch

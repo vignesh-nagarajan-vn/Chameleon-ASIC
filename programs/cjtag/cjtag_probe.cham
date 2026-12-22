@@ -1,0 +1,60 @@
+; Compact JTAG (IEEE 1149.7) probe: escapes, activation and OScan1 scans on
+; two wires. Sealed list #14.
+; Pins: TCKC engine pin 0 (side-set), TMSC engine pin 1 (out, in and output
+; enable). The bus keeper of TMSC holds the level while nobody drives.
+; Host words: a command, then a data word except for an escape. Bits 4:0 of
+; the command are n - 1.
+;   bit 5: escape. n edges on TMSC while TCKC is high (8 or more reset, 6
+;     select, 4 deselect).
+;   bit 6: n bits as they are, one each TCKC cycle, bit 0 first (activation
+;     code, or TMS while the target is still in four-wire mode).
+;   else: n OScan1 scans (at most 16). Data bit 2i is the inverse of TDI and
+;     bit 2i + 1 is TMS of scan i. Pushes one word: TDO in the top n bits,
+;     last scan in bit 31.
+; TMSC changes only while TCKC is low, except in an escape.
+; Config: OUT_RIGHT = 1, IN_RIGHT = 1, SIDE_BASE = 0, OUT_BASE = 1,
+; IN_BASE = the input with TMSC.
+.program cjtag_probe
+.side_set 1
+    set pins, 2, 2          side 0
+    set pindirs, 3, 3       side 0
+.wrap_target
+    pull block              side 0
+    mov y, osr
+    mov x, y
+    and y, 31                           ; n - 1
+    and x, 0x20
+    jmp !z, escape
+    mov x, osr
+    pull block
+    and x, 0x40
+    jmp z, scan
+raw:
+    out pins, 1             side 0 [3]
+    nop                     side 1 [2]
+    jmp y--, raw            side 1
+    jmp end
+scan:
+    out pins, 1             side 0      ; not TDI
+    set pindirs, 2, 2       side 0 [2]
+    nop                     side 1 [3]
+    nop                     side 0
+    out pins, 1             side 0 [2]  ; TMS
+    nop                     side 1 [3]
+    set pindirs, 2, 0       side 0 [4]  ; the target drives TDO
+    in pins, 1              side 1 [3]
+    nop                     side 0 [2]  ; the target lets go
+    jmp y--, scan           side 0
+    set pindirs, 2, 2       side 0
+    push block
+    jmp end
+escape:
+    set pins, 2, 2          side 0 [3]
+    set x, 0                side 1 [3]
+edges:
+    mov pins, x             side 1      ; pin 0 is TCKC: side-set keeps it 1
+    xor x, 2                side 1 [1]
+    jmp y--, edges          side 1
+end:
+    nop                     side 0 [1]
+.wrap

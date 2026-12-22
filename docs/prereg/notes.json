@@ -2,6 +2,9 @@
   "em4305": {
     "roles": "reader (commands on a gated carrier) and tag (command receiver); tested at 60 times the nominal 125 kHz"
   },
+  "cjtag": {
+    "roles": "probe and target adapter (OScan1), at 0.78 MHz mean TCKC"
+  },
   "wiegand": {
     "roles": "reader (26-bit, 34-bit and raw frames) and controller; tested at 100 times the nominal rate"
   }
