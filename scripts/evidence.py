@@ -110,6 +110,18 @@ def fetch():
             'sdf': {m: dict(passed=int(a), failed=int(b), skipped=int(c))
                     for m, a, b, c in sdf}}
         break
+    for run in runs('demos.yaml'):
+        linux, gdb = artifact(run['id'], 'demo-linux'), artifact(run['id'], 'demo-gdb')
+        if not linux or not gdb:       # a run of one demo only
+            continue
+        h1, h2 = linux.read('h1.txt').decode(), gdb.read('h2.txt').decode()
+        out['demos'] = {
+            **head(run),
+            'kernel': re.search(r'Manufacturer: Linux (\S+) uhci_hcd', h1)[1],
+            'typed': re.search(r"^H1: RESULT typed '(.*?)'", h1, re.M)[1],
+            'jtag_clocks': int(re.search(r'(\d+) JTAG clocks', h2)[1]),
+            'gdb': re.search(r'^run\.sh: (PASS|FAIL)', h2, re.M)[1]}
+        break
     lockstep = []
     for run in runs('lockstep.yaml'):
         art = artifact(run['id'], 'lockstep-summary')
@@ -218,16 +230,21 @@ def rows(ci):
         'Nothing about how many will pass. Results go in section 6 of that page after '
         'the list is opened'))
 
+    demo = ci.get('demos')
+    seen = link(demo) + ', ' if demo else ''
     judges.append((
         'Linux enumerates the chip as a USB keyboard',
-        'Ubuntu in QEMU binds `usbhid` and reads the line the chip types',
-        '[demos/usb](../demos/usb/README.md)',
+        (f"Linux {demo['kernel']} in QEMU binds `usbhid` and reads the line the chip types: "
+         f"\"{demo['typed']}\"" if demo else
+         'Ubuntu in QEMU binds `usbhid` and reads the line the chip types'),
+        seen + '[demos/usb](../demos/usb/README.md)',
         'RTL in simulation through a usbredir bridge, slower than real time. No real '
         'host controller and no electrical signalling'))
     judges.append((
         'GDB debugs a RISC-V core through the chip',
-        'OpenOCD and GDB load, break and step on Hazard3; an engine makes every JTAG clock',
-        '[demos/jtag-gdb](../demos/jtag-gdb/README.md)',
+        'OpenOCD and GDB load, break and step on Hazard3; an engine makes ' +
+        (f"all {demo['jtag_clocks']:,} JTAG clocks" if demo else 'every JTAG clock'),
+        seen + '[demos/jtag-gdb](../demos/jtag-gdb/README.md)',
         'RTL in simulation. One target core'))
     if 'test' in ci:
         t = ci['test']

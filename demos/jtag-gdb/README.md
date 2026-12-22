@@ -12,6 +12,9 @@ GDB --(RSP, TCP 3333)--> OpenOCD --(remote_bitbang, TCP 9824)--> harness.cpp
     --(engine 0 TX FIFO)--> programs/jtag --(uo_out[2:0], ui_in[3])--> Hazard3 JTAG-DTM
 ```
 
+The `demos` workflow runs it [on GitHub](https://github.com/vignesh-nagarajan-vn/Chameleon-ASIC/actions/workflows/demos.yaml) and
+keeps the logs.
+
 Run it:
 
 ```bash

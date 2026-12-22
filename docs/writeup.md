@@ -29,7 +29,7 @@ python3 scripts/quickstart.py
 | RTL | `hw/src/` (Hardcaml); generated Verilog in `src/chameleon.v` |
 | A passing GDS and precheck | The `gds` workflow on GitHub; results in section 7 |
 | Architecture and ISA | [architecture.md](architecture.md), [isa.md](isa.md), [host-interface.md](host-interface.md) |
-| Toolchain and example programs | Assembler, golden model and host library in `tools/chameleon/`; 23 programs in 15 folders of `programs/`, each folder with a README |
+| Toolchain and example programs | Assembler, golden model and host library in `tools/chameleon/`; 25 programs in 15 folders of `programs/`, each folder with a README |
 | Tests and verification | `hw/test/`, `test/`, `tools/tests/`, `formal/`; section 4 |
 | Protocols added after the design | Section 2, each a program and a chip test |
 | Demos | `demos/usb/` (Linux), `demos/jtag-gdb/` (GDB), `playground/` (browser) |
@@ -53,6 +53,8 @@ On 2026-12-20 I froze the RTL with the tag `rtl-freeze`. In the hours that follo
 | JTAG controller | Engine: a two-instruction loop shifts host-built (TMS, TDI) pairs and returns TDO |
 | SWD controller | Engine: turnaround cycles, a branch on the 3-bit ACK, parity computed and checked with the ALU |
 | PS/2 device | Engine: open drain through output enables, odd parity, waits out a host inhibit |
+
+CAN went further on 2026-12-22, after the second freeze: a receiver that acknowledges and a transmitter that arbitrates make a full node, on two engines and both lanes. In the test it starts in the same bit as another node nine times, and the lower identifier always goes through undamaged, down to a difference in the last of 29 bits.
 
 None of them needed a register, opcode or mode named after it. To be fair: CAN and USB appear in the lane's design matrix (section 5), so the lanes were built with them in mind, though with no CAN or USB logic. WS2812, JTAG, SWD and PS/2 were not considered during the design at all.
 
@@ -79,7 +81,7 @@ Every protocol below runs on the full chip in simulation: the generated Verilog,
 | SPI | Controller with streaming; target of any length | `spi_controller` (9), `spi_stream` (12), `spi_target` (22) | sigrok `spi` | Design |
 | I2C | Controller: any transfer, repeated START. Target: reads, writes, clock stretching | `i2c_transfer` (28), `i2c_target` (85) | sigrok `i2c`, against bus models written from the I2C specification | Design, extended Dec 21 |
 | USB low speed | TX; RX; tokens with CRC5 beside data with CRC16; a full HID device | `usb_ls_tx` (16), `usb_ls_rx` (20), `usb_ls_packets` (23), `usb_dev` (356) | sigrok `usb_signalling` and `usb_packet`; the Linux USB stack | TX at design; RX after the freeze |
-| CAN 2.0A | TX | `can_tx` (13) | sigrok `can`, plus every line bit against a separate encoder | After the freeze |
+| CAN 2.0B | Full node at up to 1 Mbit/s: transmit, receive, ACK, arbitration, retry | `can_tx` (13), `can_rx` (88), `can_node_tx` (67) | sigrok `can`, plus a bus with other nodes: a CAN controller model written from ISO 11898-1 that arbitrates and acknowledges | After the freeze |
 | WS2812 | TX, also from a frame buffer read with `LD` | `ws2812` (5), `ws2812_framebuffer` (18) | Pulse widths against the datasheet; sigrok has no Python output for it | After the freeze |
 | JTAG | Controller | `jtag` (3) | sigrok `jtag` against a TAP model; OpenOCD, GDB and a RISC-V core | After the freeze |
 | SWD | Controller | `swd` (92) | sigrok `swd`, against a target model that injects WAIT and a parity error | After the freeze |
@@ -87,13 +89,13 @@ Every protocol below runs on the full chip in simulation: the generated Verilog,
 | 10BASE-T Ethernet | TX and RX at 10 Mbit/s, both at once; link pulses sent and counted | `eth10_tx` (57, including the 17-word frame), `eth10_rx` (69) | zlib's CRC-32 on the FCS and scapy on the frame, decoded from the pins by a Manchester decoder written from IEEE 802.3; 802.3 pulse timing. Receive: a sender model with its own clock and edge jitter | After the freeze |
 | Capture and replay | 8 pins in, 8 pins out | `capture` (12), `replay` (14) | sigrok `uart` reads the original line, the stored samples and the replay identically | v1.4 |
 
-The programs are short because the lanes and the ALU do the heavy lifting. JTAG is 3 words and CAN transmit is 13. The largest in the library, SWD, is 92. All 23 programs together take 581 of the 1,024 words.
+The programs are short because the lanes and the ALU do the heavy lifting. JTAG is 3 words and CAN transmit is 13. The largest in the library, SWD, is 92. All 25 programs together take 736 of the 1,024 words.
 
 ![Program size per protocol, in words, as assembled from the committed programs. The USB HID keyboard used by the Linux demo includes its descriptor tables.](images/programs.svg)
 
 **Several at once.** One chip test runs four protocols on four engines and both lanes at the same time: USB transmit on lane 0, UART transmit from an engine, UART receive on lane 1, and WS2812 on a fourth pin ([test_concurrent_chip.py](../test/test_concurrent_chip.py)). Each line is decoded separately.
 
-**How fast.** A sweep reran the chip tests at faster and faster settings until the outside check failed, once on the bare RTL and once with 10 ns of assumed pad delay each way ([rates.md](rates.md)). The SPI controller reaches 5 Mbit/s, CAN 3.16 Mbit/s, JTAG and SWD 3.75 MHz, and a UART through a lane 30 Mbit/s between two lanes on one clock. The I2C target is the slowest at 845 kHz, or 779 kHz with the pad delay. These are simulations, not silicon.
+**How fast.** A sweep reran the chip tests at faster and faster settings until the outside check failed, once on the bare RTL and once with 10 ns of assumed pad delay each way ([rates.md](rates.md)). The SPI controller reaches 5 Mbit/s, CAN transmit 3.16 Mbit/s, a full CAN node 1 Mbit/s, JTAG and SWD 3.75 MHz, and a UART through a lane 30 Mbit/s between two lanes on one clock. The I2C target is the slowest at 845 kHz, or 779 kHz with the pad delay. These are simulations, not silicon.
 
 **In the middle of a link.** The crossbar can forward one device's line to another while an engine listens. In [test_sniff_chip.py](../test/test_sniff_chip.py) the host reads `temp=21` from a UART link in passing. It then changes one crossbar register, and from then on the chip rewrites the field in transit: sigrok reads `temp=91` at the far end. With `ST`, a 12-word program records 8 pins into memory, and a 14-word program plays them back.
 
@@ -101,7 +103,7 @@ The programs are short because the lanes and the ALU do the heavy lifting. JTAG 
 
 ## 3. Judged by Software I Did Not Write
 
-The best evidence that a protocol works is a real implementation at the other end that was never told about the chip.
+The best evidence that a protocol works is a real implementation at the other end that was never told about the chip. Both demos below also run [on GitHub](https://github.com/vignesh-nagarajan-vn/Chameleon-ASIC/actions/workflows/demos.yaml), from a clean machine, whenever the RTL, the firmware or the demos change.
 
 ![The two end-to-end demos: Linux with QEMU and a usbredir bridge to the simulated chip, and GDB with OpenOCD through Chameleon's JTAG to a Hazard3 RISC-V core](images/judges.svg)
 
@@ -171,7 +173,7 @@ One agent wrote the RTL. A second wrote the ISA tables, assembler, golden model 
 | Golden model | ISA semantics, written from the specification only | Over 370 Python tests (`tools/tests/`); each ISA v1.4 rule has a test that fails when the rule is reverted (15 reverts checked) |
 | Lockstep | The RTL engine block, and the engine core with both lanes, against the model on every output and every clock | Directed tests, and random programs with lane instructions and lane-to-lane USB and UART links (`test/lockstep/`). The long runs compared 20.5 million clocks over 16 seeds with no mismatch; a nightly run takes new seeds |
 | Formal | FIFO against a shadow queue; engine time slices, event flags, lane commands, `LD` and `ST` timing; lane CRC against a reference at widths 5, 8 and 16; stuffing, NRZI and Manchester round trips; every crossbar route, filter and select; the host SPI frame decoder | 39 SymbiYosys tasks: 10 unbounded proofs, 24 bounded checks and 5 covers, each confirmed to fail on a deliberately broken property (`formal/`) |
-| Chip tests | The full chip through its pins, with the SRAM model and a Python SPI host | 95 cocotb tests (`test/`), including sweeps of every crossbar route and filter, every host register group, both lanes in all four line codes, every row of the lookup tables in the RTL, and the demo-board driver. Together they reach every line of the RTL |
+| Chip tests | The full chip through its pins, with the SRAM model and a Python SPI host | 105 cocotb tests (`test/`), including sweeps of every crossbar route and filter, every host register group, both lanes in all four line codes, every row of the lookup tables in the RTL, and the demo-board driver. Together they reach every line of the RTL |
 | Outside judges | sigrok decoders, the Linux USB stack, OpenOCD and GDB | Section 3 |
 | Gate level | The chip tests on the routed netlist | 59 of 59 without delays, and 60 of 60 with slow-corner delays; the longest tests run on the RTL only |
 | Mutation | One operator changed at a time in the generated engine block, and in the engine core with both lanes, run against lockstep | Core with lanes: 148 of 150 killed, the other 2 proven equivalent. Engine block: 45 of 48 that can be killed; the RTL expect tests catch the other 3 |
@@ -217,7 +219,7 @@ Nothing in a lane names a protocol. Each column below is a register setting. The
 | UART RX at high rates | no | no | NRZ | yes | start bit |
 | IR, DALI, RF links | optional | no | Manchester | yes | preamble |
 
-Source: [architecture.md](architecture.md) section 4.4. CAN shows the payoff: a CRC15 polynomial in a register, a stuff rule of five identical bits, and 13 words of program.
+Source: [architecture.md](architecture.md) section 4.4. CAN shows the payoff: a CRC15 polynomial in a register, a stuff rule of five identical bits, and 13 words of program to transmit.
 
 <!-- interactive: lane-explorer -->
 
@@ -318,7 +320,7 @@ Each subsystem has a plain-language explainer in [docs/explainers](explainers/),
 |---|---|
 | Silicon | Nothing here has run on real hardware yet. The evidence is RTL, gate-level and SDF simulation; the demo-board self-test is ready for the day the chip arrives. |
 | USB | Functional, not compliant: no analog behavior, suspend or remote wakeup. LED writes are accepted and discarded. |
-| CAN | Transmit only, without arbitration. |
+| CAN | No error flags and no error counters: after an error the node stays silent, as an error-passive node does. No CAN FD. Clocks up to 0.6% apart work in arbitration; crystals are far closer. |
 | 10BASE-T | Receive takes 8.3 ns of edge jitter; the standard asks for 13.5 ns. No address filter. Not tried with a real transceiver. |
 | PS/2 | Device to host only; a host inhibit is checked only before a frame. |
 | SWD | No overrun detection; a missing reply is reported, not retried. |

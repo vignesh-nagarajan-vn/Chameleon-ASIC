@@ -65,6 +65,7 @@ check by the same factor. It shows how much time the program has left.
 
 | Program | Standard rate | Chip runs at | Fastest passing run, RTL only | Fastest passing run, derated for pads |
 | --- | --- | --- | --- | --- |
+| `can/can_node_tx`, `can/can_rx` | 1.00 M (ISO 11898-1 classical CAN, the fast end) | 1.00 M | 1.00 M, 1.0 times, LDIV 60; then lowest setting | 1.00 M, 1.0 times, LDIV 60; then lowest setting |
 | `usb_ls/usb_ls_tx` | 1.50 M (USB 2.0 low speed) | 1.50 M | 2.61 M, 1.7 times, LDIV 23; then `['0x80', '0xc3', '0x2', '0xfe', '0xff', '0xff', ...]` | 2.61 M, 1.7 times, LDIV 23; then `['0x80', '0xc3', '0x2', '0xfe', '0xff', '0xff', ...]` |
 | `usb_ls/usb_ls_packets` | 1.50 M (USB 2.0 low speed) | 1.50 M | 2.50 M, 1.7 times, LDIV 24; then `assert ('DATABYTES', [128, 6, 0, 1, 0, 0, ...]) in [('SYN...` | 2.50 M, 1.7 times, LDIV 24; then `assert ('DATABYTES', [128, 6, 0, 1, 0, 0, ...]) in [('SYN...` |
 | `usb_ls/usb_ls_rx` | 1.50 M (USB 2.0 low speed) | 1.50 M | 3.53 M, 2.4 times, LDIV 17; then `CRC_OK must be 0 for a bad CRC: 0xbb06` | 3.53 M, 2.4 times, LDIV 17; then `CRC_OK must be 0 for a bad CRC: 0xbb06` |
@@ -78,6 +79,7 @@ standard's. The frame buffer test also needs a 280 us reset gap.
 
 | Program | Standard rate | Chip runs at | Rates that pass, RTL only | Rates that pass, derated for pads |
 | --- | --- | --- | --- | --- |
+| `can/can_rx` | 500.0 k (ISO 11898-1 classical CAN at 500 kbit/s, sender rate) | 500.0 k | -4.8% to +4.7% | -4.8% to +4.7% |
 | `ws2812/ws2812` | 800.0 k (WS2812B datasheet, 1.25 us a bit) | 800.0 k | -6.2% to +30.4% | -6.2% to +30.4% |
 | `ws2812/ws2812_framebuffer` | 800.0 k (WS2812B datasheet, 1.25 us a bit) | 800.0 k | -2.4% to +7.1% | -2.4% to +7.1% |
 | `ps2/ps2_device` | 16.7 k (PS/2, 60 us a clock, the fast end) | 16.7 k | -3.0% to +1.8% | -3.0% to +1.8% |

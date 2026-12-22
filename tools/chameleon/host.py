@@ -396,3 +396,81 @@ def eth10_rx_frame(word, base):
     too_long = extra == 4
     length = 4 * ((word & 0xFFFF) - base) + (0 if too_long else extra)
     return length, bool(word >> 31) and not too_long, too_long
+
+
+# programs/can/can_rx.cham: the lane finds a frame after 10 recessive bits.
+def can_rx_lane_regs(bit_clocks):
+    """(offset, word) pairs for lane 1, at `bit_clocks` clocks per bit (may
+    be fractional). Engine DIV: can_rx_div."""
+    return [(L_DIV, round(bit_clocks * 256)), (L_CTRL, lane_ctrl(15, False, 5, 2, 8)),
+            (L_SYNC, lane_sync(0x7FE, 11))] + \
+        lane_crc_preset('a', 15, 0x4599, 0, 0, 0)
+
+
+def can_rx_div(bit_clocks):
+    """Engine DIV for 15 ticks per bit. DIV below 1.0 acts as 1.0, so a bit
+    shorter than 60 clocks would drift against the lane."""
+    if bit_clocks < 60:
+        raise ValueError('can_rx and can_node_tx need 60 clocks per bit')
+    return round(bit_clocks * 256 / 60)
+
+
+def _line_bits(word):
+    return f'{word:032b}'[::-1]
+
+
+def _can_rx_header(words):
+    """(header bits, words they take, first data bit, extended, remote, dlc)."""
+    extended = bool(words[0] >> 12 & 1)
+    bits = _line_bits(words[0]) + (_line_bits(words[1])[:16] if extended else '')
+    first = 38 if extended else 18
+    remote = bits[31 if extended else 11] == '1'
+    return bits, 1 + extended, first, extended, remote, int(bits[first - 4:first], 2)
+
+
+def can_rx_words(words):
+    """How many words of a can_rx slot to read, given its first one (or, for
+    an extended ID, its first two)."""
+    if len(words) == 1 and words[0] >> 12 & 1:
+        return 2
+    _, used, _, _, remote, dlc = _can_rx_header(words)
+    return used + (0 if remote else (min(dlc, 8) + 3) // 4)
+
+
+def can_rx_frame(words):
+    """The words of a can_rx slot -> (id, extended, remote, dlc, data)."""
+    bits, used, first, extended, remote, dlc = _can_rx_header(words)
+    count = 0 if remote else min(dlc, 8)
+    for i in range(0, count, 4):
+        bits += _line_bits(words[used + i // 4])[-8 * min(4, count - i):]
+    ident = int(bits[:11] + (bits[13:31] if extended else ''), 2)
+    data = bytes(int(bits[first + 8 * i:first + 8 * i + 8], 2) for i in range(count))
+    return ident, extended, remote, dlc, data
+
+
+# programs/can/can_node_tx.cham: a sender that arbitrates and retries.
+CAN_NODE_TX_END = 0x3F0
+
+
+def can_node_tx_words(ident, data=b'', extended=False, remote=False, dlc=None):
+    """(address, words, TX FIFO word) for one frame: write the words, then
+    push the FIFO word. Wait for the RX FIFO word before the next frame."""
+    _check('CAN id', ident, 1 << (29 if extended else 11))
+    dlc = len(data) if dlc is None else dlc
+    if len(data) > 8 or remote and data:
+        raise ValueError('CAN data')
+    bits = f'0{ident >> 18:011b}11{ident & 0x3FFFF:018b}{remote:b}00' if extended \
+        else f'0{ident:011b}{remote:b}00'
+    bits += f'{dlc:04b}' + ''.join(f'{b:08b}' for b in data)
+    start = 128 - len(bits)
+    bits = bits.rjust(128, '1')
+    first = start // 32
+    words = [int(bits[32 * i:32 * i + 32][::-1], 2) for i in range(first, 4)]
+    addr = CAN_NODE_TX_END - 4 + first
+    return addr, words, addr | (start % 32 // 4) << 16
+
+
+def can_node_tx_lane_regs(bit_clocks):
+    """(offset, word) pairs for lane 0. LDIV is 60 times the engine DIV."""
+    return [(L_DIV, 60 * can_rx_div(bit_clocks)), (L_CTRL, lane_ctrl(15, False, 5, 2))] + \
+        lane_crc_preset('a', 15, 0x4599, 0, 0, 0)

@@ -6,7 +6,7 @@ Each row is one program in [programs/](../programs/). The instructions come from
 assembled words. The register values come from the host writes of its chip tests.
 An empty row is a program that uses no lane: the engine does all the work.
 
-8 of 23 programs use a lane.
+10 of 25 programs use a lane.
 
 ![Lane features used by each program that has a lane](images/lane-matrix.svg)
 
@@ -14,6 +14,8 @@ An empty row is a program that uses no lane: the engine does all the work.
 | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
 | [10base_t](../programs/10base_t/) | `eth10_rx` | 1 | RX | Manchester |  |  | 32 | A | hard sync | 16 bits |  | yes |  |
 | [10base_t](../programs/10base_t/) | `eth10_tx` | 0 | TX | Manchester | yes |  | 32 | A |  |  | SE0, idle |  |  |
+| [can](../programs/can/) | `can_node_tx` | 0, 1 | TX | NRZ |  | 5 equal | 15 | A |  |  |  |  | 8 bits, status |
+| [can](../programs/can/) | `can_rx` | 1 | RX | NRZ |  | 5 equal | 15 | A | tracks | 11 bits |  | yes | 8 bits |
 | [can](../programs/can/) | `can_tx` | 0 | TX | NRZ |  | 5 equal | 15 | A |  |  |  |  |  |
 | [capture_replay](../programs/capture_replay/) | `capture` |  |  |  |  |  |  |  |  |  |  |  |  |
 | [capture_replay](../programs/capture_replay/) | `replay` |  |  |  |  |  |  |  |  |  |  |  |  |
@@ -35,7 +37,7 @@ An empty row is a program that uses no lane: the engine does all the work.
 | [usb_ls](../programs/usb_ls/) | `usb_ls_tx` | 0 | TX | NRZI | yes | 6 ones | 16 | A |  |  | SE0, idle |  |  |
 | [ws2812](../programs/ws2812/) | `ws2812` |  |  |  |  |  |  |  |  |  |  |  |  |
 | [ws2812](../programs/ws2812/) | `ws2812_framebuffer` |  |  |  |  |  |  |  |  |  |  |  |  |
-| | **Programs using it** | 8 | 8 | 8 | 4 | 4 | 6 | 6 | 3 | 3 | 3 | 3 | 0 |
+| | **Programs using it** | 10 | 10 | 10 | 4 | 6 | 8 | 8 | 4 | 4 | 3 | 4 | 2 |
 
 Column meanings, from [architecture.md](architecture.md) section 4:
 

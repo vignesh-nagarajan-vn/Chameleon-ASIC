@@ -15,6 +15,8 @@ H1: dmesg [   12.387891] hid-generic 0003:1209:0001.0001: input,hidraw0: USB HID
 H1: RESULT typed 'chameleon typed this'
 ```
 
+The `demos` workflow repeats this run [on GitHub](https://github.com/vignesh-nagarajan-vn/Chameleon-ASIC/actions/workflows/demos.yaml) and keeps the logs.
+
 ## What ran
 
 | Component | Role in the recorded RTL run |

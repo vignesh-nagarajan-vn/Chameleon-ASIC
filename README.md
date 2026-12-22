@@ -88,7 +88,7 @@ The RTL was first frozen on 2026-12-20 (tag [`rtl-freeze`](https://github.com/vi
 | SPI | controller, target (any length), streaming | engine | [spi_controller](programs/spi_controller), [spi_target](programs/spi_target) |
 | I2C | controller and target: reads, writes, repeated START | engine | [i2c_controller](programs/i2c_controller), [i2c_target](programs/i2c_target) |
 | USB low-speed | TX (token, data, handshake), RX (data packets) | lane: NRZI, stuffing, CRC5 and CRC16, clock recovery | [usb_ls](programs/usb_ls) |
-| CAN 2.0A | TX (after the freeze) | lane: CRC15, stuffing | [can](programs/can) |
+| CAN 2.0B | full node: TX, RX, ACK, arbitration, retry (after the freeze) | lanes: CRC15, stuffing, clock recovery; engine: bit checks, retry | [can](programs/can) |
 | WS2812 LEDs | TX, frame buffer in program memory (after the freeze) | engine | [ws2812](programs/ws2812) |
 | JTAG | controller (after the freeze) | engine | [jtag](programs/jtag) |
 | SWD | controller (after the freeze) | engine: ACK branch, parity check and generation | [swd](programs/swd) |
@@ -98,7 +98,7 @@ The RTL was first frozen on 2026-12-20 (tag [`rtl-freeze`](https://github.com/vi
 
 Every protocol has a test on the full chip through its pins. sigrok's decoders, or a reference encoder or target model written separately in Python, judge the waveforms. One more test runs USB, UART in both directions and WS2812 on four engines and both lanes at the same time. Another puts the chip between two UART devices: it sniffs the traffic through the crossbar, then rewrites it in transit.
 
-The [rate table](docs/rates.md) gives the fastest setting at which each program still passes its test: SPI controller 5 Mbit/s, CAN 3.16 Mbit/s, JTAG and SWD 3.75 MHz, UART through a lane 30 Mbit/s. The [lane matrix](docs/lane-matrix.md) shows which lane features each protocol reuses.
+The [rate table](docs/rates.md) gives the fastest setting at which each program still passes its test: SPI controller 5 Mbit/s, CAN transmit 3.16 Mbit/s, a full CAN node 1 Mbit/s, JTAG and SWD 3.75 MHz, UART through a lane 30 Mbit/s. The [lane matrix](docs/lane-matrix.md) shows which lane features each protocol reuses.
 
 ## Results
 
@@ -109,7 +109,7 @@ The [rate table](docs/rates.md) gives the fastest setting at which each program 
 | Timing at 60 MHz | setup met in all corners (slow +0.897 ns), hold met (fast +0.092 ns); 63.4 MHz worst-corner maximum | CI [gds run 50956439588](https://github.com/vignesh-nagarajan-vn/Chameleon-ASIC/actions/runs/50956439588) |
 | Layout | 0 routing DRC, 0 LVS, 0 antenna errors; 56.1% standard-cell use; Tiny Tapeout precheck passes | same run |
 | The netlist is the RTL | routed netlist proved equivalent, all 4,414 state bits matched (Yosys EQY); 60 of 60 chip tests run on it pass with slow-corner delays | [netlist-checks.md](docs/netlist-checks.md) |
-| Chip tests (RTL) | 95 tests through the pins; they reach every line of the RTL and 80.2% of toggle directions | [test/](test), [docs/coverage](docs/coverage) |
+| Chip tests (RTL) | 105 tests through the pins; they reach every line of the RTL and 80.2% of toggle directions | [test/](test), [docs/coverage](docs/coverage) |
 | Lockstep with the golden model | every output on every clock: 20.5 million random clocks, no mismatch; a nightly run takes new seeds | [test/lockstep](test/lockstep) |
 | Formal | 39 SymbiYosys tasks: 10 unbounded proofs (FIFO, crossbar, host SPI, lane status), 24 bounded checks, 5 covers | [formal/](formal) |
 | Mutation testing | core with lanes: 148 of 150 killed, 2 proven equivalent; engine block: 45 of 48 | [mutation-core.md](docs/mutation-core.md), [mutation.md](docs/mutation.md) |
@@ -134,7 +134,7 @@ scripts/gl.sh          # gate-level simulation of the hardened netlist
 - [Write-up](docs/writeup.md): the whole project for a first-time reader
 - [Architecture](docs/architecture.md), [ISA](docs/isa.md), [host interface](docs/host-interface.md)
 - [Adding a protocol](docs/adding-a-protocol.md): the four steps every post-freeze protocol took, with PS/2 as the example
-- [Explainers](docs/explainers): engines and lanes, golden model, lockstep, host interface, crossbar, making it route, after the freeze (blind challenge and mutation testing)
+- [Explainers](docs/explainers): engines and lanes, golden model, lockstep, host interface, crossbar, making it route, a CAN bus, after the freeze (blind challenge and mutation testing)
 - [AI usage log](docs/ai-log.md): how the work was split between agents, and every spec dispute
 - [Plan](docs/PLAN.md): status, decision log, schedule and risks
 - [Datasheet page](docs/info.md): pinout and quick start

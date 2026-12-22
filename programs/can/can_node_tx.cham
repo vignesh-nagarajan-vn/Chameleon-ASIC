@@ -1,0 +1,108 @@
+; CAN 2.0B transmit for a node on a shared bus, in firmware only. Runs next
+; to can_rx.cham on the same chip: lane 0 and this engine send, lane 1 and
+; the other engine receive. can_tx.cham is the short version for a bus with no
+; other sender.
+; - Starts after 11 recessive bits. If another node starts first, it joins
+;   in at that node's first ID bit, within a tenth of a bit.
+; - Compares TXD with the bus at 60% of every bit. A 1 that reads back as 0
+;   is a lost arbitration or an error. The program then releases TXD within
+;   the same bit and tries again when the bus is free. It sends no error
+;   flag, like an error-passive node.
+; - Needs a dominant ACK slot and a clean end of frame. Otherwise it tries
+;   again. The word at `retries` counts the extra attempts.
+; - The lane makes the CRC15 and the stuff bits, so a second attempt is the
+;   same as the first.
+; Host (tools/chameleon/host.py can_node_tx_words): the frame from SOF to the
+; last data bit, in line order, ends at bit 31 of word 0x3EF. TX FIFO word:
+;   9:0 address of the first word, 18:16 how many times 4 bits to skip there
+; RX FIFO: the same word, when a node has acknowledged the frame.
+; Lane 0 registers: LDIV = 60 x DIV exactly, CRC_POLY 0x8B320000, INIT and
+; XOROUT 0, CTRL 0x250F. Then 15 ticks are one bit for ever, and the
+; program stays at the same place in each bit.
+; Pins: TXD is an open-drain pin with source lane 0 line_p and output enable
+; from engine pin 0. Engine input 0 is the bus (RXD), input 1 is TXD.
+; Config: OUT_RIGHT = 1, DIV = LDIV / 60.
+.program can_node_tx
+    lane sel 0
+.wrap_target
+    pull block
+    mov isr, osr
+attempt:
+    lane mode 0x14            ; crc_tx, stuff, NRZ, not sending yet
+    set pindirs, 1, 1
+    lane crc reset tx
+    mov osr, isr
+    out y, 16
+    out x, 16
+    ld osr, [y++]
+    jmp !x, first
+skip:
+    out null, 4
+    sub x, 1
+    jmp !z, skip
+first:
+    out null, 1
+    out lane, 3               ; the rest goes 4 bits at a time
+    set x, 45                 ; 3 bits
+    mov tmo, x
+    lane sel 1
+idle:
+    wait 1 lane 5             ; 8 bits without an edge
+    jmp !pin 0, idle
+    lane sel 0
+    wait 0 pin 0 timeout      ; 3 more, or another node starts now
+    lane mode 0x15            ; SOF starts here
+    jmp t, started
+    lane mode 0x14 [10]       ; the other node is sending SOF: skip ours and
+    lane mode 0x15            ; send the first ID bit together with it
+    nop
+started:
+    evt sig 1                 ; can_rx: this frame is ours
+    mov tmo, null
+    set x, 0x0302             ; TXD = 1 and RXD = 0
+    nop [3]
+send:                         ; every pass is 15 ticks, one bit
+    wait 1 pattern timeout
+    jmp !t, lost
+    jmp !lane 1, full         ; no room for 8 bits
+    jmp !osre, more
+    cmp y, 0x3F0
+    jmp z, queued
+    ld osr, [y++]
+    out lane, 4
+    jmp send [5]
+more:
+    out lane, 4
+    jmp send [9]
+full:
+    jmp send [11]
+queued:
+    lane crc emit
+    nop [7]
+crc:
+    jmp lane 0, sent          ; TX_IDLE: this is the CRC delimiter
+    wait 1 pattern timeout
+    jmp !t, lost
+    jmp crc [11]
+sent:
+    nop [13]
+    jmp pin 0, lost           ; nobody acknowledged
+    set x, 105                ; the end of frame, 7 bits
+    mov tmo, x
+    nop [10]
+    wait 0 pin 0 timeout
+    jmp !t, lost
+    evt clr 1
+    push block                ; done
+.wrap
+lost:
+    set pindirs, 1, 0         ; TXD is recessive from here
+    evt clr 1                 ; can_rx may acknowledge the winner
+    ld x, [retries]
+    add x, 1
+    st x, [retries]
+    wait 1 lane 0             ; the rest of the queue goes nowhere
+    jmp attempt
+
+retries:
+    .word 0

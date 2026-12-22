@@ -157,3 +157,29 @@ def test_i2c_transfer_words():
     assert host.i2c_transfer_read(True, stop=True) == 1 << 6 | 1 << 5
     assert host.i2c_transfer_result(0x5A << 1) == (0x5A, True)
     assert host.i2c_transfer_result(0x5A << 1 | 1) == (0x5A, False)
+
+
+@pytest.mark.parametrize('ident, extended, remote, dlc, data', [
+    (0x123, False, False, 0, b''), (0x7FF, False, False, 1, b'\x80'),
+    (0x400, False, True, 5, b''), (0, False, False, 8, bytes(range(8))),
+    (0x18DAF110, True, False, 1, b'\x01'), (0x1FFFFFFF, True, True, 0, b''),
+    (1, True, False, 8, b'\xff' * 8), (0x55, False, False, 12, b'12345678')])
+def test_can_node_words(ident, extended, remote, dlc, data):
+    """The sender's words hold the frame right-aligned at 0x3EF, and the FIFO
+    word points at its SOF."""
+    addr, words, desc = host.can_node_tx_words(ident, data, extended, remote, dlc)
+    assert addr == desc & 0x3FF and addr + len(words) == 0x3F0
+    bits = ''.join(f'{w:032b}'[::-1] for w in words)
+    skip = 4 * (desc >> 16)
+    # The program skips `skip` bits, then one more, and sends 3 with SOF first.
+    assert len(bits) % 4 == 0 and skip < 32
+    line = bits[skip:].lstrip('1')
+    arb = f'{ident >> 18:011b}11{ident & 0x3FFFF:018b}' if extended else f'{ident:011b}'
+    assert line == '0' + arb + f'{remote:b}00{dlc:04b}' + ''.join(f'{b:08b}' for b in data)
+    assert len(bits) - skip - len(line) == 1
+
+
+def test_can_needs_60_clocks_a_bit():
+    assert host.can_rx_div(60) == 0x100
+    with pytest.raises(ValueError):
+        host.can_rx_div(59)

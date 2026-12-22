@@ -4,6 +4,8 @@
  "programs": [
   "10base_t/eth10_rx",
   "10base_t/eth10_tx",
+  "can/can_node_tx",
+  "can/can_rx",
   "can/can_tx",
   "capture_replay/capture",
   "capture_replay/replay",
@@ -476,6 +478,128 @@
      "120": true
     }
    }
+  },
+  "can_node": {
+   "programs": [
+    "can/can_node_tx",
+    "can/can_rx"
+   ],
+   "test": "test_can_node_chip.chip_can_node_fastest",
+   "unit": "LDIV",
+   "scale": 1,
+   "step": 1,
+   "standard": [
+    1000000.0,
+    "ISO 11898-1 classical CAN, the fast end"
+   ],
+   "rtl": {
+    "default": {
+     "value": 60,
+     "clocks": 60
+    },
+    "fast": {
+     "value": 60,
+     "clocks": 60,
+     "stop": null,
+     "odd": []
+    },
+    "runs": {
+     "60": true
+    }
+   },
+   "pads": {
+    "default": {
+     "value": 60,
+     "clocks": 60
+    },
+    "fast": {
+     "value": 60,
+     "clocks": 60,
+     "stop": null,
+     "odd": []
+    },
+    "runs": {
+     "60": true
+    }
+   }
+  },
+  "can_rx sender": {
+   "programs": [
+    "can/can_rx"
+   ],
+   "test": "test_can_rx_chip.chip_can_rx_clock_error",
+   "unit": "sender bit time, share of nominal",
+   "scale": 1000,
+   "step": 5,
+   "rtl": {
+    "default": {
+     "value": 1000,
+     "clocks": 120.0
+    },
+    "fast": {
+     "value": 955,
+     "clocks": 114.6,
+     "stop": "AssertionError: ACK slots [False, False]",
+     "odd": []
+    },
+    "slow": {
+     "value": 1050,
+     "clocks": 126.0,
+     "stop": "AssertionError: ACK slots [False, False]",
+     "odd": []
+    },
+    "runs": {
+     "900": false,
+     "945": false,
+     "950": false,
+     "955": true,
+     "960": true,
+     "965": true,
+     "975": true,
+     "1000": true,
+     "1045": true,
+     "1050": true,
+     "1055": false,
+     "1060": false,
+     "1075": false,
+     "1100": false
+    }
+   },
+   "pads": {
+    "default": {
+     "value": 1000,
+     "clocks": 120.0
+    },
+    "fast": {
+     "value": 955,
+     "clocks": 114.6,
+     "stop": "AssertionError: ACK slots [False, False]",
+     "odd": []
+    },
+    "slow": {
+     "value": 1050,
+     "clocks": 126.0,
+     "stop": "AssertionError: ACK slots [False, False]",
+     "odd": []
+    },
+    "runs": {
+     "900": false,
+     "945": false,
+     "950": false,
+     "955": true,
+     "960": true,
+     "1000": true,
+     "1045": true,
+     "1050": true,
+     "1055": false,
+     "1060": false,
+     "1100": false
+    }
+   },
+   "standard": [
+    500000.0,
+    "ISO 11898-1 classical CAN at 500 kbit/s, sender rate"
+   ]
   },
   "jtag": {
    "programs": [

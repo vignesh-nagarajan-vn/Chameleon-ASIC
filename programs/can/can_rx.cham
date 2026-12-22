@@ -1,0 +1,132 @@
+; CAN 2.0B receive with acknowledge through lane 1, in firmware only. The
+; chip has nothing for CAN. The lane recovers the clock, finds the start of a
+; frame, removes the stuff bits and runs the CRC15. The engine follows the
+; frame, decides, and drives the ACK slot.
+; A frame starts at the first 0 after 10 recessive bits (SYNC pattern), so
+; the program can start on a busy bus. Six equal bits, which is also how an
+; error flag looks, end a frame at once.
+; A frame with a wrong CRC, stuff bit or CRC delimiter gets no ACK and no
+; error flag. That is what an error-passive node does: its error flag is 6
+; recessive bits. A frame is delivered only if the bus then stays recessive
+; up to the next to last bit of the end of frame (ISO 11898-1).
+; RX FIFO: one word per frame, the address of its 4-word slot in program
+; memory (bits 9:0). The 4 slots hold the frame being received, the two in
+; the FIFO and the one the host is reading. A frame that finds the FIFO full
+; is dropped and counted in the word at `dropped`.
+; Slot: the frame after SOF without its stuff bits, first bit in bit 0. The
+; first 32 bits in word 0, for extended frames 16 more in word 1. The rest
+; follows in the next words, 4 bytes each. A last word with fewer bytes has
+; them at its top. tools/chameleon/host.py can_rx_frame decodes it.
+; Lane registers: LDIV = clocks per bit, SYNC 0x7FE on 11 bits, CRC_POLY
+; 0x8B320000, INIT, XOROUT and RESIDUE 0, CTRL 0x08250F (width 15, 5
+; identical bits, IDLE_BITS 8).
+; Event flag 0 = 1 means this chip is sending (can_node_tx.cham): the frame
+; is its own, so it gets no ACK and is not delivered.
+; Pins: engine pin 0 is ACK (0 = dominant), to be ANDed with other sources of
+; TXD. The bus is on lane 1 rx_p and engine input 0.
+; Config: IN_RIGHT = 1, OUT_RIGHT = 1, DIV = LDIV / 60, so that a bit is 15
+; ticks at every rate. The fastest rate is 1 Mbit/s (DIV 1.0).
+.program can_rx
+    set pins, 1, 1            ; recessive
+    set pindirs, 1, 1
+    lane sel 1
+    lane mode 0x11A           ; rx_en, crc_rx, stuff, NRZ, sync
+    set x, 90                 ; 6 bits: rest of the ACK delimiter, most of EOF
+    mov tmo, x
+    set y, 0x3F0              ; the slots: 0x3F0 to 0x3FF
+again:
+    and y, 0x3FC              ; back to the start of the slot
+    lane rx arm               ; the lane now looks for 10 ones and a 0
+    lane crc reset rx         ; not fed before the match. SOF is 0 and leaves
+.wrap_target                  ; a CRC of 0 as it is
+frame:
+    call byte
+    call byte
+    call byte
+    call byte
+    jmp lane 6, again         ; after an error, byte returns at once
+    st isr, [y++]
+    mov osr, ::isr            ; first bit highest from here
+    out null, 14
+    out x, 7                  ; 6 RTR, 5 IDE, 4 r0, 3:0 DLC
+    and x, 0x20
+    jmp !z, extended
+    mov osr, ::isr
+    out null, 14
+    out x, 7
+    mov osr, null             ; osr_bits counts the free bits of a word
+    call data
+    set x, 0                  ; 1 bit of the CRC is left
+    jmp tail
+extended:
+    call byte
+    call byte
+    mov osr, isr
+    in null, 16
+    st isr, [y++]
+    mov isr, osr
+    mov osr, ::isr
+    out null, 10
+    out x, 7                  ; 6 RTR, 5 r1, 4 r0, 3:0 DLC
+    mov osr, null
+    call data
+    set x, 4                  ; 5 bits of the CRC are left
+tail:
+    in lane, 1
+    jmp lane 6, again         ; STUFF_ERR
+    jmp x--, tail
+    jmp !lane 7, again        ; CRC_OK, before the delimiter is fed
+    in lane, 1                ; CRC delimiter, after a last stuff bit
+    jmp lane 6, again
+    jmp !pin 0, again
+    jmp flag 0, again         ; can_node_tx on this chip sent the frame
+    nop [2]                   ; to the end of the bit
+    set pins, 1, 0 [14]       ; ACK slot
+    set pins, 1, 1
+    lane rx arm               ; ready for the next frame before the wait
+    lane crc reset rx
+    nop [7]
+    wait 0 pin 0 timeout      ; an error flag of another node
+    and y, 0x3FC
+    jmp !t, frame             ; not valid: use the slot again
+    jmp rxf, drop
+    mov isr, y
+    push noblock              ; has room: only this program fills the FIFO
+    add y, 4
+    or y, 0x3F0               ; addresses wrap at 0x400
+    jmp frame
+drop:
+    ld x, [dropped]
+    add x, 1
+    st x, [dropped]
+.wrap
+
+data:                         ; the data field and all but the CRC's last bits
+    and x, 0x4F
+    cmp x, 0x40
+    ret c                     ; a remote frame has no data
+    cmp x, 9
+    jmp !c, any
+    set x, 8                  ; a DLC of 9 to 15 means 8 bytes
+any:
+    ret !x
+more:
+    call byte
+    ret lane 6
+    st isr, [y]
+    sub x, 1
+    ret z                     ; before y can leave the slot
+    out null, 8
+    jmp !osre, more
+    add y, 1
+    mov osr, null
+    jmp more
+
+byte:                         ; 8 bits into ISR, or back at once on an error
+    ret lane 6
+    jmp !lane 2, byte
+    in lane, 8
+    ret
+
+dropped:                      ; valid frames lost because the host was slow
+    .word 0

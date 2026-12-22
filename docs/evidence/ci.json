@@ -3,16 +3,28 @@
   "date": "2026-12-22",
   "jobs": [
    {
+    "name": "blind",
+    "note": "",
+    "ok": true,
+    "seconds": 0
+   },
+   {
     "name": "chip:test",
     "note": "3 of 3 tests",
     "ok": true,
-    "seconds": 17
+    "seconds": 18
    },
    {
     "name": "chip:test_bringup",
     "note": "1 of 1 tests",
     "ok": true,
-    "seconds": 19
+    "seconds": 16
+   },
+   {
+    "name": "chip:test_calls_chip",
+    "note": "1 of 1 tests",
+    "ok": true,
+    "seconds": 10
    },
    {
     "name": "chip:test_can_chip",
@@ -24,7 +36,7 @@
     "name": "chip:test_capture_replay_chip",
     "note": "1 of 1 tests",
     "ok": true,
-    "seconds": 22
+    "seconds": 21
    },
    {
     "name": "chip:test_concurrent_chip",
@@ -36,49 +48,49 @@
     "name": "chip:test_crossbar_chip",
     "note": "3 of 3 tests",
     "ok": true,
-    "seconds": 10
+    "seconds": 9
    },
    {
     "name": "chip:test_crossbar_sweep_chip:chip_crossbar_every_filter",
     "note": "1 of 1 tests",
     "ok": true,
-    "seconds": 9
+    "seconds": 8
    },
    {
     "name": "chip:test_crossbar_sweep_chip:chip_crossbar_every_input",
     "note": "1 of 1 tests",
     "ok": true,
-    "seconds": 51
+    "seconds": 42
    },
    {
     "name": "chip:test_crossbar_sweep_chip:chip_crossbar_every_source",
     "note": "1 of 1 tests",
     "ok": true,
-    "seconds": 249
+    "seconds": 222
    },
    {
     "name": "chip:test_demoboard_chip",
     "note": "8 of 8 tests",
     "ok": true,
-    "seconds": 178
+    "seconds": 166
    },
    {
     "name": "chip:test_eth10_chip:chip_eth10_frames",
     "note": "1 of 1 tests",
     "ok": true,
-    "seconds": 13
+    "seconds": 11
    },
    {
     "name": "chip:test_eth10_chip:chip_eth10_link_pulse",
     "note": "1 of 1 tests",
     "ok": true,
-    "seconds": 263
+    "seconds": 243
    },
    {
     "name": "chip:test_eth10_rx_chip:chip_eth10_full_duplex",
     "note": "1 of 1 tests",
     "ok": true,
-    "seconds": 21
+    "seconds": 23
    },
    {
     "name": "chip:test_eth10_rx_chip:chip_eth10_rx_arp",
@@ -96,13 +108,13 @@
     "name": "chip:test_eth10_rx_chip:chip_eth10_rx_lengths",
     "note": "1 of 1 tests",
     "ok": true,
-    "seconds": 55
+    "seconds": 62
    },
    {
     "name": "chip:test_eth10_rx_chip:chip_eth10_rx_link_pulses",
     "note": "1 of 1 tests",
     "ok": true,
-    "seconds": 28
+    "seconds": 29
    },
    {
     "name": "chip:test_eth10_rx_chip:chip_eth10_rx_margin",
@@ -114,25 +126,25 @@
     "name": "chip:test_eth10_rx_chip:chip_eth10_rx_rejects",
     "note": "1 of 1 tests",
     "ok": true,
-    "seconds": 22
+    "seconds": 20
    },
    {
     "name": "chip:test_host_chip",
     "note": "6 of 6 tests",
     "ok": true,
-    "seconds": 40
+    "seconds": 34
    },
    {
     "name": "chip:test_i2c_controller_chip",
     "note": "2 of 2 tests",
     "ok": true,
-    "seconds": 11
+    "seconds": 10
    },
    {
     "name": "chip:test_i2c_target_chip",
     "note": "2 of 2 tests",
     "ok": true,
-    "seconds": 21
+    "seconds": 20
    },
    {
     "name": "chip:test_jtag_chip",
@@ -150,7 +162,7 @@
     "name": "chip:test_lane_matrix_chip",
     "note": "16 of 16 tests",
     "ok": true,
-    "seconds": 109
+    "seconds": 114
    },
    {
     "name": "chip:test_mem_chip",
@@ -162,7 +174,7 @@
     "name": "chip:test_ps2_chip",
     "note": "1 of 1 tests",
     "ok": true,
-    "seconds": 41
+    "seconds": 40
    },
    {
     "name": "chip:test_sniff_chip",
@@ -180,19 +192,19 @@
     "name": "chip:test_spi_target_chip",
     "note": "2 of 2 tests",
     "ok": true,
-    "seconds": 16
+    "seconds": 14
    },
    {
     "name": "chip:test_swd_chip",
     "note": "1 of 1 tests",
     "ok": true,
-    "seconds": 22
+    "seconds": 20
    },
    {
     "name": "chip:test_tables_chip",
     "note": "18 of 18 tests",
     "ok": true,
-    "seconds": 272
+    "seconds": 238
    },
    {
     "name": "chip:test_uart_rx_chip",
@@ -210,7 +222,7 @@
     "name": "chip:test_ws2812_chip",
     "note": "2 of 2 tests",
     "ok": true,
-    "seconds": 30
+    "seconds": 32
    },
    {
     "name": "evidence",
@@ -222,97 +234,97 @@
     "name": "formal:crossbar:cover",
     "note": "",
     "ok": true,
-    "seconds": 12
+    "seconds": 8
    },
    {
     "name": "formal:crossbar:in",
     "note": "",
     "ok": true,
-    "seconds": 42
+    "seconds": 36
    },
    {
     "name": "formal:crossbar:out",
     "note": "",
     "ok": true,
-    "seconds": 45
+    "seconds": 44
    },
    {
     "name": "formal:crossbar:regs",
     "note": "",
     "ok": true,
-    "seconds": 6
+    "seconds": 5
    },
    {
     "name": "formal:crossbar:reset",
     "note": "",
     "ok": true,
-    "seconds": 4
+    "seconds": 3
    },
    {
     "name": "formal:engine:cycles",
     "note": "",
     "ok": true,
-    "seconds": 7
+    "seconds": 5
    },
    {
     "name": "formal:engine:fifo",
     "note": "",
     "ok": true,
-    "seconds": 9
+    "seconds": 7
    },
    {
     "name": "formal:engine:flags",
     "note": "",
     "ok": true,
-    "seconds": 9
+    "seconds": 7
    },
    {
     "name": "formal:engine:lanecmd",
     "note": "",
     "ok": true,
-    "seconds": 10
+    "seconds": 7
    },
    {
     "name": "formal:engine:mem_access",
     "note": "",
     "ok": true,
-    "seconds": 18
+    "seconds": 14
    },
    {
     "name": "formal:engine:mem_cover",
     "note": "",
     "ok": true,
-    "seconds": 18
+    "seconds": 14
    },
    {
     "name": "formal:engine:mem_fetch",
     "note": "",
     "ok": true,
-    "seconds": 13
+    "seconds": 11
    },
    {
     "name": "formal:engine:mem_host",
     "note": "",
     "ok": true,
-    "seconds": 13
+    "seconds": 11
    },
    {
     "name": "formal:engine:mem_ticks",
     "note": "",
     "ok": true,
-    "seconds": 19
+    "seconds": 14
    },
    {
     "name": "formal:engine:slot",
     "note": "",
     "ok": true,
-    "seconds": 10
+    "seconds": 7
    },
    {
     "name": "formal:fifo:cover",
     "note": "",
     "ok": true,
-    "seconds": 1
+    "seconds": 0
    },
    {
     "name": "formal:fifo:prove",
@@ -324,137 +336,137 @@
     "name": "formal:host_spi:cover",
     "note": "",
     "ok": true,
-    "seconds": 508
+    "seconds": 265
    },
    {
     "name": "formal:host_spi:idle",
     "note": "",
     "ok": true,
-    "seconds": 1
+    "seconds": 0
    },
    {
     "name": "formal:host_spi:miso",
     "note": "",
     "ok": true,
-    "seconds": 308
+    "seconds": 134
    },
    {
     "name": "formal:host_spi:pops",
     "note": "",
     "ok": true,
-    "seconds": 146
+    "seconds": 148
    },
    {
     "name": "formal:host_spi:reads",
     "note": "",
     "ok": true,
-    "seconds": 257
+    "seconds": 222
    },
    {
     "name": "formal:host_spi:writes",
     "note": "",
     "ok": true,
-    "seconds": 362
+    "seconds": 211
    },
    {
     "name": "formal:lane:crc_rx",
     "note": "",
     "ok": true,
-    "seconds": 21
+    "seconds": 15
    },
    {
     "name": "formal:lane:crc_rx_b",
     "note": "",
     "ok": true,
-    "seconds": 19
+    "seconds": 14
    },
    {
     "name": "formal:lane:crc_tx_16",
     "note": "",
     "ok": true,
-    "seconds": 6
+    "seconds": 4
    },
    {
     "name": "formal:lane:crc_tx_5",
     "note": "",
     "ok": true,
-    "seconds": 4
+    "seconds": 3
    },
    {
     "name": "formal:lane:crc_tx_8",
     "note": "",
     "ok": true,
-    "seconds": 4
+    "seconds": 3
    },
    {
     "name": "formal:lane:crc_tx_b_16",
     "note": "",
     "ok": true,
-    "seconds": 6
+    "seconds": 4
    },
    {
     "name": "formal:lane:crc_tx_b_5",
     "note": "",
     "ok": true,
-    "seconds": 4
+    "seconds": 3
    },
    {
     "name": "formal:lane:crc_tx_twice",
     "note": "",
     "ok": true,
-    "seconds": 6
+    "seconds": 4
    },
    {
     "name": "formal:lane:rt_man_ieee",
     "note": "",
     "ok": true,
-    "seconds": 7
+    "seconds": 5
    },
    {
     "name": "formal:lane:rt_man_thomas",
     "note": "",
     "ok": true,
-    "seconds": 7
+    "seconds": 5
    },
    {
     "name": "formal:lane:rt_nrzi",
     "note": "",
     "ok": true,
-    "seconds": 3
+    "seconds": 2
    },
    {
     "name": "formal:lane:rt_stuff_both",
     "note": "",
     "ok": true,
-    "seconds": 14
+    "seconds": 10
    },
    {
     "name": "formal:lane:rt_stuff_ones",
     "note": "",
     "ok": true,
-    "seconds": 13
+    "seconds": 10
    },
    {
     "name": "formal:lane:rt_stuff_zeros",
     "note": "",
     "ok": true,
-    "seconds": 15
+    "seconds": 11
    },
    {
     "name": "formal:lane:status_cover",
     "note": "",
     "ok": true,
-    "seconds": 3
+    "seconds": 2
    },
    {
     "name": "formal:lane:status_prove",
     "note": "",
     "ok": true,
-    "seconds": 2
+    "seconds": 1
    },
    {
     "name": "h1",
-    "note": "160 passed in 0.95s",
+    "note": "160 passed in 0.42s",
     "ok": true,
     "seconds": 1
    },
@@ -468,24 +480,34 @@
     "name": "lockstep:block",
     "note": "25 of 25 tests",
     "ok": true,
-    "seconds": 78
+    "seconds": 74
    },
    {
     "name": "lockstep:core",
     "note": "26 of 26 tests",
     "ok": true,
-    "seconds": 113
+    "seconds": 108
    },
    {
     "name": "pytest",
-    "note": "388 passed in 24.99s",
+    "note": "405 passed in 20.31s",
     "ok": true,
-    "seconds": 25
+    "seconds": 21
    }
   ],
-  "run": 50973990286,
-  "sha": "fe856b8",
-  "url": "https://github.com/vignesh-nagarajan-vn/Chameleon-ASIC/actions/runs/50973990286"
+  "run": 51002948740,
+  "sha": "d86d679",
+  "url": "https://github.com/vignesh-nagarajan-vn/Chameleon-ASIC/actions/runs/51002948740"
+ },
+ "demos": {
+  "date": "2026-12-22",
+  "gdb": "PASS",
+  "jtag_clocks": 577472,
+  "kernel": "7.0.0-48-generic",
+  "run": 51002948720,
+  "sha": "d86d679",
+  "typed": "chameleon typed this",
+  "url": "https://github.com/vignesh-nagarajan-vn/Chameleon-ASIC/actions/runs/51002948720"
  },
  "gds": {
   "date": "2026-12-22",
@@ -762,11 +784,11 @@
  },
  "test": {
   "date": "2026-12-22",
-  "passed": 94,
-  "run": 50973990269,
-  "sha": "fe856b8",
+  "passed": 95,
+  "run": 51002948732,
+  "sha": "d86d679",
   "skipped": 1,
-  "tests": 94,
-  "url": "https://github.com/vignesh-nagarajan-vn/Chameleon-ASIC/actions/runs/50973990269"
+  "tests": 95,
+  "url": "https://github.com/vignesh-nagarajan-vn/Chameleon-ASIC/actions/runs/51002948732"
  }
 }

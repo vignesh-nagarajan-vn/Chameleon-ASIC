@@ -97,6 +97,7 @@ Scripts:
 | `scripts/gl.sh` | Gate-level simulation of the last hardened netlist |
 | `scripts/precheck.sh` | Tiny Tapeout precheck on the last local harden (KLayout venv, magic through udocker) |
 | `scripts/mutate.py` | Mutation testing: one operator change at a time in the engine block, killed or not by lockstep; report in `docs/mutation.md` |
+| `scripts/mutate_chip.py` | The same for the host SPI, register map and crossbar, judged by the chip tests. Runs in the `mutation` workflow; `report` writes `docs/mutation-chip.md` |
 | `scripts/render_gds.py` | PNG of a GDS with the PDK layer colors (KLayout, precheck venv) |
 
 Full environment setup is in PLAN section 10.

@@ -30,6 +30,8 @@ def words(path):
 # Program sizes -------------------------------------------------------------
 PROGRAMS = [
     ("USB HID keyboard device (H1)", "demos/usb/firmware/usb_dev.cham"),
+    ("CAN receive with ACK", "programs/can/can_rx.cham"),
+    ("CAN transmit on a shared bus", "programs/can/can_node_tx.cham"),
     ("SWD controller", "programs/swd/swd.cham"),
     ("I2C target", "programs/i2c_target/i2c_target.cham"),
     ("10BASE-T receive", "programs/10base_t/eth10_rx.cham"),
@@ -42,7 +44,7 @@ PROGRAMS = [
     ("WS2812 frame buffer (LD)", "programs/ws2812/ws2812_framebuffer.cham"),
     ("USB LS transmit", "programs/usb_ls/usb_ls_tx.cham"),
     ("Replay", "programs/capture_replay/replay.cham"),
-    ("CAN 2.0A transmit", "programs/can/can_tx.cham"),
+    ("CAN transmit, no other sender", "programs/can/can_tx.cham"),
     ("Capture (ST)", "programs/capture_replay/capture.cham"),
     ("SPI controller, streaming", "programs/spi_controller/spi_stream.cham"),
     ("UART receive", "programs/uart_rx/uart_rx.cham"),
