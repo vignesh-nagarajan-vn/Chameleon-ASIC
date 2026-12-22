@@ -1,3 +1,4 @@
 {
-  "onewire_link": {"roles": "controller"}
+  "onewire_link": {"roles": "controller"},
+  "sdcard_sd": {"roles": "host (CMD line)"}
 }

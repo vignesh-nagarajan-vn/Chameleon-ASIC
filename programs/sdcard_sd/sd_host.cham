@@ -1,0 +1,120 @@
+; SD card host, native SD mode, command line. Sealed list #16.
+; Two engines and one lane:
+;   sd_clock  runs SCLK without a break and sets flag F0 at each rising edge.
+;   sd_host   sends commands and takes responses. The lane shifts CMD in both
+;             directions, appends the CRC7 and checks the CRC7 of a response.
+; The lane bit clock is started from F0, so it stays in step with SCLK.
+; sd_host runs at DIV 1.0. sd_clock's DIV sets the rate: SCLK = 7.5 MHz / DIV,
+; and the lane's LDIV is 8 * DIV clocks.
+; Host words, two per command: the argument, then
+;   bits 31:24 = 0x40 | command index, bits 1:0 = response:
+;   0 none (CMD0), 1 short (R1, R1b, R3, R6, R7), 2 long (R2).
+; Replies: a short response gives its 32-bit argument field, a long one gives
+; four words (the 128-bit register, first bit in bit 31). Then a status word:
+;   bit 0 CRC7 and end bit correct, bit 1 no response, bit 2 none expected,
+;   bits 14:9 the command index received, bit 15 the transmission bit.
+; Config of sd_host: OUT_RIGHT = 1, IN_RIGHT = 0. sd_clock: SIDE_BASE = 0.
+.program sd_clock
+.side_set 1
+    set pindirs, 1, 1       side 0
+.wrap_target
+    evt sig 1               side 1
+    nop                     side 0
+.wrap
+
+.program sd_host
+    lane sel 0
+    lane mode 0
+    wait 1 flag 0 consume     ; drop an old edge
+    wait 1 flag 0 consume
+    nop                       ; CMD then changes at the falling edge at 7.5 MHz
+    lane mode 0x10F           ; TX, RX, both CRCs, sync on 1 then 0
+    set x, 79                 ; a card needs 74 clocks after power-up
+    call clocks
+.wrap_target
+    pull block                ; argument
+    mov isr, ::osr            ; line order: bit 31 first
+    pull block                ; first byte and response kind
+    mov x, osr
+    and x, 3
+    mov osr, ::osr
+    lane crc reset tx
+    out lane, 8
+    mov osr, isr
+    out lane, 16
+    out lane, 16
+    lane crc emit
+    mov osr, ~null
+    out lane, 1               ; end bit, then the lane releases CMD
+    wait 1 lane 0             ; sent
+    jmp !x, no_response
+    lane rx arm
+    lane crc reset rx
+    mov y, x
+    set x, 70                 ; NCR is at most 64 clocks
+search:
+    wait 1 flag 0 consume
+    jmp lane 3, found         ; the lane has seen the start bit
+    jmp x--, search
+    set x, 2
+    jmp status
+no_response:
+    set x, 4
+    jmp status
+found:
+    mov isr, null
+    cmp y, 2
+    jmp z, long
+    in lane, 7                ; transmission bit and index
+    mov x, ::isr
+    in lane, 32
+    mov osr, isr
+    in lane, 8                ; CRC7 and end bit
+    mov y, lane               ; bit 7: CRC_OK, before one more bit arrives
+    mov isr, ::osr
+    push block
+    jmp verdict
+long:
+    in lane, 7
+    lane crc reset rx         ; the CRC7 of R2 starts after the first byte
+    mov x, ::isr
+    in lane, 32
+    st isr, [buffer]
+    in lane, 32
+    st isr, [buffer1]
+    in lane, 32
+    st isr, [buffer2]
+    in lane, 32
+    mov y, lane
+    st isr, [buffer3]
+    mov osr, y                ; keep the verdict
+    set y, 0
+give:
+    ld isr, [y++ + buffer]
+    mov isr, ::isr
+    push block
+    cmp y, 4
+    jmp !z, give
+    mov y, osr
+verdict:
+    shr y, 7
+    and y, 1
+    or x, y
+status:
+    mov isr, x
+    push block
+    set x, 8
+    call clocks               ; NRC and NCC: at least 8 clocks
+.wrap
+clocks:
+    wait 1 flag 0 consume
+    jmp x--, clocks
+    ret
+buffer:
+    .word 0
+buffer1:
+    .word 0
+buffer2:
+    .word 0
+buffer3:
+    .word 0
