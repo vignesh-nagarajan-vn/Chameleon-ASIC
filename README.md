@@ -78,19 +78,21 @@ Every protocol has a test on the full chip through its pins. sigrok's decoders, 
 
 ## Results
 
-| Check | Result | Source |
+| Check | Result | Evidence |
 |---|---|---|
-| Timing at 60 MHz | setup met in all corners (slow +1.14 ns), hold +0.077 ns | local harden, PLAN section 16 |
-| Layout | 0 routing DRC, 0 LVS, 0 antenna errors; 49.5% standard-cell use | local harden |
-| GitHub Actions `gds` workflow | GDS, precheck and gate-level test pass on the `rtl-freeze` tag and on `main` with the B-01 fix | `.github/workflows/gds.yaml` |
-| Tiny Tapeout precheck | 10 of 10 checks | `scripts/precheck.sh` |
-| Gate-level simulation | 23 of 23 chip tests on the routed netlist | `scripts/gl.sh` |
-| Chip tests (RTL) | 23 tests through the pins, with the SRAM model and a Python SPI host | `test/` |
-| Golden model and lockstep | 219 Python tests; 12 lockstep tests, about 46,000 clocks against the RTL | `tools/tests/`, `test/lockstep/` |
-| Formal | engine FIFO proven against a shadow queue | `formal/fifo` |
-| Mutation testing | 39 of 50 engine block mutants killed by lockstep; survivors traced | [docs/mutation.md](docs/mutation.md) |
+| Timing at 60 MHz | setup met in all corners (slow +0.253 ns), hold met (fast +0.088 ns); 60.9 MHz worst-corner maximum | CI [gds run 50853495624](https://github.com/vignesh-nagarajan-vn/Chameleon-ASIC/actions/runs/50853495624) on `609ec97` |
+| Layout | 0 routing DRC, 0 LVS, 0 antenna errors; 55.1% standard-cell use; Tiny Tapeout precheck passes | same run |
+| Gate level | 34 of 34 chip tests on the routed netlist, zero delay | same run |
+| Slow-corner gate simulation | 34 of 34 chip tests with SDF delays at 1.08 V, 125 °C | [netlist-checks.md](docs/netlist-checks.md) |
+| Logical equivalence | routed netlist equivalent to the RTL, all 4,414 state bits matched (Yosys EQY) | [netlist-checks.md](docs/netlist-checks.md) |
+| Chip tests (RTL) | 61 tests through the pins, with the SRAM model and a Python SPI host | [test/](test) |
+| Golden model and lockstep | 349 model tests; lockstep of the engine block and of the core with both lanes against the model, every output, every clock | [tools/tests](tools/tests), [test/lockstep](test/lockstep) |
+| Formal | 39 SymbiYosys tasks: 10 unbounded proofs (FIFO, crossbar, host SPI, lane status), 24 bounded checks, 5 covers | [formal/](formal) |
+| Mutation testing | engine block 45 of 50 killed; engine core with lanes 122 of 150 killed | [mutation.md](docs/mutation.md), [mutation-core.md](docs/mutation-core.md) |
+| Coverage | 95.0% of lines and 75.8% of toggle directions of the RTL reached by the 61 chip tests (Verilator) | [docs/coverage](docs/coverage) |
+| Independent verification | a separate agent that never read the RTL wrote the model, lockstep and the crossbar and host SPI proofs; 48 rulings on the spec | [ai-log.md](docs/ai-log.md) |
 
-The layout rows are for the layout with the B-01 fix, the one to submit. The frozen RTL's layout was also clean (write-up section 10).
+Open warnings: 206 slow-corner slew, 40 capacitance and 29 fanout warnings on the submitted layout. Setup and hold are met at that corner, and a config-only repair did not clear them (D-34).
 
 ## Run it
 

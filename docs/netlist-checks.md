@@ -1,8 +1,9 @@
-# Checks on the B-01 layout
+# Netlist checks
 
-These results cover the first frozen ISA with the B-01 fix. They predate the
-v1.4 hardware. Run all three commands again on the matching RTL and layout
-after each harden. Run from the repo root after sourcing `~/asic/env.sh`.
+Three checks tie the routed netlist back to the RTL: logical equivalence
+(EQY), a slow-corner simulation with SDF delays, and line and toggle
+coverage of the chip tests. Run all three again after each harden, from
+the repo root after sourcing `~/asic/env.sh`.
 
 ```sh
 scripts/eqy.sh
@@ -10,7 +11,61 @@ scripts/sdf_sim.sh
 scripts/coverage.sh
 ```
 
-## Inputs and provenance
+## v1.4 layout with B-02
+
+Inputs: the `GDS_logs` artifact of CI
+[gds run 50853495624](https://github.com/vignesh-nagarajan-vn/Chameleon-ASIC/actions/runs/50853495624)
+on `609ec97`, the layout to submit. Tools: OSS CAD Suite 2026-12-21 (Yosys
+and EQY), Icarus Verilog 12.0, cocotb 2.1.0, Verilator 5.038, in a cloud
+container.
+
+```text
+3964163ec66edfb73d52f819495b33b8219bda987042f622f4020ddd37c0a7fd  src/chameleon.v
+656b1ab35677ffdfb37bb0ca95bc4a78a6265b6765fb0ef3fd40b21fb356d1bb  final/nl/tt_um_vignesh_nagarajan_vn_chameleon.nl.v
+```
+
+**EQY: equivalent.** All 4,414 state bits match, with no RTL-only
+inputs, and all six partitions pass in 49 s. The method is the one in the
+B-01 section below.
+
+```text
+chip.uo_out       PASS
+chip.uio_out      PASS
+chip.uio_oe       PASS
+chip.next_0000    PASS
+chip.reset_0000   PASS
+chip.clock_0000   PASS
+EQY: Successfully proved designs equivalent
+```
+
+**SDF slow corner: 34 of 34 chip tests pass, with 0 timing or SDF diagnostics.** `nom_slow_1p08V_125C` at the chip tests'
+60 MHz clock, the 34 chip tests of the B-02 run. All delays bound and
+checked:
+
+```text
+Annotating 82580 cell paths, 87419 interconnects, 32 SRAM outputs
+Verified 82580 elaborated cells delays
+Verified 87451 elaborated links delays
+```
+
+Icarus does not enforce the 4,415 TIMINGCHECK blocks, so this is a
+propagation-delay simulation. Static timing for the same layout shows
+setup and hold met in every corner (slow setup +0.253 ns, fast hold
++0.088 ns).
+
+**Coverage: line 95.01% (5,748 of 6,050), toggle 75.84% (33,047 of
+43,577),** from the 61 RTL chip tests on the same RTL, with the SRAM model
+and testbench excluded ([coverage/summary.txt](coverage/summary.txt)). The
+34 tests of the B-02 run reached 36.50% of lines and 64.70% of toggles; the
+crossbar sweep, host register and lane matrix tests account for the rise.
+The lines still missed are listed in the summary and are not traced yet.
+
+## Earlier: B-01 layout
+
+These results cover the first frozen ISA with the B-01 fix. They predate
+the v1.4 hardware.
+
+### Inputs and provenance
 
 The default layout directory is `~/build/chameleon/runs/wokwi/final`.
 Set `BUILD` to the project directory above `runs` for another local build.
@@ -38,7 +93,7 @@ That run passed 10 prechecks. Its gate-level XML has 17 passes and one
 reported `TESTS=23 PASS=23 FAIL=0 SKIP=0` including UART.
 The results below are local.
 
-## L9 · Logical equivalence
+### L9 · Logical equivalence
 
 Yosys 0.71+245 (db1aa28dd), EQY v0.71-3-gd35005d, ABC via SBY.
 [Run script](../scripts/eqy.sh) and [configuration](../eqy/chip.eqy).
@@ -72,7 +127,7 @@ chip.clock_0000   PASS
 EQY: Successfully proved designs equivalent
 ```
 
-## L5 · Slow-corner gate simulation
+### L5 · Slow-corner gate simulation
 
 Icarus Verilog 13.0 stable, cocotb 2.1.0, IHP SG13CMOS5L.
 The [wrapper](../scripts/sdf_sim.sh) copies the chip bench, uses its
@@ -121,7 +176,7 @@ PASS chip_swd chip_sniff_and_mitm chip_ws2812 chip_bringup
 PENDING chip_can_tx chip_four_protocols_at_once chip_jtag chip_ps2_device
 ```
 
-## L6 · RTL coverage
+### L6 · RTL coverage
 
 Verilator 5.055 devel rev v5.054-621-gdca5d296d (mod), cocotb 2.1.0.
 [The coverage wrapper](../scripts/coverage.sh) ran the chip suite with

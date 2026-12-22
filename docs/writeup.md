@@ -12,7 +12,7 @@ Three demos show what that means in practice. A Linux kernel enumerates the chip
 
 **It is judged by software I did not write.** sigrok's decoders read every protocol waveform. At the system level, the Linux USB stack, OpenOCD and GDB are the judges (section 7).
 
-**The verification is built to catch its own author.** Two separate AI agents wrote the RTL and the golden model, and the model's agent never read the RTL. Each disagreement became a ruling on the specification, 44 so far. Lockstep simulation compares RTL and model on every clock. On top of that sit 28 formal tasks, 34 chip tests through the Tiny Tapeout pins, gate-level simulation, and mutation testing that kills 45 of 50 mutants (section 10).
+**The verification is built to catch its own author.** Two separate AI agents wrote the RTL and the golden model, and the model's agent never read the RTL. Each disagreement became a ruling on the specification, 48 so far. Lockstep simulation compares RTL and model on every clock. On top of that sit 39 formal tasks (10 of them unbounded proofs), 61 chip tests through the Tiny Tapeout pins, gate-level simulation with and without slow-corner delays, and mutation testing (section 10).
 
 **The layout is clean.** At 60 MHz the chip meets timing in all three corners with 0 DRC, LVS and antenna errors. It passes Tiny Tapeout's precheck (10 of 10) and every chip test on the routed netlist (section 11).
 
@@ -255,7 +255,7 @@ The verification rests on one idea: whoever checks the design should not be able
 
 ### Two Agents, One Specification
 
-One agent wrote the RTL. A second agent wrote the ISA tables, assembler, golden model, lane model and lockstep harness from the specification alone, and never read `hw/` or the generated Verilog. When the two disagree, neither side is quietly patched to match. The disagreement goes to the specification as a ruling, logged in [ai-log.md](ai-log.md). There have been 44 so far, V-01 to V-44.
+One agent wrote the RTL. A second agent wrote the ISA tables, assembler, golden model, lane model and lockstep harness from the specification alone, and never read `hw/` or the generated Verilog. When the two disagree, neither side is quietly patched to match. The disagreement goes to the specification as a ruling, logged in [ai-log.md](ai-log.md). There have been 48 so far, V-01 to V-48.
 
 The separation found real bugs in both directions.
 
@@ -270,13 +270,13 @@ The separation found real bugs in both directions.
 | Hardcaml expect tests | Every opcode, condition, wait source, timeout, stall, command, host register, crossbar source and lane mode | 107 expect tests in `hw/test/` |
 | Golden model | ISA semantics, written from the specification only | 349 Python tests (`tools/tests/`); each ISA v1.4 rule has a test that fails when the rule is reverted (15 reverts checked) |
 | Lockstep | The RTL engine block, and the engine core with both lanes, against the model on every output and every clock | Directed tests and random programs with lane instructions and lane-to-lane USB and UART links (`test/lockstep/`) |
-| Formal | FIFO against a shadow queue; engine time slices, event flags, lane commands, `LD` and `ST` timing; lane CRC against a reference at widths 5, 8 and 16; stuffing, NRZI and Manchester round trips | 28 SymbiYosys tasks, each confirmed to fail on a deliberately broken property (`formal/`) |
+| Formal | FIFO against a shadow queue; engine time slices, event flags, lane commands, `LD` and `ST` timing; lane CRC against a reference at widths 5, 8 and 16; stuffing, NRZI and Manchester round trips; every crossbar route, filter and select; the host SPI frame decoder | 39 SymbiYosys tasks: 10 unbounded proofs, 24 bounded checks and 5 covers, each confirmed to fail on a deliberately broken property (`formal/`) |
 | Chip tests | The full chip through its pins, with the SRAM model and a Python SPI host | 61 cocotb tests (`test/`), including sweeps of every crossbar route and filter, every host register group, and both lanes in all four line codes |
 | Outside judges | sigrok decoders, the Linux USB stack, OpenOCD and GDB | Sections 6 and 7 |
 | Gate level | The chip tests on the routed netlist | 34 of 34 on the layout with B-02 (`609ec97`), before the new tests |
 | Mutation | One operator changed at a time in the generated engine block, and in the engine core with both lanes, run against lockstep | Engine block: 45 of 50 killed (90%), the other 5 traced. Core with lanes: 122 of 150 killed (81%), survivors not yet traced |
 
-The formal checks are bounded, at 24 to 124 clocks, except the lane status proof, which is unbounded. The crossbar and host SPI have no formal targets yet, because the generator emits them only as part of the chip.
+The engine and lane checks are bounded, at 24 to 124 clocks, except the lane status proof. The FIFO, the crossbar and the host SPI decoder are proved for all time, except the exact MISO bits, which are checked to 450 clocks. A separate verification session wrote the crossbar and host SPI proofs from the specification and the port lists only. It found no RTL bug and raised four spec questions (V-45 to V-48).
 
 ### Measuring the Tests Themselves
 
@@ -284,7 +284,7 @@ A passing test means little unless it could have failed. Two measurements addres
 
 **Mutation testing.** `scripts/mutate.py` changes one operator at a time in the generated engine block (`&` to `|`, `==` to `!=`, a swapped mux, `+` to `-`) and runs lockstep against the golden model. The first run of 50 random mutants, drawn from 1,524 sites, killed 37. Each survivor was traced to the signal it drives, and the traces pointed at test gaps: no test overflowed a FIFO or exercised every event flag. New tests closed those gaps, and once the lanes entered the model the run stood at 45 of 50 (90%). Of the last five, two are equivalent (no output can see the change), and three led to new lockstep tests for flag-consume masks and nested `CALL` ([mutation.md](mutation.md)). The mutants were drawn on the v1.3 engine block and have not been redrawn on v1.4. A second run covers the v1.4 engine core with both lanes: 150 mutants from 2,384 sites, 122 killed (81%). Its 28 survivors are listed but not yet traced ([mutation-core.md](mutation-core.md)).
 
-**Netlist checks.** On the layout with the B-01 fix, Yosys EQY proved all six partitions of the routed netlist equivalent to the RTL, with the SRAM black-boxed. A slow-corner SDF simulation passed 20 of 24 chip tests, with four still pending, and Verilator measured 46.8% line and 60.1% toggle coverage on that RTL ([netlist-checks.md](netlist-checks.md)). These three checks are being rerun on the v1.4 layout.
+**Netlist checks.** On the v1.4 layout with the B-02 fix, the one to submit, Yosys EQY proved the routed netlist equivalent to the RTL, with all 4,414 state bits matched and the SRAM black-boxed. A simulation of the same netlist with slow-corner SDF delays (1.08 V, 125 °C) passed all 34 chip tests of that run, with no timing diagnostics. Line coverage of the RTL by the 61 chip tests is 95.0%, and toggle coverage 75.8%, up from 36.5% and 64.7% with the first 34 tests ([netlist-checks.md](netlist-checks.md)).
 
 ### What Is Not Independent
 
