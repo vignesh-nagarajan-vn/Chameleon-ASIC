@@ -1,48 +1,85 @@
 name: test
-on: [push, workflow_dispatch]
+
+# Every chip test at RTL, the sealed-list protocols included. Four runners
+# with four simulations each; the last job joins the results into one file.
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+defaults:
+  run:
+    shell: bash
+
 jobs:
-  test:
+  rtl:
     runs-on: ubuntu-26.04
+    strategy:
+      fail-fast: false
+      matrix:
+        shard: [0, 1, 2, 3]
     steps:
-      - name: Checkout repo
-        uses: actions/checkout@v7
+      - uses: actions/checkout@v7
         with:
           submodules: recursive
-
-      - name: Install iverilog
-        shell: bash
-        run: sudo apt-get update && sudo apt-get install -y iverilog
-
-      # Set Python up and install cocotb
-      - name: Setup python
-        uses: actions/setup-python@v7
+      - run: sudo apt-get update && sudo apt-get install -y iverilog
+      - uses: actions/setup-python@v7
         with:
           python-version: '3.11'
-
-      - name: Install Python packages
-        shell: bash
-        run: pip install -r test/requirements.txt
-
-      - name: Run tests
+      - run: pip install -r test/requirements.txt
+      - name: Run a quarter of the test modules
         run: |
+          python3 scripts/chip_modules.py | tr ',' '\n' \
+            | awk 'NR % 4 == ${{ matrix.shard }}' > modules.txt
           cd test
-          make clean
-          make
-          # make will return success even if the tests fail, so check results.xml for failed tests
-          python -m cocotb_tools.check_results results.xml
-
-      - name: Test Summary
-        uses: test-summary/action@v2.6
-        with:
-          paths: "test/results.xml"
-        if: always()
-
-      - name: upload waveform and test results
+          mkdir -p sim_build/rtl xml
+          make -s FST=-none sim_build/rtl/sim.vvp
+          xargs -P 4 -I{} bash -c 'make -s FST=-none COCOTB_TEST_MODULES={} \
+            COCOTB_RESULTS_FILE=xml/{}.xml > {}.log 2>&1; tail -n 40 {}.log' < ../modules.txt
+          # make returns success even if a test fails, and a crash leaves no
+          # file, so check that every module has a result and that it is good.
+          bad=0
+          while read -r m; do
+            python -m cocotb_tools.check_results "xml/$m.xml" || { echo "::error::$m"; bad=1; }
+          done < ../modules.txt
+          exit $bad
+      - uses: actions/upload-artifact@v7
         if: success() || failure()
-        uses: actions/upload-artifact@v7
+        with:
+          name: rtl-${{ matrix.shard }}
+          path: test/xml/
+
+  test:
+    needs: rtl
+    if: always()
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/download-artifact@v7
+        with:
+          pattern: rtl-*
+          merge-multiple: true
+          path: xml
+      - name: Join the results
+        run: |
+          mkdir test
+          python3 - <<'EOF'
+          import glob
+          import xml.etree.ElementTree as ET
+          root = ET.Element('testsuites', name='results')
+          for path in sorted(glob.glob('xml/*.xml')):
+              root.extend(ET.parse(path).getroot().iter('testsuite'))
+          ET.ElementTree(root).write('test/results.xml')
+          print(sum(1 for _ in root.iter('testcase')), 'tests')
+          EOF
+      - uses: test-summary/action@v2.6
+        with:
+          paths: test/results.xml
+      - uses: actions/upload-artifact@v7
         with:
           name: test-results
           path: |
-            test/tb.fst
             test/results.xml
-            test/output/*
+      - run: test "${{ needs.rtl.result }}" = success
