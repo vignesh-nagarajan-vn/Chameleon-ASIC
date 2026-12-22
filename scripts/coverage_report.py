@@ -27,6 +27,8 @@ import sys
 import xml.etree.ElementTree as ET
 
 CLASSIFIED = Path("../docs/coverage/classified.json")
+# Needs a checkout of the demo board SDK (host-interface.md section 5).
+MAY_SKIP = {"board_real_sdk"}
 
 
 def line_hits(info, rtl):
@@ -116,8 +118,10 @@ def summary(build):
     rtl = Path("../src/chameleon.v")
     tests = [t for xml in sorted((build / "results").glob("*.xml"))
              for t in ET.parse(xml).findall(".//testcase")]
-    if not tests or any(t.find("skipped") is not None for t in tests):
-        raise SystemExit("Expected a nonempty suite with no skipped tests")
+    skipped = {t.get("name") for t in tests if t.find("skipped") is not None}
+    tests = [t for t in tests if t.find("skipped") is None]
+    if not tests or skipped - MAY_SKIP:
+        raise SystemExit(f"Expected a nonempty suite, skipped: {sorted(skipped)}")
     lines = line_hits(build / "lines.info", rtl)
     bits = toggle_bits(build / "coverage.dat", rtl)
     entries = classified(CLASSIFIED, rtl)

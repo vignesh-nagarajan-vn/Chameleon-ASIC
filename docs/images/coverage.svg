@@ -2,12 +2,12 @@
 <title>RTL coverage</title><rect width="800" height="190" fill="white"/>
 <text x="24" y="34" text-anchor="start" fill="#172d46" font-size="22" font-weight="bold">RTL coverage</text>
 <text x="24" y="58" text-anchor="start" fill="#46596d" font-size="15" font-weight="normal">Verilator   ·   exercised points / total points</text>
-<text x="24" y="100" text-anchor="start" fill="#172d46" font-size="15" font-weight="normal">Lines   3309 / 7076</text>
+<text x="24" y="100" text-anchor="start" fill="#172d46" font-size="15" font-weight="normal">Lines   7390 / 7390</text>
 <rect x="325" y="84" width="350" height="20" fill="#eff3f7"/>
-<rect x="325" y="84" width="163.673" height="20" fill="#255aa1"/>
-<text x="772" y="100" text-anchor="end" fill="#172d46" font-size="15" font-weight="bold">46.76%</text>
-<text x="24" y="142" text-anchor="start" fill="#172d46" font-size="15" font-weight="normal">Toggle directions   48797 / 81232</text>
+<rect x="325" y="84" width="350" height="20" fill="#255aa1"/>
+<text x="772" y="100" text-anchor="end" fill="#172d46" font-size="15" font-weight="bold">100.00%</text>
+<text x="24" y="142" text-anchor="start" fill="#172d46" font-size="15" font-weight="normal">Toggle directions   69901 / 87154</text>
 <rect x="325" y="126" width="350" height="20" fill="#eff3f7"/>
-<rect x="325" y="126" width="210.249" height="20" fill="#007666"/>
-<text x="772" y="142" text-anchor="end" fill="#172d46" font-size="15" font-weight="bold">60.07%</text>
+<rect x="325" y="126" width="280.714" height="20" fill="#007666"/>
+<text x="772" y="142" text-anchor="end" fill="#172d46" font-size="15" font-weight="bold">80.20%</text>
 </svg>

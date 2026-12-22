@@ -9,12 +9,15 @@ counts. The SRAM model and the testbench do not.
 | 2026-12-21 | 5.038 | 61 | 5,748 of 6,050 (95.01%) | 33,047 of 43,577 (75.84%) |
 | Same 61 tests, counted again | 5.055 | 61 | 7,082 of 7,390 (95.83%) | 33,047 of 43,577 (75.84%) |
 | With `test/test_tables_chip.py` | 5.055 | 79 | 7,390 of 7,390 (100.00%) | 35,306 of 43,577 (81.02%) |
+| With the 10BASE-T receive and demo board tests ([summary.txt](summary.txt)) | 5.055 | 94 | 7,390 of 7,390 (100.00%) | 35,564 of 43,577 (81.61%) |
 
 Verilator 5.055 counts more lines than 5.038 for the same file, so the first
 two rows differ. The 302 lines missed on 2026-12-21 are all among the 308
 missed in the second row. The first run's "toggle directions" were bits: a
 bit counted once, for a change either way. The summary now shows both
-measures. By direction the last run reaches 69,324 of 87,154 (79.54%).
+measures. By direction the last run reaches 69,901 of 87,154 (80.20%).
+One more test, `board_real_sdk`, is skipped: it needs a checkout of the demo
+board SDK.
 
 Line coverage says a line ran. It does not say a test checked the result.
 [mutation-core.md](../mutation-core.md) and lockstep cover that side.
@@ -66,7 +69,7 @@ unexplained.
 
 ## Bits that never toggle
 
-8,271 of 43,577 bits did not change in the last run. The counts in this
+8,013 of 43,577 bits did not change in the last run. The counts in this
 section come from `scripts/toggle_groups.py`, run on that run's data. The goal
 here is to know why, not to raise the number.
 
@@ -76,27 +79,28 @@ test can toggle them. They were found by propagating the literals through the
 netlist, without simulation. Another 1,036 constant bits count as toggled,
 because they settle to 1 at time 0.
 
-The other 3,496 are 800 register bits and 2,696 wires. Each wire is listed
+The other 3,238 are 750 register bits and 2,488 wires. Each wire is listed
 with the nearest register that also has bits that never toggled.
 
 | Group | Register bits | Wires | Why |
 |---|---:|---:|---|
 | Lane TX mark queues: line state, CRC reset mark, preset | 125 | 881 | A mark enters the 32-bit queue behind the bits already there. No test sets one with more than 16 bits queued |
-| Lane bit clocks: `LDIV` and accumulators | 106 | 575 | Every test uses a bit time below 128 clocks and a whole number of clocks, so the high bits and the fraction stay 0 |
-| Lane CRC polynomials, residues, final XORs, sync patterns, widths | 150 | 220 | Constants of the protocols tested |
-| `TMO`, the WAIT timeout | 64 | 176 | No chip test sets a timeout. See below |
-| FIFO words | 155 | 39 | Some words only carry bytes |
-| Second call level | 44 | 128 | No chip test nests two calls. See below |
+| Lane bit clocks: `LDIV` and accumulators | 89 | 480 | Every test uses a bit time below 128 clocks, and most use a whole number of clocks, so the high bits and most fraction bits stay 0 |
+| Lane CRC polynomials, residues, final XORs, sync patterns, widths | 134 | 188 | Constants of the protocols tested |
+| `TMO`, the WAIT timeout | 56 | 154 | One program sets a timeout, always 24 ticks |
+| FIFO words | 149 | 33 | Some words only carry bytes |
+| Second call level | 44 | 123 | No chip test nests two calls. See below |
 | `IRQ_CODE` | 22 | 114 | Tests use few codes |
 | Host SPI address and command | 10 | 118 | The memory map ends at `0x140F`, and commands use the low 2 bits |
-| `LD` and `ST`, the held instruction | 36 | 89 | Bits that no chip program sets |
+| `LD` and `ST`, the held instruction | 36 | 69 | Bits that no chip program sets |
 | Engine clock dividers, bits 15 to 23 | 36 | 63 | No accumulator reaches 128 clocks |
 | First call level, address bits 6 to 9 | 16 | 40 | Calls sit in the first 64 words |
 | `CYCLES` bits 21 to 31 | 11 | 41 | They need more than 2 million clocks |
-| Lane `MODE` bits 12 to 14 | 6 | 33 | Reserved, always written 0 |
-| Other registers | 19 | 54 | One bit each |
-| No such register nearby | 0 | 125 | Not traced further |
+| Lane `MODE` bits 12 to 14 | 6 | 25 | Reserved, always written 0 |
+| Other registers | 16 | 46 | One bit each |
+| No such register nearby | 0 | 113 | Not traced further |
 
-Two groups are functions that no chip test uses, not only unused values: the
-`WAIT` timeout and a call inside a call. Lockstep covers both against the
-golden model. A chip test for each would be the most useful next step.
+One group is a function that no chip test uses, not only unused values: a
+call inside a call. Lockstep covers it against the golden model
+(`lockstep_nested_call`). A chip test for it would be the most useful next
+step here.

@@ -39,7 +39,7 @@ run_module() {
 export -f run_module
 modules=$(sed -n 's/^COCOTB_TEST_MODULES = //p' Makefile | tr ',' '\n')
 # The slowest modules start first, so that none of them runs alone at the end.
-slow='^test_(tables|crossbar_sweep|eth10|lane_matrix)_chip$'
+slow='^test_(tables|crossbar_sweep|eth10|eth10_rx|demoboard|lane_matrix)_chip$'
 modules=$(echo "$modules" | grep -E "$slow"; echo "$modules" | grep -vE "$slow")
 echo "$modules" | xargs -P "$jobs" -I{} bash -c 'run_module {} || echo "FAILED {}"'
 for m in $modules; do
