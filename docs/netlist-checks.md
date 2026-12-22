@@ -58,7 +58,10 @@ setup and hold met in every corner (slow setup +0.253 ns, fast hold
 and testbench excluded ([coverage/summary.txt](coverage/summary.txt)). The
 34 tests of the B-02 run reached 36.50% of lines and 64.70% of toggles; the
 crossbar sweep, host register and lane matrix tests account for the rise.
-The lines still missed are listed in the summary and are not traced yet.
+The missed lines are traced since: 18 more chip tests reach all of them, and
+the toggle count is explained by group ([coverage/README.md](coverage/README.md)).
+That page also keeps this run's numbers. The summary file now holds the
+later run.
 
 ## Earlier: B-01 layout
 

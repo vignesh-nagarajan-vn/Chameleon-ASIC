@@ -1,10 +1,14 @@
 Chip tests on src/chameleon.v
-Verilator 5.038 2025-07-08 rev v5.038
+Verilator 5.055 devel rev v5.054-669-g5e643a06f (mod)
 RTL SHA-256 3964163ec66edfb73d52f819495b33b8219bda987042f622f4020ddd37c0a7fd
-61 tests passed. Counts include reset. SRAM model and testbench excluded.
+79 tests passed. Counts include reset. SRAM model and testbench excluded.
 
-Lines                   5748 /    6050    95.01%
-Toggle directions      33047 /   43577    75.84%
+Lines                   7390 /    7390   100.00%
+Toggle directions      69324 /   87154    79.54%
+Bits, either way       35306 /   43577    81.02%
 
-Lines with no hits in the line-only LCOV export
-10488-10491, 10498-10501, 10643-10646, 10653-10656, 10705-10706, 10709-10712, 10799-10800, 10803-10806, 11872-11873, 11901-11902, 11935-11936, 11960-11961, 11980-11981, 11984-11985, 13515-13520, 13794-13799, 13875-13904, 14595-14596, 14599-14600, 14871-14872, 14875-14876, 15565-15566, 15673-15674, 16428-16433, 16436-16451, 16461-16464, 16467-16484, 16498-16517, 16543-16564, 16856-16859, 17013-17014, 17298-17301, 17798-17799, 18092-18093, 18125-18126, 18158-18159, 18191-18192, 18224-18225, 18257-18258, 18290-18291, 18338-18339, 18385-18386, 18418-18419, 18451-18452, 18484-18485, 18517-18518, 18550-18551, 18583-18584, 18625-18626, 18892-18897, 18943-18948, 18995-19000, 19047-19052, 19099-19104, 19151-19156, 19203-19208, 19255-19260, 19307-19312, 19359-19364, 19411-19416, 19463-19468, 19515-19520
+Lines not hit, by docs/coverage/classified.json (not counted as hit above)
+  unreachable, unbounded proof             0
+  not reached within a bounded proof       0
+  unreachable, written reason              0
+  unexplained                              0

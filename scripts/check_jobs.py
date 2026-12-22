@@ -29,6 +29,7 @@ TOP = 'tt_um_vignesh_nagarajan_vn_chameleon'
 # Started first, slowest first, so the run does not end waiting for one of
 # them (order measured on a 4-core cloud container). A name covers its tests.
 SLOW = ('formal:host_spi:reads', 'formal:host_spi:cover', 'chip:test_crossbar_sweep_chip',
+        'chip:test_tables_chip',
         'chip:test_eth10_chip', 'chip:test_eth10_rx_chip', 'chip:test_demoboard_chip',
         'formal:host_spi:writes', 'formal:host_spi:pops',
         'formal:host_spi:miso', 'chip:test_lane_matrix_chip', 'lockstep:core')
