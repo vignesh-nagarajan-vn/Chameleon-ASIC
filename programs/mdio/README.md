@@ -73,3 +73,7 @@ side-set, and the input filter as a delay.
 - Registers are plain storage. Read-only and self-clearing bits are up to the
   host.
 - The station always sends the full preamble.
+
+Source: general knowledge of IEEE 802.3 clauses 22 and 45. The standard was
+not opened in this session, so the clause numbers and time limits above are
+from memory. The sigrok decoder's source was read for its channels and output.

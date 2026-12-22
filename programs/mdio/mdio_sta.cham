@@ -1,5 +1,6 @@
 ; MDIO station manager (IEEE 802.3 clause 22 and clause 45 frames).
-; Written from the standard (22.2.4.5, 22.3.4 and 45.3).
+; Frame format and timing are from general knowledge of the standard: see the
+; source line in README.md.
 ; Pins: MDC engine pin 0 (side-set), MDIO engine pin 1. MDIO needs the
 ; pull-up the standard asks for.
 ; One tick is one slot (4 clocks). An MDC cycle is 6 ticks: 2.5 MHz.

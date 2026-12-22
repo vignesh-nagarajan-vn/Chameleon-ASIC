@@ -80,3 +80,7 @@ ISA features used: `CALL`, timed waits for carrier sense and tolerances,
   it and whether to answer.
 - A data byte is dropped if the host leaves the RX FIFO full. The end word is
   not.
+
+Source: PJDL specification v5.0, opened in this session, and parts of the
+PJON SoftwareBitBang code for the response sequence. The sigrok decoder's
+source was read for its options, tolerances and output.

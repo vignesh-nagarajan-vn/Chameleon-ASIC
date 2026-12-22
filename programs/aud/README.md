@@ -64,3 +64,7 @@ and side-set for a clock that never stops.
   is followed by idle cycles before the next command.
 - RAM monitor mode is not built. The sigrok decoder does not read it either.
 - The receiver drops an address (`RX_OVERFLOW`) if the host leaves two unread.
+
+Source: Renesas SH7058 hardware manual Rev. 3.0, opened in this session
+(section 20 and the AUD timing in 27.3.12). The sigrok decoder's source was
+read for its channels and output.

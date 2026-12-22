@@ -3,8 +3,8 @@
 (engine 2) on uio[2] and uio[3]. The test bench is the wire: it resolves each
 MDIO line with its pull-up and fails if two sides drive it at once.
 
-The PHY and station models here are written from IEEE 802.3 clause 22 and use
-its worst cases: a PHY output is wrong until 300 ns after MDC rises, and a
+The PHY and station models here are written from general knowledge of IEEE
+802.3 clause 22, which was not open, and use its worst cases: a PHY output is wrong until 300 ns after MDC rises, and a
 station may change MDIO just after the edge."""
 
 import os

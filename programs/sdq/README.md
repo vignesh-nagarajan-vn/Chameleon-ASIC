@@ -2,7 +2,7 @@
 
 TI SDQ single-wire interface, host and device. Sealed list #20; decoder
 `sdq`. Written from the bq26100 datasheet (SLUS696C, section 6.6), and checked
-against the bq2022A table where the two differ.
+against the timing table of the bq2022A.
 
 Both programs use engine pin 0 and engine input 0 on the SDQ line, which
 needs a pull-up. The output latch stays 0 and the output enable pulls the line
@@ -62,3 +62,7 @@ ISA features used: `LD` for the ID, timed waits for the reset, and
 - The device ignores Match ID and Search ID until the next reset.
 - The host does not make the 7 V programming pulse.
 - sigrok reads a presence pulse shorter than 1.2 slots as a 0 bit.
+
+Source: TI bq26100 datasheet SLUS696C, opened in this session (sections 6.6
+and 7.5). Only the timing lines of the bq2022A datasheet were read. The sigrok
+decoder's source was read for its options and output.
