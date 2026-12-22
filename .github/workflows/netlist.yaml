@@ -1,0 +1,144 @@
+name: netlist checks
+
+# Ties a routed netlist back to the RTL, after the gds workflow made it:
+# logical equivalence (Yosys EQY), and the chip tests with the slow corner's
+# cell and wire delays, one job per test module. Runs on every successful gds
+# run, or by hand with the number of one. Method: docs/netlist-checks.md.
+on:
+  workflow_dispatch:
+    inputs:
+      run:
+        description: Number of the gds run to check
+        required: true
+  workflow_run:
+    workflows: [gds]
+    types: [completed]
+
+permissions:
+  contents: read
+  actions: read
+
+env:
+  OSS_CAD: https://github.com/YosysHQ/oss-cad-suite-build/releases/download/2026-12-21/oss-cad-suite-linux-x64-20261221.tgz
+  RUN: ${{ inputs.run || github.event.workflow_run.id }}
+
+defaults:
+  run:
+    shell: bash  # with pipefail, so a failure in front of tee counts
+
+jobs:
+  layout:
+    if: github.event_name == 'workflow_dispatch' || github.event.workflow_run.conclusion == 'success'
+    runs-on: ubuntu-24.04
+    outputs:
+      modules: ${{ steps.pick.outputs.modules }}
+      pdk: ${{ steps.pick.outputs.pdk }}
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          ref: ${{ github.event.workflow_run.head_sha || github.sha }}
+      - name: Get the layout and check that it was made from this RTL
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          gh run download "$RUN" -n GDS_logs -D logs
+          gh run download "$RUN" -n tt_submission -D sub
+          cmp src/chameleon.v sub/src/chameleon.v
+          mkdir -p out/runs/wokwi/final/sdf
+          cd logs/runs/wokwi
+          cp -r final/nl final/metrics.json ../../../out/runs/wokwi/final/
+          cp -r final/sdf/nom_slow_1p08V_125C ../../../out/runs/wokwi/final/sdf/
+          cp -r --parents *-yosys-synthesis/*.nl.v.json ../../../out/runs/wokwi/
+      - id: pick
+        # Left out: the demo-board driver and the lookup-table sweeps. They
+        # are 255 ms and 20 ms of line time, and a minute covers about 0.1 ms.
+        run: |
+          python3 - >> "$GITHUB_OUTPUT" <<'EOF'
+          import json, re
+          text = open('test/Makefile').read()
+          names = re.search(r'^COCOTB_TEST_MODULES\s*=\s*(\S+)', text, re.M)[1].split(',')
+          names = [n for n in names if n not in ('test_demoboard_chip', 'test_tables_chip')]
+          print('modules=' + json.dumps(names))
+          print('pdk=' + json.load(open('sub/tt_submission/pdk.json'))['PDK_VERSION'])
+          EOF
+      - uses: actions/upload-artifact@v7
+        with:
+          name: layout
+          path: out/
+
+  eqy:
+    needs: layout
+    runs-on: ubuntu-24.04
+    timeout-minutes: 60
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          ref: ${{ github.event.workflow_run.head_sha || github.sha }}
+      - uses: actions/download-artifact@v7
+        with:
+          name: layout
+          path: build
+      - run: |
+          pip install -q ciel
+          ciel enable --pdk-root "$HOME/pdk" --pdk-family ihp-sg13cmos5l ${{ needs.layout.outputs.pdk }}
+          curl -sSL "$OSS_CAD" | tar xz -C "$HOME"
+      - name: Prove the netlist equivalent to the RTL
+        run: |
+          export PATH="$HOME/oss-cad-suite/bin:$PATH" PDK_ROOT="$HOME/pdk" BUILD="$PWD/build"
+          bash scripts/eqy.sh | tee eqy.log
+      - run: grep -E 'matched state bits|PASS$|FAIL$|MISSING$' eqy.log > eqy.txt
+      - uses: actions/upload-artifact@v7
+        with:
+          name: result-eqy
+          path: eqy.txt
+
+  sdf:
+    needs: layout
+    runs-on: ubuntu-24.04
+    timeout-minutes: 340
+    strategy:
+      fail-fast: false
+      matrix:
+        module: ${{ fromJSON(needs.layout.outputs.modules) }}
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          ref: ${{ github.event.workflow_run.head_sha || github.sha }}
+      - uses: actions/setup-python@v7
+        with:
+          python-version: '3.11'
+      - uses: actions/download-artifact@v7
+        with:
+          name: layout
+          path: build
+      - run: |
+          sudo apt-get update -q && sudo apt-get install -y -q iverilog
+          pip install -q -r test/requirements.txt ciel
+          ciel enable --pdk-root "$HOME/pdk" --pdk-family ihp-sg13cmos5l ${{ needs.layout.outputs.pdk }}
+      - name: Chip tests with slow-corner delays
+        env:
+          SDF_MODULES: ${{ matrix.module }}
+        run: |
+          export PDK_ROOT="$HOME/pdk" BUILD="$PWD/build"
+          bash scripts/sdf_sim.sh | tee sdf.log
+      - run: grep -E '^[0-9]+ passed' sdf.log | sed 's/^/${{ matrix.module }} /' > sdf.txt
+      - uses: actions/upload-artifact@v7
+        with:
+          name: result-sdf-${{ matrix.module }}
+          path: sdf.txt
+
+  summary:
+    needs: [eqy, sdf]
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/download-artifact@v7
+        with:
+          pattern: result-*
+          path: result
+      - run: |
+          { echo "gds run $RUN"; cat result/result-eqy/eqy.txt
+            cat result/result-sdf-*/sdf.txt; } | tee summary.txt >> "$GITHUB_STEP_SUMMARY"
+      - uses: actions/upload-artifact@v7
+        with:
+          name: netlist-summary
+          path: summary.txt

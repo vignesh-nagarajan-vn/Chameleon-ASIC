@@ -3,7 +3,10 @@
 test_bringup.py runs the self-test with the transport replaced. Here nothing
 above the pins is replaced: demoboard.py copies the files the README copies,
 runs the README's own commands, and moves the chip's pins the way the RP2350
-would. The checks look at the pads, not at the driver."""
+would. The checks look at the pads, not at the driver.
+
+RTL only: the driver bit-bangs its SPI, so one run is 255 ms of line time.
+test_bringup.py runs the same self-test at gate level."""
 
 import json
 import os
@@ -11,7 +14,7 @@ import os
 import cocotb
 
 import demoboard
-from test import ROOT, asm, oracle
+from test import GATES, ROOT, asm, oracle
 
 SDK = os.environ.get('TT_SDK')
 SELFTEST = 'print(asyncio.run(selftest.run(chip)))\n'
@@ -48,7 +51,7 @@ def spi_frames(board):
             for _, _, d in out if d[0] == 'TRANSFER' and d[1]]
 
 
-@cocotb.test()
+@cocotb.test(skip=GATES)
 async def board_selftest(dut):
     """README step 2, word for word, passes on a good chip."""
     board = start(dut)
@@ -62,7 +65,7 @@ async def board_selftest(dut):
         assert (mosi, miso[4:]) == ([2, 0x14, 0, 0, 0, 0, 0, 0], [0x43, 0x48, 0, 2])
 
 
-@cocotb.test()
+@cocotb.test(skip=GATES)
 async def board_wrong_project(dut):
     """Without enable() the chip never answers and the ID row says so."""
     board = start(dut)
@@ -83,7 +86,7 @@ async def board_stuck_miso(dut, level):
         assert [mosi[0] for mosi, _ in spi_frames(board)] == [2]
 
 
-@cocotb.test()
+@cocotb.test(skip=GATES)
 async def board_stuck_pads(dut):
     """Two dead pads fail their own rows and no others."""
     board = start(dut, {'uio3': 0, 'uo2': 1})
@@ -110,7 +113,7 @@ def uio0_line(board, step_ns=500):
     return line, 1e9 / step_ns
 
 
-@cocotb.test()
+@cocotb.test(skip=GATES)
 async def board_uart_loop(dut):
     """README step 4 on the pads: both receivers and sigrok read the bytes.
     Then the README's driver example runs on the same session."""
@@ -128,7 +131,7 @@ async def board_uart_loop(dut):
         assert oracle.uart_bytes(line, rate, 115200) == text
 
 
-@cocotb.test()
+@cocotb.test(skip=GATES)
 async def board_uart_stuck_pad(dut):
     """The line under test is the pad: a dead UIO0 loses every byte."""
     board = start(dut, {'uio0': 1})
@@ -137,7 +140,7 @@ async def board_uart_stuck_pad(dut):
                      'False'], lines
 
 
-@cocotb.test()
+@cocotb.test(skip=GATES)
 async def board_uart_words(dut):
     """The example's program words and configurations match the assembler."""
     board = start(dut)
@@ -166,7 +169,7 @@ def sdk_demoboard(folder):
     return DemoBoard(iniFile=ini)
 
 
-@cocotb.test(skip=not SDK)
+@cocotb.test(skip=GATES or not SDK)
 async def board_real_sdk(dut):
     """The Tiny Tapeout SDK's own source between the driver and the pins."""
     board = start(dut)

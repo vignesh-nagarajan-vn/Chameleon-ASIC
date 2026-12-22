@@ -9,6 +9,9 @@ from concurrent.futures import ThreadPoolExecutor
 from pathlib import Path
 
 
+TOTAL = Counter()
+
+
 def check_delays():
     paths = re.compile(r"^ +L_\w+ \((\d+),(\d+),")
     links = re.compile(r"^L_\w+ \.delay 1 \((\d+),(\d+),")
@@ -32,13 +35,11 @@ def outcome(case):
                  if case.find(tag) is not None), "PASS")
 
 
-def run(group):
-    modules = ",".join(group)
-    name = group[0]
+def run(name):
     log = Path(name + ".log")
     results = name + ".xml"
     command = ["make", "-s", "GATES=yes", "PDK_LIBS_REF=" + os.environ["PDK_LIBS_REF"],
-               "COCOTB_RESULTS_FILE=" + results, "COCOTB_TEST_MODULES=" + modules]
+               "COCOTB_RESULTS_FILE=" + results, "COCOTB_TEST_MODULES=" + name]
     with log.open("w") as stream:
         rc = subprocess.call(command, stdout=stream, stderr=subprocess.STDOUT)
     text = log.read_text()
@@ -51,14 +52,21 @@ def run(group):
         print(case.get("classname"), case.get("name"),
               outcome(case), flush=True)
     print(f"{log}: {len(violations)} simulator timing or SDF diagnostics", flush=True)
-    return bool(cases) and not (rc or violations or any(outcome(case) != "PASS" for case in cases))
+    # Tests marked RTL only are skipped here. They are listed, not counted.
+    TOTAL.update(outcome(case) for case in cases)
+    return bool(cases) and not (rc or violations or any(outcome(case) in ("FAILURE", "ERROR")
+                                                        for case in cases))
 
 
 if __name__ == "__main__":
     check_delays()
-    modules = re.search(r"^COCOTB_TEST_MODULES\s*=\s*(.+)$",
-                        Path("Makefile").read_text(), re.M)[1].strip().split(",")
+    # SDF_MODULES picks some of the chip test modules, all by default.
+    modules = os.environ.get("SDF_MODULES") or re.search(
+        r"^COCOTB_TEST_MODULES\s*=\s*(.+)$", Path("Makefile").read_text(), re.M)[1]
+    modules = modules.strip().split(",")
     jobs = min(len(modules), int(os.environ.get("SDF_JOBS") or 1))
     with ThreadPoolExecutor(max_workers=jobs) as pool:
-        results = list(pool.map(run, [modules[i::jobs] for i in range(jobs)]))
+        results = list(pool.map(run, modules))
+    print(f"{TOTAL['PASS']} passed, {TOTAL['FAILURE'] + TOTAL['ERROR']} failed, "
+          f"{TOTAL['SKIPPED']} skipped", flush=True)
     raise SystemExit(0 if all(results) else 1)

@@ -91,6 +91,19 @@ def fetch():
     for run in runs('check.yaml')[:1]:
         jobs = json.loads(artifact(run['id'], 'check-summary').read('summary.json'))
         out['check'] = {**head(run), 'jobs': jobs}
+    for run in runs('netlist.yaml'):
+        art = artifact(run['id'], 'netlist-summary')
+        if not art:
+            continue
+        text = art.read('summary.txt').decode()
+        sdf = re.findall(r'^(\S+) (\d+) passed, (\d+) failed, (\d+) skipped$', text, re.M)
+        out['netlist'] = {
+            **head(run), 'gds_run': int(re.search(r'gds run (\d+)', text)[1]),
+            'state_bits': int(re.search(r'(\d+) matched state bits', text)[1]),
+            'eqy': [w for w in re.findall(r'^chip\.\S+\s+(\w+)$', text, re.M)],
+            'sdf': {m: dict(passed=int(a), failed=int(b), skipped=int(c))
+                    for m, a, b, c in sdf}}
+        break
     lockstep = []
     for run in runs('lockstep.yaml'):
         art = artifact(run['id'], 'lockstep-summary')
@@ -296,12 +309,30 @@ def rows(ci):
         trust.append((
             'The routed netlist still runs the protocols',
             f"{gl['passed']} of {gl['tests']} chip tests pass at gate level", link(g),
-            'Zero-delay cells. The slow-corner run with SDF delays is in '
-            '[netlist-checks.md](netlist-checks.md)'))
-    bits = find('docs/netlist-checks.md', r'All ([\d,]+) state bits match')[1]
-    trust.append((
-        'The netlist is the RTL', f'equivalent, {bits} state bits matched (Yosys EQY)',
-        '[netlist-checks.md](netlist-checks.md)', 'The SRAM macro is a black box in this check'))
+            'Zero-delay cells. Long tests marked RTL only are left out. The method of both '
+            'netlist checks is in [netlist-checks.md](netlist-checks.md)'))
+    if 'netlist' in ci:
+        n = ci['netlist']
+        ran = sum(r['passed'] + r['failed'] for r in n['sdf'].values())
+        good = sum(r['passed'] for r in n['sdf'].values())
+        proved = sum(v == 'PASS' for v in n['eqy'])
+        where = f"{link(n)}, for gds run {n['gds_run']}"
+        trust.append((
+            'The netlist is the RTL',
+            f"{proved} of {len(n['eqy'])} partitions proved equivalent, {n['state_bits']:,} state "
+            'bits matched (Yosys EQY)', where, 'The SRAM macro is a black box in this check'))
+        trust.append((
+            'The protocols survive real delays',
+            f'{good} of {ran} chip tests pass on the routed netlist with the cell and wire delays '
+            'of the slow corner (1.08 V, 125 C)', where,
+            'Propagation delays only: Icarus does not enforce the timing checks, static timing '
+            'does. The demo-board and lookup-table tests are left out, they are too long'))
+    else:
+        bits = find('docs/netlist-checks.md', r'All ([\d,]+) state bits match')[1]
+        trust.append((
+            'The netlist is the RTL', f'equivalent, {bits} state bits matched (Yosys EQY)',
+            '[netlist-checks.md](netlist-checks.md)',
+            'The SRAM macro is a black box in this check'))
     return neutral, judges, trust
 
 
