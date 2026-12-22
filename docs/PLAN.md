@@ -935,6 +935,8 @@ What Claude Code cannot do: test real silicon or physical boards, make the judgm
 
 ## 16. Status
 
+**Sealed list, opened 2026-12-22.** The hash matches, the order re-derives from the salt and the classes cover all 130 decoders. The 37 protocols are attempted in list order. The current count is in [prereg.md](prereg.md) section 6, written by `scripts/blind_score.py` from CI results. No change to `hw/` or `src/`.
+
 **As of 2026-12-22, afternoon: evidence deepened after the freeze.** No change to `hw/` or `src/` since `rtl-freeze-2`.
 
 - **H4.** Linux pings the chip over 10BASE-T (`demos/ping`, D-41). The CAN node in firmware receives, acknowledges and arbitrates.

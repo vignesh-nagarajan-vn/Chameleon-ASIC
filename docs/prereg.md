@@ -1,6 +1,6 @@
 # Preregistered protocols (blind challenge v2)
 
-**Status: sealed on 2026-12-20. Not opened.** Decision D-31 in [PLAN.md](PLAN.md) section 14. The hardware was frozen on 2026-12-22 (tag `rtl-freeze-2`).
+**Status: sealed on 2026-12-20, opened on 2026-12-22.** Decision D-31 in [PLAN.md](PLAN.md) section 14. The hardware was frozen on 2026-12-22 (tag `rtl-freeze-2`), before the opening. The list and the script that drew it are in [prereg/](prereg). Results are in section 6.
 
 Chameleon's first judging criterion is flexibility: protocols the chip was not designed for. Protocols added after a freeze show this only if nobody picked them because the chip already handled them. This page fixes the method before the list is known to the RTL. A list of protocols was drawn by a written rule, sealed with a hash committed here, and will be opened only after the hardware is frozen again. Every protocol on it is then attempted in order and reported, passed or failed.
 
@@ -83,5 +83,45 @@ Both must print the hash above. The file uses LF line endings and no byte-order 
 ## 6. Results
 
 <!-- blind_score.py: begin -->
-Empty until the opening.
+**0 of 37 passed**, 0 failed, 0 unfinished, 37 not started. Written by [blind_score.py](../scripts/blind_score.py) from CI results.
+
+| # | Protocol | sigrok id | Roles built | Chip tests, RTL | Chip tests, gate level | Result |
+|---|---|---|---|---|---|---|
+| 1 | Siemens SDA 2506 serial EEPROM protocol | sda2506 |  |  |  | not started |
+| 2 | HDMI-CEC | cec |  |  |  | not started |
+| 3 | WPC Qi charger backscatter communication (2 kbit/s biphase) | qi |  |  |  | not started |
+| 4 | PT2262-style remote control encoder frame | rc_encode |  |  |  | not started |
+| 5 | Morse code, ITU-R M.1677 | morse |  |  |  | not started |
+| 6 | EM4205/EM4305 RFID reader-to-tag commands | em4305 |  |  |  | not started |
+| 7 | National Semiconductor Microwire | microwire |  |  |  | not started |
+| 8 | Dallas/Maxim 1-Wire link layer | onewire_link |  |  |  | not started |
+| 9 | TI TLC5620 DAC serial interface | tlc5620 |  |  |  | not started |
+| 10 | NEC infrared remote frame (demodulated) | ir_nec |  |  |  | not started |
+| 11 | Philips I2S audio bus | i2s |  |  |  | not started |
+| 12 | MDIO / MDC, IEEE 802.3 clause 22 and 45 | mdio |  |  |  | not started |
+| 13 | DMX512-A, ANSI E1.11, with break and mark-after-break | dmx512 |  |  |  | not started |
+| 14 | IEEE 1149.7 compact JTAG (two wire) | cjtag |  |  |  | not started |
+| 15 | Time-division multiplexed audio (TDM) | tdm_audio |  |  |  | not started |
+| 16 | SD card native SD-mode bus (CMD line) | sdcard_sd |  |  |  | not started |
+| 17 | Digital caliper 24-bit clocked serial output | caliper |  |  |  | not started |
+| 18 | Modbus RTU framing by silent intervals | modbus |  |  |  | not started |
+| 19 | LIN bus, ISO 17987, with break and sync field | lin |  |  |  | not started |
+| 20 | TI SDQ single-wire interface | sdq |  |  |  | not started |
+| 21 | Philips RC-5 infrared frame (demodulated) | ir_rc5 |  |  |  | not started |
+| 22 | Wiegand access-control interface | wiegand |  |  |  | not started |
+| 23 | Aosong AM230x / DHTxx single-wire sensor bus | am230x |  |  |  | not started |
+| 24 | STM8 Single Wire Interface Module | swim |  |  |  | not started |
+| 25 | DCF77 time code (demodulated pulse signal) | dcf77 |  |  |  | not started |
+| 26 | Atmel T55xx RFID reader-to-tag commands | t55xx |  |  |  | not started |
+| 27 | Sony SIRC infrared frame (demodulated) | ir_sirc |  |  |  | not started |
+| 28 | PJON PJDL padded jittering data link | pjdl |  |  |  | not started |
+| 29 | Siemens/Infineon SLE44xx synchronous memory card | sle44xx |  |  |  | not started |
+| 30 | SAE J1850 VPW, 10.4 kbit/s | sae_j1850_vpw |  |  |  | not started |
+| 31 | DSI lighting interface (Manchester, 1200 bit/s) | dsi |  |  |  | not started |
+| 32 | DALI lighting bus, IEC 62386 forward and backward frames | dali |  |  |  | not started |
+| 33 | Atmel AVR XMEGA Program and Debug Interface | avr_pdi |  |  |  | not started |
+| 34 | USB Power Delivery BMC on CC | usb_power_delivery |  |  |  | not started |
+| 35 | Philips RC-6 infrared frame (demodulated) | ir_rc6 |  |  |  | not started |
+| 36 | Renesas SH Advanced User Debugger trace port | aud |  |  |  | not started |
+| 37 | EM4100 RFID tag data (demodulated, Manchester) | em4100 |  |  |  | not started |
 <!-- blind_score.py: end -->
