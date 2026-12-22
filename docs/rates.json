@@ -1,0 +1,1141 @@
+{
+ "chameleon.v sha256": "3964163ec66e",
+ "pad_ns": 10,
+ "programs": [
+  "10base_t/eth10_tx",
+  "can/can_tx",
+  "capture_replay/capture",
+  "capture_replay/replay",
+  "i2c_controller/i2c_controller",
+  "i2c_controller/i2c_transfer",
+  "i2c_target/i2c_target",
+  "jtag/jtag",
+  "lane_uart/lane_uart_rx",
+  "lane_uart/lane_uart_tx",
+  "ps2/ps2_device",
+  "spi_controller/spi_controller",
+  "spi_controller/spi_stream",
+  "spi_target/spi_target",
+  "swd/swd",
+  "uart_rx/uart_rx",
+  "uart_tx/uart_tx",
+  "usb_ls/usb_ls_packets",
+  "usb_ls/usb_ls_rx",
+  "usb_ls/usb_ls_tx",
+  "ws2812/ws2812",
+  "ws2812/ws2812_framebuffer"
+ ],
+ "entries": {
+  "uart_tx": {
+   "programs": [
+    "uart_tx/uart_tx"
+   ],
+   "test": "test.chip_uart_tx_sigrok",
+   "unit": "DIV",
+   "scale": 256,
+   "step": 64,
+   "rtl": {
+    "default": {
+     "value": 1920,
+     "clocks": 60.0
+    },
+    "fast": {
+     "value": 256,
+     "clocks": 8.0,
+     "stop": null,
+     "odd": []
+    },
+    "runs": {
+     "256": true,
+     "1920": true
+    }
+   },
+   "pads": {
+    "default": {
+     "value": 1920,
+     "clocks": 60.0
+    },
+    "fast": {
+     "value": 256,
+     "clocks": 8.0,
+     "stop": null,
+     "odd": []
+    },
+    "runs": {
+     "256": true,
+     "1920": true
+    }
+   }
+  },
+  "uart_rx": {
+   "programs": [
+    "uart_rx/uart_rx"
+   ],
+   "test": "test_uart_rx_chip.chip_uart_rx_framing_error",
+   "unit": "clocks per bit",
+   "scale": 1,
+   "step": 1,
+   "rtl": {
+    "default": {
+     "value": 60,
+     "clocks": 60
+    },
+    "fast": {
+     "value": 16,
+     "clocks": 16,
+     "stop": null,
+     "odd": []
+    },
+    "runs": {
+     "16": true,
+     "60": true
+    }
+   },
+   "pads": {
+    "default": {
+     "value": 60,
+     "clocks": 60
+    },
+    "fast": {
+     "value": 16,
+     "clocks": 16,
+     "stop": null,
+     "odd": []
+    },
+    "runs": {
+     "16": true,
+     "60": true
+    }
+   }
+  },
+  "lane_uart": {
+   "programs": [
+    "lane_uart/lane_uart_tx",
+    "lane_uart/lane_uart_rx"
+   ],
+   "test": "test_lane_chip.chip_lane_uart_loop",
+   "unit": "LDIV",
+   "scale": 1,
+   "step": 1,
+   "rtl": {
+    "default": {
+     "value": 60,
+     "clocks": 60
+    },
+    "fast": {
+     "value": 2,
+     "clocks": 2,
+     "stop": null,
+     "odd": []
+    },
+    "runs": {
+     "2": true,
+     "60": true
+    }
+   },
+   "pads": {
+    "default": {
+     "value": 60,
+     "clocks": 60
+    },
+    "fast": {
+     "value": 2,
+     "clocks": 2,
+     "stop": null,
+     "odd": []
+    },
+    "runs": {
+     "2": true,
+     "60": true
+    }
+   }
+  },
+  "spi_controller": {
+   "programs": [
+    "spi_controller/spi_controller"
+   ],
+   "test": "test_spi_controller_chip.chip_spi_controller",
+   "unit": "DIV",
+   "scale": 256,
+   "step": 64,
+   "rtl": {
+    "default": {
+     "value": 1024,
+     "clocks": 48
+    },
+    "fast": {
+     "value": 256,
+     "clocks": 12,
+     "stop": null,
+     "odd": []
+    },
+    "runs": {
+     "256": true,
+     "1024": true
+    }
+   },
+   "pads": {
+    "default": {
+     "value": 1024,
+     "clocks": 48
+    },
+    "fast": {
+     "value": 256,
+     "clocks": 12,
+     "stop": null,
+     "odd": []
+    },
+    "runs": {
+     "256": true,
+     "1024": true
+    }
+   }
+  },
+  "spi_stream": {
+   "programs": [
+    "spi_controller/spi_stream"
+   ],
+   "test": "test_spi_controller_chip.chip_spi_stream",
+   "unit": "DIV",
+   "scale": 256,
+   "step": 64,
+   "rtl": {
+    "default": {
+     "value": 1024,
+     "clocks": 48
+    },
+    "fast": {
+     "value": 256,
+     "clocks": 12,
+     "stop": null,
+     "odd": []
+    },
+    "runs": {
+     "256": true,
+     "1024": true
+    }
+   },
+   "pads": {
+    "default": {
+     "value": 1024,
+     "clocks": 48
+    },
+    "fast": {
+     "value": 256,
+     "clocks": 12,
+     "stop": null,
+     "odd": []
+    },
+    "runs": {
+     "256": true,
+     "1024": true
+    }
+   }
+  },
+  "spi_target": {
+   "programs": [
+    "spi_target/spi_target"
+   ],
+   "test": "test_spi_target_chip.chip_spi_target",
+   "unit": "clocks per SCK half",
+   "scale": 1,
+   "step": 1,
+   "rtl": {
+    "default": {
+     "value": 80,
+     "clocks": 160
+    },
+    "fast": {
+     "value": 16,
+     "clocks": 32,
+     "stop": "AssertionError: assert [97, 224] == [105, 202]",
+     "odd": []
+    },
+    "runs": {
+     "1": false,
+     "11": false,
+     "14": false,
+     "15": false,
+     "16": true,
+     "17": true,
+     "21": true,
+     "41": true,
+     "80": true
+    }
+   },
+   "pads": {
+    "default": {
+     "value": 80,
+     "clocks": 160
+    },
+    "fast": {
+     "value": 16,
+     "clocks": 32,
+     "stop": "AssertionError: assert [97, 224] == [105, 202]",
+     "odd": []
+    },
+    "runs": {
+     "1": false,
+     "14": false,
+     "15": false,
+     "16": true,
+     "17": true,
+     "80": true
+    }
+   }
+  },
+  "i2c_controller": {
+   "programs": [
+    "i2c_controller/i2c_controller"
+   ],
+   "test": "test_i2c_controller_chip.chip_i2c_controller",
+   "unit": "DIV",
+   "scale": 256,
+   "step": 64,
+   "rtl": {
+    "default": {
+     "value": 256,
+     "clocks": 32
+    },
+    "fast": {
+     "value": 256,
+     "clocks": 32,
+     "stop": null,
+     "odd": []
+    },
+    "runs": {
+     "256": true
+    }
+   },
+   "pads": {
+    "default": {
+     "value": 256,
+     "clocks": 32
+    },
+    "fast": {
+     "value": 256,
+     "clocks": 32,
+     "stop": null,
+     "odd": []
+    },
+    "runs": {
+     "256": true
+    }
+   }
+  },
+  "i2c_transfer": {
+   "programs": [
+    "i2c_controller/i2c_transfer"
+   ],
+   "test": "test_i2c_controller_chip.chip_i2c_controller_register_read",
+   "unit": "DIV",
+   "scale": 256,
+   "step": 64,
+   "rtl": {
+    "default": {
+     "value": 256,
+     "clocks": 36
+    },
+    "fast": {
+     "value": 256,
+     "clocks": 36,
+     "stop": null,
+     "odd": []
+    },
+    "runs": {
+     "256": true
+    }
+   },
+   "pads": {
+    "default": {
+     "value": 256,
+     "clocks": 36
+    },
+    "fast": {
+     "value": 256,
+     "clocks": 36,
+     "stop": null,
+     "odd": []
+    },
+    "runs": {
+     "256": true
+    }
+   }
+  },
+  "i2c_target": {
+   "programs": [
+    "i2c_target/i2c_target"
+   ],
+   "test": "test_i2c_target_chip.chip_i2c_target_register_read",
+   "unit": "clocks per SCL half",
+   "scale": 1,
+   "step": 1,
+   "rtl": {
+    "default": {
+     "value": 80,
+     "clocks": 161
+    },
+    "fast": {
+     "value": 35,
+     "clocks": 71,
+     "stop": "AssertionError: assert ['START', 'ADDRESS WRITE', 'ACK', 'DATA WRITE', 'ACK', 'START REPEAT', ...] == ['START', 'ADDRESS WRITE', 'ACK', 'DATA WRITE', 'ACK', 'START REPEAT', ...]",
+     "odd": [
+      33
+     ]
+    },
+    "runs": {
+     "2": false,
+     "22": false,
+     "32": false,
+     "33": true,
+     "34": false,
+     "35": true,
+     "36": true,
+     "37": true,
+     "41": true,
+     "80": true
+    }
+   },
+   "pads": {
+    "default": {
+     "value": 80,
+     "clocks": 161
+    },
+    "fast": {
+     "value": 38,
+     "clocks": 77,
+     "stop": "AssertionError: assert ['START', 'ADDRESS WRITE', 'ACK', 'DATA WRITE', 'ACK', 'START REPEAT', ...] == ['START', 'ADDRESS WRITE', 'ACK', 'DATA WRITE', 'ACK', 'START REPEAT', ...]",
+     "odd": [
+      36
+     ]
+    },
+    "runs": {
+     "2": false,
+     "35": false,
+     "36": true,
+     "37": false,
+     "38": true,
+     "39": true,
+     "41": true,
+     "47": true,
+     "58": true,
+     "80": true
+    }
+   }
+  },
+  "can_tx": {
+   "programs": [
+    "can/can_tx"
+   ],
+   "test": "test_can_chip.chip_can_tx",
+   "unit": "LDIV",
+   "scale": 1,
+   "step": 1,
+   "rtl": {
+    "default": {
+     "value": 120,
+     "clocks": 120
+    },
+    "fast": {
+     "value": 19,
+     "clocks": 19,
+     "stop": "AssertionError: line differs from the reference CAN encoder",
+     "odd": []
+    },
+    "runs": {
+     "2": false,
+     "17": false,
+     "18": false,
+     "19": true,
+     "20": true,
+     "21": true,
+     "25": true,
+     "32": true,
+     "61": true,
+     "120": true
+    }
+   },
+   "pads": {
+    "default": {
+     "value": 120,
+     "clocks": 120
+    },
+    "fast": {
+     "value": 19,
+     "clocks": 19,
+     "stop": "AssertionError: line differs from the reference CAN encoder",
+     "odd": []
+    },
+    "runs": {
+     "2": false,
+     "17": false,
+     "18": false,
+     "19": true,
+     "20": true,
+     "120": true
+    }
+   }
+  },
+  "jtag": {
+   "programs": [
+    "jtag/jtag"
+   ],
+   "test": "test_jtag_chip.chip_jtag",
+   "unit": "DIV",
+   "scale": 256,
+   "step": 64,
+   "rtl": {
+    "default": {
+     "value": 1024,
+     "clocks": 64
+    },
+    "fast": {
+     "value": 256,
+     "clocks": 16,
+     "stop": null,
+     "odd": []
+    },
+    "runs": {
+     "256": true,
+     "1024": true
+    }
+   },
+   "pads": {
+    "default": {
+     "value": 1024,
+     "clocks": 64
+    },
+    "fast": {
+     "value": 256,
+     "clocks": 16,
+     "stop": null,
+     "odd": []
+    },
+    "runs": {
+     "256": true,
+     "1024": true
+    }
+   }
+  },
+  "swd": {
+   "programs": [
+    "swd/swd"
+   ],
+   "test": "test_swd_chip.chip_swd",
+   "unit": "DIV",
+   "scale": 256,
+   "step": 64,
+   "rtl": {
+    "default": {
+     "value": 256,
+     "clocks": 16
+    },
+    "fast": {
+     "value": 256,
+     "clocks": 16,
+     "stop": null,
+     "odd": []
+    },
+    "runs": {
+     "256": true
+    }
+   },
+   "pads": {
+    "default": {
+     "value": 256,
+     "clocks": 16
+    },
+    "fast": {
+     "value": 256,
+     "clocks": 16,
+     "stop": null,
+     "odd": []
+    },
+    "runs": {
+     "256": true
+    }
+   }
+  },
+  "capture_replay": {
+   "programs": [
+    "capture_replay/capture",
+    "capture_replay/replay"
+   ],
+   "test": "test_capture_replay_chip.chip_capture_replay",
+   "unit": "DIV",
+   "scale": 256,
+   "step": 64,
+   "rtl": {
+    "default": {
+     "value": 256,
+     "clocks": 16.0
+    },
+    "fast": {
+     "value": 256,
+     "clocks": 16.0,
+     "stop": null,
+     "odd": []
+    },
+    "runs": {
+     "256": true
+    }
+   },
+   "pads": {
+    "default": {
+     "value": 256,
+     "clocks": 16.0
+    },
+    "fast": {
+     "value": 256,
+     "clocks": 16.0,
+     "stop": null,
+     "odd": []
+    },
+    "runs": {
+     "256": true
+    }
+   }
+  },
+  "ws2812": {
+   "programs": [
+    "ws2812/ws2812"
+   ],
+   "test": "test_ws2812_chip.chip_ws2812",
+   "unit": "DIV",
+   "scale": 256,
+   "step": 4,
+   "standard": [
+    800000.0,
+    "WS2812B datasheet, 1.25 us a bit"
+   ],
+   "rtl": {
+    "default": {
+     "value": 480,
+     "clocks": 75.0
+    },
+    "fast": {
+     "value": 368,
+     "clocks": 57.5,
+     "stop": "AssertionError: ['0x0', '0xff', '0xf', '0xa5', '0x5a', '0x80', ...]",
+     "odd": []
+    },
+    "slow": {
+     "value": 512,
+     "clocks": 80.0,
+     "stop": "AssertionError: (1, 999.96)",
+     "odd": []
+    },
+    "runs": {
+     "256": false,
+     "312": false,
+     "340": false,
+     "356": false,
+     "360": false,
+     "364": false,
+     "368": true,
+     "372": true,
+     "480": true,
+     "508": true,
+     "512": true,
+     "516": false,
+     "520": false,
+     "536": false,
+     "592": false,
+     "704": false
+    }
+   },
+   "pads": {
+    "default": {
+     "value": 480,
+     "clocks": 75.0
+    },
+    "fast": {
+     "value": 368,
+     "clocks": 57.5,
+     "stop": "AssertionError: ['0x0', '0xff', '0xf', '0xa5', '0x5a', '0x80', ...]",
+     "odd": []
+    },
+    "slow": {
+     "value": 512,
+     "clocks": 80.0,
+     "stop": "AssertionError: (1, 999.96)",
+     "odd": []
+    },
+    "runs": {
+     "256": false,
+     "360": false,
+     "364": false,
+     "368": true,
+     "372": true,
+     "480": true,
+     "508": true,
+     "512": true,
+     "516": false,
+     "520": false,
+     "704": false
+    }
+   }
+  },
+  "ws2812_framebuffer": {
+   "programs": [
+    "ws2812/ws2812_framebuffer"
+   ],
+   "test": "test_ws2812_chip.chip_ws2812_framebuffer",
+   "unit": "DIV",
+   "scale": 256,
+   "step": 4,
+   "standard": [
+    800000.0,
+    "WS2812B datasheet, 1.25 us a bit"
+   ],
+   "rtl": {
+    "default": {
+     "value": 480,
+     "clocks": 75.0
+    },
+    "fast": {
+     "value": 448,
+     "clocks": 70.0,
+     "stop": "AssertionError: 278588.85599999997",
+     "odd": []
+    },
+    "slow": {
+     "value": 492,
+     "clocks": 76.875,
+     "stop": "AssertionError: 1733.264",
+     "odd": [
+      496
+     ]
+    },
+    "runs": {
+     "256": false,
+     "368": false,
+     "424": false,
+     "440": false,
+     "444": false,
+     "448": true,
+     "452": true,
+     "480": true,
+     "488": true,
+     "492": true,
+     "496": false,
+     "500": true,
+     "504": false,
+     "508": false,
+     "536": false,
+     "592": false,
+     "704": false
+    }
+   },
+   "pads": {
+    "default": {
+     "value": 480,
+     "clocks": 75.0
+    },
+    "fast": {
+     "value": 448,
+     "clocks": 70.0,
+     "stop": "AssertionError: 278588.85599999997",
+     "odd": []
+    },
+    "slow": {
+     "value": 492,
+     "clocks": 76.875,
+     "stop": "AssertionError: 1733.264",
+     "odd": [
+      500
+     ]
+    },
+    "runs": {
+     "256": false,
+     "440": false,
+     "444": false,
+     "448": true,
+     "452": true,
+     "480": true,
+     "488": true,
+     "492": true,
+     "496": false,
+     "500": true,
+     "704": false
+    }
+   }
+  },
+  "ps2": {
+   "programs": [
+    "ps2/ps2_device"
+   ],
+   "test": "test_ps2_chip.chip_ps2_device",
+   "unit": "DIV",
+   "scale": 256,
+   "step": 64,
+   "standard": [
+    16666.666666666668,
+    "PS/2, 60 us a clock, the fast end"
+   ],
+   "rtl": {
+    "default": {
+     "value": 14400,
+     "clocks": 3600
+    },
+    "fast": {
+     "value": 14144,
+     "clocks": 3536,
+     "stop": "AssertionError: [58.664320000000004, 58.664320000000004, 58.664320000000004, 58.664320000000004, 58.664320000000004, 58.664320000000004, ...]",
+     "odd": []
+    },
+    "slow": {
+     "value": 14848,
+     "clocks": 3712,
+     "stop": "AssertionError: 32",
+     "odd": []
+    },
+    "runs": {
+     "12288": false,
+     "13376": false,
+     "13888": false,
+     "14016": false,
+     "14080": false,
+     "14144": true,
+     "14208": true,
+     "14400": true,
+     "14656": true,
+     "14784": true,
+     "14848": true,
+     "14912": false,
+     "14976": false,
+     "15424": false,
+     "16512": false
+    }
+   },
+   "pads": {
+    "default": {
+     "value": 14400,
+     "clocks": 3600
+    },
+    "fast": {
+     "value": 14144,
+     "clocks": 3536,
+     "stop": "AssertionError: [58.664320000000004, 58.664320000000004, 58.664320000000004, 58.664320000000004, 58.664320000000004, 58.664320000000004, ...]",
+     "odd": []
+    },
+    "slow": {
+     "value": 14848,
+     "clocks": 3712,
+     "stop": "AssertionError: 32",
+     "odd": []
+    },
+    "runs": {
+     "12288": false,
+     "14016": false,
+     "14080": false,
+     "14144": true,
+     "14208": true,
+     "14400": true,
+     "14784": true,
+     "14848": true,
+     "14912": false,
+     "14976": false,
+     "16512": false
+    }
+   }
+  },
+  "usb_ls_tx": {
+   "programs": [
+    "usb_ls/usb_ls_tx"
+   ],
+   "test": "test_usb_chip.chip_usb_ls_data0",
+   "unit": "LDIV",
+   "scale": 1,
+   "step": 1,
+   "standard": [
+    1500000.0,
+    "USB 2.0 low speed"
+   ],
+   "rtl": {
+    "default": {
+     "value": 40,
+     "clocks": 40
+    },
+    "fast": {
+     "value": 23,
+     "clocks": 23,
+     "stop": "AssertionError: ['0x80', '0xc3', '0x2', '0xfe', '0xff', '0xff', ...]",
+     "odd": []
+    },
+    "runs": {
+     "2": false,
+     "21": false,
+     "22": false,
+     "23": true,
+     "24": true,
+     "26": true,
+     "31": true,
+     "40": true
+    }
+   },
+   "pads": {
+    "default": {
+     "value": 40,
+     "clocks": 40
+    },
+    "fast": {
+     "value": 23,
+     "clocks": 23,
+     "stop": "AssertionError: ['0x80', '0xc3', '0x2', '0xfe', '0xff', '0xff', ...]",
+     "odd": []
+    },
+    "runs": {
+     "2": false,
+     "21": false,
+     "22": false,
+     "23": true,
+     "24": true,
+     "40": true
+    }
+   }
+  },
+  "usb_ls_packets": {
+   "programs": [
+    "usb_ls/usb_ls_packets"
+   ],
+   "test": "test_usb_chip.chip_usb_ls_packets",
+   "unit": "LDIV",
+   "scale": 1,
+   "step": 1,
+   "standard": [
+    1500000.0,
+    "USB 2.0 low speed"
+   ],
+   "rtl": {
+    "default": {
+     "value": 40,
+     "clocks": 40
+    },
+    "fast": {
+     "value": 24,
+     "clocks": 24,
+     "stop": "AssertionError: assert ('DATABYTES', [128, 6, 0, 1, 0, 0, ...]) in [('SYNC', '00000001'), ('PID', 'SETUP'), ('ADDR', 5), ('EP', 0), ('CRC5', 26), ('SYNC', '00000001'), ...]",
+     "odd": []
+    },
+    "runs": {
+     "2": false,
+     "21": false,
+     "22": false,
+     "23": false,
+     "24": true,
+     "25": true,
+     "26": true,
+     "31": true,
+     "40": true
+    }
+   },
+   "pads": {
+    "default": {
+     "value": 40,
+     "clocks": 40
+    },
+    "fast": {
+     "value": 24,
+     "clocks": 24,
+     "stop": "AssertionError: assert ('DATABYTES', [128, 6, 0, 1, 0, 0, ...]) in [('SYNC', '00000001'), ('PID', 'SETUP'), ('ADDR', 5), ('EP', 0), ('CRC5', 26), ('SYNC', '00000001'), ...]",
+     "odd": []
+    },
+    "runs": {
+     "2": false,
+     "22": false,
+     "23": false,
+     "24": true,
+     "25": true,
+     "40": true
+    }
+   }
+  },
+  "usb_ls_rx": {
+   "programs": [
+    "usb_ls/usb_ls_rx"
+   ],
+   "test": "test_usb_chip.chip_usb_ls_rx",
+   "unit": "LDIV",
+   "scale": 1,
+   "step": 1,
+   "standard": [
+    1500000.0,
+    "USB 2.0 low speed"
+   ],
+   "rtl": {
+    "default": {
+     "value": 40,
+     "clocks": 40
+    },
+    "fast": {
+     "value": 17,
+     "clocks": 17,
+     "stop": "AssertionError: CRC_OK must be 0 for a bad CRC: 0xbb06",
+     "odd": [
+      16
+     ]
+    },
+    "runs": {
+     "2": false,
+     "12": false,
+     "13": false,
+     "14": false,
+     "15": true,
+     "16": false,
+     "17": true,
+     "18": true,
+     "21": true,
+     "40": true
+    }
+   },
+   "pads": {
+    "default": {
+     "value": 40,
+     "clocks": 40
+    },
+    "fast": {
+     "value": 17,
+     "clocks": 17,
+     "stop": "AssertionError: CRC_OK must be 0 for a bad CRC: 0xbb06",
+     "odd": [
+      15
+     ]
+    },
+    "runs": {
+     "2": false,
+     "15": true,
+     "16": false,
+     "17": true,
+     "18": true,
+     "40": true
+    }
+   }
+  },
+  "usb_ls_rx sender": {
+   "programs": [
+    "usb_ls/usb_ls_rx"
+   ],
+   "test": "test_usb_chip.chip_usb_ls_rx",
+   "unit": "sender bit time, share of nominal",
+   "scale": 1000,
+   "step": 5,
+   "standard": [
+    1500000.0,
+    "USB 2.0 low speed, sender rate"
+   ],
+   "rtl": {
+    "default": {
+     "value": 1000,
+     "clocks": 40.0
+    },
+    "fast": {
+     "value": 935,
+     "clocks": 37.4,
+     "stop": "AssertionError: ['0x4bdeff7d', '0xefb5', '0x3b06']",
+     "odd": []
+    },
+    "slow": {
+     "value": 1070,
+     "clocks": 42.8,
+     "stop": "AssertionError: ['0x4bdeeff7', '0x7baf', '0x6b06']",
+     "odd": []
+    },
+    "runs": {
+     "800": false,
+     "900": false,
+     "925": false,
+     "930": false,
+     "935": true,
+     "940": true,
+     "950": true,
+     "1000": true,
+     "1050": true,
+     "1060": true,
+     "1065": true,
+     "1070": true,
+     "1075": false,
+     "1080": false,
+     "1100": false,
+     "1200": false
+    }
+   },
+   "pads": {
+    "default": {
+     "value": 1000,
+     "clocks": 40.0
+    },
+    "fast": {
+     "value": 935,
+     "clocks": 37.4,
+     "stop": "AssertionError: ['0x4bdeff7d', '0xefb5', '0x3b06']",
+     "odd": []
+    },
+    "slow": {
+     "value": 1070,
+     "clocks": 42.8,
+     "stop": "AssertionError: ['0x4bdeeff7', '0x7baf', '0x6b06']",
+     "odd": []
+    },
+    "runs": {
+     "800": false,
+     "925": false,
+     "930": false,
+     "935": true,
+     "940": true,
+     "1000": true,
+     "1065": true,
+     "1070": true,
+     "1075": false,
+     "1080": false,
+     "1200": false
+    }
+   }
+  },
+  "eth10_tx": {
+   "programs": [
+    "10base_t/eth10_tx"
+   ],
+   "test": "test_eth10_chip.chip_eth10_frames",
+   "unit": "LDIV",
+   "scale": 1,
+   "step": 1,
+   "standard": [
+    10000000.0,
+    "IEEE 802.3 clause 14"
+   ],
+   "rtl": {
+    "default": {
+     "value": 3,
+     "clocks": 6
+    },
+    "fast": {
+     "value": 3,
+     "clocks": 6,
+     "stop": "AssertionError: line idles at zero before the frame",
+     "odd": []
+    },
+    "runs": {
+     "2": false,
+     "3": true
+    }
+   },
+   "pads": {
+    "default": {
+     "value": 3,
+     "clocks": 6
+    },
+    "fast": {
+     "value": 3,
+     "clocks": 6,
+     "stop": "AssertionError: line idles at zero before the frame",
+     "odd": []
+    },
+    "runs": {
+     "2": false,
+     "3": true
+    }
+   }
+  }
+ }
+}

@@ -69,6 +69,10 @@ The derated runs do not model everything:
   modelled. An open-drain bus is slower than the I2C rows here.
 - The same Tiny Tapeout page rates SKY130 pads at 33 MHz out and 66 MHz in.
   No row was limited to that by the search.
+- Each setting runs once, so it tries one phase between the partner and the
+  chip. The last section lists settings where a faster run passed again.
+- The lane UART row is one chip talking to itself on one clock. A sender with
+  its own clock needs more clocks per bit.
 - These are simulations of the RTL. They are not silicon measurements.
 """
 
