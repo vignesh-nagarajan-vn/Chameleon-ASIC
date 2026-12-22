@@ -1,5 +1,5 @@
-<svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" viewBox="0 0 800 776" font-family="Arial, sans-serif" fill="#172d46">
-<title>Firmware history   /   first freeze</title><rect width="800" height="776" fill="white"/>
+<svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" viewBox="0 0 800 896" font-family="Arial, sans-serif" fill="#172d46">
+<title>Firmware history   /   first freeze</title><rect width="800" height="896" fill="white"/>
 <text x="24" y="34" text-anchor="start" fill="#172d46" font-size="22" font-weight="bold">Firmware history   /   first freeze</text>
 <text x="24" y="58" text-anchor="start" fill="#46596d" font-size="15" font-weight="normal">Commits touching programs/ after the tag   ·   author time with UTC offset   ·   rows in git order</text>
 <rect x="32" y="89" width="2" height="40" fill="#bdcad4"/>
@@ -82,9 +82,24 @@
 <text x="58" y="694" text-anchor="start" fill="#172d46" font-size="15" font-weight="normal">2026-12-21 21:30:47 +0000</text>
 <text x="318" y="694" text-anchor="start" fill="#255aa1" font-size="15" font-weight="normal">ab312f5</text>
 <text x="430" y="694" text-anchor="start" fill="#172d46" font-size="15" font-weight="bold">10base_t</text>
-<rect x="32" y="729" width="2" height="0" fill="#bdcad4"/>
+<rect x="32" y="729" width="2" height="40" fill="#bdcad4"/>
 <rect x="27" y="723" width="12" height="12" fill="#007666"/>
 <text x="58" y="734" text-anchor="start" fill="#172d46" font-size="15" font-weight="normal">2026-12-22 03:08:42 +0000</text>
 <text x="318" y="734" text-anchor="start" fill="#255aa1" font-size="15" font-weight="normal">92d633f</text>
 <text x="430" y="734" text-anchor="start" fill="#172d46" font-size="15" font-weight="bold">10base_t</text>
+<rect x="32" y="769" width="2" height="40" fill="#bdcad4"/>
+<rect x="27" y="763" width="12" height="12" fill="#007666"/>
+<text x="58" y="774" text-anchor="start" fill="#172d46" font-size="15" font-weight="normal">2026-12-22 06:59:18 +0000</text>
+<text x="318" y="774" text-anchor="start" fill="#255aa1" font-size="15" font-weight="normal">c07e6cc</text>
+<text x="430" y="774" text-anchor="start" fill="#172d46" font-size="15" font-weight="bold">_template</text>
+<rect x="32" y="809" width="2" height="40" fill="#bdcad4"/>
+<rect x="27" y="803" width="12" height="12" fill="#007666"/>
+<text x="58" y="814" text-anchor="start" fill="#172d46" font-size="15" font-weight="normal">2026-12-22 09:11:26 +0000</text>
+<text x="318" y="814" text-anchor="start" fill="#255aa1" font-size="15" font-weight="normal">f0047b8</text>
+<text x="430" y="814" text-anchor="start" fill="#172d46" font-size="15" font-weight="bold">can</text>
+<rect x="32" y="849" width="2" height="0" fill="#bdcad4"/>
+<rect x="27" y="843" width="12" height="12" fill="#007666"/>
+<text x="58" y="854" text-anchor="start" fill="#172d46" font-size="15" font-weight="normal">2026-12-22 10:00:33 +0000</text>
+<text x="318" y="854" text-anchor="start" fill="#255aa1" font-size="15" font-weight="normal">82e27f0</text>
+<text x="430" y="854" text-anchor="start" fill="#172d46" font-size="15" font-weight="bold">ping</text>
 </svg>

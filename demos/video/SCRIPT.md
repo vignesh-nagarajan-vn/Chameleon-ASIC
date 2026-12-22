@@ -11,14 +11,14 @@ scripts/video/render.sh quickstart playground figures
 ```
 
 ```bash
-scripts/video/render.sh h1 h2
+scripts/video/render.sh h1 h2 h4
 ```
 
 ```bash
 GDS=path/to/tt_um_vignesh_nagarajan_vn_chameleon.gds scripts/video/render.sh die
 ```
 
-Everything lands in `demos/video/out/`, which git ignores. The terminal clips are real runs, recorded with timestamps and replayed. The corner of the picture shows the speed-up. Needs Node with Playwright; H1 needs QEMU, H2 needs OpenOCD and GDB (their READMEs list the packages).
+Everything lands in `demos/video/out/`, which git ignores. The terminal clips are real runs, recorded with timestamps and replayed. The corner of the picture shows the speed-up. Needs Node with Playwright; H1 needs QEMU, H2 needs OpenOCD and GDB, H4 needs `ping` and `ip` (their READMEs list the packages).
 
 ## 1. The question (0:00 to 0:25)
 
@@ -49,12 +49,13 @@ Everything lands in `demos/video/out/`, which git ignores. The terminal clips ar
 
 ## 4. Judges I did not write (1:20 to 1:55)
 
-> My tests could be wrong in the same way as my chip. So the judges are programs that have never heard of it. sigrok decodes the pins. zlib checks the Ethernet checksum. And this is GDB, debugging a RISC-V processor. It sets a breakpoint, stops, steps. Every clock on that debug cable, more than half a million of them, comes out of Chameleon.
+> My tests could be wrong in the same way as my chip. So the judges are programs that have never heard of it. sigrok decodes the pins. Linux pings the chip over Ethernet, and the chip answers by itself. And this is GDB, debugging a RISC-V processor. It sets a breakpoint, stops, steps. Every clock on that debug cable, more than half a million of them, comes out of Chameleon.
 
 | Shot | Asset | Seconds |
 |---|---|---|
-| GDB session, stop on the breakpoint and the backtrace | `h2.webm` | 25 |
-| The two demo chains | `judges.png` | 10 |
+| Linux pings the chip, stop on `500 received, 0% packet loss` | `h4.webm` | 8 |
+| GDB session, stop on the breakpoint and the backtrace | `h2.webm` | 20 |
+| The three demo chains | `judges.png` | 7 |
 
 ## 5. Agents that check each other (1:55 to 2:35)
 

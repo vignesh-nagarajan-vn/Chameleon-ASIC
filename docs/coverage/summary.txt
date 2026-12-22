@@ -1,11 +1,11 @@
 Chip tests on src/chameleon.v
 Verilator 5.055 devel rev v5.054-669-g5e643a06f (mod)
 RTL SHA-256 3964163ec66edfb73d52f819495b33b8219bda987042f622f4020ddd37c0a7fd
-94 tests passed. Counts include reset. SRAM model and testbench excluded.
+111 tests passed. Counts include reset. SRAM model and testbench excluded.
 
 Lines                   7390 /    7390   100.00%
-Toggle directions      69901 /   87154    80.20%
-Bits, either way       35564 /   43577    81.61%
+Toggle directions      70898 /   87154    81.35%
+Bits, either way       36043 /   43577    82.71%
 
 Lines not hit, by docs/coverage/classified.json (not counted as hit above)
   unreachable, unbounded proof             0

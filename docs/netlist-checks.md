@@ -17,10 +17,17 @@ scripts/coverage.sh
 
 ## Layout to submit
 
-Inputs: the `GDS_logs` artifact of CI
-[gds run 50956439588](https://github.com/vignesh-nagarajan-vn/Chameleon-ASIC/actions/runs/50956439588)
-on `23b3a1d`. The RTL is the one of the previous layout; only the repair
-settings changed (PLAN D-38).
+CI [gds run 50992173614](https://github.com/vignesh-nagarajan-vn/Chameleon-ASIC/actions/runs/50992173614)
+on `4f2eff7`, the commit of tag `rtl-freeze-2`. The RTL is the one of the
+previous layout; only the repair settings changed (PLAN D-38).
+
+The flow repeats. Run
+[50956439588](https://github.com/vignesh-nagarajan-vn/Chameleon-ASIC/actions/runs/50956439588)
+on `23b3a1d` and run
+[50984152748](https://github.com/vignesh-nagarajan-vn/Chameleon-ASIC/actions/runs/50984152748)
+on `4f2eff7` have the same `src/`. All three gave the same netlist and the same
+OASIS layout, byte for byte. The GDS files differ in their time stamps, and the
+metrics only in tool run times. So a check on one of them holds for all.
 
 ```text
 3964163ec66edfb73d52f819495b33b8219bda987042f622f4020ddd37c0a7fd  src/chameleon.v
@@ -29,6 +36,13 @@ settings changed (PLAN D-38).
 
 **EQY: equivalent.** All 4,414 state bits match, and all six partitions pass
 in 53 s in a cloud container.
+
+**Gate level, without delays: 111 of 111 chip tests pass** in CI
+[run 51028641800](https://github.com/vignesh-nagarajan-vn/Chameleon-ASIC/actions/runs/51028641800), one job per
+test ([gates.yaml](../.github/workflows/gates.yaml)). This includes the tests
+of the CAN and ping firmware, which was written after the layout, and the long
+tests that the `gds` workflow leaves out. That workflow runs 80 of the tests
+that existed at the freeze, one after another, and all pass.
 
 **SDF slow corner: 60 of 60 chip tests pass**, at `nom_slow_1p08V_125C` and the
 tests' 60 MHz clock, in CI

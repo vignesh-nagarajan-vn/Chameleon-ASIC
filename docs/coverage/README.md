@@ -9,13 +9,14 @@ counts. The SRAM model and the testbench do not.
 | 2026-12-21 | 5.038 | 61 | 5,748 of 6,050 (95.01%) | 33,047 of 43,577 (75.84%) |
 | Same 61 tests, counted again | 5.055 | 61 | 7,082 of 7,390 (95.83%) | 33,047 of 43,577 (75.84%) |
 | With `test/test_tables_chip.py` | 5.055 | 79 | 7,390 of 7,390 (100.00%) | 35,306 of 43,577 (81.02%) |
-| With the 10BASE-T receive and demo board tests ([summary.txt](summary.txt)) | 5.055 | 94 | 7,390 of 7,390 (100.00%) | 35,564 of 43,577 (81.61%) |
+| With the 10BASE-T receive and demo board tests | 5.055 | 94 | 7,390 of 7,390 (100.00%) | 35,564 of 43,577 (81.61%) |
+| With the CAN node and ping tests ([summary.txt](summary.txt)) | 5.055 | 111 | 7,390 of 7,390 (100.00%) | 36,043 of 43,577 (82.71%) |
 
 Verilator 5.055 counts more lines than 5.038 for the same file, so the first
 two rows differ. The 302 lines missed on 2026-12-21 are all among the 308
 missed in the second row. The first run's "toggle directions" were bits: a
 bit counted once, for a change either way. The summary now shows both
-measures. By direction the last run reaches 69,901 of 87,154 (80.20%).
+measures. By direction the last run reaches 70,898 of 87,154 (81.35%).
 One more test, `board_real_sdk`, is skipped: it needs a checkout of the demo
 board SDK.
 
@@ -69,7 +70,7 @@ unexplained.
 
 ## Bits that never toggle
 
-8,013 of 43,577 bits did not change in the last run. The counts in this
+8,013 of 43,577 bits did not change in the run with 94 tests. The counts in this
 section come from `scripts/toggle_groups.py`, run on that run's data. The goal
 here is to know why, not to raise the number.
 

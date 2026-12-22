@@ -108,10 +108,10 @@ The [rate table](docs/rates.md) gives the fastest setting at which each program 
 
 | Check | Result | Evidence |
 |---|---|---|
-| Timing at 60 MHz | setup met in all corners (slow +0.897 ns), hold met (fast +0.092 ns); 63.4 MHz worst-corner maximum | CI [gds run 50956439588](https://github.com/vignesh-nagarajan-vn/Chameleon-ASIC/actions/runs/50956439588) |
+| Timing at 60 MHz | setup met in all corners (slow +0.897 ns), hold met (fast +0.092 ns); 63.4 MHz worst-corner maximum | CI [gds run 50992173614](https://github.com/vignesh-nagarajan-vn/Chameleon-ASIC/actions/runs/50992173614) on tag `rtl-freeze-2` |
 | Layout | 0 routing DRC, 0 LVS, 0 antenna errors; 56.1% standard-cell use; Tiny Tapeout precheck passes | same run |
-| The netlist is the RTL | routed netlist proved equivalent, all 4,414 state bits matched (Yosys EQY); 60 of 60 chip tests run on it pass with slow-corner delays | [netlist-checks.md](docs/netlist-checks.md) |
-| Chip tests (RTL) | 111 tests through the pins; they reach every line of the RTL and 80.2% of toggle directions | [test/](test), [docs/coverage](docs/coverage) |
+| The netlist is the RTL | routed netlist proved equivalent, all 4,414 state bits matched (Yosys EQY); 111 of 111 chip tests pass on it without delays, 60 of 60 with slow-corner delays | [netlist-checks.md](docs/netlist-checks.md) |
+| Chip tests (RTL) | 111 tests through the pins; they reach every line of the RTL and 81.3% of toggle directions | [test/](test), [docs/coverage](docs/coverage) |
 | Lockstep with the golden model | every output on every clock: 20.5 million random clocks, no mismatch; a nightly run takes new seeds | [test/lockstep](test/lockstep) |
 | Formal | 39 SymbiYosys tasks: 10 unbounded proofs (FIFO, crossbar, host SPI, lane status), 24 bounded checks, 5 covers | [formal/](formal) |
 | Mutation testing | core with lanes: 148 of 150 killed, 2 proven equivalent; engine block: 45 of 48 | [mutation-core.md](docs/mutation-core.md), [mutation.md](docs/mutation.md) |

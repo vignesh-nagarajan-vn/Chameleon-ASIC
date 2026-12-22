@@ -14,7 +14,7 @@ A protocol emulator raises an awkward question: who says it works? The author's 
 
 **Most protocols came after the hardware.** I first froze the RTL on 2026-12-20. CAN, WS2812, JTAG, SWD, PS/2, USB receive and 10BASE-T Ethernet in both directions were written afterwards, in firmware only. The RTL was reopened once since, for two memory instructions and a second CRC preset; of these protocols only Ethernet needs them. For the next round, 37 protocols were drawn by a fixed rule and sealed by a hash before the final hardware (section 2).
 
-**The layout is clean.** The chip meets timing at 60 MHz in all three corners, with no DRC, LVS or antenna errors. It passes Tiny Tapeout's precheck, and the chip tests pass on the routed netlist (section 7).
+**The layout is clean.** The chip meets timing at 60 MHz in all three corners, with no DRC, LVS or antenna errors. It passes Tiny Tapeout's precheck, and all 111 chip tests pass on the routed netlist (section 7).
 
 Every number here is on the [claims and evidence page](evidence.md) with the CI run or report behind it, and with what its check does not cover. A script writes that page. To try the chip in a minute, with nothing but Python:
 
@@ -195,7 +195,7 @@ One agent wrote the RTL. A second wrote the ISA tables, assembler, golden model 
 | Formal | FIFO against a shadow queue; engine time slices, event flags, lane commands, `LD` and `ST` timing; lane CRC against a reference at widths 5, 8 and 16; stuffing, NRZI and Manchester round trips; every crossbar route, filter and select; the host SPI frame decoder | 39 SymbiYosys tasks: 10 unbounded proofs, 24 bounded checks and 5 covers, each confirmed to fail on a deliberately broken property (`formal/`) |
 | Chip tests | The full chip through its pins, with the SRAM model and a Python SPI host | 111 cocotb tests (`test/`), including sweeps of every crossbar route and filter, every host register group, both lanes in all four line codes, every row of the lookup tables in the RTL, and the demo-board driver. Together they reach every line of the RTL |
 | Outside judges | sigrok decoders, the Linux USB and network stacks, OpenOCD and GDB | Section 3 |
-| Gate level | The chip tests on the routed netlist | 59 of 59 without delays, and 60 of 60 with slow-corner delays; the longest tests run on the RTL only |
+| Gate level | The chip tests on the routed netlist | All 111 without delays, and 60 of 60 with slow-corner delays, where the longest tests are left out |
 | Mutation | One operator changed at a time in the generated engine block, and in the engine core with both lanes, run against lockstep | Core with lanes: 148 of 150 killed, the other 2 proven equivalent. Engine block: 45 of 48 that can be killed; the RTL expect tests catch the other 3 |
 
 The bounded checks say nothing past their depth. The FIFO, the crossbar and the host SPI decoder are proved for all time, except the exact MISO bits, which are checked to 450 clocks.
@@ -285,7 +285,7 @@ Chameleon fills the 8x4 Tiny Tapeout area, about 1.0 mm². The program memory is
 
 ![The routed layout: the program SRAM at the lower left, logic above it and across the rest of the 8x4 tiles, and vertical power stripes extended over the SRAM](images/floorplan.svg)
 
-| Item | Layout to submit (CI `gds` run [50956439588](https://github.com/vignesh-nagarajan-vn/Chameleon-ASIC/actions/runs/50956439588)) |
+| Item | Layout to submit (CI `gds` run [50992173614](https://github.com/vignesh-nagarajan-vn/Chameleon-ASIC/actions/runs/50992173614), tag `rtl-freeze-2`) |
 |---|---|
 | Synthesized size | 28,938 cells and 4,404 flops; 0.588 mm² with the SRAM macro (Yosys, [docs/area](area/)) |
 | Standard cells after routing | 39,531, at 56.1% utilization |
@@ -293,7 +293,8 @@ Chameleon fills the 8x4 Tiny Tapeout area, about 1.0 mm². The program memory is
 | Hold slack | fast +0.092 ns, typical +0.272 ns, slow +0.585 ns |
 | Routing DRC, LVS, antenna | 0 errors, 0 errors, no violating nets |
 | Tiny Tapeout precheck | passed |
-| Gate-level chip tests | 59 of 59 without delays; 60 of 60 with slow-corner delays |
+| Gate-level chip tests | 111 of 111 without delays; 60 of 60 with slow-corner delays |
+| Repeatability | Three runs on two commits with the same `src/` gave the same netlist and the same layout file, byte for byte |
 | Open warnings | 32 slew (slow corner only), 7 capacitance, 5 fanout, 23 Magic overlaps at the SRAM |
 
 **Making it route.** The first full layout did not route: 13,764 Metal3 overflows ([explainer 06](explainers/06-making-it-route.md)). Three changes fixed it, each measured before the next. Area-driven synthesis replaced the PDK's default strategy, whose buffer trees crowd the routing. The four engine contexts became a ring that rotates one stage per clock, in place of muxed register banks, which cut logic area by a further 19%. Fetching and decoding ahead of the slot took the SRAM and the decoder out of the critical path.
