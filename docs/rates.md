@@ -52,6 +52,7 @@ The derated runs do not model everything:
 | `swd/swd` | `chip_swd` | 3.75 M | DIV 1 | lowest setting | 3.75 M | DIV 1 | lowest setting |
 | `capture_replay/capture`, `capture_replay/replay` | `chip_capture_replay` | 3.75 M | DIV 1 | lowest setting | 3.75 M | DIV 1 | lowest setting |
 | `10base_t/eth10_rx` | measured in [eth10-rx-margin.md](eth10-rx-margin.md) | | | | | | |
+| `sda2506/sda2506` | no sweep is defined in `test/rate_sweep.py` | | | | | | |
 
 A row without numbers is a program that has no entry in the sweep.
 "Lowest setting" means the divider or the bus model has no faster setting.

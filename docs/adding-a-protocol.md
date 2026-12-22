@@ -39,7 +39,7 @@ A chip test in `test/` runs the generated Verilog with the SRAM model and drives
 - SWD: a debug-port model that answers WAIT and sends a bad parity bit on purpose;
 - JTAG: a TAP state machine with IDCODE and BYPASS.
 
-Test what happens around a frame too. The PS/2 program above passed its first test and still broke two timing rules. Most of the [11 faults](firmware-verification.md) that a second session found in this library were outside the frame:
+Test what happens around a frame too. The PS/2 program above passed its first test and still broke two timing rules, and most of the [11 faults](firmware-verification.md) that a second session found in this library were outside the frame:
 
 - two frames queued together: is the gap between them long enough;
 - the start after an error, a retry, or the other side letting go of the bus;

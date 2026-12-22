@@ -18,6 +18,7 @@
   "ping/ping_answer",
   "ping/ping_send",
   "ps2/ps2_device",
+  "sda2506/sda2506",
   "spi_controller/spi_controller",
   "spi_controller/spi_stream",
   "spi_target/spi_target",

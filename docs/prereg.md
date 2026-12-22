@@ -85,11 +85,11 @@ Both must print the hash above. The file uses LF line endings and no byte-order 
 ## 6. Results
 
 <!-- blind_score.py: begin -->
-**0 of 37 passed**, 0 failed, 0 unfinished, 37 not started. Written by [blind_score.py](../scripts/blind_score.py) from CI results.
+**0 of 37 passed**, 0 failed, 1 unfinished, 36 not started. Written by [blind_score.py](../scripts/blind_score.py) from CI results.
 
 | # | Protocol | sigrok id | Roles built | Chip tests, RTL | Chip tests, gate level | Result |
 |---|---|---|---|---|---|---|
-| 1 | Siemens SDA 2506 serial EEPROM protocol | sda2506 |  |  |  | not started |
+| 1 | Siemens SDA 2506 serial EEPROM protocol | [sda2506](../programs/sda2506) | controller |  |  | unfinished, missing: RTL, gate level |
 | 2 | HDMI-CEC | cec |  |  |  | not started |
 | 3 | WPC Qi charger backscatter communication (2 kbit/s biphase) | qi |  |  |  | not started |
 | 4 | PT2262-style remote control encoder frame | rc_encode |  |  |  | not started |

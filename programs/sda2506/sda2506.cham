@@ -1,0 +1,64 @@
+; SDA 2506 EEPROM controller: sealed list #1, sigrok decoder `sda2506`
+; (docs/prereg.md).
+; Pins: engine pin 0 is the clock, pin 1 is D (driven during entry, released
+; for a read), pin 2 is CE (high: entry, low: read or program).
+; Host word, bit 0 first: 1:0 operation (0 read, 1 write, 2 erase, 3 write
+; what the last erase entered), 9:2 data, 16:10 address, 17 control bit CB
+; (0 for a read, 1 otherwise).
+; RX word: the byte read, or 0x100 when an erase or write has ended.
+; Config: one tick is 2.5 us, SIDE_BASE = 0, OUT_BASE = 1, IN_BASE = 1.
+.program sda2506
+.side_set 1
+    set pins, 6, 4 side 0         ; CE high: the memory is reset
+    set pindirs, 7, 5 side 0      ; D released
+.wrap_target
+    pull block side 0
+    out y, 2
+    set x, 15
+    cmp y, 3
+    jmp z, program                ; data and address are still in the memory
+    cmp y, 0
+    jmp !z, entry
+    out null, 8                   ; a read enters the 8 control bits only
+    set x, 7
+entry:
+    set pindirs, 2, 2
+bit:
+    out pins, 1 side 0 [1]        ; D changes while the clock is low
+    nop side 1 [1]
+    jmp x--, bit side 0           ; the memory takes D at this falling edge
+    cmp y, 0
+    jmp z, read
+program:
+    set pins, 2, 0                ; D = 0 while CE falls: write
+    cmp y, 2
+    jmp !z, enable
+    set pins, 2, 2                ; D = 1: erase
+enable:
+    set pindirs, 2, 2 [2]
+    set pins, 4, 0 [3]            ; CE low
+    nop side 1 [1]                ; start pulse
+    set x, 4800 side 0
+    wait ticks                    ; 12 ms, the datasheet asks for 10 to 20
+    set pins, 4, 4                ; CE high ends the operation
+    set pindirs, 2, 0
+    set x, 0x100
+    in x, 16
+    in null, 16
+    push block
+    jmp done
+read:
+    set pindirs, 2, 0 [1]
+    set pins, 4, 0 [3]
+    set x, 7
+readbit:
+    nop side 1 [1]
+    nop side 0 [1]                ; the memory shifts out at the falling edge
+    in pins, 1
+    jmp x--, readbit
+    in null, 24
+    set pins, 4, 4
+    push block
+done:
+    nop [2]                       ; CE high for at least 5 us
+.wrap
