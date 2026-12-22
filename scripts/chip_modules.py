@@ -35,8 +35,11 @@ def tests():
     for m in names:
         with open(os.path.join(folder, m + '.py')) as f:
             text = f.read()
-        found = re.findall(r'^@cocotb\.test.*\nasync def (\w+)\(', text, re.M)
-        assert len(found) == text.count('@cocotb.test'), m
+        # A test has @cocotb.test, @cocotb.parametrize or both.
+        found = re.findall(r'^@cocotb\.(?:test|parametrize)\(.*\n(?:@.*\n)*async def (\w+)\(',
+                           text, re.M)
+        assert len(found) == len(set(found)) and \
+            set(found) == set(re.findall(r'^async def (chip_\w+|board_\w+)\(dut', text, re.M)), m
         out += [f'{m}.{t}' for t in found]
     return out
 
