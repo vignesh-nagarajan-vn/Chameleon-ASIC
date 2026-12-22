@@ -1,6 +1,14 @@
 {
-  "ir_nec": {"roles": "transmitter, receiver; tested at 500 times the nominal rate"},
-  "modbus": {"roles": "client, server; tested at 49 times 19200 bit/s"},
-  "t55xx": {"roles": "reader, tag (downlink); tested at 60 and 30 times the nominal rate"},
-  "usb_power_delivery": {"roles": "source, sink; tested at 300 kbit/s and at 4 times that rate"}
+  "i2s": {
+    "roles": "controller and target, both full duplex"
+  },
+  "lin": {
+    "roles": "commander and responder; tested at 12 times the nominal rate"
+  },
+  "ir_sirc": {
+    "roles": "transmitter and receiver; tested at 200 times the nominal rate"
+  },
+  "ir_rc6": {
+    "roles": "transmitter and receiver, modes 0 and 6A; tested at 400 times the nominal rate"
+  }
 }

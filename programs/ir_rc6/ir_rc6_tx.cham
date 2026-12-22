@@ -1,0 +1,73 @@
+; Philips RC-6 transmitter: mode 0 and mode 6A, 1 to 32 bits after the
+; toggle bit, with repeats.
+; Pin: engine pin 0, the demodulated signal, idle 1 and mark 0 (as an IR
+; receiver module gives it). One tick is t/8, t = 16/36 kHz = 444.4 us.
+; Leader: mark 6 t, space 2 t. Then the start bit, 3 mode bits, the toggle
+; bit with halves of 2 t, and the data, all MSB first. A 1 is mark then
+; space, a 0 is space then mark. Frames start 240 t (106.7 ms) apart.
+; Two host words per message:
+;   31 start bit (write 1), 30:28 mode, 27 toggle, 26:22 data bits minus 1,
+;   21:14 repeats after the first frame, 13:0 zero;
+;   then the data, first bit in bit 31.
+; Config: OUT_RIGHT = 0, OUT_BASE = 0.
+.program ir_rc6_tx
+    set pins, 1, 1
+    set pindirs, 1, 1
+.wrap_target
+    pull block
+    mov isr, osr              ; ISR keeps the first word for the repeats
+    out null, 10
+    out x, 8
+    pull block
+    st osr, [data]
+again:
+    st x, [repeats]
+    mov osr, isr
+    set pins, 1, 0 [31]       ; leader
+    nop [15]
+    set pins, 1, 1 [11]
+    set y, 3
+    call send                 ; start and mode bits
+    out x, 1 [1]
+    jmp !x, toggle_0
+    set pins, 1, 0 [15]
+    set pins, 1, 1 [1]
+    jmp payload
+toggle_0:
+    set pins, 1, 1 [15]
+    set pins, 1, 0 [2]
+payload:                      ; 3 ticks into the second half
+    out y, 5
+    st y, [count] [5]
+    ld osr, [data]
+    call send
+    nop [2]
+    set pins, 1, 1            ; the end of the last bit
+    ld y, [count]
+    shl y, 4                  ; 16 ticks for each bit after the first
+    set x, 1731
+    sub x, y
+    wait ticks
+    ld x, [repeats]
+    jmp x--, again
+.wrap
+
+; Send Y + 1 bits. The first half begins 2 ticks after the call, and the
+; next edge is due 3 ticks after the return.
+send_more:
+    nop [1]
+send:
+    out x, 1
+    jmp !x, send_0
+    set pins, 1, 0 [7]
+    set pins, 1, 1 [2]
+    jmp y--, send_more
+    ret
+send_0:
+    set pins, 1, 1 [7]
+    set pins, 1, 0 [2]
+    jmp y--, send_more
+    ret
+count:   .word 0
+repeats: .word 0
+data:    .word 0
