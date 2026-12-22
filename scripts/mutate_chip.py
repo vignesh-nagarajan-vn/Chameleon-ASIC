@@ -6,6 +6,7 @@ chip tests, which see only the pins.
     python scripts/mutate_chip.py split DIR            # needs OCaml
     python scripts/mutate_chip.py run DIR OUT 0/16     # shard 0 of 16, no OCaml
     python scripts/mutate_chip.py run DIR OUT 0/1 12 40    # these sites only
+    python scripts/mutate_chip.py prove DIR OUT 0/16   # the proof as the judge
     python scripts/mutate_chip.py report OUT...        # writes docs/mutation-chip.md
 
 `split` builds the chip from a copy of hw/ in which the engine core is an
@@ -14,10 +15,12 @@ outside the core. The core itself is the module lockstep uses. hw/ is not
 changed.
 
 `run` changes one operator of shell.v at a time and runs every chip test
-module, several at once, until one fails. Killed: a test failed or timed
-out. Survived: all passed. There is no sampling: the shards together cover
-every site. The first shard starts with all tests on the unmutated split
-chip, which must pass.
+module, several at once, until one fails. Killed: a test failed. Survived:
+all passed. A test that ran out of time is reported as such: it can be a chip
+that hangs or a slow machine, so it counts as missed. There is no sampling:
+the shards together cover every site. The first shard starts with all tests
+on the unmutated split chip, which must pass. `report FIRST... then RERUN...`
+adds a rerun of the missed sites with the tests written because of them.
 """
 import json
 import os
@@ -31,6 +34,7 @@ from concurrent.futures import ThreadPoolExecutor, as_completed
 
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 import chip_modules
+import formal_shell
 import mutate
 from check_jobs import count
 
@@ -38,7 +42,8 @@ ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 TEST = os.path.join(ROOT, 'test')
 REPORT = os.path.join(ROOT, 'docs', 'mutation-chip.md')
 REASONS = os.path.join(ROOT, 'docs', 'mutation-chip.json')   # why each survivor lives
-TIMEOUT_S = 1500
+TIMEOUT_S = 3000
+PROVE_S = 600
 
 CALL = 'Engine_core.create_full'
 INSTANCE = '''
@@ -68,7 +73,8 @@ def split(out):
         text = text.replace(CALL, 'core_instance').replace('\nlet create ?(memory', INSTANCE)
         open(path, 'w').write(text)
         env = {**os.environ, 'DUNE_BUILD_DIR': os.path.join(tmp, '_build')}
-        for name, args in (('shell.v', []), ('core.v', ['engine_core'])):
+        for name, args in (('shell.v', []), ('core.v', ['engine_core']),
+                           ('host_spi.v', ['host_spi']), ('crossbar.v', ['crossbar'])):
             r = subprocess.run(['dune', 'exec', '--no-print-directory', './bin/generate.exe',
                                 '--', *args], cwd=hw, env=env, check=True, capture_output=True)
             open(os.path.join(out, name), 'wb').write(r.stdout)
@@ -169,7 +175,8 @@ def run(folder, out, shard, *only):
             why = simulate(shell, core, work, workers)
             shutil.rmtree(work)
             verdict = 'survived' if not why else \
-                'invalid' if why == 'does not compile' else 'killed'
+                'invalid' if why == 'does not compile' else \
+                'timeout' if why.endswith('(timeout)') else 'killed'
             rows.append(dict(site=i, sites=len(cands), op=cands[i][1], change=desc,
                              verdict=verdict, by=why, seconds=round(time.time() - t)))
             print(f"{i} {verdict} {why} | {desc}", flush=True)
@@ -177,41 +184,142 @@ def run(folder, out, shard, *only):
                 json.dump(rows, f, indent=1)
 
 
+def prove(folder, out, shard, *only):
+    """The proof in formal/shell as the judge, instead of the chip tests. A
+    mutant that every task still proves equal to the spec changes nothing."""
+    folder = os.path.abspath(folder)
+    k, n = map(int, shard.split('/'))
+    lines, cands = sites(folder)
+    todo = ([int(i) for i in only] or list(range(len(cands))))[k::n]
+    with tempfile.TemporaryDirectory() as tmp, \
+            ThreadPoolExecutor(int(os.environ.get('MUTATE_JOBS', os.cpu_count()))) as pool:
+        rows = []
+        for f in as_completed([pool.submit(prove_one, folder, tmp, len(cands), i, lines,
+                                           cands[i]) for i in todo]):
+            rows.append(f.result())
+            print(rows[-1]['site'], rows[-1]['verdict'], rows[-1]['by'], '|', rows[-1]['change'],
+                  flush=True)
+            with open(out, 'w') as f:
+                json.dump(rows, f, indent=1)
+
+
+def prove_one(folder, tmp, total, i, lines, cand):
+    mutated, desc = mutate.apply(lines, cand)
+    work = os.path.join(tmp, str(i))
+    formal = os.path.join(ROOT, 'formal')
+    shutil.copytree(os.path.join(formal, 'shell'), os.path.join(work, 'shell'),
+                    ignore=shutil.ignore_patterns('shell_*[!v]'))
+    os.makedirs(os.path.join(work, 'build'))
+    for f in ('host_spi.v', 'crossbar.v'):
+        shutil.copy(os.path.join(folder, f), os.path.join(work, 'build'))
+    with open(os.path.join(work, 'build', 'chip_shell.v'), 'w') as f:
+        f.write(formal_shell.open_core(''.join(mutated)))
+    t = time.time()
+    by, verdict = '', 'survived'
+    for task in ('commands', 'memory', 'pops', 'pins', 'host'):
+        try:
+            code = subprocess.run(['timeout', str(PROVE_S), 'sby', '-f', 'shell.sby', task],
+                                  cwd=os.path.join(work, 'shell'), capture_output=True).returncode
+        except OSError as e:
+            raise SystemExit(f'sby: {e}')
+        if code:                        # 2: a counterexample, 124: no answer in time
+            by, verdict = task, {2: 'killed', 124: 'timeout'}.get(code, f'error {code}')
+            break
+    shutil.rmtree(work)
+    return dict(site=i, sites=total, op=cand[1], change=desc, verdict=verdict, by=by,
+                seconds=round(time.time() - t))
+
+
+def load(files):
+    return {r['site']: r for f in files for r in json.load(open(f))}
+
+
 def report(*outs):
-    rows = sorted((r for f in outs for r in json.load(open(f))), key=lambda r: r['site'])
+    """report FILE... [then FILE...] [proof FILE...]: the files after "then"
+    are a rerun of the first pass's survivors with the tests written because
+    of them, and those after "proof" come from `prove`."""
+    parts = {'first': [], 'then': [], 'proof': []}
+    where = 'first'
+    for o in outs:
+        if o in parts:
+            where = o
+        else:
+            parts[where].append(o)
+    first, again, proof = (load(parts[p]) for p in parts)
     reasons = {}
     if os.path.exists(REASONS):
         reasons = {r['change']: r for r in json.load(open(REASONS))}
-    total = rows[0]['sites']
-    valid = [r for r in rows if r['verdict'] != 'invalid']
-    live = [r for r in valid if r['verdict'] == 'survived']
-    killed = len(valid) - len(live)
+    rows = [r for _, r in sorted(first.items()) if r['verdict'] != 'invalid']
+    total = next(iter(first.values()))['sites']
+    missed = [r for r in rows if not caught(r)]
+    live = [r for r in missed if not caught(again.get(r['site'], r))]
+    done = len(rows) - len(live)
+    harmless = sum(reasons.get(r['change'], {}).get('class') == 'harmless' for r in live)
     by = {}
-    for r in valid:
-        if r['by']:
-            name = r['by'].split(' ')[0].split('.')[0]
+    for r in rows:
+        if caught(r):
+            name = r['by'].split('.')[0]
             by[name] = by.get(name, 0) + 1
     out = ['# Mutation run: the chip outside the engine core', '',
            'Generated by `scripts/mutate_chip.py report` from the `mutation` workflow. '
            'Each mutant changes one operator in the Verilog of the host SPI, the register '
            'map, the crossbar or their wiring, and every chip test runs until one fails. '
-           f'There is no sampling: {len(rows)} of {total} sites were run. The engine core has '
+           f'There is no sampling: {len(first)} of {total} sites were run. The engine core has '
            'its own reports, [mutation.md](mutation.md) and '
            '[mutation-core.md](mutation-core.md).', '',
-           f'**Killed {killed} of {len(valid)} ({100 * killed / len(valid):.1f}%).** '
-           f'{len(live)} survived.', '',
-           '| First test file to notice | Mutants |', '|---|---:|']
+           f'**Killed {done} of {len(rows)} ({100 * done / len(rows):.1f}%).** '
+           f'The first pass killed {len(rows) - len(missed)}. The {len(missed)} it missed were '
+           'traced to the signal they drive and got new tests; the rerun with those tests '
+           f'killed {len(missed) - len(live)}. {len(live)} still survive'
+           + (f', {harmless} of them because the spec allows what they do' if harmless else '')
+           + '.', '',
+           'A test that ran out of time counts as missed, not as killed: the machine may just '
+           'have been slow.', '',
+           '| First test file to notice, first pass | Mutants |', '|---|---:|']
     out += [f'| `{k}` | {v} |' for k, v in sorted(by.items(), key=lambda x: (-x[1], x[0]))]
-    if live:
-        out += ['', '## Survivors', '', '| Site | Operator | Change | Class | Reason |',
-                '|---:|---|---|---|---|']
-        for r in live:
-            why = reasons.get(r['change'], {'class': 'open', 'reason': ''})
-            out.append(f"| {r['site']} | {r['op']} | `{cell(r['change'])}` | "
-                       f"{why['class']} | {cell(why['reason'])} |")
+    if proof:
+        out += proof_section(rows, proof, again)
+    if missed:
+        out += ['', '## Missed by the first pass', '',
+                '| Site | Change | What it breaks | Now |', '|---:|---|---|---|']
+        for r in missed:
+            why = reasons.get(r['change'], {'class': 'open', 'reason': 'open'})
+            new = again.get(r['site'], r)
+            who = f"killed by `{new['by'].split('.')[-1]}`" if caught(new) else why['class']
+            out.append(f"| {r['site']} | `{cell(r['change'])}` | {cell(why['reason'])} | {who} |")
     with open(REPORT, 'w', newline='\n') as f:
         f.write('\n'.join(out) + '\n')
-    print(f'{killed} of {len(valid)} killed, {len(live)} survived, {len(rows)} of {total} run')
+    print(f'{done} of {len(rows)} killed, {len(missed)} missed at first, {len(live)} still '
+          f'survive, {len(first)} of {total} run')
+
+
+def proof_section(rows, proof, again):
+    """The same mutants with the proof in formal/shell as the judge."""
+    judged = [(r, proof[r['site']]) for r in rows if r['site'] in proof]
+    bad = [p for _, p in judged if caught(p)]
+    same = [(r, p) for r, p in judged if p['verdict'] == 'survived']
+    late = [p for _, p in judged if not caught(p) and p['verdict'] != 'survived']
+    by = {}
+    for p in bad:
+        by[p['by']] = by.get(p['by'], 0) + 1
+    seen = [r['site'] for r, _ in same if caught(again.get(r['site'], r))]
+    out = ['', '## The proof as the judge', '',
+           'The proof in [formal/shell](../formal/shell) compares the same Verilog with '
+           '[host-interface.md](host-interface.md), without the tests. It ran on '
+           f'{len(judged)} of the {len(rows)} mutants and rejects {len(bad)}: '
+           + ', '.join(f'{n} in `{t}`' for t, n in sorted(by.items(), key=lambda x: -x[1])) + '.']
+    if same:
+        out += ['', f'It accepts {len(same)}, so these changes make no difference that the spec '
+                f"knows of: sites {', '.join(str(r['site']) for r, _ in same)}."
+                + (f" The tests do fail on {', '.join(map(str, seen))}." if seen else '')]
+    if late:
+        out += ['', 'No answer in the time limit: sites '
+                + ', '.join(str(p['site']) for p in late) + '.']
+    return out
+
+
+def caught(row):
+    return row['verdict'] == 'killed' and not row['by'].endswith('(timeout)')
 
 
 def cell(text):
@@ -224,6 +332,8 @@ def main():
         split(args[0])
     elif cmd == 'run':
         run(*args)
+    elif cmd == 'prove':
+        prove(*args)
     elif cmd == 'report':
         report(*args)
 

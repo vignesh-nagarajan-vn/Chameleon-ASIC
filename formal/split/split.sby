@@ -1,0 +1,46 @@
+# The committed Verilog is the split chip. formal/shell and the mutation run
+# of the chip outside the core use a build of the same Hardcaml source in
+# which the engine core is an instance (scripts/formal_shell.py). This
+# unbounded proof shows that this build and src/chameleon.v agree at every
+# pin and at every SRAM pin, in every clock, for any input, reset and SRAM
+# answer. Both start from the reset state, as in formal/shell.
+[tasks]
+same
+
+[options]
+mode prove
+
+[engines]
+abc pdr
+
+[script]
+read_verilog sram_bb.v
+read_verilog chameleon.v
+prep -flatten -top tt_um_vignesh_nagarajan_vn_chameleon
+expose -evert t:RM_IHPSG13_1P_1024x32_c2_bm_bist
+rename tt_um_vignesh_nagarajan_vn_chameleon committed
+design -stash committed
+read_verilog sram_bb.v
+read_verilog split_shell.v split_core.v
+prep -flatten -top tt_um_vignesh_nagarajan_vn_chameleon
+expose -evert t:RM_IHPSG13_1P_1024x32_c2_bm_bist
+rename tt_um_vignesh_nagarajan_vn_chameleon split
+design -import committed -as committed committed
+miter -equiv -flatten -make_assert committed split miter
+hierarchy -top miter
+# Flops without an asynchronous reset: 2 in the reset synchronizer of each side.
+select -assert-count 4 t:$dff t:$dffe t:$sdff t:$sdffe t:$dffsr t:$dlatch t:$mem_v2 %u
+async2sync
+setundef -init -zero
+techmap
+opt -nodffe -nosdff
+dffunmap
+abc -dff -g AND -script merge.abc
+opt_clean
+
+[files]
+../../src/chameleon.v
+../../src/sram_bb.v
+../build/split_shell.v
+../build/split_core.v
+merge.abc

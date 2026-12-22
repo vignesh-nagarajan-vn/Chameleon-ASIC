@@ -180,31 +180,32 @@ Whoever checks a design should not be able to share the designer's mistakes. Two
 
 ![Verification flow: one specification, two agents, lockstep between RTL and model, rulings back into the specification, and the checks on RTL and layout](images/verification.svg)
 
-One agent wrote the RTL. A second wrote the ISA tables, assembler, golden model and lockstep harness from the specification alone, and never read `hw/` or the generated Verilog. When they disagree, neither side is quietly patched to match. The disagreement becomes a numbered ruling in [ai-log.md](ai-log.md), and the losing side changes. There are 52 so far, and it has gone both ways.
+One agent wrote the RTL. A second wrote the ISA tables, assembler, golden model and lockstep harness from the specification alone, and never read `hw/` or the generated Verilog. When they disagree, neither side is quietly patched to match. The disagreement becomes a numbered ruling in [ai-log.md](ai-log.md), and the losing side changes. There are 53 so far, and it has gone both ways.
 
 - **The RTL was wrong (B-02).** Lockstep stopped at clock 1042 of a random scenario. Reduced, it was two `lane crc emit` commands in a row: the RTL sent the final XOR alone the second time, where the specification repeats the CRC. The bug had been there since v1.3. An expect test now fails on the old logic.
 - **The model was wrong (V-44).** A formal check showed that a stalled instruction is fetched again, so an `ST` written over it runs at once. The model had assumed otherwise.
 - **Neither was tested enough (V-49 to V-52).** A longer random run, 32 programs of 5,000 clocks, failed where the short one passed. The first mismatch was an idle flag one clock early. The specification did not say what the clock recovery does while receive is off, and the model had guessed. Fixing that exposed the next mismatch, and the next. All were model bugs in corners the specification left open, and each fix came with tests that fail on the old model and a sentence for the specification.
 - **Both agreed, and a protocol disagreed (B-01).** The USB receive test was the first in which the host drains the RX FIFO while an engine still fills it. One word per burst went missing. The SPI target fetches its next word early, and for the FIFO that early fetch was a pop. No model comparison could see this, because the host interface is outside the compared block. That is why the layers below overlap.
+- **All tests passed, and a proof disagreed (B-03).** Breaking the host interface on purpose showed a gap: a write to one register could change another, and no test looked. So everything outside the engine core is now proved equal to the specification, for any input and for all time ([explainer 16](explainers/16-the-shell-proof.md)). The proof found that eight reserved addresses read a status register instead of 0. A chip test had read one of them, while that register was 0. The bug is harmless, so it stays in the chip and in the specification (D-42).
 
 | Layer | What it checks | Numbers |
 |---|---|---|
 | Hardcaml expect tests | Every opcode, condition, wait source, timeout, stall, command, host register, crossbar source and lane mode | 107 expect tests in `hw/test/` |
 | Golden model | ISA semantics, written from the specification only | Over 370 Python tests (`tools/tests/`); each ISA v1.4 rule has a test that fails when the rule is reverted (15 reverts checked) |
-| Lockstep | The RTL engine block, and the engine core with both lanes, against the model on every output and every clock | Directed tests, and random programs with lane instructions and lane-to-lane USB and UART links (`test/lockstep/`). The long runs compared 20.5 million clocks over 16 seeds with no mismatch; a nightly run takes new seeds |
-| Formal | FIFO against a shadow queue; engine time slices, event flags, lane commands, `LD` and `ST` timing; lane CRC against a reference at widths 5, 8 and 16; stuffing, NRZI and Manchester round trips; every crossbar route, filter and select; the host SPI frame decoder | 39 SymbiYosys tasks: 10 unbounded proofs, 24 bounded checks and 5 covers, each confirmed to fail on a deliberately broken property (`formal/`) |
-| Chip tests | The full chip through its pins, with the SRAM model and a Python SPI host | 111 cocotb tests (`test/`), including sweeps of every crossbar route and filter, every host register group, both lanes in all four line codes, every row of the lookup tables in the RTL, and the demo-board driver. Together they reach every line of the RTL |
+| Lockstep | The RTL engine block, and the engine core with both lanes, against the model on every output and every clock | Directed tests, and random programs with lane instructions and lane-to-lane USB and UART links (`test/lockstep/`). The long runs compared 30.7 million clocks over 24 seeds with no mismatch; a nightly run takes new seeds |
+| Formal | FIFO against a shadow queue; engine time slices, event flags, lane commands, `LD` and `ST` timing; lane CRC against a reference at widths 5, 8 and 16; stuffing, NRZI and Manchester round trips; every crossbar route, filter and select; the host SPI frame decoder; the whole chip outside the engine core, against the host interface specification | 45 SymbiYosys tasks: 16 unbounded proofs, 24 bounded checks and 5 covers, each confirmed to fail on a deliberately broken property (`formal/`) |
+| Chip tests | The full chip through its pins, with the SRAM model and a Python SPI host | 115 cocotb tests (`test/`), including sweeps of every crossbar route and filter, every host register group, both lanes in all four line codes, every row of the lookup tables in the RTL, and the demo-board driver. Together they reach every line of the RTL |
 | Outside judges | sigrok decoders, the Linux USB and network stacks, OpenOCD and GDB | Section 3 |
-| Gate level | The chip tests on the routed netlist | All 111 without delays, and 60 of 60 with slow-corner delays, where the longest tests are left out |
+| Gate level | The chip tests on the routed netlist | 111 of 111 without delays, and 71 of 71 with slow-corner delays, where the longest tests are left out |
 | Mutation | One operator changed at a time in the generated engine block, and in the engine core with both lanes, run against lockstep | Core with lanes: 148 of 150 killed, the other 2 proven equivalent. Engine block: 45 of 48 that can be killed; the RTL expect tests catch the other 3 |
 
-The bounded checks say nothing past their depth. The FIFO, the crossbar and the host SPI decoder are proved for all time, except the exact MISO bits, which are checked to 450 clocks.
+The bounded checks say nothing past their depth. The FIFO, the crossbar and the host SPI decoder are proved for all time, except the exact MISO bits, which are checked to 450 clocks. The proof of the chip outside the core builds on these blocks and has the same exception.
 
 **Would the tests notice?** A passing test means little unless it could have failed. `scripts/mutate.py` changes one operator at a time in the generated Verilog and runs lockstep against the model. Surviving mutants are traced to the signal they drive, and either get a test that kills them or an argument that no output can see the change ([mutation.md](mutation.md), [mutation-core.md](mutation-core.md)). The first runs found real gaps. No test overflowed a FIFO, and lane 1 had never sent a CRC or a stuff bit in lockstep. In the core with lanes, 28 of 150 changes went unnoticed. New directed tests now catch 26 of them, and a proof shows that the other 2 change nothing.
 
-**Is the netlist the RTL?** Yosys EQY proved the routed netlist equivalent to the RTL, with all 4,414 state bits matched and the SRAM as a black box. All 60 chip tests that are short enough to run with real delays also pass on that netlist at the slow corner ([netlist-checks.md](netlist-checks.md)).
+**Is the netlist the RTL?** Yosys EQY proved the routed netlist equivalent to the RTL, with all 4,414 state bits matched and the SRAM as a black box. All 71 chip tests that are short enough to run with real delays also pass on that netlist at the slow corner ([netlist-checks.md](netlist-checks.md)).
 
-**What is not independent.** The protocol programs, the crossbar and the lanes were first tested by sessions that had read the RTL. The same session wrote each protocol program and the target model in its test. For those, the outside decoder is the independent check, and two protocols have no sigrok decoder with usable output: WS2812, judged by its datasheet timing, and 10BASE-T, judged by zlib, scapy and a decoder written from IEEE 802.3.
+**What is not independent.** The protocol programs, the crossbar and the lanes were first tested by sessions that had read the RTL, and the register map in the proof of B-03 was written by one. The same session wrote each protocol program and the target model in its test. For those, the outside decoder is the independent check, and two protocols have no sigrok decoder with usable output: WS2812, judged by its datasheet timing, and 10BASE-T, judged by zlib, scapy and a decoder written from IEEE 802.3.
 
 ## 5. The Architecture
 
@@ -292,8 +293,9 @@ Chameleon fills the 8x4 Tiny Tapeout area, about 1.0 mm². The program memory is
 | Setup slack at 60 MHz | slow +0.897 ns, typical +6.69 ns, fast +10.10 ns; 63.4 MHz worst-corner maximum |
 | Hold slack | fast +0.092 ns, typical +0.272 ns, slow +0.585 ns |
 | Routing DRC, LVS, antenna | 0 errors, 0 errors, no violating nets |
+| Static IR drop, both nets | 5.7 mV with the power stripes fed at both ends, 20.3 mV with one end only ([ir-drop.md](ir-drop.md)); the slow corner allows 120 mV |
 | Tiny Tapeout precheck | passed |
-| Gate-level chip tests | 111 of 111 without delays; 60 of 60 with slow-corner delays |
+| Gate-level chip tests | 111 of 111 without delays; 71 of 71 with slow-corner delays |
 | Repeatability | Three runs on two commits with the same `src/` gave the same netlist and the same layout file, byte for byte |
 | Open warnings | 32 slew (slow corner only), 7 capacitance, 5 fanout, 23 Magic overlaps at the SRAM |
 
@@ -349,5 +351,5 @@ Each subsystem has a plain-language explainer in [docs/explainers](explainers/),
 | JTAG | The host builds every TAP sequence. |
 | Lanes | Lane configuration is write-only; the host keeps its own copy. |
 | FIFOs | 2 entries deep (D-20), so the host refills often at high rates. |
-| Physical design | No IR drop number yet; the SRAM's layout view blocks OpenROAD's report. |
-| Verification | 24 of the 39 formal tasks are bounded: they say nothing past their depth. The chip tests share authors with the programs they test; the outside decoders are the independent check. |
+| Physical design | The IR drop is my own static estimate, because the SRAM's layout view blocks OpenROAD's report. No dynamic drop, and how the shuttle feeds the power stripes is assumed. |
+| Verification | 24 of the 45 formal tasks are bounded: they say nothing past their depth. The chip tests share authors with the programs they test; the outside decoders are the independent check. |

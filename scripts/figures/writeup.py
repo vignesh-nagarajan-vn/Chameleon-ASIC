@@ -163,7 +163,7 @@ def verification():
     fig.label(778, 100, "disagreements become V rows in ai-log.md", GREY, 11.5, "end")
     checks = [
         (BLUE, "Expect tests", ["Hardcaml, per", "block"]),
-        (BLUE, "Formal", ["lanes, crossbar,", "host SPI, FIFO"]),
+        (BLUE, "Formal", ["lanes, FIFO, all of", "the chip but the core"]),
         (BLUE, "Chip tests", ["through the Tiny", "Tapeout pins"]),
         (BLUE, "Mutation", ["would the tests", "notice a bug?"]),
         (BLUE, "Gate level", ["the chip tests on", "the routed netlist"]),
@@ -173,7 +173,7 @@ def verification():
         node(fig, x, 418, 136, 76, color, title, lines)
         x += 154
     fig.label(24, 408, "Checks on the RTL and the layout", INK, 13, bold=True)
-    fig.label(24, 528, "Outside judges on the chip's pins:   sigrok protocol decoders   ·   the Linux USB stack   ·"
+    fig.label(24, 528, "Outside judges on the chip's pins:   sigrok protocol decoders   ·   the Linux USB and network stacks   ·"
               "   OpenOCD and GDB", TEAL, 13, bold=True)
     fig.save("verification")
 

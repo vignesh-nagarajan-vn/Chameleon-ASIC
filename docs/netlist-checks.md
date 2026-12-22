@@ -44,12 +44,13 @@ of the CAN and ping firmware, which was written after the layout, and the long
 tests that the `gds` workflow leaves out. That workflow runs 80 of the tests
 that existed at the freeze, one after another, and all pass.
 
-**SDF slow corner: 60 of 60 chip tests pass**, at `nom_slow_1p08V_125C` and the
+**SDF slow corner: 71 of 71 chip tests pass**, at `nom_slow_1p08V_125C` and the
 tests' 60 MHz clock, in CI
-[run 50971782303](https://github.com/vignesh-nagarajan-vn/Chameleon-ASIC/actions/runs/50971782303),
-which also repeats the equivalence proof. Of the 94 chip tests, 34 did not
-run here. 26 are the demo-board and lookup-table modules, which are 275 ms of
-line time. The other 8 are marked RTL only for the same reason.
+[run 51024463300](https://github.com/vignesh-nagarajan-vn/Chameleon-ASIC/actions/runs/51024463300),
+which also repeats the equivalence proof. The CAN node is among them. Of the
+105 chip tests at that commit, 34 did not run here. 26 are the demo-board and
+lookup-table modules, which are 275 ms of line time. The other 8 are marked
+RTL only for the same reason.
 
 ```text
 Annotating 83476 cell paths, 88181 interconnects, 32 SRAM outputs

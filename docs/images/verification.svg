@@ -29,8 +29,8 @@
 <text x="92.0" y="475" text-anchor="middle" fill="#172d46" font-size="12" font-weight="normal">block</text>
 <rect x="178" y="418" width="136" height="76" rx="6" fill="#eaf1fa" stroke="#255aa1" stroke-width="1.5"/>
 <text x="246.0" y="440" text-anchor="middle" fill="#255aa1" font-size="13.5" font-weight="bold">Formal</text>
-<text x="246.0" y="459" text-anchor="middle" fill="#172d46" font-size="12" font-weight="normal">lanes, crossbar,</text>
-<text x="246.0" y="475" text-anchor="middle" fill="#172d46" font-size="12" font-weight="normal">host SPI, FIFO</text>
+<text x="246.0" y="459" text-anchor="middle" fill="#172d46" font-size="12" font-weight="normal">lanes, FIFO, all of</text>
+<text x="246.0" y="475" text-anchor="middle" fill="#172d46" font-size="12" font-weight="normal">the chip but the core</text>
 <rect x="332" y="418" width="136" height="76" rx="6" fill="#eaf1fa" stroke="#255aa1" stroke-width="1.5"/>
 <text x="400.0" y="440" text-anchor="middle" fill="#255aa1" font-size="13.5" font-weight="bold">Chip tests</text>
 <text x="400.0" y="459" text-anchor="middle" fill="#172d46" font-size="12" font-weight="normal">through the Tiny</text>
@@ -44,5 +44,5 @@
 <text x="708.0" y="459" text-anchor="middle" fill="#172d46" font-size="12" font-weight="normal">the chip tests on</text>
 <text x="708.0" y="475" text-anchor="middle" fill="#172d46" font-size="12" font-weight="normal">the routed netlist</text>
 <text x="24" y="408" text-anchor="start" fill="#172d46" font-size="13" font-weight="bold">Checks on the RTL and the layout</text>
-<text x="24" y="528" text-anchor="start" fill="#007666" font-size="13" font-weight="bold">Outside judges on the chip&#x27;s pins:   sigrok protocol decoders   ·   the Linux USB stack   ·   OpenOCD and GDB</text>
+<text x="24" y="528" text-anchor="start" fill="#007666" font-size="13" font-weight="bold">Outside judges on the chip&#x27;s pins:   sigrok protocol decoders   ·   the Linux USB and network stacks   ·   OpenOCD and GDB</text>
 </svg>

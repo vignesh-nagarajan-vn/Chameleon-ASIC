@@ -2,7 +2,8 @@ name: mutation
 
 # Mutation testing of the chip outside the engine core: every operator in
 # the host SPI, the register map and the crossbar is changed once, and the
-# chip tests must notice (scripts/mutate_chip.py). Manual, because it takes
+# chip tests must notice (scripts/mutate_chip.py). With the proof as the
+# judge, formal/shell must notice instead. Manual, because the tests take
 # hours of runner time.
 on:
   workflow_dispatch:
@@ -10,6 +11,11 @@ on:
       sites:
         description: Site numbers to run, separated by spaces (empty for all)
         default: ''
+      judge:
+        description: Who has to notice
+        type: choice
+        options: [tests, proof]
+        default: tests
 
 permissions:
   contents: read
@@ -42,6 +48,7 @@ jobs:
 
   mutate:
     needs: split
+    if: inputs.judge != 'proof'
     runs-on: ubuntu-24.04
     timeout-minutes: 350
     strategy:
@@ -77,3 +84,32 @@ jobs:
         with:
           name: mutants-${{ matrix.shard }}
           path: mutants-${{ matrix.shard }}.json
+
+  prove:
+    needs: split
+    if: inputs.judge == 'proof'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 350
+    strategy:
+      fail-fast: false
+      matrix:
+        shard: ${{ fromJSON(needs.split.outputs.shards) }}
+    env:
+      SHARD: ${{ matrix.shard }}
+      SITES: ${{ inputs.sites }}
+      OSS_CAD: https://github.com/YosysHQ/oss-cad-suite-build/releases/download/2026-12-21/oss-cad-suite-linux-x64-20261221.tgz
+    steps:
+      - uses: actions/checkout@v7
+      - run: |
+          curl -fsSL --retry 5 "$OSS_CAD" | tar -xz -C "$HOME"
+          echo "PATH=$PATH:$HOME/oss-cad-suite/bin" >> "$GITHUB_ENV"
+      - uses: actions/download-artifact@v7
+        with:
+          name: split
+          path: split
+      - run: python3 scripts/mutate_chip.py prove split "proofs-$SHARD.json" "$SHARD/$SHARDS" $SITES
+      - uses: actions/upload-artifact@v7
+        if: always()
+        with:
+          name: proofs-${{ matrix.shard }}
+          path: proofs-${{ matrix.shard }}.json

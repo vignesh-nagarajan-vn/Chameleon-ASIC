@@ -9,6 +9,7 @@ for target in engine_fifo engine_block lane crossbar host_spi; do
   (cd hw && dune exec --no-print-directory ./bin/generate.exe "$target") \
     > "formal/build/$target.v"
 done
+python3 scripts/formal_shell.py formal/build
 
 fail=0
 for sby in formal/*/*.sby; do

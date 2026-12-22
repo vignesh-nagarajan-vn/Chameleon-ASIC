@@ -78,6 +78,7 @@ The interface fetches each read word early, during the turnaround or the previou
 | `0x5` | `IRQ_STATUS` | R | Bit `e`: engine `e`'s sticky `IRQ`. Bits 11:8: engine `e`'s `RX_OVERFLOW` |
 | `0x6` | `CYCLES` | R | The `CYCLES` counter (R8) |
 | `0x7` | `HOST_STATUS` | R | Sticky: 0 `PM_BUSY`, 1 `TX_DROP`. Cleared by writing any value to this address |
+| `0x8-0xF` | reserved | | Writes are ignored. Reads should return 0, but the frozen chip returns `HOST_STATUS` (B-03, found by `formal/shell`). Do not read them |
 
 `HOST_IRQ` is high while `IRQ_STATUS & IRQ_MASK` is nonzero.
 

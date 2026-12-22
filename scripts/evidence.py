@@ -190,7 +190,7 @@ def formal_tasks():
         for t in tasks:
             m = re.search(rf'^{t}: mode (\w+)', text, re.M)
             if not m:
-                m = re.search(r'^~\w+: mode (\w+)', text, re.M)
+                m = re.search(r'^(?:~\w+: )?mode (\w+)', text, re.M)
             kinds[m[1]] += 1
     return kinds['prove'], kinds['bmc'], kinds['cover']
 
@@ -296,7 +296,8 @@ def rows(ci):
             'The RTL matches a model written by an agent that never read it',
             f'{total:,} clocks compared, every output, in {clean} random runs, each a different seed or top, with no mismatch',
             ', '.join(link(r) for r in ci['lockstep']),
-            'The crossbar, host interface and SRAM macro are outside the compared block. '
+            'The crossbar and the host interface are outside the compared block; they are '
+            'proved instead (next row but one). '
             'Where the spec was silent the model took the behavior measured on the RTL; '
             'each case is a V row in [ai-log.md](ai-log.md)'))
     prove, bmc, cover = formal_tasks()
@@ -311,11 +312,19 @@ def rows(ci):
         f'{prove} unbounded proofs, {bmc} bounded checks, {cover} covers{note}', where,
         'The bounded checks say nothing past their depth (24 to 450 clocks). There is no '
         'proof of a whole protocol'))
+    trust.append((
+        'Everything on the chip outside the engine core is the chip in the spec',
+        'every pin and every command to the core, in every clock, for any input: 5 unbounded '
+        'proofs against [host-interface.md](host-interface.md), and 1 that the proved chip is '
+        'the committed Verilog', '[formal/shell](../formal/shell), [formal/split](../formal/split), '
+        '[explainer 16](explainers/16-the-shell-proof.md)',
+        'Written by a session that had read the RTL. One listed exception: 8 reserved '
+        'addresses read a status register instead of 0 (B-03, found by this proof)'))
     rulings = len(re.findall(r'^\| V-\d+ \|', read('docs/ai-log.md'), re.M))
     trust.append((
         'Two agents disagreed, in writing',
         f'{rulings} rulings on the spec; RTL bug B-02 was found by lockstep, B-01 by a '
-        'protocol test', '[ai-log.md](ai-log.md)',
+        'protocol test, B-03 by a proof', '[ai-log.md](ai-log.md)',
         'Both agents are the same kind of model and can share a blind spot. That is why '
         'the outside judges matter'))
     block = find('docs/mutation.md', r'\*\*Killed (\d+) of (\d+)')
@@ -330,6 +339,16 @@ def rows(ci):
         f'{now[2]} that can be killed ({block[1]} in the first run)',
         '[mutation.md](mutation.md), [mutation-core.md](mutation-core.md)',
         'One operator change at a time, a sample of all sites. The pages trace the survivors'))
+    if os.path.exists(os.path.join(ROOT, 'docs/mutation-chip.md')):
+        chip = find('docs/mutation-chip.md', r'\*\*Killed (\d+) of (\d+) .*?first pass killed (\d+)')
+        proof = find('docs/mutation-chip.md', r'on\s+(\d+) of the \d+ mutants and rejects (\d+)')
+        trust.append((
+            'The chip tests and the proof notice broken hardware',
+            f'outside the core, every operator changed once: the chip tests kill {chip[1]} of '
+            f'{chip[2]} ({chip[3]} in the first run), the proof rejects {proof[2]} of {proof[1]}',
+            '[mutation-chip.md](mutation-chip.md)',
+            'One operator change at a time. The new tests were written after the first run, for '
+            'the mutants it missed'))
     line = find('docs/coverage/summary.txt', r'Lines\s+(\d+) /\s+(\d+)\s+([\d.]+)%')
     tog = find('docs/coverage/summary.txt', r'Toggle directions\s+(\d+) /\s+(\d+)\s+([\d.]+)%')
     trust.append((

@@ -90,6 +90,7 @@ Scripts:
 | `scripts/area.sh` | Yosys area study of the engine block, one FIFO and the top; reports in `docs/area/` |
 | `scripts/lockstep.sh` | RTL engine block against the golden model, every clock. `LOCKSTEP_SEED`, `LOCKSTEP_PROGRAMS`, `LOCKSTEP_CLOCKS` for longer runs |
 | `scripts/formal.sh` | Every SymbiYosys task in `formal/*/*.sby` |
+| `scripts/formal_shell.py` | Splits the engine core out of the chip for `formal/shell` (the rest of the chip against the spec) and `formal/split`. `formal.sh` and `check.sh` call it |
 | `scripts/setup_wsl.sh` | One-time toolchain install without sudo (D-17) |
 | `scripts/rates.py` | The highest rate at which each program passes its chip test; writes `docs/rates.md` |
 | `scripts/lane_matrix.py` | Which lane features each program uses; writes `docs/lane-matrix.md` |
@@ -97,7 +98,8 @@ Scripts:
 | `scripts/gl.sh` | Gate-level simulation of the last hardened netlist |
 | `scripts/precheck.sh` | Tiny Tapeout precheck on the last local harden (KLayout venv, magic through udocker) |
 | `scripts/mutate.py` | Mutation testing: one operator change at a time in the engine block, killed or not by lockstep; report in `docs/mutation.md` |
-| `scripts/mutate_chip.py` | The same for the host SPI, register map and crossbar, judged by the chip tests. Runs in the `mutation` workflow; `report` writes `docs/mutation-chip.md` |
+| `scripts/mutate_chip.py` | The same for the host SPI, register map and crossbar, judged by the chip tests or by `formal/shell`. Runs in the `mutation` workflow; `report` writes `docs/mutation-chip.md` |
+| `scripts/ir_drop.py` | Static IR drop from the final DEF and the PDK's resistances (needs scipy); writes `docs/ir-drop.md` |
 | `scripts/render_gds.py` | PNG of a GDS with the PDK layer colors (KLayout, precheck venv) |
 
 Full environment setup is in PLAN section 10.

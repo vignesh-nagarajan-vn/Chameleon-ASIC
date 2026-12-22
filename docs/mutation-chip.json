@@ -1,0 +1,127 @@
+[
+ {
+  "change": "_945: `_93 & _222` -> `_93 | _222`",
+  "class": "gap",
+  "reason": "Any host write clears `HOST_STATUS`, not only one to its address"
+ },
+ {
+  "change": "_948: `_945 & _947` -> `_945 | _947`",
+  "class": "gap",
+  "reason": "A write to any global register clears `HOST_STATUS`"
+ },
+ {
+  "change": "_571: `_243 & _570` -> `_243 | _570`",
+  "class": "gap",
+  "reason": "Any write to the host map can also change `oe_src` of `XB7`"
+ },
+ {
+  "change": "_614: `_244 == _620` -> `_244 != _620`",
+  "class": "gap",
+  "reason": "A write to `XB7` no longer changes its `od` bit, and a write to any other crossbar register does"
+ },
+ {
+  "change": "_615: `_243 & _614` -> `_243 | _614`",
+  "class": "gap",
+  "reason": "Any write to the host map can also change `od` of `XB7`"
+ },
+ {
+  "change": "_684: `_244 == _690` -> `_244 != _690`",
+  "class": "gap",
+  "reason": "A write to `XB6` no longer changes its `od` bit, and a write to any other crossbar register does"
+ },
+ {
+  "change": "_718: `_244 == _724` -> `_244 != _724`",
+  "class": "gap",
+  "reason": "A write to `XB5` no longer changes its `od` bit, and a write to any other crossbar register does"
+ },
+ {
+  "change": "_719: `_243 & _718` -> `_243 | _718`",
+  "class": "gap",
+  "reason": "Any write to the host map can also change `od` of `XB5`"
+ },
+ {
+  "change": "_753: `_243 & _752` -> `_243 | _752`",
+  "class": "gap",
+  "reason": "Any write to the host map can also change `od` of `XB4`"
+ },
+ {
+  "change": "_820: `_244 == _826` -> `_244 != _826`",
+  "class": "gap",
+  "reason": "A write to `XB2` no longer changes its `od` bit, and a write to any other crossbar register does"
+ },
+ {
+  "change": "_821: `_243 & _820` -> `_243 | _820`",
+  "class": "gap",
+  "reason": "Any write to the host map can also change `od` of `XB2`"
+ },
+ {
+  "change": "_854: `_244 == _860` -> `_244 != _860`",
+  "class": "gap",
+  "reason": "A write to `XB1` no longer changes its `od` bit, and a write to any other crossbar register does"
+ },
+ {
+  "change": "_1145: `_84 & _1144` -> `_84 | _1144`",
+  "class": "harmless",
+  "reason": "A global or crossbar read takes its value a few clocks later, still inside the turnaround byte, where the spec places the fetch"
+ },
+ {
+  "change": "_1279: `_30 ? _27 : _1278` -> `_30 ? _1278 : _27`",
+  "class": "harmless",
+  "reason": "None: `formal/split` proves that this chip equals the committed one at every pin. The word reaches its buffer one clock later, long before it is due"
+ },
+ {
+  "change": "_1070: `_243 & _1069` -> `_243 | _1069`",
+  "class": "gap",
+  "reason": "Any write to the host map can also change `inv` of `XO5`"
+ },
+ {
+  "change": "_1078: `_243 & _1077` -> `_243 | _1077`",
+  "class": "gap",
+  "reason": "Any write to the host map can also change `src` of `XO5`"
+ },
+ {
+  "change": "_1165: `_93 & _222` -> `_93 | _222`",
+  "class": "gap",
+  "reason": "A read of a global register can change `IRQ_MASK`"
+ },
+ {
+  "change": "_1168: `_1165 & _1167` -> `_1165 | _1167`",
+  "class": "gap",
+  "reason": "A write to any global register changes `IRQ_MASK`"
+ },
+ {
+  "change": "_213: `_207 & _212` -> `_207 | _212`",
+  "class": "harmless",
+  "reason": "The memory read strobe stays on between requests. The core gives a write priority, and the host interface takes an answer only while it has asked"
+ },
+ {
+  "change": "_1719: `_1253 - _1353` -> `_1253 + _1353`",
+  "class": "harmless",
+  "reason": "A memory request that no engine lets through is dropped after 6 clocks, not 4. One SPI frame takes over 100 clocks, so the host cannot tell"
+ },
+ {
+  "change": "_156: `_93 & _114` -> `_93 | _114`",
+  "class": "gap",
+  "reason": "`CONTROL` also acts on writes to the same offset of other blocks"
+ },
+ {
+  "change": "_159: `_156 & _158` -> `_156 | _158`",
+  "class": "gap",
+  "reason": "Data written to other engine registers acts as a `CONTROL` command"
+ },
+ {
+  "change": "_161: `_159 & _160` -> `_159 | _160`",
+  "class": "gap",
+  "reason": "Every `CONTROL` write also clears the sticky bits"
+ },
+ {
+  "change": "_1840: `_1755 ? _1839 : _1300` -> `_1755 ? _1300 : _1839`",
+  "class": "harmless",
+  "reason": "The last bit of the command byte is taken one clock before the SCK edge. In SPI mode 0 the host changes MOSI half a period earlier"
+ },
+ {
+  "change": "_1870: `_1756 ? _1869 : _1753` -> `_1756 ? _1753 : _1869`",
+  "class": "gap",
+  "reason": "A frame with an unknown command byte is taken as a write"
+ }
+]

@@ -1,0 +1,45 @@
+# The chip around the engine core against host-interface.md (shell_props.sv
+# says how). Run through scripts/formal.sh, which generates the three
+# modules first. Every task is an unbounded proof.
+[tasks]
+commands
+memory
+pops
+pins
+host
+
+[options]
+mode prove
+
+[engines]
+abc pdr
+
+[script]
+commands: verilog_defines -DCOMMANDS
+memory: verilog_defines -DMEMORY
+pops: verilog_defines -DPOPS
+pins: verilog_defines -DPINS
+host: verilog_defines -DHOST
+read -formal chip_shell.v
+read -formal host_spi.v
+read -formal crossbar.v
+read -formal -sv shell_props.sv
+prep -flatten -top shell_props
+# Flops without an asynchronous reset: 2 in the reset synchronizer of each side.
+select -assert-count 4 t:$dff t:$dffe t:$sdff t:$sdffe t:$dffsr t:$dlatch t:$mem_v2 %u
+async2sync
+setundef -init -zero
+# Merge registers that provably always hold the same value, as the shell and
+# the reference mostly do. Without this, pins and host take far longer.
+techmap
+opt -nodffe -nosdff
+dffunmap
+abc -dff -g AND -script merge.abc
+opt_clean
+
+[files]
+../build/chip_shell.v
+../build/host_spi.v
+../build/crossbar.v
+shell_props.sv
+merge.abc

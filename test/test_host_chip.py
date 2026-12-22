@@ -197,3 +197,166 @@ async def chip_host_stop_resume(dut):
     await spi.write(host.engine_addr(2, host.CONTROL), [host.CTRL_STOP])
     pc = await read1(spi, host.engine_addr(2, host.DEBUG0))
     assert prog.base <= pc <= prog.base + 3
+
+
+@cocotb.test()
+async def chip_host_frames_that_do_nothing(dut):
+    """Section 2: the rest of a frame with an unknown command is ignored, a
+    partial word is dropped wherever CS_N rises, and the frame after it
+    works. Unmapped addresses read 0 and ignore writes."""
+    spi = await reset(dut)
+    await spi.write(0x100, [0x1111_1111, 0x2222_2222])
+    for cmd in (0x00, 0x03, 0x04, 0x05, 0x09, 0x11, 0x21, 0x41, 0x81, 0x82, 0xFF):
+        got = await spi.xfer([cmd, 0x01, 0x00, 0xDE, 0xAD, 0xBE, 0xEF, 0xDE, 0xAD, 0xBE, 0xEF])
+        assert not any(got), f'command {cmd:#x} answers {got}'
+        assert await spi.read(0x100, 2) == [0x1111_1111, 0x2222_2222], f'command {cmd:#x}'
+    for size in range(7):               # bytes of a write frame of 7
+        await spi.xfer(host.write_frame(0x100, [0xDEAD_BEEF])[:size])
+        assert await spi.read(0x100, 2) == [0x1111_1111, 0x2222_2222], f'{size} bytes'
+    await spi.xfer(host.write_frame(0x100, [0x3333_3333, 0xDEAD_BEEF])[:10])
+    assert await spi.read(0x100, 2) == [0x3333_3333, 0x2222_2222], 'one word and a part'
+    for addr in (0x0400, 0x0500, 0x0FFF, 0x1300, 0x1410, 0x1500, 0x2100, 0x4100,
+                 0x8100, 0xFFFF):
+        await spi.write(addr, [0xDEAD_BEEF])
+        assert await read1(spi, addr) == 0, f'unmapped {addr:#x}'
+    assert await spi.read(0x100, 2) == [0x3333_3333, 0x2222_2222]
+
+
+@cocotb.test()
+async def chip_host_registers_keep_their_values(dut):
+    """IRQ_MASK and the sticky HOST_STATUS change only on a write to their own
+    address: not on a read, and not on a write next to them, to the same
+    offset of another block, or to memory."""
+    spi = await reset(dut)
+    mask, status = host.global_addr(host.G_IRQ_MASK), host.global_addr(host.G_HOST_STATUS)
+    await spi.write(mask, [0x5])
+    await spi.write(host.engine_addr(0, host.TX_FIFO), [1, 2, 3])
+    for _ in range(2):
+        assert await read1(spi, status) == host.HOST_STATUS_TX_DROP
+    others = [host.global_addr(k) for k in range(8) if host.global_addr(k) not in (mask, status)]
+    others += [block | k for k in (4, 7) for block in
+               (0x000, 0x3F0, 0x1000, 0x1080, 0x1110, 0x1200, 0x1280, 0x1300, 0x1410, 0x1500,
+                0x0400, 0x2400, 0x5400, 0x9400)]
+    for addr in others:
+        await spi.write(addr, [0xFFFF_FA5A])
+        assert await read1(spi, mask) == 0x5, f'IRQ_MASK after a write to {addr:#x}'
+        assert await read1(spi, status) == host.HOST_STATUS_TX_DROP, \
+            f'HOST_STATUS after a write to {addr:#x}'
+        await read1(spi, addr)
+    assert await read1(spi, mask) == 0x5
+    # The frozen chip answers HOST_STATUS at the reserved offsets 8 to 15 (B-03).
+    for k in (8, 15):
+        await spi.write(host.global_addr(k), [0])
+        assert await read1(spi, host.global_addr(k)) == host.HOST_STATUS_TX_DROP
+    await spi.write(status, [0])
+    assert await read1(spi, status) == 0 and await read1(spi, mask) == 0x5
+
+
+# Readable crossbar registers and their fields (host-interface.md 3.4).
+XBAR_FIELDS = {**{k: 0x2003F for k in range(6)}, **{8 + k: 0x33F3F for k in range(8)},
+               **{0x10 + k: 0xFFFF_FFFF for k in range(4)}, 0x14: 0xFFFF, 0x18: 0x7FFF,
+               0x19: 0xFF_FFFF}
+
+
+@cocotb.test()
+async def chip_host_no_register_disturbs_another(dut):
+    """Random writes over the whole map, a few at a time. After each round
+    every readable register must hold what was last written to it, and every
+    unused bit and address of the crossbar window must read 0."""
+    spi = await reset(dut)
+    rng = random.Random(11)
+    shadow = {}
+    for k in range(6):
+        shadow[host.XBAR + k] = k
+    for k in range(8):
+        shadow[host.XBAR + 8 + k] = 0x0101 * (8 + k)
+    for k in range(4):
+        shadow[host.XBAR + 0x10 + k] = 0x7654_3210
+    shadow[host.X_LANE_IN] = 0xFFFF
+    shadow[host.global_addr(host.G_IRQ_MASK)] = 0
+    configs = [host.engine_addr(e, host.CFG0) for e in range(4)]
+    for base in configs:
+        for k, w in enumerate(await spi.read(base, 4)):
+            shadow[base + k] = w
+
+    async def check(why):
+        for base, n in [(host.XBAR, 0x20), (host.global_addr(host.G_IRQ_MASK), 1)] + \
+                [(c, 4) for c in configs]:
+            for k, got in enumerate(await spi.read(base, n)):
+                want = shadow.get(base + k, 0)
+                assert got == want, f'{base + k:#x} reads {got:#x}, not {want:#x}, {why}'
+
+    await check('after reset')
+    for turn in range(12):
+        done = []
+        for _ in range(6):
+            kind = rng.choice(('xbar', 'xbar', 'xbar', 'config', 'mask', 'lane', 'memory'))
+            word = rng.getrandbits(32)
+            if kind == 'xbar':
+                k = rng.choice(list(XBAR_FIELDS))
+                addr, words = host.XBAR + k, [word]
+                shadow[addr] = word & XBAR_FIELDS[k]
+            elif kind == 'config':
+                addr = rng.choice(configs)
+                words = host.cfg_words(
+                    {'entry': word & 1023, 'wrap_bottom': word >> 10 & 1023,
+                     'wrap_top': word >> 20 & 1023, 'side_count': word >> 30},
+                    rng.randrange(0x100, 1 << 24), side_base=rng.randrange(8),
+                    out_base=rng.randrange(8), in_base=rng.randrange(8))
+                shadow.update({addr + k: w for k, w in enumerate(words)})
+            elif kind == 'mask':
+                addr, words = host.global_addr(host.G_IRQ_MASK), [word]
+                shadow[addr] = word & 0xF
+            elif kind == 'lane':
+                addr, words = host.lane_addr(rng.randrange(2), rng.choice((0, 1, 4, 6, 8))), [word]
+            else:
+                addr, words = rng.randrange(1024), [word]
+            await spi.write(addr, words)
+            done.append(hex(addr))
+        await check(f'after writes to {", ".join(done)}')
+
+
+@cocotb.test()
+async def chip_host_only_control_controls(dut):
+    """Data that would start, stop or clear an engine if it were written to
+    CONTROL does nothing at any other offset of the engine's block, nor at
+    CONTROL's offset in another block, and a read of CONTROL does nothing.
+    Each engine has a word in its TX FIFO and a sticky IRQ to lose."""
+    spi = await reset(dut)
+    prog = await load(spi, '.program raise\n    evt irq 5\nloop:\n    jmp loop\n', 0x300)
+    cfg = host.cfg_words(prog.config(), 0x100)
+
+    async def state(e):
+        return ((await read1(spi, host.engine_addr(e, host.DEBUG0 + 5))) & 7,
+                (await read1(spi, host.engine_addr(e, host.FIFO_STATUS))) & 3,
+                (await read1(spi, host.global_addr(host.G_IRQ_STATUS))) >> e & 1)
+
+    for e in range(4):
+        rest = [k for k in range(0x40) if k not in (host.CONTROL, host.TX_FIFO)
+                and (k % 4 == e or k & 7 == 0 or k < 4)]
+        control = host.engine_addr(e, host.CONTROL)
+        others = [block + (control & 0xFF) for block in (0x000, 0x1100, 0x1200, 0x1400, 0x3000)]
+        await spi.write(host.engine_addr(e, host.CFG0), cfg)
+        await spi.write(control, [host.CTRL_START])
+        await spi.write(control, [host.CTRL_STOP])
+        await spi.write(host.engine_addr(e, host.TX_FIFO),
+                        [host.CTRL_START | host.CTRL_STICKY_CLEAR])
+        assert await state(e) == (0, 1, 1), f'engine {e}: stopped, one word, IRQ'
+        for k in rest:
+            await spi.write(host.engine_addr(e, k), [host.CTRL_START | host.CTRL_STICKY_CLEAR])
+        for addr in others:
+            await spi.write(addr, [host.CTRL_START | host.CTRL_STICKY_CLEAR])
+            assert await read1(spi, control) == 0
+        assert await state(e) == (0, 1, 1), f'engine {e} was started, or cleared'
+        await spi.write(host.engine_addr(e, host.CFG0), cfg)
+        await spi.write(control, [host.CTRL_START])
+        assert await state(e) == (1, 1, 1), f'engine {e} did not start'
+        for k in rest:
+            if k > 3:                   # no new configuration while it runs
+                await spi.write(host.engine_addr(e, k), [
+                    host.CTRL_STOP | host.CTRL_FIFO_CLEAR | host.CTRL_STICKY_CLEAR])
+        for addr in others:
+            await spi.write(addr, [
+                host.CTRL_STOP | host.CTRL_FIFO_CLEAR | host.CTRL_STICKY_CLEAR])
+            assert await read1(spi, control) == 0
+        assert await state(e) == (1, 1, 1), f'engine {e} was stopped, or cleared'
