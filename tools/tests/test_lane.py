@@ -898,3 +898,175 @@ def test_tx_inv_reaches_the_line_at_the_next_boundary():
     r.run(6)                         # the write acts at the end of clock 2
     assert [o[0] for o in r.out[1:5]] == [0, 0, 0, 0]
     assert r.out[5][0] == 1
+
+
+# V-50: decoder, destuffer and sync state, measured on the RTL lane with
+# iverilog probes (lockstep core, seed 3, scenario 15, clock 390).
+
+def rx_run(line, ctrl, events, ldiv=0x800):
+    """RX with the line high for two setup clocks, then line[c] in clock c.
+    events maps a clock to ('mode', m) or ('arm',) commands, acting at the
+    end of that clock. Returns (rx_count, rx_data) after the last clock."""
+    lane = Lane()
+    lane.write_cfg(0, ldiv)
+    lane.write_cfg(5, ctrl)
+    lane.step(1, 0)
+    lane.step(1, 0)
+    for c, x in enumerate(line):
+        for e in events.get(c, []):
+            if e[0] == 'mode':
+                lane.write_mode(e[1])
+            else:
+                lane.rx_arm()
+        lane.step(x, 0)
+    return lane.rx_count, lane.rx_data
+
+
+def manchester_thomas(bits, half):
+    return [v for b in bits for v in [b] * half + [1 - b] * half]
+
+
+def test_rx_arm_drops_a_held_manchester_half():
+    # Samples fall in clocks 5, 12, 20, 28, ...: 5 is a first half, 12 its
+    # second. An arm from clock 5 to 11 drops the held first half (the RTL
+    # arms after the sample of its clock, V-36), so that bit is lost.
+    line = manchester_thomas([1, 0, 0, 1, 1, 0, 1, 0], 8)
+    measured = {4: (8, 89), 5: (7, 44), 11: (7, 44), 12: (7, 44),
+                20: (6, 23)}
+    for arm, want in measured.items():
+        got = rx_run(line, 200 << 16,
+                     {0: [('mode', RX_EN | MAN_THOMAS)], arm: [('arm',)]})
+        assert got == want, (arm, got)
+
+
+def test_nrzi_previous_sample_resets_to_idle():
+    # The first NRZI sample compares with 1, the idle level.
+    for first, want in ((0, (3, 0)), (1, (3, 1))):
+        line = [first] * 8 + [1 - first] * 8 + [first] * 8
+        got = rx_run(line, 200 << 16, {0: [('mode', RX_EN | NRZI), ('arm',)]})
+        assert got == want, (first, got)
+
+
+def test_manchester_half_tracked_through_a_codec_change():
+    # NRZ until the switch: the Manchester decoder still takes every
+    # sample, so the first Manchester sample can pair with an NRZ one.
+    line = [1] * 16 + [0] * 8 + [1] * 8 + [0] * 8
+    for sw, want in ((14, (4, 15)), (19, (4, 15)), (20, (4, 11))):
+        got = rx_run(line, 200 << 16, {0: [('mode', RX_EN), ('arm',)],
+                                       sw: [('mode', RX_EN | MAN_THOMAS)]})
+        assert got == want, (sw, got)
+
+
+def test_stuff_bit_decided_with_the_current_mode():
+    # STUFF_N 1, kind zeros. A 0 arrives with STUFF off; STUFF goes on
+    # before the next bit, which is then removed as a stuff bit.
+    line = [1] * 8 + [0] * 8 + [1] * 16 + [0] * 8 + [1] * 8
+    got = rx_run(line, (200 << 16) | (1 << 12) | (1 << 8),
+                 {0: [('mode', RX_EN), ('arm',)], 18: [('mode', RX_EN | STUFF)]})
+    assert got == (4, 5)
+
+
+def test_sync_match_needs_sync_set_now():
+    # Armed with sync on; sync cleared in MODE before the pattern arrives:
+    # SYNC never sets and nothing is stored. Set again in time, it matches.
+    pattern = [(0xA5 >> i) & 1 for i in range(7, -1, -1)]
+    bits = [0, 1, 1, 0] + pattern + [1, 0, 1, 1, 0, 0, 1, 0]
+    line = [1] * 40 + [b for b in bits for _ in range(4)] + [1] * 20
+
+    def run(events):
+        lane = Lane()
+        for c, x in enumerate(line):
+            if c == 0:
+                lane.write_cfg(0, 0x400)
+            if c == 1:
+                lane.write_cfg(6, (0x00FF << 16) | 0x00A5)
+            if c == 2:
+                lane.write_cfg(5, 200 << 16)
+            if c == 10:
+                lane.rx_arm()
+            if c in events:
+                lane.write_mode(events[c])
+            lane.step(x, 1 - x)
+        return lane.status(), lane.rx_count
+
+    on, off = RX_EN | SYNCM, RX_EN
+    assert run({3: on}) == (0x8f, 13)
+    assert run({3: on, 20: off}) == (0x83, 0)
+    assert run({3: on, 20: off, 60: on}) == (0x8f, 13)
+    assert run({3: on, 20: off, 100: on}) == (0x83, 0)
+
+
+# V-52: TX encoder state across MODE changes, measured on the RTL lane
+# (lockstep core, seed 3, scenario 19, clock 3440, and a random lane probe).
+
+def tx_trace(ldiv, events, clocks=48):
+    """TX line from clock 0. events maps a clock to commands acting at the
+    end of that clock: ('mode', m), ('push', value, n), ('line', s).
+    Returns the tx_p and tx_n strings."""
+    lane = Lane()
+    lane.write_cfg(0, ldiv)
+    p = n = ''
+    for c in range(clocks):
+        for e in events.get(c, []):
+            if e[0] == 'mode':
+                lane.write_mode(e[1])
+            elif e[0] == 'push':
+                lane.push_tx(e[1], e[2])
+            else:
+                lane.write_line(e[1])
+        lane.step(1, 0)
+        p += str(lane.tx_p)
+        n += str(lane.tx_n)
+    return p, n
+
+
+def man_tx(change_at, change, data=0x5a3c):
+    """Manchester (G. E. Thomas), LDIV 4.0, 16 bits; symbols start in
+    clocks 10, 18, 26, ...; MODE becomes `change` at the end of change_at."""
+    return tx_trace(0x400, {1: [('mode', TX_EN | MAN_THOMAS)],
+                            2: [('push', data, 16)],
+                            change_at: [('mode', change)]})
+
+
+def test_manchester_symbol_keeps_tx_inv_and_diff_of_its_first_half():
+    inv = TX_EN | MAN_THOMAS | TX_INV
+    # Set before the symbol of clock 18: it applies from 18.
+    assert man_tx(17, inv)[0] == \
+        '111111111100001111111100000000111100001111000011'
+    # Set in clock 18, mid-symbol: the second half (22) keeps the old
+    # tx_inv; the next symbol (26) takes the new one.
+    assert man_tx(18, inv)[0] == \
+        '111111111100001111000011110000111100001111000011'
+    p, n = man_tx(26, TX_EN | MAN_THOMAS | DIFF)
+    assert p == '111111111100001111000011111111000011110000111100'
+    assert n == '000000000000000000000000000000000000001111000011'
+
+
+def test_nrzi_level_moves_with_every_data_bit():
+    # Manchester, then NRZI from the symbol of clock 22: the NRZI level
+    # counts the 0 bits sent in Manchester too.
+    p, _ = man_tx(20, TX_EN | NRZI, data=0x5555)
+    assert p == '111111111111110000000000001111111100000000111111'
+
+
+def test_tx_off_drops_the_rest_of_a_manchester_symbol():
+    # TX off for clock 21, in the first half of the symbol of clock 18. With
+    # TX on again the next symbol starts in clock 22; the second half of the
+    # interrupted one is not sent.
+    p, _ = tx_trace(0x400, {1: [('mode', TX_EN | MAN_THOMAS)],
+                            2: [('push', 0x5a3c, 16)],
+                            20: [('mode', MAN_THOMAS)],
+                            21: [('mode', TX_EN | MAN_THOMAS)]})
+    assert p == '111111111100001111000111110000111100001111000011'
+
+
+def test_nrzi_level_is_1_after_se0():
+    # NRZI: a 0 (level 0), two SE0 symbols, then 0 0 1. After SE0 the level
+    # is 1, so the first 0 goes to 0, the second back to 1.
+    p, _ = tx_trace(0x200, {1: [('mode', TX_EN | NRZI)],
+                            2: [('push', 0, 1)],
+                            3: [('line', 1)],
+                            4: [('push', 0, 2)],
+                            5: [('line', 0)],
+                            6: [('push', 0b100, 3)]}, clocks=24)
+    assert p == '111100000000111111111111'

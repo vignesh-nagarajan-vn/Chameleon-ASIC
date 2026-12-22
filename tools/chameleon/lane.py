@@ -116,11 +116,14 @@ class Lane:
         self.sym = None        # symbol being sent (Manchester second half)
         self.busy = False      # a queued symbol's period has not ended
         # Line output registers: 0 at reset. They load at TX boundaries
-        # (each half of a Manchester bit) with tx_inv and diff as MODE has
-        # them then, and hold in between (V-39). While tx_en is 0 they load
+        # (each half of a Manchester bit) and hold in between (V-39). A
+        # symbol takes tx_inv and diff from MODE at its first boundary; a
+        # Manchester second half keeps them (V-52). While tx_en is 0 they load
         # the idle line every clock (V-31).
         self.shown = (False, 1, 1, 0)   # (se0, level, second level, oe)
         self.half_now = 0
+        self.sym_inv = 0        # tx_inv and diff of the symbol's first half
+        self.sym_diff = 0
         self.tx_p = 0
         self.tx_n = 0
         self.tx_oe = 0
@@ -145,7 +148,9 @@ class Lane:
         # reset until an edge. V-32 measured 0 because its line was low
         # after reset, and that edge cleared the count (V-49).
         self.idle_cnt = 255
-        self.prev_sample = 0   # NRZI decoder
+        # NRZI decoder: the previous sample resets to 1, the idle level, so
+        # a first sample of 0 decodes as 0 (V-50, measured on the RTL).
+        self.prev_sample = 1
         self.man_have = False  # Manchester decoder: a first half is held
         self.man_first = 0
         self.se0_now = 0
@@ -293,6 +298,9 @@ class Lane:
             self.mode = c[1]
             if not self.m(M_TX_EN):
                 self.acc = 0     # accumulator held at 0 while tx_en is 0
+                # The rest of a Manchester symbol is dropped: with tx_en set
+                # again the next symbol starts (V-52, measured on the RTL).
+                self.half = 0
             elif not was:
                 self.acc = 0
         elif k == 'line':
@@ -412,18 +420,22 @@ class Lane:
         if sym[0] == 'line':
             state = sym[1]
             if state == LINE_SE0:
-                self.nrzi = 0
+                # After SE0 the NRZI level is 1, the idle level, whatever it
+                # was before (V-52, measured on the RTL; USB resumes from J).
+                self.nrzi = 1
                 return (True, 0, 0, 1)
             level = 0 if state == LINE_ACTIVE else 1
             self.nrzi = level
             oe = 1 if (self.busy or state != LINE_NORMAL) else 0
             return (False, level, level, oe)
         bit = sym[1]
+        # The NRZI level moves with every data bit whatever the codec, so a
+        # switch to NRZI continues from it (V-52, measured on the RTL).
+        if bit == 0:
+            self.nrzi ^= 1
         if codec == CODEC_NRZ:
             return (False, bit, bit, 1)
         if codec == CODEC_NRZI:
-            if bit == 0:
-                self.nrzi ^= 1
             return (False, self.nrzi, self.nrzi, 1)
         # Manchester: codec 2 sends 0 as high then low (IEEE 802.3), codec 3
         # the opposite (architecture.md 4.2).
@@ -439,6 +451,13 @@ class Lane:
             self.tx_p, self.tx_n, self.tx_oe = p, (1 - p) if diff else 0, 0
             return
         se0, l1, l2, oe = self.shown
+        if self.half_now:
+            # A Manchester second half keeps the tx_inv and diff of its
+            # symbol's first half (V-52, measured on the RTL; V-39 had
+            # assumed each half reads MODE).
+            tx_inv, diff = self.sym_inv, self.sym_diff
+        else:
+            self.sym_inv, self.sym_diff = tx_inv, diff
         if se0:
             self.tx_p, self.tx_n = 0, 0
         else:
@@ -461,6 +480,10 @@ class Lane:
         self._rx_line(raw_p)
         if any(c[0] == 'arm' for c in cmds):
             self.rxbuf = []
+            # The arm also drops a held Manchester first half, also one
+            # sampled in this clock; NRZI keeps its previous sample (V-50,
+            # measured on the RTL).
+            self.man_have = False
             self.synced = not self.m(M_SYNC)
             self.stuff_err = False
             self.sync_sr = 0
@@ -525,24 +548,29 @@ class Lane:
         self._rx_bit(bit)
 
     def _decode(self, s):
+        # Both decoders track every sample whatever the codec, so a codec
+        # change keeps their state: the NRZI previous sample and a held
+        # Manchester first half (V-50, measured on the RTL).
+        nrzi = 1 if s == self.prev_sample else 0
+        self.prev_sample = s
+        man = None
+        if not self.man_have:
+            self.man_have = True
+            self.man_first = s
+        elif s == self.man_first:
+            # Equal halves: drop the first and keep this one as a first half.
+            pass
+        else:
+            self.man_have = False
+            man = self.man_first
+            if self.codec() == CODEC_MAN_IEEE:
+                man = 1 - man
         codec = self.codec()
         if codec == CODEC_NRZ:
             return s
         if codec == CODEC_NRZI:
-            b = 1 if s == self.prev_sample else 0
-            self.prev_sample = s
-            return b
-        if not self.man_have:
-            self.man_have = True
-            self.man_first = s
-            return None
-        if s == self.man_first:
-            # Equal halves: drop the first and keep this one as a first half.
-            return None
-        self.man_have = False
-        if codec == CODEC_MAN_IEEE:
-            return 1 - self.man_first
-        return self.man_first
+            return nrzi
+        return man
 
     def _rx_bit(self, b):
         self.stats['decoded bits'] += 1
@@ -554,14 +582,22 @@ class Lane:
                 self.sync_count += 1
             valid = (1 << self.sync_count) - 1
             mask = self.sync_mask
-            if (mask & ~valid) == 0 and (self.sync_sr & mask) == (
-                    self.sync_pattern & mask):
+            # A match needs MODE sync set now, not only at rx arm: with sync
+            # cleared after the arm, SYNC never sets (V-50, measured on the
+            # RTL). The shift register fills either way.
+            if self.m(M_SYNC) and (mask & ~valid) == 0 and (
+                    self.sync_sr & mask) == (self.sync_pattern & mask):
                 self.synced = True
                 # The destuffer starts with the last pattern bit as a run of
                 # one (architecture.md 4.5).
                 self.rx_run_val, self.rx_run_cnt = b, 1
                 self.rx_stuff_due = self._rx_stuff_check()
             return
+        # Whether this bit is a stuff bit is decided when it arrives, from
+        # the run and the current MODE and stuff settings, so a STUFF or
+        # STUFF_N change between bits applies to the next bit (V-50,
+        # measured on the RTL).
+        self.rx_stuff_due = self._rx_stuff_check()
         if self.rx_stuff_due:
             self.rx_stuff_due = False
             if b == self.rx_run_val:
