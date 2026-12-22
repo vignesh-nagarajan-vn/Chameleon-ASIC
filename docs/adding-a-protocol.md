@@ -39,6 +39,14 @@ A chip test in `test/` runs the generated Verilog with the SRAM model and drives
 - SWD: a debug-port model that answers WAIT and sends a bad parity bit on purpose;
 - JTAG: a TAP state machine with IDCODE and BYPASS.
 
+Test what happens around a frame too. The PS/2 program above passed its first test and still broke two timing rules, and most of the [11 faults](firmware-verification.md) that a second session found in this library were outside the frame:
+
+- two frames queued together: is the gap between them long enough;
+- the start after an error, a retry, or the other side letting go of the bus;
+- a frame that breaks off in the middle: does the next one still arrive;
+- two values that are equal in the easy case, such as the two sender addresses of an ARP request: which one does the standard ask for;
+- more than one random seed.
+
 Add the test module to `COCOTB_TEST_MODULES` in `test/Makefile` and run `scripts/check.sh`. Protocols from the sealed list go in `BLIND_TEST_MODULES` instead ([programs/_template](../programs/_template)).
 
 ## Where the limits are

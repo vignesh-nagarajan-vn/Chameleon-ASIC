@@ -60,7 +60,7 @@ The project rests on three things:
 
 1. **Protocol-neutral hardware.** No protocol is named in the engines, lanes or crossbar. A protocol is a program and a few register values.
 2. **Outside judges.** The Linux USB and network stacks, GDB and OpenOCD, sigrok, scapy and zlib decide whether the pins are right.
-3. **Agents that check each other.** One AI agent wrote the hardware. Another, which never read it, wrote the model and the proofs. Every disagreement is [logged](docs/ai-log.md), with the bugs it found on both sides.
+3. **Agents that check each other.** One AI agent wrote the hardware. Another, which never read it, wrote the model and the proofs. A third tested every program from the protocol standards alone and [found 11 faults](docs/firmware-verification.md) in firmware that had passed everything. Every disagreement is [logged](docs/ai-log.md), with the bugs it found on both sides.
 
 <p align="center">
   <img src="docs/images/chameleon-block.svg" width="900" alt="Block diagram: the host MCU talks SPI to the host interface, which loads the shared program SRAM and feeds four engines that share one pipeline. The engines drive two lanes that do CRC, stuffing, line coding and clock recovery, and a crossbar routes engine pins and lane lines to 19 chip pins.">

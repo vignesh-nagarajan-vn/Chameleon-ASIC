@@ -38,7 +38,7 @@ metrics only in tool run times. So a check on one of them holds for all.
 in 53 s in a cloud container.
 
 **Gate level, without delays: 115 of 115 chip tests pass** in CI
-[run 51077168878](https://github.com/vignesh-nagarajan-vn/Chameleon-ASIC/actions/runs/51077168878), one job per
+[run 51102043961](https://github.com/vignesh-nagarajan-vn/Chameleon-ASIC/actions/runs/51102043961), one job per
 test ([gates.yaml](../.github/workflows/gates.yaml)). This includes the tests
 of the CAN and ping firmware, which was written after the layout, and the long
 tests that the `gds` workflow leaves out. The tests of the second firmware
