@@ -1,0 +1,87 @@
+; Philips RC-6 receiver, any mode, 1 to 32 bits after the toggle bit.
+; Input 0: the demodulated signal, idle 1 and mark 0. One tick is t/8,
+; t = 444.4 us. The edge in the middle of every bit sets the timing of the
+; next bit. The level after that edge is the bit.
+; Two RX words per frame: the data, last bit in bit 0; then
+;   0 toggle, 3:1 mode, 13:8 number of data bits, 15 error: a bit without
+;   its middle edge, more than 32 bits, a start bit of 0, or a mode 0 frame
+;   without 16 bits.
+; Config: IN_RIGHT = 0, IN_BASE = 0.
+.program ir_rc6_rx
+.wrap_target
+idle:
+    set x, 36
+    mov tmo, x
+    wait 1 pin 0
+    wait 0 pin 0
+    wait 1 pin 0 timeout
+    jmp !t, idle              ; mark shorter than 4.5 t: not a leader
+    set x, 24
+    mov tmo, x
+    wait 1 pin 0 timeout
+    jmp t, idle               ; longer than 7.5 t
+    nop [5]
+    jmp !pin 0, idle          ; space shorter than 1 t
+    set y, 3
+    mov isr, null
+    set x, 8
+    wait 0 pin 0 timeout      ; the start bit begins
+    jmp t, idle
+    mov tmo, x
+header:                       ; 4 ticks later: middle of the first half
+    call bit
+    jmp t, idle
+    jmp y--, header [5]
+    set x, 12                 ; the toggle bit is twice as wide
+    mov tmo, x [1]
+    call bit
+    jmp t, idle
+    mov x, isr
+    st x, [head]
+    mov isr, null
+    set y, 0
+    set x, 8
+    mov tmo, x [7]
+payload:
+    call bit
+    jmp t, frame_end
+    add y, 1
+    cmp y, 33
+    jmp !z, payload [3]
+bad:
+    ld x, [head]
+    or x, 0x8000
+    jmp report
+frame_end:
+    jmp !pin 0, bad           ; the line stayed at mark
+    jmp !y, bad
+    ld x, [head]
+    xor x, 0x10
+    cmp x, 0x10
+    jmp c, bad                ; start bit 0
+    cmp x, 2
+    jmp c, report             ; not mode 0
+    cmp y, 16
+    jmp !z, bad
+report:
+    and x, 0x800f
+    shl y, 8
+    or x, y
+    push block                ; the data first
+    mov isr, x
+    push block
+.wrap
+
+; One bit, called in the middle of its first half. T = 1: no middle edge.
+bit:
+    jmp pin 0, bit_0
+    wait 1 pin 0 timeout
+    ret t
+    in pins, 1
+    ret
+bit_0:
+    wait 0 pin 0 timeout
+    ret t
+    in pins, 1
+    ret
+head: .word 0

@@ -7,5 +7,8 @@
   },
   "ir_sirc": {
     "roles": "transmitter and receiver; tested at 200 times the nominal rate"
+  },
+  "ir_rc6": {
+    "roles": "transmitter and receiver, modes 0 and 6A; tested at 400 times the nominal rate"
   }
 }
