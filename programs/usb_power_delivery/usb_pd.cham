@@ -1,0 +1,376 @@
+; USB Power Delivery port on one CC line (source or sink), BMC at 300 kbit/s.
+; Sends messages, receives messages and answers each good one with GoodCRC.
+; Written from USB PD R3.x chapter 5 (physical layer).
+; Lane 0 is the line. BMC is NRZI at the half-bit rate: every bit starts with
+; a transition (half symbol 0), a 1 has another in the middle (0), a 0 has
+; none (1). So a bit b is the pair 0, ~b, and a 5-bit symbol ten half symbols.
+; Lane 1 is not on a pin. It makes the CRC-32 and hands it back in loop mode.
+; Symbol codes: 0 to 15 data, 17 Sync-1, 18 Sync-2, 19 Sync-3, 20 RST-1,
+; 21 RST-2, 22 EOP, 16 no legal symbol.
+; Host word in: 9:0 address of the message (first word the 16-bit header,
+;   then the data objects), 0 for an ordered set alone (resets);
+;   31:12 the ordered set, four symbol codes of 5 bits, first one lowest.
+; Host word out: 9:0 address of the message, 11:10 status (0 good message,
+;   1 reset, 2 bad message), 31:12 ordered set as above.
+; Config: OUT_RIGHT = 1, IN_RIGHT = 1, DIV = 1.0. Lane registers: README.
+.program usb_pd
+    lane sel 1
+    lane mode 0x307           ; tx, rx, crc_tx, NRZ, sync, loop
+    lane sel 0
+    lane mode 0xD23           ; tx, rx, NRZI, sync, both inverted: idle is low
+.wrap_target
+listen:
+    lane rx arm
+poll:
+    jmp lane 3, receive       ; preamble seen
+    jmp txe, poll
+    jmp !lane 5, poll         ; line quiet for the inter-frame gap
+    pull block
+    st osr, [set]
+    out x, 10
+    st x, [pointer]
+
+send:
+    ld osr, [preamble]        ; 64 bits 0, 1, 0, 1 ...
+    out lane, 32
+    ld osr, [preamble]
+    out lane, 32
+    ld osr, [preamble]
+    out lane, 32
+    ld osr, [preamble]
+    out lane, 32
+    ld osr, [set]
+    out null, 12
+    set y, 3
+ordered:
+    out x, 5
+    st osr, [set]
+    call symbol
+    ld osr, [set]
+    jmp y--, ordered
+    ld x, [pointer]
+    cmp x, 0
+    jmp z, finish             ; a reset ends after its ordered set
+    ld y, [x++]
+    st x, [pointer]
+    lane sel 1
+    lane crc reset tx
+    mov osr, y
+    out lane, 16
+    lane sel 0
+    mov x, y
+    shr x, 12
+    and x, 7
+    st x, [count]
+    call half
+objects:
+    ld x, [count]
+    jmp x--, object
+    call get_crc
+    st isr, [word]
+    ld y, [word]
+    call half                 ; low half first
+    ld xy, [word]
+    call half
+    set x, 22
+    call symbol
+finish:
+    mov osr, null
+    out lane, 1               ; the edge that ends the last bit
+    lane line idle            ; then low, driven, for two half bits
+    out lane, 2
+    lane line normal          ; and release the line
+    wait 1 lane 0
+    jmp listen
+object:
+    st x, [count]
+    ld x, [pointer]
+    ld osr, [x++]
+    st x, [pointer]
+    st osr, [word]
+    lane sel 1
+    out lane, 32
+    lane sel 0
+    ld y, [word]
+    call half                 ; low half first
+    ld xy, [word]
+    call half
+    jmp objects
+
+half:                         ; Y, low nibble first
+    call nibble
+    call nibble
+    call nibble
+nibble:
+    mov x, y
+    and x, 15
+    shr y, 4
+symbol:                       ; the symbol with code X
+    ld osr, [x + table]
+    out null, 16
+    out lane, 10
+    ret
+
+get_crc:                      ; ISR = CRC-32 of the bits sent to lane 1
+    lane sel 1
+    wait 1 lane 0
+    lane rx arm
+    lane line idle            ; filler, so that the rest is queued in time
+    out lane, 16
+    lane line active          ; a start bit that the CRC does not see
+    out lane, 1
+    lane line normal
+    lane crc emit
+    mov isr, null
+    in lane, 32
+    lane sel 0
+    ret
+
+receive:                      ; lane 0 is aligned to pairs of preamble bits
+    mov isr, null
+    in lane, 4
+    mov osr, isr
+    out null, 28
+    out x, 4
+    cmp x, 2                  ; still 0, 1
+    jmp z, receive
+    set x, 0
+    st x, [set]
+    st x, [sops]
+    st x, [resets]
+    set y, 3
+    st y, [count]
+    in lane, 6                ; the rest of the first symbol
+    call convert
+first:
+    ld isr, [set]
+    in x, 5
+    st isr, [set]
+    cmp x, 20                 ; RST-1: twice or more in both resets
+    jmp !z, no_reset
+    ld y, [resets]
+    add y, 1
+    st y, [resets]
+no_reset:
+    ld y, [count]             ; SOP is Sync-1 three times, then Sync-2
+    cmp y, 0
+    jmp !z, not_last
+    sub x, 1
+not_last:
+    cmp x, 17
+    jmp !z, no_sop
+    ld x, [sops]
+    add x, 1
+    st x, [sops]
+no_sop:
+    jmp y--, another
+    ld x, [buffer]            ; next of four buffers
+    add x, 8
+    and x, 0x3DF
+    st x, [buffer]
+    st x, [pointer]
+    ld x, [resets]
+    cmp x, 2
+    set x, 1
+    jmp c, report
+    set y, 3
+    call nibbles              ; header, in bits 31:16 of [word]
+    jmp c, bad
+    ld xy, [word]
+    st y, [header]
+    ld x, [pointer]
+    st y, [x++]
+    st x, [pointer]
+    lane sel 1
+    lane crc reset tx
+    mov osr, y
+    out lane, 16
+    lane sel 0
+    shr y, 12
+    and y, 7
+    st y, [count]
+rx_objects:
+    ld x, [count]
+    jmp x--, rx_object
+    set y, 7
+    call nibbles              ; CRC
+    jmp c, bad
+    ld osr, [word]
+    st osr, [crc]
+    call get_crc
+    st isr, [word]
+    ld x, [word]
+    ld y, [crc]
+    cmp x, y
+    jmp !z, bad
+    ld xy, [word]
+    st y, [word]
+    ld xy, [crc]
+    ld x, [word]
+    cmp x, y
+    jmp !z, bad
+    call get_symbol
+    cmp x, 22
+    jmp !z, bad
+    jmp rxf, quiet            ; no room: no GoodCRC, so the sender tries again
+    set x, 0
+    call tell
+    ld x, [sops]              ; three right symbols of four are enough
+    cmp x, 3
+    jmp !c, quiet             ; SOP' and SOP'' are for the cable
+    ld y, [header]
+    mov x, y
+    and x, 0xF01F
+    cmp x, 1                  ; GoodCRC itself gets no answer
+    jmp z, quiet
+    and y, 0x0E00             ; same MessageID
+    ld x, [goodcrc]
+    or x, y
+    st x, [answer]
+    ld osr, [sop]
+    st osr, [set]
+    ld x, [answer_at]
+    st x, [pointer]
+    wait 1 lane 5             ; inter-frame gap
+    jmp send
+another:
+    st y, [count]
+    call get_symbol
+    jmp first
+rx_object:
+    st x, [count]
+    set y, 7
+    call nibbles
+    jmp c, bad
+    ld osr, [word]
+    ld x, [pointer]
+    st osr, [x++]
+    st x, [pointer]
+    lane sel 1
+    out lane, 32
+    lane sel 0
+    jmp rx_objects
+bad:
+    set x, 2
+report:
+    call tell
+quiet:
+    wait 1 lane 5
+.wrap
+
+tell:                         ; RX FIFO word with status X
+    ld y, [buffer]
+    mov isr, null
+    in y, 10
+    in x, 2
+    ld osr, [set]
+    out null, 12
+    in osr, 20
+    push noblock
+    ret
+
+nibbles:                      ; Y + 1 data symbols into [word], from the top
+    st y, [left]
+    call get_symbol
+    cmp x, 16
+    ret c                     ; C = 1: not a data symbol
+    ld isr, [word]
+    in x, 4
+    st isr, [word]
+    ld y, [left]
+    jmp y--, nibbles
+    ret                       ; C = 0
+
+get_symbol:
+    mov isr, null
+    in lane, 10
+convert:                      ; ten half symbols on top of ISR to a code in X
+    mov osr, isr
+    out null, 22
+    out x, 10
+    mov y, x
+    and y, 0x155              ; a missing transition at a bit start
+    jmp !z, violation
+    xor x, 0x2AA              ; the bits, at 1, 3, 5, 7, 9
+    shr x, 1
+    mov y, x
+    shr y, 1
+    or x, y
+    and x, 0x133
+    mov y, x
+    shr y, 2
+    or x, y
+    and x, 0x10F
+    mov y, x
+    shr y, 4
+    or x, y
+    and x, 0x1F
+    ld x, [x + table]
+    ret
+violation:
+    set x, 16
+    ret
+
+goodcrc:                      ; header of our GoodCRC: roles and revision
+    .word 0x0041
+buffer:                       ; receive buffers: 0x3C0, 0x3C8, 0x3D0, 0x3D8
+    .word 0x3D8
+preamble:
+    .word 0x22222222
+sop:                          ; 17, 17, 17, 18 from bit 12
+    .word 0x94631000
+answer:
+    .word 0
+answer_at:
+    .word answer
+pointer:
+    .word 0
+count:
+    .word 0
+left:
+    .word 0
+word:
+    .word 0
+set:
+    .word 0
+crc:
+    .word 0
+header:
+    .word 0
+sops:
+    .word 0
+resets:
+    .word 0
+table:                        ; 31:16 half symbols of code n, 15:0 code of symbol n
+    .word 0x00020010
+    .word 0x02280010
+    .word 0x008A0010
+    .word 0x00880010
+    .word 0x02220010
+    .word 0x02200010
+    .word 0x02020013
+    .word 0x02000014
+    .word 0x00A20010
+    .word 0x00A00001
+    .word 0x00820004
+    .word 0x00800005
+    .word 0x00220010
+    .word 0x00200016
+    .word 0x000A0006
+    .word 0x00080007
+    .word 0x00000010
+    .word 0x002A0012          ; Sync-1
+    .word 0x00A80008          ; Sync-2
+    .word 0x02820009          ; Sync-3
+    .word 0x02800002          ; RST-1
+    .word 0x00280003          ; RST-2
+    .word 0x0208000A          ; EOP
+    .word 0x0000000B
+    .word 0x00000011
+    .word 0x00000015
+    .word 0x0000000C
+    .word 0x0000000D
+    .word 0x0000000E
+    .word 0x0000000F
+    .word 0x00000000
+    .word 0x00000010
