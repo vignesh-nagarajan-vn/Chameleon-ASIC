@@ -22,7 +22,7 @@ FV-01 depends on where the program is in its loop. After a frame of another node
 
 ## What Was Tried
 
-Two simulators ran the same tests on the committed Verilog, through the pins only. Icarus runs the short set in `scripts/check.sh`. Verilator 5.054 ran the long sweeps, about ten times faster. The counts are from the long sweeps. Every case is random and comes from the seed.
+Two simulators ran the same tests on the committed Verilog, through the pins only. Icarus runs the short set in `scripts/check.sh`, and ran every test once at scale 1. Verilator 5.054 ran the long sweeps, about ten times faster. The counts are from the long sweeps. Every case is random and comes from the seed.
 
 | Program | Tried | Seeds | Verdict |
 |---|---|---|---|
@@ -39,7 +39,7 @@ Two simulators ran the same tests on the committed Verilog, through the pins onl
 | `spi_target` | 300 selections of 0 to 4 bytes, some cut in the middle of a byte; clocks while not selected | 301 | Pass |
 | `jtag` | Random TMS and TDI, 1 to 100 clocks; IDCODE and BYPASS with pauses | 301 | Pass |
 
-Where an outside judge exists it reads the same pins. sigrok's `can` decoder read 958 of 1,500 of the frames the chip sent. It cannot judge remote frames and a DLC above 8. scapy computed the checksums of the ping answers again, for 400 requests.
+Where an outside judge exists it reads the same pins. sigrok's `can` decoder read 958 of 1,500 of the frames the chip sent. It cannot judge remote frames and a DLC above 8. scapy computed the checksums of the ping answers again, for 400 requests. It showed one difference that is not an error: when the ICMP sum of an answer is zero, the chip sends 0xFFFF and a new sum gives 0. A receiver that sums the packet accepts both (RFC 1624 section 3).
 
 ## README Gaps
 
@@ -48,7 +48,7 @@ A program had to be set up from its README. Where that was not enough, or where 
 - `can`: RXD and TXD must be separate nets; the ACK route; what the RX words mean; what happens when the host does not read.
 - `swd`, `jtag`, `ps2`: the engine settings were missing. `swd` also needs idle clocks from the host after a transfer.
 - `10base_t`: a frame that fills its buffer exactly is called too long.
-- `ping`: lengths and ICMP codes that are answered or not.
+- `ping`: lengths and ICMP codes that are answered or not; the checksum 0xFFFF.
 - `i2c_target`: the void message.
 
 ## Mistakes of These Tests

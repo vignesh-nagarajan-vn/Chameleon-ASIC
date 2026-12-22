@@ -13,9 +13,6 @@ from cocotb.triggers import Timer
 from indep import (GATES, ROOT, SCALE, SHORT, cases, now_ps, reset, seeded, spawn)
 from indep_eth import MAC, Line, answer, arp, bits, csum, fcs, ping
 
-sys.path.insert(0, os.path.join(ROOT, 'demos', 'ping'))
-import mkload  # noqa: E402
-
 try:
     from scapy.layers.inet import ICMP, IP
     from scapy.layers.l2 import ARP, Ether
@@ -51,9 +48,17 @@ class Host:
         return [f for _, _, f in self.line.frames[n:]]
 
 
-async def setup(dut):
+async def setup(dut, blank=False):
     spi = await reset(dut)
+    if blank:
+        # The SRAM model gives X for a word never written. A burst read also
+        # fetches the word after its end.
+        await spi.write(0, [0] * 0x104)
     line = Line(dut, lambda v: spi._pin(0, v))
+    # Not at the top: scripts/lane_matrix.py imports every test module, also in
+    # a copy of the repository without demos/.
+    sys.path.insert(0, os.path.join(ROOT, 'demos', 'ping'))
+    import mkload
     todo, labels = mkload.writes()
     for addr, words in todo:
         await spi.write(addr, words)
@@ -88,6 +93,11 @@ def valid(reply):
             assert (p[ICMP].type, p[ICMP].code) == (0, 0), p
             fresh = Ether(reply)
             del fresh[IP].chksum, fresh[ICMP].chksum
+            # Ones' complement has two zeros. The chip adds 8 to the sum and can
+            # give 0xFFFF where a new sum gives 0 (RFC 1624 section 3). Both check.
+            if reply[36:38] == b'\xff\xff':
+                reply = reply[:36] + b'\0\0' + reply[38:]
+                fresh = bytes(fresh)[:36] + b'\0\0' + bytes(fresh)[38:]
             assert bytes(fresh) == reply, 'scapy computes other checksums'
     if reply[12:14] == b'\x08\x00':
         total = struct.unpack('>H', reply[16:18])[0]
@@ -255,7 +265,7 @@ async def chip_indep_ping_sizes(dut):
     FCS. IEEE 802.3 has a receiver drop the short ones. The long ones must
     not harm the program: the next request is answered."""
     rng = seeded(dut, 'ping_sizes')
-    h = await setup(dut)
+    h = await setup(dut, blank=True)
     before = await h.spi.read(0, 0x100)
     sizes = [1519, 1532, 1536, 1537, 2000] if SCALE > 1 else [1519, 1537]
     for size in sizes:

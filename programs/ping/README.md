@@ -77,6 +77,8 @@ the checksums of the answers.
   frame shorter than 64 octets.
 - Frames a little over the 1518-octet limit are answered (1519 and 1532 were).
   Frames of 1536 octets and more are not.
+- When the ICMP sum of the answer is zero, its checksum is 0xFFFF and not 0
+  (RFC 1624 section 3). A receiver that sums the packet accepts both.
 - The answer keeps the request's TTL.
 - Any destination MAC is accepted when the IP address is ours.
 - Short requests right behind a long one can be lost, because one answer waits
