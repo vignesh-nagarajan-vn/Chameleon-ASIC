@@ -1,0 +1,64 @@
+; I2S controller, full duplex: drives SCK, WS and SD, and samples a second
+; data line. Philips I2S: MSB first, WS low is left, WS changes one SCK
+; period before the MSB, outputs change on the falling edge of SCK.
+; Pins: SCK 0, WS 1, SD out 2; SD in is engine input IN_BASE.
+; One tick is a quarter of an SCK period. SCK starts when the first left word
+; arrives and then never stops.
+; First host word: bits per channel minus 3 (0 to 29). Then one word per
+; channel, left first, MSB in bit 31, unused low bits 0. A frame whose left
+; word is missing is sent as silence and takes no right word, so left and
+; right cannot swap. RX: one word per channel, left first, right aligned.
+; Config: OUT_RIGHT = 0, IN_RIGHT = 0, SIDE_BASE = 0, OUT_BASE = 2.
+.program i2s_controller
+.side_set 2                          ; bit 0 SCK, bit 1 WS
+    set pins, 4, 0        side 0b10
+    set pindirs, 7, 7     side 0b10
+    pull block            side 0b10
+    mov y, osr            side 0b10  ; Y = bits - 3
+    mov x, y              side 0b10
+    pull block            side 0b10  ; the first left word, held for now
+lead:                                ; one silent right word: WS low is new
+    nop                   side 0b10 [1]
+    nop                   side 0b11
+    jmp x--, lead         side 0b11
+    nop                   side 0b00 [1]  ; its last bit: WS falls
+    nop                   side 0b01 [1]
+.wrap_target
+    out pins, 1           side 0b00  ; left MSB
+    mov x, y              side 0b00
+    in pins, 1            side 0b01
+    jmp osre, silent      side 0b01  ; the pull found no left word
+left:
+    out pins, 1           side 0b00
+    nop                   side 0b00
+    in pins, 1            side 0b01
+    jmp x--, left         side 0b01
+    out pins, 1           side 0b10  ; left LSB: WS rises
+    pull noblock          side 0b10
+    in pins, 1            side 0b11
+    push noblock          side 0b11
+    out pins, 1           side 0b10  ; right MSB
+    mov x, y              side 0b10
+    in pins, 1            side 0b11
+    nop                   side 0b11
+right:
+    out pins, 1           side 0b10
+    nop                   side 0b10
+    in pins, 1            side 0b11
+    jmp x--, right        side 0b11
+    out pins, 1           side 0b00  ; right LSB: WS falls
+    pull noblock          side 0b00
+    in pins, 1            side 0b01
+    push noblock          side 0b01
+.wrap
+silent:                              ; OSR is 0: the left word as zeros
+    nop                   side 0b00 [1]
+    in pins, 1            side 0b01
+    jmp x--, silent       side 0b01
+    nop                   side 0b10 [1]
+    in pins, 1            side 0b11
+    push noblock          side 0b11
+    nop                   side 0b10  ; right MSB, no pull before it
+    mov x, y              side 0b10
+    in pins, 1            side 0b11
+    jmp right             side 0b11

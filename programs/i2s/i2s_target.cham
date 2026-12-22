@@ -1,0 +1,46 @@
+; I2S target, full duplex: SCK and WS come from outside. Receives SD and
+; sends its own data line. Any word length up to 32 bits: the length is
+; found from WS, which changes one SCK period before the MSB.
+; Inputs: SCK 0, WS 1, SD 2. Output: SD out on engine pin 0.
+; Host words: one per channel, left first, MSB in bit 31, unused low bits 0.
+; A frame whose left word is missing is sent as silence and takes no right
+; word. RX: one word per channel, left first, right aligned.
+; Config: OUT_RIGHT = 0, IN_RIGHT = 0, OUT_BASE = 0, IN_BASE = 2, DIV = 1.
+.program i2s_target
+    set pins, 1, 0
+    set pindirs, 1, 1
+    wait 1 pin 1              ; find the end of a right word
+    wait 0 pin 1
+    wait 1 pin 0              ; its last bit
+    pull noblock
+.wrap_target
+    wait 0 pin 0
+    out pins, 1               ; left MSB, after SCK falls
+    jmp !osre, left_rise
+silent:                       ; no left word was queued: SD stays 0
+    wait 1 pin 0
+    in pins, 1
+    jmp pin 1, silent_end
+    wait 0 pin 0
+    jmp silent
+silent_end:
+    push noblock
+    jmp right
+left:
+    wait 0 pin 0
+    out pins, 1
+left_rise:
+    wait 1 pin 0
+    in pins, 1
+    jmp !pin 1, left          ; WS high: that was the left LSB
+    push noblock
+    pull noblock
+right:
+    wait 0 pin 0
+    out pins, 1
+    wait 1 pin 0
+    in pins, 1
+    jmp pin 1, right          ; WS low: that was the right LSB
+    push noblock
+    pull noblock
+.wrap

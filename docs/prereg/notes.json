@@ -1,0 +1,5 @@
+{
+  "i2s": {
+    "roles": "controller and target, both full duplex"
+  }
+}
