@@ -9,7 +9,7 @@ Use USB for power and the serial console. No jumper wires are needed.
 
 Install the [Tiny Tapeout MicroPython firmware](https://github.com/TinyTapeout/tt-micropython-firmware)
 for the board revision and shuttle. Use the SDK's RP control mode.
-From the repository root on the host computer, copy three files.
+From the repository root on the host computer, copy four files.
 Back up any files with these names already on the board.
 
 ```sh
@@ -17,6 +17,7 @@ python -m pip install mpremote
 mpremote fs cp tools/chameleon/host.py :chameleon_host.py
 mpremote fs cp bringup/micropython/chameleon.py :chameleon.py
 mpremote fs cp bringup/selftest/selftest.py :selftest.py
+mpremote fs cp bringup/examples/uart_loop.py :uart_loop.py
 mpremote repl
 ```
 
@@ -63,8 +64,8 @@ Always reload code and configuration after selection.
 | --- | --- |
 | HOST ID | Check project, reset and clock. The test stops before writing on an unexpected ID. UI5 carries MOSI, UI6 SCK and UI7 active-low CS. UO7 carries MISO. |
 | UI to UO | The crossbar forwards low, high, low. UO5 inverts UI0. Check input switches and the listed pins. |
-| UIO to UO0 | The RP2040 drives just that input. Check UO0 first if many rows fail. |
-| UI0 to UIO and pad loop | The RP2040 releases the pin. It reads the ASIC output directly and again through the pad input routed to UO0. Compare both rows to separate drive and return failures. |
+| UIO to UO0 | The RP2350 drives just that input. Check UO0 first if many rows fail. |
+| UI0 to UIO and pad loop | The RP2350 releases the pin. It reads the ASIC output directly and again through the pad input routed to UO0. Compare both rows to separate drive and return failures. |
 | SRAM mismatch | The loader reports the block address. Reset and check that engines are stopped before loading. |
 | Engine and IRQ | Each engine inverts its own FIFO word. UO6 must rise on IRQ and fall on sticky clear. |
 | Lane loop | Engine 0 sends a framed byte through MODE bit 9. RX finds the start transition and returns the byte. Check engine 0 first. |
@@ -75,6 +76,19 @@ test every SRAM cell or exercise every lane feature. The SPI transport waits
 at least 1 microsecond on each half cycle. Keep the project clock running
 at 10 MHz or faster for this SDK implementation. The SDK adds overhead.
 See the [host timing requirements](../docs/host-interface.md).
+
+## 4. Run a protocol
+
+After the reset sequence in step 2, in place of the self-test call:
+
+```python
+import uart_loop
+print(asyncio.run(uart_loop.run(chip)))
+```
+
+Engine 0 sends `Hello` at 115200 baud on UIO0. Engine 1 and lane 1 both
+receive it from that pad, so no wire is needed. Expect two `PASS` rows and
+`True`. A serial adapter with its RX on UIO0 shows the same text.
 
 ## Reuse the driver
 
@@ -106,8 +120,14 @@ protocol inputs during SPI. Change them with `await bus.inputs(value)`.
 ## Reproduce in simulation
 
 From the configured WSL worktree, run
-`cd test && make COCOTB_TEST_MODULES=test_bringup`.
-[The chip test](../test/test_bringup.py) reassembles both programs and
-checks the embedded words. It runs the same sequence over simulated SPI,
-models the UIO pad return path and exercises the bit-banged SDK transport
-with synthetic ID replies. Physical board behavior still needs silicon.
+`cd test && make COCOTB_TEST_MODULES=test_bringup,test_demoboard_chip`.
+
+[The board test](../test/test_demoboard_chip.py) copies the files that step 1
+copies, runs the Python blocks of steps 2 and 4 word for word, and lets the
+unchanged driver move the pins of the RTL. [test/demoboard.py](../test/demoboard.py)
+stands in for the RP2350 and the SDK. Broken pads must fail their own rows.
+With `TT_SDK` set to a checkout of the SDK with its submodule, one more test
+runs the SDK's own source on the same pins.
+
+[The older test](../test/test_bringup.py) reassembles both self-test programs
+and checks the embedded words. Physical board behavior still needs silicon.

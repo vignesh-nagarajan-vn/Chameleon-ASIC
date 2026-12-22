@@ -136,7 +136,36 @@ Other offsets in the lane window are reserved: writes are ignored and reads retu
 1. Read `ID`.
 2. Reload everything, because a deselected design loses state.
 
-## 5. Open points
+## 5. Driver on the demo board
+
+The driver is `tools/chameleon/host.py` (frames, addresses, register words) plus `bringup/micropython/chameleon.py` (pins and calls). [bringup/README.md](../bringup/README.md) has the commands.
+
+**SDK calls used**, checked against the source of [tt-micropython-firmware](https://github.com/TinyTapeout/tt-micropython-firmware) v3.1.3 (commit `f2e54eb`, read on 2026-12-22):
+
+| Call | What it does there |
+|---|---|
+| `tt.shuttle.<project>.enable()` | Releases `uio`, steps the project multiplexer, then may set a project clock and pulse reset |
+| `tt.mode = RPMode.ASIC_RP_CONTROL` | Makes every pin an input, then drives `ui_in` and the clock pin. A `ui_in` pin that reads high at that moment stays an input, so the DIP switches must be off |
+| `tt.reset_project(True)`, `(False)` | Drives `rst_n` low, then releases it to the board pull-up |
+| `tt.clock_project_PWM(hz)`, `tt.clock_project_stop()` | Starts and stops the project clock |
+| `tt.ui_in.value`, `tt.uio_in.value` | Written as bytes |
+| `tt.uo_out.value`, `tt.uio_out.value` | Read as bytes. The result is a `LogicArray`, so the driver converts it with `int()` |
+| `tt.uio_oe_pico.value` | 1 bits make the RP2350 drive that `uio` pin |
+
+The host SPI is bit-banged through `ui_in` and `uo_out`. The driver uses no `machine` call itself. The SDK does, below these calls.
+
+**Simulation.** `test/test_demoboard_chip.py` runs the same files, unchanged, against the RTL. `test/demoboard.py` stands in for the RP2350's GPIO registers and pads, the project multiplexer and the SDK calls above. Each pin access takes 100 ns, faster than MicroPython can do it. The tests cover project selection, reset, the self-test, the UART example with sigrok on the pad, and stuck pads. They also fail if the board and the chip ever drive one pad to different levels.
+
+With `TT_SDK` set to an SDK checkout, `board_real_sdk` puts the SDK's own source between the driver and the pins:
+
+```sh
+git clone --recursive -b v3.1.3 https://github.com/TinyTapeout/tt-micropython-firmware
+cd test && TT_SDK=<checkout> make COCOTB_TEST_MODULES=test_demoboard_chip COCOTB_TEST_FILTER=real_sdk
+```
+
+This is a check to run by hand. CI skips it, because the SDK is not part of this repository.
+
+## 6. Open points
 
 - **Debug single-step and breakpoints:** not built yet (architecture.md 3.1).
 - **5 MHz SCK limit:** to be confirmed when gate-level timing of the synchronizer path is measured.
