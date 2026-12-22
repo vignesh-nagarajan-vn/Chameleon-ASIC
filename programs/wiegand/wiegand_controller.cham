@@ -1,0 +1,56 @@
+; Wiegand access controller: receives frames of up to 64 bits. Sealed list #22.
+; Pins: engine input 0 DATA0, input 1 DATA1, idle high.
+; One tick is 10 us. A frame ends when no pulse came for 25 ms (the longest
+; interval between two pulses is 20 ms).
+; RX words, three for each frame, last bit received in bit 0:
+;   the first 32 bits of a frame that has 32 or more, else 0;
+;   the other bits;
+;   the count in bits 6:0, and bit 15 for an error: both lines low at once
+;   for 50 us, or a line low for more than 25 ms.
+; Parity is left to the host, because the formats differ.
+; Config: OUT_RIGHT = 1, IN_RIGHT = 0, PUSH_BITS = 32, IN_BASE = 0.
+.program wiegand_controller
+    set x, 0x0303                       ; pattern: both lines high
+    set y, 2500
+    mov tmo, y
+    wait 1 pattern
+.wrap_target
+    set y, 0
+    mov isr, null
+    mov osr, isr
+    wait 0 pattern                      ; the first pulse
+    in pins, 1                          ; DATA0 is low for a 0
+    jmp count
+next:
+    wait 0 pattern timeout
+    in pins, 1                          ; at once: a pulse may be 20 us
+    jmp t, report                       ; no pulse: that was not a bit
+count:
+    jmp pin 0, good
+    jmp pin 1, good
+    or y, 0x8000                        ; both low
+good:
+    add y, 1
+    cmp y, 32
+    jmp !z, rise
+    mov osr, isr
+    mov isr, null
+rise:
+    wait 1 pattern timeout
+    jmp !t, next
+    or y, 0x8000                        ; stuck low
+    wait 1 pattern
+    in null, 1
+report:                                 ; ISR has one bit too many
+    st isr, [rest]
+    mov isr, osr
+    push block
+    ld osr, [rest]
+    out null, 1
+    mov isr, osr
+    push block
+    mov isr, y
+    push block
+.wrap
+rest:
+    .word 0
