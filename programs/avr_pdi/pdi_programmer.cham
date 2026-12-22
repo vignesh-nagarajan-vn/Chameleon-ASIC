@@ -1,0 +1,66 @@
+; AVR XMEGA Program and Debug Interface, programmer side (sealed list #33).
+; Written from the PDI chapter of Atmel's XMEGA manual, after the RTL freeze.
+; Pins: PDI_CLK (the target's RESET) engine pin 0 (side-set), PDI_DATA engine
+; pin 1 (out and in).
+; At the start DATA goes high for 8 us with CLK high, then CLK runs without a
+; break: the target enables PDI after 16 clocks. DATA changes as CLK falls and
+; is read as it rises.
+; Host words: bits 4:0 line bits to send - 1, bits 12:5 frames to receive
+; afterwards (0 to 254; 255 ends the session), bits 31:13 the line bits,
+; first bit in bit 13. A frame is 12 bits: start 0, 8 data bits LSB first,
+; even parity, two stop bits 1. End every word with a 1.
+; RX words: bits 7:0 data, 8 parity, 9 the first stop bit. 0xFFFFFFFF: no
+; start bit for 400 clocks; the rest of the answer is given up.
+; A full RX FIFO stretches CLK low.
+; One bit is 4 ticks: DIV = 3.75 (0x3C0) for 1 MHz.
+; Config: OUT_RIGHT = 1, IN_RIGHT = 1, PULL_BITS = 32, SIDE_BASE = 0,
+; OUT_BASE = 1, IN_BASE = 1.
+.program pdi_programmer
+.side_set 1
+    set pins, 2, 2          side 1
+    set pindirs, 3, 3       side 1 [31]
+    set x, 19               side 1
+enable:
+    nop                     side 0 [1]
+    jmp x--, enable         side 1 [1]
+.wrap_target
+idle:
+    nop                     side 0 [1]
+    jmp txe, idle           side 1 [1]
+    pull block              side 0
+    out y, 5                side 0
+    out x, 8                side 1 [1]
+send:
+    out pins, 1             side 0 [1]
+    jmp y--, send           side 1 [1]
+    jmp x--, turn           side 0 [1]
+    jmp idle                side 1 [1]
+turn:
+    set pindirs, 2, 0       side 1      ; release DATA in the first idle bit
+    cmp x, 254              side 1
+frame:
+    set y, 399              side 0
+    jmp z, off              side 0
+look:
+    jmp !pin 1, start       side 1
+    jmp y--, wait_low       side 1
+    mov isr, ~null          side 0      ; no answer
+    push block              side 0
+    jmp drive               side 1 [1]
+wait_low:
+    jmp look                side 0 [1]
+start:
+    set y, 9                side 1
+rbit:
+    nop                     side 0 [1]
+    in pins, 1              side 1
+    jmp y--, rbit           side 1
+    in null, 22             side 0      ; second stop bit
+    push block              side 0
+    jmp x--, frame          side 1 [1]
+drive:
+    set pindirs, 2, 2       side 0 [1]
+    nop                     side 1 [1]
+.wrap
+off:
+    halt                    side 1      ; CLK high and DATA free: PDI ends
