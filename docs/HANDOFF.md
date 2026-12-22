@@ -4,7 +4,9 @@ For an agent session that starts with no memory of this project. Written 2026-12
 
 ## Where It Stands
 
-**The sealed list is built and scored: 37 of 37 pass** at RTL and gate level ([prereg.md](prereg.md) section 6). None failed, none is unfinished. The parallel workers have stopped. Nothing is running.
+**The sealed list is built and scored: 37 of 37 pass** at RTL and gate level ([prereg.md](prereg.md) section 6). None failed, none is unfinished. The parallel workers have stopped.
+
+**Look at this first.** At 22:32 UTC the full check (`check.yaml`: formal, lockstep and all tests in one job) was still running on the scored commit ([51175648487](https://github.com/vignesh-nagarajan-vn/Chameleon-ASIC/actions/runs/51175648487)) and on the next one, which adds the cross tests ([51180539889](https://github.com/vignesh-nagarajan-vn/Chameleon-ASIC/actions/runs/51180539889)). Every RTL and gate-level chip test had already passed in the other two workflows. If a check is red, fix that before anything else. If the second one hits its limit of 120 minutes, split the job as in `test.yaml`.
 
 - **Hardware: finished and frozen.** Tag `rtl-freeze-2` on `4f2eff7`. `git diff rtl-freeze-2 -- hw src` must stay empty. Layout, timing, precheck, gate level, equivalence and IR drop are done ([evidence.md](evidence.md)).
 - **Firmware, model, proofs, demos, write-up, README, playground: done**, apart from what is listed below.
