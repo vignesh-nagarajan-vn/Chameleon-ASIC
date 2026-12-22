@@ -1,0 +1,40 @@
+; Digital caliper data port, reader side (sealed list #17). Written after the
+; RTL freeze.
+; Engine inputs: CLK 0, DATA 1. No outputs.
+; A packet starts after CLK was high for 2 ms. It has 24 rising edges with no
+; gap of 2 ms, and then CLK is high for 2 ms again.
+; RX words:
+;   0x00pppppp   the 24 bits, first bit in bit 0
+;   0xFFFFFFrr   the clock stopped early: 23 - n = ~word, for n bits received
+;   0xFFFF0000   more than 24 clocks
+; After an error the program waits for the next quiet time.
+; Config: IN_RIGHT = 1, IN_BASE = 1, DIV = 255 (0xFF00): one tick is 17 us.
+.program caliper_reader
+    set x, 118                ; 2 ms
+    mov tmo, x
+sync:
+    wait 1 pin 0
+    wait 0 pin 0 timeout
+    jmp !t, sync
+.wrap_target
+    set y, 23
+    mov isr, null
+    wait 0 pin 0              ; the first clock may take any time
+    jmp rise
+bitloop:
+    wait 0 pin 0 timeout
+    jmp t, error
+rise:
+    wait 1 pin 0 timeout
+    jmp t, error
+    in pins, 1
+    jmp y--, bitloop
+    wait 0 pin 0 timeout      ; a 25th clock is an error
+    jmp !t, error
+    in null, 8
+    push noblock
+.wrap
+error:
+    mov isr, ~y
+    push noblock
+    jmp sync

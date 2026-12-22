@@ -1,0 +1,70 @@
+; AVR XMEGA Program and Debug Interface, target side (sealed list #33): the
+; physical layer of the device. Checked against the PDI chapter of Atmel's XMEGA
+; AU manual. Written after the RTL freeze.
+; Engine inputs: PDI_CLK 0, PDI_DATA 1. PDI_DATA is also engine pin 1.
+; The link is on after 16 clocks with DATA high, and off when CLK stops for
+; 100 us.
+; Host words: 12 line bits in bits 11:0, first bit in bit 0: start 0, 8 data
+; bits LSB first, even parity, two stop bits 1. Queue the answer only when the
+; request is complete. Two queued words go out without a gap.
+; RX words: bits 7:0 data, 8 parity, 9 the first stop bit. 0x000 is a BREAK.
+; 0x400: link on. 0x800: link off.
+; DATA changes 0.2 us after CLK falls.
+; Config: OUT_RIGHT = 1, IN_RIGHT = 1, PULL_BITS = 32, OUT_BASE = 1,
+; IN_BASE = 1, DIV = 1.0.
+.program pdi_target
+    set x, 1500               ; 100 us
+    mov tmo, x
+    set pins, 2, 2
+disabled:
+    set y, 15
+en:
+    wait 1 edge 0 timeout
+    jmp t, disabled
+    jmp !pin 1, disabled
+    jmp y--, en
+    set x, 0x400
+    mov isr, x
+    push noblock
+.wrap_target
+idle:
+    jmp txe, listen
+send:
+    pull block
+    set y, 11
+    set pindirs, 2, 2         ; the latch is 1: one more idle bit
+sbit:
+    wait 0 edge 0 timeout
+    out pins, 1
+    jmp t, off
+    jmp y--, sbit
+    jmp txe, release
+    jmp send
+release:
+    wait 0 edge 0 timeout     ; the end of the last stop bit
+    set pindirs, 2, 0
+listen:
+    wait 1 edge 0 timeout
+    jmp t, off
+    jmp pin 1, idle
+    set y, 9
+rbit:
+    wait 1 edge 0 timeout
+    jmp t, off
+    in pins, 1
+    jmp y--, rbit
+    in null, 22
+    push noblock
+    jmp pin 1, idle
+low:                          ; BREAK: wait for the line to go high
+    wait 1 edge 0 timeout
+    jmp t, off
+    jmp !pin 1, low
+.wrap
+off:
+    set pindirs, 2, 0
+    set pins, 2, 2
+    set x, 0x800
+    mov isr, x
+    push noblock
+    jmp disabled

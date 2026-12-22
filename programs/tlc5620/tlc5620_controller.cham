@@ -1,0 +1,37 @@
+; TLC5620 quad DAC, controller side (sealed list #9). Checked against
+; the Texas Instruments TLC5620C datasheet. Written after the RTL freeze.
+; Pins: CLK engine pin 0 (side-set), DATA 1, LOAD 2, LDAC 3, all driven.
+; The DAC takes DATA on each falling CLK edge, 11 bits, MSB first:
+; A1 A0 RNG D7..D0. LOAD low moves them to the selected register. While LDAC
+; is low the output follows at once, else it waits for LDAC to go low.
+; Host words, 16 bits: bit 15 LDAC level during the frame, bits 14:4 the 11
+; command bits, bit 3 = 1 pulses LDAC low after LOAD (with bit 15 = 1).
+; One tick is a quarter of a CLK period. DATA changes with the rising edge
+; and is stable for two ticks on each side of the falling edge.
+; Config: OUT_RIGHT = 0, PULL_BITS = 16, SIDE_BASE = 0, OUT_BASE = 1.
+.program tlc5620_controller
+.side_set 1
+    set pins, 0b1100, 0b1100 side 0  ; LOAD and LDAC high, CLK low
+    set pindirs, 15, 15     side 0
+.wrap_target
+    pull block              side 0
+    out x, 1                side 0
+    jmp !x, low             side 0
+    set pins, 8, 8          side 0
+    jmp shift               side 0
+low:
+    set pins, 8, 0          side 0
+shift:
+    set x, 10               side 0
+bitloop:
+    out pins, 1             side 1 [1]
+    jmp x--, bitloop        side 0 [1]
+    set pins, 4, 0          side 0 [1]  ; LOAD low for 2 ticks
+    set pins, 4, 4          side 0
+    out x, 1                side 0
+    jmp !x, done            side 0
+    set pins, 8, 0          side 0 [1]  ; LDAC low for 2 ticks
+    set pins, 8, 8          side 0
+done:
+    nop                     side 0
+.wrap

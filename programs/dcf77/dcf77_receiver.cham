@@ -1,0 +1,58 @@
+; DCF77 time code, receiver side (sealed list #25). Checked
+; against the time code page of PTB. Written after the RTL freeze.
+; Engine input 0: the pulse signal, high while the carrier is reduced.
+; A line that stays low for 1.35 s after a pulse marks the end of a minute. A
+; pulse is read 148 ms after its start: high is a 1. A pulse that is over
+; after 40 ms is noise.
+; RX words, two at the end of every minute after the first mark:
+;   first:  bits 26:0 seconds 32 to 58; bits 31:27: 27 for a minute with 59
+;           pulses, 28 with 60 pulses (leap second), 0 for any other count
+;           or a line that stayed high: do not use the minute
+;   second: seconds 0 to 31, second 0 in bit 0
+; One tick is 4 ms.
+; Config: IN_RIGHT = 1, IN_BASE = 0, DIV = 60000 (0xEA6000).
+.program dcf77_receiver
+    set x, 337                ; 1.35 s
+    mov tmo, x
+sync:
+    wait 0 pin 0
+    wait 1 pin 0 timeout
+    jmp !t, sync
+.wrap_target
+minute:
+    set y, 0                  ; pulses in this minute
+    wait 1 pin 0
+pulse:
+    nop [8]
+    jmp !pin 0, next          ; 40 ms after the edge: too short
+    cmp y, 59 [24]
+    jmp z, count              ; the pulse of a leap second carries no data
+    in pins, 1
+count:
+    add y, 1
+    cmp y, 32
+    jmp !z, next
+    mov osr, isr              ; seconds 0 to 31
+next:
+    wait 0 pin 0 timeout
+    jmp t, stuck
+    wait 1 pin 0 timeout
+    jmp !t, pulse
+    cmp y, 59                 ; the minute is over
+    jmp z, report
+    cmp y, 60
+    jmp z, report
+    set y, 0
+report:
+    in y, 5
+    push block
+    mov isr, osr
+    push block
+.wrap
+stuck:
+    set y, 0
+    in y, 5
+    push block
+    mov isr, osr
+    push block
+    jmp sync

@@ -1,0 +1,38 @@
+; Digital caliper data port, instrument side (sealed list #17): sends its
+; reading again and again, as a caliper does. Written after the RTL freeze.
+; Pins: CLK engine pin 0 (side-set), DATA engine pin 1. Both idle high.
+; A packet is 24 clocks in six groups of four, LSB first. DATA changes as CLK
+; falls and is read on the rising edge.
+; Host words: bits 23:0 the packet, bits 31:24 the quiet time after it in
+; units of 256 ticks. The last word repeats until the host queues a new one.
+; One tick is 17 us: CLK is low 136 us and high 136 us, and high for 476 us
+; between groups.
+; Config: OUT_RIGHT = 1, PULL_BITS = 32, SIDE_BASE = 0, OUT_BASE = 1,
+; DIV = 255 (0xFF00).
+.program caliper
+.side_set 1
+    set pins, 3, 3          side 1
+    set pindirs, 3, 3       side 1
+    set x, 768              side 1
+    wait ticks              side 1      ; 13 ms: no reader takes the start-up
+    pull block              side 1      ; edge for a bit of the first packet
+.wrap_target
+fresh:
+    mov isr, osr            side 1      ; keep the word for repeats
+packet:
+    set y, 5                side 1
+group:
+    set x, 3                side 1
+bitloop:
+    out pins, 1             side 0 [7]
+    jmp x--, bitloop        side 1 [7]
+    jmp y--, group          side 1 [18]
+    out x, 8                side 1
+    set pins, 2, 2          side 1
+    shl x, 8                side 1
+    wait ticks              side 1
+    pull noblock            side 1
+    jmp !osre, fresh        side 1
+    mov osr, isr            side 1
+    jmp packet              side 1
+.wrap

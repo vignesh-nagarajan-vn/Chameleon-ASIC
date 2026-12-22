@@ -52,7 +52,7 @@ COCOTB_TEST_MODULES = test,test_uart_rx_chip,test_spi_controller_chip,test_spi_t
 # Sealed-list protocols (docs/prereg.md), in list order, same format. They run
 # at RTL with the others. At gate level they run in blind.yaml, one job per
 # module, because the gds workflow runs its tests in series and has 6 hours.
-BLIND_TEST_MODULES = test_onewire_link_chip,test_sdcard_sd_chip,test_swim_chip,test_dali_chip
+BLIND_TEST_MODULES = test_tlc5620_chip,test_caliper_chip,test_dcf77_chip,test_avr_pdi_chip
 comma := ,
 ifneq ($(GATES),yes)
 ifneq ($(strip $(BLIND_TEST_MODULES)),)

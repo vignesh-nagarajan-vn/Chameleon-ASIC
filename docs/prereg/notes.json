@@ -1,6 +1,6 @@
 {
-  "onewire_link": {"roles": "controller"},
-  "sdcard_sd": {"roles": "host (CMD line)"},
-  "swim": {"roles": "debugger (activation sequence tested at 6.25 times the nominal rate)"},
-  "dali": {"roles": "control device, control gear (tested at 64 times the nominal rate)"}
+  "tlc5620": {"roles": "controller and DAC (device side), 1 MHz CLK"},
+  "caliper": {"roles": "caliper and reader; tested at 200 times the nominal rate"},
+  "dcf77": {"roles": "time source and receiver; tested at 60000 times the nominal rate"},
+  "avr_pdi": {"roles": "programmer, and target physical layer; 1 MHz"}
 }
