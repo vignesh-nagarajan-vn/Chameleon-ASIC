@@ -1097,12 +1097,12 @@ Docs and tools:
 - [x] Verification write-up with the section 7.2 numbers
 - [ ] Blind protocol challenge evidence: both freeze tags, the sealed list and its opening, later commits
 - [x] AI usage section in the write-up, saying which decisions the owner made and which were delegated
-- [ ] Figure set F1 to F13 (section 11)
-- [ ] Browser playground live on Pages
+- [ ] Figure set F1 to F13 (section 11). Only F13 (capture and replay waveform) is missing, 2026-12-22
+- [x] Browser playground live on Pages (answers on 2026-12-22)
 
 Shipping:
 
-- [ ] GitHub Pages on (owner, by Dec 28), `viewer` job re-enabled
+- [x] GitHub Pages on. The `viewer` job stays disabled: it would replace the playground
 - [x] Repo public (since 2026-12-20)
 - [ ] Submitted through Jane Street's form, confirmation saved
 - [ ] Sent once the form is posted and no later than 2027-01-16, ahead of the 2027-01-18 AoE deadline
