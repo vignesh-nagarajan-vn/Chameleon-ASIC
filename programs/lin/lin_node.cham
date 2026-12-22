@@ -1,0 +1,208 @@
+; LIN node, ISO 17987: commander task and responder task in one program.
+; Pins: TXD engine pin 0, RXD input 0, both 1 = recessive, as on a LIN
+; transceiver. One tick is 1/64 bit.
+; Response table, 64 words at 0x300, index = frame ID 5:0 (0 = ignore):
+;   7:0 protected ID, 11:8 data bytes (1 to 8), 12 this node sends the data,
+;   13 classic checksum (data only), 25:16 address of the data buffer.
+; Buffers hold one byte per word. TX FIFO word: a protected ID whose header
+; the commander task sends now. RX FIFO word after every frame in the table:
+;   7:0 protected ID, 11:8 result: 0 done, 1 no or incomplete response,
+;   2 checksum, 3 framing, 4 bit error while sending, 5 ID parity, 6 sync.
+; Config: OUT_RIGHT = 1, IN_RIGHT = 1, OUT_BASE = 0, IN_BASE = 0.
+.program lin_node
+    set pins, 1, 1
+    set pindirs, 1, 1
+idle:
+    jmp !pin 0, low
+    jmp txe, idle
+    pull block                ; commander: send a header
+    mov y, osr
+    and y, 0xff
+    st y, [pid]
+    set x, 2304
+    mov tmo, x
+    set pins, 1, 0            ; break: 13 bits and a few ticks
+    set x, 832
+    wait ticks
+    set pins, 1, 1 [31]       ; delimiter: 1 bit
+    set y, 0x155 [31]
+    call send_byte
+    jmp !z, bit_error
+    ld y, [pid]
+    or y, 0x100
+    call send_byte
+    jmp !z, bit_error
+    jmp got_pid               ; then the responder task, as for any node
+
+low:                          ; low in the idle state: 11 bits make a break
+    set x, 704
+low_more:
+    mov tmo, x
+    wait 1 pin 0 timeout
+    jmp !t, idle
+    set y, 0
+    st y, [pid]
+    wait 1 pin 0              ; the delimiter
+    set x, 2304               ; from here on: 36 bits without a start bit
+    mov tmo, x                ; is a timeout
+    call recv_byte
+    set x, 6
+    jmp t, report
+    cmp y, 0x155
+    jmp !z, report
+    call recv_byte
+    jmp t, report
+got_pid:                      ; Y = 0x100 + protected ID
+    cmp y, 0x100
+    jmp !c, framing
+    mov osr, y
+    and y, 0xff
+    st y, [pid]
+    and y, 0x3f
+    ld xy, [y + 0x300]        ; X = table word 15:0, Y = buffer address
+    jmp !x, idle              ; not for this node
+    st y, [ptr]
+    mov y, osr
+    xor y, x
+    and y, 0xff
+    jmp !z, parity
+    mov y, x
+    shr y, 8
+    and y, 15
+    mov osr, x
+    ld x, [ptr]
+    add y, x
+    st y, [end]
+    mov x, osr
+    ld y, [pid]
+    shr x, 13                 ; C = send, bit 0 = classic checksum
+    jmp !x, enhanced
+    set y, 0
+enhanced:
+    st y, [sum]
+    jmp c, send
+    ld x, [ptr]
+    mov osr, x
+receive:
+    call recv_byte
+    jmp t, no_response
+    cmp y, 0x100
+    jmp !c, framing
+    and y, 0xff
+    mov x, osr
+    st y, [x++]
+    mov osr, x
+    ld x, [sum]
+    add x, y
+    st x, [sum]
+    mov x, osr
+    ld y, [end]
+    jmp x!=y, receive
+    call recv_byte            ; checksum
+    jmp t, no_response
+    cmp y, 0x100
+    jmp !c, framing
+    and y, 0xff
+    ld x, [sum]
+    add x, y
+    call fold
+    cmp x, 0xff
+    jmp z, done
+    set x, 2
+    jmp report
+
+send:
+    ld x, [ptr]
+    ld y, [x++]
+    st x, [ptr]
+    and y, 0xff
+    ld x, [sum]
+    add x, y
+    st x, [sum]
+    or y, 0x100
+    call send_byte
+    jmp !z, bit_error
+    ld x, [ptr]
+    ld y, [end]
+    jmp x!=y, send
+    ld x, [sum]
+    call fold
+    xor x, 0xff
+    mov y, x
+    or y, 0x100
+    call send_byte
+    jmp !z, bit_error
+done:
+    set x, 0
+report:                       ; X = result
+    ld y, [pid]
+    shl x, 8
+    or x, y
+    mov isr, x
+    push noblock
+    jmp idle
+no_response:
+    set x, 1
+    jmp report
+bit_error:
+    set x, 4
+    jmp report
+parity:
+    set x, 5
+    jmp report
+framing:
+    set x, 96                 ; all bits low: 1.5 more make it a break
+    jmp !y, low_more
+    set x, 3
+    jmp report
+
+; Sum with end-around carry: X = X mod 255, 255 for a multiple.
+fold:
+    mov y, x
+    shr y, 8
+    and x, 0xff
+    add x, y
+    mov y, x
+    shr y, 8
+    and x, 0xff
+    add x, y
+    ret
+
+; Send Y = 0x100 + byte: start bit, 8 bits LSB first and the stop bit. RXD
+; is sampled in the middle of each. Z = 1 if every bit came back as sent.
+send_byte:
+    mov osr, y
+    set pins, 1, 0 [31]
+    nop [30]
+    set x, 8
+send_bit:
+    out pins, 1 [31]
+    in pins, 1 [30]
+    jmp x--, send_bit
+    in null, 23
+    mov x, isr
+    cmp x, y
+    ret
+
+; Wait for a byte. T = 1: none began in time. Else Y = byte + 0x100 if the
+; stop bit was high. Returns 4 ticks after the middle of the stop bit.
+recv_byte:
+    wait 0 pin 0 timeout
+    ret t
+    nop [29]
+    jmp pin 0, recv_byte      ; shorter than half a bit: noise
+    set x, 7 [31]
+    nop [30]
+recv_bit:
+    in pins, 1 [31]
+    nop [30]
+    jmp x--, recv_bit
+    in pins, 1                ; stop bit
+    in null, 23
+    mov y, isr
+    ret
+
+pid: .word 0
+ptr: .word 0
+end: .word 0
+sum: .word 0

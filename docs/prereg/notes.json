@@ -1,5 +1,8 @@
 {
   "i2s": {
     "roles": "controller and target, both full duplex"
+  },
+  "lin": {
+    "roles": "commander and responder; tested at 12 times the nominal rate"
   }
 }
