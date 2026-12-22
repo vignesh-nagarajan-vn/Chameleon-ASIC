@@ -780,12 +780,73 @@ def test_dpll_edge_window():
             assert rx_idle_back(ldiv, k) == back, (hex(ldiv), k)
 
 
-def test_dpll_idle_count_starts_at_zero():
-    # V-32: the idle count resets to 0 (the spec says 255), so RX_IDLE is 0
-    # after reset until IDLE_BITS periods pass.
-    r = Rig(RX_EN, ldiv=0x400, ctrl=3 << 16)
-    r.run(1)
-    assert not (r.status[-1] >> RX_IDLE) & 1
+def test_idle_count_resets_to_255_and_the_line_to_idle():
+    # V-49 (replaces V-32): the RTL resets the idle count to 255 and the
+    # previous line value to 1. A line high after reset is no edge, so
+    # RX_IDLE is 1 even with IDLE_BITS 200. A line low after reset is an
+    # edge in clock 0 (RX still off), which clears the count: with LDIV
+    # 3.0 and IDLE_BITS 3, RX_IDLE comes back after clock 7 (periods end in
+    # 1, 4 and 7). V-32 measured the second case only.
+    high = Rig(RX_EN, ldiv=0x300, ctrl=200 << 16)
+    high.run(20, rx=lambda: (1, 0))
+    assert all((st >> RX_IDLE) & 1 for st in high.status)
+    low = Rig(RX_EN, ldiv=0x300, ctrl=3 << 16)
+    low.run(10)
+    assert [(st >> RX_IDLE) & 1 for st in low.status] == [0] * 7 + [1] * 3
+
+
+def rx_idle_after_rx_off(off, on, k, clocks=60):
+    """LDIV 3.0, IDLE_BITS k, RX on from clock 1, a used edge in clock 10
+    (periods then end in 13, 16, 19, 22, ...). MODE writes turn RX off at
+    the end of clock `off` and on at the end of clock `on`. Returns the
+    first clock after which RX_IDLE is 1 again."""
+    r = Rig(RX_EN, ldiv=0x300, ctrl=k << 16)
+    for c in range(clocks):
+        if c == off:
+            r.lane.write_mode(0)
+        if c == on:
+            r.lane.write_mode(RX_EN)
+        r.step(1 if c >= 10 else 0, 0)
+        if c > 10 and (r.status[-1] >> RX_IDLE) & 1:
+            return c
+    return None
+
+
+def test_rx_off_restarts_the_dpll_phase():
+    # V-49: while RX is off the DPLL phase restarts, so the first clock with
+    # RX on ends a period, and the idle count counts it. The model first
+    # held the phase (lockstep core, seed 1, scenario 9, clock 4023).
+    # Measured on the RTL: the clocks after which the count reaches k.
+    measured = {
+        (20, 21): [13, 16, 19, 22, 25, 28],
+        (21, 22): [13, 16, 19, 23, 26, 29],
+        (19, 20): [13, 16, 19, 21, 24, 27],
+        (20, 30): [13, 16, 19, 31, 34, 37],
+    }
+    for (off, on), back in measured.items():
+        got = [rx_idle_after_rx_off(off, on, k) for k in range(1, 7)]
+        assert got == back, (off, on, got)
+
+
+def test_edge_with_rx_off_clears_the_idle_count():
+    # V-49: an edge while RX is off still clears the idle count. LDIV 3.0,
+    # RX off from clock 21 to 28, the line falls in clock 24. Measured on
+    # the RTL, RX_IDLE after clocks 18 to 39 for IDLE_BITS 1, 2 and 3.
+    measured = {
+        1: '1111110000011111111111',
+        2: '1111110000000011111111',
+        3: '0111110000000000011111',
+    }
+    for k, want in measured.items():
+        r = Rig(RX_EN, ldiv=0x300, ctrl=k << 16)
+        for c in range(40):
+            if c == 20:
+                r.lane.write_mode(0)
+            if c == 28:
+                r.lane.write_mode(RX_EN)
+            r.step(1 if 10 <= c < 24 else 0, 0)
+        got = ''.join(str((st >> RX_IDLE) & 1) for st in r.status[18:40])
+        assert got == want, (k, got)
 
 
 def test_rx_arm_drops_the_bit_of_its_clock():

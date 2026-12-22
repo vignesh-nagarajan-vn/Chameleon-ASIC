@@ -137,11 +137,14 @@ class Lane:
         self.stuff_err = False
         self.rxbuf = []        # first received bit at index 0
         self.dp_acc = 0        # DPLL accumulator (see _rx_clock)
-        self.prev_d = 0        # previous clock's RX line value
-        # RX bit periods since the last edge. The RTL resets it to 0, not
-        # 255 as architecture.md 4.5 says (V-32): RX_IDLE is 0 after reset
-        # when IDLE_BITS is not 0, until IDLE_BITS periods have passed.
-        self.idle_cnt = 0
+        # Previous clock's RX line value. It resets to 1, the idle level, so
+        # a line that is low after reset is an edge (V-49).
+        self.prev_d = 1
+        # RX bit periods since the last edge, saturating at 255. It resets
+        # to 255 as architecture.md 4.5 first said, so RX_IDLE is 1 after
+        # reset until an edge. V-32 measured 0 because its line was low
+        # after reset, and that edge cleared the count (V-49).
+        self.idle_cnt = 255
         self.prev_sample = 0   # NRZI decoder
         self.man_have = False  # Manchester decoder: a first half is held
         self.man_first = 0
@@ -471,6 +474,12 @@ class Lane:
         edge = d != self.prev_d
         self.prev_d = d
         if not self.m(M_RX_EN):
+            # RX off (V-49, measured on the RTL): an edge still clears the
+            # idle count, and the DPLL phase restarts, so the first clock
+            # with RX on ends a period, which the idle count counts.
+            if edge:
+                self.idle_cnt = 0
+            self.dp_acc = 0
             return
         div = max(self.ldiv, LDIV_MIN)
         sample = None
