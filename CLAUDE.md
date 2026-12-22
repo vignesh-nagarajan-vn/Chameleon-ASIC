@@ -11,7 +11,7 @@ AI builds, the owner decides. Claude Code writes all RTL, tools, tests and docs.
 
 [docs/PLAN.md](docs/PLAN.md) is the single source of truth: architecture, ISA draft, verification plan, schedule, risks and the decision log. Read its Status (section 16) and Decision log (section 14) before any task. Decided items are binding; do not reopen one without new evidence.
 
-**Current state:** hardware frozen at commit `4f2eff7` (2026-12-22, D-39). Tag `rtl-freeze-2` belongs on that commit; the owner pushes it, because a cloud session may push branches only. ISA v1.4 with fix B-02; the chip (`hw/src/chip.ml`) has four engines, two lanes, host SPI, register map, pin crossbar and the program SRAM. `hw/` and `src/` change only for logged bugs, and only in a session that has not seen the sealed protocol list. Work left: open the sealed list and build its 37 protocols in firmware, then the final read of the write-up and the video. Everything must be submission-ready by **Dec 31**; January is grace time. The thesis to lead with: a chip judged by software it did not write, built by AI agents that check each other. Headline demos H1 (Linux enumerates Chameleon over USB), H2 (GDB through Chameleon's JTAG) and H3 (the Hardcaml chip in the browser at vigneshnagarajan.me/Chameleon-ASIC/) all work. Read PLAN sections 14 (D-29 to D-39) and 16 first.
+**Current state:** hardware frozen (tag `rtl-freeze-2` on `4f2eff7`, 2026-12-22, D-39). ISA v1.4 with fix B-02; the chip (`hw/src/chip.ml`) has four engines, two lanes, host SPI, register map, pin crossbar and the program SRAM. `hw/` and `src/` change only for logged bugs, and only in a session that has not seen the sealed protocol list. Work left: open the sealed list and build its 37 protocols in firmware, then the final read of the write-up and the video. Everything must be submission-ready by **Dec 31**; January is grace time. The thesis to lead with: a chip judged by software it did not write, built by AI agents that check each other. Headline demos H1 (Linux enumerates Chameleon over USB), H2 (GDB through Chameleon's JTAG) and H3 (the Hardcaml chip in the browser at vigneshnagarajan.me/Chameleon-ASIC/) all work. Read PLAN sections 14 (D-29 to D-39) and 16 first.
 
 ## Vocabulary
 
@@ -93,6 +93,7 @@ Scripts:
 | `scripts/setup_wsl.sh` | One-time toolchain install without sudo (D-17) |
 | `scripts/rates.py` | The highest rate at which each program passes its chip test; writes `docs/rates.md` |
 | `scripts/lane_matrix.py` | Which lane features each program uses; writes `docs/lane-matrix.md` |
+| `scripts/blind_score.py` | Applies the pass criteria of `docs/prereg.md` to CI results and writes its section 6. `--fetch` reads CI |
 | `scripts/gl.sh` | Gate-level simulation of the last hardened netlist |
 | `scripts/precheck.sh` | Tiny Tapeout precheck on the last local harden (KLayout venv, magic through udocker) |
 | `scripts/mutate.py` | Mutation testing: one operator change at a time in the engine block, killed or not by lockstep; report in `docs/mutation.md` |

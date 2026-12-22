@@ -1,6 +1,6 @@
 # Preregistered protocols (blind challenge v2)
 
-**Status: sealed on 2026-12-20. Not opened.** Decision D-31 in [PLAN.md](PLAN.md) section 14.
+**Status: sealed on 2026-12-20. Not opened.** Decision D-31 in [PLAN.md](PLAN.md) section 14. The hardware was frozen on 2026-12-22 (tag `rtl-freeze-2`).
 
 Chameleon's first judging criterion is flexibility: protocols the chip was not designed for. Protocols added after a freeze show this only if nobody picked them because the chip already handled them. This page fixes the method before the list is known to the RTL. A list of protocols was drawn by a written rule, sealed with a hash committed here, and will be opened only after the hardware is frozen again. Every protocol on it is then attempted in order and reported, passed or failed.
 
@@ -53,6 +53,11 @@ A protocol passes when all of these are in the repository, on top of the frozen 
 4. **Negative control.** The same test corrupts the waveform or the data on purpose (a flipped bit, a bad checksum, a timing violation) and checks that the decoder or the test's own check reports it. A check that cannot fail does not count.
 5. **No hardware change.** `git diff rtl-freeze-2 -- hw src` is empty except for logged bug fixes (B-xx in `docs/ai-log.md`) that do not exist for this protocol's sake.
 
+**Clarified on 2026-12-22, before the opening (D-40).** Nothing above is relaxed.
+
+- The gate-level runs of these protocols use the [blind workflow](../.github/workflows/blind.yaml), one job per protocol, on the netlist that the `gds` workflow made from the tagged commit. The `gds` job itself runs its tests one after the other and stops at six hours, which 37 more protocols would pass.
+- [blind_score.py](../scripts/blind_score.py) applies the criteria to the CI results and writes section 6. Nobody types a result. No test may be skipped at either level.
+
 Protocols are attempted in list order. A protocol that cannot pass is recorded as failed with the reason (for example, a decoder bug confirmed against the specification, or a chip limit) and the next one is started. Nothing is removed from the list. The result table goes in section 6 and in the write-up, with the count of passes out of 37.
 
 ## 5. The seal
@@ -77,4 +82,6 @@ Both must print the hash above. The file uses LF line endings and no byte-order 
 
 ## 6. Results
 
+<!-- blind_score.py: begin -->
 Empty until the opening.
+<!-- blind_score.py: end -->

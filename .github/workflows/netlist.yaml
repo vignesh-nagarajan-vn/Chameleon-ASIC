@@ -54,9 +54,10 @@ jobs:
         # are 255 ms and 20 ms of line time, and a minute covers about 0.1 ms.
         run: |
           python3 - >> "$GITHUB_OUTPUT" <<'EOF'
-          import json, re
-          text = open('test/Makefile').read()
-          names = re.search(r'^COCOTB_TEST_MODULES\s*=\s*(\S+)', text, re.M)[1].split(',')
+          import json, sys
+          sys.path.insert(0, 'scripts')
+          import chip_modules
+          names = chip_modules.base(open('test/Makefile').read())
           names = [n for n in names if n not in ('test_demoboard_chip', 'test_tables_chip')]
           print('modules=' + json.dumps(names))
           print('pdk=' + json.load(open('sub/tt_submission/pdk.json'))['PDK_VERSION'])

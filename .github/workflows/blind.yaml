@@ -1,0 +1,119 @@
+name: blind gate level
+
+# The sealed-list protocols (docs/prereg.md) at gate level: their chip tests
+# on the netlist of the frozen commit, one job per module, without delays.
+# The netlist comes from the gds run on the commit tagged rtl-freeze-2, and
+# the run stops if hw/ or src/ differ from that tag.
+on:
+  workflow_dispatch:
+    inputs:
+      modules:
+        description: Test modules, comma separated (empty for all)
+        default: ''
+
+permissions:
+  contents: read
+  actions: read
+
+defaults:
+  run:
+    shell: bash
+
+jobs:
+  layout:
+    runs-on: ubuntu-24.04
+    outputs:
+      modules: ${{ steps.pick.outputs.modules }}
+      pdk: ${{ steps.pick.outputs.pdk }}
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          fetch-depth: 0
+      - name: Get the netlist of the frozen commit
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          git diff --exit-code --stat rtl-freeze-2 -- hw src
+          frozen=$(git rev-parse 'rtl-freeze-2^{commit}')
+          run=$(gh api "repos/$GITHUB_REPOSITORY/actions/workflows/gds.yaml/runs?head_sha=$frozen&status=success" \
+            --jq '.workflow_runs[0].id // empty')
+          test -n "$run" || { echo "no finished gds run on $frozen"; exit 1; }
+          gh run download "$run" -n GDS_logs -D logs
+          gh run download "$run" -n tt_submission -D sub
+          cmp src/chameleon.v sub/src/chameleon.v
+          mkdir out
+          cp logs/runs/wokwi/final/nl/tt_um_vignesh_nagarajan_vn_chameleon.nl.v out/gate_level_netlist.v
+          { echo "gds run $run"; sha256sum out/gate_level_netlist.v; } | tee out/source.txt >> "$GITHUB_STEP_SUMMARY"
+      - id: pick
+        env:
+          MODULES: ${{ inputs.modules }}
+        run: |
+          python3 - >> "$GITHUB_OUTPUT" <<'EOF'
+          import json, os, sys
+          sys.path.insert(0, 'scripts')
+          import chip_modules
+          names = chip_modules.blind(open('test/Makefile').read())
+          want = [m.strip() for m in os.environ['MODULES'].split(',') if m.strip()]
+          unknown = set(want) - set(names)
+          if unknown or not names:
+              sys.exit(f'not in BLIND_TEST_MODULES: {sorted(unknown)}' if unknown
+                       else 'BLIND_TEST_MODULES is empty')
+          print('modules=' + json.dumps(want or names))
+          print('pdk=' + json.load(open('sub/tt_submission/pdk.json'))['PDK_VERSION'])
+          EOF
+      - uses: actions/upload-artifact@v7
+        with:
+          name: netlist
+          path: out/
+
+  gates:
+    needs: layout
+    runs-on: ubuntu-24.04
+    timeout-minutes: 350
+    strategy:
+      fail-fast: false
+      matrix:
+        module: ${{ fromJSON(needs.layout.outputs.modules) }}
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-python@v7
+        with:
+          python-version: '3.11'
+      - uses: actions/download-artifact@v7
+        with:
+          name: netlist
+          path: netlist
+      - run: |
+          sudo apt-get update -q && sudo apt-get install -y -q iverilog
+          pip install -q -r test/requirements.txt ciel
+          ciel enable --pdk-root "$HOME/pdk" --pdk-family ihp-sg13cmos5l ${{ needs.layout.outputs.pdk }}
+          cp netlist/gate_level_netlist.v test/
+      - name: Chip tests on the frozen netlist
+        env:
+          MODULE: ${{ matrix.module }}
+        run: |
+          cd test
+          make -s GATES=yes FST=-none PDK_ROOT="$HOME/pdk" COCOTB_TEST_MODULES="$MODULE" \
+            COCOTB_RESULTS_FILE="$MODULE.xml" 2>&1 | tail -60
+          python -m cocotb_tools.check_results "$MODULE.xml"
+      - uses: actions/upload-artifact@v7
+        if: always()
+        with:
+          name: gates-${{ matrix.module }}
+          path: test/${{ matrix.module }}.xml
+
+  summary:
+    needs: gates
+    if: always() && needs.gates.result != 'skipped'
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/download-artifact@v7
+        with:
+          pattern: '{netlist,gates-*}'
+          merge-multiple: true
+          path: all
+      - run: rm -f all/gate_level_netlist.v && ls all | tee -a "$GITHUB_STEP_SUMMARY"
+      - uses: actions/upload-artifact@v7
+        with:
+          name: blind-gates
+          path: all/

@@ -64,7 +64,7 @@ A protocol picked after a freeze can still be picked because it is easy. For the
 
 <!-- interactive: sealed-list -->
 
-After the second freeze (tag `rtl-freeze-2`) the list is committed byte for byte, so anyone can check it against the hash. Protocols are then attempted in list order. One passes only with a program, a chip test at RTL and gate level, a sigrok decode of the chip's pins, and a check that must fail. One that cannot pass is recorded as failed, with the reason.
+After the second freeze (tag `rtl-freeze-2`) the list is committed byte for byte, so anyone can check it against the hash. Protocols are then attempted in list order. One passes only with a program, a chip test at RTL and gate level, a sigrok decode of the chip's pins, and a check that must fail. One that cannot pass is recorded as failed, with the reason. A script applies these rules to the CI results and writes the table. It was committed before the list was opened.
 
 **Results so far: the list has not been opened.** This paragraph becomes the result table, with failures included.
 
@@ -171,7 +171,7 @@ One agent wrote the RTL. A second wrote the ISA tables, assembler, golden model 
 | Golden model | ISA semantics, written from the specification only | Over 370 Python tests (`tools/tests/`); each ISA v1.4 rule has a test that fails when the rule is reverted (15 reverts checked) |
 | Lockstep | The RTL engine block, and the engine core with both lanes, against the model on every output and every clock | Directed tests, and random programs with lane instructions and lane-to-lane USB and UART links (`test/lockstep/`). The long runs compared 20.5 million clocks over 16 seeds with no mismatch; a nightly run takes new seeds |
 | Formal | FIFO against a shadow queue; engine time slices, event flags, lane commands, `LD` and `ST` timing; lane CRC against a reference at widths 5, 8 and 16; stuffing, NRZI and Manchester round trips; every crossbar route, filter and select; the host SPI frame decoder | 39 SymbiYosys tasks: 10 unbounded proofs, 24 bounded checks and 5 covers, each confirmed to fail on a deliberately broken property (`formal/`) |
-| Chip tests | The full chip through its pins, with the SRAM model and a Python SPI host | 94 cocotb tests (`test/`), including sweeps of every crossbar route and filter, every host register group, both lanes in all four line codes, every row of the lookup tables in the RTL, and the demo-board driver. Together they reach every line of the RTL |
+| Chip tests | The full chip through its pins, with the SRAM model and a Python SPI host | 95 cocotb tests (`test/`), including sweeps of every crossbar route and filter, every host register group, both lanes in all four line codes, every row of the lookup tables in the RTL, and the demo-board driver. Together they reach every line of the RTL |
 | Outside judges | sigrok decoders, the Linux USB stack, OpenOCD and GDB | Section 3 |
 | Gate level | The chip tests on the routed netlist | 59 of 59 without delays, and 60 of 60 with slow-corner delays; the longest tests run on the RTL only |
 | Mutation | One operator changed at a time in the generated engine block, and in the engine core with both lanes, run against lockstep | Core with lanes: 148 of 150 killed, the other 2 proven equivalent. Engine block: 45 of 48 that can be killed; the RTL expect tests catch the other 3 |

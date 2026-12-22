@@ -4,7 +4,7 @@
 
 One job per cocotb chip test module (one per test for the slowest modules),
 one per lockstep top, one per formal task, and one each for the Python
-tests, the H1 tests, the Verilator lint and the evidence page. Every job has its own results
+tests, the H1 tests, the Verilator lint, the evidence page and the sealed-list table. Every job has its own results
 file, log and work directory in .check/, so none can read another's result.
 The checks are the ones the serial scripts run (scripts/lockstep.sh,
 scripts/formal.sh, test/Makefile). Waveform dumps are off here (vvp -none):
@@ -23,6 +23,8 @@ import time
 import xml.etree.ElementTree as ET
 from concurrent.futures import ThreadPoolExecutor, as_completed
 
+import chip_modules
+
 ROOT = os.environ.get('CHAMELEON') or os.getcwd()
 OUT = os.path.join(ROOT, '.check')
 TOP = 'tt_um_vignesh_nagarajan_vn_chameleon'
@@ -38,7 +40,7 @@ SPLIT = ('test_crossbar_sweep_chip', 'test_eth10_chip', 'test_eth10_rx_chip')
 
 def modules():
     text = open(os.path.join(ROOT, 'test', 'Makefile')).read()
-    return re.search(r'^COCOTB_TEST_MODULES\s*=\s*(\S+)', text, re.M)[1].split(',')
+    return chip_modules.base(text) + chip_modules.blind(text)
 
 
 def cocotb_job(name, cwd, build, make_args, env=None):
@@ -53,7 +55,8 @@ def jobs(ocaml):
         'verilator', '--lint-only', '-Wall', '-Wno-DECLFILENAME',
         '-Wno-UNUSEDSIGNAL', '-Wno-COMBDLY', '--top-module', TOP,
         'src/chameleon.v', 'src/sram_bb.v']),
-        dict(name='evidence', cmd=[sys.executable, 'scripts/evidence.py', '--check'])]
+        dict(name='evidence', cmd=[sys.executable, 'scripts/evidence.py', '--check']),
+        dict(name='blind', cmd=[sys.executable, 'scripts/blind_score.py', '--check'])]
     for m in modules():
         tests = ['']
         if m in SPLIT:     # each test of a slow module is its own job

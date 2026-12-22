@@ -14,15 +14,23 @@ This folder is not a protocol. Copy it for each protocol on the list.
    - copy this folder to `programs/<sigrok id>/` and rename
      `protocol.cham`;
    - copy [test_protocol_chip.py](test_protocol_chip.py) to
-     `test/test_<sigrok id>_chip.py` and add it to `COCOTB_TEST_MODULES` in
+     `test/test_<sigrok id>_chip.py` (any character of the id that is not a
+     letter, digit or `_` becomes `_`) and add it to `BLIND_TEST_MODULES` in
      `test/Makefile`;
    - meet the five pass criteria of prereg.md section 4: program and README,
      chip test through the pins, the listed sigrok decoder checking decoded
-     values, a negative control, and no change under `hw/` or `src/`;
+     values, a negative control (a test whose name ends in `_negative`), and
+     no change under `hw/` or `src/`;
+   - write the roles built in `docs/prereg/notes.json`:
+     `{"<sigrok id>": {"roles": "controller"}}`;
    - run `scripts/check.sh`, then commit the protocol on its own;
-   - add its row to prereg.md section 6, pass or fail with the reason.
-3. A protocol that cannot pass is recorded as failed and the next one
-   starts. Nothing leaves the list.
+   - start its gate-level run: the `blind gate level` workflow with
+     `modules` set to the new test module. Keep each test short. A gate-level
+     job covers about 0.35 ms of line time per minute, and has 350 minutes.
+3. A protocol that cannot pass gets its reason in `notes.json`
+   (`"failed": "<reason>"`) and the next one starts. Nothing leaves the list.
+4. `python scripts/blind_score.py --fetch` reads the CI results, applies the
+   criteria and writes prereg.md section 6.
 
 ## README for a protocol (replace this file)
 

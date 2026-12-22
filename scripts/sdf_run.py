@@ -8,6 +8,8 @@ from collections import Counter
 from concurrent.futures import ThreadPoolExecutor
 from pathlib import Path
 
+import chip_modules
+
 
 TOTAL = Counter()
 
@@ -61,9 +63,8 @@ def run(name):
 if __name__ == "__main__":
     check_delays()
     # SDF_MODULES picks some of the chip test modules, all by default.
-    modules = os.environ.get("SDF_MODULES") or re.search(
-        r"^COCOTB_TEST_MODULES\s*=\s*(.+)$", Path("Makefile").read_text(), re.M)[1]
-    modules = modules.strip().split(",")
+    modules = os.environ.get("SDF_MODULES")
+    modules = modules.split(",") if modules else chip_modules.base(Path("Makefile").read_text())
     jobs = min(len(modules), int(os.environ.get("SDF_JOBS") or 1))
     with ThreadPoolExecutor(max_workers=jobs) as pool:
         results = list(pool.map(run, modules))

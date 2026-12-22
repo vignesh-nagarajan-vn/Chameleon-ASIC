@@ -37,7 +37,7 @@ run_module() {
       > "$build/logs/$1.log" 2>&1
 }
 export -f run_module
-modules=$(sed -n 's/^COCOTB_TEST_MODULES = //p' Makefile | tr ',' '\n')
+modules=$(python ../scripts/chip_modules.py | tr ',' '\n')
 # The slowest modules start first, so that none of them runs alone at the end.
 slow='^test_(tables|crossbar_sweep|eth10|eth10_rx|demoboard|lane_matrix)_chip$'
 modules=$(echo "$modules" | grep -E "$slow"; echo "$modules" | grep -vE "$slow")

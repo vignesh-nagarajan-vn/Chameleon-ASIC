@@ -100,7 +100,7 @@ with the nearest register that also has bits that never toggled.
 | Other registers | 16 | 46 | One bit each |
 | No such register nearby | 0 | 113 | Not traced further |
 
-One group is a function that no chip test uses, not only unused values: a
-call inside a call. Lockstep covers it against the golden model
-(`lockstep_nested_call`). A chip test for it would be the most useful next
-step here.
+One group was a function that no chip test used, not only unused values: a
+call inside a call. `test/test_calls_chip.py` covers it since, on all four
+engines, and was added after this run. It fails when the second stack slot is
+broken on purpose.
