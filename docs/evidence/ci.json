@@ -12,145 +12,151 @@
     "name": "chip:test",
     "note": "3 of 3 tests",
     "ok": true,
-    "seconds": 14
+    "seconds": 16
    },
    {
     "name": "chip:test_bringup",
     "note": "1 of 1 tests",
     "ok": true,
-    "seconds": 15
+    "seconds": 17
    },
    {
     "name": "chip:test_calls_chip",
     "note": "1 of 1 tests",
     "ok": true,
-    "seconds": 9
+    "seconds": 10
    },
    {
     "name": "chip:test_can_chip",
     "note": "1 of 1 tests",
     "ok": true,
-    "seconds": 6
+    "seconds": 7
    },
    {
     "name": "chip:test_can_node_chip:chip_can_node_arbitration",
     "note": "1 of 1 tests",
     "ok": true,
-    "seconds": 110
+    "seconds": 150
    },
    {
     "name": "chip:test_can_node_chip:chip_can_node_clocks",
     "note": "1 of 1 tests",
     "ok": true,
-    "seconds": 72
+    "seconds": 90
    },
    {
     "name": "chip:test_can_node_chip:chip_can_node_fastest",
     "note": "1 of 1 tests",
     "ok": true,
-    "seconds": 39
+    "seconds": 49
    },
    {
     "name": "chip:test_can_node_chip:chip_can_node_negative",
     "note": "1 of 1 tests",
     "ok": true,
-    "seconds": 32
+    "seconds": 39
    },
    {
     "name": "chip:test_can_node_chip:chip_can_node_talks",
     "note": "1 of 1 tests",
     "ok": true,
-    "seconds": 46
+    "seconds": 59
    },
    {
     "name": "chip:test_can_rx_chip:chip_can_rx_clock_error",
     "note": "1 of 1 tests",
     "ok": true,
-    "seconds": 39
+    "seconds": 46
    },
    {
     "name": "chip:test_can_rx_chip:chip_can_rx_fastest",
     "note": "1 of 1 tests",
     "ok": true,
-    "seconds": 28
+    "seconds": 34
    },
    {
     "name": "chip:test_can_rx_chip:chip_can_rx_frames",
     "note": "1 of 1 tests",
     "ok": true,
-    "seconds": 65
+    "seconds": 82
    },
    {
     "name": "chip:test_can_rx_chip:chip_can_rx_negative",
     "note": "1 of 1 tests",
     "ok": true,
-    "seconds": 45
+    "seconds": 57
    },
    {
     "name": "chip:test_can_rx_chip:chip_can_rx_overflow",
     "note": "1 of 1 tests",
     "ok": true,
-    "seconds": 26
+    "seconds": 31
    },
    {
     "name": "chip:test_capture_replay_chip",
     "note": "1 of 1 tests",
     "ok": true,
-    "seconds": 18
+    "seconds": 21
+   },
+   {
+    "name": "chip:test_cec_chip",
+    "note": "4 of 4 tests",
+    "ok": true,
+    "seconds": 99
    },
    {
     "name": "chip:test_concurrent_chip",
     "note": "1 of 1 tests",
     "ok": true,
-    "seconds": 10
+    "seconds": 11
    },
    {
     "name": "chip:test_crossbar_chip",
     "note": "3 of 3 tests",
     "ok": true,
-    "seconds": 8
+    "seconds": 9
    },
    {
     "name": "chip:test_crossbar_sweep_chip:chip_crossbar_every_filter",
     "note": "1 of 1 tests",
     "ok": true,
-    "seconds": 7
+    "seconds": 8
    },
    {
     "name": "chip:test_crossbar_sweep_chip:chip_crossbar_every_input",
     "note": "1 of 1 tests",
     "ok": true,
-    "seconds": 38
+    "seconds": 43
    },
    {
     "name": "chip:test_crossbar_sweep_chip:chip_crossbar_every_source",
     "note": "1 of 1 tests",
     "ok": true,
-    "seconds": 182
+    "seconds": 211
    },
    {
     "name": "chip:test_demoboard_chip",
     "note": "8 of 8 tests",
     "ok": true,
-    "seconds": 141
+    "seconds": 159
    },
    {
     "name": "chip:test_eth10_chip:chip_eth10_frames",
     "note": "1 of 1 tests",
     "ok": true,
-    "seconds": 9
+    "seconds": 10
    },
    {
     "name": "chip:test_eth10_chip:chip_eth10_link_pulse",
     "note": "1 of 1 tests",
     "ok": true,
-    "seconds": 196
+    "seconds": 245
    },
    {
     "name": "chip:test_eth10_rx_chip:chip_eth10_full_duplex",
     "note": "1 of 1 tests",
     "ok": true,
-    "seconds": 19
+    "seconds": 22
    },
    {
     "name": "chip:test_eth10_rx_chip:chip_eth10_rx_arp",
@@ -162,61 +168,61 @@
     "name": "chip:test_eth10_rx_chip:chip_eth10_rx_buffers",
     "note": "1 of 1 tests",
     "ok": true,
-    "seconds": 20
+    "seconds": 25
    },
    {
     "name": "chip:test_eth10_rx_chip:chip_eth10_rx_lengths",
     "note": "1 of 1 tests",
     "ok": true,
-    "seconds": 48
+    "seconds": 61
    },
    {
     "name": "chip:test_eth10_rx_chip:chip_eth10_rx_link_pulses",
     "note": "1 of 1 tests",
     "ok": true,
-    "seconds": 22
+    "seconds": 27
    },
    {
     "name": "chip:test_eth10_rx_chip:chip_eth10_rx_margin",
     "note": "1 of 1 tests",
     "ok": true,
-    "seconds": 38
+    "seconds": 48
    },
    {
     "name": "chip:test_eth10_rx_chip:chip_eth10_rx_rejects",
     "note": "1 of 1 tests",
     "ok": true,
-    "seconds": 17
+    "seconds": 20
    },
    {
     "name": "chip:test_host_chip",
     "note": "10 of 10 tests",
     "ok": true,
-    "seconds": 178
+    "seconds": 204
    },
    {
     "name": "chip:test_i2c_controller_chip",
     "note": "2 of 2 tests",
     "ok": true,
-    "seconds": 9
+    "seconds": 10
    },
    {
     "name": "chip:test_i2c_target_chip",
     "note": "2 of 2 tests",
     "ok": true,
-    "seconds": 18
+    "seconds": 20
    },
    {
     "name": "chip:test_indep_can_chip",
     "note": "10 of 10 tests",
     "ok": true,
-    "seconds": 256
+    "seconds": 304
    },
    {
     "name": "chip:test_indep_can_tx_chip",
     "note": "2 of 2 tests",
     "ok": true,
-    "seconds": 21
+    "seconds": 25
    },
    {
     "name": "chip:test_indep_capture_replay_chip",
@@ -228,79 +234,79 @@
     "name": "chip:test_indep_eth10_chip",
     "note": "5 of 5 tests",
     "ok": true,
-    "seconds": 130
+    "seconds": 161
    },
    {
     "name": "chip:test_indep_i2c_controller_chip",
     "note": "2 of 2 tests",
     "ok": true,
-    "seconds": 27
+    "seconds": 32
    },
    {
     "name": "chip:test_indep_i2c_target_chip",
     "note": "3 of 3 tests",
     "ok": true,
-    "seconds": 36
+    "seconds": 43
    },
    {
     "name": "chip:test_indep_jtag_chip",
     "note": "2 of 2 tests",
     "ok": true,
-    "seconds": 17
+    "seconds": 21
    },
    {
     "name": "chip:test_indep_ping_chip",
     "note": "6 of 6 tests",
     "ok": true,
-    "seconds": 160
+    "seconds": 184
    },
    {
     "name": "chip:test_indep_ps2_chip",
     "note": "3 of 3 tests",
     "ok": true,
-    "seconds": 88
+    "seconds": 106
    },
    {
     "name": "chip:test_indep_spi_controller_chip",
     "note": "3 of 3 tests",
     "ok": true,
-    "seconds": 25
+    "seconds": 31
    },
    {
     "name": "chip:test_indep_spi_target_chip",
     "note": "2 of 2 tests",
     "ok": true,
-    "seconds": 16
+    "seconds": 19
    },
    {
     "name": "chip:test_indep_swd_chip",
     "note": "2 of 2 tests",
     "ok": true,
-    "seconds": 74
+    "seconds": 91
    },
    {
     "name": "chip:test_indep_uart_chip",
     "note": "4 of 4 tests",
     "ok": true,
-    "seconds": 28
+    "seconds": 33
    },
    {
     "name": "chip:test_indep_usb_chip",
     "note": "6 of 6 tests",
     "ok": true,
-    "seconds": 56
+    "seconds": 69
    },
    {
     "name": "chip:test_indep_ws2812_chip",
     "note": "2 of 2 tests",
     "ok": true,
-    "seconds": 33
+    "seconds": 40
    },
    {
     "name": "chip:test_jtag_chip",
     "note": "1 of 1 tests",
     "ok": true,
-    "seconds": 5
+    "seconds": 6
    },
    {
     "name": "chip:test_lane_chip",
@@ -312,61 +318,79 @@
     "name": "chip:test_lane_matrix_chip",
     "note": "16 of 16 tests",
     "ok": true,
-    "seconds": 88
+    "seconds": 112
    },
    {
     "name": "chip:test_mem_chip",
     "note": "2 of 2 tests",
     "ok": true,
-    "seconds": 9
+    "seconds": 11
    },
    {
     "name": "chip:test_ping_chip:chip_ping_arp_and_echo",
     "note": "1 of 1 tests",
     "ok": true,
-    "seconds": 38
+    "seconds": 44
    },
    {
     "name": "chip:test_ping_chip:chip_ping_back_to_back",
     "note": "1 of 1 tests",
     "ok": true,
-    "seconds": 44
+    "seconds": 54
    },
    {
     "name": "chip:test_ping_chip:chip_ping_closest_follower",
     "note": "1 of 1 tests",
     "ok": true,
-    "seconds": 65
+    "seconds": 79
    },
    {
     "name": "chip:test_ping_chip:chip_ping_largest",
     "note": "1 of 1 tests",
     "ok": true,
-    "seconds": 129
+    "seconds": 169
    },
    {
     "name": "chip:test_ping_chip:chip_ping_mixed_burst",
     "note": "1 of 1 tests",
     "ok": true,
-    "seconds": 55
+    "seconds": 69
    },
    {
     "name": "chip:test_ping_chip:chip_ping_negative",
     "note": "1 of 1 tests",
     "ok": true,
-    "seconds": 38
+    "seconds": 43
    },
    {
     "name": "chip:test_ps2_chip",
     "note": "1 of 1 tests",
     "ok": true,
-    "seconds": 37
+    "seconds": 43
+   },
+   {
+    "name": "chip:test_qi_chip",
+    "note": "3 of 3 tests",
+    "ok": true,
+    "seconds": 82
+   },
+   {
+    "name": "chip:test_rc_encode_chip",
+    "note": "3 of 3 tests",
+    "ok": true,
+    "seconds": 30
+   },
+   {
+    "name": "chip:test_sda2506_chip",
+    "note": "2 of 2 tests",
+    "ok": true,
+    "seconds": 94
    },
    {
     "name": "chip:test_sniff_chip",
     "note": "1 of 1 tests",
     "ok": true,
-    "seconds": 10
+    "seconds": 11
    },
    {
     "name": "chip:test_spi_controller_chip",
@@ -378,19 +402,19 @@
     "name": "chip:test_spi_target_chip",
     "note": "2 of 2 tests",
     "ok": true,
-    "seconds": 13
+    "seconds": 14
    },
    {
     "name": "chip:test_swd_chip",
     "note": "1 of 1 tests",
     "ok": true,
-    "seconds": 17
+    "seconds": 20
    },
    {
     "name": "chip:test_tables_chip",
     "note": "18 of 18 tests",
     "ok": true,
-    "seconds": 198
+    "seconds": 256
    },
    {
     "name": "chip:test_uart_rx_chip",
@@ -402,13 +426,13 @@
     "name": "chip:test_usb_chip",
     "note": "4 of 4 tests",
     "ok": true,
-    "seconds": 24
+    "seconds": 27
    },
    {
     "name": "chip:test_ws2812_chip",
     "note": "2 of 2 tests",
     "ok": true,
-    "seconds": 26
+    "seconds": 32
    },
    {
     "name": "evidence",
@@ -426,13 +450,13 @@
     "name": "formal:crossbar:in",
     "note": "",
     "ok": true,
-    "seconds": 40
+    "seconds": 41
    },
    {
     "name": "formal:crossbar:out",
     "note": "",
     "ok": true,
-    "seconds": 41
+    "seconds": 54
    },
    {
     "name": "formal:crossbar:regs",
@@ -450,19 +474,19 @@
     "name": "formal:engine:cycles",
     "note": "",
     "ok": true,
-    "seconds": 6
+    "seconds": 5
    },
    {
     "name": "formal:engine:fifo",
     "note": "",
     "ok": true,
-    "seconds": 8
+    "seconds": 7
    },
    {
     "name": "formal:engine:flags",
     "note": "",
     "ok": true,
-    "seconds": 8
+    "seconds": 7
    },
    {
     "name": "formal:engine:lanecmd",
@@ -474,13 +498,13 @@
     "name": "formal:engine:mem_access",
     "note": "",
     "ok": true,
-    "seconds": 15
+    "seconds": 14
    },
    {
     "name": "formal:engine:mem_cover",
     "note": "",
     "ok": true,
-    "seconds": 15
+    "seconds": 14
    },
    {
     "name": "formal:engine:mem_fetch",
@@ -498,13 +522,13 @@
     "name": "formal:engine:mem_ticks",
     "note": "",
     "ok": true,
-    "seconds": 16
+    "seconds": 14
    },
    {
     "name": "formal:engine:slot",
     "note": "",
     "ok": true,
-    "seconds": 8
+    "seconds": 7
    },
    {
     "name": "formal:fifo:cover",
@@ -522,7 +546,7 @@
     "name": "formal:host_spi:cover",
     "note": "",
     "ok": true,
-    "seconds": 414
+    "seconds": 269
    },
    {
     "name": "formal:host_spi:idle",
@@ -534,43 +558,43 @@
     "name": "formal:host_spi:miso",
     "note": "",
     "ok": true,
-    "seconds": 292
+    "seconds": 136
    },
    {
     "name": "formal:host_spi:pops",
     "note": "",
     "ok": true,
-    "seconds": 169
+    "seconds": 126
    },
    {
     "name": "formal:host_spi:reads",
     "note": "",
     "ok": true,
-    "seconds": 496
+    "seconds": 573
    },
    {
     "name": "formal:host_spi:writes",
     "note": "",
     "ok": true,
-    "seconds": 261
+    "seconds": 293
    },
    {
     "name": "formal:lane:crc_rx",
     "note": "",
     "ok": true,
-    "seconds": 18
+    "seconds": 17
    },
    {
     "name": "formal:lane:crc_rx_b",
     "note": "",
     "ok": true,
-    "seconds": 17
+    "seconds": 16
    },
    {
     "name": "formal:lane:crc_tx_16",
     "note": "",
     "ok": true,
-    "seconds": 5
+    "seconds": 4
    },
    {
     "name": "formal:lane:crc_tx_5",
@@ -582,13 +606,13 @@
     "name": "formal:lane:crc_tx_8",
     "note": "",
     "ok": true,
-    "seconds": 4
+    "seconds": 3
    },
    {
     "name": "formal:lane:crc_tx_b_16",
     "note": "",
     "ok": true,
-    "seconds": 5
+    "seconds": 4
    },
    {
     "name": "formal:lane:crc_tx_b_5",
@@ -606,13 +630,13 @@
     "name": "formal:lane:rt_man_ieee",
     "note": "",
     "ok": true,
-    "seconds": 6
+    "seconds": 5
    },
    {
     "name": "formal:lane:rt_man_thomas",
     "note": "",
     "ok": true,
-    "seconds": 6
+    "seconds": 5
    },
    {
     "name": "formal:lane:rt_nrzi",
@@ -624,25 +648,25 @@
     "name": "formal:lane:rt_stuff_both",
     "note": "",
     "ok": true,
-    "seconds": 12
+    "seconds": 11
    },
    {
     "name": "formal:lane:rt_stuff_ones",
     "note": "",
     "ok": true,
-    "seconds": 11
+    "seconds": 10
    },
    {
     "name": "formal:lane:rt_stuff_zeros",
     "note": "",
     "ok": true,
-    "seconds": 13
+    "seconds": 11
    },
    {
     "name": "formal:lane:status_cover",
     "note": "",
     "ok": true,
-    "seconds": 3
+    "seconds": 2
    },
    {
     "name": "formal:lane:status_prove",
@@ -660,7 +684,7 @@
     "name": "formal:shell:host",
     "note": "",
     "ok": true,
-    "seconds": 40
+    "seconds": 49
    },
    {
     "name": "formal:shell:memory",
@@ -672,7 +696,7 @@
     "name": "formal:shell:pins",
     "note": "",
     "ok": true,
-    "seconds": 8
+    "seconds": 9
    },
    {
     "name": "formal:shell:pops",
@@ -684,11 +708,11 @@
     "name": "formal:split:same",
     "note": "",
     "ok": true,
-    "seconds": 19
+    "seconds": 17
    },
    {
     "name": "h1",
-    "note": "160 passed in 0.32s",
+    "note": "160 passed in 0.31s",
     "ok": true,
     "seconds": 1
    },
@@ -702,24 +726,24 @@
     "name": "lockstep:block",
     "note": "25 of 25 tests",
     "ok": true,
-    "seconds": 60
+    "seconds": 74
    },
    {
     "name": "lockstep:core",
     "note": "26 of 26 tests",
     "ok": true,
-    "seconds": 89
+    "seconds": 107
    },
    {
     "name": "pytest",
-    "note": "414 passed in 23.07s",
+    "note": "414 passed in 24.05s",
     "ok": true,
-    "seconds": 23
+    "seconds": 24
    }
   ],
-  "run": 51101911598,
-  "sha": "2b2a719",
-  "url": "https://github.com/vignesh-nagarajan-vn/Chameleon-ASIC/actions/runs/51101911598"
+  "run": 51138547749,
+  "sha": "c94ecd3",
+  "url": "https://github.com/vignesh-nagarajan-vn/Chameleon-ASIC/actions/runs/51138547749"
  },
  "demos": {
   "date": "2026-12-22",
@@ -1061,29 +1085,66 @@
  },
  "programs_after_freeze": {
   "10base_t": true,
+  "am230x": true,
+  "aud": true,
+  "avr_pdi": true,
+  "caliper": true,
   "can": true,
   "capture_replay": true,
+  "cec": true,
+  "cjtag": true,
+  "dali": true,
+  "dcf77": true,
+  "dmx512": true,
+  "dsi": true,
+  "em4100": true,
+  "em4305": true,
   "i2c_controller": false,
   "i2c_target": false,
+  "i2s": true,
+  "ir_nec": true,
+  "ir_rc5": true,
+  "ir_rc6": true,
+  "ir_sirc": true,
   "jtag": true,
   "lane_uart": false,
+  "lin": true,
+  "mdio": true,
+  "microwire": true,
+  "modbus": true,
+  "morse": true,
+  "onewire_link": true,
   "ping": true,
+  "pjdl": true,
   "ps2": true,
+  "qi": true,
+  "rc_encode": true,
+  "sae_j1850_vpw": true,
+  "sda2506": true,
+  "sdcard_sd": true,
+  "sdq": true,
+  "sle44xx": true,
   "spi_controller": false,
   "spi_target": false,
   "swd": true,
+  "swim": true,
+  "t55xx": true,
+  "tdm_audio": true,
+  "tlc5620": true,
   "uart_rx": false,
   "uart_tx": false,
   "usb_ls": false,
+  "usb_power_delivery": true,
+  "wiegand": true,
   "ws2812": true
  },
  "test": {
   "date": "2026-12-22",
-  "passed": 169,
-  "run": 51101911841,
-  "sha": "2b2a719",
+  "passed": 299,
+  "run": 51175648629,
+  "sha": "e3ccb99",
   "skipped": 16,
-  "tests": 169,
-  "url": "https://github.com/vignesh-nagarajan-vn/Chameleon-ASIC/actions/runs/51101911841"
+  "tests": 299,
+  "url": "https://github.com/vignesh-nagarajan-vn/Chameleon-ASIC/actions/runs/51175648629"
  }
 }

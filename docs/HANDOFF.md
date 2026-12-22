@@ -4,9 +4,7 @@ For an agent session that starts with no memory of this project. Written 2026-12
 
 ## Where It Stands
 
-<!-- status: begin -->
-**In progress at 18:30 UTC.** The sealed list is open and its 37 protocols are being written by nine sessions on the branches `ws-sealed-1` to `ws-sealed-8` and `main` (D-43). The result is in [prereg.md](prereg.md) section 6 once the runs on `main` are read.
-<!-- status: end -->
+**The sealed list is built and scored: 37 of 37 pass** at RTL and gate level ([prereg.md](prereg.md) section 6). None failed, none is unfinished. The parallel workers have stopped. Nothing is running.
 
 - **Hardware: finished and frozen.** Tag `rtl-freeze-2` on `4f2eff7`. `git diff rtl-freeze-2 -- hw src` must stay empty. Layout, timing, precheck, gate level, equivalence and IR drop are done ([evidence.md](evidence.md)).
 - **Firmware, model, proofs, demos, write-up, README, playground: done**, apart from what is listed below.
@@ -24,51 +22,58 @@ For an agent session that starts with no memory of this project. Written 2026-12
 
 ## Work Left, in Order
 
-### 1. Sealed-list protocols that have not passed
+### 1. Fix the open findings in the sealed-list programs
 
-<!-- open: begin -->
-See prereg.md section 6. This list is filled in when the parallel run ends.
-<!-- open: end -->
+Ten faults were found after the scoring had started ([firmware-verification.md](firmware-verification.md), third round, FV-12 to FV-21). Each has a test that is marked `expect_fail`. Do them in this order: FV-19 (one label in the wrong place), FV-12, FV-13, FV-20, FV-14, then the rest.
 
-For each one, in list order:
+For each one:
 
-- Follow [worker-brief.md](prereg/worker-brief.md) and [programs/_template](../programs/_template). It has the pass criteria, the time limits and the traps.
-- Test around the frame, not only in it ([adding-a-protocol.md](adding-a-protocol.md) step 4).
-- Run `scripts/check.sh`, push to `main`, then run both levels in CI and score:
+1. Check the rule against the source. Several come from memory or a search extract.
+2. Fix the program, or write the limit into its README.
+3. Remove the `expect_fail` mark in `test/test_cross_<id>_chip.py`. If the first test or its decoder options have to change, say why in the commit.
+4. Update the state in `docs/firmware-verification.md`.
+
+**A change to a program folder or to its test voids that protocol's pass**, a README change included. So collect the fixes in one push, then run both levels again and score:
 
 ```bash
-gh api -X POST repos/vignesh-nagarajan-vn/Chameleon-ASIC/actions/workflows/blind.yaml/dispatches -f ref=main -f 'inputs[modules]='
+gh api -X POST repos/vignesh-nagarajan-vn/Chameleon-ASIC/actions/workflows/blind.yaml/dispatches -f ref=main -f 'inputs[modules]=test_t55xx_chip,test_wiegand_chip'
 ```
 
 ```bash
 python3 scripts/blind_score.py --fetch
 ```
 
-The RTL level needs nothing: `test.yaml` runs on every push to `main`. The main attempt ends on Dec 29; protocols may be added until Jan 16.
+The RTL level needs nothing: `test.yaml` runs on every push to `main`. A gate-level job takes 5 to 15 minutes. Run `scripts/check.sh` before the push.
 
-### 2. After the last protocol
+### 2. Test the rest a second time
+
+Nine sealed programs have no second test: 1 `sda2506`, 3 `qi`, 12 `mdio`, 20 `sdq`, 24 `swim`, 28 `pjdl`, 32 `dali`, 34 `usb_power_delivery` and 36 `aud`. The brief is [cross-test-brief.md](prereg/cross-test-brief.md). The session that tests a program must not have opened its `.cham` file or its first test. Use more than one `BLIND_SEED`.
+
+Where a standard can be had, compare it with the programs that were written from general knowledge (the "Source" line in each README). 21 of 37 are in that group. Start with `dali`, `lin`, `usb_power_delivery` and `mdio`, whose READMEs name timing limits that were not checked.
+
+### 3. After program changes
 
 - Update the counts in `README.md`, `docs/writeup.md` (summary, section on the sealed list, protocol table, section on limits), `CLAUDE.md` and `AGENTS.md` (the two mirror each other), `demos/video/SCRIPT.md` section 6 and PLAN section 16.
 - `python3 scripts/evidence.py --fetch`, then `--check`.
 - `python3 scripts/figures/history.py` for the timeline and the picture of the sealed list. Run it after `blind_score.py`.
 - Rebuild the post on the owner's site. It is made from `docs/writeup.md` by `scripts/build_blog.py` in the owner's site repository, which has its own rules.
 
-### 3. The owner's part
+### 4. The owner's part
 
 - Read the write-up.
 - Accept or change the provisional decisions D-37, D-38 and D-40 to D-43 (PLAN section 14).
-- Record the voice for the video ([SCRIPT.md](../demos/video/SCRIPT.md)). Section 6 needs the final count.
+- Record the voice for the video ([SCRIPT.md](../demos/video/SCRIPT.md)). Section 6 has the count.
 - Decide on `claude/h1-usb-bridge`, an older version of the Linux USB demo. `main` has the newer one. Recommendation: delete it.
 - Delete the merged branches (below).
 - Submit through the form when it is posted.
 
-### 4. Before submitting
+### 5. Before submitting
 
 Work through PLAN section 17. On the final commit: `test`, `check` and the `gds` workflow green, and the precheck passed. The `gds` workflow runs on manual dispatch and takes hours. Check the Tiny Tapeout action tag again, because the shuttle can move it.
 
-### 5. Nice to have
+### 6. Nice to have
 
-- A second, independent test of the USB demo firmware (`demos/usb/firmware/`). It is the only firmware from before the opening without one. The sealed-list programs have none either.
+- A second, independent test of the USB demo firmware (`demos/usb/firmware/`). It is the only firmware from before the opening without one.
 - FV-03 and FV-11 in [firmware-verification.md](firmware-verification.md) are known limits, not work items.
 
 ## Branches
@@ -76,7 +81,7 @@ Work through PLAN section 17. On the final commit: `test`, `check` and the `gds`
 | Branch | State |
 |---|---|
 | `main` | Everything |
-| `ws-sealed-1` to `ws-sealed-8` | Sealed-list workers. Delete once merged; check first that nothing unmerged is on them |
+| `ws-sealed-1` to `ws-sealed-8`, `ws-sealed-docs` | Sealed-list workers. All programs and cross tests are on `main`, taken as files, so git may call the tips unmerged. Safe to delete |
 | `ws-firmware-verif`, `ws-eth-rx`, `ws-board`, `ws-coverage`, `verif-xbar-spi` | Content is on `main`. Safe to delete. Never merge the tip of `ws-coverage`: it has a commit with the wrong author |
 | `claude/epic-ramanujan-i0uvej`, `claude/gallant-bell-f74qaw` | Layout experiments. The result is in D-38. Safe to delete |
 | `claude/distracted-nobel-4fdec7` | One line in PLAN about an older layout run. Safe to delete |

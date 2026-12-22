@@ -240,8 +240,16 @@ def rows(ci):
         'The next protocols were chosen by a rule, before the final hardware',
         f'{count} protocols sealed by SHA-256 `{seal[:8]}...{seal[-4:]}`',
         '[prereg.md](prereg.md)',
-        'Nothing about how many will pass. Results go in section 6 of that page after '
-        'the list is opened'))
+        'That the list is hard: the rule leaves out what is too fast or needs too many pins'))
+    done = find('docs/prereg.md', r'\*\*(\d+) of (\d+) passed\*\*, (\d+) failed, (\d+) unfinished')
+    neutral.append((
+        'The sealed protocols run on the frozen hardware, in firmware only',
+        f'{done[1]} of {done[2]} pass at RTL and at gate level, {done[3]} failed, '
+        f'{done[4]} unfinished',
+        '[prereg.md](prereg.md) section 6, written by `scripts/blind_score.py` from CI',
+        'The judge is a sigrok decoder, which can be more tolerant than a standard. Most of the '
+        'programs were written without the standard at hand (each README names its source), '
+        'and many slow protocols were tested faster than their real rate'))
 
     demo = ci.get('demos')
     seen = link(demo) + ', ' if demo else ''

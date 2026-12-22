@@ -2,7 +2,7 @@
 
 The session that wrote each protocol program also wrote the model of the device on the other side. One wrong reading of a standard could then sit in both and never show. So a second session wrote a second set of tests, from the standards and the program READMEs. It did not open the firmware, the RTL or the first tests. What it read is in [ai-log.md](ai-log.md), Notes on independence.
 
-It found 11 problems. The first session then fixed 9 of them; FV-03 and FV-11 stay as documented limits. Three broke a CAN rule on a shared bus, one broke an ARP rule, three make a receiver weaker than it should be (one CAN, two USB), and four were small timing or line deviations. Most of what was tried passed.
+In the first two rounds it found 11 problems. The first session then fixed 9 of them; FV-03 and FV-11 stay as documented limits. Three broke a CAN rule on a shared bus, one broke an ARP rule, three make a receiver weaker than it should be (one CAN, two USB), and four were small timing or line deviations. Most of what was tried passed.
 
 There are 69 tests in 15 modules (`test/test_indep_*_chip.py`). `scripts/check.sh` runs 54 of them with few cases; the other 15 are for long runs. The work had two rounds on 2026-12-22. The first covered CAN, ping, 10BASE-T, I2C, SWD, PS/2, SPI target and JTAG. The second repeated the long runs on the fixed programs and covered the rest of the library.
 
@@ -102,12 +102,32 @@ The new tests were wrong more often than the firmware. Each disagreement was che
 - The USB host model read `CRC_OK` after handshakes, which have no CRC, and found the end of a packet by the look of its status word. That is how FV-11 showed.
 - Verilator reads unwritten SRAM as 0. Icarus reads it as X, and showed that the CAN host model read words the chip had not written.
 
+## Third Round: the Sealed List
+
+On 2026-12-22 the workers that wrote the sealed-list programs began to test each other's ([brief](prereg/cross-test-brief.md)). Each used the program's README and its own source, not the `.cham` file and not the first tests. The tests are `test/test_cross_*_chip.py`; `scripts/check.sh` runs all of them. The round was cut short by a usage limit. The findings are open: they came after the scoring runs had started, and a change to a program voids its result. Fix FV-19, FV-12 and FV-13 first.
+
+| # | List | What happens | Against | Test |
+|---|---|---|---|---|
+| FV-12 | 26 `t55xx`, reader | The write gap is 24 field clocks. A real ATA5577C may refuse the commands | ATA5577C data sheet DS70005357B: 8 to 20, typical 10. The README's 8 to 30 is from the T5557. A fix also needs another setting of the sigrok decoder, whose default minimum is 20 | `cross_t55_reader_write_gap` |
+| FV-13 | 22 `wiegand`, controller | A 64-bit frame loses its 33rd bit. Lengths 1, 26, 31, 32, 33, 37, 62 and 63 are right | The program's README: up to 64 bits | `cross_wiegand_64_bits` |
+| FV-14 | 9 `tlc5620`, DAC side | A frame whose first clock rises 50 or 100 ns after LDAC loses its first bit. 250 ns works | All 11 bits have to be taken. The limit in the data sheet was not checked | `cross_tlc5620_dac_frame_after_ldac` |
+| FV-15 | 19 `lin` | After a break with no sync field, the next break is taken for a bad sync field and that frame is lost | A node looks for break and sync at any time (search extract of the LIN specification) | `cross_lin_break_after_lone_break` |
+| FV-16 | 18 `modbus`, receiver | A low pulse of a quarter bit on the idle line is read as a character, and a good frame 3.5 characters later is lost | Usual UART practice; the Modbus guide has no rule | `cross_modbus_rx_start_glitch` |
+| FV-17 | 26 `t55xx`, tag | A field-on time of 32 clocks is refused | ATA5577C: 16 to 32 for a 0. The README says 16 to 31 | `cross_t55_tag_longest_zero` |
+| FV-18 | 6 `em4305`, reader | For a 0 the field is on for 16 periods and off for 16, right at the tag's switching point | Data sheet 4205-4305-DS-01, page 9, proposes 18 on. A margin, not a hard limit | `cross_em4305_field_on_18` |
+| FV-19 | 15 `tdm_audio`, controller | The frame length cannot be set as documented. The label `frame` is on the wrong instruction, so the host's write damages the program. The default of 128 bit clocks works | The program's README | `cross_controller_frame_length` |
+| FV-20 | 13 `dmx512`, receiver | With a mark after break of 8 us and bits of 3.92 us, start code 0 is read as 0x80 at some phases of the edge. 12 us works | ANSI E1.11, table 7, allows both values together. The first test has both in one packet and passes, so it takes more phases of the edge to see it | `cross_dmx512_rx_shortest_mark_fast` |
+| FV-21 | 13 `dmx512`, receiver | A packet is cut inside a slot and the low runs into the break: the whole next packet is lost | ANSI E1.11, definition 3.3 and table 7. A compliant controller does this only after a restart or a hot plug | `cross_dmx512_rx_break_inside_a_slot` |
+Not tested, but seen while reading: `usb_power_delivery` waits for 26.7 us of quiet before a packet, and the shortest legal gap is said to be 25 us. `lin` gives no word for a response that a new header cuts short. The `wiegand` controller takes a line held low for 8 ms as a normal bit.
+
+28 of the 37 have such a test: every number except 1, 3, 12, 20, 24, 28, 32, 34 and 36. For numbers 5, 6, 10, 13, 18, 21, 26, 30 and 37 the tester opened a standard, a data sheet or a published description. The others rest on the README, search extracts and general knowledge, which is weaker. `sle44xx` is the weakest. All ran at RTL with one seed.
+
 ## What This Does Not Show
 
 - Both sessions are the same kind of model. They can still read a standard the same wrong way. FV-05 nearly was such a case.
 - RTL only. The new tests are skipped at gate level because of their length.
 - No jitter, noise or analog behavior beyond the pulses in FV-03, and no real devices.
-- Every program in `programs/` now has a second test. The firmware of the USB demo (`demos/usb/firmware/`) has none; there Linux is the judge.
+- Every program from before the opening of the sealed list has a second test. Of the sealed programs, those in the third round do. The firmware of the USB demo (`demos/usb/firmware/`) has none; there Linux is the judge.
 
 ## Run It
 

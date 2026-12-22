@@ -68,14 +68,14 @@ Everything lands in `demos/video/out/`, which git ignores. The terminal clips ar
 
 ## 6. The sealed list (2:35 to 3:00)
 
-> The last question is whether I picked easy protocols. So I did not pick. A script chose thirty-seven of them by fixed rules, and I published only the fingerprint of the list. Then the hardware was frozen. Then the list was opened. This is how it did: every one is listed, including the ones that failed.
+> The last question is whether I picked easy protocols. So I did not pick. A script chose thirty-seven of them by fixed rules, and I published only the fingerprint of the list. Then the hardware was frozen. Then the list was opened, and the programs were written. All thirty-seven pass. The table lists every one of them.
 
-Record this section only after the list is open and `docs/prereg.md` section 6 has results. Add the count.
+The count comes from `docs/prereg.md` section 6. Check it on the day of recording.
 
 | Shot | Asset | Seconds |
 |---|---|---|
 | The hash in `docs/prereg.md`, then the freeze tag, then the opening commit | screen capture of GitHub | 12 |
-| The results table | screen capture of `docs/prereg.md` section 6 | 13 |
+| The results | `docs/images/sealed.svg`, then a scroll through `docs/prereg.md` section 6 | 13 |
 
 ## 7. The layout (3:00 to 3:20)
 

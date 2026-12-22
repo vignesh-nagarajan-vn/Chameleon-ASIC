@@ -45,7 +45,7 @@ SPLIT = ('test_crossbar_sweep_chip', 'test_eth10_chip', 'test_eth10_rx_chip',
 
 def modules():
     text = open(os.path.join(ROOT, 'test', 'Makefile')).read()
-    return chip_modules.base(text) + chip_modules.blind(text)
+    return chip_modules.base(text) + chip_modules.blind(text) + chip_modules.cross()
 
 
 def cocotb_job(name, cwd, build, make_args, env=None):

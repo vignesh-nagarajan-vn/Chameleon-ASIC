@@ -52,13 +52,74 @@ The derated runs do not model everything:
 | `swd/swd` | `chip_swd` | 3.75 M | DIV 1 | lowest setting | 3.75 M | DIV 1 | lowest setting |
 | `capture_replay/capture`, `capture_replay/replay` | `chip_capture_replay` | 3.75 M | DIV 1 | lowest setting | 3.75 M | DIV 1 | lowest setting |
 | `10base_t/eth10_rx` | measured in [eth10-rx-margin.md](eth10-rx-margin.md) | | | | | | |
+| `am230x/am230x_host` | no sweep is defined in `test/rate_sweep.py` | | | | | | |
+| `am230x/am230x_sensor` | no sweep is defined in `test/rate_sweep.py` | | | | | | |
+| `aud/aud_receive` | no sweep is defined in `test/rate_sweep.py` | | | | | | |
+| `aud/aud_target` | no sweep is defined in `test/rate_sweep.py` | | | | | | |
+| `avr_pdi/pdi_programmer` | no sweep is defined in `test/rate_sweep.py` | | | | | | |
+| `avr_pdi/pdi_target` | no sweep is defined in `test/rate_sweep.py` | | | | | | |
+| `caliper/caliper` | no sweep is defined in `test/rate_sweep.py` | | | | | | |
+| `caliper/caliper_reader` | no sweep is defined in `test/rate_sweep.py` | | | | | | |
 | `cec/cec_rx` | no sweep is defined in `test/rate_sweep.py` | | | | | | |
 | `cec/cec_tx` | no sweep is defined in `test/rate_sweep.py` | | | | | | |
+| `cjtag/cjtag_probe` | no sweep is defined in `test/rate_sweep.py` | | | | | | |
+| `cjtag/cjtag_target` | no sweep is defined in `test/rate_sweep.py` | | | | | | |
+| `dali/dali_controller` | no sweep is defined in `test/rate_sweep.py` | | | | | | |
+| `dali/dali_gear` | no sweep is defined in `test/rate_sweep.py` | | | | | | |
+| `dcf77/dcf77_receiver` | no sweep is defined in `test/rate_sweep.py` | | | | | | |
+| `dcf77/dcf77_source` | no sweep is defined in `test/rate_sweep.py` | | | | | | |
+| `dmx512/dmx512_rx` | no sweep is defined in `test/rate_sweep.py` | | | | | | |
+| `dmx512/dmx512_tx` | no sweep is defined in `test/rate_sweep.py` | | | | | | |
+| `dsi/dsi_controller` | no sweep is defined in `test/rate_sweep.py` | | | | | | |
+| `dsi/dsi_gear` | no sweep is defined in `test/rate_sweep.py` | | | | | | |
+| `em4100/em4100_reader` | no sweep is defined in `test/rate_sweep.py` | | | | | | |
+| `em4100/em4100_tag` | no sweep is defined in `test/rate_sweep.py` | | | | | | |
+| `em4305/em4305_carrier` | no sweep is defined in `test/rate_sweep.py` | | | | | | |
+| `em4305/em4305_reader` | no sweep is defined in `test/rate_sweep.py` | | | | | | |
+| `em4305/em4305_tag` | no sweep is defined in `test/rate_sweep.py` | | | | | | |
+| `i2s/i2s_controller` | no sweep is defined in `test/rate_sweep.py` | | | | | | |
+| `i2s/i2s_target` | no sweep is defined in `test/rate_sweep.py` | | | | | | |
+| `ir_nec/nec_rx` | no sweep is defined in `test/rate_sweep.py` | | | | | | |
+| `ir_nec/nec_tx` | no sweep is defined in `test/rate_sweep.py` | | | | | | |
+| `ir_rc5/rc5_rx` | no sweep is defined in `test/rate_sweep.py` | | | | | | |
+| `ir_rc5/rc5_tx` | no sweep is defined in `test/rate_sweep.py` | | | | | | |
+| `ir_rc6/ir_rc6_rx` | no sweep is defined in `test/rate_sweep.py` | | | | | | |
+| `ir_rc6/ir_rc6_tx` | no sweep is defined in `test/rate_sweep.py` | | | | | | |
+| `ir_sirc/ir_sirc_rx` | no sweep is defined in `test/rate_sweep.py` | | | | | | |
+| `ir_sirc/ir_sirc_tx` | no sweep is defined in `test/rate_sweep.py` | | | | | | |
+| `lin/lin_node` | no sweep is defined in `test/rate_sweep.py` | | | | | | |
+| `mdio/mdio_phy` | no sweep is defined in `test/rate_sweep.py` | | | | | | |
+| `mdio/mdio_sta` | no sweep is defined in `test/rate_sweep.py` | | | | | | |
+| `microwire/microwire_controller` | no sweep is defined in `test/rate_sweep.py` | | | | | | |
+| `microwire/microwire_eeprom` | no sweep is defined in `test/rate_sweep.py` | | | | | | |
+| `modbus/modbus_rx` | no sweep is defined in `test/rate_sweep.py` | | | | | | |
+| `modbus/modbus_tx` | no sweep is defined in `test/rate_sweep.py` | | | | | | |
+| `morse/morse_rx` | no sweep is defined in `test/rate_sweep.py` | | | | | | |
+| `morse/morse_tx` | no sweep is defined in `test/rate_sweep.py` | | | | | | |
+| `onewire_link/onewire_controller` | no sweep is defined in `test/rate_sweep.py` | | | | | | |
+| `pjdl/pjdl_receive` | no sweep is defined in `test/rate_sweep.py` | | | | | | |
+| `pjdl/pjdl_send` | no sweep is defined in `test/rate_sweep.py` | | | | | | |
 | `qi/qi_rx` | no sweep is defined in `test/rate_sweep.py` | | | | | | |
 | `qi/qi_tx` | no sweep is defined in `test/rate_sweep.py` | | | | | | |
 | `rc_encode/rc_encode_rx` | no sweep is defined in `test/rate_sweep.py` | | | | | | |
 | `rc_encode/rc_encode_tx` | no sweep is defined in `test/rate_sweep.py` | | | | | | |
+| `sae_j1850_vpw/sae_j1850_vpw_rx` | no sweep is defined in `test/rate_sweep.py` | | | | | | |
+| `sae_j1850_vpw/sae_j1850_vpw_tx` | no sweep is defined in `test/rate_sweep.py` | | | | | | |
 | `sda2506/sda2506` | no sweep is defined in `test/rate_sweep.py` | | | | | | |
+| `sdcard_sd/sd_host` | no sweep is defined in `test/rate_sweep.py` | | | | | | |
+| `sdq/sdq_device` | no sweep is defined in `test/rate_sweep.py` | | | | | | |
+| `sdq/sdq_host` | no sweep is defined in `test/rate_sweep.py` | | | | | | |
+| `sle44xx/sle44xx_reader` | no sweep is defined in `test/rate_sweep.py` | | | | | | |
+| `swim/swim_host` | no sweep is defined in `test/rate_sweep.py` | | | | | | |
+| `t55xx/t55xx_reader` | no sweep is defined in `test/rate_sweep.py` | | | | | | |
+| `t55xx/t55xx_tag` | no sweep is defined in `test/rate_sweep.py` | | | | | | |
+| `tdm_audio/tdm_controller` | no sweep is defined in `test/rate_sweep.py` | | | | | | |
+| `tdm_audio/tdm_target` | no sweep is defined in `test/rate_sweep.py` | | | | | | |
+| `tlc5620/tlc5620_controller` | no sweep is defined in `test/rate_sweep.py` | | | | | | |
+| `tlc5620/tlc5620_dac` | no sweep is defined in `test/rate_sweep.py` | | | | | | |
+| `usb_power_delivery/usb_pd` | no sweep is defined in `test/rate_sweep.py` | | | | | | |
+| `wiegand/wiegand_controller` | no sweep is defined in `test/rate_sweep.py` | | | | | | |
+| `wiegand/wiegand_reader` | no sweep is defined in `test/rate_sweep.py` | | | | | | |
 
 A row without numbers is a program that has no entry in the sweep.
 "Lowest setting" means the divider or the bus model has no faster setting.

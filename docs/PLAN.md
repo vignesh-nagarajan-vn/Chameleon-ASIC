@@ -938,6 +938,14 @@ What Claude Code cannot do: test real silicon or physical boards, make the judgm
 
 **Sealed list, opened 2026-12-22.** The hash matches, the order re-derives from the salt and the classes cover all 130 decoders. The 37 protocols are attempted in list order. The current count is in [prereg.md](prereg.md) section 6, written by `scripts/blind_score.py` from CI results. No change to `hw/` or `src/`.
 
+**As of 2026-12-22, evening: the sealed list is done (gate G8).** What is left is in [HANDOFF.md](HANDOFF.md).
+
+- **37 of 37 sealed protocols pass** at RTL and gate level, in firmware only, scored by `scripts/blind_score.py` from runs [51175648629](https://github.com/vignesh-nagarajan-vn/Chameleon-ASIC/actions/runs/51175648629) and [51175648632](https://github.com/vignesh-nagarajan-vn/Chameleon-ASIC/actions/runs/51175648632) on `e3ccb99`. The target was 20. None failed, none is unfinished.
+- **How.** Nine sessions side by side, numbers dealt in list order (D-43, provisional). One worker did its third number before its second.
+- **Honest limits.** 21 of the 37 come from general knowledge, without the standard open. Most slow protocols were tested above their real rate.
+- **Cross tests.** Afterwards the worker sessions tested 28 of the 37 a second time, from the READMEs and their own sources, without opening the firmware: 100 more tests, 10 open faults ([findings](firmware-verification.md)).
+- **CI.** The `test` workflow runs on four runners, about 16 minutes for all 299 tests.
+
 **As of 2026-12-22, afternoon: evidence deepened after the freeze.** No change to `hw/` or `src/` since `rtl-freeze-2`.
 
 - **H4.** Linux pings the chip over 10BASE-T (`demos/ping`, D-41). The CAN node in firmware receives, acknowledges and arbitrates.
@@ -1095,7 +1103,7 @@ Docs and tools:
 - [x] Architecture doc, ISA doc, host interface doc (v1.4, v0.2)
 - [x] Assembler, model, host driver, example programs, each with a README (assembler and model for v1.4)
 - [x] Verification write-up with the section 7.2 numbers
-- [ ] Blind protocol challenge evidence: both freeze tags, the sealed list and its opening, later commits
+- [x] Blind protocol challenge evidence: both freeze tags, the sealed list and its opening, later commits
 - [x] AI usage section in the write-up, saying which decisions the owner made and which were delegated
 - [x] Figure set F1 to F13 (section 11)
 - [x] Browser playground live on Pages (answers on 2026-12-22)
