@@ -1,0 +1,49 @@
+; DSI control gear (ballast side): receives dimming levels. Sealed list #31,
+; sigrok decoder `dsi`. Frame as in dsi_controller.
+; Pin: DSI input 0.
+; RX: the level in 7:0, or 0x100 for a broken frame. A full RX FIFO drops the
+; new word and sets RX_OVERFLOW.
+; Every data bit has an edge in its middle. The program times from that edge,
+; so a rate error does not add up. A new frame starts only after the line was
+; low for 44 ticks, longer than any low in the data.
+; Config: IN_RIGHT = 0, IN_BASE = 0. 16 ticks for each line bit:
+; DIV = 781.25 (0x30D40).
+.program dsi_gear
+.wrap_target
+resync:
+    set x, 44
+    mov tmo, x
+low:
+    wait 0 pin 0
+    wait 1 pin 0 timeout
+    jmp !t, low
+ready:
+    wait 1 pin 0              ; start bit
+    set x, 12
+    mov tmo, x
+    set y, 7
+    mov isr, null [3]
+    jmp !pin 0, resync [15]   ; middle of the start bit: a glitch is no start
+bit:
+    in pins, 1                ; middle of the first half
+    jmp pin 0, one
+    wait 1 pin 0 timeout
+    jmp half
+one:
+    wait 0 pin 0 timeout
+    nop
+half:
+    jmp t, broken
+    jmp y--, bit [20]
+    jmp pin 0, broken         ; middle of the first stop bit
+    set x, 40
+    mov tmo, x
+    wait 1 pin 0 timeout      ; the other stop bits
+    jmp !t, broken
+    push noblock
+    jmp ready
+broken:
+    set x, 0x100
+    mov isr, x
+    push noblock
+.wrap
