@@ -7,7 +7,7 @@ A reprogrammable protocol emulator ASIC for the Jane Street protocol emulator AS
 | Plan version | 2.0, revised 2026-12-20 (sprint 2, D-28 to D-31) |
 | Sprint 1 | 2026-12-14 to 2026-12-20, done: chip hardened, precheck green, first freeze (tag `rtl-freeze`) |
 | Sprint 2 | **2026-12-21 to 2026-12-31**: ISA v1.4 hardware window, headline demos, verification numbers, write-up |
-| RTL freeze 2 | **2026-12-24** (tag `rtl-freeze-2`; fallback: tag `rtl-freeze`) |
+| RTL freeze 2 | **2026-12-22** (commit `4f2eff7`, tag `rtl-freeze-2`; planned Dec 24) |
 | Fully done | **2026-12-31** |
 | Internal submit target | As soon as Jane Street posts the form, **no later than 2027-01-16** |
 | Competition deadline | **2027-01-18, 11:59pm AoE** (Anywhere on Earth) |
@@ -909,7 +909,7 @@ For any Claude Code session working in this repo.
 | D-36 | **Finish rules.** Commit cap for the finish raised to 100 (was 30). The RTL may be reopened and refrozen before Dec 31 when the gain is worth the risk: every reopening is logged here with its reason, and the refreeze needs `check.sh`, a clean CI harden, precheck and gate level. Rule 14 is now inspiration with a twist: study other entries, build our own version that serves the thesis, no verbatim copying of their text or figures | Decided | 2026-12-22 | Owner direction |
 | D-37 | **Spec rulings V-41, V-45, V-46, V-48 and V-50 to V-52:** the spec takes the behavior measured on the RTL, or says a setting is not supported. V-41: `STUFF_N` 1 with an identical-bits kind is not supported. V-45: changing a glitch filter while it counts is not specified | Provisional | 2026-12-22 | Owner away. Default from D-32: the spec follows the RTL where it was silent. No RTL change and no program affected. Text in architecture.md 4.5 and 5.1 and host-interface.md 1 |
 | D-38 | **Adopt the config-only harden** of `23b3a1d` (gds run 50956439588). `DESIGN_REPAIR_MAX_WIRE_LENGTH` 400, `DESIGN_REPAIR_MAX_SLEW_PCT` 50, `DESIGN_REPAIR_MAX_CAP_PCT` 40. Against run 50853495624 on the same RTL: setup slack slow corner +0.253 to +0.897 ns, hold fast corner +0.088 to +0.092 ns, slew violations 206 to 32, capacitance 40 to 7, fanout 29 to 5, Magic overlaps 48 to 23; 0 DRC, 0 LVS, 0 antenna in both. Cost: 762 more cells (+2.0%) | Provisional | 2026-12-22 | Owner away. Supersedes D-34, which rejected a different setting. The cause, from the STA report: 32 driver pins carried all 206 slew violations, because repair used placement estimates that were shorter than the routed wires. The last harden experiment: the remaining warnings stay |
-| D-39 | **Gate G6 met, two days early: tag `rtl-freeze-2`** on the commit that adopts D-38. The hardware window of D-28 is closed. Criteria: `check.sh` green; lockstep clean on 16 seeds, 20.5 million clocks; timing, precheck and gate level green on this RTL and configuration; the netlist proved equivalent and run with slow-corner delays | Decided (owner delegated the tag for this run) | 2026-12-22 | From here `hw/` and `src/` change only for logged bugs, made by a session that has not seen the sealed list. The owner now sends `list.txt` |
+| D-39 | **Gate G6 met, two days early: hardware frozen at `4f2eff7`**, the commit that adopts D-38. Tag `rtl-freeze-2` goes on that commit. GitHub refused the tag push from the cloud session (branches only), so the owner pushes it. The hardware window of D-28 is closed. Criteria: `check.sh` green; lockstep clean on 16 seeds, 20.5 million clocks; timing, precheck and gate level green on this RTL and configuration; the netlist proved equivalent and run with slow-corner delays | Decided (owner delegated the tag for this run) | 2026-12-22 | From here `hw/` and `src/` change only for logged bugs, made by a session that has not seen the sealed list. The owner pushes the tag, then sends `list.txt` |
 
 ---
 
@@ -932,13 +932,13 @@ What Claude Code cannot do: test real silicon or physical boards, make the judgm
 
 ## 16. Status
 
-**As of 2026-12-22, morning: hardware frozen again (gate G6, tag `rtl-freeze-2`, D-39).** One 10-hour run by a coordinator session with four other sessions. The RTL did not change; the layout did.
+**As of 2026-12-22, morning: hardware frozen again (gate G6, commit `4f2eff7`, D-39).** One 10-hour run by a coordinator session with four other sessions. The RTL did not change; the layout did.
 
 - **Verification.** The seed-3 lockstep failure and three more behind it were model bugs in corners the spec left open (V-49 to V-52), fixed with tests and spec sentences; no RTL bug. Lockstep in CI: 16 seeds on two tops, 64 programs of 10,000 clocks each, 20.5 million clocks, no mismatch. A nightly run takes new seeds. The 28 core mutation survivors: 26 killed by new directed tests, 2 proven equivalent. Chip tests 61 to 94; they reach every line of the RTL and 80.2% of toggle directions. Rulings on V-41 to V-52 are in the specs (D-37).
 - **Layout.** A cap on wire length and wider repair margins (D-38): slow-corner setup slack +0.253 to +0.897 ns, slew warnings 206 to 32. EQY and the slow-corner delay simulation now run in CI after every harden (`netlist.yaml`).
 - **Depth.** 10BASE-T receive in firmware, 800 of 800 frames at 100 ppm and 8 ns of edge jitter (`docs/eth10-rx-margin.md`); the standard asks for 13.5 ns. The demo-board driver runs unchanged against the RTL. The highest passing rate of every program (`docs/rates.md`) and the lane reuse matrix (`docs/lane-matrix.md`) are generated.
 - **Presentation.** The write-up and README are rewritten around the thesis; every number in `docs/evidence.md` has its source and what it does not prove. `scripts/quickstart.py` needs only Python. The video script and renders are in `demos/video/`; the voice is the owner's.
-- **Waiting on the owner.** `list.txt` from the sealed folder, sent to a session that did not touch `hw/`. The voiceover. Review of the write-up and of the provisional decisions D-37 and D-38.
+- **Waiting on the owner.** The push of tag `rtl-freeze-2` on `4f2eff7`. Then `list.txt` from the sealed folder, sent to a session that did not touch `hw/`. The voiceover. Review of the write-up and of the provisional decisions D-37 and D-38.
 - **Next.** Open the list as `docs/prereg.md` says, then attempt the 37 protocols in order, each with a chip test at RTL and gate level.
 
 **As of 2026-12-22, night: V-49 fixed, master plan set (D-35, D-36).** A longer core lockstep run (32 programs of 5,000 clocks) found an `RX_IDLE` mismatch. The verification agent showed it was a model bug (RX off restarts the DPLL phase in the RTL) and that V-32's reset value was an artifact; model fixed with tests (`a29c786`), spec corrected (`8f88291`). Seed 3 of the long run still fails on `rx_count` with a Manchester, differential, `STUFF_N` 1 lane (V-41 territory); the verification session is triaging it. Core mutation survivors: none of the 28 die with 10 times the random clocks, so they need directed tests or are equivalent. CI `gds` run 50941673458 on `0dadaa0` (gate level with 61 tests) was still running at handoff. The owner set the finish: lead with the thesis, beat the public bar on every criterion, submission-ready by Dec 31 (D-35); commit cap 100, RTL reopening allowed when worth it, rule 14 relaxed to inspiration with a twist (D-36).
@@ -989,7 +989,7 @@ What Claude Code cannot do: test real silicon or physical boards, make the judgm
 
 **Waiting on the owner (agents remind on these dates)**
 
-- **Now (G6 met Dec 22):** send `list.txt`, so the sealed list can be opened.
+- **Now (G6 met Dec 22):** push tag `rtl-freeze-2` on `4f2eff7`, then send `list.txt`, so the sealed list can be opened.
 - **By Dec 28:** turn on GitHub Pages (repo Settings, Pages, Source: GitHub Actions). The `playground` workflow then deploys the playground and figures on the next push to `main` (or a manual run). The `viewer` job in `gds.yaml` deploys to the same Pages site, so re-enabling it as is would overwrite the playground. Decide which one owns the site root, or move the viewer under a subpath.
 - **Any time:** whether to salvage parts of `claude/h1-usb-bridge` (not merged).
 - **Dec 30:** review the full write-up draft.
