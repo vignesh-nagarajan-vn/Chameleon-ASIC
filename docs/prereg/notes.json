@@ -1,14 +1,14 @@
 {
-  "i2s": {
-    "roles": "controller and target, both full duplex"
+  "mdio": {
+    "roles": "station manager (clause 22 and 45), PHY (clause 22)"
   },
-  "lin": {
-    "roles": "commander and responder; tested at 12 times the nominal rate"
+  "sdq": {
+    "roles": "host, device; tested at the nominal rate and at 15 times the nominal rate"
   },
-  "ir_sirc": {
-    "roles": "transmitter and receiver; tested at 200 times the nominal rate"
+  "pjdl": {
+    "roles": "sender, receiver with synchronous response; tested at the nominal rate and at 16.25 times the nominal rate"
   },
-  "ir_rc6": {
-    "roles": "transmitter and receiver, modes 0 and 6A; tested at 400 times the nominal rate"
+  "aud": {
+    "roles": "target and receiver in branch trace mode; tested to 3.75 and 2.5 MHz"
   }
 }

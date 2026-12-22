@@ -1,0 +1,48 @@
+; TI SDQ host (bq26100 datasheet SLUS696C, section 6.6, and bq2022A).
+; Pin: engine pin 0 and engine input 0 on the SDQ line, open drain with a
+; pull-up. The latch stays 0 and the output enable pulls the line low.
+; One tick is 1 us: DIV = 15.0 (0xF00).
+; TX word: bit 8 = 1 for a reset, else a byte in bits 7:0, bit 0 first. A
+; read slot is a written 1, so 0xFF reads a byte.
+; RX word, one per TX word: the byte as the line showed it. After a reset
+; 0x101 = a device answered, 0x103 = none did, 0x100 = the line is held low.
+; Config: OUT_RIGHT = 1, IN_RIGHT = 1, OUT_BASE = 0, IN_BASE = 0.
+.program sdq_host
+    set pins, 1, 0
+    set pindirs, 1, 0
+.wrap_target
+top:
+    pull block
+    mov isr, null
+    mov x, osr
+    and x, 0x100
+    jmp !z, reset
+    mov osr, ~osr               ; a 0 pulls the line low
+    set y, 7
+bit:
+    set pindirs, 1, 1 [5]       ; 6 us low starts every slot
+    out pindirs, 1 [7]          ; a 1 or a read releases the line
+    in pins, 1                  ; at 14 us: a device holds its 0 for 15 us
+    set x, 48
+    wait ticks
+    set pindirs, 1, 0 [8]       ; a 0 is low for 65 us
+    jmp y--, bit                ; slot 75 us
+    in null, 24
+    push block
+    jmp top
+reset:
+    set pindirs, 1, 1
+    set x, 498
+    wait ticks                  ; low for 501 us
+    set pindirs, 1, 0 [8]
+    in pins, 1                  ; 9 us after the release: must be high
+    set x, 54
+    wait ticks
+    in pins, 1                  ; 65 us: every presence pulse is low here
+    set x, 425
+    wait ticks                  ; 480 us high before the first slot
+    set x, 64
+    in x, 7
+    in null, 23
+    push block
+.wrap

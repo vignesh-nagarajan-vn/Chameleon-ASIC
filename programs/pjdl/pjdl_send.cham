@@ -1,0 +1,105 @@
+; PJDL v5.0 sender (Padded Jittering Data Link, the single-wire link of PJON).
+; Pin: engine pin 0 and engine input 0 on the bus, which has a pull-down.
+; One tick is 1/16 of a data bit. A padding bit is 2.5 data bits (40 ticks)
+; in modes 1, 3 and 4. DIV: mode 4 0x1860, mode 3 0x1A40, mode 1 0x2940.
+; TX words for a frame:
+;   1: bits 15:0  ticks the bus must be low first: one byte, the latency and
+;                 a small random time. Bits 31:16 preamble ticks: 0, or 6
+;                 and more.
+;   2: bits 15:0  bytes - 1. Bits 31:16 how many times to keep the bus busy
+;                 and look for a response (16 ticks each), 0: none wanted.
+;   then the bytes, 4 per word, first byte in bits 7:0.
+; RX word per frame: 0x200 sent, no response wanted; 0x100 no response;
+; else the response byte in bits 7:0.
+; Config: OUT_RIGHT = 1, IN_RIGHT = 1, AUTOPULL = 1, OUT_BASE = 0, IN_BASE = 0.
+.program pjdl_send
+    set pins, 1, 0
+    set pindirs, 1, 0
+.wrap_target
+    pull block
+    out x, 16
+    mov tmo, x
+    out y, 16
+    pull block
+    st osr, [second]
+    ld x, [second]
+    pull block                  ; the first data word is here before the frame
+sense:
+    wait 0 pin 0
+    wait 1 pin 0 timeout        ; carrier sense
+    jmp !t, sense
+    set pins, 1, 0
+    set pindirs, 1, 1
+    jmp !y, init
+    st x, [scratch]
+    mov x, y
+    sub x, 6                    ; the instructions around the wait
+    set pins, 1, 1
+    wait ticks
+    ld x, [scratch]
+init:
+    set y, 2                    ; frame initializer: 3 synchronization pads
+init1:
+    call sync
+    nop [5]
+    jmp y--, init1
+byte:
+    call sync
+    set y, 6 [7]
+bit:
+    out pins, 1 [14]
+    jmp y--, bit
+    out pins, 1 [13]            ; bit 7
+    jmp x--, byte
+    nop
+    set pins, 1, 0
+    ld xy, [second]
+    jmp !y, sent
+    set x, 6
+    mov tmo, x
+poll:
+    set pins, 1, 1 [3]          ; keep the bus busy: 1/4 data bit high
+    set pins, 1, 0
+    set pindirs, 1, 0
+    wait 1 pin 0 timeout        ; look for a response
+    jmp !t, answer
+    set pindirs, 1, 1
+    jmp y--, poll
+nothing:
+    set x, 0x100
+    jmp report
+answer:
+    set x, 33
+    mov tmo, x
+    wait 0 pin 0 timeout        ; a padding bit is still high after 33 ticks
+    jmp !t, nothing
+    wait 0 pin 0 timeout [25]
+    jmp t, nothing
+    wait 0 pin 0 timeout [21]   ; the pad of the response byte
+    jmp t, nothing
+    set y, 7
+abit:
+    in pins, 1 [14]             ; the middle of each bit
+    jmp y--, abit
+    in null, 24
+    push block
+    jmp done
+sent:
+    set x, 0x200
+report:
+    set pins, 1, 0
+    set pindirs, 1, 0
+    mov isr, x
+    push block
+done:
+    nop
+.wrap
+sync:                           ; the call and the tick after it are in the
+    set pins, 1, 1 [31]         ; bit before
+    nop [7]                     ; 40 ticks high
+    set pins, 1, 0 [6]          ; the rest of the low bit is in the caller
+    ret
+second:
+    .word 0
+scratch:
+    .word 0

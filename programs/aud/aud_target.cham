@@ -1,0 +1,117 @@
+; AUD branch trace output, the target side (Renesas SH7058 hardware manual
+; Rev. 3.0, sections 20.3 and 27.3.12).
+; Pins: engine pin 0 AUDCK and pin 1 AUDSYNC (side-set), pins 5:2 AUDATA3 to
+; AUDATA0. Input 0 is AUDRST, active low.
+; AUDCK never stops. A cycle is 4 ticks, high for 2: DIV 1.0 gives 3.75 MHz
+; and 1.5 gives 2.5 MHz. AUDATA and AUDSYNC change one tick after the rise.
+; TX word: a 32-bit branch destination address. The engine compares it with
+; the last address it sent in full and sends 1, 2, 4 or 8 nibbles. A new
+; word cuts off an address that is still going out.
+; Config: OUT_RIGHT = 1, OUT_BASE = 2, SIDE_BASE = 0, IN_BASE = 0.
+; Side-set: bit 0 AUDCK, bit 1 AUDSYNC. Lines are in groups of one cycle,
+; which starts with the rise. LD and ST take two ticks.
+.program aud_target
+.side_set 2
+start:
+    set pins, 0x3E, 0x0E        side 2
+    set pindirs, 0x3F, 0x3F     side 2
+
+    set x, 0                    side 3      ; the first address to compare
+    nop                         side 3      ; with is 0
+    st x, [lastlo]              side 2
+
+    st x, [lasthi]              side 3
+    nop                         side 2 [1]
+.wrap_target
+idle:
+    jmp !pin 0, reset           side 3
+    set pins, 0x3C, 0x0C        side 3      ; 0011: waiting for a branch
+    jmp txe, stay               side 2
+take:
+    pull block                  side 2
+
+branch:
+    st osr, [cur]               side 3
+    out null, 16                side 2
+    out x, 16                   side 2
+
+    ld y, [lasthi]              side 3
+    xor x, y                    side 2
+    jmp !z, n8                  side 2
+
+    ld osr, [cur]               side 3
+    ld y, [lastlo]              side 2
+
+    out x, 16                   side 3
+    xor x, y                    side 3
+    shr x, 4                    side 2
+    jmp z, n1                   side 2
+
+    shr x, 4                    side 3
+    jmp z, n2                   side 3
+    ld osr, [cur]               side 2
+
+    set y, 3                    side 3
+    set pins, 0x3C, 0x28        side 3      ; 1010: 16 bits
+    jmp send                    side 2
+n1:
+    nop                         side 3 [1]
+    ld osr, [cur]               side 2
+
+    set y, 0                    side 3
+    set pins, 0x3C, 0x20        side 3      ; 1000: 4 bits
+    jmp send                    side 2
+n8:
+    nop                         side 3 [1]
+    ld osr, [cur]               side 2
+
+    set y, 7                    side 3
+    set pins, 0x3C, 0x2C        side 3      ; 1011: 32 bits
+    jmp send                    side 2
+n2:
+    ld osr, [cur]               side 2
+
+    set y, 1                    side 3
+    set pins, 0x3C, 0x24        side 3      ; 1001: 8 bits
+    nop                         side 2
+send:
+    nop                         side 2
+
+    nop                         side 3
+nibble:
+    out pins, 4                 side 1      ; AUDSYNC low with the nibble
+    jmp txe, next               side 0
+    jmp y--, cut                side 0      ; a new branch, and more to send
+
+    nop                         side 1      ; the last nibble is sampled here
+sent:
+    set pins, 0x3C, 0x0C        side 3
+    ld xy, [cur]                side 2
+
+    st x, [lastlo]              side 3
+    st y, [lasthi]              side 2
+.wrap
+next:
+    jmp y--, more               side 0
+
+    jmp sent                    side 1
+more:
+    jmp nibble                  side 1
+cut:
+    nop                         side 1
+    set pins, 0x3C, 0x0C        side 3
+    jmp take                    side 2
+stay:
+    jmp idle                    side 2
+reset:
+    set pins, 0x3C, 0x0C        side 3
+    nop                         side 2 [1]
+
+    jmp !pin 0, reset           side 3
+    jmp start                   side 3
+cur:
+    .word 0
+lastlo:
+    .word 0
+lasthi:
+    .word 0

@@ -1,0 +1,113 @@
+; AUD branch trace receiver, the debugger side (Renesas SH7058 hardware
+; manual Rev. 3.0, section 20.3).
+; Inputs: 3:0 AUDATA3 to AUDATA0, 4 AUDSYNC, 5 AUDCK. Inputs 6 and 7 must
+; read 0 (input select 15).
+; The engine reads AUDATA and AUDSYNC after AUDCK falls. They change at most
+; 40 ns after the rise, so they are stable there.
+; RX word: the full 32-bit branch destination address. The engine puts the
+; nibbles it gets into the last full address. An address that is cut off by
+; a new branch is dropped. RX_OVERFLOW is set when the host is too slow.
+; DIV = 1.0: AUDCK up to 2 MHz, or 2.5 MHz with a 50 % duty cycle.
+; Config: OUT_RIGHT = 1, IN_RIGHT = 1, IN_BASE = 0.
+; OSR always holds the last full address. The start sets it to 0, which is
+; also the first address the target compares with.
+.program aud_receive
+.wrap_target
+idle:
+    wait 0 edge 5
+    mov x, pins                 ; one sample: AUDATA, AUDSYNC and AUDCK = 0
+command:
+    ld pc, [x + table]          ; 10xx with AUDSYNC high starts an address
+.wrap
+n1:                             ; 4 bits
+    wait 0 edge 5
+    mov x, pins
+    jmp pin 4, command          ; AUDSYNC high: a new branch
+    in x, 4
+    out null, 4                 ; the bits that did not change
+    in osr, 28
+    mov osr, isr
+    push noblock
+    jmp idle
+n2:                             ; 8 bits
+    wait 0 edge 5
+    mov x, pins
+    jmp pin 4, command          ; AUDSYNC high: a new branch
+    in x, 4
+    set y, 0
+l2:
+    wait 0 edge 5
+    mov x, pins
+    jmp pin 4, command
+    in x, 4
+    jmp y--, l2
+    out null, 8                 ; the bits that did not change
+    in osr, 24
+    mov osr, isr
+    push noblock
+    jmp idle
+n4:                             ; 16 bits
+    wait 0 edge 5
+    mov x, pins
+    jmp pin 4, command          ; AUDSYNC high: a new branch
+    in x, 4
+    set y, 2
+l4:
+    wait 0 edge 5
+    mov x, pins
+    jmp pin 4, command
+    in x, 4
+    jmp y--, l4
+    out null, 16                 ; the bits that did not change
+    in osr, 16
+    mov osr, isr
+    push noblock
+    jmp idle
+n8:                             ; 32 bits
+    wait 0 edge 5
+    mov x, pins
+    jmp pin 4, command          ; AUDSYNC high: a new branch
+    in x, 4
+    set y, 6
+l8:
+    wait 0 edge 5
+    mov x, pins
+    jmp pin 4, command
+    in x, 4
+    jmp y--, l8
+    mov osr, isr
+    push noblock
+    jmp idle
+table:                          ; by AUDSYNC and AUDATA
+    .word idle
+    .word idle
+    .word idle
+    .word idle
+    .word idle
+    .word idle
+    .word idle
+    .word idle
+    .word idle
+    .word idle
+    .word idle
+    .word idle
+    .word idle
+    .word idle
+    .word idle
+    .word idle
+    .word idle
+    .word idle
+    .word idle
+    .word idle
+    .word idle
+    .word idle
+    .word idle
+    .word idle
+    .word n1
+    .word n2
+    .word n4
+    .word n8
+    .word idle
+    .word idle
+    .word idle
+    .word idle
