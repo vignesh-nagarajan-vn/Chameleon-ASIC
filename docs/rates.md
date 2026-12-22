@@ -82,7 +82,7 @@ standard's. The frame buffer test also needs a 280 us reset gap.
 | `can/can_rx` | 500.0 k (ISO 11898-1 classical CAN at 500 kbit/s, sender rate) | 500.0 k | -4.8% to +4.7% | -4.8% to +4.7% |
 | `ws2812/ws2812` | 800.0 k (WS2812B datasheet, 1.25 us a bit) | 800.0 k | -6.2% to +30.4% | -6.2% to +30.4% |
 | `ws2812/ws2812_framebuffer` | 800.0 k (WS2812B datasheet, 1.25 us a bit) | 800.0 k | -2.4% to +7.1% | -2.4% to +7.1% |
-| `ps2/ps2_device` | 16.7 k (PS/2, 60 us a clock, the fast end) | 16.7 k | -3.0% to +1.8% | -3.0% to +1.8% |
+| `ps2/ps2_device` | 16.7 k (PS/2, 60 us a clock, the fast end) | 16.7 k | -3.0% to +3.2% | -3.0% to +3.2% |
 | `usb_ls/usb_ls_rx` | 1.50 M (USB 2.0 low speed, sender rate) | 1.50 M | -6.5% to +7.0% | -6.5% to +7.0% |
 | `ping/ping_answer`, `ping/ping_send` | 10.00 M (IEEE 802.3 clause 14, sender rate) | 10.00 M | -23.1% to +19.0% | -23.1% to +19.0% |
 

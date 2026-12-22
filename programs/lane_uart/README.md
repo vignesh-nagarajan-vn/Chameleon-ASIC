@@ -12,4 +12,10 @@ the engines can run at any `DIV`. The chip test `test/test_lane_chip.py`
 sends bytes from lane 0 out of `uo_out[0]`, wires that pin back to
 `ui_in[0]` and receives them in lane 1, and the sigrok decoder reads the line.
 
+Setup: `LDIV` of both lanes is `60e6 / baud`; no other lane register is needed on
+lane 0. Lane 1 needs its sync word, a 1 and then the start bit:
+`host.lane_sync(0b10, 2)`. The receive engine needs `AUTOPUSH = 1`,
+`PUSH_BITS = 8` and `IN_RIGHT = 0`, which puts the byte in bits 7:0. Start it at
+least one bit before the first start bit.
+
 Limits: no framing-error check; the host does the framing on TX.

@@ -21,6 +21,10 @@ reads low (for a UART, the first start bit), stores `words` words, raises IRQ
 code 1 and halts. The host then reads the buffer through the program memory
 window.
 
+The trigger is looked at once a tick, so a low shorter than one tick (4 clocks
+at `DIV` 1.0) can be missed. The first sample comes within one sample period of
+the trigger.
+
 ## replay.cham
 
 Loads each word with `ld osr, [y++]` and plays its four samples with
@@ -29,7 +33,9 @@ first pin driven), `OUT_RIGHT = 0`, and `PULL_BITS = 32`. Write two TX
 words: `(words - 1) << 16 | buffer address`, then the levels to hold before
 the first sample in bits 31:24 (`0xFF` for an idle-high UART). It drives all
 8 engine pins from `OUT_BASE`, raises IRQ code 1 when done and halts; the
-pins keep the last sample.
+pins keep the last sample. The program does not turn on the output enables of its
+pins. That does not matter on `uo_out`. On `uio` pins, use the constant 1 (source
+63) as `oe_src`.
 
 ## Limits
 

@@ -348,7 +348,7 @@ def rows(ci):
             f'{chip[2]} ({chip[3]} in the first run), the proof rejects {proof[2]} of {proof[1]}',
             '[mutation-chip.md](mutation-chip.md)',
             'One operator change at a time. The new tests were written after the first run, for '
-            'the mutants it missed'))
+            'the mutants it missed. The proof also rejects changes that no host could see'))
     line = find('docs/coverage/summary.txt', r'Lines\s+(\d+) /\s+(\d+)\s+([\d.]+)%')
     tog = find('docs/coverage/summary.txt', r'Toggle directions\s+(\d+) /\s+(\d+)\s+([\d.]+)%')
     trust.append((

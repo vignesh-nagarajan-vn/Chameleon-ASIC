@@ -46,7 +46,10 @@ def test_changed_instruction_and_register_are_stale(copy):
     edit(test, '0x250F', '0x2410')
     assert 'stale' in matrix(copy, '--check').stderr
     matrix(copy)
-    assert '| 4 equal | 16 | A |' in (copy / 'docs/lane-matrix.md').read_text()
+    row = next(line for line in (copy / 'docs/lane-matrix.md').read_text().split('\n')
+               if '`can_tx`' in line)
+    # test_indep_can_tx_chip.py also sets this lane, still to 5 and 15.
+    assert '| 4 equal, 5 equal | 15, 16 | A |' in row, row
 
 
 def test_new_programs_are_not_left_out(copy):

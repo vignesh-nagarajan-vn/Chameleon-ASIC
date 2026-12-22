@@ -276,7 +276,9 @@ def report(*outs):
            f'The first pass killed {len(rows) - len(missed)}. The {len(missed)} it missed were '
            'traced to the signal they drive and got new tests; the rerun with those tests '
            f'killed {len(missed) - len(live)}. {len(live)} still survive'
-           + (f', {harmless} of them because the spec allows what they do' if harmless else '')
+           + (f'. In {harmless} of them, a host that keeps to the spec cannot see the '
+              'difference: proven for the one that names a proof below, argued for the others'
+              if harmless else '')
            + '.', '',
            'A test that ran out of time counts as missed, not as killed: the machine may just '
            'have been slow.', '',
