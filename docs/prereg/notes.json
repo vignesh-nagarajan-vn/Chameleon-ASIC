@@ -1,0 +1,3 @@
+{
+  "tlc5620": {"roles": "controller and DAC (device side), 1 MHz CLK"}
+}

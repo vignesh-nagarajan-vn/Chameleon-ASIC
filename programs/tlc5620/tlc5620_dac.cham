@@ -1,0 +1,44 @@
+; TLC5620 quad DAC, device side (sealed list #9): takes the frames a
+; controller sends and reports what the DAC would do. Written from the Texas
+; Instruments TLC5620C datasheet, after the RTL freeze.
+; Engine inputs: CLK 0, DATA 1, LOAD 2, LDAC 3. No outputs.
+; RX words:
+;   LOAD fell: a marker 1, then every bit since the last LOAD, then the pins
+;   LDAC, LOAD (0) and DATA. The last 11 bits are the command, as in the DAC.
+;   A word below 0x4000 had fewer than 11 bits.
+;   LDAC fell: 0xFFFFF2FB. Every stored register moves to its output.
+; CLK low is where the program looks for LOAD and LDAC. With CLK high it only
+; waits for the falling edge.
+; Config: IN_RIGHT = 0, IN_BASE = 1, DIV = 1.0, 4-clock filter on DATA. The
+; filter delays DATA by 4 clocks, which makes up for the one tick between
+; seeing CLK fall and taking the bit.
+.program tlc5620_dac
+    set y, 1
+    mov isr, y
+    set x, 0x0D0C             ; look at CLK, LOAD, LDAC; expect 0, 1, 1
+    jmp top
+bit:
+    wait 0 pin 0
+    in pins, 1
+    jmp top
+ldac:
+    xor x, 8                  ; expect the new LDAC level from now on
+    cmp x, 0x0D08
+    jmp c, top                ; it rose
+    mov osr, isr              ; keep the bits of a frame in progress
+    mov isr, ~x
+    push noblock
+    mov isr, osr
+    jmp top
+.wrap_target
+top:
+    wait 0 pattern            ; CLK rose, LOAD fell or LDAC moved
+    jmp !pin 2, latch
+    jmp pin 0, bit
+    jmp ldac
+latch:
+    in pins, 3
+    push noblock
+    mov isr, y                ; marker for the next frame
+    wait 1 pin 2
+.wrap
