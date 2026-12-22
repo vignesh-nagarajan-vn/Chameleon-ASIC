@@ -1,0 +1,55 @@
+# dali
+
+DALI lighting bus (IEC 62386), control device and control gear. Sealed list
+#32; decoder `dali`.
+
+- `dali_controller.cham`: the control device. It sends 16-bit forward frames
+  and takes 8-bit backward frames.
+- `dali_gear.cham`: the control gear. It receives forward frames and sends the
+  answer the host gives it.
+
+Pins and configuration, the same for both: TX on engine pin 0, RX on engine
+input 0. High is an idle bus. If the bus driver inverts TX, set the
+crossbar's invert bit. RX has no invert bit, so its circuit must give high for
+an idle bus. Engine only. `OUT_RIGHT` 0, `IN_RIGHT` 0,
+`PULL_BITS` 32, `OUT_BASE` 0, `IN_BASE` 0. `DIV` 0x186A0 gives 16 ticks per
+half bit, Te = 416.7 us (1200 bit/s).
+
+Controller host words: address byte in bits 31:24, data byte in 23:16, bit 15 =
+1 to wait for an answer. Every word gives one reply:
+
+| Reply | Meaning |
+|---|---|
+| 0 to 255 | The answer |
+| 0x100 | No answer |
+| 0x200 | An answer that is not a valid frame, for example from several gears at once |
+| 0x300 | Sent, no answer asked for |
+
+Example: `0x03A08000` asks short address 1 for its level.
+
+Gear host words: each valid forward frame gives an RX word with the address
+byte in bits 15:8 and the data byte in 7:0. To answer, write the answer to bits
+31:24 of one TX word within 14 Te (5.8 ms). Addresses, groups and the
+rule that some commands must arrive twice are the host's job.
+
+Timing: the gear answers 14 Te after the stop time of the forward frame; the
+standard allows 7 to 22 Te. The controller keeps the bus idle for 29 Te after a
+stop time, more than the 22 Te required, and waits if someone else is sending.
+Both receivers follow the middle edge of every bit and reject a frame with a
+missing edge, too many or too few bits, or no stop time.
+
+Tested: at 64 times the nominal rate (`DIV` 0x061A), because one frame takes
+14 ms at the real rate, in [test_dali_chip.py](../../test/test_dali_chip.py).
+sigrok gets a sample rate lower by the same factor. The controller runs
+against a gear model, with frames queued back to back, answers near both ends of
+the window and a silent gear. The gear runs against a controller model with a
+clock 8 % slow and 8 % fast, with a late host answer, a frame of 17 bits, a short
+frame and one with a missing edge. The tests measure every half bit and gap,
+and check every frame from sigrok. The negative controls are two answers that
+overlap and a bit with its halves swapped on the recorded line.
+
+ISA features used: timed edge and level waits, `PULL` without blocking.
+
+Limits: not run at the real rate in simulation. The controller checks that the
+bus is free before a frame, but does not look for a collision while it sends.
+24-bit frames of IEC 62386-103 are not supported.

@@ -1,0 +1,114 @@
+; DALI control device (IEC 62386): sends forward frames and takes backward
+; frames. Sealed list #32.
+; Pins: TX engine pin 0, RX engine input 0. Both use the level of the bus:
+; high is idle. Set the crossbar's invert bit if the bus driver inverts.
+; Te, half a bit, is 416.7 us and lasts 16 ticks: DIV = 390.625 (0x186A0).
+; A 1 is low then high. Frames are MSB first.
+; Host word: bits 31:24 address byte, 23:16 data byte, bit 15 = 1 to wait for
+; an answer.
+; Every host word gives one reply: 0 to 255 the answer, 0x100 no answer,
+; 0x200 an answer that is not a valid frame (several gears answer at once),
+; 0x300 sent, no answer asked for.
+; Config: OUT_RIGHT = 0, IN_RIGHT = 0, PULL_BITS = 32, OUT_BASE = 0,
+; IN_BASE = 0.
+.program dali_controller
+    set pins, 1, 1
+    set pindirs, 1, 1
+    set x, 536                ; 33.5 Te of silence before the first frame
+idle:                         ; wait until the line was high for X ticks
+    mov tmo, x
+    wait 0 pin 0 timeout
+    jmp t, ready
+busy:
+    set x, 536
+    wait 1 pin 0
+    jmp idle
+ready:
+.wrap_target
+    pull block
+    jmp !pin 0, collision     ; someone else is sending
+send:
+    set y, 15
+
+    set pins, 1, 0 [15]       ; start bit: a 1
+    set pins, 1, 1 [13]
+tx_bit:                       ; 32 ticks a bit
+    out x, 1
+    jmp !x, tx_zero
+    set pins, 1, 0 [15]       ; a 1: low, then high
+    set pins, 1, 1 [11]
+    jmp tx_next
+tx_zero:
+    set pins, 1, 1 [15]       ; a 0: high, then low
+    set pins, 1, 0 [12]
+tx_next:
+    jmp y--, tx_bit
+    nop [1]
+    set pins, 1, 1            ; idle, the stop time begins
+    out x, 1
+    jmp !x, no_answer_wanted
+    set x, 470                ; an answer starts within 26 Te
+    mov tmo, x
+    wait 0 edge 0 timeout
+    jmp t, none
+
+; Read 8 Manchester bits after the falling edge of the start bit. Each bit is
+; sampled in its first half, 3/4 of a bit after the middle edge before it, and
+; its own middle edge must then come within half a bit. ISR gets the first
+; halves, which are the inverted bits. Jumps to `bad` on any error.
+    set x, 16
+    mov tmo, x [4]
+    jmp pin 0, bad            ; the first half of the start bit is low
+    wait 1 pin 0 timeout      ; its middle edge
+    jmp t, bad
+    mov isr, null
+    set y, 7
+rx_bit:
+    nop [18]
+    in pins, 1
+    jmp pin 0, rx_zero
+    wait 1 pin 0 timeout      ; a 1 rises
+    jmp t, bad
+    jmp y--, rx_bit
+    jmp rx_stop
+rx_zero:
+    wait 0 pin 0 timeout      ; a 0 falls
+    jmp t, bad
+    jmp y--, rx_bit
+rx_stop:
+    set x, 46
+    mov tmo, x [20]
+    jmp !pin 0, bad           ; the line must be high for the stop time
+    wait 0 pin 0 timeout
+    jmp !t, bad
+    mov y, ~isr
+    and y, 0xFF
+    mov isr, y
+    push block
+    set x, 472                ; 4 Te of stop time have passed
+    jmp idle
+none:
+    set x, 0x100
+    mov isr, x
+    push block
+    set x, 72
+    jmp idle
+no_answer_wanted:
+    set x, 0x300
+    mov isr, x
+    push block
+    set x, 536
+    jmp idle
+bad:
+    set x, 0x200
+    mov isr, x
+    push block
+    jmp busy
+collision:                    ; keep the word until the line is free again
+    set x, 536
+    mov tmo, x
+    wait 1 pin 0
+    wait 0 pin 0 timeout
+    jmp !t, collision
+    jmp send
+.wrap
