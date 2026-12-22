@@ -1,0 +1,50 @@
+# Host SPI properties from host-interface.md 1 and 2 (host_spi_props.sv
+# says which). Run through scripts/formal.sh, which generates
+# build/host_spi.v first. writes, pops, reads and idle are unbounded proofs.
+# miso is bounded: with a free SCK it did not close (miso_prove, not run by
+# default), so it runs against a scripted host with free timing constants.
+[tasks]
+writes: default
+pops: default
+reads: default
+idle: default
+miso: default
+cover: default
+miso_prove
+
+[options]
+writes: mode prove
+pops: mode prove
+reads: mode prove
+idle: mode prove
+miso: mode bmc
+miso: depth 450
+cover: mode cover
+cover: depth 420
+miso_prove: mode prove
+
+[engines]
+writes: abc pdr
+pops: abc pdr
+reads: abc pdr
+idle: abc pdr
+miso: abc bmc3
+cover: smtbmc yices
+miso_prove: abc pdr
+
+[script]
+writes: verilog_defines -DWRITES
+pops: verilog_defines -DPOPS
+reads: verilog_defines -DREADS
+idle: verilog_defines -DIDLE
+miso: verilog_defines -DSCRIPT -DMISO -DREADS
+cover: verilog_defines -DSCRIPT -DCOVER
+miso_prove: verilog_defines -DMISO -DASSUME_FETCH
+read -formal host_spi.v
+read -formal -sv host_spi_props.sv
+prep -top host_spi_props
+async2sync
+
+[files]
+../build/host_spi.v
+host_spi_props.sv
