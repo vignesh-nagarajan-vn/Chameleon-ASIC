@@ -940,6 +940,7 @@ What Claude Code cannot do: test real silicon or physical boards, make the judgm
 - **Layout.** A cap on wire length and wider repair margins (D-38): slow-corner setup slack +0.253 to +0.897 ns, slew warnings 206 to 32. EQY and the slow-corner delay simulation now run in CI after every harden (`netlist.yaml`).
 - **Depth.** 10BASE-T receive in firmware, 800 of 800 frames at 100 ppm and 8 ns of edge jitter (`docs/eth10-rx-margin.md`); the standard asks for 13.5 ns. The demo-board driver runs unchanged against the RTL. The highest passing rate of every program (`docs/rates.md`) and the lane reuse matrix (`docs/lane-matrix.md`) are generated.
 - **Presentation.** The write-up and README are rewritten around the thesis; every number in `docs/evidence.md` has its source and what it does not prove. `scripts/quickstart.py` needs only Python. The video script and renders are in `demos/video/`; the voice is the owner's.
+- **Second firmware check.** A session that did not see the firmware or its first tests wrote 46 chip tests from the standards. 7 findings (FV-01 to FV-07), each with a test: [firmware-verification.md](firmware-verification.md).
 - **Waiting on the owner.** `list.txt` and `make_list.py` from the sealed folder, sent to a session that did not touch `hw/`. The voiceover. Review of the write-up and of the provisional decisions D-37 and D-38.
 - **Next.** Open the list as `docs/prereg.md` says, then attempt the 37 protocols in order, each with a chip test at RTL and gate level.
 
