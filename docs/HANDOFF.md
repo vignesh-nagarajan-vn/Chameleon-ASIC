@@ -50,7 +50,7 @@ The RTL level needs nothing: `test.yaml` runs on every push to `main`. The main 
 
 - Update the counts in `README.md`, `docs/writeup.md` (summary, section on the sealed list, protocol table, section on limits), `CLAUDE.md` and `AGENTS.md` (the two mirror each other), `demos/video/SCRIPT.md` section 6 and PLAN section 16.
 - `python3 scripts/evidence.py --fetch`, then `--check`.
-- `python3 scripts/figures/writeup.py` for the program sizes and the timeline.
+- `python3 scripts/figures/history.py` for the timeline and the picture of the sealed list. Run it after `blind_score.py`.
 - Rebuild the post on the owner's site. It is made from `docs/writeup.md` by `scripts/build_blog.py` in the owner's site repository, which has its own rules.
 
 ### 3. The owner's part

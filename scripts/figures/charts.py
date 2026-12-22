@@ -1,8 +1,6 @@
 """Evidence from synthesis, hardening, mutation and git."""
 import csv
-import os
 import re
-import subprocess
 import sys
 from pathlib import Path
 
@@ -70,30 +68,3 @@ if summary.exists():
         fig.box(325, y, 350*fraction, 20, TEAL if i else BLUE)
         fig.label(772, y+16, f"{fraction:.2%}", anchor="end", bold=True)
     fig.save("coverage")
-
-
-def git(*args):
-    return subprocess.check_output([os.environ.get("FIGURES_GIT", "git"), *args], text=True)
-
-
-fmt = "--format=%h %ai"
-freeze = git("log", "-1", fmt, "rtl-freeze").strip()
-history = git("log", "--reverse", fmt, "--name-only", "rtl-freeze..HEAD", "--", "programs/")
-entries = [(freeze, "rtl-freeze")]
-for line in history.splitlines():
-    if line.startswith("programs/"):
-        entries[-1][1].add(line.split("/")[1])
-    elif line:
-        entries.append((line, set()))
-fig = Figure("Firmware history   /   first freeze",
-             "Commits touching programs/ after the tag   ·   author time with UTC offset   ·   rows in git order",
-             96 + len(entries)*40)
-for i, (commit, dirs) in enumerate(entries):
-    rev, stamp = commit.split(" ", 1)
-    y = 94 + 40*i
-    fig.box(32, y-5, 2, 40 if i+1 < len(entries) else 0, "#bdcad4")
-    fig.box(27, y-11, 12, 12, TEAL if i else AMBER)
-    fig.label(58, y, stamp)
-    fig.label(318, y, rev, BLUE)
-    fig.label(430, y, ", ".join(sorted(dirs)) if i else dirs, bold=True)
-fig.save("timeline")

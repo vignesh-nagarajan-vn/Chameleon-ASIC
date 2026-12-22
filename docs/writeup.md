@@ -43,7 +43,7 @@ The first judging criterion is flexibility. It is easy to claim and hard to chec
 
 On 2026-12-20 I froze the RTL with the tag `rtl-freeze`. In the hours that followed, five new protocols and USB receive arrived as firmware, each with a program, a README and a chip test.
 
-![Commits that touched programs/ after the rtl-freeze tag, in git order](images/timeline.svg)
+![Timeline from git: each program written after the first hardware freeze with the commit that added it, the second freeze, and the opening of the sealed list](images/timeline.svg)
 
 | Protocol | What the chip had to offer |
 |---|---|
@@ -62,13 +62,13 @@ The RTL was then reopened once, for ISA v1.4: loads and stores into the program 
 
 ### The Sealed List
 
-A protocol picked after a freeze can still be picked because it is easy. For the second round I took the choice out of my own hands. A script went through all 130 decoders in the sigrok catalogue that the tests use, and excluded each one only by rules written down in advance: already built, not a framed protocol, more than 8 pins for one role, too fast for the chip, and a few others. 37 protocols remained, ordered by hashing each name with a random salt. The list was sealed on 2026-12-20 by committing only its SHA-256 hash, `844c2ce9...1343`, in [prereg.md](prereg.md). The plaintext stays outside the repository, away from every session that works on the hardware.
+A protocol picked after a freeze can still be picked because it is easy. For the second round I took the choice out of my own hands. A script went through all 130 decoders in the sigrok catalogue that the tests use, and excluded each one only by rules written down in advance: already built, not a framed protocol, more than 8 pins for one role, too fast for the chip, and a few others. 37 protocols remained, ordered by hashing each name with a random salt. The list was sealed on 2026-12-20 by committing only its SHA-256 hash, `844c2ce9...1343`, in [prereg.md](prereg.md). The plaintext stayed outside the repository, away from every session that worked on the hardware.
 
 <!-- interactive: sealed-list -->
 
-After the second freeze (tag `rtl-freeze-2`) the list is committed byte for byte, so anyone can check it against the hash. Protocols are then attempted in list order. One passes only with a program, a chip test at RTL and gate level, a sigrok decode of the chip's pins, and a check that must fail. One that cannot pass is recorded as failed, with the reason. A script applies these rules to the CI results and writes the table. It was committed before the list was opened.
+After the second freeze (tag `rtl-freeze-2`) the list was committed byte for byte (`012b55f`), so anyone can check it against the hash. Protocols are attempted in list order. To save time, nine agent sessions worked side by side, and the numbers were dealt to them in turn, so nobody could choose. One passes only with a program, a chip test at RTL and gate level, a sigrok decode of the chip's pins, and a check that must fail. One that cannot pass is recorded as failed, with the reason. A script applies these rules to the CI results and writes the table. It was committed before the list was opened.
 
-**Results so far: the list has not been opened.** This paragraph becomes the result table, with failures included.
+**Results.** The table in [prereg.md](prereg.md), section 6, lists every protocol, the failed and unfinished ones included.
 
 ### What Runs Today
 

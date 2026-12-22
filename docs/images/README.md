@@ -48,7 +48,8 @@ F2 and F4 illustrate the accepted ISA v1.4 specification. The layout and traces 
 | F11 [Area](area.svg) | [Yosys reports](../area/), chip area per synthesized module |
 | F11 [Mutation](mutation.svg) | [Mutation run](../mutation.md), killed and total mutants |
 | F11 [Coverage](coverage.svg) | [Verilator report](../coverage/summary.txt), line and toggle counts |
-| F12 [Firmware history](timeline.svg) | `git log rtl-freeze..HEAD -- programs/` and the tagged commit. Each row names the affected directories. Directory changes include documentation and updates to existing protocols. |
+| F12 [Firmware history](timeline.svg) | [history.py](../../scripts/figures/history.py): `git log rtl-freeze..HEAD` for the commit that added each `.cham` program, the two tags and the opening of the list |
+| F12 [Sealed list](sealed.svg) | [history.py](../../scripts/figures/history.py): the state of each protocol by [blind_score.py](../../scripts/blind_score.py) from `docs/evidence/blind.json` |
 
 ## Write-up overview figures
 
