@@ -33,10 +33,10 @@ step:
     jmp idle
 frame:
     pull block
-    lane line se0             ; filler, so the state change below is
-    out lane, 3               ; queued behind it
-    lane line normal
     set x, 0
+    lane line se0             ; filler, so the state change below is
+    out lane, 3               ; queued behind it. The first data must
+    lane line normal          ; follow within 300 ns
 preamble:
     ld osr, [x++ + table]     ; 7 bytes 0x55, then SFD 0xD5
     out lane, 16

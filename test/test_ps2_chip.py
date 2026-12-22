@@ -45,7 +45,7 @@ async def chip_ps2_device(dut):
     inhibited = list(samples)
     state['inhibit'] = False
     await spi.write(host.engine_addr(1, host.TX_FIFO), CODES[2:])
-    await ClockCycles(dut.clk, round(len(CODES) * 700 * CLOCK_HZ / 1e6))
+    await ClockCycles(dut.clk, round(len(CODES) * 780 * CLOCK_HZ / 1e6))
     probing.cancel()
 
     assert all(s >> 1 for s in inhibited), 'DATA moved while the host inhibited'

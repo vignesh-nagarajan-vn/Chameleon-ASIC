@@ -43,12 +43,13 @@ skip:
 first:
     out null, 1
     out lane, 3               ; the rest goes 4 bits at a time
-    set x, 45                 ; 3 bits
+    set x, 42                 ; 3 bits with the check below
     mov tmo, x
     lane sel 1
 idle:
     wait 1 lane 5             ; 8 bits without an edge
-    jmp !pin 0, idle
+    jmp !pin 0, idle [2]      ; they were 0. The flag follows an edge
+    jmp !lane 5, idle         ; some clocks late, so look again
     lane sel 0
     wait 0 pin 0 timeout      ; 3 more, or another node starts now
     lane mode 0x15            ; SOF starts here
@@ -86,7 +87,7 @@ crc:
     jmp crc [11]
 sent:
     nop [13]
-    jmp pin 0, lost           ; nobody acknowledged
+    jmp pin 0, unanswered     ; nobody acknowledged
     set x, 105                ; the end of frame, 7 bits
     mov tmo, x
     nop [10]
@@ -95,6 +96,10 @@ sent:
     evt clr 1
     push block                ; done
 .wrap
+unanswered:
+    set x, 99                 ; most of the end of frame. The steps up to
+    mov tmo, x                ; `idle` and its 3 bits make 3 bits after it
+    wait 0 pin 0 timeout
 lost:
     set pindirs, 1, 0         ; TXD is recessive from here
     evt clr 1                 ; can_rx may acknowledge the winner

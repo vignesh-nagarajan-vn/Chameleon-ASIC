@@ -31,8 +31,12 @@ the last one. A chip test did read one of those addresses. It passed, because
 the status register was 0 at the time. The bug is harmless, so it stays, and
 the spec now says so (D-42).
 
-**Can the proof fail?** Yes. It rejects each of the broken chips that the
-tests had missed.
+**Can the proof fail?** Yes. The mutation run used it as the judge on all 527
+broken chips. It rejects every one, and accepts the chip without a change.
+That shows that the proof looks at every operator. It does not show 527 real
+faults: the proof also tries host clocks far above the 5 MHz limit and core
+outputs that the real core never gives. One of the rejected chips is proven
+equal to the real one at every pin.
 
 **Questions a judge may ask.**
 

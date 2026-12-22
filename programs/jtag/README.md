@@ -7,6 +7,7 @@ This is the vector interface of Xilinx Virtual Cable, so a host can bridge
 it to `openocd` or Vivado.
 
 Pins: TCK on engine pin 0 (side-set), TMS on 1, TDI on 2, TDO on input 3.
+Set `OUT_BASE` 1, `IN_BASE` 3, `AUTOPULL` 1, `AUTOPUSH` 1 and `PUSH_BITS` 16.
 Each 32-bit host word carries 16 pairs, first pair in bits 1:0 (TMS in the
 even bit). Each word returns one RX word with 16 TDO bits in bits 31:16,
 first bit in bit 16.

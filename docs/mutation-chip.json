@@ -123,5 +123,30 @@
   "change": "_1870: `_1756 ? _1869 : _1753` -> `_1756 ? _1753 : _1869`",
   "class": "gap",
   "reason": "A frame with an unknown command byte is taken as a write"
+ },
+ {
+  "change": "_685: `_243 & _684` -> `_243 | _684`",
+  "class": "gap",
+  "reason": "Any write to the host map can also change `od` of `XB6`"
+ },
+ {
+  "change": "_752: `_244 == _758` -> `_244 != _758`",
+  "class": "gap",
+  "reason": "A write to `XB4` no longer changes its `od` bit, and a write to any other crossbar register does"
+ },
+ {
+  "change": "_855: `_243 & _854` -> `_243 | _854`",
+  "class": "gap",
+  "reason": "Any write to the host map can also change `od` of `XB1`"
+ },
+ {
+  "change": "_164: `_93 & _114` -> `_93 | _114`",
+  "class": "gap",
+  "reason": "`CONTROL` also acts on writes to the same offset of other blocks"
+ },
+ {
+  "change": "_1873: `_1275 ? _1320 : _1871` -> `_1275 ? _1871 : _1320`",
+  "class": "gap",
+  "reason": "A frame with an unknown command byte is not ignored"
  }
 ]

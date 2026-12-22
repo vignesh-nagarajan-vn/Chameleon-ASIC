@@ -194,6 +194,11 @@ def prove(folder, out, shard, *only):
     with tempfile.TemporaryDirectory() as tmp, \
             ThreadPoolExecutor(int(os.environ.get('MUTATE_JOBS', os.cpu_count()))) as pool:
         rows = []
+        if k == 0:                      # control: a proof that rejects everything is no judge
+            control = prove_one(folder, tmp, len(cands), -1, lines, None)
+            print('control', control['verdict'], control['by'], flush=True)
+            if control['verdict'] != 'survived':
+                raise SystemExit('the proof rejects the chip without a change')
         for f in as_completed([pool.submit(prove_one, folder, tmp, len(cands), i, lines,
                                            cands[i]) for i in todo]):
             rows.append(f.result())
@@ -204,7 +209,7 @@ def prove(folder, out, shard, *only):
 
 
 def prove_one(folder, tmp, total, i, lines, cand):
-    mutated, desc = mutate.apply(lines, cand)
+    mutated, desc = mutate.apply(lines, cand) if cand else (lines, 'none')
     work = os.path.join(tmp, str(i))
     formal = os.path.join(ROOT, 'formal')
     shutil.copytree(os.path.join(formal, 'shell'), os.path.join(work, 'shell'),
@@ -226,7 +231,7 @@ def prove_one(folder, tmp, total, i, lines, cand):
             by, verdict = task, {2: 'killed', 124: 'timeout'}.get(code, f'error {code}')
             break
     shutil.rmtree(work)
-    return dict(site=i, sites=total, op=cand[1], change=desc, verdict=verdict, by=by,
+    return dict(site=i, sites=total, op=cand[1] if cand else 'none', change=desc, verdict=verdict, by=by,
                 seconds=round(time.time() - t))
 
 
@@ -307,7 +312,14 @@ def proof_section(rows, proof, again):
            'The proof in [formal/shell](../formal/shell) compares the same Verilog with '
            '[host-interface.md](host-interface.md), without the tests. It ran on '
            f'{len(judged)} of the {len(rows)} mutants and rejects {len(bad)}: '
-           + ', '.join(f'{n} in `{t}`' for t, n in sorted(by.items(), key=lambda x: -x[1])) + '.']
+           + ', '.join(f'{n} in `{t}`' for t, n in sorted(by.items(), key=lambda x: -x[1])) + '. '
+           'It accepts the chip without a change, which is the control.', '',
+           'A rejected mutant is not always a fault that a user could see. The proof lets every '
+           'core output take any value in any clock, sets no limit on the host clock, and wants '
+           'each answer in the same clock as the reference. One mutant marked `harmless` below '
+           '(`_1279`) is rejected here, while `formal/split` proves the whole chip with that '
+           'change equal to the committed one at every pin. So the count says that the proof '
+           'leaves no operator unchecked, not that every mutant is a real bug.']
     if same:
         out += ['', f'It accepts {len(same)}, so these changes make no difference that the spec '
                 f"knows of: sites {', '.join(str(r['site']) for r, _ in same)}."

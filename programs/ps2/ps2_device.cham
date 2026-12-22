@@ -10,6 +10,8 @@
 .program ps2_device
     set pins, 3, 0            ; both latches low
     set pindirs, 3, 0         ; release CLK and DATA
+    set x, 14                 ; 52.5 us
+    mov tmo, x
 .wrap_target
     pull block
     mov x, osr                ; fold the byte: X bit 0 = 1 for an odd count of ones
@@ -25,7 +27,10 @@
     and x, 1
     mov y, x                  ; Y = 1: drive the parity bit low
     mov osr, ~osr             ; a data 0 is a direction 1 (driven low)
-    wait 1 pin 0              ; the host is not inhibiting
+inhibited:
+    wait 1 pin 0              ; the host holds CLK low to inhibit
+    wait 0 pin 0 timeout      ; CLK must stay high for 50 us first
+    jmp !t, inhibited
     set pindirs, 2, 2         ; start bit
     call pulse
     set x, 7
@@ -36,6 +41,7 @@ bits:
     mov osr, y
     out pindirs, 1            ; parity bit
     call pulse
+    nop                       ; as long as the loop above
     set pindirs, 2, 0         ; stop bit: release DATA
     call pulse
 .wrap

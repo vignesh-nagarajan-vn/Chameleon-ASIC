@@ -144,6 +144,10 @@ arp:
     ld x, [0x28A]
     call ours
     jmp !z, ready
+    ld osr, [0x286]           ; the answer goes to the sender's address in
+    st osr, [0x282]           ; the packet, not in the Ethernet header
+    ld xy, [0x285]            ; (RFC 826)
+    st xy, [0x281]
     ld xy, [0x287]            ; sender's IP address becomes the target's
     st y, [0x28A]
     mov osr, x
