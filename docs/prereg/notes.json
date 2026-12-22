@@ -7,5 +7,8 @@
   },
   "wiegand": {
     "roles": "reader (26-bit, 34-bit and raw frames) and controller; tested at 100 times the nominal rate"
+  },
+  "sae_j1850_vpw": {
+    "roles": "node (transmitter with arbitration, receiver); tested at 15 times the nominal rate"
   }
 }
