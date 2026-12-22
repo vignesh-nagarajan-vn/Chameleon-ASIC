@@ -101,9 +101,10 @@ done
 
 ACCEL=tcg
 [ -w /dev/kvm ] && ACCEL=kvm
+# -cpu max: some Ubuntu builds of BusyBox need AVX, which QEMU's default CPU lacks.
 # No terminal on stdin: timeout runs QEMU in a background process group, and
 # setting up a terminal from there would stop it.
-timeout "${QEMU_TIMEOUT:-300}" "${QEMU:-qemu-system-x86_64}" "$@" -nic none -accel "$ACCEL" -m 512 -nographic -no-reboot \
+timeout "${QEMU_TIMEOUT:-300}" "${QEMU:-qemu-system-x86_64}" "$@" -nic none -accel "$ACCEL" -cpu max -m 512 -nographic -no-reboot \
   -kernel "$KERNEL" -initrd "$WORK/initramfs.gz" \
   -append "console=ttyS0 quiet loglevel=4 panic=-1" \
   -device piix3-usb-uhci,id=uhci \
