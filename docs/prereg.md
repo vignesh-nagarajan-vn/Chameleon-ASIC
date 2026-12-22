@@ -85,7 +85,7 @@ Both must print the hash above. The file uses LF line endings and no byte-order 
 ## 6. Results
 
 <!-- blind_score.py: begin -->
-**0 of 37 passed**, 0 failed, 4 unfinished, 33 not started. Written by [blind_score.py](../scripts/blind_score.py) from CI results.
+**0 of 37 passed**, 0 failed, 37 unfinished, 0 not started. Written by [blind_score.py](../scripts/blind_score.py) from CI results.
 
 | # | Protocol | sigrok id | Roles built | Chip tests, RTL | Chip tests, gate level | Result |
 |---|---|---|---|---|---|---|
@@ -93,37 +93,37 @@ Both must print the hash above. The file uses LF line endings and no byte-order 
 | 2 | HDMI-CEC | [cec](../programs/cec) | initiator, follower |  |  | unfinished, missing: RTL, gate level |
 | 3 | WPC Qi charger backscatter communication (2 kbit/s biphase) | [qi](../programs/qi) | power receiver (sends), power transmitter (receives) |  |  | unfinished, missing: RTL, gate level |
 | 4 | PT2262-style remote control encoder frame | [rc_encode](../programs/rc_encode) | encoder, decoder |  |  | unfinished, missing: RTL, gate level |
-| 5 | Morse code, ITU-R M.1677 | morse |  |  |  | not started |
-| 6 | EM4205/EM4305 RFID reader-to-tag commands | em4305 |  |  |  | not started |
-| 7 | National Semiconductor Microwire | microwire |  |  |  | not started |
-| 8 | Dallas/Maxim 1-Wire link layer | onewire_link |  |  |  | not started |
-| 9 | TI TLC5620 DAC serial interface | tlc5620 |  |  |  | not started |
-| 10 | NEC infrared remote frame (demodulated) | ir_nec |  |  |  | not started |
-| 11 | Philips I2S audio bus | i2s |  |  |  | not started |
-| 12 | MDIO / MDC, IEEE 802.3 clause 22 and 45 | mdio |  |  |  | not started |
-| 13 | DMX512-A, ANSI E1.11, with break and mark-after-break | dmx512 |  |  |  | not started |
-| 14 | IEEE 1149.7 compact JTAG (two wire) | cjtag |  |  |  | not started |
-| 15 | Time-division multiplexed audio (TDM) | tdm_audio |  |  |  | not started |
-| 16 | SD card native SD-mode bus (CMD line) | sdcard_sd |  |  |  | not started |
-| 17 | Digital caliper 24-bit clocked serial output | caliper |  |  |  | not started |
-| 18 | Modbus RTU framing by silent intervals | modbus |  |  |  | not started |
-| 19 | LIN bus, ISO 17987, with break and sync field | lin |  |  |  | not started |
-| 20 | TI SDQ single-wire interface | sdq |  |  |  | not started |
-| 21 | Philips RC-5 infrared frame (demodulated) | ir_rc5 |  |  |  | not started |
-| 22 | Wiegand access-control interface | wiegand |  |  |  | not started |
-| 23 | Aosong AM230x / DHTxx single-wire sensor bus | am230x |  |  |  | not started |
-| 24 | STM8 Single Wire Interface Module | swim |  |  |  | not started |
-| 25 | DCF77 time code (demodulated pulse signal) | dcf77 |  |  |  | not started |
-| 26 | Atmel T55xx RFID reader-to-tag commands | t55xx |  |  |  | not started |
-| 27 | Sony SIRC infrared frame (demodulated) | ir_sirc |  |  |  | not started |
-| 28 | PJON PJDL padded jittering data link | pjdl |  |  |  | not started |
-| 29 | Siemens/Infineon SLE44xx synchronous memory card | sle44xx |  |  |  | not started |
-| 30 | SAE J1850 VPW, 10.4 kbit/s | sae_j1850_vpw |  |  |  | not started |
-| 31 | DSI lighting interface (Manchester, 1200 bit/s) | dsi |  |  |  | not started |
-| 32 | DALI lighting bus, IEC 62386 forward and backward frames | dali |  |  |  | not started |
-| 33 | Atmel AVR XMEGA Program and Debug Interface | avr_pdi |  |  |  | not started |
-| 34 | USB Power Delivery BMC on CC | usb_power_delivery |  |  |  | not started |
-| 35 | Philips RC-6 infrared frame (demodulated) | ir_rc6 |  |  |  | not started |
-| 36 | Renesas SH Advanced User Debugger trace port | aud |  |  |  | not started |
-| 37 | EM4100 RFID tag data (demodulated, Manchester) | em4100 |  |  |  | not started |
+| 5 | Morse code, ITU-R M.1677 | [morse](../programs/morse) | sender, receiver; tested at 33 333 times 20 words per minute (sender) and up to 30 000 times (receiver) |  |  | unfinished, missing: RTL, gate level |
+| 6 | EM4205/EM4305 RFID reader-to-tag commands | [em4305](../programs/em4305) | reader (commands on a gated carrier) and tag (command receiver); tested at 60 times the nominal 125 kHz |  |  | unfinished, missing: RTL, gate level |
+| 7 | National Semiconductor Microwire | [microwire](../programs/microwire) | controller, device (93C46 EEPROM) |  |  | unfinished, missing: RTL, gate level |
+| 8 | Dallas/Maxim 1-Wire link layer | [onewire_link](../programs/onewire_link) | controller |  |  | unfinished, missing: RTL, gate level |
+| 9 | TI TLC5620 DAC serial interface | [tlc5620](../programs/tlc5620) | controller and DAC (device side), 1 MHz CLK |  |  | unfinished, missing: RTL, gate level |
+| 10 | NEC infrared remote frame (demodulated) | [ir_nec](../programs/ir_nec) | transmitter, receiver; tested at 500 times the nominal rate |  |  | unfinished, missing: RTL, gate level |
+| 11 | Philips I2S audio bus | [i2s](../programs/i2s) | controller and target, both full duplex |  |  | unfinished, missing: RTL, gate level |
+| 12 | MDIO / MDC, IEEE 802.3 clause 22 and 45 | [mdio](../programs/mdio) | station manager (clause 22 and 45), PHY (clause 22) |  |  | unfinished, missing: RTL, gate level |
+| 13 | DMX512-A, ANSI E1.11, with break and mark-after-break | [dmx512](../programs/dmx512) | controller, receiver |  |  | unfinished, missing: RTL, gate level |
+| 14 | IEEE 1149.7 compact JTAG (two wire) | [cjtag](../programs/cjtag) | probe and target adapter (OScan1), at 0.78 MHz mean TCKC |  |  | unfinished, missing: RTL, gate level |
+| 15 | Time-division multiplexed audio (TDM) | [tdm_audio](../programs/tdm_audio) | controller, target (both full duplex) |  |  | unfinished, missing: RTL, gate level |
+| 16 | SD card native SD-mode bus (CMD line) | [sdcard_sd](../programs/sdcard_sd) | host (CMD line) |  |  | unfinished, missing: RTL, gate level |
+| 17 | Digital caliper 24-bit clocked serial output | [caliper](../programs/caliper) | caliper and reader; tested at 200 times the nominal rate |  |  | unfinished, missing: RTL, gate level |
+| 18 | Modbus RTU framing by silent intervals | [modbus](../programs/modbus) | client, server; tested at 49 times 19200 bit/s |  |  | unfinished, missing: RTL, gate level |
+| 19 | LIN bus, ISO 17987, with break and sync field | [lin](../programs/lin) | commander and responder; tested at 12 times the nominal rate |  |  | unfinished, missing: RTL, gate level |
+| 20 | TI SDQ single-wire interface | [sdq](../programs/sdq) | host, device; tested at the nominal rate and at 15 times the nominal rate |  |  | unfinished, missing: RTL, gate level |
+| 21 | Philips RC-5 infrared frame (demodulated) | [ir_rc5](../programs/ir_rc5) | transmitter, receiver; tested at 784 times the nominal rate |  |  | unfinished, missing: RTL, gate level |
+| 22 | Wiegand access-control interface | [wiegand](../programs/wiegand) | reader (26-bit, 34-bit and raw frames) and controller; tested at 100 times the nominal rate |  |  | unfinished, missing: RTL, gate level |
+| 23 | Aosong AM230x / DHTxx single-wire sensor bus | [am230x](../programs/am230x) | host, sensor (tested at 7.5 times the nominal rate) |  |  | unfinished, missing: RTL, gate level |
+| 24 | STM8 Single Wire Interface Module | [swim](../programs/swim) | debugger (activation sequence tested at 6.25 times the nominal rate) |  |  | unfinished, missing: RTL, gate level |
+| 25 | DCF77 time code (demodulated pulse signal) | [dcf77](../programs/dcf77) | time source and receiver; tested at 60000 times the nominal rate |  |  | unfinished, missing: RTL, gate level |
+| 26 | Atmel T55xx RFID reader-to-tag commands | [t55xx](../programs/t55xx) | reader, tag (downlink); tested at 60 and 30 times the nominal rate |  |  | unfinished, missing: RTL, gate level |
+| 27 | Sony SIRC infrared frame (demodulated) | [ir_sirc](../programs/ir_sirc) | transmitter and receiver; tested at 200 times the nominal rate |  |  | unfinished, missing: RTL, gate level |
+| 28 | PJON PJDL padded jittering data link | [pjdl](../programs/pjdl) | sender, receiver with synchronous response; tested at the nominal rate and at 16.25 times the nominal rate |  |  | unfinished, missing: RTL, gate level |
+| 29 | Siemens/Infineon SLE44xx synchronous memory card | [sle44xx](../programs/sle44xx) | reader; answer-to-reset at the real 50 kHz, commands at 8 times that rate |  |  | unfinished, missing: RTL, gate level |
+| 30 | SAE J1850 VPW, 10.4 kbit/s | [sae_j1850_vpw](../programs/sae_j1850_vpw) | node (transmitter with arbitration, receiver); tested at 15 times the nominal rate |  |  | unfinished, missing: RTL, gate level |
+| 31 | DSI lighting interface (Manchester, 1200 bit/s) | [dsi](../programs/dsi) | controller, gear (tested at 100 times the nominal rate) |  |  | unfinished, missing: RTL, gate level |
+| 32 | DALI lighting bus, IEC 62386 forward and backward frames | [dali](../programs/dali) | control device, control gear (tested at 64 times the nominal rate) |  |  | unfinished, missing: RTL, gate level |
+| 33 | Atmel AVR XMEGA Program and Debug Interface | [avr_pdi](../programs/avr_pdi) | programmer, and target physical layer; 1 MHz |  |  | unfinished, missing: RTL, gate level |
+| 34 | USB Power Delivery BMC on CC | [usb_power_delivery](../programs/usb_power_delivery) | source, sink; tested at 300 kbit/s and at 4 times that rate |  |  | unfinished, missing: RTL, gate level |
+| 35 | Philips RC-6 infrared frame (demodulated) | [ir_rc6](../programs/ir_rc6) | transmitter and receiver, modes 0 and 6A; tested at 400 times the nominal rate |  |  | unfinished, missing: RTL, gate level |
+| 36 | Renesas SH Advanced User Debugger trace port | [aud](../programs/aud) | target and receiver in branch trace mode; tested to 3.75 and 2.5 MHz |  |  | unfinished, missing: RTL, gate level |
+| 37 | EM4100 RFID tag data (demodulated, Manchester) | [em4100](../programs/em4100) | tag, reader; tested at 240 times (tag) and 120 times (reader) the nominal rate |  |  | unfinished, missing: RTL, gate level |
 <!-- blind_score.py: end -->

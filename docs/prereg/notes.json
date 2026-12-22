@@ -1,14 +1,113 @@
 {
-  "mdio": {
-    "roles": "station manager (clause 22 and 45), PHY (clause 22)"
-  },
-  "sdq": {
-    "roles": "host, device; tested at the nominal rate and at 15 times the nominal rate"
-  },
-  "pjdl": {
-    "roles": "sender, receiver with synchronous response; tested at the nominal rate and at 16.25 times the nominal rate"
-  },
-  "aud": {
-    "roles": "target and receiver in branch trace mode; tested to 3.75 and 2.5 MHz"
-  }
+ "sda2506": {
+  "roles": "controller"
+ },
+ "cec": {
+  "roles": "initiator, follower"
+ },
+ "qi": {
+  "roles": "power receiver (sends), power transmitter (receives)"
+ },
+ "rc_encode": {
+  "roles": "encoder, decoder"
+ },
+ "morse": {
+  "roles": "sender, receiver; tested at 33 333 times 20 words per minute (sender) and up to 30 000 times (receiver)"
+ },
+ "em4305": {
+  "roles": "reader (commands on a gated carrier) and tag (command receiver); tested at 60 times the nominal 125 kHz"
+ },
+ "microwire": {
+  "roles": "controller, device (93C46 EEPROM)"
+ },
+ "onewire_link": {
+  "roles": "controller"
+ },
+ "tlc5620": {
+  "roles": "controller and DAC (device side), 1 MHz CLK"
+ },
+ "ir_nec": {
+  "roles": "transmitter, receiver; tested at 500 times the nominal rate"
+ },
+ "i2s": {
+  "roles": "controller and target, both full duplex"
+ },
+ "mdio": {
+  "roles": "station manager (clause 22 and 45), PHY (clause 22)"
+ },
+ "dmx512": {
+  "roles": "controller, receiver"
+ },
+ "cjtag": {
+  "roles": "probe and target adapter (OScan1), at 0.78 MHz mean TCKC"
+ },
+ "tdm_audio": {
+  "roles": "controller, target (both full duplex)"
+ },
+ "sdcard_sd": {
+  "roles": "host (CMD line)"
+ },
+ "caliper": {
+  "roles": "caliper and reader; tested at 200 times the nominal rate"
+ },
+ "modbus": {
+  "roles": "client, server; tested at 49 times 19200 bit/s"
+ },
+ "lin": {
+  "roles": "commander and responder; tested at 12 times the nominal rate"
+ },
+ "sdq": {
+  "roles": "host, device; tested at the nominal rate and at 15 times the nominal rate"
+ },
+ "ir_rc5": {
+  "roles": "transmitter, receiver; tested at 784 times the nominal rate"
+ },
+ "wiegand": {
+  "roles": "reader (26-bit, 34-bit and raw frames) and controller; tested at 100 times the nominal rate"
+ },
+ "am230x": {
+  "roles": "host, sensor (tested at 7.5 times the nominal rate)"
+ },
+ "swim": {
+  "roles": "debugger (activation sequence tested at 6.25 times the nominal rate)"
+ },
+ "dcf77": {
+  "roles": "time source and receiver; tested at 60000 times the nominal rate"
+ },
+ "t55xx": {
+  "roles": "reader, tag (downlink); tested at 60 and 30 times the nominal rate"
+ },
+ "ir_sirc": {
+  "roles": "transmitter and receiver; tested at 200 times the nominal rate"
+ },
+ "pjdl": {
+  "roles": "sender, receiver with synchronous response; tested at the nominal rate and at 16.25 times the nominal rate"
+ },
+ "sle44xx": {
+  "roles": "reader; answer-to-reset at the real 50 kHz, commands at 8 times that rate"
+ },
+ "sae_j1850_vpw": {
+  "roles": "node (transmitter with arbitration, receiver); tested at 15 times the nominal rate"
+ },
+ "dsi": {
+  "roles": "controller, gear (tested at 100 times the nominal rate)"
+ },
+ "dali": {
+  "roles": "control device, control gear (tested at 64 times the nominal rate)"
+ },
+ "avr_pdi": {
+  "roles": "programmer, and target physical layer; 1 MHz"
+ },
+ "usb_power_delivery": {
+  "roles": "source, sink; tested at 300 kbit/s and at 4 times that rate"
+ },
+ "ir_rc6": {
+  "roles": "transmitter and receiver, modes 0 and 6A; tested at 400 times the nominal rate"
+ },
+ "aud": {
+  "roles": "target and receiver in branch trace mode; tested to 3.75 and 2.5 MHz"
+ },
+ "em4100": {
+  "roles": "tag, reader; tested at 240 times (tag) and 120 times (reader) the nominal rate"
+ }
 }

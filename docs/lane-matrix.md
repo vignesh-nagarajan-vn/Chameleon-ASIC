@@ -6,7 +6,7 @@ Each row is one program in [programs/](../programs/). The instructions come from
 assembled words. The register values come from the host writes of its chip tests.
 An empty row is a program that uses no lane: the engine does all the work.
 
-12 of 34 programs use a lane.
+14 of 95 programs use a lane.
 
 ![Lane features used by each program that has a lane](images/lane-matrix.svg)
 
@@ -14,6 +14,14 @@ An empty row is a program that uses no lane: the engine does all the work.
 | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
 | [10base_t](../programs/10base_t/) | `eth10_rx` | 1 | RX | Manchester |  |  | 32 | A | hard sync | 16 bits |  | yes |  |
 | [10base_t](../programs/10base_t/) | `eth10_tx` | 0 | TX | Manchester | yes |  | 32 | A |  |  | SE0, idle |  |  |
+| [am230x](../programs/am230x/) | `am230x_host` |  |  |  |  |  |  |  |  |  |  |  |  |
+| [am230x](../programs/am230x/) | `am230x_sensor` |  |  |  |  |  |  |  |  |  |  |  |  |
+| [aud](../programs/aud/) | `aud_receive` |  |  |  |  |  |  |  |  |  |  |  |  |
+| [aud](../programs/aud/) | `aud_target` |  |  |  |  |  |  |  |  |  |  |  |  |
+| [avr_pdi](../programs/avr_pdi/) | `pdi_programmer` |  |  |  |  |  |  |  |  |  |  |  |  |
+| [avr_pdi](../programs/avr_pdi/) | `pdi_target` |  |  |  |  |  |  |  |  |  |  |  |  |
+| [caliper](../programs/caliper/) | `caliper` |  |  |  |  |  |  |  |  |  |  |  |  |
+| [caliper](../programs/caliper/) | `caliper_reader` |  |  |  |  |  |  |  |  |  |  |  |  |
 | [can](../programs/can/) | `can_node_tx` | 0, 1 | TX | NRZ |  | 5 equal | 15 | A |  |  |  |  | 8 bits, status |
 | [can](../programs/can/) | `can_rx` | 1 | RX | NRZ |  | 5 equal | 15 | A | tracks | 11 bits |  | yes | 8 bits |
 | [can](../programs/can/) | `can_tx` | 0 | TX | NRZ |  | 5 equal | 15 | A |  |  |  |  |  |
@@ -21,32 +29,85 @@ An empty row is a program that uses no lane: the engine does all the work.
 | [capture_replay](../programs/capture_replay/) | `replay` |  |  |  |  |  |  |  |  |  |  |  |  |
 | [cec](../programs/cec/) | `cec_rx` |  |  |  |  |  |  |  |  |  |  |  |  |
 | [cec](../programs/cec/) | `cec_tx` |  |  |  |  |  |  |  |  |  |  |  |  |
+| [cjtag](../programs/cjtag/) | `cjtag_probe` |  |  |  |  |  |  |  |  |  |  |  |  |
+| [cjtag](../programs/cjtag/) | `cjtag_target` |  |  |  |  |  |  |  |  |  |  |  |  |
+| [dali](../programs/dali/) | `dali_controller` |  |  |  |  |  |  |  |  |  |  |  |  |
+| [dali](../programs/dali/) | `dali_gear` |  |  |  |  |  |  |  |  |  |  |  |  |
+| [dcf77](../programs/dcf77/) | `dcf77_receiver` |  |  |  |  |  |  |  |  |  |  |  |  |
+| [dcf77](../programs/dcf77/) | `dcf77_source` |  |  |  |  |  |  |  |  |  |  |  |  |
+| [dmx512](../programs/dmx512/) | `dmx512_rx` |  |  |  |  |  |  |  |  |  |  |  |  |
+| [dmx512](../programs/dmx512/) | `dmx512_tx` |  |  |  |  |  |  |  |  |  |  |  |  |
+| [dsi](../programs/dsi/) | `dsi_controller` |  |  |  |  |  |  |  |  |  |  |  |  |
+| [dsi](../programs/dsi/) | `dsi_gear` |  |  |  |  |  |  |  |  |  |  |  |  |
+| [em4100](../programs/em4100/) | `em4100_reader` |  |  |  |  |  |  |  |  |  |  |  |  |
+| [em4100](../programs/em4100/) | `em4100_tag` |  |  |  |  |  |  |  |  |  |  |  |  |
+| [em4305](../programs/em4305/) | `em4305_carrier` |  |  |  |  |  |  |  |  |  |  |  |  |
+| [em4305](../programs/em4305/) | `em4305_reader` |  |  |  |  |  |  |  |  |  |  |  |  |
+| [em4305](../programs/em4305/) | `em4305_tag` |  |  |  |  |  |  |  |  |  |  |  |  |
 | [i2c_controller](../programs/i2c_controller/) | `i2c_controller` |  |  |  |  |  |  |  |  |  |  |  |  |
 | [i2c_controller](../programs/i2c_controller/) | `i2c_transfer` |  |  |  |  |  |  |  |  |  |  |  |  |
 | [i2c_target](../programs/i2c_target/) | `i2c_target` |  |  |  |  |  |  |  |  |  |  |  |  |
+| [i2s](../programs/i2s/) | `i2s_controller` |  |  |  |  |  |  |  |  |  |  |  |  |
+| [i2s](../programs/i2s/) | `i2s_target` |  |  |  |  |  |  |  |  |  |  |  |  |
+| [ir_nec](../programs/ir_nec/) | `nec_rx` |  |  |  |  |  |  |  |  |  |  |  |  |
+| [ir_nec](../programs/ir_nec/) | `nec_tx` |  |  |  |  |  |  |  |  |  |  |  |  |
+| [ir_rc5](../programs/ir_rc5/) | `rc5_rx` |  |  |  |  |  |  |  |  |  |  |  |  |
+| [ir_rc5](../programs/ir_rc5/) | `rc5_tx` |  |  |  |  |  |  |  |  |  |  |  |  |
+| [ir_rc6](../programs/ir_rc6/) | `ir_rc6_rx` |  |  |  |  |  |  |  |  |  |  |  |  |
+| [ir_rc6](../programs/ir_rc6/) | `ir_rc6_tx` |  |  |  |  |  |  |  |  |  |  |  |  |
+| [ir_sirc](../programs/ir_sirc/) | `ir_sirc_rx` |  |  |  |  |  |  |  |  |  |  |  |  |
+| [ir_sirc](../programs/ir_sirc/) | `ir_sirc_tx` |  |  |  |  |  |  |  |  |  |  |  |  |
 | [jtag](../programs/jtag/) | `jtag` |  |  |  |  |  |  |  |  |  |  |  |  |
 | [lane_uart](../programs/lane_uart/) | `lane_uart_rx` | 1 | RX | NRZ |  |  |  |  | tracks | 2 bits |  | yes |  |
 | [lane_uart](../programs/lane_uart/) | `lane_uart_tx` | 0 | TX | NRZ |  |  |  |  |  |  |  |  |  |
+| [lin](../programs/lin/) | `lin_node` |  |  |  |  |  |  |  |  |  |  |  |  |
+| [mdio](../programs/mdio/) | `mdio_phy` |  |  |  |  |  |  |  |  |  |  |  |  |
+| [mdio](../programs/mdio/) | `mdio_sta` |  |  |  |  |  |  |  |  |  |  |  |  |
+| [microwire](../programs/microwire/) | `microwire_controller` |  |  |  |  |  |  |  |  |  |  |  |  |
+| [microwire](../programs/microwire/) | `microwire_eeprom` |  |  |  |  |  |  |  |  |  |  |  |  |
+| [modbus](../programs/modbus/) | `modbus_rx` |  |  |  |  |  |  |  |  |  |  |  |  |
+| [modbus](../programs/modbus/) | `modbus_tx` |  |  |  |  |  |  |  |  |  |  |  |  |
+| [morse](../programs/morse/) | `morse_rx` |  |  |  |  |  |  |  |  |  |  |  |  |
+| [morse](../programs/morse/) | `morse_tx` |  |  |  |  |  |  |  |  |  |  |  |  |
+| [onewire_link](../programs/onewire_link/) | `onewire_controller` |  |  |  |  |  |  |  |  |  |  |  |  |
 | [ping](../programs/ping/) | `ping_answer` | 1 | RX | Manchester |  |  | 32 | A | hard sync | 16 bits |  | yes |  |
 | [ping](../programs/ping/) | `ping_send` | 0 | TX | Manchester | yes |  | 32 | A |  |  | SE0, idle |  |  |
+| [pjdl](../programs/pjdl/) | `pjdl_receive` |  |  |  |  |  |  |  |  |  |  |  |  |
+| [pjdl](../programs/pjdl/) | `pjdl_send` |  |  |  |  |  |  |  |  |  |  |  |  |
 | [ps2](../programs/ps2/) | `ps2_device` |  |  |  |  |  |  |  |  |  |  |  |  |
 | [qi](../programs/qi/) | `qi_rx` |  |  |  |  |  |  |  |  |  |  |  |  |
 | [qi](../programs/qi/) | `qi_tx` |  |  |  |  |  |  |  |  |  |  |  |  |
 | [rc_encode](../programs/rc_encode/) | `rc_encode_rx` |  |  |  |  |  |  |  |  |  |  |  |  |
 | [rc_encode](../programs/rc_encode/) | `rc_encode_tx` |  |  |  |  |  |  |  |  |  |  |  |  |
+| [sae_j1850_vpw](../programs/sae_j1850_vpw/) | `sae_j1850_vpw_rx` |  |  |  |  |  |  |  |  |  |  |  |  |
+| [sae_j1850_vpw](../programs/sae_j1850_vpw/) | `sae_j1850_vpw_tx` |  |  |  |  |  |  |  |  |  |  |  |  |
 | [sda2506](../programs/sda2506/) | `sda2506` |  |  |  |  |  |  |  |  |  |  |  |  |
+| [sdcard_sd](../programs/sdcard_sd/) | `sd_host` | 0 | RX, TX | NRZ |  |  | 7 | A | tracks | 2 bits |  | yes |  |
+| [sdq](../programs/sdq/) | `sdq_device` |  |  |  |  |  |  |  |  |  |  |  |  |
+| [sdq](../programs/sdq/) | `sdq_host` |  |  |  |  |  |  |  |  |  |  |  |  |
+| [sle44xx](../programs/sle44xx/) | `sle44xx_reader` |  |  |  |  |  |  |  |  |  |  |  |  |
 | [spi_controller](../programs/spi_controller/) | `spi_controller` |  |  |  |  |  |  |  |  |  |  |  |  |
 | [spi_controller](../programs/spi_controller/) | `spi_stream` |  |  |  |  |  |  |  |  |  |  |  |  |
 | [spi_target](../programs/spi_target/) | `spi_target` |  |  |  |  |  |  |  |  |  |  |  |  |
 | [swd](../programs/swd/) | `swd` |  |  |  |  |  |  |  |  |  |  |  |  |
+| [swim](../programs/swim/) | `swim_host` |  |  |  |  |  |  |  |  |  |  |  |  |
+| [t55xx](../programs/t55xx/) | `t55xx_reader` |  |  |  |  |  |  |  |  |  |  |  |  |
+| [t55xx](../programs/t55xx/) | `t55xx_tag` |  |  |  |  |  |  |  |  |  |  |  |  |
+| [tdm_audio](../programs/tdm_audio/) | `tdm_controller` |  |  |  |  |  |  |  |  |  |  |  |  |
+| [tdm_audio](../programs/tdm_audio/) | `tdm_target` |  |  |  |  |  |  |  |  |  |  |  |  |
+| [tlc5620](../programs/tlc5620/) | `tlc5620_controller` |  |  |  |  |  |  |  |  |  |  |  |  |
+| [tlc5620](../programs/tlc5620/) | `tlc5620_dac` |  |  |  |  |  |  |  |  |  |  |  |  |
 | [uart_rx](../programs/uart_rx/) | `uart_rx` |  |  |  |  |  |  |  |  |  |  |  |  |
 | [uart_tx](../programs/uart_tx/) | `uart_tx` |  |  |  |  |  |  |  |  |  |  |  |  |
 | [usb_ls](../programs/usb_ls/) | `usb_ls_packets` | 0 | TX | NRZI | yes | 6 ones | 5, 16 | A, B |  |  | SE0, idle |  |  |
 | [usb_ls](../programs/usb_ls/) | `usb_ls_rx` | 1 | RX | NRZI | yes | 6 ones | 16 | A | tracks | 8 bits |  | yes |  |
 | [usb_ls](../programs/usb_ls/) | `usb_ls_tx` | 0 | TX | NRZI | yes | 6 ones | 16 | A |  |  | SE0, idle |  |  |
+| [usb_power_delivery](../programs/usb_power_delivery/) | `usb_pd` | 0, 1 | RX, TX | NRZ, NRZI |  |  | 32 | A | tracks | 1 bits, 16 bits | active, idle | yes | 16 bits, status |
+| [wiegand](../programs/wiegand/) | `wiegand_controller` |  |  |  |  |  |  |  |  |  |  |  |  |
+| [wiegand](../programs/wiegand/) | `wiegand_reader` |  |  |  |  |  |  |  |  |  |  |  |  |
 | [ws2812](../programs/ws2812/) | `ws2812` |  |  |  |  |  |  |  |  |  |  |  |  |
 | [ws2812](../programs/ws2812/) | `ws2812_framebuffer` |  |  |  |  |  |  |  |  |  |  |  |  |
-| | **Programs using it** | 12 | 12 | 12 | 5 | 6 | 10 | 10 | 5 | 5 | 4 | 5 | 2 |
+| | **Programs using it** | 14 | 14 | 14 | 5 | 6 | 12 | 12 | 7 | 7 | 5 | 7 | 3 |
 
 Column meanings, from [architecture.md](architecture.md) section 4:
 
