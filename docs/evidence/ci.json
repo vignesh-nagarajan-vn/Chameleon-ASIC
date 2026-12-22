@@ -1,0 +1,72 @@
+{
+ "gds": {
+  "date": "2026-12-21",
+  "gate_level": {
+   "passed": 34,
+   "skipped": 0,
+   "tests": 34
+  },
+  "metrics": {
+   "antenna__violating__nets": 0.0,
+   "design__instance__count__stdcell": 38769.0,
+   "design__instance__utilization__stdcell": 0.551253,
+   "design__lvs_error__count": 0.0,
+   "design__max_cap_violation__count": 40.0,
+   "design__max_cap_violation__count__corner:nom_fast_1p32V_m40C": 40.0,
+   "design__max_cap_violation__count__corner:nom_slow_1p08V_125C": 38.0,
+   "design__max_cap_violation__count__corner:nom_typ_1p20V_25C": 38.0,
+   "design__max_fanout_violation__count": 29.0,
+   "design__max_fanout_violation__count__corner:nom_fast_1p32V_m40C": 29.0,
+   "design__max_fanout_violation__count__corner:nom_slow_1p08V_125C": 29.0,
+   "design__max_fanout_violation__count__corner:nom_typ_1p20V_25C": 29.0,
+   "design__max_slew_violation__count": 206.0,
+   "design__max_slew_violation__count__corner:nom_fast_1p32V_m40C": 0.0,
+   "design__max_slew_violation__count__corner:nom_slow_1p08V_125C": 206.0,
+   "design__max_slew_violation__count__corner:nom_typ_1p20V_25C": 0.0,
+   "route__drc_errors": 0.0,
+   "timing__hold__ws": 0.0881988951282191,
+   "timing__hold__ws__corner:nom_fast_1p32V_m40C": 0.0881988951282191,
+   "timing__hold__ws__corner:nom_slow_1p08V_125C": 0.5832131609393775,
+   "timing__hold__ws__corner:nom_typ_1p20V_25C": 0.27248037930548663,
+   "timing__setup__ws": 0.25259262063600463,
+   "timing__setup__ws__corner:nom_fast_1p32V_m40C": 9.912195789168198,
+   "timing__setup__ws__corner:nom_slow_1p08V_125C": 0.25259262063600463,
+   "timing__setup__ws__corner:nom_typ_1p20V_25C": 6.349383420972491
+  },
+  "run": 50853495624,
+  "sha": "609ec97",
+  "url": "https://github.com/vignesh-nagarajan-vn/Chameleon-ASIC/actions/runs/50853495624"
+ },
+ "hw_commits_since_freeze": [
+  "d70635d Pop RX FIFO words only when the host samples them (B-01)",
+  "d921a96 Add LD and ST on the program memory (ISA v1.4)",
+  "a296305 Add CRC preset B per lane and report interface version 2",
+  "083992e Keep the TX CRC through crc emit so a second emit repeats it (B-02)"
+ ],
+ "programs_after_freeze": {
+  "10base_t": true,
+  "can": true,
+  "capture_replay": true,
+  "i2c_controller": false,
+  "i2c_target": false,
+  "jtag": true,
+  "lane_uart": false,
+  "ps2": true,
+  "spi_controller": false,
+  "spi_target": false,
+  "swd": true,
+  "uart_rx": false,
+  "uart_tx": false,
+  "usb_ls": false,
+  "ws2812": true
+ },
+ "test": {
+  "date": "2026-12-22",
+  "passed": 61,
+  "run": 50953438012,
+  "sha": "9394d4d",
+  "skipped": 0,
+  "tests": 61,
+  "url": "https://github.com/vignesh-nagarajan-vn/Chameleon-ASIC/actions/runs/50953438012"
+ }
+}

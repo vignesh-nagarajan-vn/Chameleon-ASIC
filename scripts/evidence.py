@@ -1,0 +1,343 @@
+"""Write docs/evidence.md: every headline claim, its number, where the number
+comes from, and what the check does not cover.
+
+    python scripts/evidence.py --fetch   # read CI (needs gh), save docs/evidence/ci.json
+    python scripts/evidence.py           # render the page from ci.json and the reports
+    python scripts/evidence.py --check   # fail if the committed page is stale
+
+No number is typed here. Each comes from a CI run saved in ci.json or from a
+report in the repository, and the script stops if a source is missing.
+"""
+import argparse
+import csv
+import io
+import json
+import os
+import re
+import subprocess
+import sys
+import tempfile
+import xml.etree.ElementTree as ET
+import zipfile
+
+ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+REPO = 'vignesh-nagarajan-vn/Chameleon-ASIC'
+CI = os.path.join(ROOT, 'docs', 'evidence', 'ci.json')
+PAGE = os.path.join(ROOT, 'docs', 'evidence.md')
+FREEZE = 'rtl-freeze'
+
+
+# Fetch: CI results and git history, saved so that rendering works offline.
+
+def gh(path):
+    return subprocess.run(['gh', 'api', path], check=True,
+                          capture_output=True).stdout
+
+
+def runs(workflow):
+    """Successful runs on main or a tag, newest first."""
+    path = f'repos/{REPO}/actions/workflows/{workflow}/runs?status=success&per_page=30'
+    try:
+        found = json.loads(gh(path))['workflow_runs']
+    except subprocess.CalledProcessError:
+        return []
+    return [r for r in found if r['head_branch'] == 'main'
+            or r['head_branch'].startswith(('rtl-freeze', 'gate-', 'harden-'))]
+
+
+def artifact(run, name):
+    """The zip of a run's artifact, or None."""
+    listing = json.loads(gh(f'repos/{REPO}/actions/runs/{run}/artifacts?per_page=100'))
+    for a in listing['artifacts']:
+        if a['name'] == name and not a['expired']:
+            with tempfile.TemporaryFile() as f:
+                f.write(gh(f"repos/{REPO}/actions/artifacts/{a['id']}/zip"))
+                f.seek(0)
+                return zipfile.ZipFile(io.BytesIO(f.read()))
+    return None
+
+
+def head(run):
+    return dict(run=run['id'], sha=run['head_sha'][:7], date=run['created_at'][:10],
+                url=run['html_url'])
+
+
+def junit(text):
+    cases = list(ET.fromstring(text).iter('testcase'))
+    bad = sum(c.find('failure') is not None or c.find('error') is not None for c in cases)
+    skipped = sum(c.find('skipped') is not None for c in cases)
+    return dict(tests=len(cases) - skipped, passed=len(cases) - skipped - bad,
+                skipped=skipped)
+
+
+def fetch():
+    out = {}
+    for run in runs('gds.yaml')[:1]:
+        sub = artifact(run['id'], 'tt_submission')
+        rows = csv.reader(io.TextIOWrapper(sub.open('tt_submission/stats/metrics.csv')))
+        metrics = {r[0]: r[1] for r in rows if len(r) == 2}
+        keep = re.compile(r'^(timing__(setup|hold)__ws|design__max_(slew|cap|fanout)_violation'
+                          r'__count|route__drc_errors$|antenna__violating__nets$|'
+                          r'design__lvs_error__count$|design__instance__(count|utilization)'
+                          r'__stdcell$)')
+        gl = junit(artifact(run['id'], 'gatelevel_test_results').read('results.xml'))
+        out['gds'] = {**head(run), 'gate_level': gl,
+                      'metrics': {k: float(v) for k, v in metrics.items() if keep.match(k)}}
+    for run in runs('test.yaml')[:1]:
+        text = artifact(run['id'], 'test-results').read('test/results.xml') \
+            if 'test/results.xml' in artifact(run['id'], 'test-results').namelist() \
+            else artifact(run['id'], 'test-results').read('results.xml')
+        out['test'] = {**head(run), **junit(text)}
+    for run in runs('check.yaml')[:1]:
+        jobs = json.loads(artifact(run['id'], 'check-summary').read('summary.json'))
+        out['check'] = {**head(run), 'jobs': jobs}
+    lockstep = []
+    for run in runs('lockstep.yaml'):
+        art = artifact(run['id'], 'lockstep-summary')
+        if art:
+            lockstep.append({**head(run), 'lines':
+                             art.read('clean.txt').decode().strip().splitlines()})
+    if lockstep:
+        out['lockstep'] = lockstep
+    git = lambda *a: subprocess.run(['git', '-C', ROOT, *a], check=True,
+                                    capture_output=True, text=True).stdout
+    frozen = int(git('log', '-1', '--format=%at', FREEZE))
+    added = {}
+    for name in sorted(os.listdir(os.path.join(ROOT, 'programs'))):
+        dates = git('log', '--diff-filter=A', '--format=%at', '--', 'programs/' + name).split()
+        if dates and not name.startswith('_'):
+            added[name] = int(dates[-1]) > frozen
+    out['programs_after_freeze'] = added
+    out['hw_commits_since_freeze'] = git(
+        'log', '--reverse', '--format=%h %s', FREEZE + '..HEAD', '--', 'src/chameleon.v'
+    ).strip().splitlines()
+    os.makedirs(os.path.dirname(CI), exist_ok=True)
+    with open(CI, 'w', newline='\n') as f:
+        json.dump(out, f, indent=1, sort_keys=True)
+        f.write('\n')
+
+
+# Sources in the repository.
+
+def read(path):
+    with open(os.path.join(ROOT, path), encoding='utf-8') as f:
+        return f.read()
+
+
+def find(path, pattern):
+    m = re.search(pattern, read(path))
+    if not m:
+        sys.exit(f'evidence.py: {path} has no match for {pattern!r}')
+    return m
+
+
+def formal_tasks():
+    """(unbounded, bounded, cover) default tasks of formal/*/*.sby."""
+    kinds = dict(prove=0, bmc=0, cover=0)
+    for folder in sorted(os.listdir(os.path.join(ROOT, 'formal'))):
+        path = f'formal/{folder}/{folder}.sby'
+        if not os.path.exists(os.path.join(ROOT, path)):
+            continue
+        text = read(path)
+        lines = re.search(r'\[tasks\]\n(.*?)\n\[', text, re.S)[1].splitlines()
+        tasks = [l.split(':')[0].strip() for l in lines if l.strip()]
+        if any('default' in l for l in lines):
+            tasks = [l.split(':')[0].strip() for l in lines if 'default' in l]
+        for t in tasks:
+            m = re.search(rf'^{t}: mode (\w+)', text, re.M)
+            if not m:
+                m = re.search(r'^~\w+: mode (\w+)', text, re.M)
+            kinds[m[1]] += 1
+    return kinds['prove'], kinds['bmc'], kinds['cover']
+
+
+def protocol_names():
+    """Protocol names in the Hardcaml sources of the engines, lanes and crossbar."""
+    names = r'uart|usb|can|ethernet|10base|jtag|swd|ps/?2|ws2812|i2c'
+    hits = 0
+    files = [f for f in sorted(os.listdir(os.path.join(ROOT, 'hw', 'src')))
+             if re.match(r'(engine|lane|crossbar|prog_mem|isa)\w*\.ml$', f)]
+    for f in files:
+        code = re.sub(r'\(\*.*?\*\)', '', read('hw/src/' + f), flags=re.S)
+        hits += len(re.findall(rf'\b({names})\b', code, re.I))
+    return hits, len(files)
+
+
+def link(run):
+    return f"[run {run['run']}]({run['url']}) on `{run['sha']}`"
+
+
+def corner(metrics, kind, name):
+    return next(v for k, v in metrics.items()
+                if k.startswith(f'timing__{kind}__ws__corner:nom_{name}'))
+
+
+def rows(ci):
+    neutral, judges, trust = [], [], []
+    hits, files = protocol_names()
+    neutral.append((
+        'The engines, lanes and crossbar know no protocol',
+        f'{hits} protocol names in the code of {files} Hardcaml files',
+        '[hw/src](../hw/src), counted by this script (comments left out)',
+        'A block can fit one protocol without naming it. The register map in '
+        '[architecture.md](architecture.md) section 4 is the better argument'))
+    after = [n for n, late in ci['programs_after_freeze'].items() if late]
+    neutral.append((
+        'Protocols were added after the hardware was first frozen',
+        f'{len(after)} of {len(ci["programs_after_freeze"])} program folders are newer '
+        f'than tag `{FREEZE}`: ' + ', '.join(f'`{n}`' for n in after),
+        'git history, read by this script',
+        f'The RTL changed after that tag: {len(ci["hw_commits_since_freeze"])} commits, for '
+        'two bugs (B-01, B-02) and ISA v1.4 (D-28). `10base_t`, `capture_replay` and the '
+        'frame buffer of `ws2812` use v1.4'))
+    seal = find('docs/prereg.md', r'SHA-256 ([0-9a-f]{64})')[1]
+    count = find('docs/prereg.md', r'The list has (\d+) protocols')[1]
+    neutral.append((
+        'The next protocols were chosen by a rule, before the final hardware',
+        f'{count} protocols sealed by SHA-256 `{seal[:8]}...{seal[-4:]}`',
+        '[prereg.md](prereg.md)',
+        'Nothing about how many will pass. Results go in section 6 of that page after '
+        'the list is opened'))
+
+    judges.append((
+        'Linux enumerates the chip as a USB keyboard',
+        'Ubuntu in QEMU binds `usbhid` and reads the line the chip types',
+        '[demos/usb](../demos/usb/README.md)',
+        'RTL in simulation through a usbredir bridge, slower than real time. No real '
+        'host controller and no electrical signalling'))
+    judges.append((
+        'GDB debugs a RISC-V core through the chip',
+        'OpenOCD and GDB load, break and step on Hazard3; an engine makes every JTAG clock',
+        '[demos/jtag-gdb](../demos/jtag-gdb/README.md)',
+        'RTL in simulation. One target core'))
+    if 'test' in ci:
+        t = ci['test']
+        oracle = sum('oracle' in read('test/' + f) for f in os.listdir(
+            os.path.join(ROOT, 'test')) if re.match(r'test_\w+\.py$', f))
+        judges.append((
+            'Protocols are checked at the chip pins, by outside decoders where they exist',
+            f"{t['passed']} of {t['tests']} chip tests pass at RTL; sigrok decodes the "
+            f'pins in {oracle} test files',
+            link(t) + ', [test/](../test)',
+            'sigrok has no 10BASE-T decoder; there the judges are a decoder written from '
+            'IEEE 802.3, zlib and scapy. Tests written by the integrator are not '
+            'independent of the RTL ([ai-log.md](ai-log.md))'))
+
+    if 'lockstep' in ci:
+        total, clean = 0, 0
+        for run in ci['lockstep']:
+            for line in run['lines']:
+                m = re.search(r'(\d+) scenarios x (\d+) clocks clean', line)
+                total += int(m[1]) * int(m[2])
+                clean += 1
+        trust.append((
+            'The RTL matches a model written by an agent that never read it',
+            f'{total:,} clocks compared, every output, in {clean} random runs with no mismatch',
+            ', '.join(link(r) for r in ci['lockstep']),
+            'The crossbar, host interface and SRAM macro are outside the compared block. '
+            'Where the spec was silent the model took the behavior measured on the RTL; '
+            'each case is a V row in [ai-log.md](ai-log.md)'))
+    prove, bmc, cover = formal_tasks()
+    where = '[formal/](../formal)'
+    note = ''
+    if 'check' in ci:
+        jobs = [j for j in ci['check']['jobs'] if j['name'].startswith('formal:')]
+        note = f"; {sum(j['ok'] for j in jobs)} of {len(jobs)} pass"
+        where = link(ci['check']) + ', ' + where
+    trust.append((
+        'Key blocks are proved from the spec',
+        f'{prove} unbounded proofs, {bmc} bounded checks, {cover} covers{note}', where,
+        'The bounded checks say nothing past their depth (24 to 450 clocks). There is no '
+        'proof of a whole protocol'))
+    rulings = len(re.findall(r'^\| V-\d+ \|', read('docs/ai-log.md'), re.M))
+    trust.append((
+        'Two agents disagreed, in writing',
+        f'{rulings} rulings on the spec; RTL bug B-02 was found by lockstep, B-01 by a '
+        'protocol test', '[ai-log.md](ai-log.md)',
+        'Both agents are the same kind of model and can share a blind spot. That is why '
+        'the outside judges matter'))
+    block = find('docs/mutation.md', r'\*\*Killed (\d+) of (\d+)')
+    core = find('docs/mutation-core.md', r'\*\*Killed (\d+) of (\d+)')
+    trust.append((
+        'The lockstep tests notice broken hardware',
+        f'first runs: {block[1]} of {block[2]} mutants killed in the engine block, '
+        f'{core[1]} of {core[2]} in the core with lanes',
+        '[mutation.md](mutation.md), [mutation-core.md](mutation-core.md)',
+        'One operator change at a time, a sample of all sites. The pages trace the survivors'))
+    line = find('docs/coverage/summary.txt', r'Lines\s+(\d+) /\s+(\d+)\s+([\d.]+)%')
+    tog = find('docs/coverage/summary.txt', r'Toggle directions\s+(\d+) /\s+(\d+)\s+([\d.]+)%')
+    trust.append((
+        'The chip tests reach the RTL',
+        f'{line[3]}% of lines ({int(line[1]):,} of {int(line[2]):,}), {tog[3]}% of toggle '
+        'directions', '[coverage/summary.txt](coverage/summary.txt)',
+        'Reaching a line is not checking it. Mutation testing covers that side'))
+    if 'gds' in ci:
+        g, m = ci['gds'], ci['gds']['metrics']
+        gl = g['gate_level']
+        trust.append((
+            'The layout meets timing at 60 MHz and passes the shuttle checks',
+            f"setup slack {corner(m, 'setup', 'slow'):+.3f} ns (slow corner), hold slack "
+            f"{corner(m, 'hold', 'fast'):+.3f} ns (fast corner); "
+            f"{m['route__drc_errors']:.0f} routing DRC, "
+            f"{m['design__lvs_error__count']:.0f} LVS, "
+            f"{m['antenna__violating__nets']:.0f} antenna errors; precheck passes",
+            link(g),
+            f"{m['design__max_slew_violation__count']:.0f} slew, "
+            f"{m['design__max_cap_violation__count']:.0f} capacitance and "
+            f"{m['design__max_fanout_violation__count']:.0f} fanout warnings remain (the "
+            'worst corner). Static analysis, not silicon'))
+        trust.append((
+            'The routed netlist still runs the protocols',
+            f"{gl['passed']} of {gl['tests']} chip tests pass at gate level", link(g),
+            'Zero-delay cells. The slow-corner run with SDF delays is in '
+            '[netlist-checks.md](netlist-checks.md)'))
+    bits = find('docs/netlist-checks.md', r'All ([\d,]+) state bits match')[1]
+    trust.append((
+        'The netlist is the RTL', f'equivalent, {bits} state bits matched (Yosys EQY)',
+        '[netlist-checks.md](netlist-checks.md)', 'The SRAM macro is a black box in this check'))
+    return neutral, judges, trust
+
+
+def render():
+    with open(CI, encoding='utf-8') as f:
+        ci = json.load(f)
+    neutral, judges, trust = rows(ci)
+    out = ['# Claims and Evidence', '',
+           'Generated by `python scripts/evidence.py` from CI results '
+           '([evidence/ci.json](evidence/ci.json)) and the reports in this repository. '
+           'Do not edit by hand.', '',
+           'The claim of this project is a chip judged by software it did not write, built '
+           'by AI agents that check each other. Each row says what was measured, where, and '
+           'what the check does **not** show.', '']
+    for title, table in (('Protocol-Neutral Hardware', neutral), ('Outside Judges', judges),
+                         ('Agents That Check Each Other', trust)):
+        out += ['## ' + title, '', '| Claim | Measured | Evidence | Does not check |',
+                '|---|---|---|---|']
+        out += ['| ' + ' | '.join(r) + ' |' for r in table] + ['']
+    out += ['## Check It Yourself', '',
+            '`scripts/check.sh` runs every check that needs no layout. The layout, precheck '
+            'and gate-level results come from the `gds` workflow, the long random runs from '
+            '`long lockstep`.', '']
+    return '\n'.join(out)
+
+
+def main():
+    ap = argparse.ArgumentParser(description=__doc__.split('\n')[0])
+    ap.add_argument('--fetch', action='store_true')
+    ap.add_argument('--check', action='store_true')
+    args = ap.parse_args()
+    if args.fetch:
+        fetch()
+    page = render()
+    if args.check:
+        if read('docs/evidence.md') != page:
+            sys.exit('docs/evidence.md is stale: run python scripts/evidence.py')
+        print('docs/evidence.md is up to date')
+        return
+    with open(PAGE, 'w', encoding='utf-8', newline='\n') as f:
+        f.write(page)
+    print('wrote docs/evidence.md')
+
+
+if __name__ == '__main__':
+    main()

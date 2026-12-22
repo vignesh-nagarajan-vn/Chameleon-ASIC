@@ -1,11 +1,10 @@
 <h1 align="center"><img src="docs/logo.svg" height="40" alt=""> Chameleon ASIC</h1>
 
-<p align="center"><b>A reprogrammable protocol emulator ASIC</b></p>
+<p align="center"><b>A chip judged by software it did not write, built by AI agents that check each other</b></p>
 
 <p align="center">
-Chameleon is a chip that learns digital protocols after fabrication: UART, SPI and I2C in both roles, low-speed USB in both directions, JTAG, SWD, PS/2, CAN, WS2812 LEDs and 10BASE-T Ethernet transmit, several at once, all from firmware.
-Four cycle-exact engines run the control flow, and two protocol-neutral lanes do the bit work (CRC, bit stuffing, line coding, clock recovery) at the full clock rate.
-It is designed in Hardcaml and checked against an independently written Python model, third-party sigrok decoders and a formal proof.
+Chameleon is a protocol emulator ASIC. It learns digital protocols after fabrication, from firmware: UART, SPI and I2C in both roles, low-speed USB in both directions, JTAG, SWD, PS/2, CAN, WS2812 LEDs and 10BASE-T Ethernet, several at once.
+Four cycle-exact engines run the control flow. Two protocol-neutral lanes do the bit work (CRC, bit stuffing, line coding, clock recovery) on every clock.
 </p>
 
 <!--- Status --->
@@ -38,7 +37,30 @@ It is designed in Hardcaml and checked against an independently written Python m
   <img src="https://img.shields.io/badge/WSL2-Ubuntu-E95420?style=for-the-badge&logo=ubuntu&logoColor=white">
 </p>
 
-<p align="center"><b>Read the write-up: <a href="docs/writeup.md">docs/writeup.md</a></b></p>
+## Judge it in 60 seconds
+
+Python 3 and nothing else. This runs two protocol programs on the golden model and decodes the pins; `zlib` judges the Ethernet frame:
+
+```bash
+git clone https://github.com/vignesh-nagarajan-vn/Chameleon-ASIC && cd Chameleon-ASIC
+```
+
+```bash
+python3 scripts/quickstart.py
+```
+
+Then:
+
+- **[Claims and evidence](docs/evidence.md):** every headline number, the CI run or report behind it, and what the check does not cover. A script writes the page.
+- **[Playground](https://vigneshnagarajan.me/Chameleon-ASIC/):** the Hardcaml chip in your browser.
+- **[Write-up](docs/writeup.md):** the whole project for a first-time reader.
+- **`scripts/check.sh`:** the full check, RTL included ([setup](#run-it)).
+
+The project rests on three things:
+
+1. **Protocol-neutral hardware.** No protocol is named in the engines, lanes or crossbar. A protocol is a program and a few register values.
+2. **Outside judges.** The Linux USB stack, GDB and OpenOCD, sigrok, scapy and zlib decide whether the pins are right.
+3. **Agents that check each other.** One AI agent wrote the hardware. Another, which never read it, wrote the model and the proofs. Every disagreement is [logged](docs/ai-log.md), with the bugs it found on both sides.
 
 <p align="center">
   <img src="docs/images/chameleon-block.svg" width="900" alt="Block diagram: the host MCU talks SPI to the host interface, which loads the shared program SRAM and feeds four engines that share one pipeline. The engines drive two lanes that do CRC, stuffing, line coding and clock recovery, and a crossbar routes engine pins and lane lines to 19 chip pins.">
@@ -56,7 +78,7 @@ A protocol emulator has to speak protocols nobody listed when the chip was made.
 
 Chameleon splits the work. **Engines** run framing, addressing, handshakes and timeouts from a shared 1024-word SRAM, with an ALU, pattern waits with timeouts and cross-engine event flags. **Lanes** handle the bit level every clock, and are configured by registers, not by protocol: a CRC polynomial, a stuff rule, a line code, a sync pattern. CAN, for example, is a CRC15 polynomial, a 5-identical-bits stuff rule and a 12-instruction program. A **crossbar** puts any engine pin or lane line on any of the 19 protocol pins.
 
-The RTL was frozen on 2026-12-20 (tag [`rtl-freeze`](https://github.com/vignesh-nagarajan-vn/Chameleon-ASIC/releases/tag/rtl-freeze)). Protocols added after it are firmware only, and the git history shows it: `git log rtl-freeze.. -- hw/ src/` lists only logged bug fixes.
+The RTL was first frozen on 2026-12-20 (tag [`rtl-freeze`](https://github.com/vignesh-nagarajan-vn/Chameleon-ASIC/releases/tag/rtl-freeze)). Protocols added after it are firmware only. The RTL was then reopened once, for two bug fixes and ISA v1.4 (`LD`, `ST` and a second CRC preset, decision D-28): `git log rtl-freeze.. -- src/chameleon.v` lists every change.
 
 ## Protocols
 
