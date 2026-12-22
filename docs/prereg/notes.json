@@ -7,5 +7,8 @@
   },
   "pjdl": {
     "roles": "sender, receiver with synchronous response; tested at the nominal rate and at 16.25 times the nominal rate"
+  },
+  "aud": {
+    "roles": "target and receiver in branch trace mode; tested to 3.75 and 2.5 MHz"
   }
 }
