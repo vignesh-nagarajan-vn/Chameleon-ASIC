@@ -1,0 +1,66 @@
+; 1-Wire controller (Dallas/Maxim link layer). Sealed list #8.
+; Pin: DQ engine pin 0 and input 0, open drain: the output latch stays 0 and
+; the direction bit pulls the line low.
+; One tick is 1 us at standard speed and 1/8 us in overdrive. All times below
+; are in ticks and fit the datasheet windows of both speeds.
+; Host word: bits 7:0 = n, bits 31:8 = data, first bit in bit 8.
+;   n = 0       reset pulse and presence detect
+;   n = 1..24   n time slots: a data 0 writes 0; a data 1 writes 1 or reads
+;   n = 0x80    search triplet: read a bit and its complement, then write
+;               the direction (data = 0b11 | direction << 2)
+; Every host word gives one reply word, last sampled bit in bit 0.
+; Config: OUT_RIGHT = 1, IN_RIGHT = 0, PULL_BITS = 32, OUT_BASE = 0,
+; IN_BASE = 0, DIV = 0x0F00 (standard) or 0x01E0 (overdrive).
+.program onewire_controller
+    set pins, 1, 0            ; the latch is always low
+    set pindirs, 1, 0         ; release the line
+.wrap_target
+    pull block
+    mov isr, null
+    out x, 8
+    mov osr, ~osr             ; a data 0 is a direction 1 (driven low)
+    jmp !x, bus_reset
+    mov y, x
+    and y, 0x80
+    jmp !z, triplet
+    sub x, 1
+bits:
+    call slot
+    jmp x--, bits
+reply:
+    push block
+.wrap
+
+bus_reset:
+    set x, 499
+    set pindirs, 1, 1         ; t = 0: pull low
+    wait ticks                ; 500 ticks low
+    set x, 68
+    set pindirs, 1, 0         ; t = 0: release
+    wait ticks
+    in pins, 1                ; t = 70: a device holds the line low here
+    set x, 430
+    wait ticks
+    in pins, 1                ; t = 502: high unless the line is shorted
+    jmp reply
+
+triplet:
+    call slot                 ; the ROM bit
+    call slot                 ; its complement
+    mov y, isr                ; Y = bit << 1 | complement
+    jmp !y, direct            ; 0, 0: devices differ, use the host direction
+    and y, 2
+    mov osr, null             ; all devices have 1, or none answered: write 1
+    jmp !z, direct
+    mov osr, ~null            ; all devices have 0: write 0
+direct:
+    call slot
+    jmp reply
+
+slot:                         ; one time slot, 78 ticks with call and ret
+    set pindirs, 1, 1 [8]     ; t = 0: falling edge
+    out pindirs, 1 [4]        ; t = 9: release for a 1 or a read
+    in pins, 1 [31]           ; t = 14: sample
+    nop [17]
+    set pindirs, 1, 0 [10]    ; t = 64: end of a write 0, then recovery
+    ret
