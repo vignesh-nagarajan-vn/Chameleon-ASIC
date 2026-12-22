@@ -2,8 +2,12 @@
 
 Three checks tie the routed netlist back to the RTL: logical equivalence
 (EQY), a slow-corner simulation with SDF delays, and line and toggle
-coverage of the chip tests. Run all three again after each harden, from
-the repo root after sourcing `~/asic/env.sh`.
+coverage of the chip tests.
+
+The [netlist workflow](../.github/workflows/netlist.yaml) runs the first two
+on every successful `gds` run, with one job per chip test module. It first
+checks that the layout was made from the committed Verilog. To run the checks
+by hand, use the repo root after sourcing `~/asic/env.sh`.
 
 ```sh
 scripts/eqy.sh
@@ -11,11 +15,43 @@ scripts/sdf_sim.sh
 scripts/coverage.sh
 ```
 
-## v1.4 layout with B-02
+## Layout to submit
+
+Inputs: the `GDS_logs` artifact of CI
+[gds run 50956439588](https://github.com/vignesh-nagarajan-vn/Chameleon-ASIC/actions/runs/50956439588)
+on `23b3a1d`. The RTL is the one of the previous layout; only the repair
+settings changed (PLAN D-38).
+
+```text
+3964163ec66edfb73d52f819495b33b8219bda987042f622f4020ddd37c0a7fd  src/chameleon.v
+37e98978802cec27a61df6f61b5db8cd2f7028de89c36ac28df2a12ac31e2324  final/nl/tt_um_vignesh_nagarajan_vn_chameleon.nl.v
+```
+
+**EQY: equivalent.** All 4,414 state bits match, and all six partitions pass
+in 53 s in a cloud container.
+
+**SDF slow corner: 60 of 60 chip tests pass**, at `nom_slow_1p08V_125C` and the
+tests' 60 MHz clock, in CI
+[run 50971782303](https://github.com/vignesh-nagarajan-vn/Chameleon-ASIC/actions/runs/50971782303),
+which also repeats the equivalence proof. Of the 94 chip tests, 34 did not
+run here. 26 are the demo-board and lookup-table modules, which are 275 ms of
+line time. The other 8 are marked RTL only for the same reason.
+
+```text
+Annotating 83476 cell paths, 88181 interconnects, 32 SRAM outputs
+Verified 83476 elaborated cells delays
+Verified 88213 elaborated links delays
+```
+
+Icarus does not enforce the timing checks. Static timing for this layout
+shows setup and hold met in every corner (slow setup +0.897 ns, fast hold
++0.092 ns).
+
+## Previous v1.4 layout with B-02
 
 Inputs: the `GDS_logs` artifact of CI
 [gds run 50853495624](https://github.com/vignesh-nagarajan-vn/Chameleon-ASIC/actions/runs/50853495624)
-on `609ec97`, the layout to submit. Tools: OSS CAD Suite 2026-12-21 (Yosys
+on `609ec97`. Tools: OSS CAD Suite 2026-12-21 (Yosys
 and EQY), Icarus Verilog 12.0, cocotb 2.1.0, Verilator 5.038, in a cloud
 container.
 

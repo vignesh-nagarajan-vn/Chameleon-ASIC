@@ -5,17 +5,17 @@
 <text x="24" y="100" text-anchor="start" fill="#172d46" font-size="15" font-weight="normal">Top</text>
 <rect x="285" y="84" width="380" height="20" fill="#eff3f7"/>
 <rect x="285" y="84" width="380" height="20" fill="#255aa1"/>
-<text x="772" y="100" text-anchor="end" fill="#172d46" font-size="15" font-weight="bold">390,855.4</text>
+<text x="772" y="100" text-anchor="end" fill="#172d46" font-size="15" font-weight="bold">587,883.6</text>
 <text x="24" y="142" text-anchor="start" fill="#172d46" font-size="15" font-weight="normal">Chip</text>
 <rect x="285" y="126" width="380" height="20" fill="#eff3f7"/>
-<rect x="285" y="126" width="363.445" height="20" fill="#007666"/>
+<rect x="285" y="126" width="241.637" height="20" fill="#007666"/>
 <text x="772" y="142" text-anchor="end" fill="#172d46" font-size="15" font-weight="bold">373,827.1</text>
 <text x="24" y="184" text-anchor="start" fill="#172d46" font-size="15" font-weight="normal">Engine block</text>
 <rect x="285" y="168" width="380" height="20" fill="#eff3f7"/>
-<rect x="285" y="168" width="214.036" height="20" fill="#255aa1"/>
-<text x="772" y="184" text-anchor="end" fill="#172d46" font-size="15" font-weight="bold">220,150.6</text>
+<rect x="285" y="168" width="153.191" height="20" fill="#255aa1"/>
+<text x="772" y="184" text-anchor="end" fill="#172d46" font-size="15" font-weight="bold">236,996.1</text>
 <text x="24" y="226" text-anchor="start" fill="#172d46" font-size="15" font-weight="normal">One FIFO</text>
 <rect x="285" y="210" width="380" height="20" fill="#eff3f7"/>
-<rect x="285" y="210" width="5.49665" height="20" fill="#007666"/>
+<rect x="285" y="210" width="3.65446" height="20" fill="#007666"/>
 <text x="772" y="226" text-anchor="end" fill="#172d46" font-size="15" font-weight="bold">5,653.7</text>
 </svg>

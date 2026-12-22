@@ -76,7 +76,7 @@ The project rests on three things:
 
 A protocol emulator has to speak protocols nobody listed when the chip was made. The RP2040's PIO shows that small cycle-exact state machines get you far, but every bit costs instructions, so CRC, bit stuffing and NRZI at USB rates are out of reach.
 
-Chameleon splits the work. **Engines** run framing, addressing, handshakes and timeouts from a shared 1024-word SRAM, with an ALU, pattern waits with timeouts and cross-engine event flags. **Lanes** handle the bit level every clock, and are configured by registers, not by protocol: a CRC polynomial, a stuff rule, a line code, a sync pattern. CAN, for example, is a CRC15 polynomial, a 5-identical-bits stuff rule and a 12-instruction program. A **crossbar** puts any engine pin or lane line on any of the 19 protocol pins.
+Chameleon splits the work. **Engines** run framing, addressing, handshakes and timeouts from a shared 1024-word SRAM, with an ALU, pattern waits with timeouts and cross-engine event flags. **Lanes** handle the bit level every clock, and are configured by registers, not by protocol: a CRC polynomial, a stuff rule, a line code, a sync pattern. CAN, for example, is a CRC15 polynomial, a 5-identical-bits stuff rule and a 13-word program. A **crossbar** puts any engine pin or lane line on any of the 19 protocol pins.
 
 The RTL was first frozen on 2026-12-20 (tag [`rtl-freeze`](https://github.com/vignesh-nagarajan-vn/Chameleon-ASIC/releases/tag/rtl-freeze)). Protocols added after it are firmware only. The RTL was then reopened once, for two bug fixes and ISA v1.4 (`LD`, `ST` and a second CRC preset, decision D-28): `git log rtl-freeze.. -- src/chameleon.v` lists every change.
 
@@ -93,28 +93,29 @@ The RTL was first frozen on 2026-12-20 (tag [`rtl-freeze`](https://github.com/vi
 | JTAG | controller (after the freeze) | engine | [jtag](programs/jtag) |
 | SWD | controller (after the freeze) | engine: ACK branch, parity check and generation | [swd](programs/swd) |
 | PS/2 | device (after the freeze) | engine: open drain, odd parity, host inhibit | [ps2](programs/ps2) |
-| 10BASE-T Ethernet | TX at 10 Mbit/s: frames from program memory, link pulses (after the freeze) | lane: Manchester, CRC-32, line states; engine: `LD` | [10base_t](programs/10base_t) |
+| 10BASE-T Ethernet | TX and RX at 10 Mbit/s, both at once (after the freeze). RX tolerates 8.3 ns of edge jitter; the standard asks for 13.5 | lane: Manchester, CRC-32, clock recovery, line states; engine: `LD`, `ST` | [10base_t](programs/10base_t) |
 | Capture and replay | any 8 input pins, then any 8 output pins | engine: `ST` and `LD` on program memory | [capture_replay](programs/capture_replay) |
 
 Every protocol has a test on the full chip through its pins. sigrok's decoders, or a reference encoder or target model written separately in Python, judge the waveforms. One more test runs USB, UART in both directions and WS2812 on four engines and both lanes at the same time. Another puts the chip between two UART devices: it sniffs the traffic through the crossbar, then rewrites it in transit.
 
+The [rate table](docs/rates.md) gives the fastest setting at which each program still passes its test: SPI controller 5 Mbit/s, CAN 3.16 Mbit/s, JTAG and SWD 3.75 MHz, UART through a lane 30 Mbit/s. The [lane matrix](docs/lane-matrix.md) shows which lane features each protocol reuses.
+
 ## Results
+
+[Claims and evidence](docs/evidence.md) has every number with its source and its limits. The main ones:
 
 | Check | Result | Evidence |
 |---|---|---|
-| Timing at 60 MHz | setup met in all corners (slow +0.253 ns), hold met (fast +0.088 ns); 60.9 MHz worst-corner maximum | CI [gds run 50853495624](https://github.com/vignesh-nagarajan-vn/Chameleon-ASIC/actions/runs/50853495624) on `609ec97` |
-| Layout | 0 routing DRC, 0 LVS, 0 antenna errors; 55.1% standard-cell use; Tiny Tapeout precheck passes | same run |
-| Gate level | 34 of 34 chip tests on the routed netlist, zero delay | same run |
-| Slow-corner gate simulation | 34 of 34 chip tests with SDF delays at 1.08 V, 125 °C | [netlist-checks.md](docs/netlist-checks.md) |
-| Logical equivalence | routed netlist equivalent to the RTL, all 4,414 state bits matched (Yosys EQY) | [netlist-checks.md](docs/netlist-checks.md) |
-| Chip tests (RTL) | 61 tests through the pins, with the SRAM model and a Python SPI host | [test/](test) |
-| Golden model and lockstep | 349 model tests; lockstep of the engine block and of the core with both lanes against the model, every output, every clock | [tools/tests](tools/tests), [test/lockstep](test/lockstep) |
+| Timing at 60 MHz | setup met in all corners (slow +0.897 ns), hold met (fast +0.092 ns); 63.4 MHz worst-corner maximum | CI [gds run 50956439588](https://github.com/vignesh-nagarajan-vn/Chameleon-ASIC/actions/runs/50956439588) |
+| Layout | 0 routing DRC, 0 LVS, 0 antenna errors; 56.1% standard-cell use; Tiny Tapeout precheck passes | same run |
+| The netlist is the RTL | routed netlist proved equivalent, all 4,414 state bits matched (Yosys EQY); 60 of 60 chip tests run on it pass with slow-corner delays | [netlist-checks.md](docs/netlist-checks.md) |
+| Chip tests (RTL) | 94 tests through the pins; they reach every line of the RTL and 80.2% of toggle directions | [test/](test), [docs/coverage](docs/coverage) |
+| Lockstep with the golden model | every output on every clock: 20.5 million random clocks, no mismatch; a nightly run takes new seeds | [test/lockstep](test/lockstep) |
 | Formal | 39 SymbiYosys tasks: 10 unbounded proofs (FIFO, crossbar, host SPI, lane status), 24 bounded checks, 5 covers | [formal/](formal) |
-| Mutation testing | engine block 45 of 50 killed; engine core with lanes 122 of 150 killed | [mutation.md](docs/mutation.md), [mutation-core.md](docs/mutation-core.md) |
-| Coverage | 95.0% of lines and 75.8% of toggle directions of the RTL reached by the 61 chip tests (Verilator) | [docs/coverage](docs/coverage) |
-| Independent verification | a separate agent that never read the RTL wrote the model, lockstep and the crossbar and host SPI proofs; 48 rulings on the spec | [ai-log.md](docs/ai-log.md) |
+| Mutation testing | core with lanes: 148 of 150 killed, 2 proven equivalent; engine block: 45 of 48 | [mutation-core.md](docs/mutation-core.md), [mutation.md](docs/mutation.md) |
+| Independent verification | a separate agent that never read the RTL wrote the model, lockstep and the crossbar and host SPI proofs; 52 rulings on the spec | [ai-log.md](docs/ai-log.md) |
 
-Open warnings: 206 slow-corner slew, 40 capacitance and 29 fanout warnings on the submitted layout. Setup and hold are met at that corner, and a config-only repair did not clear them (D-34).
+Open warnings on the layout to submit: 32 slew (slow corner), 7 capacitance and 5 fanout. Setup and hold are met there.
 
 ## Run it
 
@@ -122,7 +123,7 @@ Linux tools run in WSL from a space-free path (setup in [PLAN section 10](docs/P
 
 ```bash
 scripts/setup_wsl.sh   # one-time toolchain install, no sudo
-scripts/check.sh       # generation, expect tests, lint, chip tests, pytest, lockstep, formal
+scripts/check.sh       # generation, expect tests, lint, chip tests, pytest, lockstep, formal (about 17 minutes on 4 cores)
 scripts/harden.sh      # LibreLane flow to GDS
 scripts/precheck.sh    # Tiny Tapeout precheck on the last harden
 scripts/gl.sh          # gate-level simulation of the hardened netlist

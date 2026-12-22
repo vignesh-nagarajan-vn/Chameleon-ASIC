@@ -27,6 +27,11 @@
   "PL_RESIZER_HOLD_SLACK_MARGIN": 0.1,
   "//": "Setup margin before routing: after routing, the slow corner lost over 5 ns against the estimate.",
   "PL_RESIZER_SETUP_SLACK_MARGIN": 6,
+  "//": "Repair against routed wires: placement estimates are short, so 32 small gates drove long wires past the",
+  "//": "slew limit in the slow corner (gds run 50853495624). Wire length in um, margins in percent.",
+  "DESIGN_REPAIR_MAX_WIRE_LENGTH": 400,
+  "DESIGN_REPAIR_MAX_SLEW_PCT": 50,
+  "DESIGN_REPAIR_MAX_CAP_PCT": 40,
   "GRT_RESIZER_HOLD_SLACK_MARGIN": 0.05,
 
   "//": "RUN_LINTER, LINTER_INCLUDE_PDK_MODELS - Disabling the linter is not recommended!",

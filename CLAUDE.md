@@ -11,7 +11,7 @@ AI builds, the owner decides. Claude Code writes all RTL, tools, tests and docs.
 
 [docs/PLAN.md](docs/PLAN.md) is the single source of truth: architecture, ISA draft, verification plan, schedule, risks and the decision log. Read its Status (section 16) and Decision log (section 14) before any task. Decided items are binding; do not reopen one without new evidence.
 
-**Current state:** sprint 2 finish (D-35, D-36). ISA v1.4 is in the RTL with fix B-02; the chip (`hw/src/chip.ml`) has four engines, two lanes, host SPI, register map, pin crossbar and the program SRAM. The RTL window closes at gate G6 (tag `rtl-freeze-2`, no later than Dec 24); D-36 allows a logged reopening when it is worth it. Everything must be submission-ready by **Dec 31**; January is grace time. The thesis to lead with: a chip judged by software it did not write, built by AI agents that check each other. Headline demos H1 (Linux enumerates Chameleon over USB), H2 (GDB through Chameleon's JTAG) and H3 (the Hardcaml chip in the browser at vigneshnagarajan.me/Chameleon-ASIC/) all work. Read PLAN sections 14 (D-29 to D-36) and 16 first.
+**Current state:** hardware frozen (tag `rtl-freeze-2`, 2026-12-22, D-39). ISA v1.4 with fix B-02; the chip (`hw/src/chip.ml`) has four engines, two lanes, host SPI, register map, pin crossbar and the program SRAM. `hw/` and `src/` change only for logged bugs, and only in a session that has not seen the sealed protocol list. Work left: open the sealed list and build its 37 protocols in firmware, then the final read of the write-up and the video. Everything must be submission-ready by **Dec 31**; January is grace time. The thesis to lead with: a chip judged by software it did not write, built by AI agents that check each other. Headline demos H1 (Linux enumerates Chameleon over USB), H2 (GDB through Chameleon's JTAG) and H3 (the Hardcaml chip in the browser at vigneshnagarajan.me/Chameleon-ASIC/) all work. Read PLAN sections 14 (D-29 to D-39) and 16 first.
 
 ## Vocabulary
 
@@ -24,7 +24,7 @@ AI builds, the owner decides. Claude Code writes all RTL, tools, tests and docs.
 | **Harden** | Run the LibreLane flow from Verilog to GDS layout |
 | **Precheck** | Tiny Tapeout's automated checks that a GDS is safe to fabricate |
 | **G1 to G4** | Daily sprint gates (PLAN section 9). A missed gate takes its listed fallback the same day |
-| **RTL freeze** | Tag `rtl-freeze` (2026-12-20, v1.3) and `rtl-freeze-2` (gate G6, 2026-12-24, v1.4). After a freeze, RTL changes only for logged bug fixes |
+| **RTL freeze** | Tag `rtl-freeze` (2026-12-20, v1.3) and `rtl-freeze-2` (gate G6, 2026-12-22, v1.4). After a freeze, RTL changes only for logged bug fixes |
 | **Blind challenge** | Protocols added after the freeze in firmware only, proving flexibility through git history. v2 uses a protocol list sealed by hash and opened after `rtl-freeze-2` (D-31) |
 | **H1, H2, H3** | Sprint 2 headline demos (D-30): Linux enumerates Chameleon as a USB device; GDB debugs a RISC-V core through it; the Hardcaml chip in the browser |
 | **RTL agent / verification agent** | Two separate sessions. The verification agent never reads the RTL (differentiator D6) |
@@ -91,6 +91,8 @@ Scripts:
 | `scripts/lockstep.sh` | RTL engine block against the golden model, every clock. `LOCKSTEP_SEED`, `LOCKSTEP_PROGRAMS`, `LOCKSTEP_CLOCKS` for longer runs |
 | `scripts/formal.sh` | Every SymbiYosys task in `formal/*/*.sby` |
 | `scripts/setup_wsl.sh` | One-time toolchain install without sudo (D-17) |
+| `scripts/rates.py` | The highest rate at which each program passes its chip test; writes `docs/rates.md` |
+| `scripts/lane_matrix.py` | Which lane features each program uses; writes `docs/lane-matrix.md` |
 | `scripts/gl.sh` | Gate-level simulation of the last hardened netlist |
 | `scripts/precheck.sh` | Tiny Tapeout precheck on the last local harden (KLayout venv, magic through udocker) |
 | `scripts/mutate.py` | Mutation testing: one operator change at a time in the engine block, killed or not by lockstep; report in `docs/mutation.md` |
@@ -112,7 +114,7 @@ Full environment setup is in PLAN section 10.
 - **One udocker run at a time.** All runs share the `librelane` container. When one ends it unmounts the PDK under the others, which then fail with "does not exist" errors.
 - **Keep `SYNTH_STRATEGY` at `AREA 0`** and the 6 ns setup margin in `src/config.json`. The PDK default strategy makes the layout unroutable (D-26).
 - **Line endings:** `.gitattributes` forces LF. Shell scripts with CRLF fail inside WSL.
-- **The `viewer` job is still disabled** in `.github/workflows/gds.yaml`. It needs GitHub Pages, which the owner turns on by Dec 28 (remind them). Then re-enable it; the playground deploys to Pages too.
+- **The `viewer` job stays disabled** in `.github/workflows/gds.yaml`. It deploys to the same GitHub Pages site as the playground and would replace it.
 - **Other entries are inspiration, not a source** (PLAN rule 14, D-36). Study them for ideas and build our own version with a twist that serves the thesis. No verbatim copying of their text or figures; generic tooling code only with its Apache-2.0 notice and a credit in `docs/ai-log.md`. Do not name them in public files except in such a credit.
 - **Silicon behavior:** flops do not power up at 0, and a deselected Tiny Tapeout design loses state. Every register needs a reset value, and the host driver reloads after selecting the design.
 - **Sigrok oracle runs on `pysigrok`**, not `sigrok-cli` (no conda-forge build; AppImages clash with Ubuntu 26.04 glib). Import it as `sigrokdecode`. Load decoders through `chameleon.oracle.get_decoder`, because `sigrokdecode.get_decoder` breaks on Python 3.12.

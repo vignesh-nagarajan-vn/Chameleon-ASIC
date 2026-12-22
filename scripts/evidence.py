@@ -35,13 +35,19 @@ def gh(path):
 
 
 def runs(workflow):
-    """Successful runs on main or a tag, newest first."""
+    """Successful runs that speak for main, newest first."""
     path = f'repos/{REPO}/actions/workflows/{workflow}/runs?status=success&per_page=30'
     try:
         found = json.loads(gh(path))['workflow_runs']
     except subprocess.CalledProcessError:
         return []
+    # A layout made on a branch counts when its inputs are the ones on main.
+    def src(commit):
+        return subprocess.run(['git', 'rev-parse', f'{commit}:src'], cwd=ROOT,
+                              capture_output=True, text=True).stdout.strip()
+    ours = src('HEAD') if workflow == 'gds.yaml' else ''
     return [r for r in found if r['head_branch'] == 'main'
+            or ours and src(r['head_sha']) == ours
             or r['head_branch'].startswith(('rtl-freeze', 'gate-', 'harden-'))]
 
 
