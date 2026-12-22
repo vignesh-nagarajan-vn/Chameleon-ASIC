@@ -1,4 +1,5 @@
 {
   "onewire_link": {"roles": "controller"},
-  "sdcard_sd": {"roles": "host (CMD line)"}
+  "sdcard_sd": {"roles": "host (CMD line)"},
+  "swim": {"roles": "debugger (activation sequence tested at 6.25 times the nominal rate)"}
 }
