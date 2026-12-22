@@ -1,0 +1,106 @@
+name: gate level
+
+# The base chip tests on the netlist of the frozen commit, one job per test,
+# without delays. The gds workflow runs the same tests one after another,
+# which takes hours and cannot include tests written after the freeze.
+on:
+  workflow_dispatch:
+    inputs:
+      tests:
+        description: Regular expression for module.test (empty for all)
+        default: ''
+
+permissions:
+  contents: read
+  actions: read
+
+defaults:
+  run:
+    shell: bash
+
+jobs:
+  layout:
+    runs-on: ubuntu-24.04
+    outputs:
+      tests: ${{ steps.pick.outputs.tests }}
+      pdk: ${{ steps.netlist.outputs.pdk }}
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          fetch-depth: 0
+      - name: Get the netlist of the frozen commit
+        id: netlist
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          pdk=$(bash scripts/frozen_netlist.sh)
+          echo "pdk=$pdk" >> "$GITHUB_OUTPUT"
+          cat out/source.txt >> "$GITHUB_STEP_SUMMARY"
+      - id: pick
+        env:
+          TESTS: ${{ inputs.tests }}
+        run: |
+          python3 - >> "$GITHUB_OUTPUT" <<'EOF'
+          import json, os, re, sys
+          sys.path.insert(0, 'scripts')
+          import chip_modules
+          names = [n for n in chip_modules.tests() if re.search(os.environ['TESTS'], n)]
+          sys.exit('no test matches') if not names else print('tests=' + json.dumps(names))
+          EOF
+      - uses: actions/upload-artifact@v7
+        with:
+          name: netlist
+          path: out/
+
+  gates:
+    needs: layout
+    runs-on: ubuntu-24.04
+    timeout-minutes: 350
+    strategy:
+      fail-fast: false
+      matrix:
+        test: ${{ fromJSON(needs.layout.outputs.tests) }}
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-python@v7
+        with:
+          python-version: '3.11'
+      - uses: actions/download-artifact@v7
+        with:
+          name: netlist
+          path: netlist
+      - run: |
+          sudo apt-get update -q && sudo apt-get install -y -q iverilog
+          pip install -q -r test/requirements.txt ciel
+          ciel enable --pdk-root "$HOME/pdk" --pdk-family ihp-sg13cmos5l ${{ needs.layout.outputs.pdk }}
+          cp netlist/gate_level_netlist.v test/
+      - name: Chip tests on the frozen netlist
+        env:
+          TEST: ${{ matrix.test }}
+        run: |
+          cd test
+          # The inner quotes are for the shell that cocotb's Makefile starts.
+          make -s GATES=yes FST=-none PDK_ROOT="$HOME/pdk" COCOTB_TEST_MODULES="${TEST%%.*}" \
+            COCOTB_TEST_FILTER="'${TEST#*.}(\$\$|/)'" COCOTB_RESULTS_FILE="$TEST.xml" 2>&1 | tail -60
+          python -m cocotb_tools.check_results "$TEST.xml"
+      - uses: actions/upload-artifact@v7
+        if: always()
+        with:
+          name: gates-${{ matrix.test }}
+          path: test/${{ matrix.test }}.xml
+
+  summary:
+    needs: gates
+    if: always() && needs.gates.result != 'skipped'
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/download-artifact@v7
+        with:
+          pattern: '{netlist,gates-*}'
+          merge-multiple: true
+          path: all
+      - run: rm -f all/gate_level_netlist.v && ls all | tee -a "$GITHUB_STEP_SUMMARY"
+      - uses: actions/upload-artifact@v7
+        with:
+          name: base-gates
+          path: all/

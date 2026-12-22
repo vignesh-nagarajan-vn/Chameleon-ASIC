@@ -1,0 +1,73 @@
+name: mutation
+
+# Mutation testing of the chip outside the engine core: every operator in
+# the host SPI, the register map and the crossbar is changed once, and the
+# chip tests must notice (scripts/mutate_chip.py). Manual, because it takes
+# hours of runner time.
+on:
+  workflow_dispatch:
+    inputs:
+      sites:
+        description: Site numbers to run, separated by spaces (empty for all)
+        default: ''
+
+permissions:
+  contents: read
+
+env:
+  SHARDS: 16
+
+defaults:
+  run:
+    shell: bash
+
+jobs:
+  split:
+    runs-on: ubuntu-24.04
+    outputs:
+      shards: ${{ steps.list.outputs.shards }}
+    steps:
+      - uses: actions/checkout@v7
+      - uses: ocaml/setup-ocaml@v3
+        with:
+          ocaml-compiler: 5.3.0
+      - run: opam install -y dune.3.25.0 hardcaml.v0.17.1 hardcaml_waveterm.v0.17.0 core.v0.17.2 core_unix.v0.17.1 ppx_jane.v0.17.0 ppx_expect.v0.17.3 ppx_hardcaml.v0.17.1
+      - run: opam exec -- python3 scripts/mutate_chip.py split split
+      - id: list
+        run: echo "shards=$(python3 -c "import json; print(json.dumps(list(range($SHARDS))))")" >> "$GITHUB_OUTPUT"
+      - uses: actions/upload-artifact@v7
+        with:
+          name: split
+          path: split/
+
+  mutate:
+    needs: split
+    runs-on: ubuntu-24.04
+    timeout-minutes: 350
+    strategy:
+      fail-fast: false
+      max-parallel: 14
+      matrix:
+        shard: ${{ fromJSON(needs.split.outputs.shards) }}
+    env:
+      SHARD: ${{ matrix.shard }}
+      SITES: ${{ inputs.sites }}
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-python@v7
+        with:
+          python-version: '3.11'
+      - run: |
+          sudo apt-get update -q
+          sudo apt-get install -y -q iverilog
+          pip install -q -r test/requirements.txt
+      - uses: actions/download-artifact@v7
+        with:
+          name: split
+          path: split
+      - run: python scripts/mutate_chip.py run split "mutants-$SHARD.json" "$SHARD/$SHARDS" $SITES
+      - uses: actions/upload-artifact@v7
+        if: always()
+        with:
+          name: mutants-${{ matrix.shard }}
+          path: mutants-${{ matrix.shard }}.json

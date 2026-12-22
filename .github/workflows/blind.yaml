@@ -24,26 +24,19 @@ jobs:
     runs-on: ubuntu-24.04
     outputs:
       modules: ${{ steps.pick.outputs.modules }}
-      pdk: ${{ steps.pick.outputs.pdk }}
+      pdk: ${{ steps.netlist.outputs.pdk }}
     steps:
       - uses: actions/checkout@v7
         with:
           fetch-depth: 0
       - name: Get the netlist of the frozen commit
+        id: netlist
         env:
           GH_TOKEN: ${{ github.token }}
         run: |
-          git diff --exit-code --stat rtl-freeze-2 -- hw src
-          frozen=$(git rev-parse 'rtl-freeze-2^{commit}')
-          run=$(gh api "repos/$GITHUB_REPOSITORY/actions/workflows/gds.yaml/runs?head_sha=$frozen&status=success" \
-            --jq '.workflow_runs[0].id // empty')
-          test -n "$run" || { echo "no finished gds run on $frozen"; exit 1; }
-          gh run download "$run" -n GDS_logs -D logs
-          gh run download "$run" -n tt_submission -D sub
-          cmp src/chameleon.v sub/src/chameleon.v
-          mkdir out
-          cp logs/runs/wokwi/final/nl/tt_um_vignesh_nagarajan_vn_chameleon.nl.v out/gate_level_netlist.v
-          { echo "gds run $run"; sha256sum out/gate_level_netlist.v; } | tee out/source.txt >> "$GITHUB_STEP_SUMMARY"
+          pdk=$(bash scripts/frozen_netlist.sh)
+          echo "pdk=$pdk" >> "$GITHUB_OUTPUT"
+          cat out/source.txt >> "$GITHUB_STEP_SUMMARY"
       - id: pick
         env:
           MODULES: ${{ inputs.modules }}
@@ -59,7 +52,6 @@ jobs:
               sys.exit(f'not in BLIND_TEST_MODULES: {sorted(unknown)}' if unknown
                        else 'BLIND_TEST_MODULES is empty')
           print('modules=' + json.dumps(want or names))
-          print('pdk=' + json.load(open('sub/tt_submission/pdk.json'))['PDK_VERSION'])
           EOF
       - uses: actions/upload-artifact@v7
         with:
