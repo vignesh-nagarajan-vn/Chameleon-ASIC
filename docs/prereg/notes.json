@@ -10,5 +10,8 @@
  },
  "sle44xx": {
   "roles": "reader; answer-to-reset at the real 50 kHz, commands at 8 times that rate"
+ },
+ "em4100": {
+  "roles": "tag, reader; tested at 240 times (tag) and 120 times (reader) the nominal rate"
  }
 }

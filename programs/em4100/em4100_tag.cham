@@ -1,0 +1,103 @@
+; EM4100 (EM4102, H4100) RFID tag data, tag side. Sealed list #37.
+; Pin: engine pin 0, the demodulated Manchester signal. A 1 is high then low,
+; a 0 is low then high. The crossbar can invert it.
+; One tick is 1/32 bit: at a 125 kHz field and 64 field clocks per bit, 16 us,
+; DIV 240.0 (0xF000). 32 or 16 field clocks per bit: DIV 120.0 or 60.0.
+; Frame, repeated without a gap: nine 1s, ten rows of 4 data bits and an even
+; parity bit, 4 column parity bits, a 0. The engine computes the parities.
+; Host words, two per tag: bits 7:0 version or customer code, then the 32
+; data bits. A new pair replaces the tag at the end of a frame.
+; Config: OUT_RIGHT = 0, IN_RIGHT = 0, PULL_BITS = 32.
+.program em4100_tag
+    set pins, 1, 1
+    set pindirs, 1, 1
+.wrap_target
+load:                         ; the line stays high, as in the last half bit
+    set y, 0
+    st y, [columns]
+    pull block
+    out null, 24
+    set x, 0x1FF
+    in x, 9
+    call row_in
+    call row_in
+    pull block
+    call row_in
+    call row_in
+    call row                  ; this row lies across the two words
+    mov x, y
+    shr x, 2
+    in x, 3
+    st isr, [frame]
+    in y, 2
+    call row_in
+    call row_in
+    call row_in
+    call row_in
+    call row_in
+    ld y, [columns]
+    shl y, 1                  ; the stop bit is 0
+    in y, 5
+    set y, 1
+    st isr, [y + frame]
+    set y, 0
+    ld osr, [y++ + frame]
+bit:                          ; 14 ticks into the half bit before
+    out x, 1
+    jmp !x, zero
+    set pins, 1, 1 [15]
+    set pins, 1, 0 [4]
+    jmp next
+zero:
+    set pins, 1, 0 [15]
+    set pins, 1, 1 [4]
+    nop
+next:
+    jmp osre, refill
+    jmp bit [6]
+refill:
+    cmp y, 2
+    jmp z, again
+    ld osr, [y++ + frame]
+    jmp bit [2]
+again:
+    jmp txe, same
+    jmp load
+same:
+    set y, 0
+    ld osr, [y++ + frame]
+    jmp bit
+.wrap
+row_in:
+    call row
+    in y, 5
+    ret
+row:                          ; next 4 data bits: Y = the bits and their parity
+    out x, 4
+    ld y, [columns]
+    xor y, x
+    st y, [columns]
+    ld y, [x + rows]
+    ret
+columns:
+    .word 0
+frame:
+    .word 0
+    .word 0
+rows:                         ; 4 data bits, then even parity
+    .word 0x00
+    .word 0x03
+    .word 0x05
+    .word 0x06
+    .word 0x09
+    .word 0x0A
+    .word 0x0C
+    .word 0x0F
+    .word 0x11
+    .word 0x12
+    .word 0x14
+    .word 0x17
+    .word 0x18
+    .word 0x1B
+    .word 0x1D
+    .word 0x1E
