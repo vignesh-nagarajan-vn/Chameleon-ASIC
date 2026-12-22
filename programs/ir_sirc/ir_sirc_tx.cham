@@ -1,0 +1,52 @@
+; Sony SIRC transmitter, 12, 15 or 20 bits, with repeats.
+; Pin: engine pin 0, the demodulated signal, idle 1 and mark 0 (as an IR
+; receiver module gives it). One tick is T/16, T = 600 us.
+; Start: mark 4 T, space T. A 1: mark 2 T, space T. A 0: mark T, space T.
+; LSB first: 7 command bits, then the address. Frames start 75 T (45 ms)
+; apart, whatever they contain.
+; Host word: 19:0 bits to send, 24:20 their number minus 1, 31:25 repeats
+; after the first frame.
+; Config: OUT_RIGHT = 1, OUT_BASE = 0.
+.program ir_sirc_tx
+    set pins, 1, 1
+    set pindirs, 1, 1
+.wrap_target
+    pull block
+    mov isr, osr              ; ISR keeps the word for the repeats
+    out null, 25
+    out x, 7
+again:
+    st x, [repeats]
+    mov osr, isr
+    out null, 20
+    out x, 5                  ; X = bits - 1
+    mov osr, isr
+    set y, 68                 ; T left in the frame after the start, less 2
+    st y, [left] [2]
+    set pins, 1, 0 [31]       ; start mark
+    nop [31]
+    set pins, 1, 1 [15]
+bit:
+    set pins, 1, 0
+    out y, 1
+    st x, [count]
+    ld x, [left]
+    sub x, 2                  ; a bit takes 2 T, and one more for a 1
+    sub x, y
+    st x, [left]
+    ld x, [count] [3]
+    jmp !y, space
+    nop [15]
+space:
+    set pins, 1, 1 [14]
+    jmp x--, bit
+    ld y, [left]
+pad:
+    nop [14]
+    jmp y--, pad
+    ld x, [repeats]
+    jmp x--, again            ; 16 ticks from the end of pad to the mark
+.wrap
+count:   .word 0
+left:    .word 0
+repeats: .word 0

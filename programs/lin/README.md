@@ -57,5 +57,5 @@ Limits:
 - While the node sends a response, a new break is seen only if 11 bits of it
   are left after the byte that hit it.
 - Wake-up signals, sleep and schedule tables are for the host.
-- A program that sends a new response should not change a buffer while its frame
+- The host must not change a buffer while its frame
   is on the bus.

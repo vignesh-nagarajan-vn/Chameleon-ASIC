@@ -4,5 +4,8 @@
   },
   "lin": {
     "roles": "commander and responder; tested at 12 times the nominal rate"
+  },
+  "ir_sirc": {
+    "roles": "transmitter and receiver; tested at 200 times the nominal rate"
   }
 }

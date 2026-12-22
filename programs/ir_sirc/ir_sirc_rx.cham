@@ -1,0 +1,72 @@
+; Sony SIRC receiver, any of the three lengths.
+; Input 0: the demodulated signal, idle 1 and mark 0. One tick is T/16,
+; T = 600 us. A start mark is 3 to 5 T long. A bit is a 1 if its mark is
+; longer than 1.5 T. A space longer than 1.5 T ends the frame.
+; RX word: 19:0 bits, first received in bit 0, 28:24 their number, bit 31
+; set for an error: not 12, 15 or 20 bits, or a mark too short or too long
+; (then 30:0 are 0).
+; Config: IN_RIGHT = 1, IN_BASE = 0.
+.program ir_sirc_rx
+.wrap_target
+idle:
+    set x, 48
+    mov tmo, x
+    wait 1 pin 0
+    wait 0 pin 0
+    wait 1 pin 0 timeout
+    jmp !t, idle              ; shorter than 3 T: not a start
+    set x, 32
+    mov tmo, x
+    wait 1 pin 0 timeout
+    jmp t, idle               ; longer than 5 T
+    set x, 17                 ; with 7 ticks used elsewhere: 1.5 T
+    mov tmo, x
+    wait 0 pin 0 timeout
+    jmp t, idle
+    set y, 0
+    mov isr, null
+bit:
+    nop [3]
+    jmp pin 0, bad            ; mark shorter than T/2
+    wait 1 pin 0 timeout
+    set x, 0
+    jmp !t, store
+    set x, 1
+    wait 1 pin 0 timeout
+    jmp t, bad                ; longer than 2.6 T
+store:
+    in x, 1
+    add y, 1
+    wait 0 pin 0 timeout
+    jmp t, frame_end
+    cmp y, 20
+    jmp !c, bit               ; a 21st bit is an error
+bad:
+    set x, 32
+    mov tmo, x
+bad_more:                     ; wait for a space of 2 T
+    wait 1 pin 0
+    wait 0 pin 0 timeout
+    jmp !t, bad_more
+    mov isr, null
+    in null, 24
+    set x, 0x80
+    jmp report
+frame_end:
+    mov x, y
+    cmp y, 12
+    jmp z, align
+    cmp y, 15
+    jmp z, align
+    cmp y, 20
+    jmp z, align
+    or x, 0x80
+align:                        ; first bit down to bit 0 of 24
+    in null, 1
+    add y, 1
+    cmp y, 24
+    jmp !z, align
+report:
+    in x, 8
+    push noblock
+.wrap
