@@ -1,1 +1,14 @@
-{"sda2506": {"roles": "controller"}}
+{
+ "sda2506": {
+  "roles": "controller"
+ },
+ "cec": {
+  "roles": "initiator, follower"
+ },
+ "qi": {
+  "roles": "power receiver (sends), power transmitter (receives)"
+ },
+ "rc_encode": {
+  "roles": "encoder, decoder"
+ }
+}

@@ -1,0 +1,26 @@
+; PT2262-style remote control encoder: sealed list #4, sigrok decoder
+; `rc_encode` (docs/prereg.md).
+; Pins: engine pin 0 is the data output, low when idle.
+; Host word: 24 pulses, bit 0 first, 0 a short pulse and 1 a long one. A
+; PT2262 code bit is two of them: 0 is 00, 1 is 11, f (floating) is short,
+; then long. An xx1527-style bit is one of them.
+; Every word is sent four times, each time with its sync bit.
+; Config: one tick is a short pulse, 4 oscillator periods. SIDE_BASE = 0.
+.program rc_encode_tx
+.side_set 1
+    set pindirs, 1, 1 side 0
+.wrap_target
+    pull block side 0
+    mov isr, osr
+    set y, 3
+word:
+    mov osr, isr
+    set x, 23
+bit:
+    nop side 1                    ; short: 1 high, 3 low
+    out pins, 1 [1]               ; long: 3 high, 1 low
+    jmp x--, bit side 0
+    nop side 1                    ; sync: 1 high, 31 low
+    nop side 0 [27]
+    jmp y--, word
+.wrap

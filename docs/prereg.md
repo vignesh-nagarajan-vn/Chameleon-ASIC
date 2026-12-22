@@ -85,14 +85,14 @@ Both must print the hash above. The file uses LF line endings and no byte-order 
 ## 6. Results
 
 <!-- blind_score.py: begin -->
-**0 of 37 passed**, 0 failed, 1 unfinished, 36 not started. Written by [blind_score.py](../scripts/blind_score.py) from CI results.
+**0 of 37 passed**, 0 failed, 4 unfinished, 33 not started. Written by [blind_score.py](../scripts/blind_score.py) from CI results.
 
 | # | Protocol | sigrok id | Roles built | Chip tests, RTL | Chip tests, gate level | Result |
 |---|---|---|---|---|---|---|
 | 1 | Siemens SDA 2506 serial EEPROM protocol | [sda2506](../programs/sda2506) | controller |  |  | unfinished, missing: RTL, gate level |
-| 2 | HDMI-CEC | cec |  |  |  | not started |
-| 3 | WPC Qi charger backscatter communication (2 kbit/s biphase) | qi |  |  |  | not started |
-| 4 | PT2262-style remote control encoder frame | rc_encode |  |  |  | not started |
+| 2 | HDMI-CEC | [cec](../programs/cec) | initiator, follower |  |  | unfinished, missing: RTL, gate level |
+| 3 | WPC Qi charger backscatter communication (2 kbit/s biphase) | [qi](../programs/qi) | power receiver (sends), power transmitter (receives) |  |  | unfinished, missing: RTL, gate level |
+| 4 | PT2262-style remote control encoder frame | [rc_encode](../programs/rc_encode) | encoder, decoder |  |  | unfinished, missing: RTL, gate level |
 | 5 | Morse code, ITU-R M.1677 | morse |  |  |  | not started |
 | 6 | EM4205/EM4305 RFID reader-to-tag commands | em4305 |  |  |  | not started |
 | 7 | National Semiconductor Microwire | microwire |  |  |  | not started |

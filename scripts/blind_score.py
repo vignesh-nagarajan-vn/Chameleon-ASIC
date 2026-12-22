@@ -43,7 +43,7 @@ CI = os.path.join(ROOT, 'docs', 'evidence', 'blind.json')
 BEGIN = '<!-- blind_score.py: begin -->'
 END = '<!-- blind_score.py: end -->'
 CLOSED = 'Empty until the opening.'
-SHARED = ['test/test.py', 'test/tb.v'] + [f'tools/chameleon/{m}.py' for m in
+SHARED = ['test/test.py', 'test/tb.v', 'test/blind_bench.py'] + [f'tools/chameleon/{m}.py' for m in
                                         ('isa', 'asm', 'host', 'oracle')]
 
 

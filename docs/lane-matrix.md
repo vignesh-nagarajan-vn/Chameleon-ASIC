@@ -6,7 +6,7 @@ Each row is one program in [programs/](../programs/). The instructions come from
 assembled words. The register values come from the host writes of its chip tests.
 An empty row is a program that uses no lane: the engine does all the work.
 
-12 of 28 programs use a lane.
+12 of 34 programs use a lane.
 
 ![Lane features used by each program that has a lane](images/lane-matrix.svg)
 
@@ -19,6 +19,8 @@ An empty row is a program that uses no lane: the engine does all the work.
 | [can](../programs/can/) | `can_tx` | 0 | TX | NRZ |  | 5 equal | 15 | A |  |  |  |  |  |
 | [capture_replay](../programs/capture_replay/) | `capture` |  |  |  |  |  |  |  |  |  |  |  |  |
 | [capture_replay](../programs/capture_replay/) | `replay` |  |  |  |  |  |  |  |  |  |  |  |  |
+| [cec](../programs/cec/) | `cec_rx` |  |  |  |  |  |  |  |  |  |  |  |  |
+| [cec](../programs/cec/) | `cec_tx` |  |  |  |  |  |  |  |  |  |  |  |  |
 | [i2c_controller](../programs/i2c_controller/) | `i2c_controller` |  |  |  |  |  |  |  |  |  |  |  |  |
 | [i2c_controller](../programs/i2c_controller/) | `i2c_transfer` |  |  |  |  |  |  |  |  |  |  |  |  |
 | [i2c_target](../programs/i2c_target/) | `i2c_target` |  |  |  |  |  |  |  |  |  |  |  |  |
@@ -28,6 +30,10 @@ An empty row is a program that uses no lane: the engine does all the work.
 | [ping](../programs/ping/) | `ping_answer` | 1 | RX | Manchester |  |  | 32 | A | hard sync | 16 bits |  | yes |  |
 | [ping](../programs/ping/) | `ping_send` | 0 | TX | Manchester | yes |  | 32 | A |  |  | SE0, idle |  |  |
 | [ps2](../programs/ps2/) | `ps2_device` |  |  |  |  |  |  |  |  |  |  |  |  |
+| [qi](../programs/qi/) | `qi_rx` |  |  |  |  |  |  |  |  |  |  |  |  |
+| [qi](../programs/qi/) | `qi_tx` |  |  |  |  |  |  |  |  |  |  |  |  |
+| [rc_encode](../programs/rc_encode/) | `rc_encode_rx` |  |  |  |  |  |  |  |  |  |  |  |  |
+| [rc_encode](../programs/rc_encode/) | `rc_encode_tx` |  |  |  |  |  |  |  |  |  |  |  |  |
 | [sda2506](../programs/sda2506/) | `sda2506` |  |  |  |  |  |  |  |  |  |  |  |  |
 | [spi_controller](../programs/spi_controller/) | `spi_controller` |  |  |  |  |  |  |  |  |  |  |  |  |
 | [spi_controller](../programs/spi_controller/) | `spi_stream` |  |  |  |  |  |  |  |  |  |  |  |  |

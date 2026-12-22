@@ -52,6 +52,12 @@ The derated runs do not model everything:
 | `swd/swd` | `chip_swd` | 3.75 M | DIV 1 | lowest setting | 3.75 M | DIV 1 | lowest setting |
 | `capture_replay/capture`, `capture_replay/replay` | `chip_capture_replay` | 3.75 M | DIV 1 | lowest setting | 3.75 M | DIV 1 | lowest setting |
 | `10base_t/eth10_rx` | measured in [eth10-rx-margin.md](eth10-rx-margin.md) | | | | | | |
+| `cec/cec_rx` | no sweep is defined in `test/rate_sweep.py` | | | | | | |
+| `cec/cec_tx` | no sweep is defined in `test/rate_sweep.py` | | | | | | |
+| `qi/qi_rx` | no sweep is defined in `test/rate_sweep.py` | | | | | | |
+| `qi/qi_tx` | no sweep is defined in `test/rate_sweep.py` | | | | | | |
+| `rc_encode/rc_encode_rx` | no sweep is defined in `test/rate_sweep.py` | | | | | | |
+| `rc_encode/rc_encode_tx` | no sweep is defined in `test/rate_sweep.py` | | | | | | |
 | `sda2506/sda2506` | no sweep is defined in `test/rate_sweep.py` | | | | | | |
 
 A row without numbers is a program that has no entry in the sweep.

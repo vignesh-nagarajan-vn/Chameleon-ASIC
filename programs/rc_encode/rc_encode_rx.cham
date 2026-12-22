@@ -1,0 +1,38 @@
+; PT2262-style remote control decoder: sealed list #4, sigrok decoder
+; `rc_encode` (docs/prereg.md).
+; Pins: engine input 0 is the demodulated signal.
+; RX word: the 24 pulses of one code word as the encoder's host word has
+; them. A word counts only with a gap before it and its sync bit after it.
+; Config: one tick is 1/8 of a short pulse.
+.program rc_encode_rx
+    set x, 64
+    mov tmo, x                    ; a gap: low for 8 short pulses
+.wrap_target
+hunt:
+    mov isr, null
+    wait 1 pin 0 timeout
+    jmp t, word
+    wait 0 pin 0
+    jmp hunt
+word:
+    set x, 23
+    wait 1 pin 0
+    jmp sample
+bit:
+    wait 1 edge 0 timeout
+    jmp t, hunt
+sample:
+    nop [13]
+    in pins, 1                    ; 2 short pulses after the edge
+    wait 0 pin 0
+    jmp x--, bit
+    wait 1 edge 0 timeout         ; the sync pulse
+    jmp t, hunt
+    nop [13]
+    jmp pin 0, hunt
+    wait 1 pin 0 timeout
+    jmp !t, hunt
+    in null, 8
+    push noblock
+    jmp word
+.wrap
