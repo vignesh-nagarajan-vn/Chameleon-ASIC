@@ -1,0 +1,52 @@
+; TDM audio target, both directions at once (DSP mode A framing): sealed list
+; #15, sigrok decoder `tdm_audio`. BCLK and FS come from the other side.
+; Pins: BCLK 0, FS 1, DIN 2 (inputs), DOUT 3 (output).
+; DIN and FS are sampled after BCLK rises. DOUT changes after BCLK falls.
+; Host words and frame length: as in tdm_controller. FS is checked at the last
+; bit of every frame. If it is missing, the program looks for the next FS.
+; A missing TX word is sent as 0. An RX word with no room is dropped.
+; Config: OUT_RIGHT = 0, IN_RIGHT = 0, OUT_BASE = 3, IN_BASE = 2, DIV = 1.0.
+.program tdm_target
+    set pins, 8, 0
+    set pindirs, 8, 8
+hunt:
+    wait 0 pin 0
+    wait 1 pin 0
+    jmp !pin 1, hunt
+    jmp !osre, frame                ; the word for this frame is loaded
+    pull noblock
+.wrap_target
+frame:
+    set y, 3                        ; words in a frame - 1
+word:
+    set x, 29
+bit:                                ; bits 0 to 29
+    wait 0 pin 0
+    out pins, 1
+    wait 1 pin 0
+    in pins, 1
+    jmp x--, bit
+    wait 0 pin 0                    ; bit 30
+    out pins, 1
+    wait 1 pin 0
+    in pins, 1
+    jmp y--, more
+    wait 0 pin 0                    ; last bit of the frame
+    out pins, 1
+    pull noblock
+    wait 1 pin 0
+    in pins, 1
+    jmp !pin 1, lost
+    push noblock
+.wrap
+more:                               ; last bit of an inner word
+    wait 0 pin 0
+    out pins, 1
+    pull noblock
+    wait 1 pin 0
+    in pins, 1
+    push noblock
+    jmp word
+lost:
+    push noblock
+    jmp hunt

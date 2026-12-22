@@ -1,3 +1,4 @@
 {
-  "microwire": {"roles": "controller, device (93C46 EEPROM)"}
+  "microwire": {"roles": "controller, device (93C46 EEPROM)"},
+  "tdm_audio": {"roles": "controller, target (both full duplex)"}
 }
