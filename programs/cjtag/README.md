@@ -48,3 +48,8 @@ Limits: OScan1 and the short activation code only. The other scan formats, the
 long form with a check packet, star topology and the CP CRC are not done. The
 target sees an escape while online only in the first cycle of a scan. Offline
 it does not pass four-wire JTAG on.
+
+Source: general knowledge of IEEE 1149.7 and IEEE 1149.1. Neither standard was
+opened in this session. The sigrok decoder was read for its channels and
+output, and its escape counts, 12-bit activation length and OScan1 order agree
+with what is built here.

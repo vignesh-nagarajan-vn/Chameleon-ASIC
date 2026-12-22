@@ -59,3 +59,10 @@ received or sent. The host must leave time for that answer and for the write.
 The sigrok decoder reads some data rates of the configuration word in the
 wrong bit order (RF/16, RF/40) and ends a command after nine 1s in a row
 and a 0. The tests avoid both.
+
+Source: general knowledge of the EM4205/EM4305 forward link and of open reader
+software that uses it (bit order, command codes, 55 periods of first stop), and
+a web search extract of the data sheet and application note AN604010. Neither
+document was opened in this session. Where the test says "data sheet", it means
+this. The sigrok decoder was read for its channels, options and output, and
+showed that it needs the gated carrier and not the envelope.

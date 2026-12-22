@@ -43,3 +43,7 @@ ISA features used: pattern waits with timeouts, `ST` and `LD`.
 
 Limits: both lines low is seen only when it lasts 50 us or more. The controller
 does not send the LED and beeper signals; those are plain outputs.
+
+Source: general knowledge of the Wiegand interface, the open 26-bit format and
+the SIA timing range. No standard was opened in this session. The sigrok
+decoder was read for its channels, options and output.

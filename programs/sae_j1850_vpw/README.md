@@ -45,3 +45,7 @@ CRC in the ALU between two edges.
 Limits: no in-frame response, sent or reported. On the golden model the
 receiver takes 20 to 90 us as short and 98 to 162 us as long; between 91 and
 97 us it may read either. The host must keep up with 768 us for each byte.
+
+Source: general knowledge of SAE J1850 (symbol times, CRC, arbitration). The
+standard was not opened in this session. The sigrok decoder was read for its
+channels and output, and its receive windows agree with the limits used here.
