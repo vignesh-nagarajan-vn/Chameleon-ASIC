@@ -1,0 +1,55 @@
+; DMX512-A controller, ANSI E1.11. Sealed list #13.
+; Pin: data on engine pin 0, 1 = mark (the "true" level of the pair), to an
+; RS-485 driver. 250 kbit/s, 8 data bits, no parity, 2 stop bits.
+; One tick is 1 us (DIV 15.0); a bit is 4 ticks.
+; Packet: break 176 us, mark after break 16 us, start code, then the slots,
+; 44 us each. A packet of fewer than 23 bytes is followed by idle time, so
+; that breaks are never closer than 1204 us.
+; Host words: a header with the number of bytes in bits 15:0 (start code
+; included, 1 to 513), then the bytes, 4 per word, first byte in bits 7:0.
+; The next header starts a new word. A header of 0 is ignored.
+; Config: OUT_RIGHT = 1, OUT_BASE = 0, PULL_BITS = 32.
+.program dmx512_tx
+    set pins, 1, 1
+    set pindirs, 1, 1
+.wrap_target
+packet:
+    pull block
+    mov y, osr
+    jmp !y, packet
+    mov isr, y                ; keep the count for the idle time at the end
+    set x, 173
+    set pins, 1, 0            ; break: 1 + 1 + 174 ticks
+    nop
+break:
+    jmp x--, break
+    set pins, 1, 1 [10]       ; mark after break, 16 ticks up to the start bit
+    sub y, 1
+    pull block [3]
+slot:
+    set pins, 1, 0 [2]        ; start bit
+    set x, 7
+bit:
+    out pins, 1 [2]
+    jmp x--, bit
+    set pins, 1, 1 [1]        ; two stop bits, 8 ticks up to the next start bit
+    jmp !y, last
+    sub y, 1
+    jmp !osre, more
+    pull block [1]            ; may wait: the line stays at mark
+    jmp slot
+more:
+    jmp slot [2]
+last:
+    mov y, isr                ; 23 bytes or more: no idle time needed
+    set x, 23
+wait_slot:
+    jmp x!=y, short
+    jmp packet
+short:
+    cmp y, 23
+    jmp c, packet
+    add y, 1
+    nop [31]
+    jmp wait_slot [7]
+.wrap

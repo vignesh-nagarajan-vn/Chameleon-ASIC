@@ -1,0 +1,155 @@
+; Morse code sender, Recommendation ITU-R M.1677-1. Sealed list #5.
+; Pin: key on engine pin 0, 1 = signal on.
+; One tick is 1/24 of the time unit (one dot): DIV = unit * 15 MHz / 24.
+; Lengths (M.1677-1 part I, section 2): dash 3 units, space inside a letter
+; 1 unit, between letters 3 units, between words 7 units. All are exact when
+; the host keeps the TX FIFO filled.
+; Host words, one per character:
+;   bits 7:0 ASCII. Lower case is sent as upper case. Space is a word space.
+;   bit 15 set: bits 14:0 are a signal code, for signs without an ASCII
+;   character. First element in bit 0, 1 = dash, then a 1 above the last one.
+; A character without a Morse signal is not sent and raises the interrupt
+; with IRQ_CODE 1.
+; Config: OUT_RIGHT = 1.
+.program morse_tx
+    set pins, 1, 0
+    set pindirs, 1, 1
+.wrap_target
+idle:                         ; tick 55 of the letter space, or later
+    pull block
+    mov x, osr
+    mov y, osr
+    and y, 0x8000
+    jmp z, ascii
+    and x, 0x7FFF
+    jmp element [6]
+ascii:
+    sub x, 0x20
+    jmp z, space
+    cmp x, 96
+    jmp c, unknown            ; also codes below 0x20: X wrapped around
+    ld x, [x + table]
+    cmp x, 0
+    jmp z, unknown
+element:                      ; 13 ticks after the pull
+    shr x, 1                  ; C: this element is a dash. Z: only the marker was left
+    jmp z, letter_end
+    mov y, status
+    and y, 2                  ; Y = units after the first: C is status bit 1
+    set pins, 1, 1 [22]       ; on: 24 (Y + 1) ticks
+on:
+    jmp y--, more
+    set pins, 1, 0 [18]       ; off: 24 ticks up to the next element
+    jmp element
+more:
+    jmp on [22]
+letter_end:                   ; 22 ticks into the space
+    nop [31]
+    jmp idle
+space:                        ; 4 more units: 96 ticks from pull to pull
+    set y, 2 [15]
+gap:
+    nop [22]
+    jmp y--, gap
+    jmp idle
+unknown:
+    evt irq 1
+    jmp idle
+.wrap
+table:                        ; ASCII 0x20 to 0x7F; 0: no signal in M.1677-1
+    .word 0x00
+    .word 0x00
+    .word 0x52              ; quote  .-..-.
+    .word 0x00
+    .word 0x00
+    .word 0x00
+    .word 0x00
+    .word 0x5E              ; apostrophe  .----.
+    .word 0x2D              ; (  -.--.
+    .word 0x6D              ; )  -.--.-
+    .word 0x19              ; *  -..-
+    .word 0x2A              ; +  .-.-.
+    .word 0x73              ; ,  --..--
+    .word 0x61              ; -  -....-
+    .word 0x6A              ; .  .-.-.-
+    .word 0x29              ; /  -..-.
+    .word 0x3F              ; 0  -----
+    .word 0x3E              ; 1  .----
+    .word 0x3C              ; 2  ..---
+    .word 0x38              ; 3  ...--
+    .word 0x30              ; 4  ....-
+    .word 0x20              ; 5  .....
+    .word 0x21              ; 6  -....
+    .word 0x23              ; 7  --...
+    .word 0x27              ; 8  ---..
+    .word 0x2F              ; 9  ----.
+    .word 0x47              ; :  ---...
+    .word 0x00
+    .word 0x00
+    .word 0x31              ; =  -...-
+    .word 0x00
+    .word 0x4C              ; ?  ..--..
+    .word 0x56              ; @  .--.-.
+    .word 0x06              ; A  .-
+    .word 0x11              ; B  -...
+    .word 0x15              ; C  -.-.
+    .word 0x09              ; D  -..
+    .word 0x02              ; E  .
+    .word 0x14              ; F  ..-.
+    .word 0x0B              ; G  --.
+    .word 0x10              ; H  ....
+    .word 0x04              ; I  ..
+    .word 0x1E              ; J  .---
+    .word 0x0D              ; K  -.-
+    .word 0x12              ; L  .-..
+    .word 0x07              ; M  --
+    .word 0x05              ; N  -.
+    .word 0x0F              ; O  ---
+    .word 0x16              ; P  .--.
+    .word 0x1B              ; Q  --.-
+    .word 0x0A              ; R  .-.
+    .word 0x08              ; S  ...
+    .word 0x03              ; T  -
+    .word 0x0C              ; U  ..-
+    .word 0x18              ; V  ...-
+    .word 0x0E              ; W  .--
+    .word 0x19              ; X  -..-
+    .word 0x1D              ; Y  -.--
+    .word 0x13              ; Z  --..
+    .word 0x00
+    .word 0x00
+    .word 0x00
+    .word 0x00
+    .word 0x00
+    .word 0x00
+    .word 0x06              ; a  .-
+    .word 0x11              ; b  -...
+    .word 0x15              ; c  -.-.
+    .word 0x09              ; d  -..
+    .word 0x02              ; e  .
+    .word 0x14              ; f  ..-.
+    .word 0x0B              ; g  --.
+    .word 0x10              ; h  ....
+    .word 0x04              ; i  ..
+    .word 0x1E              ; j  .---
+    .word 0x0D              ; k  -.-
+    .word 0x12              ; l  .-..
+    .word 0x07              ; m  --
+    .word 0x05              ; n  -.
+    .word 0x0F              ; o  ---
+    .word 0x16              ; p  .--.
+    .word 0x1B              ; q  --.-
+    .word 0x0A              ; r  .-.
+    .word 0x08              ; s  ...
+    .word 0x03              ; t  -
+    .word 0x0C              ; u  ..-
+    .word 0x18              ; v  ...-
+    .word 0x0E              ; w  .--
+    .word 0x19              ; x  -..-
+    .word 0x1D              ; y  -.--
+    .word 0x13              ; z  --..
+    .word 0x00
+    .word 0x00
+    .word 0x00
+    .word 0x00
+    .word 0x00

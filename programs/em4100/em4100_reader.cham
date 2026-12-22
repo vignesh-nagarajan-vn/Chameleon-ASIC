@@ -1,0 +1,120 @@
+; EM4100 (EM4102, H4100) RFID tag data, reader side. Sealed list #37.
+; Pin: engine input 0, the demodulated Manchester signal. A 1 is high then
+; low, a 0 is low then high.
+; One tick is 1/64 bit: at a 125 kHz field and 64 field clocks per bit, 8 us,
+; DIV 120.0 (0x7800). 32 or 16 field clocks per bit: DIV 60.0 or 30.0.
+; The program finds the middle of a bit at a high level that is longer than
+; half a bit (a 0 then a 1, as before every frame), then times every bit from the middle edge of the one before. A
+; bit without that edge starts the search again, with the frame dropped.
+; RX words, two per frame: bits 7:0 version or customer code, bits 15:8 0 for
+; a good frame, or bit 15 a row parity error, 12:9 the columns with an error,
+; bit 8 a wrong stop bit; then the 32 data bits.
+; Config: IN_RIGHT = 0, IN_BASE = 0.
+.program em4100_reader
+    set x, 39
+    mov tmo, x
+.wrap_target
+resync:
+    wait 1 pin 0
+    nop [7]
+    wait 0 pin 0 timeout      ; 1.5 half bits after the rise
+    jmp !t, resync
+locked:
+    wait 0 pin 0              ; tick m: the middle of a 1 that follows a 0
+    set y, 1 [4]
+    jmp more
+zero:
+    set y, 0                  ; Y = 1s in a row
+more:
+    nop [31]
+hunt:
+    call getbit
+    jmp t, lost
+    jmp !x, zero
+    add y, 1
+    cmp y, 9
+    jmp !z, more
+    set x, 0                  ; OSR: rows read in 11:8, bit 7 row error, 4:1
+    mov osr, x [15]           ; columns
+row:
+    set y, 0x0800 [13]        ; the fifth shift carries the marker out
+next:
+    call getbit
+    jmp t, lost
+    shl y, 1
+    or y, x
+    jmp c, row_end
+    jmp next [31]
+row_end:
+    mov x, osr
+    and x, 0xF00
+    cmp x, 0xA00
+    jmp z, trailer
+    mov x, y
+    shr x, 1
+    in x, 4
+    ld x, [x + rows]
+    jmp x!=y, row_bad
+    mov x, osr
+    jmp row_ok
+row_bad:
+    mov x, osr
+    or x, 0x80
+row_ok:
+    xor x, y
+    add x, 0x100
+    mov osr, x
+    and x, 0xF00
+    cmp x, 0x200
+    jmp !z, row
+    st isr, [version]
+    jmp row
+trailer:
+    mov x, osr
+    xor x, y
+    and x, 0x9E
+    and y, 1
+    or x, y
+    shl x, 8
+    ld y, [version]
+    and y, 0xFF
+    or y, x
+    mov osr, isr
+    mov isr, y
+    push block
+    mov isr, osr
+    push block
+    set y, 0 [10]
+    jmp hunt
+lost:                         ; no edge for more than half a bit: a high level
+    jmp pin 0, locked         ; here is already the long one
+    jmp resync
+.wrap
+getbit:                       ; called about 40 ticks after m, the middle of
+    jmp pin 0, high           ; the last bit: this is the first half
+    wait 1 pin 0 timeout      ; the edge is expected at m + 64
+    set x, 0
+    ret
+high:
+    wait 0 pin 0 timeout
+    set x, 1
+    ret
+version:
+    .word 0
+rows:                         ; 4 data bits, then even parity
+    .word 0x00
+    .word 0x03
+    .word 0x05
+    .word 0x06
+    .word 0x09
+    .word 0x0A
+    .word 0x0C
+    .word 0x0F
+    .word 0x11
+    .word 0x12
+    .word 0x14
+    .word 0x17
+    .word 0x18
+    .word 0x1B
+    .word 0x1D
+    .word 0x1E

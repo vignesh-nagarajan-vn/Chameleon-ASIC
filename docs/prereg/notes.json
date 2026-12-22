@@ -1,14 +1,17 @@
 {
- "sda2506": {
-  "roles": "controller"
+ "morse": {
+  "roles": "sender, receiver; tested at 33 333 times 20 words per minute (sender) and up to 30 000 times (receiver)"
  },
- "cec": {
-  "roles": "initiator, follower"
+ "dmx512": {
+  "roles": "controller, receiver"
  },
- "qi": {
-  "roles": "power receiver (sends), power transmitter (receives)"
+ "ir_rc5": {
+  "roles": "transmitter, receiver; tested at 784 times the nominal rate"
  },
- "rc_encode": {
-  "roles": "encoder, decoder"
+ "sle44xx": {
+  "roles": "reader; answer-to-reset at the real 50 kHz, commands at 8 times that rate"
+ },
+ "em4100": {
+  "roles": "tag, reader; tested at 240 times (tag) and 120 times (reader) the nominal rate"
  }
 }

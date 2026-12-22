@@ -1,0 +1,74 @@
+; SLE 4432 / SLE 4442 memory card reader (synchronous card, "S = A").
+; Sealed list #29.
+; Pins: CLK engine pin 0 (side-set), I/O engine pin 1 (open drain: the output
+; latch stays 0 and the direction bit drives it low), RST engine pin 2.
+; One tick is 2.5 us (DIV 37.5): CLK runs at 50 kHz, the card's maximum, and
+; every setup and hold time of the data sheet has at least one spare tick.
+; Host words, one operation:
+;   word 1: bits 15:0 number of bytes to read. Bit 16: reset with
+;   answer-to-reset; there is no word 2 and bit 17 means "break afterwards".
+;   word 2: bits 7:0 control, 15:8 address, 23:16 data, bit 24: break after
+;   reading, to leave a read before the end of the memory.
+; Replies: each byte read, in bits 7:0 of a word. A command with 0 bytes to
+; read is a write or compare: the program clocks the card until it releases
+; I/O and replies with the number of clocks (0: no end after 65535 clocks).
+; Config: OUT_RIGHT = 1, IN_RIGHT = 1, SIDE_BASE = 0, OUT_BASE = 1,
+; IN_BASE = 1.
+.program sle44xx_reader
+.side_set 1
+    set pins, 6, 0          side 0
+    set pindirs, 7, 5       side 0  ; drive CLK and RST, release I/O
+.wrap_target
+top:
+    pull block              side 0
+    out y, 16
+    mov osr, ~osr                   ; a data 1 is a direction 0
+    out x, 1
+    jmp !x, reset
+    pull block
+    mov osr, ~osr
+    set x, 23
+    nop                     side 1 [4]  ; I/O high before the start condition
+    set pindirs, 2, 2       side 1 [1]  ; start: I/O falls while CLK is high
+    nop                     side 0
+bit:
+    out pindirs, 1          side 0 [2]  ; I/O changes 1 tick after CLK fell
+    nop                     side 1 [3]
+    jmp x--, bit            side 0
+    set pindirs, 2, 2       side 0 [2]
+    nop                     side 1 [1]
+    set pindirs, 2, 0       side 1 [1]  ; stop: I/O rises while CLK is high
+    set x, 0                side 0 [2]
+    jmp !y, process         side 0
+read:
+    jmp y--, byte           side 0
+    out x, 1                side 0
+    jmp !x, break           side 0
+    jmp top                 side 0
+byte:
+    set x, 7                side 0
+rbit:
+    in pins, 1              side 1 [3]  ; the card changes I/O after CLK falls
+    jmp x--, rbit           side 0 [3]
+    in null, 24             side 0
+    push block              side 0
+    jmp read                side 0
+process:
+    nop                     side 1 [3]
+    add x, 1                side 0 [1]
+    jmp z, done             side 0
+    jmp !pin 1, process     side 0
+done:
+    mov isr, x              side 0
+    push block              side 0
+    jmp top                 side 0
+reset:
+    set pins, 4, 4          side 0 [1]
+    nop                     side 1 [3]  ; clears the address counter
+    nop                     side 0 [2]
+    set pins, 4, 0          side 0 [1]  ; the first bit appears
+    jmp read                side 0
+break:
+    set pins, 4, 4          side 0 [2]
+    set pins, 4, 0          side 0 [1]
+.wrap
