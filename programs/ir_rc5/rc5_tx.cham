@@ -1,0 +1,41 @@
+; Philips RC-5 transmitter, demodulated signal. Sealed list #21.
+; Pin: engine pin 0, active low as an infrared receiver module gives it:
+; 0 = carrier (mark), 1 = no carrier. The crossbar can invert it.
+; One tick is 1/16 of a half bit: 889 us / 16, DIV = 833.4 (0x34166).
+; A 1 is a space then a mark, a 0 is a mark then a space. Frame: start bit
+; S1 = 1, field bit S2, toggle, 5 address bits, 6 command bits, MSB first.
+; Frames start 64 bit times apart (113.8 ms) while a key is held.
+; Host words: bits 5:0 command, 10:6 address, 11 toggle, 12 field bit (1, or
+; the inverse of command bit 6 in extended RC-5), 31:24 how many times the
+; same frame is repeated. Bits 23:13 are ignored; the program sends S1.
+; Config: OUT_RIGHT = 0, PULL_BITS = 32.
+.program rc5_tx
+    set pins, 1, 1
+    set pindirs, 1, 1
+.wrap_target
+    pull block
+    mov isr, osr              ; kept for the repeats
+    out y, 8
+frame:
+    mov osr, isr
+    out null, 19              ; 13 bits left
+    set pins, 1, 1 [15]       ; S1, first half
+    set pins, 1, 0 [13]
+bit:
+    out x, 1
+    jmp !x, zero
+    set pins, 1, 1 [15]
+    set pins, 1, 0 [11]
+    jmp next
+zero:
+    set pins, 1, 0 [15]
+    set pins, 1, 1 [11]
+    nop
+next:
+    jmp !osre, bit
+    nop [1]
+    set pins, 1, 1            ; 448 ticks after the start of the frame
+    set x, 1594
+    wait ticks
+    jmp y--, frame            ; the next frame starts at tick 2048
+.wrap

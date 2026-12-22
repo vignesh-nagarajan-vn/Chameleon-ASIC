@@ -1,0 +1,48 @@
+; Philips RC-5 receiver, demodulated signal. Sealed list #21.
+; Pin: engine input 0, active low as an infrared receiver module gives it.
+; One tick is 1/16 of a half bit: 889 us / 16, DIV = 833.4 (0x34166).
+; Every bit has an edge in its middle. The program times each bit from the
+; edge of the one before, so the clock of the sender may be off by 15 %.
+; RX words: bits 13:0 the frame as in rc5_tx (bit 13 = S1 = 1, 12 field bit,
+; 11 toggle, 10:6 address, 5:0 command). Bit 15 set: a missing edge or a
+; signal after the last bit; bits 13:0 then hold what was read so far.
+; Config: IN_RIGHT = 0, IN_BASE = 0.
+.program rc5_rx
+.wrap_target
+quiet:                        ; no mark for 2 bit times
+    set x, 64
+    mov tmo, x
+    wait 1 pin 0
+    wait 0 pin 0 timeout
+    jmp !t, quiet
+start:
+    set x, 14
+    mov tmo, x
+    wait 0 pin 0              ; middle of S1, tick m
+    mov isr, null
+    set y, 12                 ; 13 more bits
+    set x, 1
+    in x, 1
+    nop [18]
+sample:
+    in pins, 1                ; m + 24: first half of the bit is its value
+    jmp pin 0, one
+    wait 1 pin 0 timeout      ; edge in the middle, expected at m + 32
+    jmp check
+one:
+    wait 0 pin 0 timeout
+    nop
+check:
+    jmp t, bad
+    jmp y--, sample [20]
+    jmp !pin 0, bad           ; 8 ticks after the end of the frame
+    wait 0 pin 0 timeout      ; a longer frame has a mark here
+    jmp !t, bad
+    push noblock
+    jmp start
+bad:
+    mov x, isr
+    or x, 0x8000
+    mov isr, x
+    push noblock
+.wrap

@@ -4,5 +4,8 @@
  },
  "dmx512": {
   "roles": "controller, receiver"
+ },
+ "ir_rc5": {
+  "roles": "transmitter, receiver; tested at 784 times the nominal rate"
  }
 }
