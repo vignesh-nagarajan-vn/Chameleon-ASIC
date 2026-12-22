@@ -1,0 +1,91 @@
+; MDIO PHY side (IEEE 802.3 clause 22): 32 registers in program memory.
+; Reads are answered by the engine alone, and writes are stored and reported.
+; Pins: MDC engine input 0, MDIO engine input 1 and engine pin 1.
+; MDIO needs a glitch filter of 8 clocks. It delays MDIO against MDC, so the
+; engine reads the value MDIO had 1 to 4 clocks before MDC rose.
+; DIV = 1.0: MDC up to 2.5 MHz. MDIO follows MDC by 150 to 200 ns on a read.
+; Data in program memory: `want` holds 0x40 | PHY address, and `regs` the
+; registers, value in bits 31:16. The host may change them.
+; RX word for each write to this PHY: register in bits 20:16, data in 15:0.
+; It is dropped (RX_OVERFLOW) if the host leaves the FIFO full.
+; Clause 45 frames (ST = 00) are ignored.
+; Config: OUT_RIGHT = 0, IN_RIGHT = 0, OUT_BASE = 1, IN_BASE = 1.
+.program mdio_phy
+    set pins, 2, 0
+top:
+    set pindirs, 2, 0           ; release MDIO
+    set x, 23                   ; a preamble is 32 ones; 24 are enough here
+pre:
+    wait 1 edge 0
+    jmp !pin 1, top
+    jmp x--, pre
+start:
+    wait 1 edge 0
+    jmp pin 1, start            ; the rest of the preamble
+    wait 1 edge 0
+    jmp !pin 1, top             ; ST = 00: clause 45
+    mov isr, null
+    set y, 6
+addr:
+    wait 1 edge 0               ; OP and PHYAD
+    in pins, 1
+    jmp y--, addr
+    mov x, isr
+    wait 1 edge 0               ; REGAD bit 4
+    in pins, 1
+    ld y, [want]
+    wait 1 edge 0               ; REGAD bit 3
+    in pins, 1
+    xor x, y                    ; 0: a read for this PHY
+    jmp !x, read
+    wait 1 edge 0               ; REGAD bit 2
+    in pins, 1
+    cmp x, 0x60                 ; 0x60: a write for this PHY
+    jmp !z, top
+    wait 1 edge 0               ; REGAD bit 1
+    in pins, 1
+    set x, 18                   ; REGAD bit 0, turnaround and 16 data bits
+wbit:
+    wait 1 edge 0
+    in pins, 1
+    jmp x--, wbit
+    mov osr, isr                ; REGAD is in bits 22:18, the data in 15:0
+    in null, 16
+    out null, 9
+    out y, 5
+    st isr, [y + regs]
+    out null, 2
+    out x, 16
+    mov isr, null
+    in y, 16
+    in x, 16
+    push noblock
+    jmp top
+read:
+    wait 1 edge 0               ; REGAD bit 2
+    in pins, 1
+    set x, 1
+rreg:
+    wait 1 edge 0               ; REGAD bits 1 and 0
+    in pins, 1
+    jmp x--, rreg
+    mov y, isr
+    wait 1 edge 0               ; the first turnaround bit: nobody drives
+    set pindirs, 2, 2           ; the second one is 0
+    and y, 31
+    ld osr, [y + regs]
+    wait 1 edge 0
+    out pins, 1                 ; D15
+    set x, 14
+rbit:
+    wait 1 edge 0
+    out pins, 1
+    jmp x--, rbit
+    wait 1 edge 0               ; the station has read D0
+    set pindirs, 2, 0
+    set pins, 2, 0
+    jmp top
+want:
+    .word 0x40
+regs:
+    .word 0

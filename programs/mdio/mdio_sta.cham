@@ -1,0 +1,52 @@
+; MDIO station manager (IEEE 802.3 clause 22 and clause 45 frames).
+; Written from the standard (22.2.4.5, 22.3.4 and 45.3).
+; Pins: MDC engine pin 0 (side-set), MDIO engine pin 1. MDIO needs the
+; pull-up the standard asks for.
+; One tick is one slot (4 clocks). An MDC cycle is 6 ticks: 2.5 MHz.
+; TX word: the 32 frame bits after the preamble, first bit in bit 31:
+;   ST(2) OP(2) PHYAD(5) REGAD(5) TA(2) DATA(16).
+; For a write the host puts TA = 10. For a read TA and DATA are ignored:
+; the engine releases MDIO there.
+; RX word, reads only: data in bits 15:0. Bit 16 is the second turnaround
+; bit: 0 when a PHY answered, 1 when nobody did.
+; Config: OUT_RIGHT = 0, IN_RIGHT = 0, OUT_BASE = 1, IN_BASE = 1,
+; SIDE_BASE = 0, DIV = 1.0.
+.program mdio_sta
+.side_set 1
+    set pindirs, 3, 1       side 0      ; drive MDC, release MDIO
+.wrap_target
+    pull block              side 0
+    mov isr, osr            side 0      ; X = 1 for a read: the first OP bit,
+    out null, 2             side 0      ; in both clauses
+    out x, 1                side 0
+    mov osr, isr            side 0
+    set pins, 2, 2          side 0
+    set pindirs, 2, 2       side 0
+    set y, 31               side 0      ; preamble: 32 ones
+pre:
+    nop                     side 0 [2]
+    jmp y--, pre            side 1 [2]
+    set y, 13               side 0
+hdr:
+    out pins, 1             side 0 [2]  ; MDIO changes while MDC is low
+    jmp y--, hdr            side 1 [2]
+    jmp !x, write           side 0
+    set pindirs, 2, 0       side 0      ; read: release MDIO for the turnaround
+    mov isr, null           side 0
+    set y, 16               side 1 [2]  ; the turnaround bit and 16 data bits
+rbit:
+    nop                     side 0 [2]
+    nop                     side 1
+    in pins, 1              side 1      ; the pad 1 clock before MDC rose
+    jmp y--, rbit           side 1
+    push block              side 0
+    jmp idle                side 0
+write:
+    set y, 17               side 0
+wbit:
+    out pins, 1             side 0 [2]
+    jmp y--, wbit           side 1 [2]
+idle:
+    set pindirs, 2, 0       side 0 [2]  ; one idle cycle, so a PHY lets go of
+    nop                     side 1 [2]  ; MDIO before the next preamble
+.wrap
