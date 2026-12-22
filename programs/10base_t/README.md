@@ -129,6 +129,8 @@ its pins. It takes about two minutes on 4 cores.
   It then arrives as an FCS error.
 - Extra bits after the last whole octet (dribble bits) make the FCS fail.
 - No address filter: the host sees every frame.
+- A frame that fills its buffer exactly is reported as longer than the buffer,
+  although all of it is there. Make a buffer one word larger than the frame.
 
 ### Tested
 

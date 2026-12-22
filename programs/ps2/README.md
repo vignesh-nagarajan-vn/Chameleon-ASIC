@@ -14,6 +14,9 @@ Clock: 16.7 kHz, 30 us high and 30 us low, the fast end of the PS/2 range
 (10 to 16.7 kHz). DATA changes 11 us into the high half of CLK. A larger
 `DIV` gives a slower clock with the same program.
 
+Setup: CLK on engine pin 0 and input 0, DATA on engine pin 1. Set `OUT_BASE`
+1, `IN_BASE` 0 and `DIV` 0x3840.
+
 Limits: the inhibit check is only at the start of a frame, and the
 host-to-device direction (commands such as set LEDs) is not written yet.
 

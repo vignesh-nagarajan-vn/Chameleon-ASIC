@@ -72,6 +72,11 @@ the checksums of the answers.
 - No ICMP errors, no IP options, no fragments, no UDP or TCP.
 - The IPv4 and ICMP checksums of a request are not checked. The FCS is. An
   error in a request is still an error in the answer, so the sender sees it.
+- The IPv4 total length is not checked. The answer is as long as the frame.
+- An echo request with an ICMP code other than 0 gets no answer. Neither does a
+  frame shorter than 64 octets.
+- Frames a little over the 1518-octet limit are answered (1519 and 1532 were).
+  Frames of 1536 octets and more are not.
 - The answer keeps the request's TTL.
 - Any destination MAC is accepted when the IP address is ours.
 - Short requests right behind a long one can be lost, because one answer waits

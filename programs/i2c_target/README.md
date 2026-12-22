@@ -34,7 +34,8 @@ SCL only then, so a host that keeps up never sees stretching on writes.
 idle, the program waits on a pattern of both lines, so it sees a STOP or a
 repeated START wherever the specification allows one. It does not check for
 them in the middle of a byte or during reads, where a correct controller does
-not send them. Addresses other than `0x50` are not acknowledged, and the
+not send them. A START followed at once by a STOP, which UM10204 forbids, costs
+the next transfer: its address is not acknowledged. Addresses other than `0x50` are not acknowledged, and the
 target waits for the next START.
 
 Tests use at least 80 chip clocks for each high and low half-cycle of SCL.

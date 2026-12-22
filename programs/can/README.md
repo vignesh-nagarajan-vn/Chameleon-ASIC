@@ -39,6 +39,14 @@ For `can_rx` alone, ACK is the whole TXD signal and can be push-pull. An
 output pin is 0 after reset, and 0 is dominant. Turn the CAN transceiver on
 only after the program has started, or the chip holds the bus.
 
+RXD and TXD must be two nets with a transceiver between them, as in a real
+node. The sender compares TXD with RXD. On one shared wire the two are always
+equal, and it never sees that it lost an arbitration.
+
+ACK route: `host.route(ack, ack, open_drain=True)` with
+`ack = host.src_engine(RX, 0)`. The engine settings of both programs are the
+defaults of `host.cfg_words`, apart from `DIV`.
+
 ## Host words
 
 `tools/chameleon/host.py` builds and reads all of them: `can_words` for
@@ -47,7 +55,8 @@ only after the program has started, or the chip holds the bus.
 `can_node_tx_lane_regs` for the lanes. Frames travel in line order, because
 CAN sends the highest bit first and the lane takes the lowest one first.
 Buffers are at 0x3EC to 0x3EF (sending) and 0x3F0 to 0x3FF (4 received
-frames). Do not run all four engines while the host writes a frame
+frames). Each RX FIFO word of `can_rx` is the address of a received frame
+(0x3F0, 0x3F4, 0x3F8 or 0x3FC). Read 4 words from there. Do not run all four engines while the host writes a frame
 (host-interface.md 3.1).
 
 ## Tests
@@ -77,3 +86,9 @@ frames). Do not run all four engines while the host writes a frame
   fails at 1%. Two crystals of 100 ppm are at most 0.02% apart.
 - One frame at a time to send, in one buffer.
 - No acceptance filter. The host sees every ID.
+- With a host that does not read, two frames wait. Later ones are
+  acknowledged and dropped, and nothing tells the host.
+- After an error flag of 6 bits the receiver can need 11 recessive bits before
+  the next frame, not 10. ISO 11898-1 always gives 11.
+- Open findings of the independent tests are in
+  [firmware-verification.md](../../docs/firmware-verification.md).
