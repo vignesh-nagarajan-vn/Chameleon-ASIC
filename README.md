@@ -13,7 +13,7 @@
   <img src="docs/images/breakpoint.gif" width="900" alt="One I2C read, recorded on both sides of the chip. The sensor sends 21. GDB stops the bus for 3.5 ms and sets the byte to 91. Linux receives 91 and prints 91000.">
 </p>
 
-Linux asks a temperature sensor for a reading. A GDB watchpoint stops the bus mid-answer. I change 21 to 91, and Linux reports 91 degrees and no error. GDB and the Linux driver are standard copies. Between them sits Chameleon, running a program of 196 words ([how it works](demos/breakpoints/README.md)). Other programs do the same on a [serial line](demos/serial-break/README.md) and in a [USB keyboard's cable](demos/usb-break/README.md). The chip has no breakpoint hardware.
+Linux asks a temperature sensor for a reading. I2C lets a slow device hold the clock line low, so when a GDB watchpoint matches, the chip in the middle holds the clocks and the bus waits. I change 21 to 91, and Linux reports 91 degrees and no error. GDB and the Linux driver are standard copies. Between them sits Chameleon, running a program of 218 words ([how it works](demos/breakpoints/README.md)). Other programs do the same on a [serial line](demos/serial-break/README.md) and in a [USB keyboard's cable](demos/usb-break/README.md). The chip has no breakpoint hardware.
 
 Chameleon is a solo entry by a first-year college student in the [Jane Street protocol emulator ASIC competition](https://blog.janestreet.com/protocol-emulator-asic-competition/). It is written in Hardcaml and laid out for Tiny Tapeout on IHP's 130 nm process at 60 MHz. The RTL went from first commit to final freeze in about a week (14 to 22 December 2026).
 
@@ -40,13 +40,13 @@ python3 scripts/quickstart.py
 ## Why It Is Different
 
 1. **No protocol in the hardware.** A protocol is a program and a few register values. To transmit CAN takes a CRC polynomial, a stuffing rule and 13 words of program.
-2. **A sealed exam.** Written rules cut sigrok's 130 decoders down to 37 protocols. I published the list's hash, froze the hardware, then opened it. All 37 pass, from infrared remotes to HDMI-CEC and USB Power Delivery, in at most 313 of the 1,024 program words ([rules and results](docs/prereg.md)).
+2. **A sealed exam.** Written rules cut sigrok's 130 decoders down to 37 protocols, and the class of all 130 is published. I committed to the list by its hash, froze the hardware, then opened it. All 37 pass, from infrared remotes to HDMI-CEC and USB Power Delivery, in at most 313 of the 1,024 program words ([rules and results](docs/prereg.md)).
 3. **Outside judges.** Linux, GDB, OpenOCD, sigrok, scapy and zlib decide whether the pins are right. None of them was written for this project.
-4. **Agents that check each other.** AI agents wrote the hardware. Another, which never read it, wrote the model it is compared with on every clock. Others tested the firmware without opening it and found 31 faults in programs that had passed their tests. 29 are fixed, 2 are documented limits ([what they found](docs/firmware-verification.md)).
+4. **Agents that check each other.** AI agents wrote the hardware. Another, which never read it, wrote the model it is compared with on every clock. Others tested the firmware without opening it and found 36 faults in programs that had passed their tests. 34 are fixed, 2 are documented limits ([what they found](docs/firmware-verification.md)).
 
 ## Seven Demos
 
-The first six are one command each (`python3 scripts/bench.py` lists them), and [CI](https://github.com/vignesh-nagarajan-vn/Chameleon-ASIC/actions/workflows/demos.yaml) runs them against the RTL.
+The first six need Linux with QEMU, GDB or OpenOCD, and are one command each (`python3 scripts/bench.py` lists them), and [CI](https://github.com/vignesh-nagarajan-vn/Chameleon-ASIC/actions/workflows/demos.yaml) runs them against the RTL.
 
 | Demo | What happens |
 |---|---|
@@ -64,7 +64,7 @@ The first six are one command each (`python3 scripts/bench.py` lists them), and 
   <img src="docs/images/chameleon-block.svg" width="900" alt="Block diagram: the host MCU talks SPI to the host interface, which loads the shared program SRAM and feeds four engines that share one pipeline. The engines drive two lanes that do CRC, stuffing, line coding and clock recovery, and a crossbar routes engine pins and lane lines to 19 chip pins.">
 </p>
 
-On small cycle-exact state machines, like the RP2040's PIO, every bit costs instructions. CRC and bit stuffing at USB rates are out of reach. Chameleon splits the work:
+Small cycle-exact state machines, like the RP2040's PIO, have no CRC unit and no bit stuffer. At USB rates most of that work goes back to the CPU. Chameleon splits the work:
 
 - Four **engines** run framing, addressing, handshakes and timeouts from a shared memory of 1,024 words. They take turns on one pipeline, 15 million instructions per second each.
 - Two **lanes** do the work on every bit: CRC, stuffing, line codes, clock recovery. Registers configure them.
@@ -87,9 +87,9 @@ UART, SPI and I2C in both roles, low-speed USB, CAN at up to 1 Mbit/s, 10BASE-T 
 | Check | Result |
 |---|---|
 | Timing at 60 MHz | Met in all corners: setup slack +0.897 ns, hold slack +0.092 ns ([CI run](https://github.com/vignesh-nagarajan-vn/Chameleon-ASIC/actions/runs/50992173614)) |
-| Layout | 0 routing DRC, LVS and antenna errors. Tiny Tapeout precheck passes. Open warnings: 32 slew, 7 capacitance, 5 fanout, 23 Magic overlaps at the SRAM |
-| Routed netlist | Proved equivalent to the RTL. Passes 115 of 115 chip tests, and 73 of 73 with slow-corner delays ([netlist checks](docs/netlist-checks.md)) |
-| Chip tests | 317 of 317 through the pins on every push, about 470 in the full check. They reach every line of the RTL |
+| Layout | 0 routing DRC, LVS and antenna errors. Tiny Tapeout precheck passes. Open warnings: 32 slew, 7 capacitance, 5 fanout, 23 Magic overlaps at the SRAM, where the precheck's KLayout rules find nothing |
+| Routed netlist | Proved equivalent to the RTL. Passes 115 of 115 chip tests, and 73 of 73 with slow-corner delays, without the longest ones ([netlist checks](docs/netlist-checks.md)) |
+| Chip tests | 317 of 317 through the pins on every push, about 510 in the full check. They reach every line of the RTL |
 | Engine core against the model | 30.7 million random clocks, every output compared, no mismatch |
 | Formal | 45 SymbiYosys tasks: 16 unbounded proofs, 24 bounded checks, 5 covers ([formal](formal)) |
 | Mutation testing | [Engine core](docs/mutation-core.md): 148 of 150 sampled changes caught, the other 2 have no effect. [Rest of the chip](docs/mutation-chip.md): 522 of 527 caught by tests, all 527 by proof |
