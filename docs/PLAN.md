@@ -917,6 +917,7 @@ For any Claude Code session working in this repo.
 | D-44 | **The memorable idea is "Breakpoints for Wires", and it leads the write-up, website and video.** `programs/i2c_break` puts one engine between an I2C controller and its devices and freezes a matching byte with clock stretching; `demos/breakpoints` gives it to a stock GDB while Linux uses the bus. It becomes headline demo H5 | Provisional | 2026-12-22 | The owner asked for one idea that no other entry has and agreed to lead with the 21-to-91 demo. The spike passed the criteria in TODO section 1 the same day. Firmware and host software only, no change to `hw/` or `src/`. Before it is called unique in public, the search of other entries is repeated |
 | D-45 | **Breakpoints also on a serial line.** `programs/uart_break` takes two engines in one direction of a UART link with flow control; `demos/serial-break` puts it between two Linux guests, and stock GDB turns `rm -rf /data` into `ls -rl /data` on the wire. It is the second half of H5. The 21-to-91 read stays the opening | Provisional | 2026-12-23 | One bus could be a trick of I2C; two show that the idea belongs to a programmable chip. The bytes behind the stop can be read and changed too, which the I2C version cannot do. Firmware and host software only. Breakpoints on both directions at once were dropped: with four engines running the host cannot reach the memory |
 | D-46 | **An I2C run with no bus model of ours.** `SCENE=monitor` in `demos/breakpoints`: Linux makes the edges itself (`i2c-parport` on a parallel port card that the bench offers through vfio-user), and the device is the monitor of a paused QEMU's graphics card. The 21-to-91 run with our models stays the opening | Provisional | 2026-12-23 | Our own controller, sensor and EEPROM were the weakest point of H5: a wrong reading of I2C could be in the models and in the chip. No new download, no change to Linux, GDB or QEMU. The opening keeps the sensor because a temperature is understood at once |
+| D-47 | **Breakpoints in a USB cable.** `programs/usb_break` puts the chip between a computer and a low-speed device, with one lane as the device and one as the host; `demos/usb-break` holds the Enter key behind `rm -rf /data`, and stock GDB makes it Ctrl+C. It is the third part of H5. The 21-to-91 read stays the opening | Provisional | 2026-12-23 | TODO section 1 named NAK as USB's way to wait, and nothing had tried it. It is the first program in which each lane both sends and receives. The limits are real: low speed, reports only, and a keyboard and host port that are models of ours. Firmware and host software only |
 
 ---
 
@@ -938,6 +939,13 @@ What Claude Code cannot do: test real silicon or physical boards, make the judgm
 ---
 
 ## 16. Status
+
+**Breakpoints in a USB cable, new README, 2026-12-23, afternoon.** No change to `hw/` or `src/`.
+
+- **USB breakpoints work (D-47, provisional).** `programs/usb_break` (440 words, three engines, both lanes), six chip tests, host helpers, `demos/usb-break` with Linux and stock GDB, and a job in the `demos` workflow. All 13 checks of the judge pass. Linux finds the keyboard behind the chip, not the chip.
+- **Random traffic found three faults** that the directed tests had missed. They are fixed ([findings](firmware-verification.md)).
+- **README.** Rewritten, with the labelled floorplan. The repository has a new description.
+- **Open.** A second reader for the three breakpoint programs, a gate-level run of the USB one, and the owner's items from the entry below.
 
 **Every program except the two breakpoint ones has a second reader, 2026-12-23, noon.** No change to `hw/` or `src/`.
 

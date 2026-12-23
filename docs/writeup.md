@@ -66,9 +66,19 @@ Two more letters, and the server runs `ls -rl /data`. The laptop gets a list of 
 
 Both programs fit on the chip together. One test holds an I2C bus and a serial line at the same time and changes a byte on each.
 
-**Where it ends.** The idea works where waiting is legal. It cannot stop USB or Ethernet, which do not wait. An I2C controller with its own timeout can give up at a breakpoint. SMBus allows that after 25 ms. The Linux driver of the second run waits one second. When I held the bus for longer, Linux asked again and got the old byte, so my change was lost without an error. A serial line needs flow control for a long stop.
+**Then a USB cable.** USB has no line to hold. But a device with nothing to say answers NAK, and the computer asks again for as long as it takes. So a third program puts the chip between a keyboard and Linux: a USB device on one side and a USB host on the other, with one lane for each. It knows nothing about the keyboard, and Linux finds the keyboard, not the chip. The keyboard types `rm -rf /data` at a Linux shell, and GDB has a breakpoint on the Enter key:
 
-Both programs were written after the hardware was frozen. The demos are in [demos/breakpoints](../demos/breakpoints/README.md) and [demos/serial-break](../demos/serial-break/README.md), [explainer 18](explainers/18-breakpoints-for-wires.md) tells how it works, and [bad wires](bad-wires.md) shows it on slow edges and noise.
+```text
+(gdb) rwatch *(char *) 0x28
+(gdb) x/8xb $pc
+0x100000c0:     0x00    0x00    0x28    0x00    0x00    0x00    0x00    0x00
+```
+
+I make it Ctrl and C. Linux's screen shows `# rm -rf /data^C`, and the files are still there.
+
+**Where it ends.** The idea works where waiting is legal. It cannot stop CAN or Ethernet, which do not wait, and USB only at low speed. An I2C controller with its own timeout can give up at a breakpoint. SMBus allows that after 25 ms. The Linux driver of the second run waits one second. When I held the bus for longer, Linux asked again and got the old byte, so my change was lost without an error. A serial line needs flow control for a long stop.
+
+All three programs were written after the hardware was frozen. The demos are in [demos/breakpoints](../demos/breakpoints/README.md), [demos/serial-break](../demos/serial-break/README.md) and [demos/usb-break](../demos/usb-break/README.md), [explainer 18](explainers/18-breakpoints-for-wires.md) tells how it works, and [bad wires](bad-wires.md) shows it on slow edges and noise.
 
 ## 2. Protocols It Was Not Designed For
 
@@ -231,5 +241,5 @@ Each subsystem has a plain-language [explainer](explainers/), which I used to ch
 
 - **In a minute:** `python3 scripts/quickstart.py` runs two protocol programs on the golden model, and zlib judges the Ethernet frame.
 - **In a browser:** the [playground](https://vigneshnagarajan.me/Chameleon-ASIC/) runs the Hardcaml chip itself, compiled to JavaScript by a small backend that is tested against Hardcaml's simulator on random circuits. Press **Stop it yourself** there to freeze an I2C bus and change the byte.
-- **The breakpoint demos:** `bash demos/breakpoints/run.sh` and `bash demos/serial-break/run.sh`, on Linux with QEMU and GDB.
+- **The breakpoint demos:** `bash demos/breakpoints/run.sh`, `bash demos/serial-break/run.sh` and `bash demos/usb-break/run.sh`, on Linux with QEMU and GDB.
 - **In full:** `scripts/check.sh` runs every check. [adding-a-protocol.md](adding-a-protocol.md) walks through a new protocol.

@@ -67,6 +67,19 @@ same time. The I2C program needs one, so both fit on the chip together. The
 fourth engine must stay idle: the host reaches the memory only in the time of
 an engine that is stopped.
 
+**The same in a USB cable.** USB has no line to hold and no pause between
+bytes. But the computer always asks first, and a device may answer NAK: "nothing
+yet, ask again". Keyboards say it all day. So the chip takes the keyboard's
+report, keeps it, and says NAK to the computer until GDB lets the report go. In
+[the demo](../../demos/usb-break/README.md) the report is the Enter key behind
+`rm -rf /data`, and GDB makes it Ctrl+C.
+
+The chip is a device on one side and a host on the other. It passes on what it
+does not understand, so Linux finds the keyboard and not the chip. A held
+keyboard would fall asleep after 3 ms without a sign of life, so the chip gives
+it one every millisecond. This takes three engines and both lanes. Each lane
+sends and receives, which no program had tried before.
+
 **What it does not show.** It is a simulation. A person needs
 seconds to type a command. Some real controllers give up after 25 ms, and
 Linux's own bit-banging driver after one second.
@@ -80,4 +93,7 @@ Files: [programs/i2c_break](../../programs/i2c_break/README.md),
 [test_i2c_break_chip.py](../../test/test_i2c_break_chip.py). For the serial
 line: [programs/uart_break](../../programs/uart_break/README.md),
 [demos/serial-break](../../demos/serial-break/README.md),
-[test_uart_break_chip.py](../../test/test_uart_break_chip.py).
+[test_uart_break_chip.py](../../test/test_uart_break_chip.py). For USB:
+[programs/usb_break](../../programs/usb_break/README.md),
+[demos/usb-break](../../demos/usb-break/README.md),
+[test_usb_break_chip.py](../../test/test_usb_break_chip.py).

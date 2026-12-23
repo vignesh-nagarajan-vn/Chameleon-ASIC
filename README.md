@@ -13,7 +13,7 @@
   <img src="docs/images/breakpoint.gif" width="900" alt="One I2C read, recorded on both sides of the chip. The sensor sends 21. GDB stops the bus for 3.5 ms and sets the byte to 91. Linux receives 91 and prints 91000.">
 </p>
 
-Linux asks a temperature sensor for a reading. A GDB watchpoint stops the bus mid-answer. I change 21 to 91, and Linux reports 91 degrees and no error. GDB and the Linux driver are standard copies. Between them sits Chameleon, running a program of 196 words ([how it works](demos/breakpoints/README.md)). Another program does the same on a [serial line](demos/serial-break/README.md). The chip has no breakpoint hardware.
+Linux asks a temperature sensor for a reading. A GDB watchpoint stops the bus mid-answer. I change 21 to 91, and Linux reports 91 degrees and no error. GDB and the Linux driver are standard copies. Between them sits Chameleon, running a program of 196 words ([how it works](demos/breakpoints/README.md)). Other programs do the same on a [serial line](demos/serial-break/README.md) and in a [USB keyboard's cable](demos/usb-break/README.md). The chip has no breakpoint hardware.
 
 Chameleon is a solo entry by a first-year college student in the [Jane Street protocol emulator ASIC competition](https://blog.janestreet.com/protocol-emulator-asic-competition/). It is written in Hardcaml and laid out for Tiny Tapeout on IHP's 130 nm process at 60 MHz. The RTL went from first commit to final freeze in about a week (14 to 22 December 2026).
 
@@ -44,14 +44,15 @@ python3 scripts/quickstart.py
 3. **Outside judges.** Linux, GDB, OpenOCD, sigrok, scapy and zlib decide whether the pins are right. None of them was written for this project.
 4. **Agents that check each other.** AI agents wrote the hardware. Another, which never read it, wrote the model it is compared with on every clock. Others tested the firmware without opening it and found 31 faults in programs that had passed their tests. 29 are fixed, 2 are documented limits ([what they found](docs/firmware-verification.md)).
 
-## Six Demos
+## Seven Demos
 
-The first five are one command each (`python3 scripts/bench.py` lists them), and [CI](https://github.com/vignesh-nagarajan-vn/Chameleon-ASIC/actions/workflows/demos.yaml) runs them against the RTL.
+The first six are one command each (`python3 scripts/bench.py` lists them), and [CI](https://github.com/vignesh-nagarajan-vn/Chameleon-ASIC/actions/workflows/demos.yaml) runs them against the RTL.
 
 | Demo | What happens |
 |---|---|
 | [GDB stops a live I2C bus](demos/breakpoints/README.md) | The run above. In a second one, neither end of the bus is a model from this project: Linux makes the edges, and QEMU's monitor gives its name as `GDB was here` |
 | [GDB stops a serial line](demos/serial-break/README.md) | A Linux laptop types `rm -rf /data`. GDB changes three letters on the wire, and the server runs `ls -rl /data` |
+| [GDB stops the Enter key](demos/usb-break/README.md) | A USB keyboard types `rm -rf /data` at a Linux shell. GDB turns Enter into Ctrl+C, and the files survive |
 | [Linux sees a USB keyboard](demos/usb/README.md) | The chip is the keyboard. Linux binds `usbhid` and reads the line it types |
 | [GDB debugs a RISC-V core](demos/jtag-gdb/README.md) | GDB loads, breaks and single-steps. One engine makes all 577,216 JTAG clocks |
 | [Linux pings the chip](demos/ping/README.md) | Two programs answer ARP and ping over 10BASE-T: 508 of 508, 500 of them in a flood |

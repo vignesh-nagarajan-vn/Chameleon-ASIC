@@ -174,12 +174,20 @@ After the fixes, Linux enumerates the keyboard and reads its line as before. The
 
 **All second tests with a new seed.** On 2026-12-23 all 220 second tests ran again with another random seed. One failed, `cross_target_wide_fs`, and the fault was in the test: its bus model always sent the last bit of a run as 0. With an odd last word the program was right and the test was not. It is fixed, and passes with four seeds. A run of all 220 with one more seed passed.
 
+**Random traffic on a damaged cable.** `programs/usb_break` was written on 2026-12-23 and has no second reader yet. Its own author gave it [faults.py](../demos/usb-break/faults.py): random reports, breakpoints, edits and requests, with packets damaged in all four directions. The first runs found three faults, all fixed before the first commit:
+
+- A breakpoint matched bytes that a short report did not have: its CRC, or what an earlier report had left there.
+- After a lost packet the chip asked the device for a report that the computer had not asked for, and gave it to the wrong endpoint.
+- When the device's ACK to a SETUP was damaged, the chip sent the SETUP again and overwrote the data that the computer had sent meanwhile.
+
+The directed tests had passed with all three in place.
+
 ## What This Does Not Show
 
 - Both sessions are the same kind of model. They can still read a standard the same wrong way. FV-05 nearly was such a case.
 - RTL only. The new tests are skipped at gate level because of their length.
 - No jitter, noise or analog behavior beyond the pulses in FV-03, and no real devices.
-- Every program in `programs/` from before the opening of the sealed list and all 37 sealed ones have a second test. So does the firmware of the USB demo. The two breakpoint programs do not. The session that wrote `uart_break` gave both a random test with a predictor. It passes with three seeds and fails on six programs damaged on purpose, one of them only in a directed test. That finds slips, but not a misread standard.
+- Every program in `programs/` from before the opening of the sealed list and all 37 sealed ones have a second test. So does the firmware of the USB demo. The three breakpoint programs do not. The session that wrote `uart_break` gave that one and `i2c_break` a random test with a predictor. It passes with three seeds and fails on six programs damaged on purpose, one of them only in a directed test. That finds slips, but not a misread standard.
 
 ## Run It
 
