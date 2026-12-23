@@ -9,6 +9,7 @@
 <link rel="stylesheet" href="style.css">
 <script type="module" src="hero.js"></script>
 <script type="module" src="serial.js"></script>
+<script type="module" src="exam.js"></script>
 <script type="module" src="app.js"></script>
 </head>
 <body>
@@ -23,6 +24,7 @@
   </div>
   <nav class="links">
     <a href="#chip">Run the chip</a>
+    <a href="#exam">37 protocols</a>
     <a href="https://github.com/vignesh-nagarajan-vn/Chameleon-ASIC/blob/main/docs/writeup.md">Write-up</a>
     <a href="https://github.com/vignesh-nagarajan-vn/Chameleon-ASIC/blob/main/docs/evidence.md">Evidence</a>
     <a href="images/">Figures</a>
@@ -31,6 +33,7 @@
 </div></header>
 <main class="wrap">
   <section class="hero">
+    <a class="over" href="https://blog.janestreet.com/protocol-emulator-asic-competition/">An entry in Jane Street's protocol emulator ASIC competition</a>
     <h1>A breakpoint on a wire</h1>
     <p>Linux asks a sensor for the temperature. GDB stops the bus in the middle of the answer, changes the byte and lets it go on. Linux reports the new value and no error. Between them sits Chameleon, a chip that learns protocols from small programs.</p>
     <div id="stage" class="stage">
@@ -64,6 +67,16 @@
     <p>A USB keyboard types the same command at Linux. The chip is in its cable, and GDB stops on the Enter key. USB has a way to wait too: the chip answers “not yet” until I let go. By then Enter is Ctrl+C.</p>
     <a href="images/usb.svg"><img class="record" src="images/usb.svg" width="800" height="270" loading="lazy" alt="Both cables around the stop: the report with Enter stays in the chip for 0.48 ms while Linux asks and gets NAK, then Linux gets Ctrl+C"></a>
     <p class="note">Recorded from the pins of the chip's RTL in simulation, with Linux and the keyboard in QEMU and a standard GDB. <a href="https://github.com/vignesh-nagarajan-vn/Chameleon-ASIC/tree/main/demos/usb-break">How the demo works</a></p>
+  </section>
+  <section id="exam">
+    <h2 class="big">37 protocols I did not pick</h2>
+    <p>A chip like this should speak protocols that nobody planned for. So I took a catalogue of 130 decoders, let written rules decide which ones count, published the hash of the result and froze the hardware. Then I opened the list. Every protocol on it is a program.</p>
+    <div class="stage">
+      <div class="stagehead"><span id="examstate" class="state" role="status"><!-- exam: state --></span><button id="examplay" type="button" hidden>Play again</button></div>
+      <p id="examline" class="examline"><!-- exam: line --></p>
+      <ul id="names" class="names"><!-- exam: names --></ul>
+    </div>
+    <p class="note">“Passed” means: a test through the pins of the RTL and of the routed netlist, both in simulation, with a sigrok decoder as the judge and a damaged signal that it must reject. A decoder can be more tolerant than a standard, and many slow protocols ran faster than their real rate. <a href="https://github.com/vignesh-nagarajan-vn/Chameleon-ASIC/blob/main/docs/prereg.md">Rules, hash and results</a></p>
   </section>
   <div class="intro" id="chip">
     <div><span class="over">Live, in this browser</span><h2 id="title">UART transmitter</h2>
