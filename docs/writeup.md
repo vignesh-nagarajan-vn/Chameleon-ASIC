@@ -139,13 +139,13 @@ What I trust most is that each kind of check caught something that the others ha
 
 **A proof caught what every test had passed.** To see whether the tests would notice a fault, a script changed every operator in the host interface, one at a time. Some changes went unnoticed: a write to one register could also change another, and no test looked. So everything outside the engine core was proved equal to the specification, for any input and for all time. The proof found that eight reserved addresses return a status register where the specification says 0. A chip test had read one of them, at a moment when that register happened to be 0. The bug is harmless. It stays in the chip and is written into the specification (B-03, [explainer 16](explainers/16-the-shell-proof.md)). The session that wrote this proof had read the RTL. That is weaker than the model's independence, but a proof is harder to fool than a test.
 
-**A second reader caught what Linux had accepted.** Another session got the protocol standards and the READMEs, but not the firmware or its tests. It wrote 69 tests of its own and found 11 faults in firmware that had passed everything. One had passed a real Linux kernel. The chip sent its ARP answer to the Ethernet address the request came from. The standard says to use the address written inside the request. On an ordinary host the two are the same, so ping worked (FV-05, [explainer 17](explainers/17-the-second-reader.md)). Nine of the 11 are fixed, and two are documented limits.
+**A second reader caught what Linux had accepted.** Another session got the protocol standards and the READMEs, but not the firmware or its tests. It wrote 69 tests of its own and found 11 faults in firmware that had passed everything. One had passed a real Linux kernel. The chip sent its ARP answer to the Ethernet address the request came from. The standard says to use the address written inside the request. On an ordinary host the two are the same, so ping worked (FV-05, [explainer 17](explainers/17-the-second-reader.md)). Nine of the 11 are fixed, and two are documented limits. Later the USB keyboard that Linux had accepted got a second reader too. It found five more, all fixed. One of them was also in the first test, which had asked for the wrong answer.
 
 | Check | Size |
 |---|---|
 | RTL against the model, every output on every clock | 30.7 million clocks over 24 seeds, no mismatch; new seeds every night |
 | Formal | 45 tasks: 16 proofs for all time, 24 bounded checks, 5 covers |
-| Chip tests through the pins | About 300, reaching every line of the RTL |
+| Chip tests through the pins | About 450, reaching every line of the RTL. A second reader wrote about 200 of them |
 | Would the tests notice a fault? | All 527 operators outside the engine core changed: 522 caught by tests, and all 527 by the proof |
 | Routed netlist | Proved equal to the RTL; 115 of 115 chip tests, and 73 of 73 with slow-corner delays |
 

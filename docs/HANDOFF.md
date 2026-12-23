@@ -68,7 +68,6 @@ Work through PLAN section 17. On the final commit: `test`, `check` and the `gds`
 
 ### 6. Nice to have
 
-- A second, independent test of the USB demo firmware (`demos/usb/firmware/`). It is the only firmware from before the opening without one.
 - FV-03 and FV-11 in [firmware-verification.md](firmware-verification.md) are known limits, not work items.
 
 ## Branches

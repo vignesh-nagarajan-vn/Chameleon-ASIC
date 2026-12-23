@@ -941,7 +941,8 @@ What Claude Code cannot do: test real silicon or physical boards, make the judgm
 
 **Every sealed program has a second reader, 2026-12-23, late morning.** No change to `hw/` or `src/`.
 
-- **The last nine sealed programs were tested again** by a session that had not opened them: 44 tests in nine modules, 149 second tests in all. `mdio`, `sdq`, `swim` and `dali` are clean. Five others had one fault each, FV-22 to FV-26, all fixed ([findings](firmware-verification.md)). The changed programs are scored again before the count is stated ([prereg.md](prereg.md) section 6).
+- **The last nine sealed programs were tested again** by a session that had not opened them: 44 tests in nine modules. `mdio`, `sdq`, `swim` and `dali` are clean. Five others had one fault each, FV-22 to FV-26, all fixed ([findings](firmware-verification.md)). The changed programs are scored again: 37 of 37 ([prereg.md](prereg.md) section 6).
+- **The keyboard of the Linux demo has a second reader too.** Eleven tests with a host that loses ACKs, gives up and resets. Five faults, FV-27 to FV-31, all fixed. Linux accepts the new firmware as it accepted the old.
 - **The digital bench has one command.** `scripts/bench.py` lists the eight setups, runs them and keeps a record of each run. [bench.md](bench.md) has the wiring, says who wrote each part, and what a simulation does not show.
 - **`check` was red from `391910d` to `33ceae3`:** the lane matrix figure had not been redrawn after `uart_break`. The rest of those runs passed. Fixed in `6099c39`.
 
