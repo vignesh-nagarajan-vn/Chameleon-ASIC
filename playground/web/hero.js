@@ -7,8 +7,8 @@ const $ = id => document.getElementById(id);
 const NS = 'http://www.w3.org/2000/svg';
 const HZ = 60e6;
 const STOP = 20000;             // a longer quiet time is a stop, not a slow bit
-const STOP_WIDTH = 2600;        // clocks of page width that a stop gets
-export const SPAN = 39600;      // page clocks of a live read, which always takes the same time
+export const STOP_WIDTH = 2600;        // clocks of page width that a stop gets
+export const SPAN = 42200;      // page clocks of a live read with two stops; it always takes the same time
 const LEFT = 92, RIGHT = 1160, WIDTH = 1176;
 
 const el = (name, attrs, parent, text) => {
@@ -80,6 +80,7 @@ function draw(svg, view, names = ['Linux', 'Sensor']) {
     return g;
   });
   const values = [];
+  const edited = i => i && view.linux[i]?.value !== view.sensor[i]?.value && view.linux[i];
   for (const [name, shift, top, bytes] of [[names[0], 0, 26, view.linux], [names[1], 2, 154, view.sensor]]) {
     el('text', {x: 0, y: top + 42, class: name.length > 6 ? 'side long' : 'side'}, svg, name);
     for (const [k, wire] of ['SCL', 'SDA'].entries()) {
@@ -98,7 +99,7 @@ function draw(svg, view, names = ['Linux', 'Sensor']) {
     bytes.forEach((b, i) => {
       const text = i === 0 ? `0x${(b.value >> 1).toString(16)} read` : String(b.value);
       const node = el('text', {x: (b.x + b.end) / 2, y: top + 92, 'text-anchor': 'middle',
-                               class: i === 1 ? 'byte edited' : 'byte'}, svg, text);
+                               class: edited(i) ? 'byte edited' : 'byte'}, svg, text);
       // A byte is known when its eighth bit is in, before the acknowledge.
       values.push({node, x: b.x + (b.end - b.x) * (i && shift ? .25 : 1)});
     });
@@ -148,6 +149,7 @@ export function start(run) {
     if (typed) row.append(Object.assign(document.createElement('i'), {textContent: '(gdb) '}));
     row.append(typed ? line.slice(6) : line);
     log.append(row);
+    log.parentElement.scrollTop = log.parentElement.scrollHeight;
   };
   const finish = () => {
     to(RIGHT);
@@ -206,7 +208,8 @@ export function start(run) {
 
   // The visitor's turn. The worker keeps the next stop ready.
   const mine = $('mine'), form = $('edit'), input = $('value');
-  let worker, stopped, wanted = false, turns = 0, owed = false;
+  const step = $('step'), address = $('address');
+  let worker, stopped, wanted = false, turns = 0, owed = false, stops = 0;
   let temperature = 21;                           // a new one after every stop
   const failed = message => {
     form.hidden = true;
@@ -235,26 +238,52 @@ export function start(run) {
       stopped = data.stopped;
       if (wanted) turn();
     }
-    if (data.finished) {
-      temperature = 15 + Math.floor(Math.random() * 20);
-      worker.postMessage({temperature});
-      if (data.turn !== turns) return;            // the visitor left that one
-      const {run, got} = data.finished;
+    if (!data.went) return;
+    const {run, value, got} = data.went, mineStill = data.turn === turns;
+    const from = () => {
       const whole = layout(run, SPAN);
       to = draw($('wires'), whole, names);
       state.textContent = 'Bus running';
       state.className = '';
-      glide(whole.stops[0].end, whole.points.at(-1).x, () => {
+      return [whole.stops[stops - 1].end, whole.points.at(-1).x];
+    };
+    if (!got) {                                   // one byte further
+      if (!mineStill) return worker.postMessage({value: 0});
+      owed = true;
+      glide(...from(), () => held(value));
+    } else {
+      temperature = 15 + Math.floor(Math.random() * 20);
+      worker.postMessage({temperature});
+      if (!mineStill) return;                     // the visitor left that one
+      glide(...from(), () => {
         to(RIGHT);
-        answer.textContent = got[0];
+        answer.textContent = got[0] + (got[1] & 128 ? .5 : 0);
         state.textContent = 'Bus idle, no error';
         mine.disabled = false;
         mine.textContent = 'Stop it again';
       });
     }
   };
+  // The bus stands still. The second byte is the half degree, in its top bit.
+  const held = value => {
+    const at = ADDRESS.replace(/0$/, stops);
+    stops++;
+    state.textContent = 'Bus stopped, your turn';
+    state.className = 'held';
+    say(stops > 1 ? '0x00480001 in ?? ()' : text.stops[0].lines[0][1]);
+    say(`Value = ${value}`);
+    address.textContent = at;
+    input.max = stops > 1 ? 255 : 125;
+    input.value = stops > 1 ? 128 : 91;
+    step.hidden = stops > 1;
+    form.hidden = false;
+    input.focus({preventScroll: true});
+    input.select();
+    log.parentElement.scrollTop = log.parentElement.scrollHeight;
+  };
   function turn() {
     wanted = false;
+    stops = 0;
     owed = true;                                  // the chip holds the bus until it gets a byte
     const part = layout(stopped.run, SPAN), value = stopped.value;
     stopped = null;
@@ -262,15 +291,7 @@ export function start(run) {
     log.replaceChildren();
     text.before.forEach(say);
     state.textContent = 'Bus running';
-    glide(LEFT, part.points.at(-1).x, () => {
-      state.textContent = 'Bus stopped, your turn';
-      state.className = 'held';
-      text.stops[0].lines.slice(0, 1).forEach(l => say(l[1]));
-      say(`Value = ${value}`);
-      form.hidden = false;
-      input.focus({preventScroll: true});
-      input.select();
-    });
+    glide(LEFT, part.points.at(-1).x, () => held(value));
   }
   mine.onclick = () => {
     cancelAnimationFrame(frame);
@@ -293,10 +314,11 @@ export function start(run) {
     e.preventDefault();
     const value = input.valueAsNumber;
     form.hidden = true;
-    say(`(gdb) set var ${ADDRESS} = ${value}`);
-    say('(gdb) continue');
+    const one = e.submitter === step;
+    say(`(gdb) set var ${address.textContent} = ${value}`);
+    say(one ? '(gdb) stepi' : '(gdb) continue');
     owed = false;
-    worker.postMessage({value, turn: turns});
+    worker.postMessage({value, step: one, turn: turns});
   };
   button.onclick = () => {
     // Back to the recording, also from the middle of a turn.

@@ -114,10 +114,16 @@ def wire():
         host.write_frame(host.global_addr(host.G_IRQ_MASK), [1]),
         start(0),
     ]
-    stop = wirebreak.breakpoint(program, 0, 0x48, 0, read=True)
-    setup += [host.write_frame(address, part) for address, part in wirebreak.writes(*stop)]
+
+    def frames(slot):
+        return [host.write_frame(address, part) for address, part in wirebreak.writes(*slot)]
+
+    setup += frames(wirebreak.breakpoint(program, 0, 0x48, 0, read=True))
     return {
         "setup": setup, "byte": program.labels["byte"],
+        # A step stops at every byte. The last slot does that, as in the demo.
+        "step": frames(wirebreak.every_byte(program, wirebreak.SLOTS - 1)),
+        "unstep": frames(wirebreak.empty(program, wirebreak.SLOTS - 1)),
         "resume": [host.write_frame(host.engine_addr(0, host.CONTROL), [host.CTRL_STICKY_CLEAR]),
                    host.write_frame(host.global_addr(host.G_FLAGS_SET), [wirebreak.RESUME_FLAG])],
     }

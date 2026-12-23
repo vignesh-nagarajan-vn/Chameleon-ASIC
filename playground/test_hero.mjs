@@ -1,7 +1,7 @@
 // The recording on the page must decode to the edit it claims to show.
 import assert from 'node:assert/strict';
 import {readFileSync} from 'node:fs';
-import {decode, layout, SPAN} from './web/hero.js';
+import {decode, layout, SPAN, STOP_WIDTH} from './web/hero.js';
 import {Wire} from './dist/wire.mjs';
 
 const run = JSON.parse(readFileSync(new URL('../scripts/figures/breakpoint.json', import.meta.url)));
@@ -23,7 +23,7 @@ const program = JSON.parse(readFileSync(new URL('./dist/program.json', import.me
 const wire = new Wire(program);
 for (const [sent, set] of [[21, 91], [21, 21], [0, 125], [125, 0]]) {
   const {run: part, value} = wire.begin(sent);
-  const {run: whole, got} = wire.finish(set);
+  const {run: whole, got} = wire.go(set);
   assert.equal(value, sent);
   assert.deepEqual(got, [set, 0]);
   assert.deepEqual(decode(whole, 0).bytes.map(b => b.value), [0x90, 0, 0x91, set, 0]);
@@ -32,6 +32,21 @@ for (const [sent, set] of [[21, 91], [21, 21], [0, 125], [125, 0]]) {
   assert.deepEqual(whole.slice(0, part.length), part);
   const all = layout(whole, SPAN);
   assert.equal(all.stops.length, 1);
-  assert.ok(Math.abs(layout(whole).span / SPAN - 1) < .02, `SPAN should be ${layout(whole).span}`);
+  const span = layout(whole).span + STOP_WIDTH;
+  assert.ok(Math.abs(span / SPAN - 1) < .02, `SPAN should be ${span}`);
 }
-console.log('live stop: the byte changes for the controller only, 4 reads');
+// One step: the bus stops again at the next byte, and stepping ends with the read.
+for (const [sent, set, half] of [[21, 91, 128], [30, 30, 0]]) {
+  wire.begin(sent);
+  const second = wire.go(set, true);
+  assert.equal(second.value, 0);
+  assert.equal(second.got, undefined);
+  const {run: whole, got} = wire.go(half);
+  assert.deepEqual(got, [set, half]);
+  assert.deepEqual(decode(whole, 2).bytes.map(b => b.value), [0x90, 0, 0x91, sent, 0]);
+  assert.deepEqual(whole.slice(0, second.run.length), second.run);
+  assert.equal(layout(whole, SPAN).stops.length, 2);
+}
+wire.begin(17);
+assert.deepEqual(wire.go(18).got, [18, 0]);
+console.log('live stop: the byte changes for the controller only, 7 reads, 2 of them stepped');

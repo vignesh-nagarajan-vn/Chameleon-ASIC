@@ -59,7 +59,8 @@ runs. The live breakpoint has reached 300,000 clocks per second in Node.
 The top of the page plays a recorded transfer of
 [demos/breakpoints](../demos/breakpoints/README.md). **Stop it yourself**
 runs the same program on the chip in the page. The bus stops, the visitor
-types a byte, and the transfer goes on with it. [wire.mjs](wire.mjs) loads
+types a byte, and the transfer goes on with it, or stops again one byte later
+(`stepi`). [wire.mjs](wire.mjs) loads
 [i2c_break](../programs/i2c_break/README.md) through the host pins, sets the
 breakpoint, and models a bus controller and a sensor from the I2C
 specification. There is no GDB and no Linux in the page: it sends the same

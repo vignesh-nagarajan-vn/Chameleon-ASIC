@@ -95,20 +95,27 @@ export class Wire {
     c.read(2);
     c.stop();
     if (!this.bench.until(6, 1, 200_000)) throw Error('The breakpoint did not hit');
-    const stopped = this.changes.length;
-    this.bench.idle(HOLD);
-    if (this.changes.length !== stopped) throw Error('The bus moved during the stop');
-    const [value] = this.bench.read(this.ex.byte, 1);
-    if (value !== temperature) throw Error(`Stopped on ${value}, not ${temperature}`);
-    return {run: [...this.changes], value};
+    const stop = this.stopped();
+    if (stop.value !== temperature) throw Error(`Stopped on ${stop.value}, not ${temperature}`);
+    return stop;
   }
-  // Change the byte and let the bus go on. Returns the whole transfer.
-  finish(value) {
+  // Hold the bus for a while and read the byte.
+  stopped() {
+    const changes = this.changes.length;
+    this.bench.idle(HOLD);
+    if (this.changes.length !== changes) throw Error('The bus moved during the stop');
+    return {run: [...this.changes], value: this.bench.read(this.ex.byte, 1)[0]};
+  }
+  // Change the byte and let the bus go on, to the next byte with `step`.
+  // Returns the next stop, or the whole transfer and what the controller got.
+  go(value, step = false) {
     this.bench.write(this.ex.byte, [value]);
+    if (step !== !!this.stepping) for (const frame of step ? this.ex.step : this.ex.unstep) this.bench.frame(frame);
+    this.stepping = step;
     for (const frame of this.ex.resume) this.bench.frame(frame);
-    for (let k = 0; this.controller.busy; k++) {
-      if (k > 200) throw Error('The transfer did not finish');
-      this.bench.idle(1000);
+    for (let c = 0; this.controller.busy; c += 500) {
+      if (c > 200_000) throw Error('The transfer did not finish');
+      if (this.bench.until(6, 1, 500)) return this.stopped();
     }
     this.bench.idle(3000);
     if (this.controller.nak) throw Error('A byte was not acknowledged');

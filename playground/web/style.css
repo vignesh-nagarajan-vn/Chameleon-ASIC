@@ -33,7 +33,7 @@ fieldset{padding:18px 22px 22px;border:none;margin:0;min-width:0}
 label,h3{font-size:13px;font-weight:600}
 label{display:block;margin:16px 0 7px}
 label:first-child{margin-top:0}
-label span{font-size:10px;letter-spacing:.6px;margin-left:5px;color:#707990}
+label span{font-size:10px;letter-spacing:.6px;margin-left:5px;color:var(--muted)}
 input,select,button{font:inherit;color:inherit;background:white;border:none}
 input,select,.inputrow button{width:100%;min-width:0;border:1px solid #aeb4bc;height:41px;padding:0 12px}
 input,#pin{font:15px var(--mono)}
@@ -83,7 +83,7 @@ canvas{position:absolute;width:100%;height:100%;cursor:crosshair;touch-action:pa
 #decoded .ev{font:600 13px var(--mono);padding:6px 10px;border:1px solid var(--line)}
 #decoded .nack{color:#b3261e}
 .progress{font:12px var(--mono)}
-pre .file{color:#939cb0;padding:12px 0 4px 74px}
+pre .file{color:#68758b;padding:12px 0 4px 74px}
 .source h2{margin:0;font:600 15px var(--mono)}
 .source .toolbar h2 span{border:none;padding:0;color:inherit;font-size:inherit}
 #text{text-transform:none}
@@ -92,7 +92,7 @@ pre .file{color:#939cb0;padding:12px 0 4px 74px}
 pre{margin:0;padding:15px 0 21px;overflow:auto;font:14px/1.7 var(--mono);tab-size:4}
 pre div{display:flex}
 pre code{font:inherit;white-space:pre}
-pre i{color:#939cb0;min-width:54px;text-align:right;padding-right:20px;font-style:normal;user-select:none}
+pre i{color:#68758b;min-width:54px;text-align:right;padding-right:20px;font-style:normal;user-select:none}
 pre b{font-weight:650}
 pre em{font-style:normal;color:var(--hit)}
 pre span{color:#68758b}
@@ -113,6 +113,10 @@ footer{padding:22px 0 40px;gap:6px}
 #edit{display:flex;flex-wrap:wrap;align-items:center;gap:6px 10px}
 #edit[hidden],#mine[hidden]{display:none}
 #edit label{margin:0;font:inherit;color:inherit;display:inline}
+#edit label span{font:inherit;color:inherit;letter-spacing:0;margin:0}
+#edit #step{background:white;color:var(--ink)}
+#edit #step:hover{background:var(--faint);border-color:var(--ink)}
+#step[hidden]{display:none!important}
 #edit input{width:76px;height:32px;font:600 16px var(--mono);color:var(--hit);border:1px solid var(--hit);padding:0 8px}
 #edit button{display:inline-flex}
 .wires{overflow-x:auto}

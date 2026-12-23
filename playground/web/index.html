@@ -36,7 +36,7 @@
       <div class="stagehead"><span id="state" role="status">Bus running</span><div class="turns"><button id="replay" type="button">Restart</button><button id="mine" type="button" hidden>Stop it yourself</button></div></div>
       <div class="wires"><svg id="wires" role="img" aria-label="Clock and data lines on both sides of the chip. The sensor sends 21, the bus stops for 3.5 milliseconds, and Linux receives 91."></svg></div>
       <div class="screens">
-        <div><h2 id="gdbtitle">GDB, unmodified</h2><div class="screen"><div id="gdb"></div><form id="edit" hidden><label for="value"><i>(gdb) </i>set var *(unsigned char *) 0x480000 =</label> <input id="value" type="number" min="0" max="125" value="91" required> <button type="submit">Set and continue</button></form></div></div>
+        <div><h2 id="gdbtitle">GDB, unmodified</h2><div class="screen"><div id="gdb"></div><form id="edit" hidden><label for="value"><i>(gdb) </i>set var <span id="address">*(unsigned char *) 0x480000</span> =</label> <input id="value" type="number" min="0" max="125" value="91" required> <button type="submit">Set and continue</button> <button id="step" type="submit">Set and step one byte</button></form></div></div>
         <div><h2 id="sidetitle">Linux, unmodified</h2><div class="screen"><div id="command"><i>$ </i>cat temp1_input</div><div id="answer"></div><small id="unit">In thousandths of a degree, as Linux prints it</small></div></div>
       </div>
     </div>

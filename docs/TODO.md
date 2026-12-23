@@ -80,11 +80,11 @@ Covers the playground, the figures page and the blog post. The playground was re
 - [ ] One theme for all pages (done for the playground and the figures page): an instrument for looking at wires. Waveforms are the main visual element.
 - [x] Hero: an animated bus that runs, hits a breakpoint, freezes, changes a value and continues. Use recorded chip data, not a drawing.
 - [x] Let the visitor stop the bus and edit the byte, on the Hardcaml chip in the browser (**Stop it yourself**). The page was too slow for it, so the chip now comes from a small Hardcaml backend that prints JavaScript ([playground](../playground/README.md)).
-- [ ] Let the visitor choose the breakpoint and the sensor's value too.
+- [x] Let the visitor step the bus one byte further, as `stepi` does.
 - [x] Remove the generic look: fewer cards, badges and gradients; careful type, one accent color, real data.
 - [x] Animation only where it explains something. Respect reduced-motion settings.
 - [ ] Clean and precise, for hardware engineers. Do not copy Jane Street's logo or branding.
-- [ ] Check phone layout, keyboard use, contrast and load time.
+- [x] Check phone layout, keyboard use, contrast and load time (Dec 23: 101 KB for the first page).
 - [ ] Rebuild the post from the final `docs/writeup.md` (`scripts/build_blog.py` in the site repository). Update its title and date.
 
 ## 6. Video
@@ -110,7 +110,7 @@ Covers the playground, the figures page and the blog post. The playground was re
 - [ ] Freeze the text and refresh every count from CI.
 - [ ] On the final commit: `test`, `check`, `gds` and precheck green. `gds` takes about 4 hours. Check the Tiny Tapeout action tag again.
 - [ ] `git diff rtl-freeze-2 -- hw src` is empty.
-- [ ] Follow every link in the README, write-up, site and video description from a clean browser.
+- [ ] Follow every link in the README, write-up, site and video description from a clean browser. (Dec 23: all links in the repository's pages work.)
 - [ ] Work through PLAN section 17.
 
 ## Order
