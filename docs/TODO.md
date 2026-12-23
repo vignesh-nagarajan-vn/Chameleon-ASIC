@@ -36,7 +36,7 @@ Then build:
 - [x] Breakpoints on device, register, byte and direction in firmware; continue, step one byte, edit. A value condition runs in GDB, not on the chip.
 - [x] A GDB remote stub on the host side.
 - [x] Chip tests with sigrok on both sides of the chip, and a control run that must fail.
-- [ ] A gate-level run (`gates.yaml`).
+- [x] A gate-level run: 4 of 4 tests pass on the routed netlist ([run 51270137110](https://github.com/vignesh-nagarajan-vn/Chameleon-ASIC/actions/runs/51270137110)).
 - [ ] Tests by a second session that has not opened the program.
 - [x] CI job, README, explainer, decision log entry.
 - [ ] A row in `docs/evidence.md` from the CI run (`scripts/evidence.py`), and a recording for the video.
@@ -64,25 +64,11 @@ One script that connects the chip's RTL to parts and software we did not write. 
 
 ## 4. Write-Up: Shorter, Stories First
 
-Now about 6,800 words, 14 figures and 4 interactives. Target: about 4,500 words, 7 or 8 figures, 1 or 2 interactives.
+Done in a first version on Dec 22: about 3,500 words (was 6,800), 6 figures (was 14) and 2 interactives (was 4). It opens with the breakpoint demo. The detail moved to [protocols.md](protocols.md), [verification.md](verification.md) and [limitations.md](limitations.md). The errors listed here before are corrected.
 
-- [ ] Open with the breakpoint demo, if the spike passes.
-- [ ] Tell the best stories early:
-  - the ARP bug that a real Linux kernel did not notice, and a second reader did (FV-05);
-  - the proof that found B-03 after all tests had passed;
-  - the layout that went from 13,764 overflows to routed;
-  - 10BASE-T receive, which an earlier page here called impossible.
-- [ ] Move detail out and link to it: the full protocol table, the mutation and coverage numbers, the verification table, most of the limits table. Each claim keeps one link to its evidence.
-- [ ] Figures to keep: block diagram, breakpoint demo, sealed list, outside judges, lane, layout, one trace. Move to linked pages: program sizes, timeline, the other traces, engine pipeline.
-- [ ] Interactives: keep the lane explorer, and at most one more.
-- [ ] Correct:
-  - "the model and the proofs" in the introduction: a session that had read the RTL wrote the proof of the chip outside the core. Same line in `README.md`.
-  - "The layout is clean": name the 32 slew, 7 capacitance and 5 fanout warnings there.
-  - Put the open faults next to "37 of 37", if any are left.
-  - 27 against 28 programs, and neither count includes the sealed ones.
-  - 165 words is not the largest program: USB Power Delivery has 307.
-  - JTAG clocks: 578,368 here, 577,088 on the evidence page.
-- [ ] Bring `README.md` in line with the new lead.
+- [ ] Owner: read it, and change what does not sound like you.
+- [ ] When the ten faults are fixed: update sections 2 and 9 there, and the same line in `README.md` and `limitations.md`.
+- [ ] Shorten `README.md` the same way.
 
 ## 5. Website
 

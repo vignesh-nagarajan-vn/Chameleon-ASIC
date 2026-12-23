@@ -53,14 +53,14 @@ Then:
 
 - **[Claims and evidence](docs/evidence.md):** every headline number, the CI run or report behind it, and what the check does not cover. A script writes the page.
 - **[Playground](https://vigneshnagarajan.me/Chameleon-ASIC/):** the Hardcaml chip in your browser.
-- **[Write-up](docs/writeup.md):** the whole project for a first-time reader.
+- **[Write-up](docs/writeup.md):** the whole project for a first-time reader, with the detail in [protocols](docs/protocols.md), [verification](docs/verification.md) and [limitations](docs/limitations.md).
 - **`scripts/check.sh`:** the full check, RTL included ([setup](#run-it)).
 
 The project rests on three things:
 
 1. **Protocol-neutral hardware.** No protocol is named in the engines, lanes or crossbar. A protocol is a program and a few register values.
 2. **Outside judges.** The Linux USB and network stacks, GDB and OpenOCD, sigrok, scapy and zlib decide whether the pins are right.
-3. **Agents that check each other.** One AI agent wrote the hardware. Another, which never read it, wrote the model and the proofs. A third tested every program from the protocol standards alone and [found 11 faults](docs/firmware-verification.md) in firmware that had passed everything. Every disagreement is [logged](docs/ai-log.md), with the bugs it found on both sides.
+3. **Agents that check each other.** One AI agent wrote the hardware. Another, which never read it, wrote the model that the hardware is compared with on every clock. A third tested every program from the protocol standards alone and [found 11 faults](docs/firmware-verification.md) in firmware that had passed everything. Every disagreement is [logged](docs/ai-log.md), with the bugs it found on both sides.
 
 <p align="center">
   <img src="docs/images/chameleon-block.svg" width="900" alt="Block diagram: the host MCU talks SPI to the host interface, which loads the shared program SRAM and feeds four engines that share one pipeline. The engines drive two lanes that do CRC, stuffing, line coding and clock recovery, and a crossbar routes engine pins and lane lines to 19 chip pins.">
@@ -97,6 +97,7 @@ The RTL was first frozen on 2026-12-20 (tag [`rtl-freeze`](https://github.com/vi
 | PS/2 | device (after the freeze) | engine: open drain, odd parity, host inhibit | [ps2](programs/ps2) |
 | 10BASE-T Ethernet | TX and RX at 10 Mbit/s, both at once (after the freeze). RX tolerates 8.3 ns of edge jitter; the standard asks for 13.5 | lane: Manchester, CRC-32, clock recovery, line states; engine: `LD`, `ST` | [10base_t](programs/10base_t) |
 | ARP and ping | answers requests on its own (after the second freeze) | lanes: as 10BASE-T; engine: header checks, reply built in place | [ping](programs/ping) |
+| I2C breakpoints | between a controller and its devices: stops on a byte, shows it, changes it (after the second freeze) | engine: clock stretching on both sides, `LD`, `ST` | [i2c_break](programs/i2c_break) |
 | **37 more, from a sealed list** | drawn by a rule and sealed by a hash before the final hardware, opened after it: **37 of 37 pass** ([results](docs/prereg.md)) | engine, and a lane for some | [programs](programs) |
 | Capture and replay | any 8 input pins, then any 8 output pins | engine: `ST` and `LD` on program memory | [capture_replay](programs/capture_replay) |
 

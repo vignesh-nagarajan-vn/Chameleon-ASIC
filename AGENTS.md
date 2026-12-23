@@ -40,7 +40,7 @@ programs/      Protocol library, one folder per protocol (.cham programs)
 test/          cocotb tests of the TT top through its pins (RTL and gate level); sram_model/; lockstep/ engine block against the model
 formal/        SymbiYosys .sby files, one folder per proof
 scripts/       setup, generation, checks, harden, area, lockstep, formal (table below)
-docs/          PLAN.md, isa.md, architecture.md, host-interface.md, ai-log.md, area/, explainers/
+docs/          PLAN.md, isa.md, architecture.md, host-interface.md, writeup.md, protocols.md, verification.md, limitations.md, evidence.md (generated), ai-log.md, area/, explainers/
 info.yaml      Tiny Tapeout metadata: 8x4, 60 MHz, top module, pinout
 ```
 

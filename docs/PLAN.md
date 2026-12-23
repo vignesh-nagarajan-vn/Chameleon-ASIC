@@ -937,7 +937,7 @@ What Claude Code cannot do: test real silicon or physical boards, make the judgm
 
 ## 16. Status
 
-**Breakpoints on a live bus work (H5, D-44, provisional), 2026-12-22, night.** Stock GDB freezes an I2C read between a Linux guest and a sensor model on the RTL, changes 21 to 91 and continues; Linux reports 91 and no error, and sigrok sees 21 on one side of the chip and 91 on the other. Program, four chip tests, demo, CI job and [explainer 18](explainers/18-breakpoints-for-wires.md) are in. Open: gate level, a second reader's tests, the write-up, the website and the video. The ten faults are in a parallel session. No change to `hw/` or `src/`.
+**Breakpoints on a live bus work (H5, D-44, provisional), 2026-12-22, night.** Stock GDB freezes an I2C read between a Linux guest and a sensor model on the RTL, changes 21 to 91 and continues; Linux reports 91 and no error, and sigrok sees 21 on one side of the chip and 91 on the other. Program, four chip tests, demo, CI job and [explainer 18](explainers/18-breakpoints-for-wires.md) are in. The four chip tests also pass at gate level (run 51270137110). The write-up is rewritten around the demo (3,500 words, from 6,800; detail in [protocols.md](protocols.md), [verification.md](verification.md) and [limitations.md](limitations.md)) and waits for the owner's reading. The video script opens with the demo. Open: a second reader's tests, the website and the video. The ten faults are in a parallel session. No change to `hw/` or `src/`.
 
 **Final to-do, 2026-12-22, night.** What is left until submission is in [TODO.md](TODO.md): a headline demo (breakpoints on a live bus), a simulated bench, the ten open faults, a shorter write-up, the website and the video. No code changed in this session.
 
