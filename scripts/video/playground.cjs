@@ -50,7 +50,7 @@ async function wire(browser) {
   });
   const page = await context.newPage();
   await page.goto(url);
-  await page.addStyleTag({ content: `header, .hero > h1, .hero > p, #replay, .hero ~ * { display: none !important }
+  await page.addStyleTag({ content: `header, .hero > h1, .hero > p, .turns, .hero ~ * { display: none !important }
     .wrap { max-width: 1800px } .hero { padding-top: 60px } .wires { padding: 50px 0 }
     .screen { height: auto !important } .screen, .stagehead { font-size: 24px } .screens h2 { font-size: 24px } .screens small { display: none }` });
   await page.evaluate(() => document.getElementById('replay').click());
