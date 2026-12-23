@@ -219,8 +219,6 @@ The agents wrote the code. The decisions are mine, and each is in the decision l
 
 I designed Chameleon and directed its construction. AI coding agents, mostly Claude Code with some Codex sessions, wrote the RTL, tools, tests and documents. The competition allows AI tools and asks entrants to describe how they used them. Every session is listed in [ai-log.md](ai-log.md).
 
-Work was split into tasks with a written scope. Each ran in its own session, and results were checked against their claims before they were merged.
-
 **What worked.** Writing the specification first. Keeping the verification agent away from the RTL. Reducing every decision to one question with a recommendation.
 
 **What did not.** The first schedule assumed that the layout would be quick, and the routing problem took most of a day. The random comparison ran too short for too long: the same test, run for longer, found four more errors in the model. A nightly job now runs it with new seeds.
@@ -231,7 +229,7 @@ Each subsystem has a plain-language [explainer](explainers/), which I used to ch
 
 - **No silicon.** Nothing here has run on real hardware or met a real device. A [self-test for the demo board](../bringup/README.md) is ready for the day the chip arrives.
 - **Functional, not compliant.** USB and Ethernet have had no electrical testing. 10BASE-T receive takes less jitter than the standard asks for.
-- **Tests from memory.** Most second tests of the sealed list rest on general knowledge of a protocol, because the standard was not at hand. They found 15 faults in 37 programs, so expect a few more.
+- **More faults are likely.** Second readers found 31 in the firmware; 29 are fixed and 2 are kept as documented limits. The breakpoint programs have no second reader yet.
 - **The same kind of model on both sides.** The agents are kept apart, but they can misread a sentence in the same way. That is why the outside judges matter.
 - **Bounded checks.** 24 of the 45 formal tasks say nothing past their depth.
 
