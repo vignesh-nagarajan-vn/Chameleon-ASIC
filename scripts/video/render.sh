@@ -23,7 +23,9 @@ part() {
     h1) record h1 20 'H1: Linux enumerates Chameleon as a USB keyboard' bash demos/usb/qemu/run.sh ;;
     h2) record h2 25 'H2: GDB debugs a RISC-V core through Chameleon' bash demos/jtag-gdb/run.sh ;;
     h4) record h4 8 'H4: Linux pings the chip over 10BASE-T' bash demos/ping/run.sh ;;
-    h5) record h5 28 'H5: GDB stops an I2C bus under Linux' bash demos/breakpoints/run.sh ;;
+    h5)
+      python3 scripts/video/split.py "$out/h5.json"
+      node scripts/video/split.cjs "$out/h5.json" "$out/h5.webm" ;;
     playground) node scripts/video/playground.cjs "$out" ${PLAYGROUND_URL:-} ;;
     die) python3 scripts/render_gds.py "${GDS:?set GDS to a .gds file}" "$out/die.png" "${LYP:-}" 3840 ;;
     figures)

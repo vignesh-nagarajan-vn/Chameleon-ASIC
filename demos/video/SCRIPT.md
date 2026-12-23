@@ -26,8 +26,8 @@ Everything lands in `demos/video/out/`, which git ignores. The terminal clips ar
 
 | Shot | Asset | Seconds |
 |---|---|---|
-| Linux on the left, GDB on the right. Stop on `Value = 21`, then on `temp1_input = 91000` | `h5.webm` | 28 |
-| The same transfer on both sides of the chip: 21 on one, 91 on the other | `breakpoint.png` | 7 |
+| Linux on the left, GDB on the right, in real time. `Value = 21` comes at 5 s, `temp1_input = 91000` at 14 s, the EEPROM from 19 s | `h5.webm` | 28 |
+| The same transfer on both sides of the chip: 21 on one, 91 on the other | `wire.webm`, or its end as a still: `breakpoint.png` | 7 |
 | Title card: Chameleon | `chameleon-block.png`, zoomed out | 5 |
 
 ## 2. How it can do that (0:40 to 1:10)

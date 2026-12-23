@@ -1,5 +1,6 @@
-// Record the browser playground at 1920x1080, one clip per example.
-//   node scripts/video/playground.cjs outdir [url]
+// Record the browser playground at 1920x1080: the recorded breakpoint run at
+// the top of the page (wire.webm), then one clip per example.
+//   node scripts/video/playground.cjs outdir [url [wire]]
 // Default url: the deployed playground. Use a local build with
 //   python3 -m http.server -d playground/dist 8000
 const { chromium } = require('playwright');
@@ -21,6 +22,7 @@ async function clip(browser, example) {
   await page.goto(url);
   const ready = () => page.waitForSelector('button.run:not([disabled])', { timeout: 120000 });
   await ready();
+  await page.evaluate(() => document.getElementById('chip').scrollIntoView());
   await page.click(`[data-example=${example}]`);
   await page.waitForTimeout(1200);
   await ready();
@@ -37,8 +39,31 @@ async function clip(browser, example) {
   console.log(`${file}: decoded ${decoded.slice(0, 60)}`);
 }
 
+// The two sides of the chip, larger than on the page.
+async function wire(browser) {
+  const dir = fs.mkdtempSync(path.join(out, 'rec-'));
+  const context = await browser.newContext({
+    viewport: { width: 1920, height: 1080 },
+    recordVideo: { dir, size: { width: 1920, height: 1080 } },
+  });
+  const page = await context.newPage();
+  await page.goto(url);
+  await page.addStyleTag({ content: `header, .hero > h1, .hero > p, #replay, .hero ~ * { display: none !important }
+    .wrap { max-width: 1800px } .hero { padding-top: 60px } .wires { padding: 50px 0 }
+    .screen { height: auto !important } .screen, .stagehead { font-size: 24px } .screens h2 { font-size: 24px } .screens small { display: none }` });
+  await page.evaluate(() => document.getElementById('replay').click());
+  await page.waitForFunction(() => document.getElementById('answer').textContent, null, { timeout: 60000 });
+  await page.waitForTimeout(3000);
+  await context.close();
+  const file = path.join(out, 'wire.webm');
+  fs.renameSync(path.join(dir, fs.readdirSync(dir)[0]), file);
+  fs.rmdirSync(dir);
+  console.log(file);
+}
+
 (async () => {
   const browser = await chromium.launch();
-  for (const example of examples) await clip(browser, example);
+  await wire(browser);
+  if (process.argv[4] !== 'wire') for (const example of examples) await clip(browser, example);
   await browser.close();
 })();

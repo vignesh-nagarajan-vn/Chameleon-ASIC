@@ -40,7 +40,7 @@ Then build:
 - [ ] Tests by a second session that has not opened the program.
 - [x] CI job, README, explainer, decision log entry.
 - [x] A row in `docs/evidence.md` from the CI run.
-- [ ] A recording for the video.
+- [x] A recording for the video (`scripts/video/split.py`).
 - [ ] Stretch goal: the same on SWD (WAIT) or USB (NAK).
 
 **Fallback if the spike fails:** lead with sniff and rewrite in transit, extended to a bus with a checksum that the chip repairs on the fly.
@@ -88,7 +88,7 @@ Covers the playground, the figures page and the blog post. The playground was re
 
 - [x] [SCRIPT.md](../demos/video/SCRIPT.md) opens with the breakpoint demo.
 - [x] A figure of the edited read on both sides of the chip (`docs/images/breakpoint.svg`).
-- [ ] A live split screen for the opening, Linux next to GDB.
+- [x] The opening: Linux next to GDB in real time (`h5.webm`), and the same read on both sides of the chip, animated (`wire.webm`).
 - [ ] Owner: record the voice, planned for Dec 23 or 24, and hand over the files. One file per section.
 - [ ] Render the pictures, cut to the voice, add captions, and put the whole video together.
 - [ ] Owner: watch it and approve. Then publish and link it.
