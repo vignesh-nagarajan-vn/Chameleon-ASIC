@@ -307,7 +307,7 @@ def rows(ci):
             f'checksum on the wire. {ok} of {ok + bad} checks pass',
             seen + '[demos/breakpoints](../demos/breakpoints/README.md#nothing-of-ours-on-the-bus)',
             'RTL in simulation, on ideal wires. This driver waits one second. After a longer stop '
-            'it asks again and the change is lost, which a second run shows '
+            'it asks again: the change is lost and that read can be wrong, which a second run shows '
             f'({good} of {good + late} checks)'))
     if demo and 'serial_checks' in demo:
         ok, bad = demo['serial_checks']
