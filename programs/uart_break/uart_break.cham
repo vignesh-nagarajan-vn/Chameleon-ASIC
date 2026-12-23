@@ -18,8 +18,9 @@ rx:
     set y, 0
     wait 1 pin 0
 rxbyte:
-    wait 0 pin 0              ; start bit at tick t
-    set x, 6 [10]
+    wait 0 pin 0 [3]          ; start bit at tick t
+    jmp pin 0, rxbyte         ; high again at t + 4, half a bit later: noise
+    set x, 6 [6]
 rxbit:
     in pins, 1 [6]            ; bits 0 to 6 at t + 12, 20, ... 60
     jmp x--, rxbit

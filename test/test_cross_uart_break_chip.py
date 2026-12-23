@@ -505,14 +505,13 @@ async def cross_uart_break_framing_error(dut):
     s.electrical()
 
 
-@cocotb.test(expect_fail=True)
+@cocotb.test()
 async def cross_uart_break_glitch(dut):
     """[TI] features, false start bit detection, and [SAM]: a low pulse of a
-    quarter of a bit on the resting line is not a start bit. The program takes
-    it for one and sends 0xFF to the receiver, a byte that nobody sent. A real
-    byte that starts 3 bits after the pulse is lost in it: 0x35 0x41 becomes
-    0xAB 0x0A 0xFF. The README does not name this as a limit. The same fault
-    in the Modbus receiver was FV-16."""
+    quarter of a bit on the resting line is not a start bit. The first program
+    took it for one and sent 0xFF to the receiver, a byte that nobody sent. A
+    real byte that started 3 bits after the pulse was lost in it. The same
+    fault in the Modbus receiver was FV-16."""
     s = await Rig(dut, BAUD).begin()
     await s.b.wait(rng('uart_break glitch').uniform(2, 4) * s.bit)
     s.b.drive(FROM_SENDER, 0)
