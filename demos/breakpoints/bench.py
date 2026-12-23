@@ -89,6 +89,8 @@ class Bus:
             self.write(host.xbar_bidir_addr(k), [host.route(src, oe_src=src)])
         self.write(host.xbar_in_addr(ENGINE),
                    [host.input_selects([host.in_pin_uio(k) for k in range(4)])])
+        self.write(host.X_FILTER_UI,    # see docs/bad-wires.md
+                   list(host.filter_words({host.in_pin_uio(k): 8 for k in range(4)})))
         self.write(host.engine_addr(ENGINE, host.CFG0), host.cfg_words(
             p.config(), 0x100, in_base=1, in_right=False, out_base=3, out_right=False))
         self.write(host.global_addr(host.G_IRQ_MASK), [1 << ENGINE])

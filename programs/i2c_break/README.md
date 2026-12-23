@@ -16,7 +16,8 @@ host side: it builds the breakpoints and decodes the trace.
 
 Configure `DIV = 0x100`, `IN_BASE = 1`, `IN_RIGHT = 0`, `OUT_BASE = 3`,
 `OUT_RIGHT = 0`. Every line needs a pull-up. The program only pulls a line low
-or releases it.
+or releases it. Set the glitch filter of the four pins to 8 clocks: without it,
+noise on a slow edge counts as a clock ([bad wires](../../docs/bad-wires.md)).
 
 **Breakpoints.** Four slots, `slot0` to `slot3`, of four instructions each.
 The host writes the instructions while the bus runs, so a breakpoint is code

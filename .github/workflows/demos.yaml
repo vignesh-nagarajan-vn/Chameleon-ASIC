@@ -134,6 +134,11 @@ jobs:
           "$HOME/venv/bin/pip" install -q $(grep -o '^pysigrok[^ ]*' test/requirements.txt)
       - name: Run the demo
         run: PYTHON="$HOME/venv/bin/python" bash demos/breakpoints/run.sh | tee h5.txt
+      - name: The same bench on bad wires
+        run: |
+          python3 demos/breakpoints/wires.py --check \
+            demos/breakpoints/build/obj/Vtt_um_vignesh_nagarajan_vn_chameleon | tee wires.txt
+          cat wires.txt >> "$GITHUB_STEP_SUMMARY"
       - name: Show the transcript
         if: always()
         run: |

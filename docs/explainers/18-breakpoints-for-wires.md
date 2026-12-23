@@ -34,7 +34,14 @@ transfer before that is done. The first version missed the first bit then. Now
 the chip watches the first bus during those waits and holds its clock the
 moment it moves.
 
-**What it does not show.** It is a simulation with ideal wires. A person needs
+**What bad wires taught.** A line rises slowly on I2C, because only a resistor
+pulls it up. With a little noise on that slow edge, the chip sees several edges
+and counts several clocks. The crossbar's glitch filter, set to 8 clocks,
+removes that. The demo first ran with the filter off, and nobody noticed,
+because the simulated wires were perfect. [bad-wires.md](../bad-wires.md) has
+the numbers.
+
+**What it does not show.** It is a simulation. A person needs
 seconds to type a command, and some real controllers give up after 25 ms.
 
 **Words to use.** "It freezes the bus with the bus's own rule for waiting."

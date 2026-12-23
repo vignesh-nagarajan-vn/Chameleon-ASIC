@@ -937,13 +937,15 @@ What Claude Code cannot do: test real silicon or physical boards, make the judgm
 
 ## 16. Status
 
-**Browser breakpoints, video tools, shorter README, 2026-12-23, night.** No change to `hw/`, `src/` or `programs/`.
+**Browser breakpoints, bad wires, video tools, shorter README, 2026-12-23, night.** No change to `hw/`, `src/` or any firmware.
 
 - **Playground.** A visitor can stop the I2C bus and change the byte on the chip in the page. The chip there now comes from `playground/js_backend.ml`, a Hardcaml backend that prints JavaScript. A run that took 13 to 16 seconds takes about one. A fuzzer compares it with Cyclesim on 500 random circuits in CI.
+- **Figures page.** Four sections in the look of the site. A new figure without a place there fails the build.
+- **Bad wires.** `demos/breakpoints/wires.py` puts slow edges, noise and spikes on the bus of the breakpoint demo ([bad-wires.md](bad-wires.md)). The demo ran with the glitch filter off and failed there. It now uses 8 clocks and passes. The `demos` workflow repeats the check.
 - **Video.** Every shot is rendered and `scripts/video/assemble.py` cuts them to the voice, with captions. A test with a computer voice gives 4:03. The owner's recording is missing.
 - **README.** 960 words instead of 1,800, and it opens with the recorded breakpoint.
 - **Is it unique?** A code search over 286 public entries found no other breakpoint on a bus. Private entries are not visible, so repeat it before submission.
-- **Open.** The fixes for FV-12 to FV-21 are finished in a separate session and wait for the owner's go-ahead to push. The digital bench ([TODO.md](TODO.md) section 2) is not started.
+- **Open.** The fixes for FV-12 to FV-21 are finished in a separate session and wait for the owner's go-ahead to push. Of the digital bench ([TODO.md](TODO.md) section 2), the wiring file, the outside device models and separate clocks are missing.
 
 **Breakpoints on a live bus work (H5, D-44, provisional), 2026-12-22, night.** Stock GDB freezes an I2C read between a Linux guest and a sensor model on the RTL, changes 21 to 91 and continues; Linux reports 91 and no error, and sigrok sees 21 on one side of the chip and 91 on the other. Program, four chip tests, demo, CI job and [explainer 18](explainers/18-breakpoints-for-wires.md) are in. The four chip tests also pass at gate level (run 51270137110). The write-up is rewritten around the demo (3,500 words, from 6,800; detail in [protocols.md](protocols.md), [verification.md](verification.md) and [limitations.md](limitations.md)) and waits for the owner's reading. The video script opens with the demo. The [playground](https://vigneshnagarajan.me/Chameleon-ASIC/) opens with the recorded run. Open: a second reader's tests, the blog post and the video. The ten faults are in a parallel session. No change to `hw/` or `src/`.
 

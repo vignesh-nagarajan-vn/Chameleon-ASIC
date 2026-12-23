@@ -50,7 +50,9 @@ I2C makes it possible. A device that needs time may hold the clock line low, and
 
 **It works in both directions.** In the same session Linux writes `temp=21` to an EEPROM. GDB stops at the sixth byte and turns the 2 into a 9. Linux then reads the EEPROM back and finds `temp=91`. On each side of the chip sigrok decodes the wires, and the two decodings differ in exactly the edited bytes. Without the two edits the same script fails, as it should.
 
-This program was written after the hardware was frozen, like most programs here. Its chip tests also pass on the routed netlist. It works on I2C, where waiting is legal. It cannot stop USB or Ethernet, which do not wait. A controller with its own timeout, as SMBus allows after 25 ms, can give up at a breakpoint. The sensor and the EEPROM are models. The demo is in [demos/breakpoints](../demos/breakpoints/README.md), and [explainer 18](explainers/18-breakpoints-for-wires.md) tells how it works.
+This program was written after the hardware was frozen, like most programs here. Its chip tests also pass on the routed netlist. It works on I2C, where waiting is legal. It cannot stop USB or Ethernet, which do not wait. A controller with its own timeout, as SMBus allows after 25 ms, can give up at a breakpoint. The sensor and the EEPROM are models.
+
+**It needs its input filter.** On ideal wires the demo passes with the crossbar's glitch filter off. With slow edges and 3 % noise it then fails every time, and at 8 clocks it passes every time ([bad wires](bad-wires.md)). The demo is in [demos/breakpoints](../demos/breakpoints/README.md), and [explainer 18](explainers/18-breakpoints-for-wires.md) tells how it works.
 
 ## 2. Protocols It Was Not Designed For
 

@@ -53,7 +53,8 @@ One script that connects the chip's RTL to parts and software we did not write. 
 - [ ] One command, `scripts/bench.py` (name open), with a wiring file: which part sits on which pin.
 - [ ] Real software at one end. The Linux I2C drivers in QEMU work (`demos/breakpoints/vhost_i2c.py`). Not tried yet: compiled AVR firmware in simavr. Hazard3 from `demos/jtag-gdb` is already here.
 - [ ] Device models at the other end from vendors or open-source projects, if their licenses allow it. Not our own models.
-- [ ] Wires that behave badly: separate clocks per device, clock error, edge jitter, slow open-drain edges, glitches.
+- [x] Wires that behave badly, for the breakpoint demo: slow open-drain edges, noise and spikes ([bad wires](bad-wires.md)).
+- [ ] A separate clock with its own error for every device.
 - [ ] A log per run, and a page that says what a bench in simulation does not prove.
 - [x] First use: the breakpoint demo of section 1, with Linux in QEMU on a virtio I2C adapter. Its sensor and EEPROM are still our own models.
 
@@ -76,7 +77,7 @@ Done in a first version on Dec 22: about 3,500 words (was 6,800), 6 figures (was
 
 Covers the playground, the figures page and the blog post. The playground was rebuilt on Dec 22 and 23: it opens with a recorded breakpoint run, drawn from the chip's pins, and has one plain theme. The blog post is not touched yet.
 
-- [ ] One theme for all pages (done for the playground, the figures page only in its colors): an instrument for looking at wires. Waveforms are the main visual element.
+- [ ] One theme for all pages (done for the playground and the figures page): an instrument for looking at wires. Waveforms are the main visual element.
 - [x] Hero: an animated bus that runs, hits a breakpoint, freezes, changes a value and continues. Use recorded chip data, not a drawing.
 - [x] Let the visitor stop the bus and edit the byte, on the Hardcaml chip in the browser (**Stop it yourself**). The page was too slow for it, so the chip now comes from a small Hardcaml backend that prints JavaScript ([playground](../playground/README.md)).
 - [ ] Let the visitor choose the breakpoint and the sensor's value too.

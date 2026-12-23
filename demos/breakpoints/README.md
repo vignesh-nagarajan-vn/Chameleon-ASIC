@@ -102,7 +102,9 @@ four of the seven checks fail (`SESSION=other.gdb TRIES=60`).
 ## What it does not prove
 
 - **Everything here is a simulation.** The chip is its RTL in Verilator, on
-  ideal wires with instant edges, slower than real time.
+  ideal wires with instant edges, slower than real time. A separate test puts
+  slow edges, noise and spikes on the wires, without Linux and GDB
+  ([bad wires](../../docs/bad-wires.md)).
 - The LM75, the 24C02 and the bus controller are our own models, written from
   the I2C specification and the data sheets. Linux reaches the controller
   through virtio, which has no timeout.
@@ -122,4 +124,5 @@ four of the seven checks fail (`SESSION=other.gdb TRIES=60`).
 | `bench.py` | Joins them, and drives the chip over its host SPI |
 | `session.gdb` | What GDB is told |
 | `judge.py` | The seven checks |
+| `wires.py` | The same bench on bad wires, with the glitch filter off and on |
 | `run-local.sh` | `run.sh` with unpacked Ubuntu packages |

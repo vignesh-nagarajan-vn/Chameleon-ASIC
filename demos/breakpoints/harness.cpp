@@ -16,12 +16,20 @@
 //   x ADDR SPEC...     start a transfer: wHEX writes bytes, rN reads N
 //   r                  the result of the last transfer: "ok HEX" or "nak"
 //   t MILLIDEGREES     set the temperature
+//   w RISE NOISE WIDTH GAP HOLD SEED
+//                      bad wires (wires.py): rise time from 30 to 70 % in
+//                      clocks, noise in parts of the supply (one sigma), and
+//                      spikes of WIDTH clocks, on average GAP clocks apart on
+//                      each line. The controller holds SDA for HOLD clocks
+//                      after SCL falls. Without it every edge is ideal.
 // Changes on the four lines go to the file argv[1] as "CLOCK LINES".
 
+#include <cmath>
 #include <cstdint>
 #include <cstdio>
 #include <deque>
 #include <iostream>
+#include <random>
 #include <sstream>
 #include <string>
 #include <vector>
@@ -41,6 +49,7 @@ struct Step {
   bool scl_low, sda_low;
   int clocks;                               // counted once SCL is really high
   enum { NONE, BIT, ACK } sample;           // SDA, at the end of the step
+  bool keep = false;                        // SDA stays as it was
 };
 
 struct Controller {
@@ -48,11 +57,13 @@ struct Controller {
   Pull pull;
   int left = -1;
   bool busy = false, nak = false;
+  int hold = 0;                             // SDA hold time after SCL falls
   std::vector<uint8_t> got;
   int bits = 0, value = 0;
 
   void bit(bool low, int sample) {
-    todo.push_back({true, low, HALF, Step::NONE});
+    if (hold) todo.push_back({true, false, hold, Step::NONE, true});
+    todo.push_back({true, low, HALF - hold, Step::NONE});
     todo.push_back({false, low, HALF / 2, (decltype(Step::sample))sample});
     todo.push_back({false, low, HALF / 2, Step::NONE});
   }
@@ -82,7 +93,7 @@ struct Controller {
     if (todo.empty()) return;
     Step s = todo.front();
     if (left < 0) {
-      pull = {s.scl_low, s.sda_low};
+      pull = {s.scl_low, s.keep ? pull.sda : s.sda_low};
       left = s.clocks;
       return;
     }
@@ -195,6 +206,44 @@ static Lm75 lm75;
 static Eeprom eeprom;
 static int last_lines = -1;
 
+// Four open-drain lines with a pull-up and a capacitance. The controller and
+// the devices have the Schmitt inputs that I2C asks for (30 and 70 %). The chip
+// gets the hard case: one threshold in the middle, plus noise and spikes.
+struct Wires {
+  double step = 1, noise = 0;
+  int width = 0;
+  double gap = 0;
+  double volt[4] = {1, 1, 1, 1};
+  int spike[4] = {0, 0, 0, 0};
+  int seen = 15;                            // by the controller and the devices
+  std::mt19937_64 rng;
+
+  void set(double rise, double n, int w, double g, uint64_t seed) {
+    step = rise > 0 ? 1 - std::exp(-std::log(7 / 3.) / rise) : 1;
+    noise = n; width = w; gap = g;
+    rng.seed(seed);
+  }
+  int clock(int released) {                 // the levels at the chip's pins
+    int chip = 0;
+    for (int k = 0; k < 4; k++) {
+      double &v = volt[k];
+      if (!(released >> k & 1)) v = 0;
+      else v += (1 - v) * step;
+      if (v >= .7) seen |= 1 << k;
+      if (v <= .3) seen &= ~(1 << k);
+      double at = v;
+      if (noise > 0) at += noise * std::normal_distribution<>()(rng);
+      bool high = at > .5;
+      if (spike[k]) spike[k]--;
+      else if (width && std::uniform_real_distribution<>()(rng) * gap < 1) spike[k] = width;
+      if (spike[k]) high = !(v > .5);
+      chip |= high << k;
+    }
+    return chip;
+  }
+};
+static Wires wires;
+
 static void tick() {
   int oe = top->uio_oe, bad = top->uio_out & oe & 15;
   if (bad) { fprintf(stderr, "the chip drove a line high\n"); exit(1); }
@@ -203,11 +252,13 @@ static void tick() {
   if (!(oe & 2 || controller.pull.sda)) lines |= 2;
   if (!(oe & 4)) lines |= 4;
   if (!(oe & 8 || lm75.pull.sda || eeprom.pull.sda)) lines |= 8;
+  int chip = wires.clock(lines);
+  lines = wires.seen;
   if (lines != last_lines) {
     fprintf(wave, "%llu %d\n", (unsigned long long)clocks, lines);
     last_lines = lines;
   }
-  top->uio_in = lines;
+  top->uio_in = chip;
   top->clk = 0;
   top->eval();
   top->clk = 1;
@@ -303,6 +354,12 @@ int main(int argc, char **argv) {
       in >> t;
       lm75.reg[0][0] = t / 1000;
       lm75.reg[0][1] = t % 1000 >= 500 ? 0x80 : 0;
+    } else if (cmd == "w") {
+      double rise, noise, gap;
+      int width;
+      uint64_t seed;
+      in >> rise >> noise >> width >> gap >> controller.hold >> seed;
+      wires.set(rise, noise, width, gap, seed);
     }
     printf("%llu %d %d %s\n", (unsigned long long)clocks, top->uo_out >> IRQ & 1,
            controller.busy, answer.c_str());
