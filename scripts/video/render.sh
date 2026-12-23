@@ -1,7 +1,7 @@
 #!/usr/bin/env bash
 # Render the visual assets for the video into demos/video/out/ (ignored by
 # git). Each part can run alone:
-#   scripts/video/render.sh quickstart|h1|h2|h4|h5|playground|pages|die|figures
+#   scripts/video/render.sh quickstart|h1|h2|h4|h5|playground|readme|pages|die|figures
 # No argument runs them all, one after the other. The demos run for real and
 # are recorded; the terminal clips show their speed-up in the corner.
 # Run h1, h2 and h4 once before, so that the clip does not show the build.
@@ -29,6 +29,10 @@ part() {
       python3 scripts/video/split.py "$out/h5.json"
       node scripts/video/split.cjs "$out/h5.json" "$out/h5.webm" ;;
     playground) node scripts/video/playground.cjs "$out" ${PLAYGROUND_URL:-} ;;
+    readme)     # the animation at the top of README.md, from wire.webm of the playground part
+      ffmpeg -y -loglevel error -ss 1.2 -i "$out/wire.webm" -loop 0 -vf "crop=1800:1020:60:60,fps=12,\
+scale=1100:-1:flags=lanczos,split[a][b];[a]palettegen=max_colors=32[p];[b][p]paletteuse=dither=none" \
+        docs/images/breakpoint.gif ;;
     pages)
       local docs=https://github.com/vignesh-nagarajan-vn/Chameleon-ASIC/blob/main/docs
       node scripts/video/page.cjs $docs/ai-log.md "$out/page-ailog.webm" 20 V-36 V-42
@@ -43,7 +47,7 @@ part() {
   esac
 }
 
-for p in "${@:-quickstart h1 h2 h4 h5 playground pages die figures}"; do
+for p in "${@:-quickstart h1 h2 h4 h5 playground readme pages die figures}"; do
   for q in $p; do part "$q"; done
 done
 ls -l "$out"
