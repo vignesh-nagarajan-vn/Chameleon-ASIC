@@ -58,6 +58,11 @@ ifneq ($(GATES),yes)
 ifneq ($(strip $(BLIND_TEST_MODULES)),)
 COCOTB_TEST_MODULES := $(COCOTB_TEST_MODULES)$(comma)$(strip $(BLIND_TEST_MODULES))
 endif
+else
+# The gds workflow runs its gate-level tests in series, records their waves and
+# is stopped after 6 hours. It gets the modules of the frozen commit (2 hours).
+# gates.yaml names one test for each job and so runs every test, later ones too.
+COCOTB_TEST_MODULES := test,test_uart_rx_chip,test_spi_controller_chip,test_spi_target_chip,test_i2c_controller_chip,test_i2c_target_chip,test_crossbar_chip,test_crossbar_sweep_chip,test_lane_chip,test_lane_matrix_chip,test_usb_chip,test_can_chip,test_ws2812_chip,test_concurrent_chip,test_jtag_chip,test_ps2_chip,test_swd_chip,test_sniff_chip,test_capture_replay_chip,test_mem_chip,test_eth10_chip,test_eth10_rx_chip,test_host_chip,test_tables_chip,test_bringup,test_demoboard_chip
 endif
 
 # include cocotb's make rules to take care of the simulator setup

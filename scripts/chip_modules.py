@@ -2,8 +2,8 @@
 
     python scripts/chip_modules.py [--blind]    # one line, comma separated
 
-COCOTB_TEST_MODULES holds the base suite, which also runs at gate level in
-the gds workflow and, one job per test, in gates.yaml. BLIND_TEST_MODULES
+COCOTB_TEST_MODULES holds the base suite. gates.yaml runs all of it at gate
+level, one job per test, and the gds workflow the part from before the freeze. BLIND_TEST_MODULES
 holds the sealed-list protocols, which run at gate level in blind.yaml. With --blind, only the second list.
 
 The second tests (test_cross_*_chip.py), of the sealed list and the USB demo, are in neither list:

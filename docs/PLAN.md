@@ -946,7 +946,7 @@ What Claude Code cannot do: test real silicon or physical boards, make the judgm
 - **Each breakpoint program has a random test.** It predicts every stop and every byte. No fault found, at RTL or on the routed netlist ([run 51390096244](https://github.com/vignesh-nagarajan-vn/Chameleon-ASIC/actions/runs/51390096244)). A second reader is still missing.
 - **The GDB server of the demos survives bad input.** A broken packet or an address outside the bus used to leave the bus frozen. So did a GDB that left just as a breakpoint hit.
 - **The digital bench has one command.** `scripts/bench.py` lists the eight setups, runs them and keeps a record of each run. [bench.md](bench.md) has the wiring, says who wrote each part, and what a simulation does not show.
-- **The serial gate-level job of `gds` came close to its limit.** It ran more than 5 hours on `33ceae3`, and GitHub stops a job after 6. The four longest breakpoint tests no longer run there. They passed on the netlist in the `gate level` workflow, which has one job per test.
+- **The serial gate-level job of `gds` ran out of time.** On `33ceae3` the layout and the precheck passed, and GitHub stopped the tests after 6 hours, at 69 of 195, with no failure up to there. The job now runs the modules of the frozen commit, which took 2 hours on 2026-12-22. The `gate level` workflow runs the later ones, one job per test.
 - **Open.** The owner's voice for the video, a second reader for the two breakpoint programs, the rulings on the provisional decisions, and a last `gds` run on the final commit.
 - **`check` was red from `391910d` to `33ceae3`:** the lane matrix figure had not been redrawn after `uart_break`. The rest of those runs passed. Fixed in `6099c39`.
 

@@ -12,7 +12,7 @@ import random
 import cocotb
 from cocotb.triggers import ClockCycles, FallingEdge, with_timeout
 
-from test import reset, ROOT, oracle, CLOCK_HZ, GATES, IRQ
+from test import reset, ROOT, oracle, CLOCK_HZ, IRQ
 from i2c_bus import Controller, Target
 from chameleon import asm, host, serialbreak, wirebreak
 
@@ -150,7 +150,7 @@ async def bench(dut, senders, both=False):
     return b
 
 
-@cocotb.test(skip=GATES)  # long: gates.yaml runs it on the netlist
+@cocotb.test()
 async def chip_uart_break_transparent(dut):
     """Both directions at once, back to back, 2 % fast and 2 % slow: every byte
     arrives, and the wires decode the same on both sides of the chip."""
@@ -196,7 +196,7 @@ async def chip_uart_break_edit(dut):
     assert b.bytes_on(other, 'to receiver') == chatter
 
 
-@cocotb.test(skip=GATES)  # long: gates.yaml runs it on the netlist
+@cocotb.test()
 async def chip_uart_break_long_stop(dut):
     """A stop that is longer than the ring: flow control holds the sender, also
     one that sends 16 more bytes, and nothing is lost."""
@@ -319,7 +319,7 @@ async def chip_uart_break_with_i2c_break(dut):
     assert b.bytes_on(line, 'to receiver') == b'ls -rf /data\n'
 
 
-@cocotb.test(skip=GATES)  # long: gates.yaml runs it on the netlist
+@cocotb.test()
 async def chip_uart_break_random(dut):
     """Random bytes, breakpoints, edits of the queue, clock errors and a
     receiver that says stop at random times. A predictor written from the

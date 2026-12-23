@@ -64,7 +64,7 @@ Where a standard can be had, compare it with the programs that were written from
 
 ### 5. Before submitting
 
-Work through PLAN section 17. On the final commit: `test`, `check` and the `gds` workflow green, and the precheck passed. The `gds` workflow runs on manual dispatch and takes about 6 hours: 2 for the layout, then the gate-level tests one after another. GitHub stops a job after 6 hours, so mark a new long chip test `skip=GATES` and run it with the `gate level` workflow, which has one job per test. Check the Tiny Tapeout action tag again, because the shuttle can move it.
+Work through PLAN section 17. On the final commit: `test`, `check` and the `gds` workflow green, and the precheck passed. The `gds` workflow runs on manual dispatch and takes about 4 hours: 2 for the layout, then the gate-level tests of the frozen commit one after another. GitHub stops a job after 6 hours, so that list in `test/Makefile` stays as it is. Newer chip tests run on the netlist in the `gate level` workflow, which has one job per test. Check the Tiny Tapeout action tag again, because the shuttle can move it.
 
 ### 6. Nice to have
 
