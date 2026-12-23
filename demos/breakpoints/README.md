@@ -65,6 +65,8 @@ linux: the EEPROM says 'temp=91'
 linux: errors in dmesg: 0
 ```
 
+![The edited read on both sides of the chip: the sensor sends 21, the bus stands still for 3.5 ms, and Linux receives 91](../../docs/images/breakpoint.svg)
+
 ## GDB's view of a bus
 
 | In GDB | On the wire |

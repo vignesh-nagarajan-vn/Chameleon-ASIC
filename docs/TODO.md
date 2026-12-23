@@ -100,7 +100,8 @@ Covers the playground, the figures page and the blog post. The visual review was
 ## 6. Video
 
 - [x] [SCRIPT.md](../demos/video/SCRIPT.md) opens with the breakpoint demo.
-- [ ] A live split screen for the opening, Linux next to GDB, and a figure of the same transfer on both sides of the chip.
+- [x] A figure of the edited read on both sides of the chip (`docs/images/breakpoint.svg`).
+- [ ] A live split screen for the opening, Linux next to GDB.
 - [ ] Owner: record the voice, planned for Dec 23 or 24, and hand over the files. One file per section.
 - [ ] Render the pictures, cut to the voice, add captions, and put the whole video together.
 - [ ] Owner: watch it and approve. Then publish and link it.

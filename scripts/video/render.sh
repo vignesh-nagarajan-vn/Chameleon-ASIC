@@ -27,7 +27,7 @@ part() {
     playground) node scripts/video/playground.cjs "$out" ${PLAYGROUND_URL:-} ;;
     die) python3 scripts/render_gds.py "${GDS:?set GDS to a .gds file}" "$out/die.png" "${LYP:-}" 3840 ;;
     figures)
-      for name in chameleon-block lane engine judges verification timeline trace-usb trace-can trace-i2c; do
+      for name in breakpoint chameleon-block lane engine judges verification timeline trace-usb trace-can trace-i2c; do
         node scripts/video/still.cjs "docs/images/$name.svg" "$out/$name.png"
       done ;;
     *) echo "unknown part $1" >&2; return 1 ;;

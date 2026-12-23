@@ -27,7 +27,7 @@ Everything lands in `demos/video/out/`, which git ignores. The terminal clips ar
 | Shot | Asset | Seconds |
 |---|---|---|
 | Linux on the left, GDB on the right. Stop on `Value = 21`, then on `temp1_input = 91000` | `h5.webm` | 28 |
-| The same transfer on both sides of the chip: 21 on one, 91 on the other | figure, to be made | 7 |
+| The same transfer on both sides of the chip: 21 on one, 91 on the other | `breakpoint.png` | 7 |
 | Title card: Chameleon | `chameleon-block.png`, zoomed out | 5 |
 
 ## 2. How it can do that (0:40 to 1:10)

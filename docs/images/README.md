@@ -38,6 +38,10 @@ F2 and F4 illustrate the accepted ISA v1.4 specification. The layout and traces 
 
 [Capture and replay](trace-replay.svg) comes from [chip_capture_replay](../../test/test_capture_replay_chip.py). [replay.py](../../scripts/figures/replay.py) reads the test's VCD dump and lets sigrok's `uart` decode the recorded and the replayed pin separately. To make the dump, run the test in a copy of `test/` with `make FST= COCOTB_TEST_MODULES=test_capture_replay_chip`; Icarus then writes `tb.fst` as VCD.
 
+## Breakpoint demo
+
+[Both sides of the edited read](breakpoint.svg) comes from the pins recorded in [demos/breakpoints](../../demos/breakpoints/README.md). [breakpoint.py](../../scripts/figures/breakpoint.py) decodes the bytes from the edges. `python scripts/figures/breakpoint.py demos/breakpoints/build/lines.txt` takes a new recording; without an argument it redraws from the committed `breakpoint.json`.
+
 ## Reports and history
 
 [charts.py](../../scripts/figures/charts.py) reads each source directly.

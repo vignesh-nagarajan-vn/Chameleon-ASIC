@@ -1,0 +1,26 @@
+<svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" viewBox="0 0 800 330" font-family="Arial, sans-serif" fill="#172d46">
+<title>One read, seen from both sides of the chip</title><rect width="800" height="330" fill="white"/>
+<text x="24" y="34" text-anchor="start" fill="#172d46" font-size="22" font-weight="bold">One read, seen from both sides of the chip</text>
+<text x="24" y="58" text-anchor="start" fill="#46596d" font-size="15" font-weight="normal">Recorded in demos/breakpoints   ·   RTL in simulation   ·   Linux reads the sensor, GDB holds the bus</text>
+<rect x="420.031" y="78" width="39.6861" height="206" fill="#fbeee4"/>
+<text x="439.87369123995325" y="300" text-anchor="middle" fill="#a04b11" font-size="13" font-weight="bold">3.5 ms</text>
+<rect x="631.726" y="78" width="39.6861" height="206" fill="#fbeee4"/>
+<text x="651.5686994681486" y="300" text-anchor="middle" fill="#a04b11" font-size="13" font-weight="bold">2.8 ms</text>
+<text x="24" y="133" text-anchor="start" fill="#255aa1" font-size="15" font-weight="bold">Linux</text>
+<text x="124" y="118" text-anchor="end" fill="#172d46" font-size="13" font-weight="normal">SCL</text>
+<path d="M136 104H148.2V122H152.8V104H157.4V122H162.0V104H166.6V122H171.2V104H175.8V122H180.4V104H185.0V122H189.6V104H194.2V122H198.8V104H203.5V122H208.0V104H212.7V122H217.2V104H221.9V122H332.7V104H337.3V122H460.1V104H464.7V122H469.3V104H473.9V122H478.5V104H483.1V122H487.7V104H492.3V122H496.9V104H501.5V122H506.1V104H510.7V122H515.3V104H519.9V122H524.5V104H529.1V122H533.7V104H538.3V122H671.8V104H676.4V122H681.0V104H685.6V122H690.2V104H694.8V122H699.4V104H704.0V122H708.6V104H713.2V122H717.8V104H722.4V122H727.0V104H731.6V122H736.2V104H740.8V122H745.4V104H750.0V122H761.3V104H776" stroke="#172d46" stroke-width="1.4" fill="none"/>
+<text x="124" y="148" text-anchor="end" fill="#172d46" font-size="13" font-weight="normal">SDA</text>
+<path d="M136 134H143.6V152H148.2V134H157.4V152H175.8V134H185.0V152H212.7V134H332.4V152H337.7V134H459.7V152H465.3V134H474.5V152H483.7V134H502.1V152H511.3V134H529.1V152H538.3V134H671.4V152H741.3V134H750.0V152H765.9V134H776" stroke="#172d46" stroke-width="1.4" fill="none"/>
+<text x="242.74044217605953" y="172" text-anchor="middle" fill="#255aa1" font-size="13" font-weight="bold">0x48, read</text>
+<text x="496.89961601755346" y="172" text-anchor="middle" fill="#a04b11" font-size="17" font-weight="bold">91</text>
+<text x="708.5946242457487" y="172" text-anchor="middle" fill="#255aa1" font-size="13" font-weight="bold">0</text>
+<text x="24" y="237" text-anchor="start" fill="#007666" font-size="15" font-weight="bold">Sensor</text>
+<text x="124" y="222" text-anchor="end" fill="#172d46" font-size="13" font-weight="normal">SCL</text>
+<path d="M136 226H227.5V208H237.5V226H243.4V208H248.5V226H253.8V208H258.9V226H264.2V208H269.3V226H274.5V208H279.7V226H284.9V208H290.0V226H295.3V208H300.4V226H305.7V208H310.8V226H316.1V208H321.2V226H326.4V208H331.6V226H342.7V208H347.8V226H353.0V208H358.1V226H363.3V208H368.4V226H373.6V208H378.8V226H383.9V208H389.1V226H394.3V208H399.4V226H404.6V208H409.7V226H414.9V208H420.0V226H543.9V208H549.0V226H554.4V208H559.5V226H564.7V208H569.8V226H575.0V208H580.1V226H585.3V208H590.4V226H595.6V208H600.8V226H605.9V208H611.1V226H616.3V208H621.4V226H626.6V208H631.7V226H755.5V208H760.6V226H771.0V208H776" stroke="#172d46" stroke-width="1.4" fill="none"/>
+<text x="124" y="252" text-anchor="end" fill="#172d46" font-size="13" font-weight="normal">SDA</text>
+<path d="M136 238H232.5V256H238.5V238H248.9V256H269.7V238H280.0V256H311.2V238H321.2V256H368.5V238H378.8V256H389.1V238H399.4V256H409.7V238H539.0V256H631.7V238H766.2V256H776.0V238H776" stroke="#172d46" stroke-width="1.4" fill="none"/>
+<text x="284.9145937179518" y="276" text-anchor="middle" fill="#007666" font-size="13" font-weight="bold">0x48, read</text>
+<text x="443.2622767058599" y="276" text-anchor="middle" fill="#a04b11" font-size="17" font-weight="bold">21</text>
+<text x="654.9191251878176" y="276" text-anchor="middle" fill="#007666" font-size="13" font-weight="bold">0</text>
+<text x="136" y="320" text-anchor="start" fill="#46596d" font-size="13" font-weight="normal">Shaded: GDB has the bus. Both clocks are low, and both sides wait.</text>
+</svg>

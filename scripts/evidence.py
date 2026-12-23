@@ -121,10 +121,11 @@ def fetch():
     for run in runs('demos.yaml'):
         linux, gdb = artifact(run['id'], 'demo-linux'), artifact(run['id'], 'demo-gdb')
         ping = artifact(run['id'], 'demo-ping')
-        if not (linux and gdb and ping):
+        wires = artifact(run['id'], 'demo-breakpoints')
+        if not (linux and gdb and ping and wires):
             continue
         h1, h2 = linux.read('h1.txt').decode(), gdb.read('h2.txt').decode()
-        h4 = ping.read('h4.txt').decode()
+        h4, h5 = ping.read('h4.txt').decode(), wires.read('h5.txt').decode()
         out['demos'] = {
             **head(run),
             'kernel': re.search(r'Manufacturer: Linux (\S+) uhci_hcd', h1)[1],
@@ -133,7 +134,11 @@ def fetch():
             'gdb': re.search(r'^run\.sh: (PASS|FAIL)', h2, re.M)[1],
             'ping_kernel': re.search(r'^Linux (\S+)$', h4, re.M)[1],
             'pings': [[int(n) for n in m] for m in re.findall(
-                r'^(\d+) packets transmitted, (\d+) received', h4, re.M)]}
+                r'^(\d+) packets transmitted, (\d+) received', h4, re.M)],
+            'wire_checks': [len(re.findall(rf'^{w} ', h5, re.M)) for w in ('ok  ', 'FAIL')],
+            'wire_kernel': re.search(r'^linux: Linux (\S+)', h5, re.M)[1],
+            'wire_temps': [int(t) // 1000 for t in re.findall(
+                r'temp1_input = (\d+)', h5)]}
         break
     lockstep = []
     for run in runs('lockstep.yaml'):
@@ -253,6 +258,16 @@ def rows(ci):
 
     demo = ci.get('demos')
     seen = link(demo) + ', ' if demo else ''
+    if demo and 'wire_checks' in demo:
+        ok, bad = demo['wire_checks']
+        judges.append((
+            'GDB stops an I2C bus between Linux and its devices, and changes a byte',
+            f"Linux {demo['wire_kernel']} with its own drivers reads "
+            f"{', '.join(map(str, demo['wire_temps']))} degrees from a sensor that sends 21 each "
+            f'time; {ok} of {ok + bad} checks pass, sigrok on both sides of the chip',
+            seen + '[demos/breakpoints](../demos/breakpoints/README.md)',
+            'RTL in simulation, against models of a sensor and an EEPROM. Virtio I2C has no '
+            'timeout; a controller that has one can give up while the bus is held'))
     judges.append((
         'Linux enumerates the chip as a USB keyboard',
         (f"Linux {demo['kernel']} in QEMU binds `usbhid` and reads the line the chip types: "

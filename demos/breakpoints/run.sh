@@ -69,6 +69,7 @@ echo lm75 0x48 > $a/new_device
 echo 24c02 0x50 > $a/new_device
 t=$(ls $a/*-0048/hwmon/hwmon*/temp1_input) || fail 'no sensor'
 e=$(ls $a/*-0050/eeprom) || fail 'no EEPROM'
+echo   # the BIOS leaves an unfinished line
 echo "linux: $(uname -sr), $(cat $a/name)"
 echo "linux: temp1_input = $(cat $t)"
 echo "linux: ready"
