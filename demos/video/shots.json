@@ -3,7 +3,7 @@
   "sections": [
     [{"file": "h5.webm", "seconds": 28}, {"file": "wire.webm", "seconds": 9, "end": true}, {"file": "chameleon-block.png", "seconds": 4}],
     [{"file": "chameleon-block.png", "seconds": 18}, {"file": "lane.png", "seconds": 12}],
-    [{"file": "playground-uart.webm", "seconds": 7, "end": true}, {"file": "playground-i2c.webm", "seconds": 7, "end": true}, {"file": "trace-can.png", "seconds": 6}],
+    [{"file": "playground-uart.webm", "seconds": 4, "end": true}, {"file": "stop.webm", "seconds": 10, "end": true}, {"file": "trace-can.png", "seconds": 6}],
     [{"file": "h1.webm", "seconds": 10, "end": true}, {"file": "h4.webm", "seconds": 8, "end": true}, {"file": "h2.webm", "seconds": 12, "end": true}],
     [{"file": "verification.png", "seconds": 20}, {"file": "page-ailog.webm", "seconds": 20, "end": true}],
     [{"file": "page-prereg.webm", "seconds": 12, "end": true}, {"file": "sealed.png", "seconds": 13}],

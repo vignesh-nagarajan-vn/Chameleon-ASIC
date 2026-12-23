@@ -49,11 +49,11 @@ This cuts `demos/video/out/chameleon.mp4` and its captions (`chameleon.srt`). Th
 
 ## 3. One chip, many protocols (1:10 to 1:30)
 
-> That is why the programs are short. CAN is thirteen words. JTAG is three. Here is the actual hardware description, compiled to JavaScript and running in a browser. These are the chip's real pins, cycle by cycle. You can open this page and try it.
+> That is why the programs are short. CAN is thirteen words. JTAG is three. Here is the actual hardware description, compiled to JavaScript and running in a browser. These are the chip's real pins, cycle by cycle. You can open this page and stop the bus yourself.
 
 | Shot | Asset | Seconds |
 |---|---|---|
-| Playground, UART then I2C | `playground-uart.webm`, `playground-i2c.webm` | 14 |
+| Playground: UART, then a visitor stops the bus | `playground-uart.webm`, `stop.webm` | 14 |
 | CAN trace with the sigrok labels | `trace-can.png` | 6 |
 
 ## 4. Judges I did not write (1:30 to 2:00)
