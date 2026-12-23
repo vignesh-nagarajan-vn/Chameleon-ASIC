@@ -49,7 +49,7 @@ This cuts `demos/video/out/chameleon.mp4` and its captions (`chameleon.srt`). Th
 
 ## 3. One chip, many protocols (1:10 to 1:38)
 
-> That is why the programs are short. CAN is thirteen words. JTAG is three. A breakpoint on a serial line is ninety-seven. Here a laptop types: delete everything. The command waits in the chip. I change three letters, and the server lists the files instead. This is the actual hardware description, compiled to JavaScript, in a browser. Open the page and stop it yourself. It even works in the cable of a USB keyboard. There I catch the Enter key, and turn it into Control C.
+> That is why the programs are short. CAN is thirteen words. JTAG is three. A breakpoint on a serial line is ninety-eight. Here a laptop types: delete everything. The command waits in the chip. I change three letters, and the server lists the files instead. This is the actual hardware description, compiled to JavaScript, in a browser. Open the page and stop it yourself. It even works in the cable of a USB keyboard. There I catch the Enter key, and turn it into Control C.
 
 | Shot | Asset | Seconds |
 |---|---|---|
@@ -69,7 +69,7 @@ This cuts `demos/video/out/chameleon.mp4` and its captions (`chameleon.srt`). Th
 
 ## 5. Agents that check each other (2:08 to 2:48)
 
-> AI agents wrote the code. That is allowed, and it is also a problem: who checks the AI? I split them. One agent wrote the hardware. A second agent wrote a model of the same chip from the specification, and it was never allowed to read the hardware. Then we compare the two on every clock, for millions of clocks **(n)**. When they disagree, someone is wrong, and it goes in a log. It has happened about fifty times **(n)**. Once, the hardware sent a broken checksum, and the model caught it. Then a third agent read only the protocol standards and tested the programs again. It found eleven mistakes **(n)**, one of them in a program that Linux had been happy with. All of it is in the repository.
+> AI agents wrote the code. That is allowed, and it is also a problem: who checks the AI? I split them. One agent wrote the hardware. A second agent wrote a model of the same chip from the specification, and it was never allowed to read the hardware. Then we compare the two on every clock, for millions of clocks **(n)**. When they disagree, someone is wrong, and it goes in a log. It has happened about fifty times **(n)**. Once, the hardware sent a broken checksum, and the model caught it. Then a third agent, which had not seen the programs, tested them again. It found eleven mistakes **(n)**, one of them in a program that Linux had been happy with. All of it is in the repository.
 
 | Shot | Asset | Seconds |
 |---|---|---|
@@ -78,14 +78,13 @@ This cuts `demos/video/out/chameleon.mp4` and its captions (`chameleon.srt`). Th
 
 ## 6. The sealed list (2:48 to 3:13)
 
-> The last question is whether I picked easy protocols. So I did not pick. A script chose thirty-seven of them by fixed rules, and I published only the fingerprint of the list. Then the hardware was frozen. Then the list was opened, and the programs were written. All thirty-seven pass **(n)**. Then a second reader tested every one of them again, and found fifteen more faults **(n)**. They are fixed, and they are all on record, because that is the point of having one.
+> The last question is whether I picked easy protocols. So I did not pick. From a catalogue of a hundred and thirty, fixed rules left thirty-seven. I published only the fingerprint of that list, and the hardware was frozen. Then the list was opened, and the programs were written. All thirty-seven pass **(n)**. A second reader tested every one of them again, and found fifteen more faults **(n)**. They are fixed, and they are all on record.
 
 The count comes from `docs/prereg.md` section 6 and the faults from `docs/firmware-verification.md`, third and fourth rounds (FV-12 to FV-26). All fifteen are fixed since 2026-12-23, and the count includes the fixes.
 
 | Shot | Asset | Seconds |
 |---|---|---|
-| The hash in `docs/prereg.md`, then the freeze tag, then the opening commit | screen capture of GitHub | 12 |
-| The results | `docs/images/sealed.svg`, then a scroll through `docs/prereg.md` section 6 | 13 |
+| The page: 130 names, the rules strike them out one after another, 37 are sealed, then each one passes | `exam.webm` | 25 |
 
 ## 7. The layout (3:13 to 3:33)
 

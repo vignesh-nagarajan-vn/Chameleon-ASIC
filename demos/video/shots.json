@@ -6,7 +6,7 @@
     [{"file": "trace-can.png", "seconds": 5}, {"file": "line.webm", "seconds": 16, "end": true}, {"file": "usb.png", "seconds": 7}],
     [{"file": "h1.webm", "seconds": 10, "end": true}, {"file": "h4.webm", "seconds": 8, "end": true}, {"file": "h2.webm", "seconds": 12, "end": true}],
     [{"file": "verification.png", "seconds": 20}, {"file": "page-ailog.webm", "seconds": 20, "end": true}],
-    [{"file": "page-prereg.webm", "seconds": 12, "end": true}, {"file": "sealed.png", "seconds": 13}],
+    [{"file": "exam.webm", "seconds": 25}],
     [{"file": "die.png", "seconds": 20, "zoom": [0.0, 1.0]}],
     [{"file": "quickstart.webm", "seconds": 8, "end": true}, {"file": "page-evidence.webm", "seconds": 12, "end": true}]
   ]
