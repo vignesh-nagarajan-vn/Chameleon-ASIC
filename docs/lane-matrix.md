@@ -6,7 +6,7 @@ Each row is one program in [programs/](../programs/). The instructions come from
 assembled words. The register values come from the host writes of its chip tests.
 An empty row is a program that uses no lane: the engine does all the work.
 
-14 of 95 programs use a lane.
+14 of 96 programs use a lane.
 
 ![Lane features used by each program that has a lane](images/lane-matrix.svg)
 
@@ -44,6 +44,7 @@ An empty row is a program that uses no lane: the engine does all the work.
 | [em4305](../programs/em4305/) | `em4305_carrier` |  |  |  |  |  |  |  |  |  |  |  |  |
 | [em4305](../programs/em4305/) | `em4305_reader` |  |  |  |  |  |  |  |  |  |  |  |  |
 | [em4305](../programs/em4305/) | `em4305_tag` |  |  |  |  |  |  |  |  |  |  |  |  |
+| [i2c_break](../programs/i2c_break/) | `i2c_break` |  |  |  |  |  |  |  |  |  |  |  |  |
 | [i2c_controller](../programs/i2c_controller/) | `i2c_controller` |  |  |  |  |  |  |  |  |  |  |  |  |
 | [i2c_controller](../programs/i2c_controller/) | `i2c_transfer` |  |  |  |  |  |  |  |  |  |  |  |  |
 | [i2c_target](../programs/i2c_target/) | `i2c_target` |  |  |  |  |  |  |  |  |  |  |  |  |
