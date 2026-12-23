@@ -6,6 +6,8 @@ name: demos
 #   H2: OpenOCD and GDB load, break and step a RISC-V core through the chip
 #       (demos/jtag-gdb).
 #   H4: the Linux network stack pings the chip over 10BASE-T (demos/ping).
+#   H5: GDB stops an I2C bus between Linux and its devices, changes a byte and
+#       lets it go on (demos/breakpoints).
 # Each job runs the demo's own launcher, which fails unless the outside
 # program saw the exact result, and keeps the transcript.
 on:
@@ -21,6 +23,8 @@ on:
       - demos/usb/**
       - demos/jtag-gdb/**
       - demos/ping/**
+      - demos/breakpoints/**
+      - programs/i2c_break/**
       - programs/ping/**
       - programs/jtag/**
       - tools/chameleon/**
@@ -114,3 +118,31 @@ jobs:
             h4.txt
             demos/ping/build/*.log
             demos/ping/build/ping.pcap
+
+  breakpoints:
+    name: GDB stops an I2C bus under Linux
+    runs-on: ubuntu-26.04
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v7
+      - name: Install QEMU, GDB, BusyBox, Verilator and sigrok's decoders
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y --no-install-recommends \
+            qemu-system-x86 gdb busybox-static zstd cpio verilator g++ make python3-venv
+          python3 -m venv "$HOME/venv"
+          "$HOME/venv/bin/pip" install -q $(grep -o '^pysigrok[^ ]*' test/requirements.txt)
+      - name: Run the demo
+        run: PYTHON="$HOME/venv/bin/python" bash demos/breakpoints/run.sh | tee h5.txt
+      - name: Show the transcript
+        if: always()
+        run: |
+          { echo '```text'; grep -v '^build:' h5.txt; echo '```'; } >> "$GITHUB_STEP_SUMMARY"
+      - uses: actions/upload-artifact@v7
+        if: always()
+        with:
+          name: demo-breakpoints
+          path: |
+            h5.txt
+            demos/breakpoints/build/*.log
+            demos/breakpoints/build/*.txt

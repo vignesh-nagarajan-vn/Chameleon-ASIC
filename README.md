@@ -66,8 +66,9 @@ The project rests on three things:
   <img src="docs/images/chameleon-block.svg" width="900" alt="Block diagram: the host MCU talks SPI to the host interface, which loads the shared program SRAM and feeds four engines that share one pipeline. The engines drive two lanes that do CRC, stuffing, line coding and clock recovery, and a crossbar routes engine pins and lane lines to 19 chip pins.">
 </p>
 
-## Four demos
+## Five demos
 
+- **GDB stops a live bus.** Chameleon sits on the I2C wires between Linux and a temperature sensor. A watchpoint in stock GDB freezes the read on the wire, changes 21 to 91 and lets it go on. Linux reports 91 degrees and no error ([demos/breakpoints](demos/breakpoints/README.md)).
 - **Linux enumerates Chameleon as a USB keyboard.** Ubuntu in QEMU, through a usbredir bridge to the simulated chip, binds `usbhid` and reads a line the chip types. Linux picks every control request itself ([demos/usb](demos/usb/README.md)).
 - **GDB debugs a RISC-V core through Chameleon's JTAG.** OpenOCD drives a simulated Hazard3 core, and one of Chameleon's engines generates every JTAG clock. GDB loads, breaks and single-steps ([demos/jtag-gdb](demos/jtag-gdb/README.md)).
 - **Linux pings the chip over 10BASE-T.** Two programs on the chip answer ARP and ping with no host involved. The Linux network stack checks the answers: 500 of 500 in a flood, and packets up to 1,500 bytes ([demos/ping](demos/ping/README.md)).

@@ -6,7 +6,7 @@ Fixed limits: `hw/` and `src/` stay at `rtl-freeze-2`. There is no physical hard
 
 ## 1. The One Memorable Idea: Breakpoints for Wires
 
-**Status: proposed. Feasibility is not proven yet. The spike below decides.**
+**Status: works in simulation since 2026-12-22 (D-44, provisional).** [Demo](../demos/breakpoints/README.md), [program](../programs/i2c_break/README.md), [explainer](explainers/18-breakpoints-for-wires.md).
 
 Put Chameleon in the middle of a live bus between two devices. Set a breakpoint on a bus address or value. When the traffic hits it, the chip freezes the bus, the user inspects and edits the transfer, and then lets it continue. Neither device knows. The interface is plain, unmodified GDB: device registers appear as memory, and a watchpoint means "stop when the wire touches this register".
 
@@ -27,16 +27,19 @@ Known so far:
 
 Still to check:
 
-- [ ] **Spike, first task, one day at most.** An I2C proxy on the RTL: upstream target, downstream controller, any address. The present target answers one fixed address and sends its ACK by itself; the proxy must hold SCL until the real device has answered. Pass: a write, a read and a repeated START go through unchanged, and one read is frozen, edited and continued.
+- [x] **Spike, passed on the RTL on 2026-12-22.** An I2C proxy on the RTL: upstream target, downstream controller, any address. The present target answers one fixed address and sends its ACK by itself; the proxy must hold SCL until the real device has answered. Pass: a write, a read and a repeated START go through unchanged, and one read is frozen, edited and continued.
 - [ ] Search the source code of other entries, not only READMEs, before calling it unique in public. Repeat it just before submission.
-- [ ] How long real controllers accept a frozen clock. SMBus has a timeout, and some I2C controllers do not support stretching. Write down the limit.
+- [x] The limit is written down: SMBus allows a timeout after 25 ms, and some I2C controllers do not support stretching. Not measured on real controllers.
 
 Then build:
 
-- [ ] Address, value and direction breakpoints in firmware; continue, step one byte, edit.
-- [ ] A GDB remote stub on the host side.
-- [ ] A chip test with sigrok on both sides of the chip, a check that must fail, and a gate-level run.
-- [ ] CI job, README, explainer, decision log entry.
+- [x] Breakpoints on device, register, byte and direction in firmware; continue, step one byte, edit. A value condition runs in GDB, not on the chip.
+- [x] A GDB remote stub on the host side.
+- [x] Chip tests with sigrok on both sides of the chip, and a control run that must fail.
+- [ ] A gate-level run (`gates.yaml`).
+- [ ] Tests by a second session that has not opened the program.
+- [x] CI job, README, explainer, decision log entry.
+- [ ] A row in `docs/evidence.md` from the CI run (`scripts/evidence.py`), and a recording for the video.
 - [ ] Stretch goal: the same on SWD (WAIT) or USB (NAK).
 
 **Fallback if the spike fails:** lead with sniff and rewrite in transit, extended to a bus with a checksum that the chip repairs on the fly.
@@ -46,11 +49,11 @@ Then build:
 One script that connects the chip's RTL to parts and software we did not write. It replaces the FPGA bench as far as a simulation can.
 
 - [ ] One command, `scripts/bench.py` (name open), with a wiring file: which part sits on which pin.
-- [ ] Real software at one end. Candidates, none tried yet: the Linux I2C drivers in QEMU through a virtual I2C device, and compiled AVR firmware in simavr. Hazard3 from `demos/jtag-gdb` is already here.
+- [ ] Real software at one end. The Linux I2C drivers in QEMU work (`demos/breakpoints/vhost_i2c.py`). Not tried yet: compiled AVR firmware in simavr. Hazard3 from `demos/jtag-gdb` is already here.
 - [ ] Device models at the other end from vendors or open-source projects, if their licenses allow it. Not our own models.
 - [ ] Wires that behave badly: separate clocks per device, clock error, edge jitter, slow open-drain edges, glitches.
 - [ ] A log per run, and a page that says what a bench in simulation does not prove.
-- [ ] First use: the breakpoint demo of section 1.
+- [x] First use: the breakpoint demo of section 1, with Linux in QEMU on a virtio I2C adapter. Its sensor and EEPROM are still our own models.
 
 ## 3. Fix the Ten Open Faults
 

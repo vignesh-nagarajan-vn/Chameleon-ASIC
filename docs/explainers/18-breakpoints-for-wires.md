@@ -1,0 +1,46 @@
+# 18. Breakpoints for Wires
+
+**What it shows.** Linux reads a temperature sensor. GDB stops that read in
+the middle, on the wire, changes 21 to 91 and lets it go on. Linux reports 91
+degrees and no error. The chip was in between the whole time.
+
+**Why it is allowed.** On an I2C bus every device may hold the clock line low
+to say "wait". Slow devices do it all the time. The chip uses it on purpose:
+it plays a slow device towards Linux and a slow controller towards the sensor.
+Both wait, and neither knows why.
+
+**What the chip does with each byte.**
+
+1. It takes a byte from one side and holds that side's clock.
+2. It compares the byte's address with the breakpoints.
+3. If one matches, it raises the interrupt and waits for the host.
+4. It sends the byte, perhaps changed, to the other side.
+5. It brings the answer (the acknowledge bit) back and releases the clock.
+
+So an acknowledge is always the device's own. The chip never makes one up.
+
+**A breakpoint is code.** There is no breakpoint hardware on the chip. The
+program has four gaps of four instructions. The host writes a comparison into
+a gap while the bus runs. It writes the first instruction last, so a
+half-written breakpoint can never run.
+
+**Why GDB.** Everybody who debugs hardware knows it, and nobody has to learn a
+new tool. GDB thinks it talks to a processor. Device registers look like
+memory, and a watchpoint means "stop when this register is on the wire".
+
+**The bug worth knowing.** After a transfer ends, the chip has to end it on
+the second bus as well, which takes three waits. Linux may start the next
+transfer before that is done. The first version missed the first bit then. Now
+the chip watches the first bus during those waits and holds its clock the
+moment it moves.
+
+**What it does not show.** It is a simulation with ideal wires. A person needs
+seconds to type a command, and some real controllers give up after 25 ms.
+
+**Words to use.** "It freezes the bus with the bus's own rule for waiting."
+Not "it hacks the bus", and not "no controller will notice": some have a
+timeout.
+
+Files: [programs/i2c_break](../../programs/i2c_break/README.md),
+[demos/breakpoints](../../demos/breakpoints/README.md),
+[test_i2c_break_chip.py](../../test/test_i2c_break_chip.py).

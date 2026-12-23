@@ -914,6 +914,7 @@ For any Claude Code session working in this repo.
 | D-41 | **A fourth headline demo, H4: Linux pings the chip over 10BASE-T** (`demos/ping`). Firmware on two engines answers ARP and ICMP echo with no host involved; the Linux network stack judges through a TAP device. In CI with H1 and H2 | Provisional | 2026-12-22 | Owner away. One more outside judge that was never told about the chip, and the first protocol above the link layer. Firmware only, after `rtl-freeze-2`. The line in the demo is ideal, and says so |
 | D-42 | **Bug B-03 stays in the chip and in the spec.** A read of eight reserved addresses returns `HOST_STATUS` instead of 0. The spec documents it, the proof carries it as its one listed exception, and `hw/` stays at `rtl-freeze-2` | Provisional | 2026-12-22 | Owner away. The read has no side effect and nothing uses the addresses. A fix would mean a third freeze, a new layout and new sign-off runs for a cosmetic gain |
 | D-43 | **The sealed list is worked in parallel.** The first session keeps numbers 1 to 4 and merges; eight more take 5 to 37, dealt in list order (worker 1: 5, 13, 21, 29, 37; worker 2: 6, 14, 22, 30; and so on), each on its own machine and branch. Passing is still decided by `scripts/blind_score.py` from CI runs on `main` | Provisional | 2026-12-22 | The owner asked for more agents and a finish the same day. Dealing in order keeps anyone from picking the easy ones; nothing is dropped for lack of time |
+| D-44 | **The memorable idea is "Breakpoints for Wires", and it leads the write-up, website and video.** `programs/i2c_break` puts one engine between an I2C controller and its devices and freezes a matching byte with clock stretching; `demos/breakpoints` gives it to a stock GDB while Linux uses the bus. It becomes headline demo H5 | Provisional | 2026-12-22 | The owner asked for one idea that no other entry has and agreed to lead with the 21-to-91 demo. The spike passed the criteria in TODO section 1 the same day. Firmware and host software only, no change to `hw/` or `src/`. Before it is called unique in public, the search of other entries is repeated |
 
 ---
 
@@ -936,7 +937,9 @@ What Claude Code cannot do: test real silicon or physical boards, make the judgm
 
 ## 16. Status
 
-**Final to-do, 2026-12-22, night.** What is left until submission is in [TODO.md](TODO.md): a proposed headline demo (breakpoints on a live bus, not yet proven feasible), a simulated bench, the ten open faults, a shorter write-up, the website and the video. No code changed in this session.
+**Breakpoints on a live bus work (H5, D-44, provisional), 2026-12-22, night.** Stock GDB freezes an I2C read between a Linux guest and a sensor model on the RTL, changes 21 to 91 and continues; Linux reports 91 and no error, and sigrok sees 21 on one side of the chip and 91 on the other. Program, four chip tests, demo, CI job and [explainer 18](explainers/18-breakpoints-for-wires.md) are in. Open: gate level, a second reader's tests, the write-up, the website and the video. The ten faults are in a parallel session. No change to `hw/` or `src/`.
+
+**Final to-do, 2026-12-22, night.** What is left until submission is in [TODO.md](TODO.md): a headline demo (breakpoints on a live bus), a simulated bench, the ten open faults, a shorter write-up, the website and the video. No code changed in this session.
 
 **Sealed list, opened 2026-12-22.** The hash matches, the order re-derives from the salt and the classes cover all 130 decoders. The 37 protocols are attempted in list order. The current count is in [prereg.md](prereg.md) section 6, written by `scripts/blind_score.py` from CI results. No change to `hw/` or `src/`.
 
