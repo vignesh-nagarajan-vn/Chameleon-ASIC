@@ -6,7 +6,7 @@ Each row is one program in [programs/](../programs/). The instructions come from
 assembled words. The register values come from the host writes of its chip tests.
 An empty row is a program that uses no lane: the engine does all the work.
 
-14 of 96 programs use a lane.
+14 of 97 programs use a lane.
 
 ![Lane features used by each program that has a lane](images/lane-matrix.svg)
 
@@ -98,6 +98,7 @@ An empty row is a program that uses no lane: the engine does all the work.
 | [tdm_audio](../programs/tdm_audio/) | `tdm_target` |  |  |  |  |  |  |  |  |  |  |  |  |
 | [tlc5620](../programs/tlc5620/) | `tlc5620_controller` |  |  |  |  |  |  |  |  |  |  |  |  |
 | [tlc5620](../programs/tlc5620/) | `tlc5620_dac` |  |  |  |  |  |  |  |  |  |  |  |  |
+| [uart_break](../programs/uart_break/) | `uart_break` |  |  |  |  |  |  |  |  |  |  |  |  |
 | [uart_rx](../programs/uart_rx/) | `uart_rx` |  |  |  |  |  |  |  |  |  |  |  |  |
 | [uart_tx](../programs/uart_tx/) | `uart_tx` |  |  |  |  |  |  |  |  |  |  |  |  |
 | [usb_ls](../programs/usb_ls/) | `usb_ls_packets` | 0 | TX | NRZI | yes | 6 ones | 5, 16 | A, B |  |  | SE0, idle |  |  |

@@ -22,6 +22,7 @@ Everything here is simulation. A chip test runs the generated Verilog with the S
 | ARP and ping over 10BASE-T | Answers requests on its own, up to 1,500-byte packets | `ping_answer` (165), `ping_send` (52) | The Linux network stack and `ping`; scapy recomputes each checksum | After the second freeze |
 | Capture and replay | 8 pins in, 8 pins out | `capture` (12), `replay` (14) | sigrok `uart` reads the original line, the stored samples and the replay identically | v1.4 |
 | I2C breakpoints | Sits between a controller and its devices; stops on a byte, shows it, changes it | `i2c_break` (196) | sigrok `i2c` on both sides of the chip; the Linux `lm75` and `at24` drivers and GDB | After the second freeze |
+| Serial breakpoints | Sits in a serial line with flow control; stops before a byte, shows the bytes queued behind it, changes them | `uart_break` (97, plus a ring of 64) | sigrok `uart` on both sides of the chip; two Linux machines and GDB | After the second freeze |
 
 The programs are short because the lanes and the ALU do most of the work.
 
