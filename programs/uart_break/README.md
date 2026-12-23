@@ -6,7 +6,7 @@ When a byte matches a breakpoint, the line to the receiver rests. The host
 reads the byte and what is queued behind it, may change any of it, and lets
 the line go on.
 
-Two engines, 97 words plus a ring of 64 bytes, no lane.
+Two engines, 98 words plus a ring of 64 bytes, no lane.
 `tools/chameleon/serialbreak.py` is the host side.
 
 | Engine | Starts at | Does |
