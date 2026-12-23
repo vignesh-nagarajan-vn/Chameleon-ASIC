@@ -70,7 +70,7 @@ Done in a first version on Dec 22: about 3,500 words (was 6,800), 6 figures (was
 
 - [ ] Owner: read it, and change what does not sound like you.
 - [ ] When the ten faults are fixed: update sections 2 and 9 there, and the same line in `README.md` and `limitations.md`.
-- [ ] Shorten `README.md` the same way.
+- [x] Shorten `README.md` the same way (1,800 to 960 words, opens with the recorded breakpoint).
 
 ## 5. Website
 
@@ -78,7 +78,8 @@ Covers the playground, the figures page and the blog post. The playground was re
 
 - [ ] One theme for all pages (done for the playground, the figures page only in its colors): an instrument for looking at wires. Waveforms are the main visual element.
 - [x] Hero: an animated bus that runs, hits a breakpoint, freezes, changes a value and continues. Use recorded chip data, not a drawing.
-- [ ] Let the visitor set the breakpoint and edit the byte, on the Hardcaml chip in the browser. Runs take seconds today, so check the speed first.
+- [x] Let the visitor stop the bus and edit the byte, on the Hardcaml chip in the browser (**Stop it yourself**). The page was too slow for it, so the chip now comes from a small Hardcaml backend that prints JavaScript ([playground](../playground/README.md)).
+- [ ] Let the visitor choose the breakpoint and the sensor's value too.
 - [x] Remove the generic look: fewer cards, badges and gradients; careful type, one accent color, real data.
 - [x] Animation only where it explains something. Respect reduced-motion settings.
 - [ ] Clean and precise, for hardware engineers. Do not copy Jane Street's logo or branding.

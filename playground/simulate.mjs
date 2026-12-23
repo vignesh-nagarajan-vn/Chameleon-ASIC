@@ -1,17 +1,15 @@
-// Shared by the browser worker and Node. The only chip interface is tick(ui_in).
-import * as compiled from './chip.js';
-
-const createChip = compiled.default?.createChip ?? globalThis.createChip;
+// Shared by the browser worker and Node. The only chip interface is step(ui_in).
+import {createChip} from './chip.js';
 
 export function simulate(program, {bytes, pin, baud}, progress = () => {}) {
-  const {tick} = createChip();
+  const {step} = createChip();
   const {div, frames} = program.config[baud];
   const period = 8 * div / 256;
   const inputs = [], outputs = [];
   const hold = (ui, n) => {
     for (let c = 0; c < n; c++) {
       inputs.push(ui);
-      outputs.push(tick(ui)); // Sample uo_out after each clock.
+      outputs.push(step(ui) & 255); // Sample uo_out after each clock.
     }
   };
   function write(data) {

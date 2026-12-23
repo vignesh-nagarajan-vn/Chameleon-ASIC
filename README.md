@@ -17,7 +17,7 @@ Linux asks a temperature sensor for a reading. A watchpoint in GDB stops the bus
 
 Chameleon is a solo entry in the [Jane Street protocol emulator ASIC competition](https://blog.janestreet.com/protocol-emulator-asic-competition/): one reprogrammable chip, written in Hardcaml, laid out for Tiny Tapeout on IHP's 130 nm process at 60 MHz. Nothing is fabricated yet, so everything here is simulation or layout.
 
-**[Play with it in the browser](https://vigneshnagarajan.me/Chameleon-ASIC/)** · **[Read the write-up](docs/writeup.md)** · **[Check the claims](docs/evidence.md)**
+**[Stop the bus yourself, in the browser](https://vigneshnagarajan.me/Chameleon-ASIC/)** · **[Read the write-up](docs/writeup.md)** · **[Check the claims](docs/evidence.md)**
 
 ## Judge It in 60 Seconds
 
@@ -48,7 +48,7 @@ The first four are one command each, and [CI](https://github.com/vignesh-nagaraj
 | [Linux sees a USB keyboard](demos/usb/README.md) | Linux enumerates the chip, binds `usbhid` and reads the line it types |
 | [GDB debugs a RISC-V core](demos/jtag-gdb/README.md) | An engine makes every JTAG clock. GDB loads, breaks and single-steps |
 | [Linux pings the chip](demos/ping/README.md) | Two programs answer ARP and ping over 10BASE-T: 500 of 500 in a flood |
-| [The chip in a browser](https://vigneshnagarajan.me/Chameleon-ASIC/) | The same Hardcaml source, compiled to JavaScript |
+| [The chip in a browser](https://vigneshnagarajan.me/Chameleon-ASIC/) | The same Hardcaml source, compiled to JavaScript. Stop a bus and change the byte yourself |
 
 ## How It Works
 

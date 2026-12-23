@@ -208,7 +208,7 @@ function invalid(input, message) {
 function run() {
   const values = settings();
   if (!values) return;
-  status('Starting Cyclesim');
+  status('Starting the chip');
   busy(true);
   started = performance.now();
   try {

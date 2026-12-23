@@ -1,7 +1,8 @@
 // The recording on the page must decode to the edit it claims to show.
 import assert from 'node:assert/strict';
 import {readFileSync} from 'node:fs';
-import {decode, layout} from './web/hero.js';
+import {decode, layout, SPAN} from './web/hero.js';
+import {Wire} from './dist/wire.mjs';
 
 const run = JSON.parse(readFileSync(new URL('../scripts/figures/breakpoint.json', import.meta.url)));
 const values = side => decode(run, side).bytes.map(b => b.value);
@@ -16,3 +17,21 @@ assert.ok(view.stops.every(s => s.ms > 1));
 const [stop] = view.stops;
 assert.ok(view.sensor[1].x < stop.x && view.linux[1].x >= stop.end - 1);
 console.log('hero: 21 on the sensor side, 91 on the Linux side, 2 stops');
+
+// The visitor's turn: the compiled chip stops the same read, takes a byte and goes on.
+const program = JSON.parse(readFileSync(new URL('./dist/program.json', import.meta.url)));
+const wire = new Wire(program);
+for (const [sent, set] of [[21, 91], [21, 21], [0, 125], [125, 0]]) {
+  const {run: part, value} = wire.begin(sent);
+  const {run: whole, got} = wire.finish(set);
+  assert.equal(value, sent);
+  assert.deepEqual(got, [set, 0]);
+  assert.deepEqual(decode(whole, 0).bytes.map(b => b.value), [0x90, 0, 0x91, set, 0]);
+  assert.deepEqual(decode(whole, 2).bytes.map(b => b.value), [0x90, 0, 0x91, sent, 0]);
+  // The page draws the first part before the rest exists. Nothing may move.
+  assert.deepEqual(whole.slice(0, part.length), part);
+  const all = layout(whole, SPAN);
+  assert.equal(all.stops.length, 1);
+  assert.ok(Math.abs(layout(whole).span / SPAN - 1) < .02, `SPAN should be ${layout(whole).span}`);
+}
+console.log('live stop: the byte changes for the controller only, 4 reads');

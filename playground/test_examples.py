@@ -1,8 +1,10 @@
 """Check the three v1.4-era examples run by the browser bundle under Node.
 
 The hex printer is compared with the golden model at every clock. sigrok
-judges the I2C bus and the three capture lines. Each case also checks what
+judges the I2C bus and the three capture lines. Hardcaml's simulator repeats
+each run and must give the same pins on every clock. Each case also checks what
 the host read back over SPI."""
+import base64
 import json
 import subprocess
 
@@ -11,9 +13,13 @@ from firmware import HEX, HZ
 
 
 def node(name, settings):
-    out = subprocess.check_output(["node", "playground/example.mjs", name,
-                                   json.dumps(settings)], text=True)
-    return json.loads(out)
+    out = json.loads(subprocess.check_output(
+        ["node", "playground/example.mjs", name, json.dumps(settings)], text=True))
+    # The same inputs through Hardcaml's own simulator (replay.ml).
+    ui, pads = base64.b64decode(out["inputs"]), base64.b64decode(out["outputs"])
+    want = subprocess.run(["playground/.build/replay"], input=ui, stdout=subprocess.PIPE, check=True).stdout
+    assert bytes(b for k, b in enumerate(pads) if k % 4 < 3) == want, "chip.js differs from Hardcaml"
+    return out
 
 
 def check_hex(values, baud):

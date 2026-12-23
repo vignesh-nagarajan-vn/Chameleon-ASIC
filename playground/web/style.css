@@ -105,11 +105,21 @@ footer{padding:22px 0 40px;gap:6px}
 .stagehead{display:flex;align-items:center;justify-content:space-between;height:52px;font:14px var(--mono)}
 #state{padding:3px 0}
 #state.held{color:white;background:var(--hit);padding:3px 10px}
-#replay{border:1px solid var(--ink);height:32px;padding:0 14px}
+#stage button{border:1px solid var(--ink);height:32px;padding:0 14px}
+.turns{display:flex;gap:10px}
+#mine,#edit button{background:var(--ink);color:white}
+#mine:hover,#edit button:hover{background:var(--hit);border-color:var(--hit)}
+#mine:disabled{opacity:.45}
+#edit{display:flex;flex-wrap:wrap;align-items:center;gap:6px 10px}
+#edit[hidden],#mine[hidden]{display:none}
+#edit label{margin:0;font:inherit;color:inherit;display:inline}
+#edit input{width:76px;height:32px;font:600 16px var(--mono);color:var(--hit);border:1px solid var(--hit);padding:0 8px}
+#edit button{display:inline-flex}
 .wires{overflow-x:auto}
 #wires{display:block;width:100%;min-width:680px;font:15px var(--mono)}
 #wires text{fill:var(--muted)}
 #wires .side{font:600 17px system-ui,sans-serif;fill:var(--ink)}
+#wires .long{font-size:12px}
 #wires .wire{font-size:13px}
 #wires path{fill:none;stroke-width:1.6;vector-effect:non-scaling-stroke}
 #wires .ghost{stroke:#e3e6e9}
@@ -139,7 +149,7 @@ footer{padding:22px 0 40px;gap:6px}
 @media(max-width:760px){
  .hero{padding-top:32px}.hero>p{font-size:17px}
  .screens{grid-template-columns:1fr}.screens>div+div{border-left:none;border-top:1px solid var(--line);padding-left:0}
- .screen{height:auto;min-height:60px;font-size:12px}#gdb{min-height:240px}
+ .screen{height:auto;min-height:60px;font-size:12px}.screens>div:first-child .screen{min-height:240px}
  .opts input{grid-column:1/-1}
  .bench{grid-template-columns:1fr}.intro{margin:22px 0 18px;gap:10px}
  .links{gap:14px}.links a:is(:first-child,:nth-child(4)){display:none}.source .toolbar span{display:none}

@@ -2,11 +2,12 @@
 import json
 from pathlib import Path
 
-from chameleon import asm, host
+from chameleon import asm, host, wirebreak
 
 SOURCE = Path("programs/uart_tx/uart_tx.cham")
 HEX = Path("playground/examples/hex_uart.cham")
 I2C = Path("programs/i2c_controller/i2c_transfer.cham")
+BREAK = Path("programs/i2c_break/i2c_break.cham")
 CAPTURE = Path("programs/capture_replay/capture.cham")
 REPLAY = Path("programs/capture_replay/replay.cham")
 I2C_DIV = 0x500        # 20 clocks a tick, SCL about 375 kHz
@@ -97,7 +98,32 @@ def capture_replay():
     }
 
 
+def wire():
+    """i2c_break on engine 0, with a breakpoint on the first byte that is read
+    from register 0 of device 0x48. Upstream SCL and SDA are engine pins 0 and
+    1, downstream 2 and 3."""
+    program, = asm.assemble_file(BREAK)
+    setup = [host.write_frame(program.base, program.words)]
+    for k in range(4):
+        source = host.src_engine(0, k)
+        setup.append(host.write_frame(host.xbar_bidir_addr(k), [host.route(source, oe_src=source)]))
+    words = host.cfg_words(program.config(), 0x100, in_base=1, in_right=False, out_base=3, out_right=False)
+    setup += [
+        host.write_frame(host.xbar_in_addr(0), [host.input_selects([host.in_pin_ui(k) for k in range(4)])]),
+        host.write_frame(host.engine_addr(0, host.CFG0), words),
+        host.write_frame(host.global_addr(host.G_IRQ_MASK), [1]),
+        start(0),
+    ]
+    stop = wirebreak.breakpoint(program, 0, 0x48, 0, read=True)
+    setup += [host.write_frame(address, part) for address, part in wirebreak.writes(*stop)]
+    return {
+        "setup": setup, "byte": program.labels["byte"],
+        "resume": [host.write_frame(host.engine_addr(0, host.CONTROL), [host.CTRL_STICKY_CLEAR]),
+                   host.write_frame(host.global_addr(host.G_FLAGS_SET), [wirebreak.RESUME_FLAG])],
+    }
+
+
 if __name__ == "__main__":
     data = image()
-    data["examples"] = {"hex": hex_uart(), "i2c": i2c(), "capture": capture_replay()}
+    data["examples"] = {"hex": hex_uart(), "i2c": i2c(), "capture": capture_replay(), "wire": wire()}
     Path("playground/dist/program.json").write_text(json.dumps(data) + "\n")

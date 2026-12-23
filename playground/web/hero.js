@@ -1,11 +1,14 @@
 // Plays one recorded transfer of demos/breakpoints: both sides of the chip,
 // from the pins. Nothing here is drawn by hand; the levels, the bytes and the
 // length of each stop come from run.json (scripts/figures/breakpoint.json).
+// Then the visitor's turn: the same view with the chip running in the page
+// (wire.mjs), stopped until a byte is typed.
 const $ = id => document.getElementById(id);
 const NS = 'http://www.w3.org/2000/svg';
 const HZ = 60e6;
 const STOP = 20000;             // a longer quiet time is a stop, not a slow bit
 const STOP_WIDTH = 2600;        // clocks of page width that a stop gets
+export const SPAN = 39600;      // page clocks of a live read, which always takes the same time
 const LEFT = 92, RIGHT = 1160, WIDTH = 1176;
 
 const el = (name, attrs, parent, text) => {
@@ -38,7 +41,9 @@ export function decode(run, shift) {
 }
 
 // The read half of the transfer, with page positions and the stops cut short.
-export function layout(run) {
+// A run that is not finished needs the span of the whole one, so that its
+// first part does not move when the rest arrives.
+export function layout(run, span) {
   const linux = decode(run, 0), sensor = decode(run, 2);
   const start = linux.starts[1] - 500;
   const points = [], stops = [];
@@ -53,17 +58,18 @@ export function layout(run) {
     points.push({clock, lines, x});
     at = clock;
   }
-  const scale = (RIGHT - LEFT) / x;
+  span ??= x;
+  const scale = (RIGHT - LEFT) / span;
   const px = v => LEFT + v * scale;
   for (const p of points) p.x = px(p.x);
   for (const s of stops) { s.x = px(s.x); s.end = px(s.end); }
   const place = clock => points.find(p => p.clock === clock).x;
   const seen = side => side.bytes.filter(b => b.from >= start)
     .map(b => ({...b, x: place(b.from), end: place(b.to)}));
-  return {points, stops, linux: seen(linux), sensor: seen(sensor)};
+  return {points, stops, span, linux: seen(linux), sensor: seen(sensor)};
 }
 
-function draw(svg, view) {
+function draw(svg, view, names = ['Linux', 'Sensor']) {
   svg.replaceChildren();
   const clip = el('clipPath', {id: 'played'}, el('defs', {}, svg));
   const window_ = el('rect', {x: 0, y: 0, width: LEFT, height: 300}, clip);
@@ -74,8 +80,8 @@ function draw(svg, view) {
     return g;
   });
   const values = [];
-  for (const [name, shift, top, bytes] of [['Linux', 0, 26, view.linux], ['Sensor', 2, 154, view.sensor]]) {
-    el('text', {x: 0, y: top + 42, class: 'side'}, svg, name);
+  for (const [name, shift, top, bytes] of [[names[0], 0, 26, view.linux], [names[1], 2, 154, view.sensor]]) {
+    el('text', {x: 0, y: top + 42, class: name.length > 6 ? 'side long' : 'side'}, svg, name);
     for (const [k, wire] of ['SCL', 'SDA'].entries()) {
       const y = top + 40 * k, level = lines => y + 24 * (1 - (lines >> shift + k & 1));
       el('text', {x: LEFT - 10, y: y + 17, 'text-anchor': 'end', class: 'wire'}, svg, wire);
@@ -85,7 +91,7 @@ function draw(svg, view) {
         if (next !== last) path += `H${p.x.toFixed(1)}V${next}`;
         last = next;
       }
-      path += `H${RIGHT}`;
+      path += `H${view.points.at(-1).x.toFixed(1)}`;
       el('path', {d: path, class: 'ghost'}, svg);
       el('path', {d: path, class: 'trace', 'clip-path': 'url(#played)'}, svg);
     }
@@ -94,7 +100,7 @@ function draw(svg, view) {
       const node = el('text', {x: (b.x + b.end) / 2, y: top + 92, 'text-anchor': 'middle',
                                class: i === 1 ? 'byte edited' : 'byte'}, svg, text);
       // A byte is known when its eighth bit is in, before the acknowledge.
-      values.push({node, x: b.x + (b.end - b.x) * (i && name === 'Sensor' ? .25 : 1)});
+      values.push({node, x: b.x + (b.end - b.x) * (i && shift ? .25 : 1)});
     });
   }
   const head = el('line', {x1: LEFT, x2: LEFT, y1: 8, y2: 260, class: 'head'}, svg);
@@ -124,7 +130,8 @@ function script(view) {
 }
 
 export function start(run) {
-  const view = layout(run), svg = $('wires'), to = draw(svg, view), text = script(view);
+  const view = layout(run), svg = $('wires'), text = script(view);
+  let to = draw(svg, view);
   svg.setAttribute('viewBox', `0 0 ${WIDTH} 292`);
   const log = $('gdb'), answer = $('answer'), state = $('state'), button = $('replay');
   const still = matchMedia('(prefers-reduced-motion: reduce)');
@@ -196,8 +203,124 @@ export function start(run) {
     };
     frame = requestAnimationFrame(step);
   }
-  button.onclick = play;
+
+  // The visitor's turn. The worker keeps the next stop ready.
+  const mine = $('mine'), form = $('edit'), input = $('value');
+  let worker, stopped, wanted = false, live = false, owed = false;
+  const temperature = 21;
+  const failed = message => {
+    form.hidden = true;
+    state.className = '';
+    state.textContent = message;
+    mine.disabled = false;
+  };
+  const glide = (from, until, done) => {
+    cancelAnimationFrame(frame);
+    if (still.matches) { to(until); return done(); }
+    let x = from, before = performance.now();
+    const step = now => {
+      x = Math.min(x + speed * Math.min(now - before, 50), until);
+      before = now;
+      to(x);
+      follow(x);
+      if (x < until) frame = requestAnimationFrame(step);
+      else done();
+    };
+    frame = requestAnimationFrame(step);
+  };
+  const names = ['Controller', 'Sensor'];
+  const listen = ({data}) => {
+    if (data.error) return failed('The simulation failed: ' + data.error);
+    if (data.stopped) {
+      stopped = data.stopped;
+      if (wanted) turn();
+    }
+    if (data.finished) {
+      worker.postMessage({temperature});
+      if (!live) return;
+      const {run, got} = data.finished;
+      const whole = layout(run, SPAN);
+      to = draw($('wires'), whole, names);
+      state.textContent = 'Bus running';
+      state.className = '';
+      glide(whole.stops[0].end, whole.points.at(-1).x, () => {
+        to(RIGHT);
+        answer.textContent = got[0];
+        state.textContent = 'Bus idle, no error';
+        mine.disabled = false;
+        mine.textContent = 'Stop it again';
+      });
+    }
+  };
+  function turn() {
+    wanted = false;
+    owed = true;                                  // the chip holds the bus until it gets a byte
+    const part = layout(stopped.run, SPAN), value = stopped.value;
+    stopped = null;
+    to = draw($('wires'), part, names);
+    log.replaceChildren();
+    text.before.forEach(say);
+    state.textContent = 'Bus running';
+    glide(LEFT, part.points.at(-1).x, () => {
+      state.textContent = 'Bus stopped, your turn';
+      state.className = 'held';
+      text.stops[0].lines.slice(0, 1).forEach(l => say(l[1]));
+      say(`Value = ${value}`);
+      form.hidden = false;
+      input.focus({preventScroll: true});
+      input.select();
+    });
+  }
+  mine.onclick = () => {
+    cancelAnimationFrame(frame);
+    mine.disabled = true;
+    button.textContent = 'Recording';
+    $('gdbtitle').textContent = 'The same commands, run by this page';
+    $('sidetitle').textContent = 'The controller read';
+    $('command').hidden = true;
+    $('unit').textContent = 'A model of a bus controller, running in this page with the chip';
+    answer.textContent = '';
+    log.replaceChildren();
+    form.hidden = true;
+    state.className = '';
+    state.textContent = 'Starting the chip';
+    wanted = live = true;
+    if (stopped) turn();
+  };
+  form.onsubmit = e => {
+    e.preventDefault();
+    const value = input.valueAsNumber;
+    form.hidden = true;
+    say(`(gdb) set var ${ADDRESS} = ${value}`);
+    say('(gdb) continue');
+    owed = false;
+    worker.postMessage({value});
+  };
+  button.onclick = () => {
+    // Back to the recording, also from the middle of a turn.
+    wanted = live = false;
+    form.hidden = true;
+    mine.disabled = false;
+    if (owed) worker.postMessage({value: temperature});
+    owed = false;
+    to = draw($('wires'), view);
+    $('gdbtitle').textContent = 'GDB, unmodified';
+    $('sidetitle').textContent = 'Linux, unmodified';
+    $('command').hidden = false;
+    $('unit').textContent = 'In thousandths of a degree, as Linux prints it';
+    play();
+  };
   play();
+
+  if (typeof Worker !== 'undefined') {
+    fetch('program.json').then(r => r.json()).then(program => {
+      worker = new Worker('wire-worker.js', {type: 'module'});
+      worker.onmessage = listen;
+      worker.onerror = () => failed('The simulation did not start');
+      worker.postMessage({program, temperature});
+      mine.hidden = false;
+    }).catch(() => {});
+  }
 }
 
 if (typeof document !== 'undefined') {

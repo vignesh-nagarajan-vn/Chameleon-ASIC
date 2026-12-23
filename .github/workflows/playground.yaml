@@ -53,13 +53,11 @@ jobs:
         with:
           ocaml-compiler: 5.3.0
       - name: Install simulator dependencies
-        run: opam install -y dune.3.25.0 hardcaml.v0.17.1 core.v0.17.2 ppx_jane.v0.17.0 ppx_hardcaml.v0.17.1 js_of_ocaml.6.5.0 js_of_ocaml-compiler.6.5.0 zarith_stubs_js.v0.17.0
+        run: opam install -y dune.3.25.0 hardcaml.v0.17.1 core.v0.17.2 ppx_jane.v0.17.0 ppx_hardcaml.v0.17.1
       - name: Build the chip and assemble the examples
         run: opam exec -- playground/build.sh
-      - name: Benchmark, then check every example
-        run: |
-          node playground/bench.cjs
-          playground/test.sh
+      - name: Compare the compiled chip with Hardcaml, then check every example
+        run: playground/test.sh
       - name: Assemble the site
         run: python3 playground/site.py _site
       - uses: actions/upload-pages-artifact@v5

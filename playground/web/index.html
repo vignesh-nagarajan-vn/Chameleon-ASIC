@@ -33,19 +33,19 @@
     <h1>A breakpoint on a wire</h1>
     <p>Linux asks a sensor for the temperature. GDB stops the bus in the middle of the answer, changes the byte and lets it go on. Linux reports the new value and no error. Between them sits Chameleon, a chip that learns protocols from small programs.</p>
     <div id="stage">
-      <div class="stagehead"><span id="state" role="status">Bus running</span><button id="replay" type="button">Restart</button></div>
+      <div class="stagehead"><span id="state" role="status">Bus running</span><div class="turns"><button id="replay" type="button">Restart</button><button id="mine" type="button" hidden>Stop it yourself</button></div></div>
       <div class="wires"><svg id="wires" role="img" aria-label="Clock and data lines on both sides of the chip. The sensor sends 21, the bus stops for 3.5 milliseconds, and Linux receives 91."></svg></div>
       <div class="screens">
-        <div><h2>GDB, unmodified</h2><div id="gdb" class="screen"></div></div>
-        <div><h2>Linux, unmodified</h2><div class="screen"><div><i>$ </i>cat temp1_input</div><div id="answer"></div><small>In thousandths of a degree, as Linux prints it</small></div></div>
+        <div><h2 id="gdbtitle">GDB, unmodified</h2><div class="screen"><div id="gdb"></div><form id="edit" hidden><label for="value"><i>(gdb) </i>set var *(unsigned char *) 0x480000 =</label> <input id="value" type="number" min="0" max="125" value="91" required> <button type="submit">Set and continue</button></form></div></div>
+        <div><h2 id="sidetitle">Linux, unmodified</h2><div class="screen"><div id="command"><i>$ </i>cat temp1_input</div><div id="answer"></div><small id="unit">In thousandths of a degree, as Linux prints it</small></div></div>
       </div>
     </div>
-    <p class="note">One recorded transfer, drawn from the pins of the chip's RTL in simulation. The sensor is a model. Each stop is cut short on the page and marked with its length on the bus. <a href="https://github.com/vignesh-nagarajan-vn/Chameleon-ASIC/tree/main/demos/breakpoints">How the demo works</a></p>
+    <p class="note">First a recorded transfer, drawn from the pins of the chip's RTL in simulation. <b>Stop it yourself</b> runs the same program on the Hardcaml chip in this page, between models of a controller and a sensor. Each stop is cut short on the page and marked with its length on the bus. <a href="https://github.com/vignesh-nagarajan-vn/Chameleon-ASIC/tree/main/demos/breakpoints">How the demo works</a></p>
   </section>
   <div class="intro" id="chip">
     <div><span class="over">Live, in this browser</span><h2 id="title">UART transmitter</h2>
     <p id="blurb">Send bytes through the Hardcaml chip and inspect the output pin, clock by clock.</p></div>
-    <div id="status" role="status">Starting Cyclesim</div>
+    <div id="status" role="status">Starting the chip</div>
   </div>
   <nav class="tabs" id="tabs" aria-label="Examples">
     <button data-example="uart" aria-pressed="true">UART TX</button>
@@ -108,7 +108,7 @@
         <div class="scopehead"><strong id="signal">TX</strong><span id="scale"></span></div>
         <div id="plot"><canvas id="trace" tabindex="0" aria-label="Pin samples. Use arrow keys to move the cursor."></canvas><canvas id="logic" tabindex="0" hidden aria-label="Bus samples. Use arrow keys to move the cursor."></canvas></div>
         <div class="readout"><span id="cursor">Waiting for samples</span><span id="window"></span></div>
-        <div id="loading"><span></span><b>Starting Cyclesim</b><i class="progress" id="progress"></i></div>
+        <div id="loading"><span></span><b>Starting the chip</b><i class="progress" id="progress"></i></div>
       </div>
       <div class="frames"><h3 id="decodedtitle">Decoded bytes</h3><div id="decoded"></div><span id="format">8N1 · LSB first</span></div>
     </article>

@@ -1,9 +1,8 @@
 # Chameleon in the browser
 
-The page opens with one recorded transfer of [demos/breakpoints](../demos/breakpoints/README.md). [hero.js](web/hero.js) decodes and draws it from `scripts/figures/breakpoint.json`, the levels of the chip's pins in that run. It is a recording, not a live simulation. The live chip is below it.
+The page opens with one recorded transfer of [demos/breakpoints](../demos/breakpoints/README.md). [hero.js](web/hero.js) decodes and draws it from `scripts/figures/breakpoint.json`, the levels of the chip's pins in that run. It is a recording. **Stop it yourself** then runs the same read live on the chip in the page, and four more examples follow below.
 
-**H3 status, 2026-12-21 (evening).** The JavaScript build runs the v1.4
-chip from `main` (`ID` reads `0x43480002`). The page has four examples:
+The page runs the v1.4 chip from `main` (`ID` reads `0x43480002`). The four examples:
 
 | Example | Programs | What it shows |
 | --- | --- | --- |
@@ -14,7 +13,7 @@ chip from `main` (`ID` reads `0x43480002`). The page has four examples:
 
 Every example talks to the chip only through its pins: programs load over
 the host SPI port, and the page decodes the pads. The Node checks below
-passed. GitHub Pages remains off. No RTL changes are needed.
+passed.
 
 ## Run locally
 
@@ -26,10 +25,7 @@ has Node in `~/asic/g5/bin`. Add that directory to PATH if needed.
 source ~/asic/env.sh
 cd ~/chameleon-h3
 export PATH="$HOME/asic/g5/bin:$PATH"
-# Once, if these are missing from the project switch
-opam install js_of_ocaml.6.5.0 js_of_ocaml-compiler.6.5.0 zarith_stubs_js.v0.17.0
 playground/build.sh
-node playground/bench.cjs
 playground/test.sh
 python3 -m http.server 8783 --bind 127.0.0.1 --directory playground/dist
 ```
@@ -53,31 +49,50 @@ folded to a narrow band marked with their length in clocks. The capture
 view aligns the sent line, the stored samples and the replayed line on
 their first start bit.
 
-**Runs take a while.** The examples load their programs over the real host
-port at 5 MHz, 384 clocks per word, and the simulator runs about 1,700
-clocks per second in headless Chromium in the cloud container. Measured
-there, with the progress shown on the page:
+**Speed.** The examples load their programs over the real host port at
+5 MHz, 384 clocks per word. A first run takes about a second, and later
+ones a few tenths, because the browser compiles the chip's code while it
+runs. The live breakpoint has reached 300,000 clocks per second in Node.
 
-| Example | Clocks | Chromium |
-| --- | ---: | ---: |
-| UART TX, `55 A3` | 7,684 | 4.4 s |
-| Hex table, `BEEF 2026` | 23,304 | 13.3 s |
-| I2C read, 2 bytes | 25,720 | 14.6 s |
-| Capture, replay, `Hi` | 29,586 | 16.2 s |
+## Stop it yourself
+
+The top of the page plays a recorded transfer of
+[demos/breakpoints](../demos/breakpoints/README.md). **Stop it yourself**
+runs the same program on the chip in the page. The bus stops, the visitor
+types a byte, and the transfer goes on with it. [wire.mjs](wire.mjs) loads
+[i2c_break](../programs/i2c_break/README.md) through the host pins, sets the
+breakpoint, and models a bus controller and a sensor from the I2C
+specification. There is no GDB and no Linux in the page: it sends the same
+register writes as the demo's GDB stub.
+
+The page has no `uio_in`, so the crossbar routes the engine's inputs to
+`ui_in[3:0]`. The chip holds the bus for at least 0.35 ms of its own time.
+How long the visitor thinks is not simulated.
 
 ## What runs
 
 [The build](build.sh) stages the current `hw/src` library and Dune
-project in a temporary directory. It compiles [the adapter](chip_js.ml)
-with js_of_ocaml. The adapter calls the same
+project in a temporary directory. [to_js.ml](to_js.ml) calls the same
 [Chip.create](../hw/src/chip.ml) as [the generator](../hw/bin/generate.ml).
 It selects the existing [behavioral SRAM](../hw/src/prog_mem.ml) in place
 of the IHP macro. It applies the asynchronous Cyclesim reset, selects the
-design and holds the bidirectional inputs low. Each call to `tick` drives
-`ui_in`, advances the whole chip by one clock and reads `uo_out`.
+design and holds the bidirectional inputs low. Each call to `step` drives
+`ui_in`, advances the whole chip by one clock and returns `uo_out`,
+`uio_out` and `uio_oe` in one number.
 
-The adapter also exports `step`, which returns `uo_out`, `uio_out` and
-`uio_oe` in one number for the examples that use the bidirectional pins.
+**The chip as JavaScript.** [js_backend.ml](js_backend.ml) is a small
+Hardcaml backend. It walks the circuit that Verilog generation starts from
+and prints straight-line JavaScript on 32-bit integers. Until Dec 23 the
+page ran Hardcaml's own simulator through js_of_ocaml, at 1,000 to 2,500
+clocks per second. That is too slow to touch: the live breakpoint would
+have taken minutes.
+
+A new simulator needs its own proof. [fuzz.ml](fuzz.ml) makes random
+circuits with all operators, widths up to 80 bits, registers and memories,
+and compares every signal with Cyclesim on every clock. It found one bug,
+in a form that the chip does not use. I then broke 15 rules of the backend
+one at a time, and the fuzzer caught all 15. Comparing only the chip's pins
+had missed five of the first 13, which is why the fuzzer exists.
 
 [The Python build step](firmware.py) uses the repo assembler and host
 helpers to encode the programs and the configuration frames. [The
@@ -111,12 +126,15 @@ from MISO, and live in [examples.mjs](examples.mjs):
 
 ## Measurement and regression
 
-[bench.cjs](bench.cjs) measured **2,555 simulated clocks/s** in WSL
-Ubuntu with Node v26.15.1, Hardcaml v0.17.1 and js_of_ocaml 6.5.0.
-One SPI ID read warms the simulator. Five more reads each take 792 clocks.
-The rates were 2,508, 2,555, 2,508, 2,635 and 2,814 clocks/s.
-The median excludes circuit construction. Each read returned `0x43480001`.
-Browser performance varies. The page uses a Web Worker and plain HTML.
+`playground/test.sh` runs everything below, in about 1.5 minutes.
+
+| Test | Compares | With |
+| --- | --- | --- |
+| [fuzz.ml](fuzz.ml) | 500 random circuits, every signal and clock | Cyclesim |
+| [test_chip.py](test_chip.py) | The chip under random code, settings and traffic, every output and clock | Cyclesim ([replay.ml](replay.ml)) |
+| [test_examples.py](test_examples.py) | The examples on the page | Cyclesim, the golden model, sigrok |
+| [test_trace.py](test_trace.py) | The UART example's pin | The golden model |
+| [test_hero.mjs](test_hero.mjs) | The recorded and the live breakpoint: the sensor's byte on one side, the new one on the other | The bytes that were set |
 
 [test_trace.py](test_trace.py) runs the browser bundle under Node and
 compares the output with [the golden model](../tools/chameleon/model.py).
@@ -141,10 +159,6 @@ outside the page:
 | I2C, register `00`, 2 bytes | sigrok `i2c`: 13 events, `Ch` read | 25,720 |
 | I2C, register `FE`, 3 bytes (pointer wraps) | sigrok `i2c`: 15 events | 28,000 |
 | Capture `Hi` | sigrok `uart` on the sent line, stored samples and replay | 29,586 |
-
-`playground/test.sh` runs both checks, about 2.5 minutes in Node 22.
-Node 22 in the cloud container measured 1,247 clocks/s with
-[bench.cjs](bench.cjs) on the v1.4 chip.
 
 ## Site and Pages workflow
 

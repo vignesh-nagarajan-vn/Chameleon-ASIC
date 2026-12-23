@@ -2,9 +2,8 @@
 // ui_in[7:5] are CS_N, SCK and MOSI (mode 0, six clocks per half-period,
 // 5 MHz at 60 MHz), uo_out[7] is MISO. The chip interface is step(ui_in),
 // which returns uo_out | uio_out << 8 | uio_oe << 16.
-import * as compiled from './chip.js';
+import {createChip} from './chip.js';
 
-const createChip = compiled.default?.createChip ?? globalThis.createChip;
 const CS = 128, SCK = 64, MOSI_BIT = 5;
 
 export class Bench {

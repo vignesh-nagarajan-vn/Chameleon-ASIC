@@ -1,4 +1,4 @@
-(executable
- (name chip_js)
- (modes js)
- (libraries chameleon_hw hardcaml js_of_ocaml zarith_stubs_js))
+(executables
+ (names to_js replay fuzz)
+ (modules js_backend to_js replay fuzz)
+ (libraries chameleon_hw hardcaml))
