@@ -7,7 +7,7 @@ Before recording, run `python scripts/evidence.py` and compare the numbers marke
 ## Render the pictures
 
 ```bash
-scripts/video/render.sh quickstart playground figures
+scripts/video/render.sh quickstart playground pages figures
 ```
 
 ```bash
@@ -19,6 +19,14 @@ GDS=path/to/tt_um_vignesh_nagarajan_vn_chameleon.gds scripts/video/render.sh die
 ```
 
 Everything lands in `demos/video/out/`, which git ignores. The terminal clips are real runs, recorded with timestamps and replayed. The corner of the picture shows the speed-up. Needs Node with Playwright; H1 needs QEMU, H2 needs OpenOCD and GDB, H4 needs `ping` and `ip`, H5 needs QEMU and GDB (their READMEs list the packages).
+
+## Put it together
+
+```bash
+python scripts/video/assemble.py --voice demos/video/voice
+```
+
+This cuts `demos/video/out/chameleon.mp4` and its captions (`chameleon.srt`). The voice files are `1.wav` to `8.wav` (`.mp3`, `.m4a` and `.flac` work too). Each section lasts as long as its voice, and its shots stretch with it. A section without a voice stays silent at its planned length, so a rough cut works at any time. The order and lengths of the shots are in [shots.json](shots.json).
 
 ## 1. Stop the wire (0:00 to 0:40)
 

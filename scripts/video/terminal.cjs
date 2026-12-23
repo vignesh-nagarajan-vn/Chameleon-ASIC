@@ -15,9 +15,9 @@ const target = seconds ? Number(seconds) : Math.min(real, 20);
 const speed = Math.max(real / target, 1);
 
 const page = `<!doctype html><style>
-  body { margin: 0; background: #11161d; color: #d7dde5; font: 26px/1.45 "DejaVu Sans Mono", monospace; }
-  header { padding: 28px 48px 14px; color: #8fa3b8; display: flex; justify-content: space-between; }
-  pre { margin: 0; padding: 0 48px; height: 920px; overflow: hidden; white-space: pre-wrap; word-break: break-all;
+  body { margin: 0; background: #fff; color: #15181c; font: 26px/1.45 "Cascadia Mono", Consolas, "DejaVu Sans Mono", monospace; }
+  header { padding: 28px 48px 20px; margin-bottom: 14px; color: #59616b; border-bottom: 2px solid #15181c; display: flex; justify-content: space-between; }
+  pre { margin: 0; padding: 0 48px; height: 904px; overflow: hidden; white-space: pre-wrap; word-break: break-all;
         font: inherit; display: flex; flex-direction: column; justify-content: flex-end; }
 </style><header><span id=t></span><span id=s></span></header><pre><code id=o></code></pre>`;
 

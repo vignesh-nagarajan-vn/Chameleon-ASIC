@@ -1,9 +1,11 @@
 #!/usr/bin/env bash
 # Render the visual assets for the video into demos/video/out/ (ignored by
 # git). Each part can run alone:
-#   scripts/video/render.sh quickstart|h1|h2|h4|h5|playground|die|figures
+#   scripts/video/render.sh quickstart|h1|h2|h4|h5|playground|pages|die|figures
 # No argument runs them all, one after the other. The demos run for real and
 # are recorded; the terminal clips show their speed-up in the corner.
+# Run h1, h2 and h4 once before, so that the clip does not show the build.
+# pages films the pages on GitHub, so push first. assemble.py makes the video.
 # die needs GDS=<path to a .gds> and the KLayout Python module.
 set -euo pipefail
 cd "$(dirname "${BASH_SOURCE[0]}")/../.."
@@ -19,24 +21,29 @@ record() { # name, seconds, title, command...
 
 part() {
   case $1 in
-    quickstart) record quickstart 8 'python3 scripts/quickstart.py' python3 scripts/quickstart.py ;;
-    h1) record h1 20 'H1: Linux enumerates Chameleon as a USB keyboard' bash demos/usb/qemu/run.sh ;;
-    h2) record h2 25 'H2: GDB debugs a RISC-V core through Chameleon' bash demos/jtag-gdb/run.sh ;;
-    h4) record h4 8 'H4: Linux pings the chip over 10BASE-T' bash demos/ping/run.sh ;;
+    quickstart) record quickstart 5 'python3 scripts/quickstart.py' python3 scripts/quickstart.py ;;
+    h1) record h1 9 'Linux enumerates the chip as a USB keyboard' bash demos/usb/qemu/run.sh ;;
+    h2) record h2 12 'GDB debugs a RISC-V core through the chip' bash demos/jtag-gdb/run.sh ;;
+    h4) record h4 8 'Linux pings the chip over 10BASE-T' bash demos/ping/run.sh ;;
     h5)
       python3 scripts/video/split.py "$out/h5.json"
       node scripts/video/split.cjs "$out/h5.json" "$out/h5.webm" ;;
     playground) node scripts/video/playground.cjs "$out" ${PLAYGROUND_URL:-} ;;
+    pages)
+      local docs=https://github.com/vignesh-nagarajan-vn/Chameleon-ASIC/blob/main/docs
+      node scripts/video/page.cjs $docs/ai-log.md "$out/page-ailog.webm" 20 V-36 V-42
+      node scripts/video/page.cjs $docs/prereg.md "$out/page-prereg.webm" 12 SHA-256
+      node scripts/video/page.cjs $docs/evidence.md "$out/page-evidence.webm" 12 'Does not check' ;;
     die) python3 scripts/render_gds.py "${GDS:?set GDS to a .gds file}" "$out/die.png" "${LYP:-}" 3840 ;;
     figures)
-      for name in breakpoint chameleon-block lane engine judges verification timeline trace-usb trace-can trace-i2c; do
+      for name in breakpoint chameleon-block lane engine judges verification sealed timeline trace-usb trace-can trace-i2c; do
         node scripts/video/still.cjs "docs/images/$name.svg" "$out/$name.png"
       done ;;
     *) echo "unknown part $1" >&2; return 1 ;;
   esac
 }
 
-for p in "${@:-quickstart h1 h2 h4 h5 playground die figures}"; do
+for p in "${@:-quickstart h1 h2 h4 h5 playground pages die figures}"; do
   for q in $p; do part "$q"; done
 done
 ls -l "$out"

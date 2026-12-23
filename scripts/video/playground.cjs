@@ -20,9 +20,10 @@ async function clip(browser, example) {
   });
   const page = await context.newPage();
   await page.goto(url);
-  const ready = () => page.waitForSelector('button.run:not([disabled])', { timeout: 120000 });
+  const ready = () => page.waitForSelector('button.run:enabled', { timeout: 120000 });
   await ready();
-  await page.evaluate(() => document.getElementById('chip').scrollIntoView());
+  // Only the bench, large.
+  await page.addStyleTag({ content: 'header, .hero, .source, footer { display: none !important } main.wrap { zoom: 1.45; max-width: 1240px }' });
   await page.click(`[data-example=${example}]`);
   await page.waitForTimeout(1200);
   await ready();

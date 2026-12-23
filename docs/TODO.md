@@ -90,7 +90,8 @@ Covers the playground, the figures page and the blog post. The playground was re
 - [x] A figure of the edited read on both sides of the chip (`docs/images/breakpoint.svg`).
 - [x] The opening: Linux next to GDB in real time (`h5.webm`), and the same read on both sides of the chip, animated (`wire.webm`).
 - [ ] Owner: record the voice, planned for Dec 23 or 24, and hand over the files. One file per section.
-- [ ] Render the pictures, cut to the voice, add captions, and put the whole video together.
+- [x] Render every shot and make a rough cut (`scripts/video/assemble.py`, tested with a stand-in voice: 4:03).
+- [ ] Cut to the owner's voice, check the captions, and upload.
 - [ ] Owner: watch it and approve. Then publish and link it.
 
 ## 7. Owner
