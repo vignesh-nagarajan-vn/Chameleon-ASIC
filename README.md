@@ -76,7 +76,7 @@ UART, SPI and I2C in both roles, low-speed USB, CAN, 10BASE-T Ethernet with ARP 
 | Timing at 60 MHz | Setup and hold met in all corners ([CI run](https://github.com/vignesh-nagarajan-vn/Chameleon-ASIC/actions/runs/50992173614)) |
 | Layout | 0 routing DRC, LVS and antenna errors. Tiny Tapeout precheck passes. Open warnings: 32 slew, 7 capacitance, 5 fanout |
 | Netlist | Proved equivalent to the RTL, and passes the chip tests ([netlist checks](docs/netlist-checks.md)) |
-| Chip tests | 303 through the pins. They reach every line of the RTL |
+| Chip tests | 309 through the pins. They reach every line of the RTL |
 | Lockstep with the model | 30.7 million random clocks, every output on every clock, no mismatch |
 | Formal | 45 SymbiYosys tasks, 16 of them unbounded proofs ([formal](formal)) |
 | Mutation testing | 148 of 150 injected bugs caught in the core, and the other 2 change nothing ([report](docs/mutation-core.md)) |
