@@ -45,6 +45,7 @@ class Port:
         self.rate, self.jitter = 1.0, 0
         self.changed = Event()
         self.log = []
+        self.nak_wait = 30              # bit times before a NAKed packet is sent again
         self.gap = 2.5                  # bit times between the host's packets
         self.answers = []               # response times, in bits
         self._update()
@@ -139,7 +140,7 @@ class Port:
             got = await self.poll(addr, endpoint, ack)
             if not got or got[0] != NAK:
                 return got
-            await self.bits(30)
+            await self.bits(self.nak_wait)
         raise AssertionError('60 times NAK')
 
     async def okay(self, call, *args):
@@ -147,7 +148,7 @@ class Port:
             got = await call(*args)
             if not got or got[0] != NAK:
                 return got
-            await self.bits(30)
+            await self.bits(self.nak_wait)
         raise AssertionError('60 times NAK')
 
     # Control transfers, 8.5.3. They return the data, or STALL.
@@ -336,7 +337,7 @@ async def cross_usb_keyboard_requests(dut):
     port.prompt()
 
 
-@cocotb.test(expect_fail=True)
+@cocotb.test()
 async def cross_usb_keyboard_get_interface(dut):
     """FV-28. 9.4.4: a configured device returns the setting of an interface,
     0 if there is only one. Only SET_INTERFACE may be refused then (9.4.10)."""
@@ -346,7 +347,7 @@ async def cross_usb_keyboard_get_interface(dut):
     assert await port.read(9, request(0x81, GET_INTERFACE, 0, 1, 1)) == STALL
 
 
-@cocotb.test(expect_fail=True)
+@cocotb.test()
 async def cross_usb_keyboard_second_configuration(dut):
     """FV-29. 9.4.3: a descriptor that does not exist is an error. The device
     says that it has one configuration."""
@@ -355,7 +356,7 @@ async def cross_usb_keyboard_second_configuration(dut):
     assert len(await port.read(0, request(0x80, GET_DESCRIPTOR, 0x200, 0, 9))) == 9
 
 
-@cocotb.test(expect_fail=True)
+@cocotb.test()
 async def cross_usb_keyboard_unconfigured(dut):
     """FV-30. 9.1.1: before SET_CONFIGURATION only endpoint 0 exists."""
     port = await plug_in(dut)
@@ -367,20 +368,28 @@ async def cross_usb_keyboard_unconfigured(dut):
     assert await port.poll(5, 1) == (NAK, None)
 
 
-@cocotb.test(expect_fail=True)
+@cocotb.test()
 async def cross_usb_keyboard_token_without_data(dut):
     """FV-31. 8.7.2: a device that waits for data gives up after 18 bit times.
-    The SETUP that comes after that must be answered."""
+    The SETUP that comes after that must be answered. The sweep of the gaps, and
+    the same after a lost ACK, was written after the firmware had been read: its
+    timeout of 40 bit times lost a packet that began near its end."""
     port = await plug_in(dut)
     get = request(0x80, GET_DESCRIPTOR, 0x100, 0, 8)
     device = await port.read(0, get)
-    for pid in (SETUP, OUT, SETUP):
+    port.nak_wait = 5
+    for pid, gap in zip((SETUP, OUT) * 5, (30, 30, 16, 20, 24, 28, 34, 37, 43, 80)):
         await port.send(token(pid, 0, 0))
-        await port.bits(30)
-        assert await port.read(0, get) == device
+        await port.bits(gap)
+        assert await port.read(0, get) == device, (pid, gap)
+    for gap in (0, 8, 12, 16, 20, 24, 60):
+        assert await port.setup(0, get) == (ACK, None)
+        assert await port.in_(0, ack=False) == (DATA1, device)
+        await port.bits(gap)
+        assert await port.setup(0, get) == (ACK, None), gap
 
 
-@cocotb.test(expect_fail=True)
+@cocotb.test()
 async def cross_usb_keyboard_halt(dut):
     """FV-27. 9.4.5: an interrupt endpoint has the halt feature. A halted endpoint
     answers STALL, and clearing it starts again with DATA0."""

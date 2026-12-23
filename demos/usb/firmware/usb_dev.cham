@@ -5,7 +5,7 @@
 ; F4 pending address, F5 SETUP, F6 unsupported endpoint, F7 sent EP1.
 ; Shared SRAM (all numbers hex):
 ;   300 address, 301 pending address, 302/303 EP1/EP0 SYNC+PID
-;   304 EP0 pointer, 305 remaining bytes, 307 configuration
+;   304 EP0 pointer, 305 remaining bytes, 306 EP1 halted, 307 configuration
 ;   308-309 report from SPI, 30a idle, 30b protocol
 ;   310-319 incoming payload and CRC, one byte per word
 .program usb_dev
@@ -13,8 +13,6 @@
     lane mode 0xB5
     lane sel 1
     lane mode 0x1BA
-    set x, 400
-    mov tmo, x
 arm:
     lane rx arm
     mov isr, null
@@ -53,7 +51,11 @@ token:
     jmp !y, ep0
     cmp y, 1
     jmp !z, stall
-    jmp !flag 2, nak
+    jmp !flag 2, stall             ; no such endpoint before configuration
+    ld x, [0x306]
+    jmp !x, running
+    jmp stall
+running:
     jmp !flag 1, nak
     evt sig 0x80
     ld osr, [0x302]
@@ -94,9 +96,7 @@ sent:
     wait 1 lane 0
     lane sel 1
     lane rx arm
-    wait 1 lane 3 timeout
-    jmp t, arm
-    in lane, 8
+    in lane, 8                     ; the packet that comes next, whenever
     lane crc reset rx preset b
     mov x, isr
     mov isr, null
@@ -145,17 +145,19 @@ out_token:
 data_wait:
     wait 1 lane 4
     lane rx arm
-    wait 1 lane 3 timeout
-    jmp t, arm
-    in lane, 8
-    lane crc reset rx              ; CRC16 from preset A
+    in lane, 8                     ; the packet that comes next, whenever
     mov x, isr
     cmp x, 0xC3
     jmp z, data
-    jmp flag 5, ignore
     cmp x, 0x4B
-    jmp !z, ignore
+    jmp z, data1
+    lane crc reset rx preset b     ; no data came: this may be the next token
+    mov isr, null
+    jmp retry
+data1:
+    jmp flag 5, ignore             ; SETUP has DATA0 only
 data:
+    lane crc reset rx              ; CRC16 from preset A
     set y, 0
 next:
     jmp lane 2, take
@@ -236,7 +238,13 @@ setup:
     cmp x, 0x8100
     jmp z, get_status
     cmp x, 0x8200
-    jmp z, get_status
+    jmp z, endpoint_status
+    cmp x, 0x0201
+    jmp z, feature
+    cmp x, 0x0203
+    jmp z, feature
+    cmp x, 0x810A
+    jmp z, get_interface
 unsupported:
     evt sig 8
     jmp finish
@@ -251,9 +259,24 @@ configure:
     st y, [0x307]
     set x, 0xC380
     st x, [0x302]
+    set x, 0
+    st x, [0x306]
     evt clr 4
     jmp !y, status
     evt sig 4
+    jmp status
+feature:                          ; ENDPOINT_HALT of EP1: X = 201 clear, 203 set
+    jmp !y, halt
+    jmp unsupported
+halt:
+    ld y, [0x314]
+    cmp y, 0x81
+    jmp !z, unsupported
+    shr x, 1
+    and x, 1
+    st x, [0x306]
+    set x, 0xC380                  ; DATA0 comes first after a halt
+    st x, [0x302]
     jmp status
 idle:
     ld y, [0x313]
@@ -276,6 +299,20 @@ get_config:
 single:
     set x, 1
     jmp response
+get_interface:                    ; one interface with one setting
+    jmp !flag 2, unsupported
+    ld y, [0x314]
+    jmp !y, setting
+    jmp unsupported
+setting:
+    ld y, [zero_ptr]
+    jmp single
+endpoint_status:
+    ld y, [0x314]
+    cmp y, 0x81
+    set y, 0x306
+    set x, 2
+    jmp z, response
 get_status:
     ld y, [zero_ptr]
     set x, 2
@@ -303,6 +340,9 @@ device:
     set x, 18
     jmp response
 config:
+    jmp !y, whole
+    jmp unsupported                ; there is one configuration
+whole:
     ld y, [config_ptr]
     set x, 34
     jmp response
@@ -431,6 +471,7 @@ reset:
     evt clr 0xFF
     set x, 0
     st x, [0x300]
+    st x, [0x306]
     st x, [0x307]
     st x, [0x30A]
     set x, 1

@@ -42,7 +42,7 @@ The clock runs during transactions and explicit waits. Wall time between
 polls does not advance the chip. This is a functional demo. It does not
 test analog behavior, suspend, remote wakeup or USB compliance. The
 firmware accepts LED writes but discards the value. GET_REPORT returns
-zeros. A long SE0 trips the reset detector after about 12 bit times.
+zeros. The key endpoint can be halted and cleared. A long SE0 trips the reset detector after about 12 bit times.
 
 ## Reproduce from the repository root
 
@@ -77,6 +77,12 @@ when installed. The second runs the slower Icarus and cocotb pin tests.
 Both pin harnesses use [the same device checks](sim/chip_checks.py).
 They cover enumeration, bad CRC5 and CRC16, a missing ACK, wrong
 addresses, reset and unknown IN and OUT endpoints.
+
+A session that had not read the firmware tested it again with a host of its
+own, in [test_cross_usb_keyboard_chip.py](../../test/test_cross_usb_keyboard_chip.py).
+It found five faults that Linux never meets, FV-27 to FV-31 in the
+[findings](../../docs/firmware-verification.md). They are fixed. The recorded
+runs on this page used the firmware from before the fixes.
 
 ## Speed and gate-level evidence
 

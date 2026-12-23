@@ -129,15 +129,15 @@ This round reached 28 of the 37: every number except 1, 3, 12, 20, 24, 28, 32, 3
 
 ## Fourth Round: the Last Nine
 
-On 2026-12-23 a session that had opened none of the nine remaining programs, nor their first tests, wrote 43 tests for them (`3715b91` holds the tests from before it read the firmware). For `aud` and `sda2506` it had the manual and the data sheet the programs were written from, for `pjdl` the published specification. The other six rest on the READMEs and general knowledge.
+On 2026-12-23 a session that had opened none of the nine remaining programs, nor their first tests, wrote 43 tests for them (`3715b91` holds the tests from before it read the firmware). For `aud` and `sda2506` it had the manual and the data sheet the programs were written from, for `pjdl` the published specification. The other six rest on the READMEs and general knowledge. The limits behind FV-23 and FV-24 were looked up afterwards and are right. So are the tests' preamble of 11 to 25 bits for `qi`, and the bit formats and refusal rules of `swim` (ST UM0470 Rev 4).
 
 Four programs came out clean: `mdio`, `sdq`, `swim` and `dali`. Five had one fault each. The same session then read those five programs and fixed them. The table describes them as they were found. Each test in it fails on the old program and passes on the new one.
 
 | # | List | What happens | Against | Test | State |
 |---|---|---|---|---|---|
 | FV-22 | 36 `aud`, target | When AUDRST goes low, the address that is going out runs to its end, up to 2.2 us | SH7058 manual Rev. 3.0, 20.2.1: a low AUDRST resets the AUD | `cross_aud_reset_stops_output` | Fixed: the loop looks at AUDRST in every cycle |
-| FV-23 | 3 `qi`, sender | The last bit of the preamble is 525 us long | 2 kbit/s with 4 %: 480 to 520 us. From general knowledge | `cross_qi_send_clock` | Fixed: 500 us |
-| FV-24 | 34 `usb_power_delivery` | A message that begins 25 us after a GoodCRC is not heard, because the port waits for 26.7 us of quiet | tInterFrameGap is 25 us or more. From general knowledge | `cross_usb_pd_gap_after_goodcrc` | Fixed: it listens after 20 us, and still sends after 26 |
+| FV-23 | 3 `qi`, sender | The last bit of the preamble is 525 us long | 2 kHz with 4 %, so 480 to 520 us a bit. The rule is quoted in NXP AN4701, section 2 | `cross_qi_send_clock` | Fixed: 500 us |
+| FV-24 | 34 `usb_power_delivery` | A message that begins 25 us after a GoodCRC is not heard, because the port waits for 26.7 us of quiet | tInterFrameGap is 25 us or more, from the end of the last bit. Also in the timing table of TI's TUSB422 (SLLSEW6C) | `cross_usb_pd_gap_after_goodcrc` | Fixed: it listens after 20 us, and still sends after 26 |
 | FV-25 | 28 `pjdl`, receiver | A sender 1.8 % fast loses its frame after two bytes. The loop needs 182 ticks from pad to pad and a byte has 184, so it falls behind with each byte | PJDL v5.0, table of tolerances: pad and nonet may each be 3 us short in mode 4, together 2 % of a byte | `cross_pjdl_receive_both_short`, `cross_pjdl_receive_fast_sender` | Fixed: the loop needs 178 ticks |
 | FV-26 | 1 `sda2506` | D is held for one tick after the clock falls. The tick is 2.5 us on average, but every other one is 2.47 us | Data sheet of 06.94, page 21: data hold 2.5 us or more | `cross_sda2506_real_rate` | Fixed: the README's divider is now 40.0, a tick of 2.67 us |
 
@@ -152,12 +152,32 @@ FV-25 is the one that would have hurt in use, and the first test could not see i
 
 What each of the four clean programs was put through is in its README. All ran at RTL with at least two values of `BLIND_SEED`.
 
+## Fifth Round: the Keyboard That Linux Accepts
+
+The firmware of the Linux demo (`demos/usb/firmware/usb_dev.cham`) was the last one from before the sealed list without a second reader. On 2026-12-23 a session that had not opened it wrote a USB host that is awkward in legal ways: it loses ACKs, gives up in the middle, talks to other devices, resets the bus and sends the keep-alives of a real port (`test/test_cross_usb_keyboard_chip.py`, committed in `a502de4` before the firmware was opened). It rests on general knowledge of USB 2.0 and HID 1.11.
+
+Descriptors at every length, key reports with lost ACKs, the change of address, broken packets, the boot protocol and response times were right. Five things were not. Linux had met none of them.
+
+| # | What happens | Against | Test | State |
+|---|---|---|---|---|
+| FV-27 | The key endpoint cannot be halted: SET_FEATURE and CLEAR_FEATURE are refused | USB 2.0, 9.4.5: an interrupt endpoint has the halt feature | `cross_usb_keyboard_halt` | Fixed |
+| FV-28 | GET_INTERFACE is refused | 9.4.4: a configured device answers with 0 | `cross_usb_keyboard_get_interface` | Fixed |
+| FV-29 | A second configuration is described, with the data of the first. The device says it has one | 9.4.3: a descriptor that does not exist is an error | `cross_usb_keyboard_second_configuration` | Fixed |
+| FV-30 | The key endpoint answers NAK before the device is configured | 9.1.1: only endpoint 0 exists then | `cross_usb_keyboard_unconfigured` | Fixed: STALL |
+| FV-31 | If the data after a token do not come, the next SETUP is lost | 8.7.2: the device gives up after 18 bit times | `cross_usb_keyboard_token_without_data` | Fixed: the next packet may be a token at any time |
+
+**The first test had FV-30 in it.** It expected a NAK from the key endpoint before configuration, and so agreed with the firmware. That is the reason for a second reader.
+
+**The first fix of FV-31 was not enough.** The firmware then knew a token when it came in place of data, but still had a timeout of 40 bit times there. A token that began just before the timeout was lost. The test had one gap, 30 bit times, and by luck one of its three cases met the timeout. Now the firmware has no timeout in that place, and the test sweeps the gap.
+
+After the fixes, Linux enumerates the keyboard and reads its line as before. These tests run at RTL only.
+
 ## What This Does Not Show
 
 - Both sessions are the same kind of model. They can still read a standard the same wrong way. FV-05 nearly was such a case.
 - RTL only. The new tests are skipped at gate level because of their length.
 - No jitter, noise or analog behavior beyond the pulses in FV-03, and no real devices.
-- Every program in `programs/` from before the opening of the sealed list and all 37 sealed ones have a second test. The two breakpoint programs do not. The firmware of the USB demo (`demos/usb/firmware/`) has none; there Linux is the judge.
+- Every program in `programs/` from before the opening of the sealed list and all 37 sealed ones have a second test. So does the firmware of the USB demo. The two breakpoint programs do not.
 
 ## Run It
 

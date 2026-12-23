@@ -6,7 +6,7 @@ COCOTB_TEST_MODULES holds the base suite, which also runs at gate level in
 the gds workflow and, one job per test, in gates.yaml. BLIND_TEST_MODULES
 holds the sealed-list protocols, which run at gate level in blind.yaml. With --blind, only the second list.
 
-The cross tests of the sealed list (test_cross_*_chip.py) are in neither list:
+The second tests (test_cross_*_chip.py), of the sealed list and the USB demo, are in neither list:
 they run at RTL in scripts/check.sh and do not count for the score.
 """
 import glob

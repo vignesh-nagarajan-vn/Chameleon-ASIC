@@ -49,7 +49,13 @@ and a byte lasts 184. That is enough for a sender with a normal clock. A sender
 with each byte, until the frame was lost. The first test had such senders. Its
 frames had only two bytes, so the delay never had time to add up.
 
-**A trap in "expected to fail".** A test that shows an open fault is marked as
+**The keyboard.** The USB firmware of the Linux demo came last. Linux had used it
+in every run, and still there were five faults (FV-27 to FV-31). Linux is a
+polite host: it does not halt endpoints, and it does not send a token and then
+forget the data. In one case the first test had asked for the wrong answer
+itself, so it could never have found the fault.
+
+**A trap in "expected to fail". A test that shows an open fault is marked as
 expected to fail, so that the build stays green. One of these failed because
 of a mistake in the test, and the mark hid that. Now each such test also runs
 on the old program after the fix, and somebody reads why it fails.

@@ -4,8 +4,8 @@
 <text x="24" y="58" text-anchor="start" fill="#46596d" font-size="15" font-weight="normal">tools/chameleon/asm.py on the committed programs   ·   data words included   ·   program memory holds 1,024</text>
 <text x="24" y="99" text-anchor="start" fill="#172d46" font-size="14" font-weight="normal">USB HID keyboard device (H1)</text>
 <rect x="290" y="86" width="420" height="16" fill="#eff3f7"/>
-<rect x="290" y="86" width="373.8" height="16" fill="#255aa1"/>
-<text x="776" y="99" text-anchor="end" fill="#172d46" font-size="14" font-weight="bold">356</text>
+<rect x="290" y="86" width="408.45" height="16" fill="#255aa1"/>
+<text x="776" y="99" text-anchor="end" fill="#172d46" font-size="14" font-weight="bold">389</text>
 <text x="24" y="129" text-anchor="start" fill="#172d46" font-size="14" font-weight="normal">ARP and ping, receive and answer</text>
 <rect x="290" y="116" width="420" height="16" fill="#eff3f7"/>
 <rect x="290" y="116" width="173.25" height="16" fill="#255aa1"/>

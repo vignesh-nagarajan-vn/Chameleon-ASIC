@@ -23,9 +23,10 @@ def test_committed_matrix_is_current():
 
 @pytest.fixture
 def copy(tmp_path):
-    for name in ('scripts', 'test', 'tools', 'programs', 'docs'):
+    for name in ('scripts', 'test', 'tools', 'programs', 'docs', 'demos/usb'):
         shutil.copytree(os.path.join(ROOT, name), tmp_path / name,
-                        ignore=shutil.ignore_patterns('sim_build', '__pycache__', '*.fst', '*.xml'))
+                        ignore=shutil.ignore_patterns('sim_build', 'obj_dir', 'out', '__pycache__',
+                                                      '*.fst', '*.xml'))
     return tmp_path
 
 

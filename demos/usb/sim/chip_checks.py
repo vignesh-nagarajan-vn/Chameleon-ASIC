@@ -51,7 +51,7 @@ async def crc_and_retry(bus, spi):
 async def addressing(bus, spi):
     host = hostctl.Host(bus)
     await bus.send(link.token(link.IN, 0, 1))
-    assert await bus.receive() == [link.NAK]
+    assert await bus.receive() == [link.STALL]      # not configured yet
     await host.control(0, hostctl.request(0, 5, 93, 0, 0))
     for addr in (0, 92, 29):
         await bus.send(link.token(link.IN, addr, 1))
@@ -60,6 +60,7 @@ async def addressing(bus, spi):
     bad[-1] ^= 8
     await bus.send(bad)
     assert await bus.receive() is None
+    await host.control(93, hostctl.request(0, 9, 1, 0, 0))
     await bus.send(link.token(link.IN, 93, 1))
     assert await bus.receive() == [link.NAK]
     for ep in (2, 15):
@@ -70,7 +71,7 @@ async def addressing(bus, spi):
     await bus.send(link.token(link.IN, 93, 1))
     assert await bus.receive() is None
     await bus.send(link.token(link.IN, 0, 1))
-    assert await bus.receive() == [link.NAK]
+    assert await bus.receive() == [link.STALL]
 
 
 async def main():
