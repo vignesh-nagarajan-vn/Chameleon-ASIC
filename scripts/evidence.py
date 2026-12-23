@@ -157,6 +157,16 @@ def fetch():
                 'serial_typed': re.findall(r'^laptop: typed (rm .*)$', text, re.M)[-1],
                 'serial_got': re.findall(r"to the server: +'.*\\n(\w+ -\w+ [^\\]*)\\n",
                                          text)[-1]})
+        enter = artifact(run['id'], 'demo-enter')
+        if enter:
+            text = enter.read('enter.txt').decode()
+            faults = enter.read('faults.txt').decode()
+            out['demos'].update({
+                'enter_checks': [len(re.findall(rf'^{w} ', text, re.M)) for w in ('ok  ', 'FAIL')],
+                'enter_kernel': re.search(r'^linux: Linux ([^\s,]+)', text, re.M)[1],
+                'enter_screen': re.findall(r'^linux: screen: # (rm .*)$', text, re.M)[-1],
+                'enter_faults': [sum(map(int, re.findall(rf'(\d+) {w}', faults)))
+                                 for w in ('reports', 'packets damaged')]})
         break
     lockstep = []
     for run in runs('lockstep.yaml'):
@@ -309,6 +319,18 @@ def rows(ci):
             seen + '[demos/serial-break](../demos/serial-break/README.md)',
             'RTL in simulation, between two UART models with their own clocks. A long stop '
             'needs flow control on the line'))
+    if demo and 'enter_checks' in demo:
+        ok, bad = demo['enter_checks']
+        reports, damaged = demo['enter_faults']
+        judges.append((
+            'GDB stops the Enter key in the cable of a USB keyboard',
+            f"A keyboard types `rm -rf /data` at Linux {demo['enter_kernel']}. GDB holds Enter and "
+            f"makes it Ctrl+C: the screen shows `{demo['enter_screen']}` and the files stay; "
+            f'without GDB they are gone. {ok} of {ok + bad} checks pass, sigrok on both cables. '
+            f'{reports} random reports arrive as they should while {damaged:,} packets are damaged',
+            seen + '[demos/usb-break](../demos/usb-break/README.md)',
+            'RTL in simulation, low speed only. The keyboard and the host port are models '
+            'of this project, at packet level'))
     judges.append((
         'Linux enumerates the chip as a USB keyboard',
         (f"Linux {demo['kernel']} in QEMU binds `usbhid` and reads the line the chip types: "

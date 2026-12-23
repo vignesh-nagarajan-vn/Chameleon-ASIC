@@ -1,11 +1,12 @@
-# Sourced by run.sh here and in demos/serial-break: builds the simulated board
-# into $B and finds a kernel. Sets KERNEL and MODULES.
-if [ ! -x "$B/obj/V$TOP" ] || [ -n "$(find "$ROOT/demos/breakpoints/harness.cpp" "$ROOT/src/chameleon.v" -newer "$B/obj/V$TOP")" ]; then
+# Sourced by run.sh here, in demos/serial-break and in demos/usb-break: builds
+# the simulated board into $B and finds a kernel. Sets KERNEL and MODULES.
+HARNESS="${HARNESS:-$ROOT/demos/breakpoints/harness.cpp}"
+if [ ! -x "$B/obj/V$TOP" ] || [ -n "$(find "$HARNESS" "$ROOT/src/chameleon.v" -newer "$B/obj/V$TOP")" ]; then
   echo "build: verilating the chip"
   verilator --cc --exe --build -j "$(nproc)" -O3 --x-assign fast --x-initial fast \
     -Wno-fatal -Wno-lint -Wno-style -Wno-TIMESCALEMOD -Wno-MULTIDRIVEN \
     --top-module $TOP -Mdir "$B/obj" -CFLAGS "-O2" \
-    "$ROOT/src/chameleon.v" "$ROOT/demos/jtag-gdb/rtl/sram_macro.v" "$ROOT/demos/breakpoints/harness.cpp" \
+    "$ROOT/src/chameleon.v" "$ROOT/demos/jtag-gdb/rtl/sram_macro.v" "$HARNESS" \
     > "$B/verilator.log" 2>&1 || { tail -n 40 "$B/verilator.log"; exit 1; }
 fi
 

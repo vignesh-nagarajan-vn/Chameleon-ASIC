@@ -59,6 +59,13 @@ SETUPS = {
         parts=[('ui[0], uo[2:1], ui[3]', 'UART of the laptop, a Linux guest, 1 % fast', OURS),
                ('ui[2:1], uo[0], uo[3]', 'UART of the server, a Linux guest, 1 % slow', OURS), SPI],
         judge='The files on the server, GDB, sigrok'),
+    'enter': dict(
+        does='GDB holds the Enter key of a USB keyboard and makes it Ctrl+C',
+        run='demos/usb-break/run.sh', needs=QEMU + ['gdb'],
+        logs=['demos/usb-break/build/*/*.log', 'demos/usb-break/build/*/*.txt'],
+        parts=[('uio[1:0]', "USB host port, fed by QEMU's UHCI controller over usbredir", OURS),
+               ('uio[3:2]', 'USB low-speed keyboard', OURS), SPI],
+        judge="The files in the guest, Linux's screen, GDB, sigrok"),
     'keyboard': dict(
         does='Linux finds a USB keyboard, which is the chip, and reads what it types',
         run='demos/usb/qemu/run.sh', needs=QEMU, path=['tools', 'demos/usb'],

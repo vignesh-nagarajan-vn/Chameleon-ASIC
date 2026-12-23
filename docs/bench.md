@@ -24,6 +24,7 @@ setups on GitHub.
 | [`monitor`](../demos/breakpoints) | GDB renames a monitor while Linux reads its description over I2C | Linux, GDB, sigrok, the checksum in the data |
 | [`patience`](../demos/breakpoints) | The same driver meets a stop that lasts longer than it waits | Linux, GDB, sigrok |
 | [`serial`](../demos/serial-break) | GDB stops `rm -rf /data` on a serial line and makes it `ls -rl /data` | The files on the server, GDB, sigrok |
+| [`enter`](../demos/usb-break) | GDB holds the Enter key of a USB keyboard and makes it Ctrl+C | The files in the guest, Linux's screen, GDB, sigrok |
 | [`keyboard`](../demos/usb/qemu) | Linux finds a USB keyboard, which is the chip, and reads what it types | Linux's USB and HID drivers |
 | [`ping`](../demos/ping) | Linux pings the chip over 10BASE-T | Linux's network stack and `ping` |
 | [`jtag`](../demos/jtag-gdb) | GDB debugs a RISC-V core, and the chip makes every JTAG clock | OpenOCD, GDB |
@@ -46,6 +47,8 @@ ours.
 | `patience` | `uio[3:2]` | LM75 sensor and 24C02 EEPROM | ours |
 | `serial` | `ui[0], uo[2:1], ui[3]` | UART of the laptop, a Linux guest, 1 % fast | ours |
 | `serial` | `ui[2:1], uo[0], uo[3]` | UART of the server, a Linux guest, 1 % slow | ours |
+| `enter` | `uio[1:0]` | USB host port, fed by QEMU's UHCI controller over usbredir | ours |
+| `enter` | `uio[3:2]` | USB low-speed keyboard | ours |
 | `keyboard` | `uio[1:0]` | USB host port, fed by QEMU's UHCI controller over usbredir | ours |
 | `ping` | `ui[0], uo[1:0]` | Ethernet cable to a Linux network device | ours |
 | `jtag` | `uo[2:0], ui[3]` | Hazard3, a RISC-V core with its own debug module | outside |
