@@ -108,7 +108,7 @@ footer{padding:22px 0 40px;gap:6px}
 #stage button{border:1px solid var(--ink);height:32px;padding:0 14px}
 .turns{display:flex;gap:10px}
 #mine,#edit button{background:var(--ink);color:white}
-#mine:hover,#edit button:hover{background:var(--hit);border-color:var(--hit)}
+#mine:hover:not(:disabled),#edit button:hover{background:var(--hit);border-color:var(--hit)}
 #mine:disabled{opacity:.45}
 #edit{display:flex;flex-wrap:wrap;align-items:center;gap:6px 10px}
 #edit[hidden],#mine[hidden]{display:none}
