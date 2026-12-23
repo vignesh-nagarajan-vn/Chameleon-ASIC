@@ -70,6 +70,16 @@ The page has no `uio_in`, so the crossbar routes the engine's inputs to
 `ui_in[3:0]`. The chip holds the bus for at least 0.35 ms of its own time.
 How long the visitor thinks is not simulated.
 
+## Stop a command
+
+Further down, the visitor types a command for a serial line. It waits in the
+chip, and any of its letters can be changed before the first one gets out.
+[serial.mjs](serial.mjs) runs [uart_break](../programs/uart_break/README.md)
+between two UART models, and [serial.js](web/serial.js) draws the line on both
+sides. This is a second copy of the chip. It starts when the visitor scrolls
+there. In [demos/serial-break](../demos/serial-break/README.md) two Linux
+machines and a stock GDB do the same.
+
 ## What runs
 
 [The build](build.sh) stages the current `hw/src` library and Dune
@@ -135,7 +145,7 @@ from MISO, and live in [examples.mjs](examples.mjs):
 | [test_chip.py](test_chip.py) | The chip under random code, settings and traffic, every output and clock | Cyclesim ([replay.ml](replay.ml)) |
 | [test_examples.py](test_examples.py) | The examples on the page | Cyclesim, the golden model, sigrok |
 | [test_trace.py](test_trace.py) | The UART example's pin | The golden model |
-| [test_hero.mjs](test_hero.mjs) | The recorded and the live breakpoint: the sensor's byte on one side, the new one on the other | The bytes that were set |
+| [test_hero.mjs](test_hero.mjs) | The recorded and the live breakpoint: the sensor's byte on one side, the new one on the other. The same for seven commands on the serial line | The bytes that were set |
 
 [test_trace.py](test_trace.py) runs the browser bundle under Node and
 compares the output with [the golden model](../tools/chameleon/model.py).

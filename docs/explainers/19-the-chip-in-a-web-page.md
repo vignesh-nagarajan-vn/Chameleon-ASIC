@@ -32,7 +32,9 @@ that the chip does not use.
 **What Stop it yourself shows, and what not.** The chip and its program are
 the real ones. The bus controller and the sensor are models in the page. There
 is no Linux and no GDB in it; those are in
-[demos/breakpoints](../../demos/breakpoints/README.md).
+[demos/breakpoints](../../demos/breakpoints/README.md). The same goes for the
+serial line further down: the two UARTs are models, and the Linux machines are
+in [demos/serial-break](../../demos/serial-break/README.md).
 
 **Words to use.** "The page runs the chip's own source, compiled to
 JavaScript." Not "the chip runs in real time": it is several hundred times

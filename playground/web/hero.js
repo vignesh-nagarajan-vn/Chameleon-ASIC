@@ -9,9 +9,9 @@ const HZ = 60e6;
 const STOP = 20000;             // a longer quiet time is a stop, not a slow bit
 export const STOP_WIDTH = 2600;        // clocks of page width that a stop gets
 export const SPAN = 42200;      // page clocks of a live read with two stops; it always takes the same time
-const LEFT = 92, RIGHT = 1160, WIDTH = 1176;
+export const LEFT = 92, RIGHT = 1160, WIDTH = 1176;
 
-const el = (name, attrs, parent, text) => {
+export const el = (name, attrs, parent, text) => {
   const node = document.createElementNS(NS, name);
   for (const [k, v] of Object.entries(attrs)) node.setAttribute(k, v);
   if (text != null) node.textContent = text;

@@ -2,12 +2,13 @@
 import json
 from pathlib import Path
 
-from chameleon import asm, host, wirebreak
+from chameleon import asm, host, serialbreak, wirebreak
 
 SOURCE = Path("programs/uart_tx/uart_tx.cham")
 HEX = Path("playground/examples/hex_uart.cham")
 I2C = Path("programs/i2c_controller/i2c_transfer.cham")
 BREAK = Path("programs/i2c_break/i2c_break.cham")
+SERIAL = Path("programs/uart_break/uart_break.cham")
 CAPTURE = Path("programs/capture_replay/capture.cham")
 REPLAY = Path("programs/capture_replay/replay.cham")
 I2C_DIV = 0x500        # 20 clocks a tick, SCL about 375 kHz
@@ -129,7 +130,34 @@ def wire():
     }
 
 
+def serial(baud=460_800):
+    """uart_break on engines 1 and 2: the sender's line on ui_in[0], the line
+    to the receiver on uo_out[0] and the flow control to the sender on
+    uo_out[1]. The page arms the slot itself, for the letter that comes."""
+    program, = asm.assemble_file(SERIAL)
+    setup = [host.write_frame(program.base, program.words)]
+    for pin in (0, 1):
+        setup.append(host.write_frame(host.xbar_out_addr(pin), [host.route(host.src_engine(2, pin))]))
+    for engine, pin, words in zip((1, 2), (0, 1), serialbreak.configs(program, baud)):
+        setup += [
+            host.write_frame(host.xbar_in_addr(engine), [host.input_selects([host.in_pin_ui(pin)])]),
+            host.write_frame(host.engine_addr(engine, host.CFG0), words),
+        ]
+    setup += [host.write_frame(host.global_addr(host.G_IRQ_MASK), [1 << 2]), start(1), start(2)]
+    # The breakpoint is `cmp x, 0x0a00 | letter` and a jump. The letter is the
+    # low byte of the first word.
+    base, words = serialbreak.pair(program, 0, 10, 0)
+    assert serialbreak.pair(program, 0, 10, 0x7E)[1][0] == words[0] | 0x7E
+    return {
+        "setup": setup, "slot": base, "arm": words,
+        "skip": serialbreak.empty(program, 0)[1][:1], "bit": HZ / baud,
+        "ring": program.labels["ring"], "places": serialbreak.RING, "hold": program.labels["hold"],
+        "clear": host.write_frame(host.engine_addr(2, host.CONTROL), [host.CTRL_STICKY_CLEAR]),
+    }
+
+
 if __name__ == "__main__":
     data = image()
-    data["examples"] = {"hex": hex_uart(), "i2c": i2c(), "capture": capture_replay(), "wire": wire()}
+    data["examples"] = {"hex": hex_uart(), "i2c": i2c(), "capture": capture_replay(), "wire": wire(),
+                        "serial": serial()}
     Path("playground/dist/program.json").write_text(json.dumps(data) + "\n")

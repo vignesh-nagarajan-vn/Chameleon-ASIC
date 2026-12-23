@@ -3,6 +3,8 @@ import assert from 'node:assert/strict';
 import {readFileSync} from 'node:fs';
 import {decode, layout, SPAN, STOP_WIDTH} from './web/hero.js';
 import {Wire} from './dist/wire.mjs';
+import {letters, Serial} from './dist/serial.mjs';
+import {place} from './dist/serial.js';
 
 const run = JSON.parse(readFileSync(new URL('../scripts/figures/breakpoint.json', import.meta.url)));
 const values = side => decode(run, side).bytes.map(b => b.value);
@@ -50,3 +52,22 @@ for (const [sent, set, half] of [[21, 91, 128], [30, 30, 0]]) {
 wire.begin(17);
 assert.deepEqual(wire.go(18).got, [18, 0]);
 console.log('live stop: the byte changes for the controller only, 7 reads, 2 of them stepped');
+
+// The command on the serial line. 7 lines of up to 17 letters go around the ring of 64.
+const line = new Serial(program), {bit} = program.examples.serial;
+for (const [sent, set] of [['rm -rf /data', 'ls -rl /data'], ['x', 'y'], ["it's 16 letters!", "it's 16 LETTERS!"],
+                           ['reboot now', 'uptime    '], ['~ ~', ' ~ '], ['aaaaaaaaaaaaaaaa', 'aaaaaaaaaaaaaaaa'],
+                           ['one more line', 'more one line']]) {
+  const held = line.send(sent);
+  assert.equal(held.waiting, sent + '\n');
+  assert.equal(held.run.got.length, 1, 'nothing gets out during the stop');
+  const {run: whole, got} = line.go(set);
+  assert.equal(got, set + '\n');
+  assert.equal(letters(whole.sent, bit).map(l => l.letter).join(''), sent + '\n');
+  assert.deepEqual(whole.sent, held.run.sent);
+  const before = place(held.run, bit, sent.length + 1), after = place(whole, bit, sent.length + 1);
+  assert.ok(Math.abs(before.rest - after.rest) < .01 && Math.abs(before.again - after.again) < .01);
+  assert.ok(after.x(after.got.at(-1).from) < 1160 && after.ms > .2);
+}
+assert.throws(() => { line.send('abc'); line.go('ab'); }, /number of letters/);
+console.log('serial line: 7 commands stopped, read and changed before a letter got out');

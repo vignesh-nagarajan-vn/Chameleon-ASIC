@@ -101,41 +101,41 @@ footer{padding:22px 0 40px;gap:6px}
 .hero>p{max-width:700px;font-size:19px;margin-top:18px}
 .hero>.note{font-size:14px;margin-top:14px;max-width:none}
 .note a{color:inherit}
-#stage{margin-top:36px;border-top:1px solid var(--ink);border-bottom:1px solid var(--ink)}
+.stage{margin-top:36px;border-top:1px solid var(--ink);border-bottom:1px solid var(--ink)}
 .stagehead{display:flex;align-items:center;justify-content:space-between;height:52px;font:14px var(--mono)}
-#state{padding:3px 0}
-#state.held{color:white;background:var(--hit);padding:3px 10px}
-#stage button{border:1px solid var(--ink);height:32px;padding:0 14px}
+.state{padding:3px 0}
+.state.held{color:white;background:var(--hit);padding:3px 10px}
+.stage button{border:1px solid var(--ink);height:32px;padding:0 14px}
 .turns{display:flex;gap:10px}
-#mine,#edit button{background:var(--ink);color:white}
-#mine:hover:not(:disabled),#edit button:hover{background:var(--hit);border-color:var(--hit)}
+#mine,.edit button{background:var(--ink);color:white}
+#mine:hover:not(:disabled),.edit button:hover{background:var(--hit);border-color:var(--hit)}
 #mine:disabled{opacity:.45}
-#edit{display:flex;flex-wrap:wrap;align-items:center;gap:6px 10px}
-#edit[hidden],#mine[hidden]{display:none}
-#edit label{margin:0;font:inherit;color:inherit;display:inline}
-#edit label span{font:inherit;color:inherit;letter-spacing:0;margin:0}
-#edit #step{background:white;color:var(--ink)}
-#edit #step:hover{background:var(--faint);border-color:var(--ink)}
+.edit{display:flex;flex-wrap:wrap;align-items:center;gap:6px 10px}
+.edit[hidden],#mine[hidden]{display:none}
+.edit label{margin:0;font:inherit;color:inherit;display:inline}
+.edit label span{font:inherit;color:inherit;letter-spacing:0;margin:0}
+.edit #step{background:white;color:var(--ink)}
+.edit #step:hover{background:var(--faint);border-color:var(--ink)}
 #step[hidden]{display:none!important}
-#edit input{width:76px;height:32px;font:600 16px var(--mono);color:var(--hit);border:1px solid var(--hit);padding:0 8px}
-#edit button{display:inline-flex}
+.edit input{text-transform:none;letter-spacing:0;width:76px;height:32px;font:600 16px var(--mono);color:var(--hit);border:1px solid var(--hit);padding:0 8px}
+.edit button{display:inline-flex}
 .wires{overflow-x:auto}
-#wires{display:block;width:100%;min-width:680px;font:15px var(--mono)}
-#wires text{fill:var(--muted)}
-#wires .side{font:600 17px system-ui,sans-serif;fill:var(--ink)}
-#wires .long{font-size:12px}
-#wires .wire{font-size:13px}
-#wires path{fill:none;stroke-width:1.6;vector-effect:non-scaling-stroke}
-#wires .ghost{stroke:#e3e6e9}
-#wires .trace{stroke:var(--ink)}
-#wires .head{stroke:var(--hit);stroke-width:1.5}
-#wires .byte{opacity:0;fill:var(--ink);transition:opacity .15s}
-#wires .edited{font-size:25px;font-weight:700;fill:var(--hit)}
-#wires .byte.on{opacity:1}
-#wires .stop{opacity:0}
-#wires .stop.on{opacity:1}
-#wires .stop rect{fill:var(--wash)}
-#wires .stop text{fill:var(--hit)}
+.wires svg{display:block;width:100%;min-width:680px;font:15px var(--mono)}
+.wires svg text{fill:var(--muted)}
+.wires svg .side{font:600 17px system-ui,sans-serif;fill:var(--ink)}
+.wires svg .long{font-size:12px}
+.wires svg .wire{font-size:13px}
+.wires svg path{fill:none;stroke-width:1.6;vector-effect:non-scaling-stroke}
+.wires svg .ghost{stroke:#e3e6e9}
+.wires svg .trace{stroke:var(--ink)}
+.wires svg .head{stroke:var(--hit);stroke-width:1.5}
+.wires svg .byte{opacity:0;fill:var(--ink);transition:opacity .15s}
+.wires svg .edited{font-size:25px;font-weight:700;fill:var(--hit)}
+.wires svg .byte.on{opacity:1}
+.wires svg .stop{opacity:0}
+.wires svg .stop.on{opacity:1}
+.wires svg .stop rect{fill:var(--wash)}
+.wires svg .stop text{fill:var(--hit)}
 .screens{display:grid;grid-template-columns:2fr 1fr;border-top:1px solid var(--line)}
 .screens>div{padding:16px 24px 20px 0;min-width:0}
 .screens>div+div{border-left:1px solid var(--line);padding-left:24px}
@@ -144,6 +144,18 @@ footer{padding:22px 0 40px;gap:6px}
 .screen i{font-style:normal;color:var(--muted)}
 #answer{font-size:40px;line-height:1.4;min-height:56px;color:var(--hit);font-weight:600}
 .screens small{margin:0}
+#line{margin-top:72px}
+#line h2.big{font-size:clamp(26px,3.4vw,40px);font-weight:600;letter-spacing:-.03em;line-height:1.1}
+#line>p{max-width:700px;font-size:17px;margin-top:14px}
+#line .stagehead{height:auto;min-height:56px;flex-wrap:wrap;gap:8px 16px;padding:10px 0}
+#line .stage{margin-top:26px}
+#line .edit input{width:min(100%,21ch)}
+.wires svg .letter{font-size:19px;fill:var(--ink)}
+.wires svg .letter.edited{font-size:25px;fill:var(--hit)}
+.wires svg .letter.space{fill:#aeb4bc}
+#got{font-size:30px;line-height:1.4;min-height:44px;color:var(--hit);font-weight:600}
+#line #typed{color:var(--ink);border-color:var(--ink);width:19ch}
+#line>.note{font-size:14px;max-width:none}
 @media(max-width:930px){
  .wrap{padding:0 20px}.bench{grid-template-columns:255px minmax(0,1fr);gap:14px}
  fieldset{padding:16px}.toolbar,.frames{padding:12px 14px;gap:9px}
