@@ -118,11 +118,13 @@ four of the seven checks fail (`SESSION=other.gdb TRIES=60`).
 
 | File | Does |
 |---|---|
-| `harness.cpp` | The Verilator model on two buses, with the controller and the two devices |
+| `harness.cpp` | The Verilator model on two buses, with the controller and the two devices. It also holds the serial line of [demos/serial-break](../serial-break/README.md) |
+| `board.py` | Talks to the harness, for both demos |
 | `vhost_i2c.py` | Gives the guest its I2C adapter (vhost-user) |
 | `gdbstub.py` | The GDB remote protocol, for a bus |
 | `bench.py` | Joins them, and drives the chip over its host SPI |
 | `session.gdb` | What GDB is told |
 | `judge.py` | The seven checks |
 | `wires.py` | The same bench on bad wires, with the glitch filter off and on |
+| `setup.sh` | Builds the harness and finds a kernel, for both demos |
 | `run-local.sh` | `run.sh` with unpacked Ubuntu packages |

@@ -139,6 +139,15 @@ def fetch():
             'wire_kernel': re.search(r'^linux: Linux ([^\s,]+)', h5, re.M)[1],
             'wire_temps': [int(t) // 1000 for t in re.findall(
                 r'temp1_input = (\d+)', h5)]}
+        serial = artifact(run['id'], 'demo-serial')
+        if serial:
+            text = serial.read('serial.txt').decode()
+            out['demos'].update({
+                'serial_checks': [len(re.findall(rf'^{w} ', text, re.M)) for w in ('ok  ', 'FAIL')],
+                'serial_kernel': re.search(r'^server: Linux ([^\s,]+)', text, re.M)[1],
+                'serial_typed': re.findall(r'^laptop: typed (rm .*)$', text, re.M)[-1],
+                'serial_got': re.findall(r"to the server: +'.*\\n(\w+ -\w+ [^\\]*)\\n",
+                                         text)[-1]})
         break
     lockstep = []
     for run in runs('lockstep.yaml'):
@@ -268,6 +277,16 @@ def rows(ci):
             seen + '[demos/breakpoints](../demos/breakpoints/README.md)',
             'RTL in simulation, against models of a sensor and an EEPROM. Virtio I2C has no '
             'timeout; a controller that has one can give up while the bus is held'))
+    if demo and 'serial_checks' in demo:
+        ok, bad = demo['serial_checks']
+        judges.append((
+            'GDB stops a serial line between two Linux machines, and changes a command',
+            f"One Linux {demo['serial_kernel']} types `{demo['serial_typed']}`, the other gets "
+            f"`{demo['serial_got']}` and keeps its files; without GDB it loses them. "
+            f'{ok} of {ok + bad} checks pass, sigrok on both sides of the chip',
+            seen + '[demos/serial-break](../demos/serial-break/README.md)',
+            'RTL in simulation, between two UART models with their own clocks. A long stop '
+            'needs flow control on the line'))
     judges.append((
         'Linux enumerates the chip as a USB keyboard',
         (f"Linux {demo['kernel']} in QEMU binds `usbhid` and reads the line the chip types: "

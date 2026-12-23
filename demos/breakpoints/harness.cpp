@@ -1,8 +1,12 @@
-// The board around the chip, for demos/breakpoints: two I2C buses.
+// The board around the chip, for demos/breakpoints and demos/serial-break:
+// two I2C buses and a serial line.
 //
 //   upstream    a bus controller, driven by the Linux guest's transfers
 //   chip        uio[1:0] upstream SDA and SCL, uio[3:2] downstream
 //   downstream  an LM75 temperature sensor at 0x48, a 24C02 EEPROM at 0x50
+//   serial      UART A on ui[0] and uo[2], UART B on uo[0] and ui[2]. Flow
+//               control, low = go: uo[1] tells A, uo[3] tells B, ui[1] comes
+//               from B, ui[3] from A. Each UART has its own clock.
 //
 // The Verilator model is the chip's top module. This file moves pins only: a
 // line is high unless somebody pulls it low. The controller and the devices
@@ -22,7 +26,15 @@
 //                      spikes of WIDTH clocks, on average GAP clocks apart on
 //                      each line. The controller holds SDA for HOLD clocks
 //                      after SCL falls. Without it every edge is ideal.
-// Changes on the four lines go to the file argv[1] as "CLOCK LINES".
+//   u SIDE HEX         give bytes to UART SIDE (0 = A, 1 = B)
+//   v                  "HEX HEX LEFT LEFT ERRORS": what A and B received since
+//                      the last v, what each has still to send, and the frames
+//                      without a stop bit
+//   b BIT BIT          the bit time of A and of B, in clocks of the chip
+//   f STOP STOP        A and B ask the other side to wait
+// Changes on the lines go to the file argv[1] as "CLOCK LINES". Bits 0 to 3
+// are the I2C lines, 4 and 5 the line from A before and after the chip, 6 and
+// 7 the line from B before and after it, 8 and 9 uo[1] and uo[3].
 
 #include <cmath>
 #include <cstdint>
@@ -201,6 +213,49 @@ struct Eeprom : Device {                    // 256 bytes, pages of 8
   uint8_t read(int) override { return mem[ptr++]; }
 };
 
+// A UART, 8N1. It looks at its flow control input before each byte. The
+// receiver starts on the falling edge and samples in the middle of each bit.
+struct Uart {
+  double bit = 60e6 / 115200;
+  std::deque<uint8_t> todo;
+  std::vector<uint8_t> got;
+  int errors = 0;
+  bool stop = false, tx = true;
+
+  void clock(bool rx, bool wait) {
+    if (!sending && !todo.empty() && !wait) {
+      frame = 1 << 9 | todo.front() << 1;
+      todo.pop_front();
+      sending = true;
+      sent = 0;
+    }
+    if (sending) {
+      tx = frame >> int(sent / bit) & 1;
+      if (++sent >= 10 * bit) sending = false;
+    } else {
+      tx = true;
+    }
+    if (!receiving) {
+      if (was && !rx) { receiving = true; age = 0; count = shift = 0; }
+    } else if (++age >= (count + .5) * bit) {
+      if (count == 0 && rx) receiving = false;       // not a start bit
+      else if (count == 9) {
+        if (rx) got.push_back(shift);
+        else errors++;
+        receiving = false;
+      } else if (count) shift |= rx << (count - 1);
+      count++;
+    }
+    was = rx;
+  }
+
+ private:
+  bool sending = false, receiving = false, was = false;
+  int frame = 0, count = 0, shift = 0;
+  double sent = 0, age = 0;
+};
+
+static Uart uart[2];
 static Controller controller;
 static Lm75 lm75;
 static Eeprom eeprom;
@@ -253,7 +308,11 @@ static void tick() {
   if (!(oe & 4)) lines |= 4;
   if (!(oe & 8 || lm75.pull.sda || eeprom.pull.sda)) lines |= 8;
   int chip = wires.clock(lines);
-  lines = wires.seen;
+  int out = top->uo_out;
+  int serial = uart[0].tx | uart[1].stop << 1 | uart[1].tx << 2 | uart[0].stop << 3;
+  top->ui_in = (top->ui_in & ~15) | serial;
+  lines = wires.seen | uart[0].tx << 4 | (out & 1) << 5 | uart[1].tx << 6 |
+          (out >> 2 & 1) << 7 | (out >> 1 & 1) << 8 | (out >> 3 & 1) << 9;
   if (lines != last_lines) {
     fprintf(wave, "%llu %d\n", (unsigned long long)clocks, lines);
     last_lines = lines;
@@ -267,6 +326,8 @@ static void tick() {
   controller.clock(lines & 1, lines >> 1 & 1);
   lm75.clock(lines >> 2 & 1, lines >> 3 & 1);
   eeprom.clock(lines >> 2 & 1, lines >> 3 & 1);
+  uart[0].clock(out >> 2 & 1, out >> 1 & 1);
+  uart[1].clock(out & 1, out >> 3 & 1);
 }
 
 static void run(int n) { while (n--) tick(); }
@@ -360,6 +421,20 @@ int main(int argc, char **argv) {
       uint64_t seed;
       in >> rise >> noise >> width >> gap >> controller.hold >> seed;
       wires.set(rise, noise, width, gap, seed);
+    } else if (cmd == "u") {
+      int side;
+      in >> side >> arg;
+      for (uint8_t b : unhex(arg)) uart[side & 1].todo.push_back(b);
+    } else if (cmd == "v") {
+      std::ostringstream text;
+      for (auto &u : uart) { text << (u.got.empty() ? "-" : hex(u.got)) << ' '; u.got.clear(); }
+      text << uart[0].todo.size() << ' ' << uart[1].todo.size() << ' '
+           << uart[0].errors + uart[1].errors;
+      answer = text.str();
+    } else if (cmd == "b") {
+      in >> uart[0].bit >> uart[1].bit;
+    } else if (cmd == "f") {
+      in >> uart[0].stop >> uart[1].stop;
     }
     printf("%llu %d %d %s\n", (unsigned long long)clocks, top->uo_out >> IRQ & 1,
            controller.busy, answer.c_str());

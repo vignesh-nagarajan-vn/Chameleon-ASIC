@@ -11,6 +11,9 @@ what the other side will get. Other addresses read back the last byte seen
 there. `stepi` lets one byte go. The program counter is the address of the
 byte in flight.
 
+demos/serial-break uses the same stub for a serial line. What an address means
+and which bytes can be changed is up to the bus.
+
 Written from the "Remote Serial Protocol" chapter of the GDB manual.
 """
 
@@ -84,12 +87,8 @@ class Stub:
             return bytes(data).hex() or 'E01'
         if p[0] == 'M':
             place, data = p[1:].split(':')
-            start, size = (int(v, 16) for v in place.split(','))
-            pending = self.bus.pending
-            if size != 1 or not pending or pending.address != start:
-                return 'E01'                                # only the byte in flight
-            self.bus.change(int(data, 16))
-            return 'OK'
+            start = int(place.split(',')[0], 16)
+            return 'OK' if self.bus.change(start, bytes.fromhex(data)) else 'E01'
         if p[0] in 'Zz' and p[1] in KINDS:
             address, size = (int(v, 16) for v in p[3:].split(','))
             wanted = dict(self.watches)
@@ -129,10 +128,9 @@ class Stub:
 
     def hit(self):
         """The stop reply for the byte in flight, if a watchpoint wants it."""
-        p = self.bus.pending
-        kind, directions = self.watches.get(p.address, ('', ()))
-        if p.read in directions:
-            return 'T%02x%s:%x;' % (SIGTRAP, kind, p.address)
+        for address, (kind, directions) in self.watches.items():
+            if self.bus.pending.matches(address, directions):
+                return 'T%02x%s:%x;' % (SIGTRAP, kind, address)
 
     def go(self, step):
         if self.bus.pending and not self.bus.pending.shown:

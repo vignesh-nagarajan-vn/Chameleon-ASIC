@@ -10,13 +10,9 @@ programs to the simulated chip.
 import asyncio
 import os
 import socket
-import subprocess
 import sys
 
-HERE = os.path.dirname(os.path.abspath(__file__))
-ROOT = os.path.join(HERE, '..', '..')
-sys.path.insert(0, os.path.join(ROOT, 'tools'))
-
+from board import ROOT, Board, log          # noqa: E402
 from chameleon import asm, host, wirebreak  # noqa: E402
 from gdbstub import Stub                    # noqa: E402
 from vhost_i2c import Adapter               # noqa: E402
@@ -26,10 +22,6 @@ STEP_SLOT = wirebreak.SLOTS - 1         # the last slot halts and steps
 LINEAR = {0x50}                         # devices that count their pointer up
 
 
-def log(text):
-    print('bench: ' + text, flush=True)
-
-
 class Byte:
     def __init__(self, device, read, register, index, value, clock):
         self.device, self.read, self.register, self.index = device, read, register, index
@@ -37,6 +29,9 @@ class Byte:
         self.clock = clock
         self.shown = False
         self.address = place(device, register, index)
+
+    def matches(self, address, directions):
+        return address == self.address and self.read in directions
 
     def __str__(self):
         return '%s 0x%06x' % ('read' if self.read else 'write', self.address)
@@ -48,13 +43,11 @@ def place(device, register, index):
     return device << 16 | register << 8 | index
 
 
-class Bus:
+class Bus(Board):
     """The chip as its host sees it, plus the queue of Linux transfers."""
 
     def __init__(self, harness, wave):
-        self.sim = subprocess.Popen([harness, wave], stdin=subprocess.PIPE,
-                                    stdout=subprocess.PIPE, text=True)
-        self.clock = self.irq = self.busy = 0
+        super().__init__(harness, wave)
         self.queue, self.active = [], None
         self.pending, self.seen, self.trace = None, {}, []
         self.watches = {}               # (address, read): slot
@@ -63,25 +56,7 @@ class Bus:
             os.path.join(ROOT, 'programs', 'i2c_break', 'i2c_break.cham'))[0]
         self.load()
 
-    def call(self, command):
-        self.sim.stdin.write(command + '\n')
-        self.sim.stdin.flush()
-        line = self.sim.stdout.readline()
-        if not line:
-            raise RuntimeError('the harness stopped')
-        clock, irq, busy, answer = line.rstrip('\n').split(' ', 3)
-        self.clock, self.irq, self.busy = int(clock), int(irq), int(busy)
-        return answer
-
-    def write(self, address, words):
-        self.call('s ' + bytes(host.write_frame(address, words)).hex())
-
-    def read(self, address, count=1):
-        return host.parse_read(bytes.fromhex(
-            self.call('s ' + bytes(host.read_frame(address, count)).hex())), count)
-
     def load(self):
-        assert self.read(host.global_addr(host.G_ID)) == [host.ID]
         p = self.program
         self.write(p.base, p.words)
         for k in range(4):
@@ -129,9 +104,13 @@ class Bus:
             return self.pending.value
         return self.seen.get(address)
 
-    def change(self, value):
-        self.write(self.program.labels['byte'], [value])
-        self.pending.value = value
+    def change(self, address, data):
+        """Only the byte in flight can still be changed."""
+        if len(data) != 1 or not self.pending or self.pending.address != address:
+            return False
+        self.write(self.program.labels['byte'], [data[0]])
+        self.pending.value = data[0]
+        return True
 
     def release(self):
         p, self.pending = self.pending, None

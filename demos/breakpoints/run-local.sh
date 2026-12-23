@@ -15,4 +15,4 @@ EOF
 chmod +x "$QEMU"
 export KERNEL="$k/boot/vmlinuz-7.0.0-14-generic"
 export MODULES="$k/usr/lib/modules/7.0.0-14-generic"
-exec bash "$(dirname "$0")/run.sh" -L "$q/share/qemu" -L "$q/share/seabios" "$@"
+exec bash "${RUN:-$(dirname "$0")/run.sh}" -L "$q/share/qemu" -L "$q/share/seabios" "$@"

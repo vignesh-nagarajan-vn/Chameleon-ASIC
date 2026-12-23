@@ -7,7 +7,8 @@ name: demos
 #       (demos/jtag-gdb).
 #   H4: the Linux network stack pings the chip over 10BASE-T (demos/ping).
 #   H5: GDB stops an I2C bus between Linux and its devices, changes a byte and
-#       lets it go on (demos/breakpoints).
+#       lets it go on (demos/breakpoints). The same on a serial line between
+#       two Linux machines (demos/serial-break).
 # Each job runs the demo's own launcher, which fails unless the outside
 # program saw the exact result, and keeps the transcript.
 on:
@@ -24,7 +25,9 @@ on:
       - demos/jtag-gdb/**
       - demos/ping/**
       - demos/breakpoints/**
+      - demos/serial-break/**
       - programs/i2c_break/**
+      - programs/uart_break/**
       - programs/ping/**
       - programs/jtag/**
       - tools/chameleon/**
@@ -151,3 +154,31 @@ jobs:
             h5.txt
             demos/breakpoints/build/*.log
             demos/breakpoints/build/*.txt
+
+  serial:
+    name: GDB stops a serial line between two Linux machines
+    runs-on: ubuntu-26.04
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v7
+      - name: Install QEMU, GDB, BusyBox, Verilator and sigrok's decoders
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y --no-install-recommends \
+            qemu-system-x86 gdb busybox-static zstd cpio verilator g++ make python3-venv
+          python3 -m venv "$HOME/venv"
+          "$HOME/venv/bin/pip" install -q $(grep -o '^pysigrok[^ ]*' test/requirements.txt)
+      - name: Run the demo
+        run: PYTHON="$HOME/venv/bin/python" bash demos/serial-break/run.sh | tee serial.txt
+      - name: Show the transcript
+        if: always()
+        run: |
+          { echo '```text'; grep -v '^build:' serial.txt; echo '```'; } >> "$GITHUB_STEP_SUMMARY"
+      - uses: actions/upload-artifact@v7
+        if: always()
+        with:
+          name: demo-serial
+          path: |
+            serial.txt
+            demos/serial-break/build/*/*.log
+            demos/serial-break/build/*/*.txt

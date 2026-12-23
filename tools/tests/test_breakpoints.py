@@ -56,8 +56,11 @@ class Bus:
             return self.pending.value
         return {0x480001: 7}.get(address)
 
-    def change(self, value):
-        self.pending.value = value
+    def change(self, address, data):
+        if len(data) != 1 or not self.pending or self.pending.address != address:
+            return False
+        self.pending.value = data[0]
+        return True
 
     def release(self):
         self.pending, self.released = None, self.released + 1
@@ -95,7 +98,9 @@ def talk(steps):
 
 def arrives(address, value, read=True):
     def act(bus, stub):
-        bus.pending = SimpleNamespace(address=address, value=value, read=read, shown=False)
+        bus.pending = SimpleNamespace(
+            address=address, value=value, shown=False,
+            matches=lambda a, directions: a == address and read in directions)
         stub.frozen()
     return act
 
