@@ -6,7 +6,7 @@ Each row is one program in [programs/](../programs/). The instructions come from
 assembled words. The register values come from the host writes of its chip tests.
 An empty row is a program that uses no lane: the engine does all the work.
 
-14 of 97 programs use a lane.
+15 of 98 programs use a lane.
 
 ![Lane features used by each program that has a lane](images/lane-matrix.svg)
 
@@ -101,6 +101,7 @@ An empty row is a program that uses no lane: the engine does all the work.
 | [uart_break](../programs/uart_break/) | `uart_break` |  |  |  |  |  |  |  |  |  |  |  |  |
 | [uart_rx](../programs/uart_rx/) | `uart_rx` |  |  |  |  |  |  |  |  |  |  |  |  |
 | [uart_tx](../programs/uart_tx/) | `uart_tx` |  |  |  |  |  |  |  |  |  |  |  |  |
+| [usb_break](../programs/usb_break/) | `usb_break` | 0, 1 | RX, TX | NRZI | yes | 6 ones | 5, 16 | A, B | tracks | 8 bits | SE0, idle | yes |  |
 | [usb_ls](../programs/usb_ls/) | `usb_ls_packets` | 0 | TX | NRZI | yes | 6 ones | 5, 16 | A, B |  |  | SE0, idle |  |  |
 | [usb_ls](../programs/usb_ls/) | `usb_ls_rx` | 1 | RX | NRZI | yes | 6 ones | 16 | A | tracks | 8 bits |  | yes |  |
 | [usb_ls](../programs/usb_ls/) | `usb_ls_tx` | 0 | TX | NRZI | yes | 6 ones | 16 | A |  |  | SE0, idle |  |  |
@@ -109,7 +110,7 @@ An empty row is a program that uses no lane: the engine does all the work.
 | [wiegand](../programs/wiegand/) | `wiegand_reader` |  |  |  |  |  |  |  |  |  |  |  |  |
 | [ws2812](../programs/ws2812/) | `ws2812` |  |  |  |  |  |  |  |  |  |  |  |  |
 | [ws2812](../programs/ws2812/) | `ws2812_framebuffer` |  |  |  |  |  |  |  |  |  |  |  |  |
-| | **Programs using it** | 14 | 14 | 14 | 5 | 6 | 12 | 12 | 7 | 7 | 5 | 7 | 3 |
+| | **Programs using it** | 15 | 15 | 15 | 6 | 7 | 13 | 13 | 8 | 8 | 6 | 8 | 3 |
 
 Column meanings, from [architecture.md](architecture.md) section 4:
 

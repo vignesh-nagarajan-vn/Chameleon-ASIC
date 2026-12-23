@@ -41,7 +41,8 @@ SLOW = ('formal:host_spi:reads', 'formal:host_spi:cover', 'chip:test_crossbar_sw
         'lockstep:core', 'chip:test_indep_ping_chip', 'chip:test_indep_eth10_chip')
 SPLIT = ('test_crossbar_sweep_chip', 'test_eth10_chip', 'test_eth10_rx_chip',
          'test_can_rx_chip', 'test_can_node_chip', 'test_ping_chip',
-         'test_i2c_break_chip', 'test_uart_break_chip', 'test_cross_usb_keyboard_chip')
+         'test_i2c_break_chip', 'test_uart_break_chip', 'test_usb_break_chip',
+         'test_cross_usb_keyboard_chip')
 
 
 def modules():
