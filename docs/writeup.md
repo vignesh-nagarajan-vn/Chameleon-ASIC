@@ -145,7 +145,7 @@ What I trust most is that each kind of check caught something that the others ha
 |---|---|
 | RTL against the model, every output on every clock | 30.7 million clocks over 24 seeds, no mismatch; new seeds every night |
 | Formal | 45 tasks: 16 proofs for all time, 24 bounded checks, 5 covers |
-| Chip tests through the pins | About 450, reaching every line of the RTL. A second reader wrote about 200 of them |
+| Chip tests through the pins | About 470, reaching every line of the RTL. A second reader wrote about 220 of them |
 | Would the tests notice a fault? | All 527 operators outside the engine core changed: 522 caught by tests, and all 527 by the proof |
 | Routed netlist | Proved equal to the RTL; 115 of 115 chip tests, and 73 of 73 with slow-corner delays |
 

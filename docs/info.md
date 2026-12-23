@@ -4,7 +4,7 @@ This file generates the Tiny Tapeout datasheet page. Images must be under 512 kB
 
 ## How it works
 
-Chameleon is a protocol emulator: a chip that is reprogrammed after fabrication to speak digital protocols. The repository has tested programs for UART, SPI and I2C in both roles, low-speed USB transmit and receive, CAN, JTAG, SWD, PS/2 and WS2812 LEDs, in `programs/`. Four cycle-exact protocol engines run programs from a shared 1024 x 32 program memory (an IHP SRAM macro), time-sliced on one pipeline. A host microcontroller loads the programs, configures and starts the engines, and moves data through each engine's FIFOs over SPI.
+Chameleon is a protocol emulator: a chip that is reprogrammed after fabrication to speak digital protocols. The repository has tested programs for UART, SPI and I2C in both roles, low-speed USB transmit and receive, CAN, JTAG, SWD, PS/2, WS2812 LEDs and 10BASE-T, in `programs/`. 37 more were drawn by a rule from the sigrok decoder list and added after the hardware was frozen. Two programs put breakpoints on a live bus: the chip sits in an I2C bus or a serial line, stops it at a chosen byte, and lets the host change that byte. Four cycle-exact protocol engines run programs from a shared 1024 x 32 program memory (an IHP SRAM macro), time-sliced on one pipeline. A host microcontroller loads the programs, configures and starts the engines, and moves data through each engine's FIFOs over SPI.
 
 The design is written in Hardcaml. Architecture: `docs/architecture.md`. Instruction set: `docs/isa.md`. Host protocol and register map: `docs/host-interface.md`.
 
@@ -36,6 +36,8 @@ Frames are `0x01, ADDR[15:8], ADDR[7:0], words...` to write and `0x02, ADDR[15:8
 4. Write bytes, one per word, to `0x1020` (engine 0's TX FIFO). Read `0x1022` first: bits 1:0 are the number of words waiting, at most 2.
 5. The demo board's RP2350 UART RX, on `uo_out[4]`, receives the bytes.
 
+`bringup/` has a self-test for the demo board that does these steps and more. So far everything has run in simulation only.
+
 ## External hardware
 
-None. The demo board's RP2350 acts as the SPI host and as the UART receiver.
+None for the first test. The demo board's RP2350 acts as the SPI host and as the UART receiver. An open-drain bus such as I2C needs pull-up resistors, and USB and Ethernet need their own electrical interface.
