@@ -42,6 +42,7 @@ test/lockstep/sim_build_core.log
 test/lockstep/sim_build_block.log
 test/lockstep/sim_build_block/
 .check/
+.bench/
 demos/video/out/
 demos/video/voice/
 demos/breakpoints/build/

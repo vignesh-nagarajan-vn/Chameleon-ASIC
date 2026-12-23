@@ -40,7 +40,7 @@ python3 scripts/quickstart.py
 
 ## Six Demos
 
-The first five are one command each, and [CI](https://github.com/vignesh-nagarajan-vn/Chameleon-ASIC/actions/workflows/demos.yaml) runs them.
+The first five are one command each (`python3 scripts/bench.py` lists them), and [CI](https://github.com/vignesh-nagarajan-vn/Chameleon-ASIC/actions/workflows/demos.yaml) runs them.
 
 | Demo | What happens |
 |---|---|
@@ -81,7 +81,7 @@ UART, SPI and I2C in both roles, low-speed USB, CAN, 10BASE-T Ethernet with ARP 
 | Formal | 45 SymbiYosys tasks, 16 of them unbounded proofs ([formal](formal)) |
 | Mutation testing | 148 of 150 injected bugs caught in the core, and the other 2 change nothing ([report](docs/mutation-core.md)) |
 
-Known faults and limits are in [limitations](docs/limitations.md).
+Known faults and limits are in [limitations](docs/limitations.md). [The digital bench](docs/bench.md) says which parts around the chip are ours, and what a simulation cannot show.
 
 ## Run It
 

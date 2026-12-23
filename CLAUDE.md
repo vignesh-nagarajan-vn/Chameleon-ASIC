@@ -84,6 +84,7 @@ Scripts:
 | `scripts/check.sh` | Generation, expect tests, Verilator lint, cocotb (chip end to end with the SRAM model), pytest (with sigrok oracle), lockstep, formal. Must pass before commit |
 | `scripts/check_jobs.py` | The parallel part of `check.sh`: one job per chip test module, lockstep top and formal task. `--only REGEX` runs a subset; logs in `.check/` |
 | `scripts/evidence.py` | Writes `docs/evidence.md` from CI results and reports. `--fetch` reads CI, `--check` fails if the page is stale |
+| `scripts/bench.py` | The digital bench: lists the demo setups, runs one or `all`, keeps a record in `.bench/`. `--page` writes `docs/bench.md`, `--check` fails if it is stale |
 | `scripts/quickstart.py` | Two protocols on the golden model with the standard library only, for a first-time reader |
 | `playground/build.sh`, `playground/test.sh` | The website's chip (Hardcaml to JavaScript) and its checks |
 | `demos/breakpoints/wires.py` | The breakpoint demo on bad wires; writes `docs/bad-wires.md`, `--check` is the short run in CI |
