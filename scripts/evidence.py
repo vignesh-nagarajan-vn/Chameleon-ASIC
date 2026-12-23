@@ -139,6 +139,15 @@ def fetch():
             'wire_kernel': re.search(r'^linux: Linux ([^\s,]+)', h5, re.M)[1],
             'wire_temps': [int(t) // 1000 for t in re.findall(
                 r'temp1_input = (\d+)', h5)]}
+        monitor = artifact(run['id'], 'demo-monitor')
+        if monitor:
+            text = monitor.read('monitor.txt').decode()
+            waits = monitor.read('patience.txt').decode()
+            out['demos'].update({
+                'monitor_checks': [len(re.findall(rf'^{w} ', text, re.M)) for w in ('ok  ', 'FAIL')],
+                'monitor_kernel': re.search(r'^linux: Linux ([^\s,]+)', text, re.M)[1],
+                'monitor_names': re.findall(r"the monitor is '(.*?)'", text),
+                'patience_checks': [len(re.findall(rf'^{w} ', waits, re.M)) for w in ('ok  ', 'FAIL')]})
         serial = artifact(run['id'], 'demo-serial')
         if serial:
             text = serial.read('serial.txt').decode()
@@ -277,6 +286,19 @@ def rows(ci):
             seen + '[demos/breakpoints](../demos/breakpoints/README.md)',
             'RTL in simulation, against models of a sensor and an EEPROM. Virtio I2C has no '
             'timeout; a controller that has one can give up while the bus is held'))
+    if demo and 'monitor_checks' in demo:
+        ok, bad = demo['monitor_checks']
+        good, late = demo['patience_checks']
+        judges.append((
+            'The same with no bus model of this project',
+            f"Linux {demo['monitor_kernel']} makes every edge itself (`i2c-parport`) and reads the "
+            f"description of a monitor from QEMU's graphics card: "
+            f"{', '.join('`%s`' % n for n in demo['monitor_names'])}. GDB changed the name and the "
+            f'checksum on the wire. {ok} of {ok + bad} checks pass',
+            seen + '[demos/breakpoints](../demos/breakpoints/README.md#nothing-of-ours-on-the-bus)',
+            'RTL in simulation, on ideal wires. This driver waits one second. After a longer stop '
+            'it asks again and the change is lost, which a second run shows '
+            f'({good} of {good + late} checks)'))
     if demo and 'serial_checks' in demo:
         ok, bad = demo['serial_checks']
         judges.append((

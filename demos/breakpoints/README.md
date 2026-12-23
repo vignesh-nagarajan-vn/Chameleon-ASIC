@@ -87,6 +87,49 @@ against the watchpoints by itself, so the bus is not slowed by the host until
 one matches. Three watchpoints fit (an `awatch` takes two). The fourth slot is
 for halting and stepping.
 
+## Nothing of ours on the bus
+
+In the run above, the bus controller, the sensor and the EEPROM are our own
+models. In this one they are not:
+
+```bash
+SCENE=monitor bash demos/breakpoints/run.sh
+```
+
+| Part | Whose code |
+|---|---|
+| Controller | Linux. `parport_pc` finds a PCI card with a parallel port, and `i2c-parport` makes every edge of SCL and SDA through the port's data register |
+| Device | QEMU. A second, paused QEMU has a graphics card (`ati-vga`) with a monitor on its I2C lines, and QEMU's own code answers there |
+| Judge | sigrok's `edid` decoder on both sides, and the checksum in the data |
+
+A monitor describes itself in 128 bytes. The last one makes the sum 0. While
+Linux reads them, GDB replaces the name, one letter per stop, and then corrects
+the checksum:
+
+```text
+(gdb) rwatch *(unsigned char *) 0x500071
+(gdb) continue
+Value = 81 'Q'
+0x500071: Q -> G
+0x500072: E -> D
+0x500073: M -> B
+...
+(gdb) the checksum: 59 -> 127
+
+linux: the monitor is 'QEMU Monitor'
+linux: the monitor is 'GDB was here'
+linux: the monitor is 'QEMU Monitor'
+```
+
+What is ours here is the wire: [parport.py](parport.py) presents the card's
+registers to QEMU and moves two bits, and `Monitor` in `harness.cpp` moves two
+bits to and from the graphics card. It needs QEMU 10.1 or newer.
+
+**How long may a stop last?** This driver waits one second for a held clock.
+`SCENE=patience` holds a read for 2.5 seconds. Linux gives it up, asks again
+and gets the sensor's own 21. It logs no error, the bus works afterwards, and
+the change is lost.
+
 ## Who judges
 
 - **Linux**: its `lm75` and `at24` drivers report the values, and the kernel
@@ -105,11 +148,12 @@ four of the seven checks fail (`SESSION=other.gdb TRIES=60`).
   ideal wires with instant edges, slower than real time. A separate test puts
   slow edges, noise and spikes on the wires, without Linux and GDB
   ([bad wires](../../docs/bad-wires.md)).
-- The LM75, the 24C02 and the bus controller are our own models, written from
-  the I2C specification and the data sheets. Linux reaches the controller
-  through virtio, which has no timeout.
+- In the sensor run, the LM75, the 24C02 and the bus controller are our own
+  models, written from the I2C specification and the data sheets. Linux reaches
+  the controller through virtio, which has no timeout. The monitor run has none
+  of them.
 - **A real controller may lose patience.** I2C sets no limit on a held clock.
-  SMBus allows a timeout after 25 ms, and some controllers do not support a
+  Linux's own bit-banging driver waits one second. SMBus allows a timeout after 25 ms, and some controllers do not support a
   held clock at all. With those, change bytes with a script, not by hand.
 - One controller, 7-bit addresses, 100 kHz. The other limits are in
   [programs/i2c_break](../../programs/i2c_break/README.md).
@@ -123,8 +167,10 @@ four of the seven checks fail (`SESSION=other.gdb TRIES=60`).
 | `vhost_i2c.py` | Gives the guest its I2C adapter (vhost-user) |
 | `gdbstub.py` | The GDB remote protocol, for a bus |
 | `bench.py` | Joins them, and drives the chip over its host SPI |
-| `session.gdb` | What GDB is told |
-| `judge.py` | The seven checks |
+| `parport.py` | Gives the guest a parallel port card instead (vfio-user) |
+| `session.gdb`, `monitor.gdb`, `patience.gdb` | What GDB is told in each scene |
+| `guest-*.sh` | What Linux does in each scene |
+| `judge.py` | The checks of each scene |
 | `wires.py` | The same bench on bad wires, with the glitch filter off and on |
 | `setup.sh` | Builds the harness and finds a kernel, for both demos |
 | `run-local.sh` | `run.sh` with unpacked Ubuntu packages |

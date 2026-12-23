@@ -4,7 +4,11 @@ programs to the simulated chip.
     QEMU guest --vhost-user--> I2C transfers --> harness (Verilator)
     GDB --------remote protocol--> host SPI ----^
 
-    python3 bench.py HARNESS WAVEFILE SOCKET PORT
+    python3 bench.py HARNESS WAVEFILE SOCKET PORT [parport]
+
+With MONITOR set to the qtest socket of a paused QEMU, the device behind the
+chip is that QEMU's monitor. With `parport` the guest gets a parallel port card instead of an I2C adapter
+and drives the two lines itself (parport.py).
 """
 
 import asyncio
@@ -15,11 +19,13 @@ import sys
 from board import ROOT, Board, log          # noqa: E402
 from chameleon import asm, host, wirebreak  # noqa: E402
 from gdbstub import Stub                    # noqa: E402
+from parport import Card                    # noqa: E402
 from vhost_i2c import Adapter               # noqa: E402
 
 ENGINE = 0
 STEP_SLOT = wirebreak.SLOTS - 1         # the last slot halts and steps
 LINEAR = {0x50}                         # devices that count their pointer up
+ACCESS = 300                            # clocks between two port accesses, 5 us
 
 
 class Byte:
@@ -51,6 +57,7 @@ class Bus(Board):
         self.queue, self.active = [], None
         self.pending, self.seen, self.trace = None, {}, []
         self.watches = {}               # (address, read): slot
+        self.accesses = 0
         self.stub = Stub(self, log)
         self.program = asm.assemble_file(
             os.path.join(ROOT, 'programs', 'i2c_break', 'i2c_break.cham'))[0]
@@ -141,6 +148,22 @@ class Bus(Board):
             self.seen[address] = value
             self.trace.append(('read' if read else 'write', address, value, value))
 
+    def check(self):
+        if self.irq and not self.pending:
+            key, value = (self.read(self.program.labels[n])[0] for n in ('key', 'byte'))
+            self.pending = Byte(key >> 9 & 0x7F, bool(key >> 8 & 1), key & 0xFF,
+                                key >> 16, value, self.clock)
+            self.stub.frozen()
+
+    def lines(self, scl, sda):
+        """One access of the guest to its parallel port."""
+        levels = self.call('l %d %d %d' % (scl, sda, ACCESS)).split()
+        self.accesses += 1
+        if self.accesses % 32 == 0:         # a byte takes more accesses than that
+            self.drain()
+        self.check()
+        return [level == '1' for level in levels]
+
     async def run(self):
         while True:
             if not self.active and self.queue:
@@ -153,12 +176,8 @@ class Bus(Board):
             elif self.active:
                 self.call('i 2000')
                 self.drain()
-                if self.irq:
-                    key, value = (self.read(self.program.labels[n])[0] for n in ('key', 'byte'))
-                    self.pending = Byte(key >> 9 & 0x7F, bool(key >> 8 & 1), key & 0xFF,
-                                        key >> 16, value, self.clock)
-                    self.stub.frozen()
-                elif not self.busy:
+                self.check()
+                if not self.pending and not self.busy:
                     done, self.active = self.active, None
                     self.call('i 3000')
                     self.drain()
@@ -170,13 +189,21 @@ class Bus(Board):
                 await asyncio.sleep(0.002)
 
 
-async def main(harness, wave, path, port):
+async def main(harness, wave, path, port, kind='virtio'):
     loop = asyncio.get_running_loop()
     bus = Bus(harness, wave)
+    if os.environ.get('MONITOR'):
+        bus.call('m ' + os.environ['MONITOR'])
     listener = socket.socket(socket.AF_UNIX)
     listener.bind(path)
     listener.listen(1)
-    loop.add_reader(listener, lambda: Adapter(listener.accept()[0], loop, bus.transfer, log))
+    def guest():
+        conn = listener.accept()[0]
+        if kind == 'parport':
+            Card(conn, loop, bus.lines, log)
+        else:
+            Adapter(conn, loop, bus.transfer, log)
+    loop.add_reader(listener, guest)
     await asyncio.start_server(bus.stub.serve, '127.0.0.1', int(port))
     log('ready: guest on %s, GDB on port %s' % (os.path.basename(path), port))
     await bus.run()

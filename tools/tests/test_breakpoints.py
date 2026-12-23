@@ -125,3 +125,55 @@ def test_directions_slots_and_interrupt():
                 ('Z3,500001,1', 'OK'), ('vCont?', ''), ('c', None), ('\x03', 'T02'),
                 ('s', None), (arrives(0x500000, 1, read=False), 'T05')])
     assert bus.watches == [(0x500001, True)]
+
+
+# The parallel port card (parport.py) that lets Linux drive the two lines.
+class NoLoop:
+    def add_reader(self, *_):
+        pass
+
+
+def card():
+    from parport import Card
+    seen = []
+
+    def lines(scl, sda):
+        seen.append((bool(scl), bool(sda)))
+        return bool(scl), False                 # somebody else holds SDA
+    return Card(None, NoLoop(), lines, None), seen
+
+
+def region(card, command, at, value=b'', count=1, index=0):
+    import struct
+    return card.message(command, struct.pack('<QII', at, index, count) + value)[16:]
+
+
+def test_port_register_moves_the_lines():
+    import parport
+    port, seen = card()
+    # i2c-parport type 3: a 1 in bit 0 pulls SCL low, a 1 in bit 1 SDA.
+    for data in range(4):
+        region(port, parport.REGION_WRITE, parport.DATA, bytes([data]))
+        assert region(port, parport.REGION_READ, parport.DATA) == bytes([data])
+    assert seen == [(True, True), (False, True), (True, False), (False, False)]
+
+
+def test_port_status_reads_the_bus_and_not_the_register():
+    import parport
+    port, _ = card()
+    assert region(port, parport.REGION_READ, parport.STATUS) == bytes([parport.SDA_LOW])
+    region(port, parport.REGION_WRITE, parport.DATA, bytes([parport.PULL_SCL]))
+    assert region(port, parport.REGION_READ, parport.STATUS) == bytes([parport.SDA_LOW | parport.SCL_LOW])
+
+
+def test_card_is_a_parallel_port_with_one_io_bar():
+    import struct
+    import parport
+    port, seen = card()
+    space = region(port, parport.REGION_READ, 0, count=64, index=parport.CONFIG)
+    assert struct.unpack_from('<HH', space) == (0x9710, 0x9805)
+    assert space[0x0B] == 7 and space[0x0A] == 1 and space[0x10] == 1
+    info = port.message(parport.REGION_INFO, struct.pack('<IIIIQQ', 32, 0, 0, 0, 0, 0))
+    assert struct.unpack('<IIIIQQ', info)[4] == 8
+    assert not seen                             # looking at the card moves nothing
+    assert port.message(99, b'') is None        # an unknown command is refused

@@ -1,12 +1,12 @@
 # Handoff
 
-For an agent session that starts with no memory of this project. Written 2026-12-22 by the coordinator session. Read this page, then `CLAUDE.md`, then [PLAN.md](PLAN.md) sections 14 and 16. If this page and PLAN disagree, PLAN is right.
+For an agent session that starts with no memory of this project. Written 2026-12-22 by the coordinator session, updated 2026-12-23. Read this page, then `CLAUDE.md`, then [PLAN.md](PLAN.md) sections 14 and 16. If this page and PLAN disagree, PLAN is right.
 
 ## Where It Stands
 
 **The sealed list is built and scored: 37 of 37 pass** at RTL and gate level ([prereg.md](prereg.md) section 6). None failed, none is unfinished. The parallel workers have stopped.
 
-**Look at this first.** At 22:32 UTC the full check (`check.yaml`: formal, lockstep and all tests in one job) was still running on the scored commit ([51175648487](https://github.com/vignesh-nagarajan-vn/Chameleon-ASIC/actions/runs/51175648487)) and on the next one, which adds the cross tests ([51180539889](https://github.com/vignesh-nagarajan-vn/Chameleon-ASIC/actions/runs/51180539889)). Every RTL and gate-level chip test had already passed in the other two workflows. If a check is red, fix that before anything else. If the second one hits its limit of 120 minutes, split the job as in `test.yaml`.
+**The demos to lead with** came after this page was first written: breakpoints on live wires, in [demos/breakpoints](../demos/breakpoints/README.md) and [demos/serial-break](../demos/serial-break/README.md) (D-44 to D-46). [TODO.md](TODO.md) has the open work around them.
 
 - **Hardware: finished and frozen.** Tag `rtl-freeze-2` on `4f2eff7`. `git diff rtl-freeze-2 -- hw src` must stay empty. Layout, timing, precheck, gate level, equivalence and IR drop are done ([evidence.md](evidence.md)).
 - **Firmware, model, proofs, demos, write-up, README, playground: done**, apart from what is listed below.
@@ -24,9 +24,9 @@ For an agent session that starts with no memory of this project. Written 2026-12
 
 ## Work Left, in Order
 
-### 1. Score the fixed sealed-list programs again
+### 1. After a change to a sealed-list program: score it again
 
-The ten faults found after the scoring (FV-12 to FV-21 in [firmware-verification.md](firmware-verification.md)) are fixed. Eight programs changed: `tdm_audio`, `t55xx`, `wiegand`, `dmx512`, `tlc5620`, `lin`, `modbus` and `em4305`. If [prereg.md](prereg.md) section 6 shows any of them as unfinished, the steps below are still open. The same steps hold for any later change.
+Nothing is open here on 2026-12-23: all 37 pass with the fixes in. The ten faults found after the scoring (FV-12 to FV-21 in [firmware-verification.md](firmware-verification.md)) are fixed. If [prereg.md](prereg.md) section 6 shows a protocol as unfinished, these are the steps.
 
 **A change to a program folder or to its test voids that protocol's pass**, a README change included. So collect the fixes in one push, then run both levels again and score:
 
@@ -56,7 +56,7 @@ Where a standard can be had, compare it with the programs that were written from
 ### 4. The owner's part
 
 - Read the write-up.
-- Accept or change the provisional decisions D-37, D-38 and D-40 to D-43 (PLAN section 14).
+- Accept or change the provisional decisions D-37, D-38 and D-40 to D-46 (PLAN section 14).
 - Record the voice for the video ([SCRIPT.md](../demos/video/SCRIPT.md)). Section 6 has the count.
 - Decide on `claude/h1-usb-bridge`, an older version of the Linux USB demo. `main` has the newer one. Recommendation: delete it.
 - Delete the merged branches (below).

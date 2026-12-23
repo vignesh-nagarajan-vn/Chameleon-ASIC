@@ -30,14 +30,14 @@ Still to check:
 - [x] **Spike, passed on the RTL on 2026-12-22.** An I2C proxy on the RTL: upstream target, downstream controller, any address. The present target answers one fixed address and sends its ACK by itself; the proxy must hold SCL until the real device has answered. Pass: a write, a read and a repeated START go through unchanged, and one read is frozen, edited and continued.
 - [x] Search the source code of other entries, not only READMEs. On 2026-12-23 a code search over 286 public entries found breakpoints on a chip's own program counter in about ten of them, and GDB over JTAG in one. None stops a bus. The search covers default branches of public repositories only.
 - [ ] Repeat the search just before submission.
-- [x] The limit is written down: SMBus allows a timeout after 25 ms, and some I2C controllers do not support stretching. Not measured on real controllers.
+- [x] The limit is written down: SMBus allows a timeout after 25 ms, and some I2C controllers do not support stretching. Measured on Linux's bit-banging driver, which waits one second (`SCENE=patience`). Not measured on real controllers.
 
 Then build:
 
 - [x] Breakpoints on device, register, byte and direction in firmware; continue, step one byte, edit. A value condition runs in GDB, not on the chip.
 - [x] A GDB remote stub on the host side.
 - [x] Chip tests with sigrok on both sides of the chip, and a control run that must fail.
-- [x] A gate-level run: 4 of 4 tests pass on the routed netlist ([run 51270137110](https://github.com/vignesh-nagarajan-vn/Chameleon-ASIC/actions/runs/51270137110)).
+- [x] A gate-level run: 4 of 4 tests pass on the routed netlist ([run 51270137110](https://github.com/vignesh-nagarajan-vn/Chameleon-ASIC/actions/runs/51270137110)), and 6 of 6 for the serial program ([run 51321712639](https://github.com/vignesh-nagarajan-vn/Chameleon-ASIC/actions/runs/51321712639)).
 - [ ] Tests by a second session that has not opened the program.
 - [x] CI job, README, explainer, decision log entry.
 - [x] A row in `docs/evidence.md` from the CI run.
@@ -52,7 +52,7 @@ One script that connects the chip's RTL to parts and software we did not write. 
 
 - [ ] One command, `scripts/bench.py` (name open), with a wiring file: which part sits on which pin.
 - [x] Real software at both ends: two Linux guests on the serial line. At one end of I2C, the Linux drivers (`demos/breakpoints/vhost_i2c.py`). Not tried yet: compiled AVR firmware in simavr. Hazard3 from `demos/jtag-gdb` is already here.
-- [ ] Device models at the other end from vendors or open-source projects, if their licenses allow it. Not our own models.
+- [x] A device at the other end that is not our own model: the monitor of QEMU's graphics card (`SCENE=monitor`). Linux's own bit-banging driver makes the edges there.
 - [x] Wires that behave badly, for the breakpoint demo: slow open-drain edges, noise and spikes ([bad wires](bad-wires.md)).
 - [x] A separate clock with its own error for each UART of the serial demo (1 % fast, 1 % slow). An I2C device has no clock of its own.
 - [ ] A log per run, and a page that says what a bench in simulation does not prove.
@@ -81,6 +81,7 @@ Covers the playground, the figures page and the blog post. The playground was re
 - [x] Hero: an animated bus that runs, hits a breakpoint, freezes, changes a value and continues. Use recorded chip data, not a drawing.
 - [x] Let the visitor stop the bus and edit the byte, on the Hardcaml chip in the browser (**Stop it yourself**). The page was too slow for it, so the chip now comes from a small Hardcaml backend that prints JavaScript ([playground](../playground/README.md)).
 - [x] Let the visitor step the bus one byte further, as `stepi` does.
+- [x] Let the visitor type a command on a serial line, stop it and change it.
 - [x] Remove the generic look: fewer cards, badges and gradients; careful type, one accent color, real data.
 - [x] Animation only where it explains something. Respect reduced-motion settings.
 - [ ] Clean and precise, for hardware engineers. Do not copy Jane Street's logo or branding.
@@ -100,7 +101,7 @@ Covers the playground, the figures page and the blog post. The playground was re
 ## 7. Owner
 
 - [ ] Say yes or no to the idea in section 1.
-- [ ] Rule on the provisional decisions: D-27, D-37, D-38, D-40, D-41, D-42, D-43.
+- [ ] Rule on the provisional decisions: D-27, D-37, D-38, D-40 to D-46.
 - [ ] Read the final write-up.
 - [ ] Decide on the branch `claude/h1-usb-bridge` (recommendation: delete), and delete the merged branches listed in [HANDOFF.md](HANDOFF.md).
 - [ ] Watch for the submission form, submit, and save the confirmation.

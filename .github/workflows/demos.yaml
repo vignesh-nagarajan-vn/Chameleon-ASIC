@@ -8,7 +8,8 @@ name: demos
 #   H4: the Linux network stack pings the chip over 10BASE-T (demos/ping).
 #   H5: GDB stops an I2C bus between Linux and its devices, changes a byte and
 #       lets it go on (demos/breakpoints). The same on a serial line between
-#       two Linux machines (demos/serial-break).
+#       two Linux machines (demos/serial-break). And on a bus where neither
+#       side is a model of this project (demos/breakpoints, SCENE=monitor).
 # Each job runs the demo's own launcher, which fails unless the outside
 # program saw the exact result, and keeps the transcript.
 on:
@@ -152,6 +153,37 @@ jobs:
           name: demo-breakpoints
           path: |
             h5.txt
+            demos/breakpoints/build/*.log
+            demos/breakpoints/build/*.txt
+
+  monitor:
+    name: GDB renames a monitor, with no bus model of ours
+    runs-on: ubuntu-26.04
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v7
+      - name: Install QEMU, GDB, BusyBox, Verilator and sigrok's decoders
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y --no-install-recommends \
+            qemu-system-x86 gdb busybox-static zstd cpio verilator g++ make python3-venv
+          python3 -m venv "$HOME/venv"
+          "$HOME/venv/bin/pip" install -q $(grep -o '^pysigrok[^ ]*' test/requirements.txt)
+      - name: Linux makes the edges, QEMU has the monitor
+        run: SCENE=monitor PYTHON="$HOME/venv/bin/python" bash demos/breakpoints/run.sh | tee monitor.txt
+      - name: A stop that lasts longer than Linux waits
+        run: SCENE=patience PYTHON="$HOME/venv/bin/python" bash demos/breakpoints/run.sh | tee patience.txt
+      - name: Show the transcripts
+        if: always()
+        run: |
+          { echo '```text'; cat monitor.txt patience.txt | grep -v '^build:'; echo '```'; } >> "$GITHUB_STEP_SUMMARY"
+      - uses: actions/upload-artifact@v7
+        if: always()
+        with:
+          name: demo-monitor
+          path: |
+            monitor.txt
+            patience.txt
             demos/breakpoints/build/*.log
             demos/breakpoints/build/*.txt
 

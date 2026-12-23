@@ -44,18 +44,84 @@ def bus(changes, shift):
     return temps, bytes(written[a] for a in sorted(written))
 
 
-def main(folder):
+def edids(changes, shift):
+    """What sigrok's edid decoder reads on one bus: (monitor name, checksum) of
+    each complete description."""
+    lines = [lines >> shift & 3 for _, lines in changes]
+    samples = [lines[0]] + [b for a, b in zip(lines, lines[1:]) if a != b]
+    packets, out = oracle.decode('i2c', samples, 1_000_000, {'scl': 0, 'sda': 1}), []
+    starts = [k for k, p in enumerate(packets) if p[2][0] == 'START'] + [len(packets)]
+    for a, b in zip(starts, starts[1:]):
+        if sum(p[2][0] == 'DATA READ' for p in packets[a:b]) != 128:
+            continue
+        notes = [d[1][0] for _, _, d in oracle.decode_stacked('edid', packets[a:b], annotations=True)]
+        out.append((notes[notes.index('Monitor name') + 1],
+                    next(n for n in notes if n.startswith('Checksum'))))
+    return out
+
+
+def verdict(checks):
+    for name, ok in checks.items():
+        print('%-4s %s' % ('ok' if ok else 'FAIL', name))
+    return not all(checks.values())
+
+
+def monitor(text, changes):
+    """Nothing on the bus is this project's: Linux makes the edges, and a
+    graphics card of QEMU has the monitor."""
+    linux, gdb, old, new = text('linux.txt'), text('gdb.txt'), 'QEMU Monitor', 'GDB was here'
+    sides = edids(changes, 0), edids(changes, 2)
+    for name, side in zip(('controller side', 'monitor side'), sides):
+        print('sigrok, %-16s %s' % (name + ':', ', '.join('%s, %s' % s for s in side)))
+    seen = [bytes.fromhex(h) for h in re.findall(r'edid ([0-9a-f]+)', linux)]
+    held = re.findall(r'held for ([\d.]+) ms.*changed', text('bench.log'))
+    return verdict({
+        'Linux read the old name, the new one, the old one':
+        re.findall(r"the monitor is '(.*?)'", linux) == [old, new, old],
+        'all three descriptions add up to 0': [len(e) for e in seen] == [128] * 3
+        and not any(sum(e) & 255 for e in seen),
+        'only the name and the checksum changed': len(seen) == 3 and seen[0] == seen[2]
+        and {k for k in range(128) if seen[0][k] != seen[1][k]} == {*range(113, 125), 127},
+        'Linux logged no bus error': 'errors in dmesg: 0' in linux,
+        'GDB reported both watchpoints': 'Hardware read watchpoint 1' in gdb
+        and 'Hardware read watchpoint 2' in gdb,
+        'sigrok read the new name once, on the controller side only':
+        [n for n, _ in sides[0]].count(new) == 1 and {n for n, _ in sides[1]} == {old}
+        and len(sides[0]) == len(sides[1]),
+        'sigrok found every checksum right': all('(OK)' in c for side in sides for _, c in side),
+        'the bus was held and changed 13 times': len(held) == 13,
+    })
+
+
+def patience(text, _):
+    """A stop that outlasts the driver. Linux gives the transfer up and asks
+    again, so the change is lost, and the bus works afterwards."""
+    reads = [(float(b) - float(a), v) for a, b, v in
+             re.findall(r'from ([\d.]+) to ([\d.]+) s: temp1_input = (.*)', text('linux.txt'))]
+    took = [t for t, _ in reads]
+    print('the longest read took %.1f s, the others %.1f s at most' % (max(took), sorted(took)[-2]))
+    return verdict({
+        'one read took longer than the stop of 2.5 s': sum(t > 2.5 for t in took) == 1,
+        'GDB changed the byte': 'changed from 21 to 91' in text('bench.log'),
+        'Linux never got the 91': len(reads) == 20 and {v for _, v in reads} == {'21000'},
+        'Linux logged no bus error': 'errors in dmesg: 0' in text('linux.txt'),
+    })
+
+
+def main(folder, scene='sensor'):
     def text(name):
-        return open(os.path.join(folder, name)).read()
+        return open(os.path.join(folder, name), errors='replace').read()
 
     changes = [tuple(map(int, line.split())) for line in text('lines.txt').splitlines()]
+    if scene != 'sensor':
+        return {'monitor': monitor, 'patience': patience}[scene](text, changes)
     controller, device = bus(changes, 0), bus(changes, 2)
     for name, (temps, eeprom) in (('controller side', controller), ('device side', device)):
         print('sigrok, %-16s sensor %s, EEPROM written %r' % (
             name + ':', ' '.join('%g' % t for t in temps[-4:]), eeprom.decode()))
     linux, gdb = text('linux.txt'), text('gdb.txt')
     held = [float(v) for v in re.findall(r'held for ([\d.]+) ms', text('bench.log'))]
-    checks = {
+    return verdict({
         'Linux read 21, then 91, then 21 degrees': re.findall(r'temp1_input = (\d+)', linux)
         == ['21000', '91000', '21000'],
         'Linux read back temp=91 from the EEPROM': "EEPROM says 'temp=91'" in linux,
@@ -67,11 +133,8 @@ def main(folder):
         'sigrok saw temp=21 leave and temp=91 arrive': controller[1] == b'temp=21'
         and device[1] == b'temp=91',
         'the bus was held at least twice': len(held) >= 2,
-    }
-    for name, ok in checks.items():
-        print('%-4s %s' % ('ok' if ok else 'FAIL', name))
-    return not all(checks.values())
+    })
 
 
 if __name__ == '__main__':
-    sys.exit(main(sys.argv[1]))
+    sys.exit(main(*sys.argv[1:]))

@@ -19,6 +19,11 @@
 //   s HEX              one host SPI frame; answers with the MISO bytes
 //   x ADDR SPEC...     start a transfer: wHEX writes bytes, rN reads N
 //   r                  the result of the last transfer: "ok HEX" or "nak"
+//   l SCL SDA N        the controller's side by hand: let go of a line (1) or pull
+//                      it low (0), run N clocks, answer with the levels "SCL SDA"
+//   m PATH             put a monitor on the downstream bus instead of the sensor
+//                      and the EEPROM: the I2C lines of a graphics card in a
+//                      paused QEMU, through its qtest socket at PATH
 //   t MILLIDEGREES     set the temperature
 //   w RISE NOISE WIDTH GAP HOLD SEED
 //                      bad wires (wires.py): rise time from 30 to 70 % in
@@ -45,6 +50,10 @@
 #include <sstream>
 #include <string>
 #include <vector>
+
+#include <sys/socket.h>
+#include <sys/un.h>
+#include <unistd.h>
 
 #include "Vtt_um_vignesh_nagarajan_vn_chameleon.h"
 #include "verilated.h"
@@ -213,6 +222,65 @@ struct Eeprom : Device {                    // 256 bytes, pages of 8
   uint8_t read(int) override { return mem[ptr++]; }
 };
 
+// The monitor of a graphics card (ati-vga) that another QEMU simulates. The
+// card has two bits for each I2C line, one to pull it low and one to read it
+// back, at I/O address 0x64 of the card. QEMU's own code is behind them. This
+// is a wire to it: each change goes out, and the level of SDA comes back.
+struct Monitor {
+  bool on = false, pull = false;
+
+  void connect(const std::string &path) {
+    sockaddr_un to = {};
+    to.sun_family = AF_UNIX;
+    snprintf(to.sun_path, sizeof to.sun_path, "%s", path.c_str());
+    fd = socket(AF_UNIX, SOCK_STREAM, 0);
+    if (::connect(fd, (sockaddr *)&to, sizeof to)) { perror("qtest"); exit(1); }
+    auto config = [&](int reg, unsigned value) {      // the card is PCI device 5
+      ask("outl 0xcf8 " + std::to_string(0x80000000u | 5 << 11 | reg));
+      ask("outl 0xcfc " + std::to_string(value));
+    };
+    config(0x14, BASE);
+    config(0x04, 1);
+    on = true;
+    change();
+  }
+  void clock(bool c, bool d) {              // what the chip lets go or pulls low
+    if (!on || (c == scl && d == sda)) return;
+    scl = c; sda = d;
+    change();
+  }
+
+ private:
+  static const int BASE = 0xC000;
+  int fd = -1;
+  bool scl = true, sda = true;
+  std::string stream;
+
+  void change() {
+    std::string port = std::to_string(BASE + 0x64);
+    ask("outl " + port + " " + std::to_string(3 << 16 | scl << 1 | sda));
+    pull = sda && !(std::stoul(ask("inl " + port), nullptr, 16) >> 8 & 1);
+  }
+  std::string ask(const std::string &text) {
+    std::string line = text + "\n";
+    if (::write(fd, line.data(), line.size()) != (ssize_t)line.size()) { perror("qtest"); exit(1); }
+    for (;;) {
+      size_t end = stream.find('\n');
+      if (end == std::string::npos) {
+        char part[256];
+        ssize_t n = ::read(fd, part, sizeof part);
+        if (n <= 0) { fprintf(stderr, "the monitor is gone\n"); exit(1); }
+        stream.append(part, n);
+        continue;
+      }
+      line = stream.substr(0, end);
+      stream.erase(0, end + 1);
+      if (line.compare(0, 2, "OK") == 0) return line.size() > 3 ? line.substr(3) : "";
+      if (line.compare(0, 3, "IRQ")) { fprintf(stderr, "qtest: %s\n", line.c_str()); exit(1); }
+    }
+  }
+};
+
 // A UART, 8N1. It looks at its flow control input before each byte. The
 // receiver starts on the falling edge and samples in the middle of each bit.
 struct Uart {
@@ -259,6 +327,7 @@ static Uart uart[2];
 static Controller controller;
 static Lm75 lm75;
 static Eeprom eeprom;
+static Monitor monitor;
 static int last_lines = -1;
 
 // Four open-drain lines with a pull-up and a capacitance. The controller and
@@ -306,7 +375,9 @@ static void tick() {
   if (!(oe & 1 || controller.pull.scl)) lines |= 1;
   if (!(oe & 2 || controller.pull.sda)) lines |= 2;
   if (!(oe & 4)) lines |= 4;
-  if (!(oe & 8 || lm75.pull.sda || eeprom.pull.sda)) lines |= 8;
+  monitor.clock(!(oe & 4), !(oe & 8));
+  bool device = monitor.on ? monitor.pull : lm75.pull.sda || eeprom.pull.sda;
+  if (!(oe & 8 || device)) lines |= 8;
   int chip = wires.clock(lines);
   int out = top->uo_out;
   int serial = uart[0].tx | uart[1].stop << 1 | uart[1].tx << 2 | uart[0].stop << 3;
@@ -410,6 +481,15 @@ int main(int argc, char **argv) {
       controller.stop();
     } else if (cmd == "r") {
       answer = controller.nak ? "nak" : "ok " + hex(controller.got);
+    } else if (cmd == "l") {
+      int scl, sda, n;
+      in >> scl >> sda >> n;
+      controller.pull = {!scl, !sda};
+      run(n);
+      answer = std::to_string(wires.seen & 1) + " " + std::to_string(wires.seen >> 1 & 1);
+    } else if (cmd == "m") {
+      in >> arg;
+      monitor.connect(arg);
     } else if (cmd == "t") {
       int t;
       in >> t;

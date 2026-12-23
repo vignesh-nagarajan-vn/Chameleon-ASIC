@@ -50,6 +50,8 @@ I2C makes it possible. A device that needs time may hold the clock line low, and
 
 **It works in both directions.** In the same session Linux writes `temp=21` to an EEPROM. GDB stops at the sixth byte and turns the 2 into a 9. Linux then reads the EEPROM back and finds `temp=91`. On each side of the chip sigrok decodes the wires, and the two decodings differ in exactly the edited bytes. Without the two edits the same script fails, as it should.
 
+**It also works with none of my models on the bus.** The sensor and the bus controller above are models I wrote, so a mistake in them could hide one in the chip. In a second run Linux toggles both lines itself, with its driver for a parallel port, and the device is a monitor on the graphics card of a paused QEMU. Linux asks the monitor for its name. GDB changes twelve letters, one stop each, and corrects the checksum. Linux reads `GDB was here`, and sigrok finds the checksum right.
+
 **The next bus took a program, not a chip.** A serial line may rest between two bytes for as long as it likes. So a second program puts breakpoints there. A Linux laptop types `rm -rf /data` to a Linux server, and GDB stops the line before the first letter gets out of the chip:
 
 ```text
@@ -64,7 +66,7 @@ Two more letters, and the server runs `ls -rl /data`. The laptop gets a list of 
 
 Both programs fit on the chip together. One test holds an I2C bus and a serial line at the same time and changes a byte on each.
 
-**Where it ends.** Both programs were written after the hardware was frozen, like most programs here. The idea works where waiting is legal. It cannot stop USB or Ethernet, which do not wait. An I2C controller with its own timeout, as SMBus allows after 25 ms, can give up at a breakpoint. A serial line needs flow control for a long stop. The sensor, the EEPROM and the two UARTs on the wire are models.
+**Where it ends.** Both programs were written after the hardware was frozen, like most programs here. The idea works where waiting is legal. It cannot stop USB or Ethernet, which do not wait. An I2C controller with its own timeout can give up at a breakpoint. SMBus allows that after 25 ms. The Linux driver of the second run waits one second. I held the bus for longer: Linux asked again and got the old byte, so my change was lost without an error. A serial line needs flow control for a long stop.
 
 **I2C needs the input filter.** On ideal wires the demo passes with the crossbar's glitch filter off. With slow edges and 3 % noise it then fails every time, and at 8 clocks it passes every time ([bad wires](bad-wires.md)). The demos are in [demos/breakpoints](../demos/breakpoints/README.md) and [demos/serial-break](../demos/serial-break/README.md), and [explainer 18](explainers/18-breakpoints-for-wires.md) tells how it works.
 

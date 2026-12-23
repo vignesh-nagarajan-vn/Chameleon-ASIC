@@ -41,6 +41,18 @@ removes that. The demo first ran with the filter off, and nobody noticed,
 because the simulated wires were perfect. [bad-wires.md](../bad-wires.md) has
 the numbers.
 
+**Who made the other ends.** At first the bus controller, the sensor and the
+EEPROM were my own models. If I had misread the I2C rules, the chip and the
+models could be wrong in the same way. So there is a second run without them.
+Linux drives the two lines itself, through a parallel port, as people did with
+PC printer ports. The device is the monitor of a graphics card in another QEMU.
+GDB changes its name to `GDB was here`, and corrects the checksum.
+
+**What happens when a stop takes too long.** That Linux driver waits one
+second for a held clock. After 2.5 seconds it had given up and asked again. The
+second answer was not edited, so the change was lost, and Linux did not
+complain. The chip found its way back at the next START.
+
 **The same on a serial line.** A serial line may rest between two bytes for as
 long as it likes. So the chip takes each byte in, keeps up to 63 of them, and
 sends them on. At a breakpoint it stops sending. The other side sees a slow
@@ -56,7 +68,8 @@ fourth engine must stay idle: the host reaches the memory only in the time of
 an engine that is stopped.
 
 **What it does not show.** It is a simulation. A person needs
-seconds to type a command, and some real controllers give up after 25 ms.
+seconds to type a command. Some real controllers give up after 25 ms, and
+Linux's own bit-banging driver after one second.
 
 **Words to use.** "It freezes the bus with the bus's own rule for waiting."
 Not "it hacks the bus", and not "no controller will notice": some have a

@@ -44,7 +44,7 @@ The first five are one command each, and [CI](https://github.com/vignesh-nagaraj
 
 | Demo | What happens |
 |---|---|
-| [GDB stops a live I2C bus](demos/breakpoints/README.md) | The run above, plus a write to an EEPROM changed on its way |
+| [GDB stops a live I2C bus](demos/breakpoints/README.md) | The run above, plus a write to an EEPROM changed on its way. In a second run Linux makes the edges itself and the device is QEMU's: a monitor that Linux then calls `GDB was here` |
 | [GDB stops a serial line](demos/serial-break/README.md) | A Linux laptop types `rm -rf /data`. GDB changes three letters on the wire, and the server runs `ls -rl /data` |
 | [Linux sees a USB keyboard](demos/usb/README.md) | Linux enumerates the chip, binds `usbhid` and reads the line it types |
 | [GDB debugs a RISC-V core](demos/jtag-gdb/README.md) | An engine makes every JTAG clock. GDB loads, breaks and single-steps |
