@@ -1,6 +1,6 @@
 # Video Script
 
-Target length: 3 minutes 40 seconds, in eight sections. Read at a normal pace: about 520 spoken words. Each section has the words to say and the shots to show over them.
+Target length: 3 minutes 45 seconds to 4 minutes, in eight sections. About 600 spoken words, so 150 to 160 a minute. Record each section as its own file (`1.wav` to `8.wav`), so one can be redone alone. Each section has the words to say and the shots to show over them.
 
 Before recording, run `python scripts/evidence.py` and compare the numbers marked **(n)** with [docs/evidence.md](../../docs/evidence.md). They change as work lands. Rewrite any sentence that does not sound like you.
 
@@ -11,53 +11,54 @@ scripts/video/render.sh quickstart playground figures
 ```
 
 ```bash
-scripts/video/render.sh h1 h2 h4
+scripts/video/render.sh h1 h2 h4 h5
 ```
 
 ```bash
 GDS=path/to/tt_um_vignesh_nagarajan_vn_chameleon.gds scripts/video/render.sh die
 ```
 
-Everything lands in `demos/video/out/`, which git ignores. The terminal clips are real runs, recorded with timestamps and replayed. The corner of the picture shows the speed-up. Needs Node with Playwright; H1 needs QEMU, H2 needs OpenOCD and GDB, H4 needs `ping` and `ip` (their READMEs list the packages).
+Everything lands in `demos/video/out/`, which git ignores. The terminal clips are real runs, recorded with timestamps and replayed. The corner of the picture shows the speed-up. Needs Node with Playwright; H1 needs QEMU, H2 needs OpenOCD and GDB, H4 needs `ping` and `ip`, H5 needs QEMU and GDB (their READMEs list the packages).
 
-## 1. The question (0:00 to 0:25)
+## 1. Stop the wire (0:00 to 0:40)
 
-> This is Linux. It just found a new USB keyboard, loaded a driver for it, and read a line of text from it. The keyboard is not a keyboard. It is a chip I designed, running a program. With another program, the same chip speaks Ethernet. It has no USB block and no Ethernet block. So how do you know it really works? You don't ask me. You ask Linux.
-
-| Shot | Asset | Seconds |
-|---|---|---|
-| Linux log scrolls, stop on `RESULT typed 'chameleon typed this'` | `h1.webm` | 18 |
-| Title card: Chameleon, a chip judged by software it did not write | `chameleon-block.png`, zoomed out | 7 |
-
-## 2. What it is (0:25 to 0:55)
-
-> Chameleon is a protocol emulator. You load a program, and its pins speak that protocol. Four small engines run the programs, one instruction each, in turn, with exact timing. Next to them sit two lanes. A lane does the work that happens on every single bit: checksums, bit stuffing, line coding, recovering the clock. The lanes do not know what USB is. They know a polynomial, a stuffing rule and a line code, and those are just registers.
+> This is Linux, reading a temperature sensor. Twenty-one degrees. Now I set a breakpoint. Not in a program. On the wire. Linux asks again, and the bus stops, in the middle of the transfer. Here is the byte: twenty-one. I change it to ninety-one, and let it go. Linux reports ninety-one degrees, and no error. That is a standard copy of GDB, and a standard Linux driver. Between them sits a chip I designed. It is called Chameleon, and everything you see here is a simulation of it.
 
 | Shot | Asset | Seconds |
 |---|---|---|
-| Block diagram, highlight engines, then lanes, then crossbar | `chameleon-block.png` | 15 |
-| Lane datapath | `lane.png` | 15 |
+| Linux on the left, GDB on the right. Stop on `Value = 21`, then on `temp1_input = 91000` | `h5.webm` | 28 |
+| The same transfer on both sides of the chip: 21 on one, 91 on the other | figure, to be made | 7 |
+| Title card: Chameleon | `chameleon-block.png`, zoomed out | 5 |
 
-## 3. One chip, many protocols (0:55 to 1:20)
+## 2. How it can do that (0:40 to 1:10)
 
-> That is why the programs are short. CAN is thirteen words. JTAG is three. Here is the actual hardware description, compiled to JavaScript and running in a browser. This is an I2C read, with the clock held by the other device, and these are the chip's real pins, cycle by cycle. You can open this page and try it.
-
-| Shot | Asset | Seconds |
-|---|---|---|
-| Playground, UART then I2C | `playground-uart.webm`, `playground-i2c.webm` | 18 |
-| CAN trace with the sigrok labels | `trace-can.png` | 7 |
-
-## 4. Judges I did not write (1:20 to 1:55)
-
-> My tests could be wrong in the same way as my chip. So the judges are programs that have never heard of it. sigrok decodes the pins. Linux pings the chip over Ethernet, and the chip answers by itself. And this is GDB, debugging a RISC-V processor. It sets a breakpoint, stops, steps. Every clock on that debug cable, more than half a million of them, comes out of Chameleon.
+> A device on this bus may hold the clock to say: wait. So the chip says wait, to both sides, for as long as I need. Nothing on the chip was built for this. Chameleon is a protocol emulator: you load a program, and its pins speak that protocol. Four small engines run the programs with exact timing. Two lanes do the work that happens on every bit: checksums, bit stuffing, line codes. The lanes do not know what USB is. They know a polynomial and a stuffing rule, and those are just registers.
 
 | Shot | Asset | Seconds |
 |---|---|---|
+| Block diagram, highlight engines, then lanes, then crossbar | `chameleon-block.png` | 18 |
+| Lane datapath | `lane.png` | 12 |
+
+## 3. One chip, many protocols (1:10 to 1:30)
+
+> That is why the programs are short. CAN is thirteen words. JTAG is three. Here is the actual hardware description, compiled to JavaScript and running in a browser. These are the chip's real pins, cycle by cycle. You can open this page and try it.
+
+| Shot | Asset | Seconds |
+|---|---|---|
+| Playground, UART then I2C | `playground-uart.webm`, `playground-i2c.webm` | 14 |
+| CAN trace with the sigrok labels | `trace-can.png` | 6 |
+
+## 4. Judges I did not write (1:30 to 2:00)
+
+> How do you know it works? My tests could be wrong in the same way as my chip. So the judges are programs that have never heard of it. Linux finds a USB keyboard and reads what it types. It is the chip. Linux pings it over Ethernet, and the chip answers by itself. And GDB debugs a RISC-V processor through it. Every clock on that debug cable, more than half a million of them, comes out of Chameleon.
+
+| Shot | Asset | Seconds |
+|---|---|---|
+| Linux log, stop on `RESULT typed 'chameleon typed this'` | `h1.webm` | 9 |
 | Linux pings the chip, stop on `500 received, 0% packet loss` | `h4.webm` | 8 |
-| GDB session, stop on the breakpoint and the backtrace | `h2.webm` | 20 |
-| The three demo chains | `judges.png` | 7 |
+| GDB session, stop on the breakpoint and the backtrace | `h2.webm` | 13 |
 
-## 5. Agents that check each other (1:55 to 2:35)
+## 5. Agents that check each other (2:00 to 2:40)
 
 > AI agents wrote the code. That is allowed, and it is also a problem: who checks the AI? I split them. One agent wrote the hardware. A second agent wrote a model of the same chip from the specification, and it was never allowed to read the hardware. Then we compare the two on every clock, for millions of clocks **(n)**. When they disagree, someone is wrong, and it goes in a log. It has happened about fifty times **(n)**. Once, the hardware sent a broken checksum, and the model caught it. Then a third agent read only the protocol standards and tested the programs again. It found eleven mistakes **(n)**, one of them in a program that Linux had been happy with. All of it is in the repository.
 
@@ -66,18 +67,18 @@ Everything lands in `demos/video/out/`, which git ignores. The terminal clips ar
 | Verification flow | `verification.png` | 20 |
 | Scroll through the V rows in `docs/ai-log.md`, stop on V-42 (bug B-02) | screen capture of GitHub | 20 |
 
-## 6. The sealed list (2:35 to 3:00)
+## 6. The sealed list (2:40 to 3:05)
 
-> The last question is whether I picked easy protocols. So I did not pick. A script chose thirty-seven of them by fixed rules, and I published only the fingerprint of the list. Then the hardware was frozen. Then the list was opened, and the programs were written. All thirty-seven pass. The table lists every one of them.
+> The last question is whether I picked easy protocols. So I did not pick. A script chose thirty-seven of them by fixed rules, and I published only the fingerprint of the list. Then the hardware was frozen. Then the list was opened, and the programs were written. All thirty-seven pass **(n)**. Then a second reader tested most of them again, and found ten more faults **(n)**. They are in the table too, because that is the point of having one.
 
-The count comes from `docs/prereg.md` section 6. Check it on the day of recording.
+The count comes from `docs/prereg.md` section 6 and the faults from `docs/firmware-verification.md`, third round (FV-12 to FV-21). They are being fixed: check both on the day of recording.
 
 | Shot | Asset | Seconds |
 |---|---|---|
 | The hash in `docs/prereg.md`, then the freeze tag, then the opening commit | screen capture of GitHub | 12 |
 | The results | `docs/images/sealed.svg`, then a scroll through `docs/prereg.md` section 6 | 13 |
 
-## 7. The layout (3:00 to 3:20)
+## 7. The layout (3:05 to 3:25)
 
 > And it is a real layout. It fills the largest size this shuttle offers, meets sixty megahertz in the slowest corner, and passes the fabrication checks. The block in the corner is the memory all four engines share.
 
@@ -85,7 +86,7 @@ The count comes from `docs/prereg.md` section 6. Check it on the day of recordin
 |---|---|---|
 | Slow zoom from the whole die to the SRAM edge | `die.png` | 20 |
 
-## 8. Try it (3:20 to 3:40)
+## 8. Try it (3:25 to 3:45)
 
 > If you have a minute, clone the repository and run one Python file. It needs nothing installed. If you have ten, open the evidence page. It lists every claim I made here, and what each check does not prove. Thanks for watching.
 
@@ -98,3 +99,5 @@ The count comes from `docs/prereg.md` section 6. Check it on the day of recordin
 
 - Not "compliant": USB and Ethernet are functional, with no electrical testing.
 - Not "on silicon": everything here is simulation of the RTL or the routed netlist.
+- Not "no device can tell" about the breakpoints: some controllers give up when the clock is held for long, SMBus ones after 25 ms.
+- Not "the first" or "the only": we have not seen it elsewhere, and that is all we know.

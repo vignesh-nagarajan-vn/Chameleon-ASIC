@@ -1,7 +1,7 @@
 #!/usr/bin/env bash
 # Render the visual assets for the video into demos/video/out/ (ignored by
 # git). Each part can run alone:
-#   scripts/video/render.sh quickstart|h1|h2|h4|playground|die|figures
+#   scripts/video/render.sh quickstart|h1|h2|h4|h5|playground|die|figures
 # No argument runs them all, one after the other. The demos run for real and
 # are recorded; the terminal clips show their speed-up in the corner.
 # die needs GDS=<path to a .gds> and the KLayout Python module.
@@ -23,6 +23,7 @@ part() {
     h1) record h1 20 'H1: Linux enumerates Chameleon as a USB keyboard' bash demos/usb/qemu/run.sh ;;
     h2) record h2 25 'H2: GDB debugs a RISC-V core through Chameleon' bash demos/jtag-gdb/run.sh ;;
     h4) record h4 8 'H4: Linux pings the chip over 10BASE-T' bash demos/ping/run.sh ;;
+    h5) record h5 28 'H5: GDB stops an I2C bus under Linux' bash demos/breakpoints/run.sh ;;
     playground) node scripts/video/playground.cjs "$out" ${PLAYGROUND_URL:-} ;;
     die) python3 scripts/render_gds.py "${GDS:?set GDS to a .gds file}" "$out/die.png" "${LYP:-}" 3840 ;;
     figures)
@@ -33,7 +34,7 @@ part() {
   esac
 }
 
-for p in "${@:-quickstart h1 h2 h4 playground die figures}"; do
+for p in "${@:-quickstart h1 h2 h4 h5 playground die figures}"; do
   for q in $p; do part "$q"; done
 done
 ls -l "$out"
