@@ -39,8 +39,9 @@ async def controller_model(b, frames, clocks, wide=1, period=2.5):
     for f in frames:
         data = [f >> 31 - i & 1 for i in range(32)] + [0] * (clocks - 32)
         line += [(int(i == clocks - 1 or i < wide - 1), d) for i, d in enumerate(data)]
+    line[-1] = (0, line[-1][1])         # no frame after the last one
     first = [(0, 0)] * 5 + [(1, 0)]
-    for n, (fs, d) in enumerate(first + line[:-1] + [(0, 0)]):
+    for n, (fs, d) in enumerate(first + line):
         b.drive(ui(0), 0)
         b.drive(ui(1), fs)
         b.drive(ui(2), d)

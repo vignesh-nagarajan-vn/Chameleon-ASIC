@@ -172,6 +172,8 @@ Descriptors at every length, key reports with lost ACKs, the change of address, 
 
 After the fixes, Linux enumerates the keyboard and reads its line as before. These tests run at RTL only.
 
+**All second tests with a new seed.** On 2026-12-23 all 220 second tests ran again with another random seed. One failed, `cross_target_wide_fs`, and the fault was in the test: its bus model always sent the last bit of a run as 0. With an odd last word the program was right and the test was not. It is fixed, and passes with four seeds.
+
 ## What This Does Not Show
 
 - Both sessions are the same kind of model. They can still read a standard the same wrong way. FV-05 nearly was such a case.
