@@ -48,7 +48,7 @@ ours.
 | `serial` | `ui[0], uo[2:1], ui[3]` | UART of the laptop, a Linux guest, 1 % fast | ours |
 | `serial` | `ui[2:1], uo[0], uo[3]` | UART of the server, a Linux guest, 1 % slow | ours |
 | `enter` | `uio[1:0]` | USB host port, fed by QEMU's UHCI controller over usbredir | ours |
-| `enter` | `uio[3:2]` | USB low-speed keyboard | ours |
+| `enter` | `uio[3:2]` | QEMU's USB keyboard (`usb-kbd`), in a second QEMU | outside |
 | `keyboard` | `uio[1:0]` | USB host port, fed by QEMU's UHCI controller over usbredir | ours |
 | `ping` | `ui[0], uo[1:0]` | Ethernet cable to a Linux network device | ours |
 | `jtag` | `uo[2:0], ui[3]` | Hazard3, a RISC-V core with its own debug module | outside |

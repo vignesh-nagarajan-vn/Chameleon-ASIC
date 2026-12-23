@@ -64,7 +64,7 @@ SETUPS = {
         run='demos/usb-break/run.sh', needs=QEMU + ['gdb'],
         logs=['demos/usb-break/build/*/*.log', 'demos/usb-break/build/*/*.txt'],
         parts=[('uio[1:0]', "USB host port, fed by QEMU's UHCI controller over usbredir", OURS),
-               ('uio[3:2]', 'USB low-speed keyboard', OURS), SPI],
+               ('uio[3:2]', "QEMU's USB keyboard (`usb-kbd`), in a second QEMU", OUTSIDE), SPI],
         judge="The files in the guest, Linux's screen, GDB, sigrok"),
     'keyboard': dict(
         does='Linux finds a USB keyboard, which is the chip, and reads what it types',

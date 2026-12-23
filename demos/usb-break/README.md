@@ -33,7 +33,7 @@ Linux in QEMU, its UHCI, HID and console drivers
     | usbredir
   USB host port (usbsim/hostctl.py)
     |
-    +-- D+/D- --> Chameleon (RTL) -- D+/D- --> keyboard (usbsim/device.py)
+    +-- D+/D- --> Chameleon (RTL) -- D+/D- --> USB keyboard of a second QEMU
                       |  programs/usb_break
                   host SPI <-- bench.py, gdbstub.py <-- stock GDB
 ```
@@ -48,7 +48,7 @@ It needs the same tools as [the I2C demo](../breakpoints/README.md) and ends
 with `run.sh: PASS` or `FAIL`. The files that get lost are in the guest's
 memory. Nothing outside the guest is touched.
 
-![Both cables around the stop: the keyboard's report with Enter is in the chip for 0.52 ms while Linux asks six times and gets NAK, then Linux gets Ctrl+C](../../docs/images/usb.svg)
+![Both cables around the stop: the keyboard's report with Enter is in the chip for 0.48 ms while Linux asks five times and gets NAK, then Linux gets Ctrl+C](../../docs/images/usb.svg)
 
 ## Why the stop is legal
 
@@ -60,6 +60,15 @@ pressed Enter yet.
 The other side needs care. A device that hears nothing for 3 ms goes to sleep.
 So the chip keeps the device's cable alive during the stop, and the judge
 checks that it was never quiet for that long.
+
+## The keyboard is not ours
+
+It is `usb-kbd`, the keyboard that QEMU gives to virtual machines, in a second
+QEMU. Nothing runs there: a BIOS of four bytes halts the processor. The bench
+gives each packet from the chip to that machine's USB controller, as a driver
+would, and presses the keys through QEMU's own control port. So the
+descriptors, the answers and the reports come from code that has never heard of
+the chip.
 
 ## GDB's view of a keyboard
 
@@ -75,7 +84,8 @@ checks that it was never quiet for that long.
 ## Who judges
 
 - **Linux**: it still has its files, and its own screen shows `^C`. It also
-  names the keyboard, not the chip, as the device at the end of the cable.
+  names the keyboard, not the chip, as the device at the end of the cable:
+  `usb 0627:0001 'QEMU QEMU USB Keyboard' at 1.5 Mb/s, driver usbhid`.
 - **GDB**: stock. It reports the watchpoint once.
 - **sigrok** decodes both cables. The reports must differ in Enter and nowhere
   else, without a bad packet.
@@ -96,9 +106,12 @@ python3 demos/usb-break/faults.py demos/usb-break/build/obj/Vtt_um_vignesh_nagar
 ## What it does not prove
 
 - **It is a simulation.** The chip is its RTL in Verilator on ideal wires.
-- **The keyboard and the host port are models of this project**, at the level of
-  packets. QEMU hands Linux's requests to the host port. sigrok and Linux check
-  what both do, but no real controller or keyboard was on the cable.
+- **What puts packets on the wires is ours.** Linux makes the requests, and QEMU's
+  keyboard answers them. Sync, checksums, data toggles and repeats are added by
+  `usbsim/hostctl.py` on one side and `qemukbd.py` on the other, and sigrok
+  checks them. No real controller or keyboard was on the cable.
+- In QEMU this keyboard is a full-speed device. Its packets have at most 8 bytes,
+  as low speed wants, and the cable carries them at low speed.
 - **Low speed only.** Many keyboards are full-speed devices, which the chip
   cannot follow.
 - GDB's stop is short on the cable. The simulation only moves on while Linux
@@ -111,9 +124,10 @@ python3 demos/usb-break/faults.py demos/usb-break/build/obj/Vtt_um_vignesh_nagar
 |---|---|
 | `bench.py` | Joins the guest, the simulated chip, the keyboard and GDB |
 | `cable.py`, `harness.cpp` | The chip between two cables |
+| `qemukbd.py` | QEMU's keyboard on the end of one of them |
 | `session.gdb` | What GDB is told |
 | `judge.py` | The twelve checks |
 | `faults.py` | Random traffic with damaged packets |
 | `run-local.sh` | `run.sh` with unpacked Ubuntu packages |
 | [`../breakpoints/gdbstub.py`](../breakpoints/gdbstub.py) | The GDB remote protocol, shared by the three breakpoint demos |
-| [`../usb/usbsim`](../usb) | The host port, the keyboard and usbredir, from the USB keyboard demo |
+| [`../usb/usbsim`](../usb) | The host port and usbredir, from the USB keyboard demo |

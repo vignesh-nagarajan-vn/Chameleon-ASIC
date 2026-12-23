@@ -5,7 +5,9 @@ cable, a Linux guest on the other end, and a GDB on the chip.
                          ^ host SPI
     GDB --- remote protocol ---'
 
-    python3 bench.py HARNESS WAVEFILE USB_PORT GDB_PORT GUEST_LOG TEXT
+    KEYBOARD=PATH python3 bench.py HARNESS WAVEFILE USB_PORT GDB_PORT GUEST_LOG TEXT
+
+The keyboard is QEMU's (qemukbd.py), on the sockets PATH.qtest and PATH.qmp.
 
 What GDB sees:
 
@@ -28,12 +30,12 @@ from board import log                        # noqa: E402
 from cable import Cable                      # noqa: E402
 from chameleon import asm, usbbreak          # noqa: E402
 from gdbstub import Stub                     # noqa: E402
-from usbsim import device, hostctl, usbredir  # noqa: E402
+from qemukbd import QemuKeyboard             # noqa: E402
+from usbsim import hostctl, usbredir         # noqa: E402
 
 REPORTS = 0x10000000
 KEY = 2                                      # the first key code of a report
 STEP_SLOT = usbbreak.SLOTS - 1
-NAMES = {1: 'Bench', 2: 'Low-speed keyboard', 3: 'KB1'}
 
 
 class Report:
@@ -43,19 +45,6 @@ class Report:
 
     def matches(self, address, _):
         return self.key == address
-
-
-class Keyboard(device.Keyboard):
-    """Keeps what it has sent."""
-
-    def __init__(self):
-        super().__init__()
-        self.sent = []
-
-    def _acked(self):
-        if self.last_in == 'ep1' and self.ep1_sent is not None:
-            self.sent.append(bytes(self.ep1_sent))
-        super()._acked()
 
 
 class Bus:
@@ -141,8 +130,7 @@ class Bus:
 
 
 async def main(harness, wave, usb_port, gdb_port, guest_log, text):
-    device.STRINGS = NAMES
-    keyboard = Keyboard()
+    keyboard = QemuKeyboard.from_environment()
     cable = Cable(keyboard, harness, wave)
     bus = Bus(cable)
     typed = done = False
@@ -157,7 +145,7 @@ async def main(harness, wave, usb_port, gdb_port, guest_log, text):
                     keyboard.type_text(text + '\n')
                     typed = True
                     log('the keyboard types %s and Enter, at clock %d' % (text, cable.clock))
-        elif not keyboard.reports and not done:
+        elif not keyboard.keys and not keyboard.unacknowledged and not done:
             done = True
             log('the keyboard has sent its last report')
 

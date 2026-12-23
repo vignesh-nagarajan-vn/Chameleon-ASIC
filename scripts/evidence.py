@@ -324,13 +324,13 @@ def rows(ci):
         reports, damaged = demo['enter_faults']
         judges.append((
             'GDB stops the Enter key in the cable of a USB keyboard',
-            f"A keyboard types `rm -rf /data` at Linux {demo['enter_kernel']}. GDB holds Enter and "
+            f"QEMU's keyboard types `rm -rf /data` at Linux {demo['enter_kernel']}. GDB holds Enter and "
             f"makes it Ctrl+C: the screen shows `{demo['enter_screen']}` and the files stay; "
             f'without GDB they are gone. {ok} of {ok + bad} checks pass, sigrok on both cables. '
             f'{reports} random reports arrive as they should while {damaged:,} packets are damaged',
             seen + '[demos/usb-break](../demos/usb-break/README.md)',
-            'RTL in simulation, low speed only. The keyboard and the host port are models '
-            'of this project, at packet level'))
+            'RTL in simulation, low speed only. The keyboard is QEMU\'s. The '
+            'host port and what puts packets on the wires are models of this project'))
     judges.append((
         'Linux enumerates the chip as a USB keyboard',
         (f"Linux {demo['kernel']} in QEMU binds `usbhid` and reads the line the chip types: "

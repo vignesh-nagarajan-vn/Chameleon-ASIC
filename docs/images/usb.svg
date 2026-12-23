@@ -2,43 +2,41 @@
 <title>One key, before and after the chip</title><rect width="800" height="270" fill="white"/>
 <text x="24" y="34" text-anchor="start" fill="#172d46" font-size="22" font-weight="bold">One key, before and after the chip</text>
 <text x="24" y="58" text-anchor="start" fill="#46596d" font-size="15" font-weight="normal">Recorded in demos/usb-break   ·   RTL in simulation   ·   GDB holds the report and changes it</text>
-<rect x="243.77" y="74" width="415.14" height="136" fill="#fbeee4"/>
-<text x="451.3400417381243" y="92" text-anchor="middle" fill="#a04b11" font-size="13" font-weight="bold">the chip has it: 0.52 ms</text>
+<rect x="249.197" y="74" width="403.616" height="136" fill="#fbeee4"/>
+<text x="451.0047095079975" y="92" text-anchor="middle" fill="#a04b11" font-size="13" font-weight="bold">the chip has it: 0.48 ms</text>
 <text x="24" y="121" text-anchor="start" fill="#255aa1" font-size="15" font-weight="bold">Keyboard side</text>
 <path d="M136 128H780" stroke="#c9d3de" stroke-width="1" fill="none"/>
-<rect x="159.672" y="104" width="18.097" height="24" fill="#9fb0c3"/>
-<rect x="179.912" y="104" width="52.1619" height="24" fill="#255aa1"/>
-<text x="205.99276814678595" y="146" text-anchor="middle" fill="#255aa1" font-size="15" font-weight="bold">Enter</text>
-<text x="205.99276814678595" y="120" text-anchor="middle" fill="white" font-size="12" font-weight="normal">report</text>
-<rect x="234.189" y="104" width="9.58076" height="24" fill="#172d46"/>
+<rect x="160.864" y="104" width="19.0082" height="24" fill="#9fb0c3"/>
+<rect x="182.123" y="104" width="54.7883" height="24" fill="#255aa1"/>
+<text x="209.51693903682965" y="146" text-anchor="middle" fill="#255aa1" font-size="15" font-weight="bold">Enter</text>
+<text x="209.51693903682965" y="120" text-anchor="middle" fill="white" font-size="12" font-weight="normal">report</text>
+<rect x="239.133" y="104" width="10.0632" height="24" fill="#172d46"/>
 <text x="24" y="181" text-anchor="start" fill="#007666" font-size="15" font-weight="bold">Linux side</text>
 <path d="M136 188H780" stroke="#c9d3de" stroke-width="1" fill="none"/>
-<rect x="138.888" y="164" width="18.097" height="24" fill="#9fb0c3"/>
-<rect x="159.114" y="164" width="9.58076" height="24" fill="#a04b11"/>
-<rect x="170.291" y="164" width="18.097" height="24" fill="#9fb0c3"/>
-<rect x="189.985" y="164" width="9.58076" height="24" fill="#a04b11"/>
-<rect x="201.162" y="164" width="18.097" height="24" fill="#9fb0c3"/>
-<rect x="220.856" y="164" width="9.58076" height="24" fill="#a04b11"/>
-<rect x="232.034" y="164" width="18.097" height="24" fill="#9fb0c3"/>
-<rect x="251.728" y="164" width="9.58076" height="24" fill="#a04b11"/>
-<rect x="382.771" y="164" width="18.097" height="24" fill="#9fb0c3"/>
-<rect x="402.891" y="164" width="9.58076" height="24" fill="#a04b11"/>
-<rect x="414.068" y="164" width="18.097" height="24" fill="#9fb0c3"/>
-<rect x="433.762" y="164" width="9.58076" height="24" fill="#a04b11"/>
-<rect x="452.711" y="164" width="18.097" height="24" fill="#9fb0c3"/>
-<rect x="472.617" y="164" width="9.58076" height="24" fill="#a04b11"/>
-<rect x="483.795" y="164" width="18.097" height="24" fill="#9fb0c3"/>
-<rect x="503.489" y="164" width="9.58076" height="24" fill="#a04b11"/>
-<rect x="522.437" y="164" width="18.097" height="24" fill="#9fb0c3"/>
-<rect x="542.344" y="164" width="9.58076" height="24" fill="#a04b11"/>
-<rect x="553.521" y="164" width="18.097" height="24" fill="#9fb0c3"/>
-<rect x="573.215" y="164" width="9.58076" height="24" fill="#a04b11"/>
-<rect x="638.79" y="164" width="18.097" height="24" fill="#9fb0c3"/>
-<rect x="658.91" y="164" width="52.6942" height="24" fill="#007666"/>
-<text x="685.2569374134761" y="206" text-anchor="middle" fill="#007666" font-size="15" font-weight="bold">Ctrl+C</text>
-<text x="685.2569374134761" y="180" text-anchor="middle" fill="white" font-size="12" font-weight="normal">report</text>
-<rect x="713.201" y="164" width="9.58076" height="24" fill="#172d46"/>
-<rect x="761.903" y="164" width="18.097" height="24" fill="#9fb0c3"/>
+<rect x="139.033" y="164" width="19.0082" height="24" fill="#9fb0c3"/>
+<rect x="160.277" y="164" width="10.0632" height="24" fill="#a04b11"/>
+<rect x="172.018" y="164" width="19.0082" height="24" fill="#9fb0c3"/>
+<rect x="192.703" y="164" width="10.0632" height="24" fill="#a04b11"/>
+<rect x="204.443" y="164" width="19.0082" height="24" fill="#9fb0c3"/>
+<rect x="225.129" y="164" width="10.0632" height="24" fill="#a04b11"/>
+<rect x="236.869" y="164" width="19.0082" height="24" fill="#9fb0c3"/>
+<rect x="257.555" y="164" width="10.0632" height="24" fill="#a04b11"/>
+<rect x="395.196" y="164" width="19.0082" height="24" fill="#9fb0c3"/>
+<rect x="416.329" y="164" width="10.0632" height="24" fill="#a04b11"/>
+<rect x="428.069" y="164" width="19.0082" height="24" fill="#9fb0c3"/>
+<rect x="448.754" y="164" width="10.0632" height="24" fill="#a04b11"/>
+<rect x="468.657" y="164" width="19.0082" height="24" fill="#9fb0c3"/>
+<rect x="489.566" y="164" width="10.0632" height="24" fill="#a04b11"/>
+<rect x="509.469" y="164" width="19.0082" height="24" fill="#9fb0c3"/>
+<rect x="530.378" y="164" width="10.0632" height="24" fill="#a04b11"/>
+<rect x="542.118" y="164" width="19.0082" height="24" fill="#9fb0c3"/>
+<rect x="562.804" y="164" width="10.0632" height="24" fill="#a04b11"/>
+<rect x="631.68" y="164" width="19.0082" height="24" fill="#9fb0c3"/>
+<rect x="652.813" y="164" width="55.3474" height="24" fill="#007666"/>
+<text x="680.4865768170671" y="206" text-anchor="middle" fill="#007666" font-size="15" font-weight="bold">Ctrl+C</text>
+<text x="680.4865768170671" y="180" text-anchor="middle" fill="white" font-size="12" font-weight="normal">report</text>
+<rect x="709.837" y="164" width="10.0632" height="24" fill="#172d46"/>
+<rect x="760.992" y="164" width="19.0082" height="24" fill="#9fb0c3"/>
 <rect x="136" y="232" width="12" height="12" fill="#9fb0c3"/>
 <text x="154" y="243" text-anchor="start" fill="#46596d" font-size="13" font-weight="normal">IN: anything new?</text>
 <rect x="292.4" y="232" width="12" height="12" fill="#a04b11"/>

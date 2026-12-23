@@ -4,6 +4,7 @@ demos/usb-break tells GDB."""
 import importlib.util
 import os
 import sys
+import types
 
 import pytest
 
@@ -17,6 +18,7 @@ sys.path[:0] = [os.path.join(ROOT, 'demos', 'breakpoints'), HERE]
 spec = importlib.util.spec_from_file_location('usb_break_bench', os.path.join(HERE, 'bench.py'))
 bench = importlib.util.module_from_spec(spec)
 spec.loader.exec_module(bench)
+from usbsim import device, link  # noqa: E402
 
 
 @pytest.mark.parametrize('slot', range(usbbreak.SLOTS))
@@ -61,8 +63,7 @@ class Cable:
 
     def __init__(self, text):
         self.memory, self.irq = {}, False
-        self.device = bench.Keyboard()
-        self.device.sent = bench.device.key_reports(text)
+        self.device = types.SimpleNamespace(sent=device.key_reports(text))
 
     def poke(self, address, words):
         self.memory.update(enumerate(words, address))
@@ -117,3 +118,35 @@ def test_a_watchpoint_is_a_key(bus):
     assert not bus.set_watches([(3, True)]) and not bus.set_watches([(AT, True)])
     assert bus.set_watches([])
     assert bus.cable.peek(first, 4) == usbbreak.empty(DOWN, 0)[1]
+
+
+def test_the_wire_repeats_and_never_doubles():
+    """What qemukbd adds to QEMU's keyboard: toggles, and lost ACKs."""
+    asked = []
+
+    class Wire(bench.QemuKeyboard):
+        def __init__(self):
+            self.toggle, self.expected = {0: 0, 1: 0}, 1
+            self.token = self.unacknowledged = None
+            self.keys, self.sent = [], []
+
+        def _transfer(self, pid, address, endpoint, data=b''):
+            asked.append((pid, endpoint, data))
+            return b'%08d' % len(asked) if pid == link.IN else True
+
+    wire, ack = Wire(), link.handshake(link.ACK)
+    poll = link.token(link.IN, 5, 1)
+    assert wire.receive(poll) == link.data_packet(link.DATA0, b'00000001')
+    assert wire.receive(poll) == link.data_packet(link.DATA0, b'00000001')   # no ACK came
+    wire.receive(ack)
+    assert wire.receive(poll) == link.data_packet(link.DATA1, b'00000002')
+    assert wire.sent == [b'00000001']
+    wire.receive(link.token(link.SETUP, 5, 0))
+    assert wire.receive(link.data_packet(link.DATA0, b'\0\x09\1\0\0\0\0\0')) == ack
+    assert wire.toggle == {0: 1, 1: 0}
+    before = len(asked)
+    for _ in range(2):                                      # our ACK got lost
+        wire.receive(link.token(link.OUT, 5, 0))
+        assert wire.receive(link.data_packet(link.DATA1, b'x')) == ack
+    assert len(asked) == before + 1
+    assert wire.receive(link.data_packet(link.DATA1, b'x')) is None          # no token

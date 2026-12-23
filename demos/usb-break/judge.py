@@ -70,7 +70,7 @@ def main():
         checks[name + ': sigrok found no bad packet on either cable'] = not bad_up + bad_down
         linux = text(name, 'linux.txt')
         checks[name + ': Linux sees the keyboard and not the chip'] = \
-            "'Bench Low-speed keyboard' at 1.5 Mb/s, driver usbhid" in linux
+            "'QEMU QEMU USB Keyboard' at 1.5 Mb/s, driver usbhid" in linux
         checks[name + ': the keyboard sent Enter'] = keyboard.count(ENTER) == 1
         holds = linux.rsplit('/data holds: ', 1)[-1].strip()
         if name == 'alone':

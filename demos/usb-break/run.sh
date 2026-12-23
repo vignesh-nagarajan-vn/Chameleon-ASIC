@@ -21,8 +21,8 @@ mkdir -p "$B" "$WORK"
 . "$ROOT/demos/breakpoints/setup.sh"
 
 R=$(mktemp -d "$WORK/usb.XXXXXXXX")
-BENCH= GUEST=
-stop() { kill $BENCH $GUEST 2>/dev/null || true; }
+BENCH= GUEST= KEYS=
+stop() { kill $BENCH $GUEST $KEYS 2>/dev/null || true; }
 trap 'stop; rm -rf -- "${R:?}"' EXIT
 
 mkdir -p "$R/root"/{bin,proc,sys,dev,mod}
@@ -43,8 +43,8 @@ echo 1 > /data/orders; echo 2 > /data/payroll; echo 3 > /data/users
 export PS1='# '
 setsid sh -c 'exec sh < /dev/tty1 > /dev/tty1 2>&1' &   # a shell on the screen
 for i in $(seq 600); do
-  dev=$(dirname "$(grep -l 'Low-speed keyboard' /sys/bus/usb/devices/*/product 2>/dev/null | head -n 1)")
-  [ "$dev" != . ] && grep -q 'Low-speed keyboard' /proc/bus/input/devices && break
+  dev=$(dirname "$(grep -l 'USB Keyboard' /sys/bus/usb/devices/*/product 2>/dev/null | head -n 1)")
+  [ "$dev" != . ] && grep -q 'USB Keyboard' /proc/bus/input/devices && break
   sleep 0.1
 done
 echo "linux: $(uname -sr), usb $(cat $dev/idVendor):$(cat $dev/idProduct) '$(cat $dev/manufacturer) $(cat $dev/product)' at $(cat $dev/speed) Mb/s, driver $(basename $(readlink $dev/*:1.0/driver))"
@@ -62,6 +62,8 @@ EOF
 chmod +x "$R/root/init"
 (cd "$R/root" && find . | bin/busybox cpio -o -H newc 2>/dev/null | gzip -1) > "$R/root.gz"
 
+{ head -c 65520 /dev/zero; printf '\372\364\353\375'; head -c 12 /dev/zero; } > "$R/halt"   # cli; hlt
+
 ACCEL=tcg
 [ -w /dev/kvm ] && ACCEL=kvm
 fail() { echo "run.sh: FAIL, $1"; tail -n 20 "$O"/*.log; exit 1; }
@@ -77,7 +79,15 @@ round() {
   O="$B/$name"
   mkdir -p "$O"
   for f in bench.log guest.log gdb.txt linux.txt; do : > "$O/$f"; done
-  PYTHONPATH="$HERE" "${PYTHON:-python3}" "$HERE/bench.py" "$B/obj/V$TOP" "$O/lines.txt" \
+  # The keyboard is QEMU's own, in another QEMU. Its BIOS halts the processor.
+  rm -f -- "$R/keyboard".*
+  "${QEMU:-qemu-system-x86_64}" "$@" -machine pc,i8042=off -accel tcg -m 16 -nodefaults -bios "$R/halt" \
+    -display none -device piix3-usb-uhci,id=uhci,addr=4 -device usb-kbd,bus=uhci.0 \
+    -qtest "unix:$R/keyboard.qtest,server=on,wait=off" -qtest-log none \
+    -qmp "unix:$R/keyboard.qmp,server=on,wait=off" < /dev/null > "$O/keyboard.log" 2>&1 &
+  KEYS=$!
+  for _ in $(seq 100); do [ -S "$R/keyboard.qmp" ] && break; sleep 0.1; done
+  KEYBOARD="$R/keyboard" PYTHONPATH="$HERE" "${PYTHON:-python3}" "$HERE/bench.py" "$B/obj/V$TOP" "$O/lines.txt" \
     "$PORT" "$((PORT + 1))" "$O/guest.log" "$TYPED" > "$O/bench.log" 2>&1 &
   BENCH=$!
   until_line ready "$O/bench.log"
@@ -98,7 +108,8 @@ round() {
   if [ "$name" = gdb ]; then wait $G || fail GDB; cat "$O/gdb.txt"; echo; fi
   wait $GUEST || fail "the guest: $(tail -n 5 "$O/guest.log")"
   wait $BENCH || fail 'the bench'
-  BENCH= GUEST=
+  kill $KEYS 2>/dev/null || true
+  BENCH= GUEST= KEYS=
   tr -d '\r' < "$O/guest.log" | grep '^linux:' | tee "$O/linux.txt"
 }
 
