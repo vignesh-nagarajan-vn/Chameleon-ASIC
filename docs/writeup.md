@@ -42,15 +42,15 @@ python3 scripts/quickstart.py
 
 A logic analyzer shows what happened on a bus. It cannot stop the bus, and it cannot change anything. A software debugger can do both, but only to software. I wanted the second kind of tool for wires.
 
-I2C makes it possible. A device that needs time may hold the clock line low, and the controller has to wait. So the chip goes between the two sides and uses that rule on both of them. It passes every byte on. When a byte matches a breakpoint, it holds both clocks low. To the controller it looks like a slow device. To the device it looks like a slow controller. Nobody is cheated on timing, so nobody reports an error, and the byte can wait as long as I need to think.
+I2C makes it possible. A device that needs time may hold the clock line low, and the controller has to wait. So the chip goes between the two sides and passes every byte on. When a byte matches a breakpoint, it holds both clocks low. To the controller it looks like a slow device, and to the device like a slow controller. Nobody reports an error, and the byte waits while I think.
 
-**A breakpoint is code.** The program has four breakpoint slots of four instructions each. To set one, the host writes those instructions into the program memory while the bus runs. They compare the address byte, the register and the position after it. The chip has no breakpoint hardware, and did not need any.
+**A breakpoint is code.** The program has four breakpoint slots of four instructions each. To set one, the host writes those instructions into the program memory while the bus runs. The chip has no breakpoint hardware, and did not need any.
 
 **GDB needs no plugin.** A bus becomes memory: address `0x480000` is device `0x48`, register 0, byte 0. A small server translates GDB's remote protocol to the chip's host port. The commands keep their meaning. `rwatch` stops on a read, `watch` on a write, `set var` changes the byte on the wire, and `stepi` runs the bus for one byte. Conditions work too, because GDB evaluates them.
 
-**It works in both directions.** In the same session Linux writes `temp=21` to an EEPROM. GDB stops at the sixth byte and turns the 2 into a 9. Linux then reads the EEPROM back and finds `temp=91`. On each side of the chip sigrok decodes the wires, and the two decodings differ in exactly the edited bytes. Without the two edits the same script fails, as it should.
+**It works in both directions.** In the same session Linux writes `temp=21` to an EEPROM. GDB turns the 2 into a 9 on the way, and Linux reads back `temp=91`. sigrok decodes the wires on each side of the chip, and the two decodings differ in exactly the edited bytes. Without the two edits the same script fails, as it should.
 
-**It also works with none of my models on the bus.** The sensor and the bus controller above are models I wrote, so a mistake in them could hide one in the chip. In a second run Linux toggles both lines itself, with its driver for a parallel port, and the device is a monitor on the graphics card of a paused QEMU. Linux asks the monitor for its name. GDB changes twelve letters, one stop each, and corrects the checksum. Linux reads `GDB was here`, and sigrok finds the checksum right.
+**It also works with none of my models on the bus.** The sensor and the bus controller above are models I wrote, so a mistake in them could hide one in the chip. In a second run Linux toggles both lines itself, through its parallel port driver, and the device is a monitor on QEMU's graphics card. Linux asks the monitor for its name. GDB changes twelve letters and corrects the checksum, and Linux reads `GDB was here`.
 
 **The next bus took a program, not a chip.** A serial line may rest between two bytes for as long as it likes. So a second program puts breakpoints there. A Linux laptop types `rm -rf /data` to a Linux server, and GDB stops the line before the first letter gets out of the chip:
 
@@ -60,21 +60,21 @@ I2C makes it possible. A device that needs time may hold the clock line low, and
 (gdb) set var ((char *) $pc)[0] = 'l'
 ```
 
-Two more letters, and the server runs `ls -rl /data`. The laptop gets a list of the files it wanted to delete. In the same script without GDB they are gone. Here the program counter is a place in the text, and the memory behind it is what has left the laptop and waits in the chip.
+Two more letters, and the server runs `ls -rl /data`. The laptop gets a list of the files it wanted to delete. In the same script without GDB they are gone.
 
 ![The command on both sides of the chip: the laptop sends rm -rf /data, the line rests three times while GDB has it, and the server gets ls -rl /data](images/serial.svg)
 
 Both programs fit on the chip together. One test holds an I2C bus and a serial line at the same time and changes a byte on each.
 
-**Where it ends.** Both programs were written after the hardware was frozen, like most programs here. The idea works where waiting is legal. It cannot stop USB or Ethernet, which do not wait. An I2C controller with its own timeout can give up at a breakpoint. SMBus allows that after 25 ms. The Linux driver of the second run waits one second. I held the bus for longer: Linux asked again and got the old byte, so my change was lost without an error. A serial line needs flow control for a long stop.
+**Where it ends.** The idea works where waiting is legal. It cannot stop USB or Ethernet, which do not wait. An I2C controller with its own timeout can give up at a breakpoint. SMBus allows that after 25 ms. The Linux driver of the second run waits one second. When I held the bus for longer, Linux asked again and got the old byte, so my change was lost without an error. A serial line needs flow control for a long stop.
 
-**I2C needs the input filter.** On ideal wires the demo passes with the crossbar's glitch filter off. With slow edges and 3 % noise it then fails every time, and at 8 clocks it passes every time ([bad wires](bad-wires.md)). The demos are in [demos/breakpoints](../demos/breakpoints/README.md) and [demos/serial-break](../demos/serial-break/README.md), and [explainer 18](explainers/18-breakpoints-for-wires.md) tells how it works.
+Both programs were written after the hardware was frozen. The demos are in [demos/breakpoints](../demos/breakpoints/README.md) and [demos/serial-break](../demos/serial-break/README.md), [explainer 18](explainers/18-breakpoints-for-wires.md) tells how it works, and [bad wires](bad-wires.md) shows it on slow edges and noise.
 
 ## 2. Protocols It Was Not Designed For
 
 The first judging criterion is flexibility. It is easy to claim and hard to check, so I set it up to be checked.
 
-**First freeze.** On 2026-12-20 I froze the RTL. In the hours that followed, CAN, WS2812, JTAG, SWD, PS/2 and USB receive arrived as firmware. The hardware was then reopened once, for loads and stores and a second CRC setting, with fixes for two bugs, and frozen for good on 2026-12-22.
+**First freeze.** On 2026-12-20 I froze the RTL. In the hours that followed, CAN, WS2812, JTAG, SWD, PS/2 and USB receive arrived as firmware. The hardware was reopened once, for loads, stores, a second CRC setting and two bug fixes, and frozen for good on 2026-12-22.
 
 **The sealed list.** A protocol picked after a freeze can still be picked because it is easy. So for the second round I did not pick. A script went through all 130 decoders in the sigrok catalogue and excluded each one only by rules written down in advance, such as "already built" or "too fast for the chip". 37 were left. I published only the SHA-256 hash of the list, then froze the hardware, then opened the list. Anyone can check it against the hash.
 
@@ -137,9 +137,9 @@ What I trust most is that each kind of check caught something that the others ha
 
 **A protocol caught both.** RTL and model agreed, and USB receive still lost one word per burst. The SPI port fetches its next word early, and for the FIFO that early fetch was a read. The comparison could not see it, because the host port is outside the compared block (B-01).
 
-**A proof caught what every test had passed.** To see whether the tests would notice a fault, a script changed every operator in the host interface, one at a time. Some changes went unnoticed: a write to one register could also change another, and no test looked. So everything outside the engine core was proved equal to the specification, for any input and for all time. The proof found that eight reserved addresses return a status register where the specification says 0. A chip test had read one of them, at a moment when that register happened to be 0. The bug is harmless. It stays in the chip and is written into the specification (B-03, [explainer 16](explainers/16-the-shell-proof.md)). The session that wrote this proof had read the RTL. That is weaker than the model's independence, but a proof is harder to fool than a test.
+**A proof caught what every test had passed.** To see whether the tests would notice a fault, a script changed every operator in the host interface, one at a time. Some changes went unnoticed: a write to one register could also change another, and no test looked. So everything outside the engine core was proved equal to the specification, for any input and for all time. The proof found that eight reserved addresses return a status register where the specification says 0. A chip test had read one of them, at a moment when that register happened to be 0. The bug is harmless. It stays in the chip and is written into the specification (B-03, [explainer 16](explainers/16-the-shell-proof.md)).
 
-**A second reader caught what Linux had accepted.** Another session got the protocol standards and the READMEs, but not the firmware or its tests. It wrote 69 tests of its own and found 11 faults in firmware that had passed everything. One had passed a real Linux kernel. The chip sent its ARP answer to the Ethernet address the request came from. The standard says to use the address written inside the request. On an ordinary host the two are the same, so ping worked (FV-05, [explainer 17](explainers/17-the-second-reader.md)). Nine of the 11 are fixed, and two are documented limits. Later the USB keyboard that Linux had accepted got a second reader too. It found five more, all fixed. One of them was also in the first test, which had asked for the wrong answer.
+**A second reader caught what Linux had accepted.** Another session got the protocol standards and the READMEs, but not the firmware or its tests. It wrote 69 tests of its own and found 11 faults in firmware that had passed everything. One had passed a real Linux kernel. The chip sent its ARP answer to the Ethernet address the request came from. The standard says to use the address written inside the request. On an ordinary host the two are the same, so ping worked (FV-05, [explainer 17](explainers/17-the-second-reader.md)). The USB keyboard, which Linux had also accepted, had five more. One of those was in its first test too: the test asked for the wrong answer.
 
 | Check | Size |
 |---|---|
