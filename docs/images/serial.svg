@@ -1,0 +1,42 @@
+<svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" viewBox="0 0 800 262" font-family="Arial, sans-serif" fill="#172d46">
+<title>One command, before and after the chip</title><rect width="800" height="262" fill="white"/>
+<text x="24" y="34" text-anchor="start" fill="#172d46" font-size="22" font-weight="bold">One command, before and after the chip</text>
+<text x="24" y="58" text-anchor="start" fill="#46596d" font-size="15" font-weight="normal">Recorded in demos/serial-break   ·   RTL in simulation   ·   GDB holds the line three times</text>
+<rect x="416.134" y="76" width="27.1399" height="140" fill="#fbeee4"/>
+<text x="429.70354906054274" y="234" text-anchor="middle" fill="#a04b11" font-size="12" font-weight="bold">1.8 ms</text>
+<rect x="462.848" y="76" width="27.1399" height="140" fill="#fbeee4"/>
+<text x="476.41753653444675" y="234" text-anchor="middle" fill="#a04b11" font-size="12" font-weight="bold">0.9 ms</text>
+<rect x="509.578" y="76" width="27.1399" height="140" fill="#fbeee4"/>
+<text x="523.1482254697286" y="234" text-anchor="middle" fill="#a04b11" font-size="12" font-weight="bold">1.5 ms</text>
+<text x="24" y="103" text-anchor="start" fill="#255aa1" font-size="15" font-weight="bold">Laptop sends</text>
+<path d="M136 88H136.0V106H140.3V88H142.5V106H146.8V88H153.2V106H155.4V88H157.5V106H159.7V88H161.8V106H164.0V88H168.3V106H170.5V88H174.8V106H176.9V88H179.1V106H192.0V88H194.1V106H198.4V88H200.6V106H202.8V88H204.9V106H207.1V88H211.4V106H213.5V88H215.7V106H220.0V88H222.1V106H226.4V88H228.6V106H232.9V88H239.4V106H241.5V88H243.7V106H248.0V88H252.3V106H256.6V88H260.9V106H263.0V88H265.2V106H278.1V88H280.3V106H284.6V88H286.7V106H288.9V88H297.5V106H299.6V88H301.8V106H306.1V88H308.3V106H314.7V88H316.9V106H321.2V88H325.5V106H327.6V88H329.8V106H331.9V88H334.1V106H342.7V88H347.0V106H349.2V88H351.3V106H357.8V88H359.9V106H362.1V88H368.5V106H370.7V88H372.9V106H375.0V88H377.2V106H385.8V88H390.1V106H392.2V88H394.4V106H398.7V88H400.8V106H403.0V88H405.2V106H413.8V88H776" stroke="#172d46" stroke-width="1.2" fill="none"/>
+<text x="146.8733472512178" y="130" text-anchor="middle" fill="#a04b11" font-size="19" font-weight="bold">r</text>
+<text x="168.40570633263746" y="130" text-anchor="middle" fill="#a04b11" font-size="19" font-weight="bold">m</text>
+<text x="189.93806541405706" y="130" text-anchor="middle" fill="#255aa1" font-size="15" font-weight="bold">·</text>
+<text x="211.47042449547666" y="130" text-anchor="middle" fill="#255aa1" font-size="15" font-weight="bold">-</text>
+<text x="233.00278357689632" y="130" text-anchor="middle" fill="#255aa1" font-size="15" font-weight="bold">r</text>
+<text x="254.53514265831592" y="130" text-anchor="middle" fill="#a04b11" font-size="19" font-weight="bold">f</text>
+<text x="276.0675017397356" y="130" text-anchor="middle" fill="#255aa1" font-size="15" font-weight="bold">·</text>
+<text x="297.5998608211552" y="130" text-anchor="middle" fill="#255aa1" font-size="15" font-weight="bold">/</text>
+<text x="319.1322199025748" y="130" text-anchor="middle" fill="#255aa1" font-size="15" font-weight="bold">d</text>
+<text x="340.66457898399443" y="130" text-anchor="middle" fill="#255aa1" font-size="15" font-weight="bold">a</text>
+<text x="362.19693806541403" y="130" text-anchor="middle" fill="#255aa1" font-size="15" font-weight="bold">t</text>
+<text x="383.7292971468337" y="130" text-anchor="middle" fill="#255aa1" font-size="15" font-weight="bold">a</text>
+<text x="405.2616562282533" y="130" text-anchor="middle" fill="#255aa1" font-size="15" font-weight="bold">↵</text>
+<text x="24" y="175" text-anchor="start" fill="#007666" font-size="15" font-weight="bold">Server gets</text>
+<path d="M136 160H443.3V178H449.8V160H454.1V178H456.3V160H460.7V178H462.8V160H490.0V178H492.2V160H496.5V178H500.9V160H507.4V178H509.6V160H536.7V178H549.8V160H551.9V178H556.3V160H558.5V178H560.7V160H562.8V178H565.0V160H569.4V178H571.5V160H573.7V178H578.1V160H580.2V178H584.6V160H586.8V178H591.1V160H597.6V178H599.8V160H602.0V178H608.5V160H612.9V178H615.0V160H619.4V178H621.6V160H623.7V178H636.8V160H639.0V178H643.3V160H645.5V178H647.7V160H656.4V178H658.5V160H660.7V178H665.1V160H667.2V178H673.8V160H675.9V178H680.3V160H684.6V178H686.8V160H689.0V178H691.2V160H693.3V178H702.0V160H706.4V178H708.6V160H710.7V178H717.3V160H719.4V178H721.6V160H728.2V178H730.3V160H732.5V178H734.7V160H736.9V178H745.6V160H749.9V178H752.1V160H754.3V178H758.6V160H760.8V178H763.0V160H765.1V178H773.8V160H776" stroke="#172d46" stroke-width="1.2" fill="none"/>
+<text x="454.14683368128044" y="202" text-anchor="middle" fill="#a04b11" font-size="19" font-weight="bold">l</text>
+<text x="500.86082115518445" y="202" text-anchor="middle" fill="#a04b11" font-size="19" font-weight="bold">s</text>
+<text x="547.5915100904662" y="202" text-anchor="middle" fill="#007666" font-size="15" font-weight="bold">·</text>
+<text x="569.3535142658316" y="202" text-anchor="middle" fill="#007666" font-size="15" font-weight="bold">-</text>
+<text x="591.098816979819" y="202" text-anchor="middle" fill="#007666" font-size="15" font-weight="bold">r</text>
+<text x="612.8608211551843" y="202" text-anchor="middle" fill="#a04b11" font-size="19" font-weight="bold">l</text>
+<text x="634.6061238691718" y="202" text-anchor="middle" fill="#007666" font-size="15" font-weight="bold">·</text>
+<text x="656.3681280445371" y="202" text-anchor="middle" fill="#007666" font-size="15" font-weight="bold">/</text>
+<text x="678.1134307585246" y="202" text-anchor="middle" fill="#007666" font-size="15" font-weight="bold">d</text>
+<text x="699.8754349338899" y="202" text-anchor="middle" fill="#007666" font-size="15" font-weight="bold">a</text>
+<text x="721.6207376478774" y="202" text-anchor="middle" fill="#007666" font-size="15" font-weight="bold">t</text>
+<text x="743.3827418232429" y="202" text-anchor="middle" fill="#007666" font-size="15" font-weight="bold">a</text>
+<text x="765.1280445372303" y="202" text-anchor="middle" fill="#007666" font-size="15" font-weight="bold">↵</text>
+<text x="136" y="254" text-anchor="start" fill="#46596d" font-size="13" font-weight="normal">Shaded: the line rests. What has not passed yet waits in the chip, and GDB can change it.</text>
+</svg>

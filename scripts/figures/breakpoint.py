@@ -38,7 +38,8 @@ def bytes_on(changes, shift):
 
 def extract(path):
     """The transfer whose first data byte is 91 upstream and 21 downstream."""
-    changes = [tuple(map(int, line.split())) for line in open(path)]
+    changes = [(int(c), int(v) & 15) for c, v in map(str.split, open(path))]
+    changes = changes[:1] + [b for a, b in zip(changes, changes[1:]) if a[1] != b[1]]
     transfer = []
     for k, (clock, lines) in enumerate(changes):
         transfer.append((clock, lines))
@@ -106,5 +107,5 @@ def draw(changes):
 
 if __name__ == "__main__":
     if len(sys.argv) > 1:
-        DATA.write_text(json.dumps(extract(sys.argv[1]), separators=(",", ":")) + "\n")
+        DATA.write_text(json.dumps(extract(sys.argv[1]), separators=(",", ":")) + "\n", newline="\n")
     draw([tuple(c) for c in json.loads(DATA.read_text())])

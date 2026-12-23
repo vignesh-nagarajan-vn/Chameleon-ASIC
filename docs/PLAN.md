@@ -915,6 +915,7 @@ For any Claude Code session working in this repo.
 | D-42 | **Bug B-03 stays in the chip and in the spec.** A read of eight reserved addresses returns `HOST_STATUS` instead of 0. The spec documents it, the proof carries it as its one listed exception, and `hw/` stays at `rtl-freeze-2` | Provisional | 2026-12-22 | Owner away. The read has no side effect and nothing uses the addresses. A fix would mean a third freeze, a new layout and new sign-off runs for a cosmetic gain |
 | D-43 | **The sealed list is worked in parallel.** The first session keeps numbers 1 to 4 and merges; eight more take 5 to 37, dealt in list order (worker 1: 5, 13, 21, 29, 37; worker 2: 6, 14, 22, 30; and so on), each on its own machine and branch. Passing is still decided by `scripts/blind_score.py` from CI runs on `main` | Provisional | 2026-12-22 | The owner asked for more agents and a finish the same day. Dealing in order keeps anyone from picking the easy ones; nothing is dropped for lack of time |
 | D-44 | **The memorable idea is "Breakpoints for Wires", and it leads the write-up, website and video.** `programs/i2c_break` puts one engine between an I2C controller and its devices and freezes a matching byte with clock stretching; `demos/breakpoints` gives it to a stock GDB while Linux uses the bus. It becomes headline demo H5 | Provisional | 2026-12-22 | The owner asked for one idea that no other entry has and agreed to lead with the 21-to-91 demo. The spike passed the criteria in TODO section 1 the same day. Firmware and host software only, no change to `hw/` or `src/`. Before it is called unique in public, the search of other entries is repeated |
+| D-45 | **Breakpoints also on a serial line.** `programs/uart_break` takes two engines in one direction of a UART link with flow control; `demos/serial-break` puts it between two Linux guests, and stock GDB turns `rm -rf /data` into `ls -rl /data` on the wire. It is the second half of H5. The 21-to-91 read stays the opening | Provisional | 2026-12-23 | One bus could be a trick of I2C; two show that the idea belongs to a programmable chip. The bytes behind the stop can be read and changed too, which the I2C version cannot do. Firmware and host software only. Breakpoints on both directions at once were dropped: with four engines running the host cannot reach the memory |
 
 ---
 
@@ -936,6 +937,12 @@ What Claude Code cannot do: test real silicon or physical boards, make the judgm
 ---
 
 ## 16. Status
+
+**Breakpoints on a serial line, scores renewed, 2026-12-23, morning.** No change to `hw/` or `src/`.
+
+- **All 37 sealed protocols pass again** at RTL and gate level, with the ten faults fixed ([prereg.md](prereg.md) section 6, runs 51311389172 and 51311391604).
+- **Serial breakpoints work (D-45, provisional).** `programs/uart_break`, six chip tests, host helpers, `demos/serial-break` with two Linux guests and stock GDB, a job in the `demos` workflow and a figure. One test holds an I2C bus and a serial line at once.
+- **The simulated board** now has a serial line next to the I2C buses. Its two UARTs run 1 % fast and 1 % slow. Both demos share the board, the GDB stub and the setup script.
 
 **Browser breakpoints, bad wires, video tools, shorter README, 2026-12-23, night.** No change to `hw/`, `src/` or any firmware.
 

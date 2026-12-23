@@ -1138,7 +1138,7 @@
  "demos": {
   "date": "2026-12-23",
   "gdb": "PASS",
-  "jtag_clocks": 579136,
+  "jtag_clocks": 576960,
   "kernel": "7.0.0-56-generic",
   "ping_kernel": "7.0.0-1024-azure",
   "pings": [
@@ -1159,10 +1159,17 @@
     0
    ]
   ],
-  "run": 51298890499,
-  "sha": "0df5c6e",
+  "run": 51318865526,
+  "serial_checks": [
+   12,
+   0
+  ],
+  "serial_got": "ls -rl /data",
+  "serial_kernel": "7.0.0-56-generic",
+  "serial_typed": "rm -rf /data",
+  "sha": "391910d",
   "typed": "chameleon typed this",
-  "url": "https://github.com/vignesh-nagarajan-vn/Chameleon-ASIC/actions/runs/51298890499",
+  "url": "https://github.com/vignesh-nagarajan-vn/Chameleon-ASIC/actions/runs/51318865526",
   "wire_checks": [
    7,
    0
@@ -1532,6 +1539,7 @@
   "t55xx": true,
   "tdm_audio": true,
   "tlc5620": true,
+  "uart_break": true,
   "uart_rx": false,
   "uart_tx": false,
   "usb_ls": false,

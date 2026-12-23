@@ -30,4 +30,4 @@ class Figure:
         self.parts.append(f'<path d="{path}" stroke="{color}" stroke-width="{width}" fill="none"/>')
 
     def save(self, name):
-        (OUT / f"{name}.svg").write_text("\n".join(self.parts + ["</svg>", ""]))
+        (OUT / f"{name}.svg").write_text("\n".join(self.parts + ["</svg>", ""]), encoding="utf-8", newline="\n")

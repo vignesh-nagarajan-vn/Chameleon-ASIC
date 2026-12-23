@@ -41,6 +41,20 @@ removes that. The demo first ran with the filter off, and nobody noticed,
 because the simulated wires were perfect. [bad-wires.md](../bad-wires.md) has
 the numbers.
 
+**The same on a serial line.** A serial line may rest between two bytes for as
+long as it likes. So the chip takes each byte in, keeps up to 63 of them, and
+sends them on. At a breakpoint it stops sending. The other side sees a slow
+typist. When the store is nearly full, the chip tells the sender to wait with
+the flow control line, which is there for exactly that. Because a whole
+command can wait in the chip, GDB can read it before the first letter gets out.
+In [the demo](../../demos/serial-break/README.md) a laptop types `rm -rf /data`
+and the server gets `ls -rl /data`.
+
+This one needs two engines, because the chip has to receive and send at the
+same time. The I2C program needs one, so both fit on the chip together. The
+fourth engine must stay idle: the host reaches the memory only in the time of
+an engine that is stopped.
+
 **What it does not show.** It is a simulation. A person needs
 seconds to type a command, and some real controllers give up after 25 ms.
 
@@ -50,4 +64,7 @@ timeout.
 
 Files: [programs/i2c_break](../../programs/i2c_break/README.md),
 [demos/breakpoints](../../demos/breakpoints/README.md),
-[test_i2c_break_chip.py](../../test/test_i2c_break_chip.py).
+[test_i2c_break_chip.py](../../test/test_i2c_break_chip.py). For the serial
+line: [programs/uart_break](../../programs/uart_break/README.md),
+[demos/serial-break](../../demos/serial-break/README.md),
+[test_uart_break_chip.py](../../test/test_uart_break_chip.py).

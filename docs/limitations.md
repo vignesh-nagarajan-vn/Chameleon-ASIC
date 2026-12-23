@@ -5,7 +5,8 @@ What Chameleon does not do, and what its checks do not show. The [write-up](writ
 | Area | Limitation |
 |---|---|
 | Sealed list | Judged by sigrok's decoders. 21 of the 37 programs were written from general knowledge, without the standard at hand, and most slow protocols were tested faster than their real rate. |
-| Breakpoints | I2C only. A controller that gives up when the clock is held for long, as SMBus allows after 25 ms, gives up at a breakpoint. One controller on the bus, and no breakpoints on address bytes. Tested against models of a sensor and an EEPROM. |
+| Breakpoints on I2C | A controller that gives up when the clock is held for long, as SMBus allows after 25 ms, gives up at a breakpoint. One controller on the bus, and no breakpoints on address bytes. Tested against models of a sensor and an EEPROM. |
+| Breakpoints on a serial line | 8N1, one direction, up to 468,750 baud. A stop longer than 63 bytes needs flow control, or bytes are lost. Bytes can change, but none can be added or removed. A protocol that counts pauses, such as Modbus RTU, does not survive a stop. Tested between two UART models. |
 | Silicon | Nothing here has run on real hardware yet. The evidence is RTL, gate-level and SDF simulation; the demo-board self-test is ready for the day the chip arrives. |
 | USB | Functional, not compliant: no analog behavior, suspend or remote wakeup. LED writes are accepted and discarded. |
 | CAN | No error flags and no error counters: after an error the node stays silent, as an error-passive node does. No CAN FD. Clocks up to 0.6% apart work in arbitration; crystals are far closer. A short glitch on the idle bus right before a frame can cost that frame (FV-03). |

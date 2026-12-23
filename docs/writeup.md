@@ -50,9 +50,23 @@ I2C makes it possible. A device that needs time may hold the clock line low, and
 
 **It works in both directions.** In the same session Linux writes `temp=21` to an EEPROM. GDB stops at the sixth byte and turns the 2 into a 9. Linux then reads the EEPROM back and finds `temp=91`. On each side of the chip sigrok decodes the wires, and the two decodings differ in exactly the edited bytes. Without the two edits the same script fails, as it should.
 
-This program was written after the hardware was frozen, like most programs here. Its chip tests also pass on the routed netlist. It works on I2C, where waiting is legal. It cannot stop USB or Ethernet, which do not wait. A controller with its own timeout, as SMBus allows after 25 ms, can give up at a breakpoint. The sensor and the EEPROM are models.
+**The next bus took a program, not a chip.** A serial line may rest between two bytes for as long as it likes. So a second program puts breakpoints there. A Linux laptop types `rm -rf /data` to a Linux server, and GDB stops the line before the first letter gets out of the chip:
 
-**It needs its input filter.** On ideal wires the demo passes with the crossbar's glitch filter off. With slow edges and 3 % noise it then fails every time, and at 8 clocks it passes every time ([bad wires](bad-wires.md)). The demo is in [demos/breakpoints](../demos/breakpoints/README.md), and [explainer 18](explainers/18-breakpoints-for-wires.md) tells how it works.
+```text
+(gdb) x/s $pc
+0x10000012:     "rm -rf /data\n"
+(gdb) set var ((char *) $pc)[0] = 'l'
+```
+
+Two more letters, and the server runs `ls -rl /data`. The laptop gets a list of the files it wanted to delete. In the same script without GDB they are gone. Here the program counter is a place in the text, and the memory behind it is what has left the laptop and waits in the chip.
+
+![The command on both sides of the chip: the laptop sends rm -rf /data, the line rests three times while GDB has it, and the server gets ls -rl /data](images/serial.svg)
+
+Both programs fit on the chip together. One test holds an I2C bus and a serial line at the same time and changes a byte on each.
+
+**Where it ends.** Both programs were written after the hardware was frozen, like most programs here. The idea works where waiting is legal. It cannot stop USB or Ethernet, which do not wait. An I2C controller with its own timeout, as SMBus allows after 25 ms, can give up at a breakpoint. A serial line needs flow control for a long stop. The sensor, the EEPROM and the two UARTs on the wire are models.
+
+**I2C needs the input filter.** On ideal wires the demo passes with the crossbar's glitch filter off. With slow edges and 3 % noise it then fails every time, and at 8 clocks it passes every time ([bad wires](bad-wires.md)). The demos are in [demos/breakpoints](../demos/breakpoints/README.md) and [demos/serial-break](../demos/serial-break/README.md), and [explainer 18](explainers/18-breakpoints-for-wires.md) tells how it works.
 
 ## 2. Protocols It Was Not Designed For
 
@@ -82,7 +96,7 @@ A register setting got around it. A lane has an idle length. After that much qui
 
 ## 3. Judged by Software I Did Not Write
 
-The author's own tests share the author's mistakes. The best evidence is a real implementation at the other end that was never told about the chip. Section 1 is one such test. There are three more, and all four run [on GitHub](https://github.com/vignesh-nagarajan-vn/Chameleon-ASIC/actions/workflows/demos.yaml) from a clean machine whenever the RTL, the firmware or the demos change.
+The author's own tests share the author's mistakes. The best evidence is a real implementation at the other end that was never told about the chip. Section 1 has two such tests. There are three more, and all five run [on GitHub](https://github.com/vignesh-nagarajan-vn/Chameleon-ASIC/actions/workflows/demos.yaml) from a clean machine whenever the RTL, the firmware or the demos change.
 
 ![Three of the end-to-end demos: Linux with QEMU and a usbredir bridge to the simulated chip, GDB with OpenOCD through Chameleon's JTAG to a Hazard3 RISC-V core, and the Linux network stack through a TAP device to the chip's 10BASE-T pins](images/judges.svg)
 
@@ -215,5 +229,5 @@ Each subsystem has a plain-language [explainer](explainers/), which I used to ch
 
 - **In a minute:** `python3 scripts/quickstart.py` runs two protocol programs on the golden model, and zlib judges the Ethernet frame.
 - **In a browser:** the [playground](https://vigneshnagarajan.me/Chameleon-ASIC/) runs the Hardcaml chip itself, compiled to JavaScript by a small backend that is tested against Hardcaml's simulator on random circuits. Press **Stop it yourself** there to freeze an I2C bus and change the byte.
-- **The breakpoint demo:** `bash demos/breakpoints/run.sh`, on Linux with QEMU and GDB.
+- **The breakpoint demos:** `bash demos/breakpoints/run.sh` and `bash demos/serial-break/run.sh`, on Linux with QEMU and GDB.
 - **In full:** `scripts/check.sh` runs every check. [adding-a-protocol.md](adding-a-protocol.md) walks through a new protocol.

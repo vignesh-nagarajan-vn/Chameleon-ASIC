@@ -6,7 +6,7 @@ Fixed limits: `hw/` and `src/` stay at `rtl-freeze-2`. There is no physical hard
 
 ## 1. The One Memorable Idea: Breakpoints for Wires
 
-**Status: works in simulation since 2026-12-22 (D-44, provisional).** [Demo](../demos/breakpoints/README.md), [program](../programs/i2c_break/README.md), [explainer](explainers/18-breakpoints-for-wires.md).
+**Status: works in simulation since 2026-12-22 (D-44, provisional), and on a serial line since 2026-12-23 (D-45, provisional).** [I2C demo](../demos/breakpoints/README.md), [serial demo](../demos/serial-break/README.md), [explainer](explainers/18-breakpoints-for-wires.md).
 
 Put Chameleon in the middle of a live bus between two devices. Set a breakpoint on a bus address or value. When the traffic hits it, the chip freezes the bus, the user inspects and edits the transfer, and then lets it continue. Neither device knows. The interface is plain, unmodified GDB: device registers appear as memory, and a watchpoint means "stop when the wire touches this register".
 
@@ -42,7 +42,7 @@ Then build:
 - [x] CI job, README, explainer, decision log entry.
 - [x] A row in `docs/evidence.md` from the CI run.
 - [x] A recording for the video (`scripts/video/split.py`).
-- [ ] Stretch goal: the same on SWD (WAIT) or USB (NAK).
+- [x] A second bus: a serial line between two Linux machines, where GDB turns `rm -rf /data` into `ls -rl /data` ([demos/serial-break](../demos/serial-break/README.md)).
 
 **Fallback if the spike fails:** lead with sniff and rewrite in transit, extended to a bus with a checksum that the chip repairs on the fly.
 
@@ -51,10 +51,10 @@ Then build:
 One script that connects the chip's RTL to parts and software we did not write. It replaces the FPGA bench as far as a simulation can.
 
 - [ ] One command, `scripts/bench.py` (name open), with a wiring file: which part sits on which pin.
-- [ ] Real software at one end. The Linux I2C drivers in QEMU work (`demos/breakpoints/vhost_i2c.py`). Not tried yet: compiled AVR firmware in simavr. Hazard3 from `demos/jtag-gdb` is already here.
+- [x] Real software at both ends: two Linux guests on the serial line. At one end of I2C, the Linux drivers (`demos/breakpoints/vhost_i2c.py`). Not tried yet: compiled AVR firmware in simavr. Hazard3 from `demos/jtag-gdb` is already here.
 - [ ] Device models at the other end from vendors or open-source projects, if their licenses allow it. Not our own models.
 - [x] Wires that behave badly, for the breakpoint demo: slow open-drain edges, noise and spikes ([bad wires](bad-wires.md)).
-- [ ] A separate clock with its own error for every device.
+- [x] A separate clock with its own error for each UART of the serial demo (1 % fast, 1 % slow). An I2C device has no clock of its own.
 - [ ] A log per run, and a page that says what a bench in simulation does not prove.
 - [x] First use: the breakpoint demo of section 1, with Linux in QEMU on a virtio I2C adapter. Its sensor and EEPROM are still our own models.
 
@@ -62,7 +62,7 @@ One script that connects the chip's RTL to parts and software we did not write. 
 
 - [x] FV-12 to FV-21 ([findings](firmware-verification.md)): all ten fixed.
 - [x] Collect the fixes in one push. Each changed program loses its pass until it is scored again.
-- [ ] Rerun RTL and gate level for the changed protocols, then `scripts/blind_score.py` and `scripts/evidence.py`.
+- [x] Rerun RTL and gate level for the changed protocols, then `scripts/blind_score.py` and `scripts/evidence.py`: 37 of 37 (2026-12-23).
 - [ ] Second tests for the nine sealed programs without one: `sda2506`, `qi`, `mdio`, `sdq`, `swim`, `pjdl`, `dali`, `usb_power_delivery`, `aud`.
 
 ## 4. Write-Up: Shorter, Stories First
