@@ -38,7 +38,7 @@ function display() {
 function i2cView(r) {
   const labels = r.events.map(e => e.end > e.at
     ? {at: e.at, end: e.end, text: e.text + (e.ack ? ' A' : ' N'), bad: !e.ack}
-    : {at: e.at, end: e.at, text: e.text, color: e.kind === 'stop' ? '#ff8f8f' : '#ffc381'});
+    : {at: e.at, end: e.at, text: e.text, color: e.kind === 'stop' ? '#59616b' : '#c2410c'});
   const from = Math.max(0, r.events[0].at - 120), to = Math.min(r.inputs.length, r.events.at(-1).at + 160);
   return {title: 'I2C · uio[1:0]', scale: '≈375 kHz · open drain', hz: program.hz, from, to, gap: 600,
           caption: `Read "${r.text}" from target 0x${hex(I2C_ADDRESS)} · A = ACK, N = NACK, Sr = repeated START`,

@@ -4,7 +4,7 @@
 const canvas = document.querySelector('#logic');
 const ctx = canvas.getContext('2d');
 const $ = id => document.getElementById(id);
-const green = '#5ae3bf', gray = '#9dabc6', amber = '#ffc381', blue = '#a0a5ff', red = '#ff8f8f';
+const green = '#15181c', gray = '#59616b', amber = '#c2410c', blue = '#59616b', red = '#b3261e';
 const colors = [green, blue, amber];
 let view, segments, cursor, left, right;
 
@@ -85,7 +85,7 @@ function draw() {
     for (const l of r.labels ?? []) {
       const a = x(l.at), b = Math.max(x(l.end), a + 2);
       if (l.end > l.at) {
-        ctx.fillStyle = l.bad ? '#4a2a30' : '#193b41';
+        ctx.fillStyle = l.bad ? '#fbe4e2' : '#eceef0';
         ctx.fillRect(a, top + 2, b - a, row * .22);
         text(l.text, (a + b) / 2, top + 2 + row * .11, l.bad ? red : color, 12);
       } else {
@@ -110,7 +110,7 @@ function draw() {
     ctx.stroke();
   });
   for (const s of segments.filter(s => s.fold)) {
-    ctx.fillStyle = '#0d1322';
+    ctx.fillStyle = '#f4f5f6';
     ctx.fillRect(s.x + 2, 14, s.w - 4, h - 44);
     text('≈', s.x + s.w / 2, h / 2 - 8, gray, 14);
     text(Math.round(s.b - s.a).toLocaleString('en-US'), s.x + s.w / 2, h - 22, gray, 9);
@@ -120,7 +120,7 @@ function draw() {
   if (cursor == null) {
     $('cursor').textContent = view.caption;
   } else {
-    line(x(cursor), 14, x(cursor), h - 30, '#e3eaff');
+    line(x(cursor), 14, x(cursor), h - 30, '#c2410c');
     $('cursor').textContent = '+' + (cursor - view.from).toLocaleString('en-US') + ' clk · ' +
       time(cursor - view.from) + ' · ' + view.rows.map(r => r.name + ' ' + r.line[cursor]).join(' · ');
   }

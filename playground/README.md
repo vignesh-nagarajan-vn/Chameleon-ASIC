@@ -1,5 +1,7 @@
 # Chameleon in the browser
 
+The page opens with one recorded transfer of [demos/breakpoints](../demos/breakpoints/README.md). [hero.js](web/hero.js) decodes and draws it from `scripts/figures/breakpoint.json`, the levels of the chip's pins in that run. It is a recording, not a live simulation. The live chip is below it.
+
 **H3 status, 2026-12-21 (evening).** The JavaScript build runs the v1.4
 chip from `main` (`ID` reads `0x43480002`). The page has four examples:
 

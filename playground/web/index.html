@@ -3,9 +3,11 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Chameleon · Playground</title>
+<title>Chameleon: a breakpoint on a wire</title>
+<meta name="description" content="A protocol emulator chip that lets stock GDB stop a live I2C bus. Recorded and live simulations of the real hardware description.">
 <link rel="icon" href="logo.svg" type="image/svg+xml">
 <link rel="stylesheet" href="style.css">
+<script type="module" src="hero.js"></script>
 <script type="module" src="app.js"></script>
 </head>
 <body>
@@ -16,17 +18,32 @@
       <circle cx="33" cy="12" r="5" fill="white"/><circle cx="34" cy="12" r="2.6" fill="#151a2c"/>
       <path d="M12 12l4 4m1-8 4 5m3-8 2 6" stroke="white" stroke-width="2.5" stroke-linecap="round"/>
     </svg>
-    Chameleon <span>Playground</span>
+    Chameleon
   </div>
-  <nav class="links"><a href="images/">Figures</a>
-  <a href="https://github.com/vignesh-nagarajan-vn/Chameleon-ASIC" target="_blank" rel="noopener">
-    <svg class="icon" viewBox="0 0 24 24"><path d="m8 6-6 6 6 6m8-12 6 6-6 6M14 3l-4 18"/></svg> GitHub
-    <svg class="icon small" viewBox="0 0 24 24"><path d="M5 19 19 5M6 5h13v13"/></svg>
-  </a></nav>
+  <nav class="links">
+    <a href="#chip">Run the chip</a>
+    <a href="https://github.com/vignesh-nagarajan-vn/Chameleon-ASIC/blob/main/docs/writeup.md">Write-up</a>
+    <a href="https://github.com/vignesh-nagarajan-vn/Chameleon-ASIC/blob/main/docs/evidence.md">Evidence</a>
+    <a href="images/">Figures</a>
+    <a href="https://github.com/vignesh-nagarajan-vn/Chameleon-ASIC">Source</a>
+  </nav>
 </div></header>
 <main class="wrap">
-  <div class="intro">
-    <div><h1 id="title">UART transmitter</h1>
+  <section class="hero">
+    <h1>A breakpoint on a wire</h1>
+    <p>Linux asks a sensor for the temperature. GDB stops the bus in the middle of the answer, changes the byte and lets it go on. Linux reports the new value and no error. Between them sits Chameleon, a chip that learns protocols from small programs.</p>
+    <div id="stage">
+      <div class="stagehead"><span id="state" role="status">Bus running</span><button id="replay" type="button">Restart</button></div>
+      <div class="wires"><svg id="wires" role="img" aria-label="Clock and data lines on both sides of the chip. The sensor sends 21, the bus stops for 3.5 milliseconds, and Linux receives 91."></svg></div>
+      <div class="screens">
+        <div><h2>GDB, unmodified</h2><div id="gdb" class="screen"></div></div>
+        <div><h2>Linux, unmodified</h2><div class="screen"><div><i>$ </i>cat temp1_input</div><div id="answer"></div><small>In thousandths of a degree, as Linux prints it</small></div></div>
+      </div>
+    </div>
+    <p class="note">One recorded transfer, drawn from the pins of the chip's RTL in simulation. The sensor is a model. Each stop is cut short on the page and marked with its length on the bus. <a href="https://github.com/vignesh-nagarajan-vn/Chameleon-ASIC/tree/main/demos/breakpoints">How the demo works</a></p>
+  </section>
+  <div class="intro" id="chip">
+    <div><span class="over">Live, in this browser</span><h2 id="title">UART transmitter</h2>
     <p id="blurb">Send bytes through the Hardcaml chip and inspect the output pin, clock by clock.</p></div>
     <div id="status" role="status">Starting Cyclesim</div>
   </div>
@@ -102,7 +119,7 @@
     </div>
     <pre id="listing"></pre>
   </section>
-  <footer>Hardcaml Cyclesim · js_of_ocaml <span>Behavioral SRAM · Runs locally in your browser</span></footer>
+  <footer>The Hardcaml source of the chip, compiled to JavaScript <span>SRAM as a behavioral model. Nothing leaves your browser.</span></footer>
 </main>
 </body>
 </html>

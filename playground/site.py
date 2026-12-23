@@ -18,11 +18,11 @@ PAGE = """<!doctype html>
 <title>Chameleon · Figures</title>
 <link rel="icon" href="../logo.svg" type="image/svg+xml">
 <style>
-body{{margin:0 auto;max-width:1100px;padding:24px;font:15px/1.5 system-ui,sans-serif;color:#1a2035;background:#f5f6fa}}
-a{{color:#5445db}}
-figure{{margin:0 0 28px;background:white;border:1px solid #dde1eb;border-radius:12px;padding:16px}}
+body{{margin:0 auto;max-width:1100px;padding:24px;font:15px/1.5 system-ui,sans-serif;color:#15181c;background:#fff}}
+a{{color:inherit}}a:hover{{color:#c2410c}}
+figure{{margin:0 0 28px;border:1px solid #d5d9de;padding:16px}}
 img{{max-width:100%;height:auto;display:block;margin:auto}}
-figcaption{{margin-top:10px;font-size:14px;color:#606b82}}
+figcaption{{margin-top:10px;font-size:14px;color:#59616b}}
 </style>
 </head>
 <body>

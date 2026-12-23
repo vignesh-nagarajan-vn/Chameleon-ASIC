@@ -20,7 +20,7 @@ export function show(result, frame, hostMode, frequency) {
 }
 
 const time = c => (c * 1e6 / hz).toFixed(2) + ' µs';
-const green = '#5ae3bf', gray = '#9dabc6', amber = '#ffc381';
+const green = '#15181c', gray = '#59616b', amber = '#c2410c';
 
 function draw() {
   if (!data) return;
@@ -63,21 +63,21 @@ function draw() {
     }
     ctx.lineTo(right,last);
     ctx.strokeStyle = color;
-    ctx.lineWidth = spi ? 1.4 : 2.8;
+    ctx.lineWidth = spi ? 1.3 : 2;
     ctx.lineJoin = 'round';
     ctx.stroke();
   }
-  for (let y = 34; y < h-20; y += 22) line(left,y,right,y,'#222c44');
+  for (let y = 34; y < h-20; y += 22) line(left,y,right,y,'#f0f1f3');
   if (spi) {
     const row = (h-47)/3;
     for (let k=0; k<3; k++) {
       const y = 29+k*row;
-      const color = [amber,'#a0a5ff',green][k];
+      const color = [amber,'#59616b',green][k];
       text(['CS_N','SCK','MOSI'][k],left-9,y+row*.3,color,12,'right');
       wave(y,row*.6,data.inputs,7-k,color);
     }
     for (let c=6; c<span-18; c+=step) {
-      line(x(c),22,x(c),h-22,'#34405b');
+      line(x(c),22,x(c),h-22,'#d5d9de');
       let byte = 0;
       for (let k=0; k<8; k++) byte = (byte<<1) | ((data.inputs[origin+c+k*12+6]>>5)&1);
       text(byte.toString(16).padStart(2,'0').toUpperCase(),x(c+48),10);
@@ -88,20 +88,20 @@ function draw() {
       const a=x(k*step), b=x((k+1)*step), mid=(a+b)/2;
       const special = k === 0 || k === 9;
       const color = special ? amber : green;
-      ctx.fillStyle = special ? '#ffc3810e' : k%2 ? '#526c9a0e' : '#526c9a05';
+      ctx.fillStyle = special ? '#fdf0e780' : k%2 ? '#f4f5f6' : '#ffffff';
       ctx.fillRect(a,24,b-a,h-46);
-      line(a,22,a,h-22,'#34405b');
-      for (let j=1; j<4; j++) line(a+(b-a)*j/4,24,a+(b-a)*j/4,h-22,'#ffffff08');
+      line(a,22,a,h-22,'#d5d9de');
+      for (let j=1; j<4; j++) line(a+(b-a)*j/4,24,a+(b-a)*j/4,h-22,'#eceef0');
       const name = k===0 ? (small?'S':'Start') : k===9 ? (small?'P':'Stop') : 'D'+(k-1);
       text(name,mid,10,special?amber:gray,small?11:13);
-      ctx.fillStyle = special ? '#49393a' : '#193b41';
+      ctx.fillStyle = special ? '#fdf0e7' : '#eceef0';
       ctx.fillRect(a+2,h-54,b-a-4,26);
       text(data.decoded[index].bits[k],mid,h-41,color,14);
     }
-    line(right,22,right,h-22,'#34405b');
+    line(right,22,right,h-22,'#d5d9de');
     for (const [v,y] of [[1,top],[0,bottom]]) {
       text(v,left-13,y);
-      line(left,y,right,y,'#35425c');
+      line(left,y,right,y,'#d5d9de');
     }
     wave(top,bottom-top,data.tx,0,green);
     // The idle level just before the start edge is outside the window.
@@ -116,7 +116,7 @@ function draw() {
   if (cursor == null) {
     $('cursor').textContent = caption;
   } else {
-    line(x(cursor),22,x(cursor),h-22,'#e3eaff');
+    line(x(cursor),22,x(cursor),h-22,'#c2410c');
     const t = origin + cursor;
     const level = spi ? 'pins ' + (data.inputs[t]>>5).toString(2).padStart(3,'0') : 'TX ' + data.tx[t];
     $('cursor').textContent = '+' + cursor + ' clk · ' + time(cursor) + ' · ' + level;
