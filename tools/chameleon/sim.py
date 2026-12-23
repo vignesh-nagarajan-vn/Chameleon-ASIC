@@ -122,7 +122,10 @@ def main(argv=None):
     p.add_argument('--clock-hz', type=float, default=60e6)
     a = p.parse_args(argv)
 
-    progs = asm.assemble_file(a.source)
+    try:
+        progs = asm.assemble_file(a.source)
+    except (OSError, asm.AsmError) as e:
+        p.error('%s: %s' % (a.source, e))
     prog = progs[0]
     if a.program:
         named = [q for q in progs if q.name == a.program]
@@ -132,7 +135,13 @@ def main(argv=None):
     cfg = {}
     for kv in a.set:
         k, _, v = kv.partition('=')
-        cfg[k.strip()] = _parse_int(v)
+        if k.strip() not in model.EngineConfig.FIELDS:
+            p.error('--set %s: the settings are %s'
+                    % (kv, ', '.join(model.EngineConfig.FIELDS)))
+        try:
+            cfg[k.strip()] = _parse_int(v)
+        except ValueError:
+            p.error('--set %s: the value must be a number, such as 8 or 0x400' % kv)
 
     m = model.Model()
     for q in progs:
