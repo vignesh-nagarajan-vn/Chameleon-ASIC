@@ -38,6 +38,7 @@ Then build:
 - [x] A GDB remote stub on the host side.
 - [x] Chip tests with sigrok on both sides of the chip, and a control run that must fail.
 - [x] A gate-level run: 4 of 4 tests pass on the routed netlist ([run 51270137110](https://github.com/vignesh-nagarajan-vn/Chameleon-ASIC/actions/runs/51270137110)), and 6 of 6 for the serial program ([run 51321712639](https://github.com/vignesh-nagarajan-vn/Chameleon-ASIC/actions/runs/51321712639)).
+- [x] Random tests with a predictor for both programs, by the session that wrote `uart_break`. They pass on the netlist too ([run 51390096244](https://github.com/vignesh-nagarajan-vn/Chameleon-ASIC/actions/runs/51390096244)).
 - [ ] Tests by a second session that has not opened the program.
 - [x] CI job, README, explainer, decision log entry.
 - [x] A row in `docs/evidence.md` from the CI run.
@@ -64,6 +65,7 @@ One script that connects the chip's RTL to parts and software we did not write. 
 - [x] Collect the fixes in one push. Each changed program loses its pass until it is scored again.
 - [x] Rerun RTL and gate level for the changed protocols, then `scripts/blind_score.py` and `scripts/evidence.py`: 37 of 37 (2026-12-23).
 - [x] Second tests for the nine sealed programs without one (2026-12-23). They found five more faults, FV-22 to FV-26, all fixed.
+- [x] A second test of the USB keyboard firmware (2026-12-23). Five faults, FV-27 to FV-31, all fixed.
 
 ## 4. Write-Up: Shorter, Stories First
 
@@ -109,7 +111,7 @@ Covers the playground, the figures page and the blog post. The playground was re
 ## 8. Before Submitting
 
 - [ ] Freeze the text and refresh every count from CI.
-- [ ] On the final commit: `test`, `check`, `gds` and precheck green. `gds` takes about 4 hours. Check the Tiny Tapeout action tag again.
+- [ ] On the final commit: `test`, `check`, `gds` and precheck green. `gds` takes about 6 hours. Check the Tiny Tapeout action tag again.
 - [ ] `git diff rtl-freeze-2 -- hw src` is empty.
 - [ ] Follow every link in the README, write-up, site and video description from a clean browser. (Dec 23: all links in the repository's pages work.)
 - [ ] Work through PLAN section 17.

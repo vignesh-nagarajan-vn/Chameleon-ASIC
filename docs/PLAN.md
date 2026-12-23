@@ -943,7 +943,8 @@ What Claude Code cannot do: test real silicon or physical boards, make the judgm
 
 - **The last nine sealed programs were tested again** by a session that had not opened them: 44 tests in nine modules. `mdio`, `sdq`, `swim` and `dali` are clean. Five others had one fault each, FV-22 to FV-26, all fixed ([findings](firmware-verification.md)). The changed programs are scored again: 37 of 37 ([prereg.md](prereg.md) section 6).
 - **The keyboard of the Linux demo has a second reader too.** Eleven tests with a host that loses ACKs, gives up and resets. Five faults, FV-27 to FV-31, all fixed. Linux accepts the new firmware as it accepted the old.
-- **Each breakpoint program has a random test.** It predicts every stop and every byte. No fault found. A second reader is still missing.
+- **Each breakpoint program has a random test.** It predicts every stop and every byte. No fault found, at RTL or on the routed netlist ([run 51390096244](https://github.com/vignesh-nagarajan-vn/Chameleon-ASIC/actions/runs/51390096244)). A second reader is still missing.
+- **The GDB server of the demos survives bad input.** A broken packet or an address outside the bus used to leave the bus frozen. So did a GDB that left just as a breakpoint hit.
 - **The digital bench has one command.** `scripts/bench.py` lists the eight setups, runs them and keeps a record of each run. [bench.md](bench.md) has the wiring, says who wrote each part, and what a simulation does not show.
 - **`check` was red from `391910d` to `33ceae3`:** the lane matrix figure had not been redrawn after `uart_break`. The rest of those runs passed. Fixed in `6099c39`.
 

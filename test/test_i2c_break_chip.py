@@ -11,7 +11,7 @@ import random
 import cocotb
 from cocotb.triggers import ClockCycles, FallingEdge, with_timeout
 
-from test import reset, ROOT, oracle, CLOCK_HZ, IRQ
+from test import reset, ROOT, oracle, CLOCK_HZ, GATES, IRQ
 from i2c_bus import Controller, Target
 from chameleon import asm, host, wirebreak
 
@@ -206,7 +206,7 @@ async def chip_i2c_break_step_and_remove(dut):
         [(DEV, True, 5, k, want[k]) for k in range(level)] and level == 2
 
 
-@cocotb.test()
+@cocotb.test(skip=GATES)  # long: gates.yaml runs it on the netlist
 async def chip_i2c_break_random(dut):
     """Random transfers with random breakpoints, stretching and bus speeds. A
     predictor written from the README says where the bus must stop, with which
