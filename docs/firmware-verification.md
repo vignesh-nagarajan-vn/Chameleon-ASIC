@@ -174,7 +174,7 @@ After the fixes, Linux enumerates the keyboard and reads its line as before. The
 
 **All second tests with a new seed.** On 2026-12-23 all 220 second tests ran again with another random seed. One failed, `cross_target_wide_fs`, and the fault was in the test: its bus model always sent the last bit of a run as 0. With an odd last word the program was right and the test was not. It is fixed, and passes with four seeds. A run of all 220 with one more seed passed.
 
-**Random traffic on a damaged cable.** `programs/usb_break` was written on 2026-12-23 and has no second reader yet. Its own author gave it [faults.py](../demos/usb-break/faults.py): random reports, breakpoints, edits and requests, with packets damaged in all four directions. The first runs found three faults, all fixed before the first commit:
+**Random traffic on a damaged cable.** `programs/usb_break` was written on 2026-12-23. Its own author gave it [faults.py](../demos/usb-break/faults.py): random reports, breakpoints, edits and requests, with packets damaged in all four directions. The first runs found three faults, all fixed before the first commit:
 
 - A breakpoint matched bytes that a short report did not have: its CRC, or what an earlier report had left there.
 - After a lost packet the chip asked the device for a report that the computer had not asked for, and gave it to the wrong endpoint.
@@ -182,12 +182,33 @@ After the fixes, Linux enumerates the keyboard and reads its line as before. The
 
 The directed tests had passed with all three in place.
 
+## Sixth Round: Breakpoints in a USB Cable
+
+On 2026-12-23 a session that had not opened `programs/usb_break`, its first test or the files of its demo wrote a computer and a device for the two ends of the cable (`test/test_cross_usb_break_chip.py`, committed in `4d7fd4d` before the program was opened). Both use all the room that the standard gives: clocks 1.5 % off in opposite directions, the shortest and the longest gaps, packets lost and damaged in every direction, a new SETUP in the middle of a transfer, and bus resets at any moment. Each test compares what one end sent with what the other got. It rests on general knowledge of USB 2.0, not on the document.
+
+Transfers of every length, STALL, two report endpoints, an interrupt OUT endpoint, packets for other addresses, edits, four breakpoints at once and breakpoints that change under traffic were right. So was a stop of 3.4 ms. Six things were not:
+
+| # | What happens | Against | Test | State |
+|---|---|---|---|---|
+| FV-32 | The computer resets the bus at a stop. When the debugger then lets the report go, the computer gets it after the reset | The README: the held report is lost. 9.1.1: a reset puts the device back to its default state | `cross_usb_break_reset`, `cross_usb_break_reset_old_report` | Fixed: a release without a held report does nothing |
+| FV-33 | The bus is reset while the device sends a report. It comes out after the reset, also with no breakpoint set | The same rule | `cross_usb_break_reset_old_report` | Fixed: the state is cleared when the reset ends, not when it begins |
+| FV-34 | A device that does not answer a SETUP: the computer gets NAK for ever, and the chip repeats the SETUP for ever | The README: silence passes. 8.6: a host gives up after three errors | `cross_usb_break_silence` | Fixed: three tries |
+| FV-35 | After a packet that ends too early, the next token gets no answer | 8.3 and 8.4: a valid token for the device is answered | `cross_usb_break_computer_errors`, `cross_usb_break_cut_packets` | Fixed: every wait for a byte also looks for the end of the packet |
+| FV-36 | Lines that change 30 ns apart stop all traffic | 7.1.4 and TLST in table 7-10: SE0 of up to 210 ns between two bits is no end of packet | `cross_usb_break_skew` | Fixed: SE0 counts when it is still there 5 ticks (333 ns) later |
+| FV-37 | A reset begins where a token would end. The chip answers the token after the reset, unasked, and polls the device at address 0 | 8.3 and 9.1.1: no token came after the reset | `cross_usb_break_reset`, `cross_usb_break_reset_old_report` | Fixed: a SE0 that was a reset ends the token |
+
+**FV-36 matters most on a board.** In a simulation both lines change in the same instant. On a cable they cross slowly, and two pins never switch at quite the same voltage. The chip's data come from one line, so only the search for the end of the packet was wrong. `programs/usb_ls` and the keyboard of the Linux demo have the same loop, and nobody has tested them with skew yet.
+
+**What came after the program was opened.** FV-33 was found by reading, while FV-32 was diagnosed. FV-37 came out of the committed reset test with a new seed. `cross_usb_break_reset_old_report` and `cross_usb_break_cut_packets` were written then, and both fail on the old program. The first fix of FV-35 was wrong: it reached the CRC reset a few ticks too late, a bit has only ten, and most of the tests failed at once.
+
+**Damaged on purpose.** Eight copies of the fixed program, each with one rule broken, all fail: any packet taken as an ACK, no CRC16 check, old bytes behind a short report, an old answer after a new SETUP, a keep-alive every 5 ms, one look at SE0, one try for a SETUP, an address that changes too early. Two of them passed at first, so `cross_usb_break_new_setup` and `cross_usb_break_device_errors` got a directed case each.
+
 ## What This Does Not Show
 
 - Both sessions are the same kind of model. They can still read a standard the same wrong way. FV-05 nearly was such a case.
 - RTL only. The new tests are skipped at gate level because of their length.
 - No jitter, noise or analog behavior beyond the pulses in FV-03, and no real devices.
-- Every program in `programs/` from before the opening of the sealed list and all 37 sealed ones have a second test. So does the firmware of the USB demo. The three breakpoint programs do not. The session that wrote `uart_break` gave that one and `i2c_break` a random test with a predictor. It passes with three seeds and fails on six programs damaged on purpose, one of them only in a directed test. That finds slips, but not a misread standard.
+- Every program in `programs/` from before the opening of the sealed list and all 37 sealed ones have a second test. So does the firmware of the USB demo, and `usb_break`. The breakpoint programs `i2c_break` and `uart_break` do not. The session that wrote `uart_break` gave that one and `i2c_break` a random test with a predictor. It passes with three seeds and fails on six programs damaged on purpose, one of them only in a directed test. That finds slips, but not a misread standard.
 
 ## Run It
 

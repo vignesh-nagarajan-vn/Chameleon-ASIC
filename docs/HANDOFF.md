@@ -42,7 +42,7 @@ The RTL level needs nothing: `test.yaml` runs on every push to `main`. The examp
 
 ### 2. More second tests
 
-All 37 sealed programs have a second test. `programs/i2c_break`, `programs/uart_break` and `programs/usb_break` have none. The brief is [cross-test-brief.md](prereg/cross-test-brief.md). The session that tests a program must not have opened its `.cham` file or its first test. Use more than one `BLIND_SEED`.
+All 37 sealed programs have a second test, and so has `programs/usb_break`. `programs/i2c_break` and `programs/uart_break` have none. `programs/usb_ls` and `demos/usb/firmware` have not been tested with lines that change up to 210 ns apart, where `usb_break` had a fault (FV-36). The brief is [cross-test-brief.md](prereg/cross-test-brief.md). The session that tests a program must not have opened its `.cham` file or its first test. Use more than one `BLIND_SEED`.
 
 Where a standard can be had, compare it with the programs that were written from general knowledge (the "Source" line in each README). 21 of 37 are in that group. Start with `dali`, `lin`, `usb_power_delivery` and `mdio`, whose READMEs name timing limits that were not checked.
 

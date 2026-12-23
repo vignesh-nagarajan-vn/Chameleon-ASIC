@@ -940,6 +940,12 @@ What Claude Code cannot do: test real silicon or physical boards, make the judgm
 
 ## 16. Status
 
+**A second reader for the USB breakpoints, 2026-12-23, evening.** No change to `hw/` or `src/`.
+
+- **Six faults in `programs/usb_break`, FV-32 to FV-37, all fixed** ([findings](firmware-verification.md)). Three let something from before a bus reset come out after it. One made the computer wait for ever on a dead device. One stopped all traffic when the two lines of the cable change 30 ns apart, which they do on a real one.
+- **19 tests** in `test/test_cross_usb_break_chip.py`. They fail on the old program and on eight programs damaged on purpose.
+- **Open.** The program changed, so its gate-level run and the `demos` workflow must run again. `programs/usb_ls` and `demos/usb/firmware` have the loop of FV-36 and no test with such lines. `i2c_break` and `uart_break` still need a second reader.
+
 **Breakpoints in a USB cable, new README, 2026-12-23, afternoon.** No change to `hw/` or `src/`.
 
 - **USB breakpoints work (D-47, provisional).** `programs/usb_break` (440 words, three engines, both lanes), six chip tests, host helpers, `demos/usb-break` with Linux and stock GDB, and a job in the `demos` workflow. All 13 checks of the judge pass. The keyboard is QEMU's own, in a second QEMU, and Linux finds it behind the chip.
