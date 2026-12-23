@@ -1,7 +1,8 @@
 // Record the browser playground at 1920x1080: the recorded breakpoint run at
 // the top of the page (wire.webm), a visitor who stops the bus in the browser
-// (stop.webm), then one clip per example.
-//   node scripts/video/playground.cjs outdir [url [wire|stop]]
+// (stop.webm), one who stops a command on a serial line (line.webm), then one
+// clip per example.
+//   node scripts/video/playground.cjs outdir [url [wire|stop|line]]
 // Default url: the deployed playground. Use a local build with
 //   python3 -m http.server -d playground/dist 8000
 const { chromium } = require('playwright');
@@ -24,7 +25,7 @@ async function clip(browser, example) {
   const ready = () => page.waitForSelector('button.run:enabled', { timeout: 120000 });
   await ready();
   // Only the bench, large.
-  await page.addStyleTag({ content: 'header, .hero, .source, footer { display: none !important } main.wrap { zoom: 1.45; max-width: 1240px }' });
+  await page.addStyleTag({ content: 'header, .hero, #line, .source, footer { display: none !important } main.wrap { zoom: 1.45; max-width: 1240px }' });
   await page.click(`[data-example=${example}]`);
   await page.waitForTimeout(1200);
   await ready();
@@ -72,7 +73,7 @@ async function stop(browser) {
   });
   const page = await context.newPage();
   await page.goto(url);
-  await page.addStyleTag({ content: '.wrap { zoom: 1.45; max-width: 1300px } header, .hero > p { display: none !important } .hero { padding-top: 24px }' });
+  await page.addStyleTag({ content: '.wrap { zoom: 1.45; max-width: 1300px } header, .hero > p, #line { display: none !important } .hero { padding-top: 24px }' });
   await page.waitForSelector('#mine:not([hidden])');
   await page.click('#mine');
   await page.waitForSelector('#edit:not([hidden])', { timeout: 60000 });
@@ -89,11 +90,46 @@ async function stop(browser) {
   console.log(file);
 }
 
+// `rm -rf /data` on the serial line, three letters changed on the way.
+async function line(browser) {
+  const dir = fs.mkdtempSync(path.join(out, 'rec-'));
+  const context = await browser.newContext({
+    viewport: { width: 1920, height: 1080 },
+    recordVideo: { dir, size: { width: 1920, height: 1080 } },
+  });
+  const page = await context.newPage();
+  await page.goto(url);
+  await page.addStyleTag({ content: `.wrap { zoom: 1.5; max-width: 1240px } header, .hero, .intro, .tabs, .bench, .source, footer, #line > p { display: none !important }
+    #line { margin-top: 28px }` });
+  const says = text => page.waitForFunction(t => document.getElementById('linestate').textContent.includes(t), text, { timeout: 60000 });
+  await says('your turn');
+  await page.waitForTimeout(1500);
+  const field = page.locator('#changed');
+  await field.evaluate(e => { e.value = 'rm -rf /data'; e.focus(); });
+  for (const [k, c] of [[0, 'l'], [1, 's'], [5, 'l']]) {
+    await field.evaluate((e, k) => e.setSelectionRange(k, k + 1), k);
+    await page.waitForTimeout(450);
+    await page.keyboard.type(c);
+    await page.waitForTimeout(250);
+  }
+  await page.waitForTimeout(600);
+  await page.click('#change button');
+  await says('idle');
+  if (await page.textContent('#got') !== 'ls -rl /data') throw new Error('line: wrong command');
+  await page.waitForTimeout(3000);
+  await context.close();
+  const file = path.join(out, 'line.webm');
+  fs.renameSync(path.join(dir, fs.readdirSync(dir)[0]), file);
+  fs.rmdirSync(dir);
+  console.log(file);
+}
+
 (async () => {
   const only = process.argv[4];
   const browser = await chromium.launch();
-  if (only !== 'stop') await wire(browser);
-  if (only !== 'wire') await stop(browser);
+  for (const [name, record] of Object.entries({ wire, stop, line })) {
+    if (!only || only === name) await record(browser);
+  }
   if (!only) for (const example of examples) await clip(browser, example);
   await browser.close();
 })();

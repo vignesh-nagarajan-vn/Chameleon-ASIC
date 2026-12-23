@@ -40,7 +40,7 @@ scale=1100:-1:flags=lanczos,split[a][b];[a]palettegen=max_colors=32[p];[b][p]pal
       node scripts/video/page.cjs $docs/evidence.md "$out/page-evidence.webm" 12 'Does not check' ;;
     die) python3 scripts/render_gds.py "${GDS:?set GDS to a .gds file}" "$out/die.png" "${LYP:-}" 3840 ;;
     figures)
-      for name in breakpoint chameleon-block lane engine judges verification sealed timeline trace-usb trace-can trace-i2c; do
+      for name in breakpoint serial chameleon-block lane engine judges verification sealed timeline trace-usb trace-can trace-i2c; do
         node scripts/video/still.cjs "docs/images/$name.svg" "$out/$name.png"
       done ;;
     *) echo "unknown part $1" >&2; return 1 ;;
