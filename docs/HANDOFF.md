@@ -24,28 +24,21 @@ For an agent session that starts with no memory of this project. Written 2026-12
 
 ## Work Left, in Order
 
-### 1. Fix the open findings in the sealed-list programs
+### 1. Score the fixed sealed-list programs again
 
-Ten faults were found after the scoring had started ([firmware-verification.md](firmware-verification.md), third round, FV-12 to FV-21). Each has a test that is marked `expect_fail`. Do them in this order: FV-19 (one label in the wrong place), FV-12, FV-13, FV-20, FV-14, then the rest.
-
-For each one:
-
-1. Check the rule against the source. Several come from memory or a search extract.
-2. Fix the program, or write the limit into its README.
-3. Remove the `expect_fail` mark in `test/test_cross_<id>_chip.py`. If the first test or its decoder options have to change, say why in the commit.
-4. Update the state in `docs/firmware-verification.md`.
+The ten faults found after the scoring (FV-12 to FV-21 in [firmware-verification.md](firmware-verification.md)) are fixed. Eight programs changed: `tdm_audio`, `t55xx`, `wiegand`, `dmx512`, `tlc5620`, `lin`, `modbus` and `em4305`. If [prereg.md](prereg.md) section 6 shows any of them as unfinished, the steps below are still open. The same steps hold for any later change.
 
 **A change to a program folder or to its test voids that protocol's pass**, a README change included. So collect the fixes in one push, then run both levels again and score:
 
 ```bash
-gh api -X POST repos/vignesh-nagarajan-vn/Chameleon-ASIC/actions/workflows/blind.yaml/dispatches -f ref=main -f 'inputs[modules]=test_t55xx_chip,test_wiegand_chip'
+gh api -X POST repos/vignesh-nagarajan-vn/Chameleon-ASIC/actions/workflows/blind.yaml/dispatches -f ref=main -f 'inputs[modules]=test_tdm_audio_chip,test_t55xx_chip,test_wiegand_chip,test_dmx512_chip,test_tlc5620_chip,test_lin_chip,test_modbus_chip,test_em4305_chip'
 ```
 
 ```bash
 python3 scripts/blind_score.py --fetch
 ```
 
-The RTL level needs nothing: `test.yaml` runs on every push to `main`. The example names two modules; list every one you changed. A gate-level job takes 5 to 20 minutes. Before the push, run `python3 scripts/blind_score.py` and `python3 scripts/evidence.py`: they mark the changed protocols unfinished until the new runs are in. Without that the `check` workflow is red, because the pages are stale. Run `scripts/check.sh` before the push.
+The RTL level needs nothing: `test.yaml` runs on every push to `main`. The example names the eight modules of this change; list every one you changed. A gate-level job takes 5 to 20 minutes. Before the push, run `python3 scripts/blind_score.py` and `python3 scripts/evidence.py`: they mark the changed protocols unfinished until the new runs are in. Without that the `check` workflow is red, because the pages are stale. Run `scripts/check.sh` before the push.
 
 ### 2. Test the rest a second time
 

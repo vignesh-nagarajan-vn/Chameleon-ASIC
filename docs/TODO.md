@@ -60,8 +60,8 @@ One script that connects the chip's RTL to parts and software we did not write. 
 
 ## 3. Fix the Ten Open Faults
 
-- [ ] FV-19, FV-12, FV-13, FV-20, FV-14, then FV-15, FV-16, FV-17, FV-18 and FV-21 ([findings](firmware-verification.md)). Fix each, or document it as a limit with the reason.
-- [ ] Collect the fixes in one push. Each changed program loses its pass until it is scored again.
+- [x] FV-12 to FV-21 ([findings](firmware-verification.md)): all ten fixed.
+- [x] Collect the fixes in one push. Each changed program loses its pass until it is scored again.
 - [ ] Rerun RTL and gate level for the changed protocols, then `scripts/blind_score.py` and `scripts/evidence.py`.
 - [ ] Second tests for the nine sealed programs without one: `sda2506`, `qi`, `mdio`, `sdq`, `swim`, `pjdl`, `dali`, `usb_power_delivery`, `aud`.
 
@@ -70,7 +70,7 @@ One script that connects the chip's RTL to parts and software we did not write. 
 Done in a first version on Dec 22: about 3,500 words (was 6,800), 6 figures (was 14) and 2 interactives (was 4). It opens with the breakpoint demo. The detail moved to [protocols.md](protocols.md), [verification.md](verification.md) and [limitations.md](limitations.md). The errors listed here before are corrected.
 
 - [ ] Owner: read it, and change what does not sound like you.
-- [ ] When the ten faults are fixed: update sections 2 and 9 there, and the same line in `README.md` and `limitations.md`.
+- [x] When the ten faults are fixed: update sections 2 and 9 there, and the same line in `README.md` and `limitations.md`.
 - [x] Shorten `README.md` the same way (1,800 to 960 words, opens with the recorded breakpoint).
 
 ## 5. Website

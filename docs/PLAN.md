@@ -945,11 +945,18 @@ What Claude Code cannot do: test real silicon or physical boards, make the judgm
 - **Video.** Every shot is rendered and `scripts/video/assemble.py` cuts them to the voice, with captions. A test with a computer voice gives 4:03. The owner's recording is missing.
 - **README.** 960 words instead of 1,800, and it opens with the recorded breakpoint.
 - **Is it unique?** A code search over 286 public entries found no other breakpoint on a bus. Private entries are not visible, so repeat it before submission.
-- **Open.** The fixes for FV-12 to FV-21 are finished in a separate session and wait for the owner's go-ahead to push. Of the digital bench ([TODO.md](TODO.md) section 2), the wiring file, the outside device models and separate clocks are missing.
+- **Open.** Of the digital bench ([TODO.md](TODO.md) section 2), the wiring file, the outside device models and separate clocks are missing.
+
+**As of 2026-12-22, late night: the ten open faults are fixed (FV-12 to FV-21).** Eight sealed-list programs changed: `tdm_audio`, `t55xx`, `wiegand`, `dmx512`, `tlc5620`, `lin`, `modbus`, `em4305`. No change to `hw/` or `src/`.
+
+- Every rule was checked against its source where one could be had ([firmware-verification.md](firmware-verification.md), third round). The EM4305 reader now stops the field for 23 periods in a 0, as its data sheet recommends.
+- The ten tests pass without `expect_fail`. Five tests were added: 105 second tests now, next to the 303 chip tests.
+- The first tests of `t55xx` and `em4305` changed with the programs: the new gap and field times, and sigrok's shortest write gap for `t55xx` set to the 8 of the data sheet.
+- The change voids the pass of these eight until CI has run both levels again. The current count is in [prereg.md](prereg.md) section 6.
 
 **Breakpoints on a live bus work (H5, D-44, provisional), 2026-12-22, night.** Stock GDB freezes an I2C read between a Linux guest and a sensor model on the RTL, changes 21 to 91 and continues; Linux reports 91 and no error, and sigrok sees 21 on one side of the chip and 91 on the other. Program, four chip tests, demo, CI job and [explainer 18](explainers/18-breakpoints-for-wires.md) are in. The four chip tests also pass at gate level (run 51270137110). The write-up is rewritten around the demo (3,500 words, from 6,800; detail in [protocols.md](protocols.md), [verification.md](verification.md) and [limitations.md](limitations.md)) and waits for the owner's reading. The video script opens with the demo. The [playground](https://vigneshnagarajan.me/Chameleon-ASIC/) opens with the recorded run. Open: a second reader's tests, the blog post and the video. The ten faults are in a parallel session. No change to `hw/` or `src/`.
 
-**Final to-do, 2026-12-22, night.** What is left until submission is in [TODO.md](TODO.md): a headline demo (breakpoints on a live bus), a simulated bench, the ten open faults, a shorter write-up, the website and the video. No code changed in this session.
+**Final to-do, 2026-12-22, night.** What is left until submission is in [TODO.md](TODO.md): a headline demo (breakpoints on a live bus), a simulated bench, a shorter write-up, the website and the video. No code changed in this session.
 
 **Sealed list, opened 2026-12-22.** The hash matches, the order re-derives from the salt and the classes cover all 130 decoders. The 37 protocols are attempted in list order. The current count is in [prereg.md](prereg.md) section 6, written by `scripts/blind_score.py` from CI results. No change to `hw/` or `src/`.
 
