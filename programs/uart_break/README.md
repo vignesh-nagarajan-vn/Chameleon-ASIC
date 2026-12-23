@@ -58,6 +58,10 @@ its own clock.
   can have breakpoints and `i2c_break` can run on the third engine. With
   breakpoints on both directions all four engines run, and the host could no
   longer set or read anything.
+- With bytes waiting, the chip starts one every 10.1 to 10.4 bits, the slower
+  the more the slots compare. A long stream at full rate needs the flow control
+  even without a stop.
+- A low pulse shorter than half a bit is noise and is ignored.
 - 8N1 only. A break reaches the other side as a zero byte.
 
 Tests: [test_uart_break_chip.py](../../test/test_uart_break_chip.py) through
