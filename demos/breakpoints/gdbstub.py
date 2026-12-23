@@ -21,12 +21,14 @@ import asyncio
 
 KINDS = {'2': ('watch', (False,)), '3': ('rwatch', (True,)), '4': ('awatch', (False, True))}
 SIGINT, SIGTRAP = 2, 5
+MOST = 0x800                            # bytes in one packet of 0x1000 digits
 
 
 class Stub:
     def __init__(self, bus, log):
         self.bus, self.log = bus, log
         self.writer = None
+        self.attached = False           # GDB is there and wants the stops
         self.watches = {}               # address: (kind, directions)
         self.running = True
 
@@ -37,8 +39,9 @@ class Stub:
             return
         self.writer = writer
         self.log('GDB connected')
-        self.halt()
+        self.attached = True
         try:
+            self.halt()
             while True:
                 c = await reader.readexactly(1)
                 if c == b'\x03' and self.running:
@@ -48,15 +51,20 @@ class Stub:
                     body = (await reader.readuntil(b'#'))[:-1]
                     await reader.readexactly(2)
                     writer.write(b'+')
-                    answer = self.packet(body.decode('latin1'))
+                    try:
+                        answer = self.packet(body.decode('latin1'))
+                    except (ValueError, IndexError):
+                        answer = 'E01'              # not a packet GDB would send
                     if answer is not None:
                         self.send(answer)
                 await writer.drain()
         except (asyncio.IncompleteReadError, ConnectionError):
             pass
-        self.log('GDB left')
-        self.writer = None
-        self.free()
+        finally:                        # whatever happened, the bus goes on
+            self.log('GDB left')
+            self.writer = None
+            writer.close()
+            self.free()
 
     def send(self, text):
         data = text.encode('latin1')
@@ -79,7 +87,7 @@ class Stub:
         if p[0] == 'm':
             start, size = (int(v, 16) for v in p[1:].split(','))
             data = []
-            for a in range(start, start + size):
+            for a in range(start, start + min(size, MOST)):
                 value = self.bus.look(a)
                 if value is None:
                     break
@@ -91,6 +99,8 @@ class Stub:
             return 'OK' if self.bus.change(start, bytes.fromhex(data)) else 'E01'
         if p[0] in 'Zz' and p[1] in KINDS:
             address, size = (int(v, 16) for v in p[3:].split(','))
+            if size > MOST:
+                return 'E02'
             wanted = dict(self.watches)
             for a in range(address, address + size):
                 if p[0] == 'Z':
@@ -120,6 +130,7 @@ class Stub:
         self.bus.step(True)
 
     def free(self):
+        self.attached = False
         self.watches = {}
         self.bus.set_watches([])
         self.running = True
@@ -146,6 +157,9 @@ class Stub:
 
     def frozen(self):
         """The bus just stopped on a byte."""
+        if not self.attached:
+            self.bus.release()          # it hit just before GDB left
+            return
         if not self.running:
             return                      # halted: GDB finds it when it goes on
         self.bus.pending.shown = True

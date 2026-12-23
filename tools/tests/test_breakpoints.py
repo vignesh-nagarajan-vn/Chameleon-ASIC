@@ -121,10 +121,85 @@ def test_a_byte_that_came_while_halted_is_not_lost():
 
 
 def test_directions_slots_and_interrupt():
+    def only_the_last(bus, stub):
+        assert bus.watches == [(0x500001, True)]
+
     bus = talk([('Z4,480000,1', 'OK'), ('Z3,500001,1', 'E02'), ('z4,480000,1', 'OK'),
                 ('Z3,500001,1', 'OK'), ('vCont?', ''), ('c', None), ('\x03', 'T02'),
-                ('s', None), (arrives(0x500000, 1, read=False), 'T05')])
-    assert bus.watches == [(0x500001, True)]
+                ('s', None), (arrives(0x500000, 1, read=False), 'T05'), (only_the_last, None)])
+    assert not bus.watches                      # gone with GDB
+
+
+@pytest.mark.parametrize('packet', ['', 'mzz,1', 'm480000', 'M480000,1:5', 'M480000', 'Z',
+                                    'Z3,480000', 'Z3,x,1', 'z2', 'qRcmd,6'])
+def test_a_broken_packet_is_refused_and_the_next_one_works(packet):
+    talk([(packet, 'E01'), ('?', 'T05')])
+
+
+def test_a_huge_range_is_refused_at_once():
+    talk([('Z2,0,ffffffffffff', 'E02'), ('m480001,ffffffffffff', '07')])
+
+
+def test_a_stop_after_gdb_left_lets_the_bus_go():
+    """The byte hit a breakpoint just before GDB let go of the bus."""
+    for left in 'Dk':
+        bus = talk([('Z3,480000,1', 'OK'), ('c', None), (left, 'OK' if left == 'D' else None),
+                    (arrives(0x480000, 21), None)])
+        assert bus.pending is None and bus.stepping is False and not bus.watches
+
+
+def test_a_crash_while_gdb_is_connected_frees_the_bus():
+    async def main():
+        bus = Bus()
+        stub = Stub(bus, lambda text: None)
+        bus.look = lambda address: 1 / 0
+        for _ in range(2):                          # and the next GDB gets in
+            reader = asyncio.StreamReader()
+            reader.feed_data(b'$m480000,1#00')
+            writer = SimpleNamespace(write=lambda data: None, close=lambda: None, drain=drain)
+            with pytest.raises(ZeroDivisionError):
+                await stub.serve(reader, writer)
+            assert stub.writer is None and bus.stepping is False
+
+    async def drain():
+        pass
+    asyncio.run(main())
+
+
+def bench(name):
+    import importlib.util
+    path = os.path.join(ROOT, 'demos', name, 'bench.py')
+    spec = importlib.util.spec_from_file_location(name.replace('-', '_') + '_bench', path)
+    module = importlib.util.module_from_spec(spec)
+    spec.loader.exec_module(module)
+    return module
+
+
+def test_only_addresses_on_the_bus_can_be_watched():
+    module = bench('breakpoints')
+    bus = module.Bus.__new__(module.Bus)
+    bus.program, bus.watches = PROGRAM, {}
+    written = []
+    bus.write = lambda address, words: written.append(address)
+    assert bus.set_watches([(0x480000, True)]) and written
+    written.clear()
+    # beyond 7 bits of device, and a register of a device that has none
+    for address in (0x800000, 0xDEADBEEF, 0xFFFFFFFFFF, 0x500105):
+        assert not bus.set_watches([(address, True)])
+    assert not written and list(bus.watches) == [(0x480000, True)]
+    assert bus.set_watches([(0x7FFFFF, False), (0x5000FF, True)])
+
+
+def test_only_values_can_be_watched_on_the_serial_line():
+    from chameleon import serialbreak
+    module = bench('serial-break')
+    line = module.Line.__new__(module.Line)
+    line.program = asm.assemble_file(
+        os.path.join(ROOT, 'programs', 'uart_break', 'uart_break.cham'))[0]
+    line.watches, line.write = {}, lambda address, words: None
+    assert not line.set_watches([(module.STREAM, True)])
+    assert line.set_watches([(0x0A72, True), (0xFFFF, True), (0, True)])
+    assert len(line.watches) == serialbreak.SLOTS - 1
 
 
 # The parallel port card (parport.py) that lets Linux drive the two lines.
