@@ -48,6 +48,8 @@ It needs the same tools as [the I2C demo](../breakpoints/README.md) and ends
 with `run.sh: PASS` or `FAIL`. The files that get lost are in the guest's
 memory. Nothing outside the guest is touched.
 
+![Both cables around the stop: the keyboard's report with Enter is in the chip for 0.52 ms while Linux asks six times and gets NAK, then Linux gets Ctrl+C](../../docs/images/usb.svg)
+
 ## Why the stop is legal
 
 A USB device that has nothing to say answers NAK, and the computer asks again a

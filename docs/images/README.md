@@ -42,6 +42,8 @@ F2 and F4 illustrate the accepted ISA v1.4 specification. The layout and traces 
 
 [Both sides of the edited read](breakpoint.svg) comes from the pins recorded in [demos/breakpoints](../../demos/breakpoints/README.md). [breakpoint.py](../../scripts/figures/breakpoint.py) decodes the bytes from the edges. `python scripts/figures/breakpoint.py demos/breakpoints/build/lines.txt` takes a new recording; without an argument it redraws from the committed `breakpoint.json`.
 
+[One key before and after the chip](usb.svg) comes from the two cables recorded in [demos/usb-break](../../demos/usb-break/README.md). [usb.py](../../scripts/figures/usb.py) decodes the packets from the edges. `python scripts/figures/usb.py demos/usb-break/build/gdb/lines.txt` takes a new recording.
+
 ## Reports and history
 
 [charts.py](../../scripts/figures/charts.py) reads each source directly.

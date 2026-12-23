@@ -144,9 +144,9 @@ footer{padding:22px 0 40px;gap:6px}
 .screen i{font-style:normal;color:var(--muted)}
 #answer{font-size:40px;line-height:1.4;min-height:56px;color:var(--hit);font-weight:600}
 .screens small{margin:0}
-#line{margin-top:72px}
-#line h2.big{font-size:clamp(26px,3.4vw,40px);font-weight:600;letter-spacing:-.03em;line-height:1.1}
-#line>p{max-width:700px;font-size:17px;margin-top:14px}
+#line,#key{margin-top:72px}
+#line h2.big,#key h2.big{font-size:clamp(26px,3.4vw,40px);font-weight:600;letter-spacing:-.03em;line-height:1.1}
+#line>p,#key>p{max-width:700px;font-size:17px;margin-top:14px}
 #line .stagehead{height:auto;min-height:56px;flex-wrap:wrap;gap:8px 16px;padding:10px 0}
 #line .stage{margin-top:26px}
 #line .edit input{width:min(100%,21ch)}
@@ -155,7 +155,7 @@ footer{padding:22px 0 40px;gap:6px}
 .wires svg .letter.space{fill:#aeb4bc}
 #got{font-size:30px;line-height:1.4;min-height:44px;color:var(--hit);font-weight:600}
 #line #typed{color:var(--ink);border-color:var(--ink);width:19ch}
-#line>.note{font-size:14px;max-width:none}
+#line>.note,#key>.note{font-size:14px;max-width:none}
 @media(max-width:930px){
  .wrap{padding:0 20px}.bench{grid-template-columns:255px minmax(0,1fr);gap:14px}
  fieldset{padding:16px}.toolbar,.frames{padding:12px 14px;gap:9px}
@@ -179,3 +179,4 @@ footer{padding:22px 0 40px;gap:6px}
  footer{flex-direction:column;align-items:start}p{font-size:14px}
 }
 @media(max-width:405px){.analyzer h2 svg,#window{display:none}.toolbar{gap:4px;padding:10px}.modes button{padding:0 6px}}
+.record{display:block;width:100%;height:auto;margin-top:28px;border-top:1px solid var(--ink);border-bottom:1px solid var(--ink)}
