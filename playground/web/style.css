@@ -168,7 +168,7 @@ footer{padding:22px 0 40px;gap:6px}
  .screen{height:auto;min-height:60px;font-size:12px}.screens>div:first-child .screen{min-height:240px}
  .opts input{grid-column:1/-1}
  .bench{grid-template-columns:1fr}.intro{margin:22px 0 18px;gap:10px}
- .links{gap:14px}.links a:is(:first-child,:nth-child(4)){display:none}.source .toolbar span{display:none}
+ .links{gap:12px}.links a:is(:first-child,:nth-child(4)){display:none}.source .toolbar span{display:none}
  fieldset{display:grid;grid-template-columns:1fr 1fr;gap:7px 14px}
  label{margin:5px 0 0}.inputrow,label:first-child,small,.run{grid-column:1/-1}
  small{margin:0}#baud{grid-area:5/1}#pin{grid-area:5/2}.run{margin-top:9px}
