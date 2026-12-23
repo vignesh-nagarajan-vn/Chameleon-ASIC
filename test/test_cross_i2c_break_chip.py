@@ -755,11 +755,11 @@ async def cross_i2c_break_linear(dut):
     await x.finish(same=False)
 
 
-@cocotb.test(expect_fail=True)
+@cocotb.test()
 async def cross_i2c_break_linear_wrap(dut):
     """README, linear: "The same register however the transfer reached it". A
-    device of 256 registers goes from 0xFF on to 0x00. Fault: a read that begins
-    at 0xFF passes register 0x00 and the bus does not stop."""
+    device of 256 registers goes from 0xFF on to 0x00. The first program did not
+    stop when a read that began at 0xFF passed register 0x00."""
     r = rng('i2c break wrap')
     x = await Rig().begin(dut, 'wrap', {0x50: mem(r)})
     await x.stop_on(0, 0x50, 0x00, True, linear=True)
@@ -769,13 +769,13 @@ async def cross_i2c_break_linear_wrap(dut):
     assert len(x.stops) == 1, x.stops
 
 
-@cocotb.test(expect_fail=True)
+@cocotb.test()
 async def cross_i2c_break_linear_goes_on(dut):
     """README, linear: "The same register however the transfer reached it, for
     devices that count their pointer up". A read with no pointer before it goes
-    on at the next register (the current address read of an EEPROM). Fault: the
-    program starts its index again at 0 on every START and keeps the old pointer,
-    so it does not stop at register 0x13 here."""
+    on at the next register (the current address read of an EEPROM). The first
+    program counted from the old pointer again after every START, so it did not
+    stop at register 0x13 here."""
     r = rng('i2c break goes on')
     x = await Rig().begin(dut, 'goes on', {0x50: mem(r)})
     await x.stop_on(0, 0x50, 0x13, True, linear=True)
@@ -786,18 +786,32 @@ async def cross_i2c_break_linear_goes_on(dut):
     assert len(x.stops) == 1, x.stops
 
 
-@cocotb.test(expect_fail=True)
+@cocotb.test()
 async def cross_i2c_break_other_pointer(dut):
     """README: the pointer is the first byte after a write address, and a
-    breakpoint is one byte of one register of one device. Fault: device 0x51
-    never got a pointer, but the one sent to device 0x50 counts for it, so a
-    read of 0x51 stops on a register it is not at."""
+    breakpoint is one byte of one register of one device. In the first program
+    the pointer sent to device 0x50 counted for device 0x51 too, so a read of
+    0x51 stopped on a register it was not at."""
     r = rng('i2c break other pointer')
     x = await Rig().begin(dut, 'other pointer', {0x50: mem(r), 0x51: mem(r)})
     await x.stop_on(0, 0x51, 0x12, True)
     cocotb.start_soon(x.serve())
     await x.c.transfer((0x50, [0x12]), (0x50, 1))
     await x.c.transfer((0x51, 1))                       # register 0x00
+    await x.finish()
+    assert not x.stops, x.stops
+
+
+@cocotb.test()
+async def cross_i2c_break_linear_next_device(dut):
+    """Not blind: written after the program was read, with its fix. In the first
+    program, counting on from 0xFF went into the address byte, so a read of
+    device 0x50 stopped on a register of device 0x51, written."""
+    r = rng('i2c break next device')
+    x = await Rig().begin(dut, 'next device', {0x50: mem(r)})
+    await x.stop_on(0, 0x51, 0x00, False, linear=True)
+    cocotb.start_soon(x.serve())
+    await x.c.transfer((0x50, [0xFF]), (0x50, 2))
     await x.finish()
     assert not x.stops, x.stops
 
