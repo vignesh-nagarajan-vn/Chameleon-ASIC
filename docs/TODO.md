@@ -44,7 +44,7 @@ Then build:
 - [x] A row in `docs/evidence.md` from the CI run.
 - [x] A recording for the video (`scripts/video/split.py`).
 - [x] A second bus: a serial line between two Linux machines, where GDB turns `rm -rf /data` into `ls -rl /data` ([demos/serial-break](../demos/serial-break/README.md)).
-- [x] A third bus: the cable of a USB keyboard, where GDB turns Enter into Ctrl+C ([demos/usb-break](../demos/usb-break/README.md)).
+- [x] A third bus: the cable of a USB keyboard, where GDB turns Enter into Ctrl+C ([demos/usb-break](../demos/usb-break/README.md)). Its six chip tests pass on the netlist too ([run 51449450682](https://github.com/vignesh-nagarajan-vn/Chameleon-ASIC/actions/runs/51449450682)).
 
 **Fallback if the spike fails:** lead with sniff and rewrite in transit, extended to a bus with a checksum that the chip repairs on the fly.
 

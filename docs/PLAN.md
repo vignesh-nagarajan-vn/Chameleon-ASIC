@@ -946,7 +946,8 @@ What Claude Code cannot do: test real silicon or physical boards, make the judgm
 - **Random traffic found three faults** that the directed tests had missed. They are fixed ([findings](firmware-verification.md)).
 - **A stop that is too long can do harm.** The `demos` workflow failed twice in `SCENE=patience`. Linux had given up on the held read, and its retry ran into the end of the old byte: it read 3.5 degrees and logged nothing. The pages said that it always gets the old value. They now say what happened, and the judge checks what holds: the change is lost, and every later read is right.
 - **README.** Rewritten, with the labelled floorplan. The repository has a new description.
-- **Open.** A second reader for the three breakpoint programs, a gate-level run of the USB one, and the owner's items from the entry below.
+- **Gate level.** The six chip tests of `usb_break` pass on the routed netlist ([run 51449450682](https://github.com/vignesh-nagarajan-vn/Chameleon-ASIC/actions/runs/51449450682)).
+- **Open.** A second reader for the three breakpoint programs, and the owner's items from the entry below.
 
 **Every program except the two breakpoint ones has a second reader, 2026-12-23, noon.** No change to `hw/` or `src/`.
 
