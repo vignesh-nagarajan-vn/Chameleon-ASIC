@@ -76,7 +76,7 @@ Both programs fit on the chip together. One test holds an I2C bus and a serial l
 
 I make it Ctrl and C. Linux's screen shows `# rm -rf /data^C`, and the files are still there.
 
-**Where it ends.** The idea works where waiting is legal. It cannot stop CAN or Ethernet, which do not wait, and USB only at low speed. An I2C controller with its own timeout can give up at a breakpoint. SMBus allows that after 25 ms. The Linux driver of the second run waits one second. When I held the bus for longer, Linux asked again and my change was lost. Mostly it got the old byte. In one run it got a wrong one, 3.5 degrees, and reported no error. A serial line needs flow control for a long stop.
+**Where it ends.** The idea works where waiting is legal. It cannot stop CAN or Ethernet, which do not wait, and USB only at low speed. An I2C controller with its own timeout can give up at a breakpoint. SMBus allows that after 25 ms. The Linux driver of the second run waits one second. When I held the bus for longer, Linux asked again and my change was lost. Mostly it got the old byte. In some runs it got a wrong one, 3.5 degrees, and reported no error. A serial line needs flow control for a long stop.
 
 All three programs were written after the hardware was frozen. The demos are in [demos/breakpoints](../demos/breakpoints/README.md), [demos/serial-break](../demos/serial-break/README.md) and [demos/usb-break](../demos/usb-break/README.md), [explainer 18](explainers/18-breakpoints-for-wires.md) tells how it works, and [bad wires](bad-wires.md) shows it on slow edges and noise.
 

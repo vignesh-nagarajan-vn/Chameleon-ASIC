@@ -944,7 +944,7 @@ What Claude Code cannot do: test real silicon or physical boards, make the judgm
 
 - **USB breakpoints work (D-47, provisional).** `programs/usb_break` (440 words, three engines, both lanes), six chip tests, host helpers, `demos/usb-break` with Linux and stock GDB, and a job in the `demos` workflow. All 13 checks of the judge pass. The keyboard is QEMU's own, in a second QEMU, and Linux finds it behind the chip.
 - **Random traffic found three faults** that the directed tests had missed. They are fixed ([findings](firmware-verification.md)).
-- **A stop that is too long can do harm.** The `demos` workflow failed once in `SCENE=patience`. Linux had given up on the held read, and its retry ran into the end of the old byte: it read 3.5 degrees and logged nothing. The pages said that it always gets the old value. They now say what happened, and the judge checks what holds: the change is lost, and every later read is right.
+- **A stop that is too long can do harm.** The `demos` workflow failed twice in `SCENE=patience`. Linux had given up on the held read, and its retry ran into the end of the old byte: it read 3.5 degrees and logged nothing. The pages said that it always gets the old value. They now say what happened, and the judge checks what holds: the change is lost, and every later read is right.
 - **README.** Rewritten, with the labelled floorplan. The repository has a new description.
 - **Open.** A second reader for the three breakpoint programs, a gate-level run of the USB one, and the owner's items from the entry below.
 

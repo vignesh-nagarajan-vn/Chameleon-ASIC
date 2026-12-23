@@ -127,7 +127,7 @@ bits to and from the graphics card. It needs QEMU 10.1 or newer.
 
 **How long may a stop last?** This driver waits one second for a held clock.
 `SCENE=patience` holds a read for 2.5 seconds. Linux gives it up and asks again,
-so the change is lost. Mostly it gets the sensor's own 21. In one CI run it got
+so the change is lost. Mostly it gets the sensor's own 21. In some runs it got
 3.5 degrees: its new START came while the clock was still held, so nobody on the
 bus could see it, and then the end of the old byte and the new address were on
 the line together. Linux logs no error either way. The reads after that are

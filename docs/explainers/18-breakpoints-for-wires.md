@@ -51,7 +51,7 @@ GDB changes its name to `GDB was here`, and corrects the checksum.
 **What happens when a stop takes too long.** That Linux driver waits one
 second for a held clock. After 2.5 seconds it had given up and asked again. The
 second answer was not edited, so the change was lost, and Linux did not
-complain. In one run it even got a wrong value, because the end of the held byte
+complain. In some runs it even got a wrong value, because the end of the held byte
 ran into its second question. The chip found its way back at the next START.
 
 **The same on a serial line.** A serial line may rest between two bytes for as
