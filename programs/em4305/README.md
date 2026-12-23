@@ -21,6 +21,7 @@ Pins and configuration:
 - The coil pin `uio[0]` has the carrier as its source and the pad of `uio[1]`
   as its output enable. It needs a pull-down.
 - The tag reads engine input 0 (`ui_in[0]`).
+- A 1 is 32 field periods with the field on. A 0 is 18 on, then 23 off.
 - One tick is one field period: `DIV` 0x7800 at 125 kHz for the reader and the
   tag, 0x3C00 for the carrier. The tag needs `IN_RIGHT` 0.
 
@@ -61,8 +62,8 @@ wrong bit order (RF/16, RF/40) and ends a command after nine 1s in a row
 and a 0. The tests avoid both.
 
 Source: general knowledge of the EM4205/EM4305 forward link and of open reader
-software that uses it (bit order, command codes, 55 periods of first stop), and
-a web search extract of the data sheet and application note AN604010. Neither
-document was opened in this session. Where the test says "data sheet", it means
-this. The sigrok decoder was read for its channels, options and output, and
+software that uses it (bit order, command codes, 55 periods of first stop). The
+times of a 0 are from page 9 of the data sheet 4205-4305-DS-01: 18 periods on,
+then 14 off, and up to 23 off "improves communication robustness". The program
+uses 23. The sigrok decoder was read for its channels, options and output, and
 showed that it needs the gated carrier and not the envelope.

@@ -14,7 +14,7 @@ from chameleon import asm, host
 SIGROK_ID = 't55xx'
 FOLDER = os.path.join(ROOT, 'programs', 't55xx')
 READER_FC, TAG_FC = 8, 16      # chip clocks in a field clock
-START_GAP, WRITE_GAP, ZERO, ONE = 30, 24, 24, 54    # field clocks
+START_GAP, WRITE_GAP, ZERO, ONE = 30, 10, 24, 54    # field clocks
 HOLD = 80                      # field clocks after a command
 ERROR = 0x100
 
@@ -45,10 +45,12 @@ def reader_words(bits, hold=HOLD):
 def sigrok(samples, clocks_per_fc):
     """Field annotations of the decoder: (name, value) pairs. The decoder
     prints a command when it sees a later edge, so the recording must go on
-    for more than 64 field clocks."""
+    for more than 64 field clocks. w_gap is the shortest write gap of the
+    ATA5577C data sheet, table 4-5: the decoder's default, 20, is above the
+    typical gap of 10 that the reader sends."""
     cls = oracle.get_decoder(SIGROK_ID)
     out = oracle.decode(SIGROK_ID, samples, 125000 * clocks_per_fc, {'data': 0},
-                        {'em4100_decode': 'off'}, annotations=True)
+                        {'em4100_decode': 'off', 'w_gap': 8}, annotations=True)
     names = {'opcode', 'lock', 'data', 'password', 'address'}
     fields = [(cls.annotations[a][0], t[-1]) for _, _, (a, t) in out
               if cls.annotations[a][0] in names]

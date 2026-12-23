@@ -141,10 +141,10 @@ async def cross_modbus_rx_after_errors(dut):
         assert (status, data) == (0, good), (kind, status, data, good)
 
 
-@cocotb.test(expect_fail=True)
+@cocotb.test()
 async def cross_modbus_rx_start_glitch(dut):
-    """Finding: a low pulse of a quarter bit on the idle line is taken for the
-    character 0xFF, and a good frame 3.5 characters later is lost. The Modbus
+    """FV-16: a low pulse of a quarter bit on the idle line was taken for the
+    character 0xFF, and a good frame 3.5 characters later was lost. The Modbus
     guide has no rule for this. Usual UART practice checks the middle of the
     start bit."""
     b = await setup(dut, rx=True)
@@ -198,3 +198,29 @@ async def cross_modbus_largest(dut):
     await b.wait(275 * CHAR)
     assert await result(b, BUF + 0x80) == (0, data + crc(data))
     assert await result(b, BUF + 0x100) == (0, data[:6] + crc(data[:6]))
+
+
+# Added with the fix, by a session that had read the program.
+@cocotb.test()
+async def cross_modbus_rx_glitch_after_frame(dut):
+    """FV-16 behind a frame: a pulse of a quarter bit 0.3, 1 and 2.5 characters
+    after it. The frame is good, and so is the next one, 5 characters later."""
+    b = await setup(dut, rx=True)
+    r = rng('modbus glitch')
+    for after in (0.3, 1, 2.5):
+        frames = []
+        await b.put(1, [BUF, BUF + 64])
+        for wait in (after, None):
+            data = [r.randrange(256) for _ in range(4)]
+            data += crc(data)
+            frames.append(data)
+            await frame(b, data, silence=0)
+            if wait:
+                await b.wait(wait * CHAR)
+                b.drive(RX, 0)
+                await b.wait(BIT / 4)
+                b.drive(RX, 1)
+                await b.wait((5 - wait) * CHAR - BIT / 4)
+        await b.wait(5 * CHAR)
+        for data, buffer in zip(frames, (BUF, BUF + 64)):
+            assert await result(b, buffer) == (0, data), (after, buffer)

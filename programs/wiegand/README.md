@@ -5,7 +5,7 @@ decoder `wiegand`.
 
 - `wiegand_reader` sends frames. It computes the two parity bits of the 26-bit
   and 34-bit card formats, or sends 1 to 32 bits as they are.
-- `wiegand_controller` receives frames of up to 64 bits, and reports both lines
+- `wiegand_controller` receives frames of 1 to 64 bits, and reports both lines
   low at once and a line that stays low.
 
 Pins: DATA0 on engine pin or input 0, DATA1 on 1. Both idle high. The reader

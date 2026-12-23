@@ -8,7 +8,7 @@ Real rate. The host words are those of the README."""
 import cocotb
 
 from test import reset
-from blind_bench import Bench, out, rng, ui
+from blind_bench import SEED, Bench, out, rng, ui
 
 RX = ui(0)
 
@@ -85,16 +85,16 @@ async def cross_dmx512_tx_table6(dut):
         assert q[0] - p[0] >= 1204, (p[0], q[0])
 
 
-async def play(b, data, bit=4.0, brk=88, mark=8, gap=0, bad=None, cut=None):
+async def play(b, data, bit=4.0, brk=88, mark=8, gap=0, bad=None, cut=None, after=4):
     """One packet. bad: slot with its first stop bit at 0. cut: the packet
-    ends inside this slot, after 4 bits, without a mark."""
+    ends inside this slot, `after` bits into it, without a mark."""
     b.drive(RX, 0)
     await b.wait(brk)
     b.drive(RX, 1)
     await b.wait(mark)
     for n, value in enumerate(data):
         bits = [0] + [value >> k & 1 for k in range(8)] + [n != bad, 1]
-        for v in bits[:4] if n == cut else bits:
+        for v in bits[:after] if n == cut else bits:
             b.drive(RX, int(v))
             await b.wait(bit)
         if n == cut:
@@ -155,10 +155,10 @@ async def cross_dmx512_rx_bad_slots(dut):
             name, [hex(w) for w in got])
 
 
-@cocotb.test(expect_fail=True)
+@cocotb.test()
 async def cross_dmx512_rx_shortest_mark_fast(dut):
-    """Open finding. Table 7: a mark after break of 8 us and bits of 3.92 us
-    are both allowed. The START code 0 is read as 0x80 at some phases."""
+    """FV-20. Table 7: a mark after break of 8 us and bits of 3.92 us are both
+    allowed. The START code 0 was read as 0x80 at some phases."""
     b = await receiver(dut)
     for n in range(12):
         task = cocotb.start_soon(play(b, [0, 0, 255], bit=3.92, gap=n * .09))
@@ -168,12 +168,36 @@ async def cross_dmx512_rx_shortest_mark_fast(dut):
         assert got == slot_words([0, 0, 255]), (n, [hex(w) for w in got])
 
 
-@cocotb.test(expect_fail=True)
+@cocotb.test()
 async def cross_dmx512_rx_break_inside_a_slot(dut):
-    """Open finding. Definition 3.3 and table 7: a low of 88 us after a fall is
+    """FV-21. Definition 3.3 and table 7: a low of 88 us after a fall is
     a break. Here a controller restarts inside a slot, so that the low of the
     slot runs into a break of 176 us. The packet behind it must be read."""
     b, data, after = await receiver(dut), [0, 0x5A, 0xF0, 0x81], [0, 0xC3, 0x3C]
     got = await two_packets(b, data, dict(cut=3), after)
     clean = [w for w in got if not w & 0x100]
     assert clean == slot_words(data[:3]) + slot_words(after), [hex(w) for w in got]
+
+
+# Added with the fix, by a session that had read the program.
+@cocotb.test()
+async def cross_dmx512_rx_break_at_every_bit(dut):
+    """FV-21 with the shortest break, 88 us, at every bit of the slot. The bit
+    before the break is a 1, so the fall is the start of the break. The bit
+    time is at one end of its range or the other: BLIND_SEED swaps them."""
+    b = await receiver(dut)
+    for n in range(2, 10):
+        bit = (3.92, 4.08)[(n + SEED) % 2]
+        cut = 1 << n - 2 | 1                    # bit n - 2 is the last one sent
+        after = [0, 0xC3 ^ n, 0x3C]
+
+        async def both():
+            await play(b, [0, cut], bit=bit, cut=1, after=n)
+            await play(b, after, bit=bit, brk=88)
+            await b.wait(20)
+        task, got = cocotb.start_soon(both()), []
+        while not task.done() or await b.rx_level(0):
+            got += await b.get(0, await b.rx_level(0))
+        clean = [w for w in got if not w & 0x100]
+        assert clean == slot_words([0]) + slot_words(after), (n, bit, [hex(w) for w in got])
+        assert len(got) == 5, (n, bit, 'the cut slot is not reported')

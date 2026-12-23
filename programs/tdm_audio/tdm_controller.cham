@@ -18,7 +18,7 @@
     pull block side 0
     nop side 0b10 [1]               ; FS before the first frame
     nop side 0b11
-    jmp frame side 0b11
+    jmp first side 0b11
 .wrap_target
 second:                             ; bit 1 of the word
     out pins, 1 side 0
@@ -35,8 +35,9 @@ bit:                                ; bits 2 to 29
     pull noblock side 0b10
     in pins, 1 side 0b11
     push noblock side 0b11
-frame:                              ; bit 0 of the first word
+first:                              ; bit 0 of the first word
     out pins, 1 side 0
+frame:
     set y, 3 side 0                 ; words in a frame - 1
     in pins, 1 side 1 [1]
 .wrap

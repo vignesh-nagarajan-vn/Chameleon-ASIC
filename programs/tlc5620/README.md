@@ -62,6 +62,9 @@ In [test_tlc5620_chip.py](../../test/test_tlc5620_chip.py), all at 1 MHz:
 ISA features used: `wait pattern` on three pins at once, side-set, a marker
 bit in `ISR`.
 
+LDAC may move at any time while CLK is low, also right before CLK rises: the
+datasheet sets no time between the two.
+
 ## Limits
 
 - The DAC side needs DATA valid for 67 ns after the falling CLK edge. The

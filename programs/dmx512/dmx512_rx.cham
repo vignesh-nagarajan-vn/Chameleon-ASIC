@@ -19,7 +19,7 @@ low:
     wait 1 pin 0 timeout
     jmp !t, low
 broken:                       ; low for 87 us and still low
-    wait 1 pin 0 [5]
+    wait 1 pin 0 [3]          ; up to 2 us after the edge
     jmp !pin 0, low           ; the mark after break lasts 8 us or more
     set y, 0xFFFE             ; Y = 2 x slot number
 slot:
@@ -41,11 +41,19 @@ stop_low:
     set x, 41                 ; 87 us from the start bit
     mov tmo, x
     wait 1 pin 0 timeout
-    set x, 0
     jmp t, broken
-bad:
+    set x, 0
+bad:                          ; X = the byte
     or y, 1
     in x, 8
     in y, 24
     push noblock
+    set y, 41                 ; a break may have begun inside this slot, after
+last_one:                     ; the last 1 of the byte: wait until 87 us from
+    add y, 1                  ; there. A bit is 4 ticks, a turn here is 3
+    shr x, 1
+    jmp !z, last_one
+    mov tmo, y
+    wait 1 pin 0 timeout
+    jmp t, broken
 .wrap

@@ -46,12 +46,11 @@ low_more:
     set x, 2304               ; from here on: 36 bits without a start bit
     mov tmo, x                ; is a timeout
     call recv_byte
-    set x, 6
-    jmp t, report
+    jmp t, no_header
     cmp y, 0x155
-    jmp !z, report
+    jmp !z, bad_sync
     call recv_byte
-    jmp t, report
+    jmp t, no_header
 got_pid:                      ; Y = 0x100 + protected ID
     cmp y, 0x100
     jmp !c, framing
@@ -149,6 +148,12 @@ bit_error:
     jmp report
 parity:
     set x, 5
+    jmp report
+bad_sync:
+    set x, 96                 ; all bits low: maybe the next break, as below
+    jmp !y, low_more
+no_header:
+    set x, 6
     jmp report
 framing:
     set x, 96                 ; all bits low: 1.5 more make it a break

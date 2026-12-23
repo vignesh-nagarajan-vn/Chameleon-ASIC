@@ -6,7 +6,7 @@ carrier, and the crossbar gates it with uio[1] onto uio[0], the coil driver.
 sigrok's decoder reads the coil pin: it finds a gap where the carrier edges
 stop. Engine 1 is the tag, with the field envelope on ui_in[0]. The bit order, parities and timings the checks use come from the
 EM4205/EM4305 data sheet: least significant bit first, even parity after each
-row and over the columns, 32 field periods to a bit."""
+row and over the columns, 32 field periods to a 1 and 18 on, 23 off for a 0."""
 
 import os
 import random
@@ -25,6 +25,7 @@ CARRIER_DIV = 0x100
 PERIOD = 8                  # clocks
 STEP = 2                    # clocks per sample
 P = PERIOD // STEP              # samples per field period
+ON, OFF = 18, 23            # field periods of a 0 (data sheet 4205-4305-DS-01, page 9)
 # Command bits, first sent first (data sheet: 3 bits and even parity).
 LOGIN, WRITE, READ, DISABLE, PROTECT = '001', '010', '100', '101', '110'
 NAMES = {LOGIN: 'Login', WRITE: 'Write word', READ: 'Read word',
@@ -140,7 +141,7 @@ def check_timing(samples, commands):
     for c in commands:
         want.append([0, 55])
         for b in expected_bits(*c):
-            for level, n in ([(1, 32)] if b else [(1, 16), (0, 16)]):
+            for level, n in ([(1, 32)] if b else [(1, ON), (0, OFF)]):
                 if want[-1][0] == level:
                     want[-1][1] += n
                 else:
@@ -317,7 +318,7 @@ async def chip_em4305_negative(dut):
     bits = expected_bits(*cmds[0])
     n = 12 + 9 * 2 + 2              # third bit of the third row, a 1
     assert bits[n] == 1
-    start = b.samples.index(0) + (55 + 32 * n) * P
+    start = b.samples.index(0) + (55 + sum(32 if v else ON + OFF for v in bits[:n])) * P
     bad, coil = list(b.samples), list(b.coil)
     for wave, at in ((bad, start), (coil, start + 4)):
         wave[at + 16 * P:at + 32 * P] = [0] * (16 * P)

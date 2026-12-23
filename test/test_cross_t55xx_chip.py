@@ -101,9 +101,9 @@ async def cross_t55_reader_field_on(dut):
             assert (48 <= on <= 64) if v else (16 <= on <= 32), (v, on)
 
 
-@cocotb.test(expect_fail=True)
+@cocotb.test()
 async def cross_t55_reader_write_gap(dut):
-    """Finding: the write gap is 24 field clocks. The ATA5577C allows 8 to 20
+    """FV-12: the write gap was 24 field clocks. The ATA5577C allows 8 to 20
     in every fixed bit length mode (the T5557 is said to allow 30)."""
     _, seen = await reader_gaps(dut)
     write = [g for k, (_, g) in enumerate(seen) if k not in (0, 39)]
@@ -140,10 +140,10 @@ async def limits(dut, **times):
     assert got == words(bits), [hex(w) for w in got]
 
 
-@cocotb.test(expect_fail=True)
+@cocotb.test()
 async def cross_t55_tag_longest_zero(dut):
-    """Finding: 32 field clocks are still a 0 for the ATA5577C. The tag takes
-    16 to 31, as its README says."""
+    """FV-17: 32 field clocks are still a 0 for the ATA5577C. The tag took
+    16 to 31."""
     await limits(dut, zero=32)
 
 

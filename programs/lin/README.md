@@ -24,7 +24,8 @@ Host words:
   says for that ID.
 - RX FIFO: one word after each frame in the table. Bits 7:0 protected ID, 11:8
   result: 0 done, 1 no or incomplete response, 2 checksum, 3 framing, 4 bit
-  error while sending, 5 ID parity, 6 sync field.
+  error while sending, 5 ID parity, 6 bad sync field or a header that stops
+  before the ID.
 
 Example: ID 0x11 has protected ID 0x11. The table word `0x03401411` at `0x311`
 sends the 4 bytes at `0x340`. The TX word `0x11` then starts the frame.
@@ -57,10 +58,12 @@ Limits:
   limits the whole frame, not the gap between bytes.
 - While the node sends a response, a new break is seen only if 11 bits of it
   are left after the byte that hit it.
+- After a break, a new break in place of the sync field starts the header again.
+  A low of 9.5 to 11 bits there is dropped without a word.
 - Wake-up signals, sleep and schedule tables are for the host.
 - The host must not change a buffer while its frame
   is on the bus.
 
-Source: ISO 17987 and the LIN 2.x specification, not opened in this session. The
-frame, the ID parity, the checksums and the break and time limits are from
-general knowledge of them.
+Source: general knowledge of ISO 17987 and LIN 2.x for the frame, the ID parity,
+the checksums and the time limits. The rules for the break (2.3.1.1, 2.3.1.2 and
+2.5.2.1) were read later in the LIN Specification Package 2.2A.

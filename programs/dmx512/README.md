@@ -18,7 +18,8 @@ bytes are followed by idle time, which keeps breaks 1204 us apart.
 Receiver, host words, one per byte: bits 7:0 the byte, bit 8 a framing error,
 bits 18:9 the slot number, 0 for the start code. A packet starts with a break
 of 88 us and a mark of 8 us. After a framing error the rest of the packet is
-dropped.
+dropped. A break may begin inside a slot: that slot is reported with a framing
+error, and the packet after the break is read.
 
 Tested, in [test_dmx512_chip.py](../../test/test_dmx512_chip.py), at the real
 rate. Controller: two packets queued together, 6 and 30 bytes, start codes 0
@@ -31,11 +32,12 @@ controller's waveform.
 
 ISA features used: timed waits, `JMP !osre` to refill between slots.
 
-Limits: full packets of 513 bytes are not simulated. The receiver takes a low
+Limits: the receiver takes a mark of about 5 us or more after a break. Full
+packets of 513 bytes are not simulated. The receiver takes a low
 as a break from about 87 us and has no limit for a lost signal (1 s in the
 standard). It reports every slot, so the host must read one word per 44 us.
 There is no driver enable output, because a controller always drives the line.
 
-Source: ANSI E1.11, not opened in this session. The times (break, mark after
-break, break to break, bit time) come from general knowledge and should be
-compared with the standard.
+Source: general knowledge of ANSI E1.11. The session that wrote the second test
+([test_cross_dmx512_chip.py](../../test/test_cross_dmx512_chip.py)) opened the
+standard and compared the times (tables 5 to 7).

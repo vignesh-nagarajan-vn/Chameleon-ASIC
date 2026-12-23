@@ -132,12 +132,12 @@ async def cross_tlc5620_dac_edges(dut):
     assert got[0] == 0xFFFFF2FB and got[1] >> 3 & 0x7FF == cmd and not got[1] >> 2 & 1, got
 
 
-@cocotb.test(expect_fail=True)
+@cocotb.test()
 async def cross_tlc5620_dac_frame_after_ldac(dut):
-    """Open finding: a frame at 1 MHz whose first CLK rises 50 ns after LDAC
-    does. The DAC side loses the first bit and reports 10 clocks. With 250 ns
-    it is right. To our knowledge the datasheet sets no time from LDAC to CLK
-    (not opened, so check it), and the README names no limit."""
+    """FV-14: a frame at 1 MHz whose first CLK rises 50 ns after LDAC does. The
+    DAC side lost the first bit and reported 10 clocks. The data sheet
+    (SLAS081E, recommended operating conditions) sets no time from LDAC to
+    CLK."""
     b = Bench(dut, await reset(dut))
     pins = [ui(k) for k in range(4)]
     for p, v in zip(pins, (0, 0, 1, 1)):
@@ -162,3 +162,42 @@ async def cross_tlc5620_dac_frame_after_ldac(dut):
     got = await b.get(0, 2, 100)
     assert got[0] == 0xFFFFF2FB
     assert got[1].bit_length() - 4 == 11 and got[1] >> 3 & 0x7FF == 0x2A5, hex(got[1])
+
+
+# Added with the fix, by a session that had read the program.
+@cocotb.test()
+async def cross_tlc5620_dac_ldac_near_clk(dut):
+    """FV-14 at every distance: LDAC falls, or rises, 0 to 950 ns before the
+    first CLK edge of a frame, and in the middle of one. The data sheet sets
+    no limit for either. Every bit and every update must be reported."""
+    r = rng('ldac near clk')
+    b = Bench(dut, await reset(dut))
+    pins = [ui(k) for k in range(4)]
+    for p, v in zip(pins, (0, 0, 1, 1)):
+        b.drive(p, v)
+    await b.spi.write(host.X_FILTER_UI, [host.filter_words({host.in_pin_ui(1): 4})[0]])
+    await b.load(0, 'tlc5620/tlc5620_dac.cham', 0.0666667, ins=pins, in_right=False, in_base=1)
+    await b.start(0)
+    await b.wait(2)
+    level = 1
+    for k in range(40):
+        gap, at = k // 2 * 0.05, r.choice((0, 0, r.randrange(1, 11)))
+        cmd = r.randrange(1 << 11)
+        for i in range(11):
+            if i == at:                      # while CLK is low
+                level ^= 1
+                b.drive(pins[LDAC], level)
+                await b.wait(gap)
+            b.drive(pins[CLK], 1)
+            b.drive(pins[DATA], cmd >> (10 - i) & 1)
+            await b.wait(0.5)
+            b.drive(pins[CLK], 0)
+            await b.wait(0.5)
+        b.drive(pins[LOAD], 0)
+        await b.wait(0.25)
+        b.drive(pins[LOAD], 1)
+        got = await b.get(0, 1 if level else 2, 100)
+        if not level:
+            assert got.pop(0) == 0xFFFFF2FB, (k, gap, at)
+        w = got[0]
+        assert (w.bit_length() - 4, w >> 3 & 0x7FF, w >> 2 & 1) == (11, cmd, level), (k, gap, at, hex(w))

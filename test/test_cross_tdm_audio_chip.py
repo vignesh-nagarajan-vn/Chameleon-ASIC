@@ -93,11 +93,11 @@ async def cross_controller_and_target(dut):
     await loop(dut, 4)
 
 
-@cocotb.test(expect_fail=True)
+@cocotb.test()
 async def cross_controller_frame_length(dut):
-    """Open finding: the README sets the frame length in the `set y` at label
-    `frame`. In the controller that label is on another instruction, so the
-    frame stays at 4 words, and the write can change how many bits go out."""
+    """FV-19: the README sets the frame length in the `set y` at label `frame`.
+    In the controller that label was on another instruction, so the frame
+    stayed at 4 words, and the write could change how many bits go out."""
     await loop(dut, 2)
 
 

@@ -27,6 +27,8 @@ Tested: at 937.5 kbit/s, 49 times 19200 bit/s, with the silences counted in char
 
 ISA features used: `ld` and `st` for messages and for saved registers, `call`, timed waits for both silences, ALU CRC-16.
 
-Limits: 8E1 only. Silence tests end a frame after 3.1 characters, so that the receiver is ready again at 3.5. The status 32 case was run once with a lower limit and is not in the chip test. 19200 bit/s and the fixed silences of higher rates were not simulated. The server's register map is host software.
+A start bit must still be low after 9/16 bit. A shorter pulse is noise and is ignored.
+
+Limits: 8E1 only. A noise pulse in the first 1.5 characters after a frame starts that silence again, so the next frame may then have to wait up to 4.6 characters instead of 3.5. Silence tests end a frame after 3.1 characters, so that the receiver is ready again at 3.5. The status 32 case was run once with a lower limit and is not in the chip test. 19200 bit/s and the fixed silences of higher rates were not simulated. The server's register map is host software.
 
 Source: general knowledge of Modbus over Serial Line (frame, CRC-16, silences). The specification was not opened in this session. The sigrok decoder was read for its options and output format.

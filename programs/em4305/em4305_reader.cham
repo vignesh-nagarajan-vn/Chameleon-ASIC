@@ -1,7 +1,8 @@
 ; EM4205/EM4305 reader-to-tag commands (forward link), reader side.
 ; Sealed list #6. Pin: engine pin 0 (side-set), 1 = RF field on.
-; One tick is one RF field period (8 us at 125 kHz). A bit is 32 periods:
-; 1 = field on for all of it, 0 = field on for 16, then off for 16.
+; One tick is one RF field period (8 us at 125 kHz). A 1 is 32 periods of
+; field. A 0 is 18 periods of field, then 23 without: data sheet
+; 4205-4305-DS-01, page 9. The tag starts its bit clock when the field returns.
 ; A command is the first field stop (55 periods off), a 0, three command
 ; bits with parity, then optional address and data parts. The engine
 ; computes the row parities, the column parity and the stop bit.
@@ -35,8 +36,8 @@ go:
     mov osr, isr            side 0      ; first field stop: 55 periods
     nop                     side 0 [31]
     nop                     side 0 [21]
-    nop                     side 1 [15] ; the leading 0
-    nop                     side 0 [13]
+    nop                     side 1 [17] ; the leading 0
+    nop                     side 0 [20]
     set y, 4
     call row                            ; 3 command bits
     out x, 1                            ; 10 ticks to the next bit
@@ -61,13 +62,13 @@ has_data:                               ; 6 ticks to the next bit
     ld osr, [column]
     set y, 8                [7]
 cbit:                                   ; column parity and stop bit
-    out x, 1                side 1 [14]
+    out x, 1                side 1 [16]
     jmp !x, czero
     jmp cnext               side 1
 czero:
-    nop                     side 0
+    nop                     side 0 [9]
 cnext:
-    nop                     [13]
+    nop                     [11]
     jmp y--, cbit
     jmp done                side 1
 short:
@@ -77,26 +78,26 @@ done:
     wait ticks              side 1
 .wrap
 ; Y = 2 (n - 1): send n bits of OSR, then their even parity. Y bit 0 holds
-; the parity. Returns at tick 21 of the parity bit.
+; the parity. Returns at tick 21 of the parity bit, 32 long if it is a 1.
 data_row:
     set y, 14
 row:
     out x, 1                side 1
-    xor y, x                       [13]
+    xor y, x                       [15]
     jmp !x, zero
     jmp next                side 1
 zero:
-    nop                     side 0
+    nop                     side 0 [9]
 next:
-    sub y, 2                [13]
+    sub y, 2                [11]
     jmp c, row
-    and y, 1                side 1 [14]
+    and y, 1                side 1 [16]
     jmp !y, pzero
     jmp pnext               side 1
 pzero:
-    nop                     side 0
+    nop                     side 0 [9]
 pnext:
-    nop                     [3]
+    nop                     [1]
     ret
 data:
     .word 0

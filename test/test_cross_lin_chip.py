@@ -142,11 +142,12 @@ async def cross_lin_after_bad_frames(dut):
     assert await b.spi.read(0x340, 3) == data
 
 
-@cocotb.test(expect_fail=True)
+@cocotb.test()
 async def cross_lin_break_after_lone_break(dut):
-    """Open finding. A break with no sync field, then 5 bits of idle and a
-    whole frame. LIN: a node detects break and sync at any time. The chip
-    takes the second break for a bad sync field (0x600) and loses the frame."""
+    """FV-15. A break with no sync field, then 5 bits of idle and a
+    whole frame. LIN 2.2A, 2.3.1.2 and 2.5.2.1: a node detects break and
+    sync in any state. The chip took the second break for a bad sync field
+    (0x600) and lost the frame."""
     r = rng('lin lone break')
     data = [r.randrange(256) for _ in range(3)]
     b = await node(dut, [entry(0x21, 3, False, 0x340)])
@@ -183,3 +184,23 @@ async def cross_lin_commander_next_header(dut):
         assert got == want, [hex(v) for v in got]
     got = await words
     assert got == [pid(5) | NO_RESPONSE << 8, pid(0x2A), pid(0x2A)], [hex(w) for w in got]
+
+
+# Added with the fix, by a session that had read the program.
+@cocotb.test()
+async def cross_lin_header_cut_after_sync(dut):
+    """A break and a sync field with no ID behind them are one bad header: PID
+    0, result 6. The next frame is received."""
+    r = rng('lin no id')
+    data = [r.randrange(256) for _ in range(3)]
+    b = await node(dut, [entry(0x21, 3, False, 0x340)])
+    n = Node(b)
+    await n.level(0, 14)
+    await n.level(1, 1)
+    await n.byte(0x55)
+    await n.level(1, 40)
+    assert await b.get(0, 1) == [0x600]
+    await n.header(0x21)
+    await n.response(data, pid(0x21))
+    assert await b.get(0, 1) == [pid(0x21)]
+    assert await b.spi.read(0x340, 3) == data

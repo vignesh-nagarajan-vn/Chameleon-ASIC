@@ -84,11 +84,11 @@ async def cross_em4305_reader(dut):
     check_envelope(b, [command(*c) for c in todo])
 
 
-@cocotb.test(expect_fail=True)
+@cocotb.test()
 async def cross_em4305_field_on_18(dut):
-    """Open finding. Page 9: "the reader field ON for 18 RF periods" before
+    """FV-18. Page 9: "the reader field ON for 18 RF periods" before
     the stop of a 0, two periods into the time the modulator is on. The
-    program stops the field after 16, right where that time begins."""
+    program stopped the field after 16, right where that time begins."""
     b = Bench(dut, await reset(dut), scale=SCALE)
     await b.load(0, 'em4305/em4305_reader.cham', PERIOD, outs=[out(0)])
     await b.start(0)

@@ -2,7 +2,7 @@
 ; square wave (the limited coil signal). The tag has no other clock, so the
 ; program counts field clocks. One tick = a quarter of a field clock (2 us).
 ; Three field clocks without a rising edge are a gap. Field clocks between
-; gaps: 16 to 31 a 0, 48 to 63 a 1, 64 the end of the command.
+; gaps: 16 to 32 a 0, 48 to 64 a 1, more than 64 the end of the command.
 ; Host words: the bits in words of 32, most significant bit first, the last
 ; word right-aligned. Then one word: 7:0 number of bits, bit 8 set when an
 ; interval was no legal bit (the tag then ignores the rest of the command).
@@ -31,7 +31,7 @@ clocks:
     wait 1 edge 0 timeout
     jmp t, gap
     jmp y--, clocks
-    ld x, [count]             ; 64 clocks without a gap: end
+    ld x, [count]             ; 65 clocks without a gap: end
     cmp x, 0
     jmp z, ready
     and x, 31
@@ -45,7 +45,7 @@ status:
 gap:                          ; Y = 64 - field clocks
     cmp y, 17
     jmp !c, one
-    cmp y, 33
+    cmp y, 32
     jmp !c, bad
     cmp y, 49
     jmp c, bad

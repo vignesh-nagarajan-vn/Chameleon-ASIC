@@ -102,11 +102,11 @@ async def cross_wiegand_controller(dut):
     assert got == want, [(k, g, w) for k, (g, w) in enumerate(zip(got, want)) if g != w]
 
 
-@cocotb.test(expect_fail=True)
+@cocotb.test()
 async def cross_wiegand_64_bits(dut):
-    """Open finding. The README allows frames of up to 64 bits, with the
+    """FV-13. The README allows frames of up to 64 bits, with the
     first 32 in one word and the others in the next. In a frame of 64 bits at
-    the nominal timing the 33rd bit reads 0."""
+    the nominal timing the 33rd bit read 0."""
     b = await controller(dut)
     bits = [1] * 64
     for bit in bits:
@@ -181,3 +181,19 @@ async def cross_wiegand_glitch(dut):
         await pulse(b, bit)
     await b.wait(27_000)
     assert await b.get(1, 3, 20_000) == words(good)
+
+
+# Added with the fix, by a session that had read the program.
+@cocotb.test()
+async def cross_wiegand_64_bits_fast(dut):
+    """FV-13 at the ends of the timing range: 64 random bits with 200 us
+    between them, in pulses of 100 us and of 20 us."""
+    r = rng('wiegand 64')
+    b = await controller(dut)
+    for width in (100, 20):
+        bits = [r.randrange(2) for _ in range(64)]
+        for bit in bits:
+            await pulse(b, bit, width, 200)
+        await b.wait(27_000)
+        got = await b.get(1, 3, 20_000)
+        assert got == words(bits), (width, [hex(w) for w in got])

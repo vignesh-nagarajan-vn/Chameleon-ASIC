@@ -34,19 +34,16 @@ ready:
     out x, 16
     st x, [ptr]
     st x, [base]
-    wait 0 pin 0 [1]          ; first start bit
-byte:                         ; 2 ticks into the start bit; bit 0 is sampled at 24
-    set x, 7
-    st x, [count]
-    mov osr, null
-    ld x, [t15]
-    mov tmo, x
-    ld x, [length]
-    add x, 1
+first:
+    wait 0 pin 0              ; first start bit
+    jmp begin
+byte:                         ; 10 ticks into the start bit; bit 0 is sampled at 24
     st x, [length]
     cmp x, 257
     jmp c, long
-    nop [7]
+    ld x, [t15]
+    mov tmo, x
+    nop [6]
 bit:                          ; 16 ticks
     mov x, pins
     and x, 1
@@ -85,9 +82,19 @@ wait_stop:
     nop [5]
 stop:
     jmp !pin 0, framing
+    jmp silent
+begin:                        ; 2 ticks into a start bit
+    set x, 7
+    st x, [count]
+    mov osr, null
+    ld x, [length]
+    add x, 1
+    jmp !pin 0, byte          ; still low in the middle: a start bit
+    ld x, [length]            ; else noise: wait on
+    jmp !x, first
 silent:                       ; 1.5 characters after the stop bit
     wait 0 pin 0 timeout
-    jmp !t, byte
+    jmp !t, begin
     ld x, [t35]               ; and on to 3.1, which leaves time to finish
     mov tmo, x
     ld x, [status]
@@ -95,7 +102,14 @@ silent:                       ; 1.5 characters after the stop bit
     or x, 8                   ; a byte before that breaks the 1.5 rule
     st x, [status]
     wait 0 pin 0 timeout
-    jmp !t, byte
+    jmp t, end
+    set x, 7                  ; as at begin
+    st x, [count]
+    mov osr, null
+    ld x, [length]
+    add x, 1
+    jmp !pin 0, byte          ; else noise, and no byte may follow now
+end:
     ld x, [before]            ; end of frame
     cmp y, 0                  ; data and CRC together leave 0
     jmp z, crc_good
