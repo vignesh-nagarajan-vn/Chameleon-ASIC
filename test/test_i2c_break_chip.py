@@ -6,6 +6,7 @@ decoder, so every claim about what a side saw comes from that side's wires.
 """
 
 import os
+import random
 
 import cocotb
 from cocotb.triggers import ClockCycles, FallingEdge, with_timeout
@@ -203,3 +204,96 @@ async def chip_i2c_break_step_and_remove(dut):
     got = await b.spi.read(host.engine_addr(E, host.RX_FIFO), level)
     assert [wirebreak.event(w) for w in got] == \
         [(DEV, True, 5, k, want[k]) for k in range(level)] and level == 2
+
+
+@cocotb.test()
+async def chip_i2c_break_random(dut):
+    """Random transfers with random breakpoints, stretching and bus speeds. A
+    predictor written from the README says where the bus must stop, with which
+    byte, and what each side must end up with. BLIND_SEED picks another run."""
+    rng = random.Random(int(os.environ.get('BLIND_SEED', '1')) * 1000 + 17)
+    b = await bench(dut)
+    regs, pointer, last = list(b.target.regs), 0, 0
+    slots = [None] * wirebreak.SLOTS
+    total = 0
+    for _ in range(9):
+        # Arm one slot at random, with registers the transfers will reach.
+        k = rng.randrange(4)
+        reg, index, is_read = rng.randrange(0x40, 0x48), rng.randrange(3), rng.random() < .5
+        slots[k] = rng.choice([None, ('one', reg, index, is_read), ('linear', reg, 0, is_read),
+                               ('linear', reg, 0, is_read), ('every', 0, 0, False)])
+        if slots[k] is None:
+            await b.arm(*wirebreak.empty(b.program, k))
+        elif slots[k][0] == 'every':
+            await b.arm(*wirebreak.every_byte(b.program, k))
+        else:
+            await b.arm(*wirebreak.breakpoint(b.program, k, DEV, reg, is_read, index,
+                                              linear=slots[k][0] == 'linear'))
+
+        def stops_at(device, reading, index):
+            for s in slots:
+                if s and (s[0] == 'every' or device == DEV and s[3] == reading and (
+                        (last, index) == s[1:3] if s[0] == 'one' else last + index == s[1])):
+                    return True
+            return False
+
+        ops, want_log, want_stops = [], [], []
+
+        def passing(device, reading, index, value):
+            """A byte goes by: the host may change it at a stop."""
+            if not stops_at(device, reading, index):
+                return value
+            new = rng.choice([value, rng.randrange(256)])
+            want_stops.append((device, reading, last, index, value, new))
+            return new
+
+        for _ in range(rng.randrange(1, 3)):
+            kind = rng.choice(['write', 'write', 'read', 'read', 'here', 'nobody'])
+            reg, n = rng.randrange(0x3E, 0x48), rng.randrange(1, 5)
+            if kind == 'write':
+                data = [rng.randrange(256) for _ in range(n)]
+                ops += write(reg, *data)
+                last = pointer = reg
+                want_log += [('write', v, True) for v in (DEV << 1, reg, *data)]
+                for i, v in enumerate(data):
+                    regs[pointer] = passing(DEV, False, i, v)
+                    pointer = pointer + 1 & 0xFF
+            elif kind == 'nobody':
+                data = [rng.randrange(256) for _ in range(n)]
+                ops += write(data[0], *data[1:], dev=0x22)
+                want_log += [('write', v, False) for v in (0x44, *data)]
+                for i, v in enumerate(data):
+                    passing(0x22, False, i, v)
+            else:
+                if kind == 'read':
+                    ops += read(reg, n)
+                    last = pointer = reg
+                    want_log += [('write', DEV << 1, True), ('write', reg, True)]
+                else:                          # no register: the device goes on
+                    ops += [('start',), *read(0, n)[4:]]
+                want_log.append(('write', DEV << 1 | 1, True))
+                for i in range(n):
+                    want_log.append(('read', passing(DEV, True, i, regs[pointer])))
+                    pointer = pointer + 1 & 0xFF
+        b.target.stretch = rng.choice([0, 0, 300, 900])
+        todo = list(want_stops)
+
+        async def on_hit(b):
+            assert todo, 'a stop too many'
+            device, reading, reg, index, value, new = todo.pop(0)
+            key = await b.peek('key')
+            assert (key >> 9 & 0x7F, bool(key >> 8 & 1), key & 0xFF, key >> 16) == \
+                (device, reading, reg, index), hex(key)
+            assert await b.peek('byte') == value
+            await ClockCycles(dut.clk, rng.randrange(400))
+            if new != value:
+                await b.poke('byte', new)
+
+        log, stops = await with_timeout(cocotb.start_soon(
+            b.run(ops, on_hit, half=rng.choice([40, 80, 200]))), 10, 'ms')
+        assert not todo, ('stops missed', todo)
+        assert log == want_log, (log, want_log)
+        assert b.target.regs == regs
+        total += stops
+    dut._log.info('%d stops', total)
+    assert total >= 3

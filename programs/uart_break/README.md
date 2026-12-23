@@ -35,7 +35,7 @@ written by the host while the line runs.
 
 | `serialbreak` call | Stops before |
 |---|---|
-| `pair(p, slot, before, byte)` | `byte`, if `before` was the byte before it. `pair(p, 0, 10, ord('r'))` is an r at the start of a line |
+| `pair(p, slot, before, byte)` | `byte`, if `before` was the byte before it, as the receiver got it. `pair(p, 0, 10, ord('r'))` is an r at the start of a line |
 | `value(p, slot, byte)` | `byte` |
 | `every_byte(p, slot)` | Every byte: a single step on the wire |
 | `empty(p, slot)` | Nothing |
@@ -61,6 +61,7 @@ its own clock.
 - 8N1 only. A break reaches the other side as a zero byte.
 
 Tests: [test_uart_break_chip.py](../../test/test_uart_break_chip.py) through
-the chip pins, with sigrok's `uart` decoder on both sides. One of them holds a
+the chip pins, with sigrok's `uart` decoder on both sides. A random test mixes
+breakpoints, edits, clock errors and flow control, and predicts every stop. One of them holds a
 serial line and an I2C bus at the same time and changes a byte on each. With
 two Linux machines and GDB: [demos/serial-break](../../demos/serial-break/README.md).

@@ -317,3 +317,65 @@ async def chip_uart_break_with_i2c_break(dut):
     await b.go(line)
     await with_timeout(cocotb.start_soon(b.quiet()), 5, 'ms')
     assert b.bytes_on(line, 'to receiver') == b'ls -rf /data\n'
+
+
+@cocotb.test()
+async def chip_uart_break_random(dut):
+    """Random bytes, breakpoints, edits of the queue, clock errors and a
+    receiver that says stop at random times. A predictor written from the
+    README says before which byte the line must stop and what arrives.
+    BLIND_SEED picks another run."""
+    rng = random.Random(int(os.environ.get('BLIND_SEED', '1')) * 1000 + 18)
+    b = await bench(dut, [Sender(BIT * rng.uniform(.98, 1.02), late=rng.choice([0, 16]))])
+    line, = b.lines
+    letters = [0x00, 0x0A, 0x55, 0x72, 0xFF]
+    data = [rng.choice(letters + [rng.randrange(256)]) for _ in range(90)]
+    slots = [None] * serialbreak.SLOTS
+
+    async def rearm(k):
+        p, a, c = line.program, rng.choice(letters), rng.choice(letters)
+        kind = rng.choice(['empty', 'value', 'pair', 'pair', 'every'])
+        slots[k] = {'empty': None, 'value': lambda before, byte: byte == a,
+                    'pair': lambda before, byte: (before, byte) == (a, c),
+                    'every': lambda before, byte: True}[kind]
+        await b.arm(line, *{'empty': lambda: serialbreak.empty(p, k),
+                            'value': lambda: serialbreak.value(p, k, a),
+                            'pair': lambda: serialbreak.pair(p, k, a, c),
+                            'every': lambda: serialbreak.every_byte(p, k)}[kind]())
+
+    async def receiver():
+        while True:
+            await ClockCycles(dut.clk, rng.randrange(1, int(60 * BIT)))
+            line.stop = int(rng.random() < .3)
+
+    for k in range(serialbreak.SLOTS):
+        await rearm(k)
+    cocotb.start_soon(receiver())
+    line.sender.data = list(data)
+    at, before, stops = 0, 0x0A, 0           # the first byte starts a line
+    while True:
+        while at < len(data) and not any(s and s(before, data[at]) for s in slots):
+            before, at = data[at], at + 1
+        if at == len(data):
+            break
+        await with_timeout(cocotb.start_soon(b.stop()), 20, 'ms')
+        stops += 1
+        await ClockCycles(dut.clk, rng.choice([0] * 9 + [int(60 * 10 * BIT)]))
+        assert await b.peek(line, 'key') == before << 8 | data[at], (at, before, data[at])
+        where = serialbreak.waiting(line.program, await b.peek(line, 'head'),
+                                    await b.peek(line, 'tail'))[:rng.choice([1, 2, 6])]
+        waiting = [(await b.spi.read(a))[0] for a in where]
+        assert waiting and waiting == data[at:at + len(waiting)], at
+        for k, a in enumerate(where):
+            if rng.random() < .15:
+                data[at + k] = rng.choice(letters)
+                await b.spi.write(a, [data[at + k]])
+        if rng.random() < .5:
+            await rearm(rng.randrange(serialbreak.SLOTS))
+        await b.go(line)
+        before, at = data[at], at + 1
+    await with_timeout(cocotb.start_soon(b.quiet(120)), 40, 'ms')
+    assert not b.frozen(), 'a stop too many'
+    assert b.bytes_on(line, 'to receiver') == bytes(data)
+    dut._log.info('%d stops', stops)
+    assert stops >= 5

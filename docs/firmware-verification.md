@@ -177,7 +177,7 @@ After the fixes, Linux enumerates the keyboard and reads its line as before. The
 - Both sessions are the same kind of model. They can still read a standard the same wrong way. FV-05 nearly was such a case.
 - RTL only. The new tests are skipped at gate level because of their length.
 - No jitter, noise or analog behavior beyond the pulses in FV-03, and no real devices.
-- Every program in `programs/` from before the opening of the sealed list and all 37 sealed ones have a second test. So does the firmware of the USB demo. The two breakpoint programs do not.
+- Every program in `programs/` from before the opening of the sealed list and all 37 sealed ones have a second test. So does the firmware of the USB demo. The two breakpoint programs do not. The session that wrote `uart_break` gave both a random test with a predictor. It passes with three seeds and fails on six programs damaged on purpose, one of them only in a directed test. That finds slips, but not a misread standard.
 
 ## Run It
 
