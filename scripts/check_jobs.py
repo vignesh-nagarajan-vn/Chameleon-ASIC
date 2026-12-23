@@ -45,6 +45,16 @@ SPLIT = ('test_crossbar_sweep_chip', 'test_eth10_chip', 'test_eth10_rx_chip',
          'test_cross_usb_keyboard_chip')
 
 
+INSTALL = 'The install lines are in docs/adding-a-protocol.md.'
+
+
+def need(*tools):
+    """Stop with a sentence, not a traceback, when a tool is missing."""
+    missing = [t for t in tools if not shutil.which(t)]
+    if missing:
+        sys.exit(f'check_jobs.py: not installed or not in PATH: {", ".join(missing)}. {INSTALL}')
+
+
 def modules():
     text = open(os.path.join(ROOT, 'test', 'Makefile')).read()
     return chip_modules.base(text) + chip_modules.blind(text) + chip_modules.cross()
@@ -140,15 +150,28 @@ def main():
     ap.add_argument('--jobs', type=int, default=os.cpu_count())
     ap.add_argument('--only', default='')
     args = ap.parse_args()
+    if not os.path.exists(os.path.join(ROOT, 'test', 'Makefile')):
+        sys.exit(f'check_jobs.py: run it from the top folder of the repository, not from {ROOT}')
+    if not args.no_ocaml and not shutil.which('sby'):
+        sys.exit('check_jobs.py: sby (SymbiYosys) is not in PATH. '
+                 'Without the OCaml and formal tools, add --no-ocaml')
     shutil.rmtree(OUT, ignore_errors=True)
     os.makedirs(OUT)
     # One compile of the chip, shared by every chip test module.
     todo = [j for j in jobs(not args.no_ocaml) if re.search(args.only, j['name'])]
+    if not todo:
+        sys.exit(f'check_jobs.py: no job matches {args.only!r}. A new chip test '
+                 'must be in COCOTB_TEST_MODULES in test/Makefile')
+    if any(j['name'] == 'lint' for j in todo):
+        need('verilator')
     if any(j['name'].startswith('chip:') for j in todo):
         build = os.path.join(OUT, 'rtl')
         cwd = os.path.join(ROOT, 'test')
-        subprocess.run(['make', '-s', 'SIM_BUILD=' + build, build + '/sim.vvp'],
-                       cwd=cwd, env=environ(cwd), check=True)
+        need('make', 'iverilog', 'cocotb-config')
+        if subprocess.run(['make', '-s', 'SIM_BUILD=' + build, build + '/sim.vvp'],
+                          cwd=cwd, env=environ(cwd)).returncode:
+            sys.exit('check_jobs.py: the chip simulation did not build, see the message '
+                     f'above. If it names libpython, install python3-dev. {INSTALL}')
     todo.sort(key=lambda j: next((i for i, name in enumerate(SLOW)
                                   if j['name'].startswith(name)), len(SLOW)))
     failed, chip, report = [], 0, []
@@ -172,7 +195,7 @@ def main():
         json.dump(sorted(report, key=lambda r: r['name']), f, indent=1)
     if failed:
         print('failed: ' + ' '.join(sorted(failed)))
-    return bool(failed) or not todo
+    return bool(failed)
 
 
 if __name__ == '__main__':
