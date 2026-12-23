@@ -89,7 +89,7 @@ UART, SPI and I2C in both roles, low-speed USB, CAN at up to 1 Mbit/s, 10BASE-T 
 | Timing at 60 MHz | Met in all corners: setup slack +0.897 ns, hold slack +0.092 ns ([CI run](https://github.com/vignesh-nagarajan-vn/Chameleon-ASIC/actions/runs/50992173614)) |
 | Layout | 0 routing DRC, LVS and antenna errors. Tiny Tapeout precheck passes. Open warnings: 32 slew, 7 capacitance, 5 fanout, 23 Magic overlaps at the SRAM |
 | Routed netlist | Proved equivalent to the RTL. Passes 115 of 115 chip tests, and 73 of 73 with slow-corner delays ([netlist checks](docs/netlist-checks.md)) |
-| Chip tests | 311 of 311 through the pins. They reach every line of the RTL |
+| Chip tests | 311 of 311 through the pins on every push, about 470 in the full check. They reach every line of the RTL |
 | Engine core against the model | 30.7 million random clocks, every output compared, no mismatch |
 | Formal | 45 SymbiYosys tasks: 16 unbounded proofs, 24 bounded checks, 5 covers ([formal](formal)) |
 | Mutation testing | [Engine core](docs/mutation-core.md): 148 of 150 sampled changes caught, the other 2 have no effect. [Rest of the chip](docs/mutation-chip.md): 522 of 527 caught by tests, all 527 by proof |

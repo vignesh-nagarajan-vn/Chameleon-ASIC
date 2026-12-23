@@ -94,7 +94,7 @@ The first judging criterion is flexibility. It is easy to claim and hard to chec
 
 **37 of 37 passed, and then a second reader found 15 faults.** To pass, a protocol needs a program, a chip test at RTL and at gate level, a sigrok decode of the chip's pins, and a check that must fail. A script applies these rules and writes the table in [prereg.md](prereg.md). Later, other sessions tested all 37 again without opening the firmware. Their 143 tests found 15 faults that the pass rules had missed ([firmware-verification.md](firmware-verification.md), FV-12 to FV-26). In one, the receiver fell behind a sender whose clock was 1.8 % fast, and lost the frame after two bytes. The first test had only sent frames of two bytes. All 15 are fixed, and the changed programs were scored again.
 
-So "passed" means what the rules say and no more. The judge is a sigrok decoder, and a decoder can be more tolerant than a standard. Only 10 of the 37 were written with the standard or the maker's document open. Many slow protocols were tested faster than their real rate.
+So "passed" means what the rules say and no more. The judge is a sigrok decoder, and a decoder can be more tolerant than a standard. Only 10 of the 37 were written with the standard or the maker's document open, 6 more from articles and extracts, and 21 from general knowledge. Many slow protocols were tested faster than their real rate.
 
 The list runs from infrared remotes and RFID tags to LIN, DALI, the SD card command line, HDMI-CEC and USB Power Delivery. Together their programs take 4,009 instruction words. The largest protocol takes 313 of the 1,024 words, the smallest 37.
 
@@ -108,7 +108,7 @@ A register setting got around it. A lane has an idle length. After that much qui
 
 ## 3. Judged by Software I Did Not Write
 
-The author's own tests share the author's mistakes. The best evidence is a real implementation at the other end that was never told about the chip. Section 1 has two such tests. There are three more, and all five run [on GitHub](https://github.com/vignesh-nagarajan-vn/Chameleon-ASIC/actions/workflows/demos.yaml) from a clean machine whenever the RTL, the firmware or the demos change.
+The author's own tests share the author's mistakes. The best evidence is a real implementation at the other end that was never told about the chip. Section 1 has three such tests. There are three more, and all six run [on GitHub](https://github.com/vignesh-nagarajan-vn/Chameleon-ASIC/actions/workflows/demos.yaml) from a clean machine whenever the RTL, the firmware or the demos change.
 
 ![Three of the end-to-end demos: Linux with QEMU and a usbredir bridge to the simulated chip, GDB with OpenOCD through Chameleon's JTAG to a Hazard3 RISC-V core, and the Linux network stack through a TAP device to the chip's 10BASE-T pins](images/judges.svg)
 
@@ -153,7 +153,7 @@ What I trust most is that each kind of check caught something that the others ha
 
 | Check | Size |
 |---|---|
-| RTL against the model, every output on every clock | 30.7 million clocks over 24 seeds, no mismatch; new seeds every night |
+| RTL against the model, every output on every clock | 30.7 million clocks in 48 runs (24 seeds, two levels), no mismatch; new seeds every night |
 | Formal | 45 tasks: 16 proofs for all time, 24 bounded checks, 5 covers |
 | Chip tests through the pins | About 470, reaching every line of the RTL. A second reader wrote about 220 of them |
 | Would the tests notice a fault? | All 527 operators outside the engine core changed: 522 caught by tests, and all 527 by the proof |
