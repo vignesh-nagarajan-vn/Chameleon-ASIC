@@ -6,7 +6,7 @@ source "$(dirname "${BASH_SOURCE[0]}")/env.sh"
 
 if ! command -v dune > /dev/null; then
   echo "scripts/gen.sh: dune (OCaml) is not installed. Only a change in hw/ needs it." >&2
-  echo "For the checks without OCaml: CHAMELEON_NO_OCAML=1 scripts/check.sh" >&2
+  echo "For the checks without OCaml: CHAMELEON_NO_OCAML=1 bash scripts/check.sh" >&2
   exit 1
 fi
 

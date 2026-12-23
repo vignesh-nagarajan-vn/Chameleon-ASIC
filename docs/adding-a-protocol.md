@@ -21,7 +21,7 @@ The path of the clone must have no spaces. The last command takes under a minute
 
 ## 2. Write the program
 
-The example reads an HX711, a converter for load cells with two wires. The sensor pulls DOUT low when a result is ready. The chip sends clock pulses on SCK, and the sensor puts out one bit after each rising edge, highest bit first. After 24 bits, a 25th pulse starts the next conversion. SCK must be high for 0.2 to 50 us and low for at least 0.2 us.
+The example reads an HX711 ([datasheet](https://wmsc.lcsc.com/wmsc/upload/file/pdf/v2/lcsc/Avia-Semicon-Xiamen-HX711_C43656.pdf)), a converter for load cells with two wires. The sensor pulls DOUT low when a result is ready. The chip sends clock pulses on SCK, and the sensor puts out one bit after each rising edge, highest bit first. After 24 bits, a 25th pulse starts the next conversion. SCK must be high for 0.2 to 50 us and low for at least 0.2 us.
 
 ```bash
 mkdir programs/hx711
@@ -257,10 +257,18 @@ Reads an HX711 load cell converter, channel A, gain 128.
 END
 python3 scripts/evidence.py          # two generated pages count the programs and tests
 python3 scripts/lane_matrix.py
-python3 scripts/check_jobs.py --no-ocaml
+python3 scripts/check_jobs.py --no-ocaml --only 'hx711|lint|evidence|blind|pytest'
 ```
 
-The last command runs everything that needs no OCaml: lint, all chip tests and the Python tests. FULLTIME While you work, `--only` is enough. `CHAMELEON_NO_OCAML=1 scripts/check.sh` runs the same jobs. Without that variable `check.sh` also needs OCaml and SymbiYosys, and it checks the Verilog against its source. A new program does not change that part.
+The last command must say `5 of 5 jobs passed`. It takes about a minute, and covers all that a new program and its test can break.
+
+The full check also runs the tests of every other protocol. That is more than four hours of processor time, so well over an hour on four cores:
+
+```bash
+CHAMELEON_NO_OCAML=1 bash scripts/check.sh
+```
+
+Without `CHAMELEON_NO_OCAML=1` it also needs OCaml and SymbiYosys, to compare the Verilog with its source and to run the proofs. You need that only for a change in `hw/`.
 
 To remove the example:
 
@@ -286,7 +294,8 @@ Then, in the test:
 - set `PROGRAM` to your file;
 - replace `skip=True` with `skip=oracle is None`, or drop it if you do not use sigrok;
 - rename the tests. Their names must start with `chip_`;
-- write the checks and the negative test.
+- write the checks and the negative test. As copied, the first test passes without checking a value, and the negative one fails until you write it;
+- run it, make it fail once and finish as in steps 4 to 6, with your name in place of `hx711`.
 
 The template's README is about a list of protocols that was sealed before the chip was final. Ignore its steps and write your own README.
 
@@ -351,7 +360,7 @@ Test what happens around a frame too. The PS/2 program passed its first test and
 - **The RX word is 0:** an empty RX FIFO also reads 0. Look at `FIFO_STATUS` first, as the example does.
 - **Words are missing on the way out:** a write to a full TX FIFO is dropped. It holds 2 words.
 - **All bits are there, in the wrong order:** see `out_right`, `in_right` and the word size above.
-- **The full check says a page is stale:** run the two scripts of step 6 again.
+- **A check says that a page is stale:** run the two scripts of step 6 again.
 
 ## Where the limits are
 
