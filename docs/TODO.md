@@ -39,7 +39,8 @@ Then build:
 - [x] A gate-level run: 4 of 4 tests pass on the routed netlist ([run 51270137110](https://github.com/vignesh-nagarajan-vn/Chameleon-ASIC/actions/runs/51270137110)).
 - [ ] Tests by a second session that has not opened the program.
 - [x] CI job, README, explainer, decision log entry.
-- [ ] A row in `docs/evidence.md` from the CI run (`scripts/evidence.py`), and a recording for the video.
+- [x] A row in `docs/evidence.md` from the CI run.
+- [ ] A recording for the video.
 - [ ] Stretch goal: the same on SWD (WAIT) or USB (NAK).
 
 **Fallback if the spike fails:** lead with sniff and rewrite in transit, extended to a bus with a checksum that the chip repairs on the fly.
@@ -72,13 +73,13 @@ Done in a first version on Dec 22: about 3,500 words (was 6,800), 6 figures (was
 
 ## 5. Website
 
-Covers the playground, the figures page and the blog post. The visual review was not finished, so start with screenshots of all three on desktop and phone.
+Covers the playground, the figures page and the blog post. The playground was rebuilt on Dec 22 and 23: it opens with a recorded breakpoint run, drawn from the chip's pins, and has one plain theme. The blog post is not touched yet.
 
-- [ ] One theme for all pages: an instrument for looking at wires. Waveforms are the main visual element.
-- [ ] Hero: an animated bus that runs, hits a breakpoint, freezes, changes a value and continues. Use recorded chip data, not a drawing.
+- [ ] One theme for all pages (done for the playground, the figures page only in its colors): an instrument for looking at wires. Waveforms are the main visual element.
+- [x] Hero: an animated bus that runs, hits a breakpoint, freezes, changes a value and continues. Use recorded chip data, not a drawing.
 - [ ] Let the visitor set the breakpoint and edit the byte, on the Hardcaml chip in the browser. Runs take seconds today, so check the speed first.
-- [ ] Remove the generic look: fewer cards, badges and gradients; careful type, one accent color, real data.
-- [ ] Animation only where it explains something. Respect reduced-motion settings.
+- [x] Remove the generic look: fewer cards, badges and gradients; careful type, one accent color, real data.
+- [x] Animation only where it explains something. Respect reduced-motion settings.
 - [ ] Clean and precise, for hardware engineers. Do not copy Jane Street's logo or branding.
 - [ ] Check phone layout, keyboard use, contrast and load time.
 - [ ] Rebuild the post from the final `docs/writeup.md` (`scripts/build_blog.py` in the site repository). Update its title and date.

@@ -136,7 +136,7 @@ def fetch():
             'pings': [[int(n) for n in m] for m in re.findall(
                 r'^(\d+) packets transmitted, (\d+) received', h4, re.M)],
             'wire_checks': [len(re.findall(rf'^{w} ', h5, re.M)) for w in ('ok  ', 'FAIL')],
-            'wire_kernel': re.search(r'^linux: Linux (\S+)', h5, re.M)[1],
+            'wire_kernel': re.search(r'^linux: Linux ([^\s,]+)', h5, re.M)[1],
             'wire_temps': [int(t) // 1000 for t in re.findall(
                 r'temp1_input = (\d+)', h5)]}
         break
