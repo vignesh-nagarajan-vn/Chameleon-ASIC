@@ -939,6 +939,12 @@ What Claude Code cannot do: test real silicon or physical boards, make the judgm
 
 ## 16. Status
 
+**Every sealed program has a second reader, 2026-12-23, late morning.** No change to `hw/` or `src/`.
+
+- **The last nine sealed programs were tested again** by a session that had not opened them: 44 tests in nine modules, 149 second tests in all. `mdio`, `sdq`, `swim` and `dali` are clean. Five others had one fault each, FV-22 to FV-26, all fixed ([findings](firmware-verification.md)). The changed programs are scored again before the count is stated ([prereg.md](prereg.md) section 6).
+- **The digital bench has one command.** `scripts/bench.py` lists the eight setups, runs them and keeps a record of each run. [bench.md](bench.md) has the wiring, says who wrote each part, and what a simulation does not show.
+- **`check` was red from `391910d` to `33ceae3`:** the lane matrix figure had not been redrawn after `uart_break`. The rest of those runs passed. Fixed in `6099c39`.
+
 **Breakpoints on a serial line, scores renewed, 2026-12-23, morning.** No change to `hw/` or `src/`.
 
 - **All 37 sealed protocols pass again** at RTL and gate level, with the ten faults fixed ([prereg.md](prereg.md) section 6, runs 51311389172 and 51311391604).

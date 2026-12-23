@@ -77,7 +77,7 @@ n2:
 send:
     nop                         side 2
 
-    nop                         side 3
+    jmp !pin 0, reset           side 3
 nibble:
     out pins, 4                 side 1      ; AUDSYNC low with the nibble
     jmp txe, next               side 0
@@ -95,14 +95,14 @@ next:
     jmp y--, more               side 0
 
     jmp sent                    side 1
-more:
-    jmp nibble                  side 1
 cut:
     nop                         side 1
     set pins, 0x3C, 0x0C        side 3
     jmp take                    side 2
 stay:
     jmp idle                    side 2
+more:
+    jmp pin 0, nibble           side 1      ; AUDRST low ends an address too
 reset:
     set pins, 0x3C, 0x0C        side 3
     nop                         side 2 [1]

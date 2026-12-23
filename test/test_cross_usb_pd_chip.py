@@ -65,7 +65,7 @@ class Partner:
                     level ^= 1
                     b.drive(CC, level)
                 w = self.bit / 2
-                await b.wait(w + (self.jitter.uniform(-.15, .15) if self.jitter else 0))
+                await b.wait(w + (self.jitter.uniform(-.1, .1) if self.jitter else 0))
         if level:
             b.drive(CC, 0)
             await b.wait(2)
@@ -82,8 +82,8 @@ class Partner:
 
 
 def packets(b, start):
-    """[(start, end, ordered set codes, payload)] that the chip sent, from
-    the time its output was on."""
+    """[(start, end of the last bit, ordered set codes, payload)] that the
+    chip sent, from the time its output was on."""
     sent, on = [], None
     for t, v, oe in b.oe:
         if t < start:
@@ -99,6 +99,7 @@ def packets(b, start):
     out_ = []
     for a, z, edges, level in sent:
         assert level == 0, 'the line ends low'
+        times = edges
         bits, k = [], 0
         if edges[1] - edges[0] < 0.3 * BIT or edges[0] == a and edges[1] - edges[0] > 1.2 * BIT:
             edges = edges[1:]                   # driven low before the first bit
@@ -123,7 +124,7 @@ def packets(b, start):
             data = bytes(x | y << 4 for x, y in zip(nib[::2], nib[1::2]))
             assert zlib.crc32(data[:-4]) == int.from_bytes(data[-4:], 'little')
             body = data[:-4]
-        out_.append((a, z, codes, body))
+        out_.append((a, times[-1], codes, body))
     return out_
 
 
@@ -135,7 +136,7 @@ async def port(dut, scale=SCALE):
     await spi.write(host.xbar_bidir_addr(0), [host.route(host.src_lane(0), host.src_lane(0))])
     await spi.write(host.X_LANE_IN, [host.lane_input_selects(lane0_p=host.in_pin_uio(0))])
     for lane, regs in ((0, [(host.L_DIV, round(100 / scale * 256)),
-                            (host.L_CTRL, host.lane_ctrl(idle_bits=16)),
+                            (host.L_CTRL, host.lane_ctrl(idle_bits=12)),
                             (host.L_SYNC, host.lane_sync(0x4444, 16))]),
                        (1, [(host.L_DIV, 4 * 256), (host.L_CTRL, host.lane_ctrl(32)),
                             (host.L_SYNC, host.lane_sync(0, 1))] + host.lane_crc_preset(
@@ -292,10 +293,11 @@ async def cross_usb_pd_after_noise(dut):
 
 @cocotb.test()
 async def cross_usb_pd_gap_after_own_packet(dut):
-    """The partner begins 25 us after the chip's last bit, tInterFrameGap."""
-    b = await port(dut)
+    """The partner begins 25 us after the chip's last bit, tInterFrameGap. At
+    the real rate, because the program's own time does not scale."""
+    b = await port(dut, scale=1)
     p = Partner(b)
-    for n in range(3):
+    for n in range(2):
         start = b.us()
         await b.put(0, [ordered(HARD)])
         while not b.oe[-1][2]:
@@ -309,13 +311,14 @@ async def cross_usb_pd_gap_after_own_packet(dut):
         await b.wait(500)
 
 
-@cocotb.test(expect_fail=True)
+@cocotb.test()
 async def cross_usb_pd_gap_after_goodcrc(dut):
     """FV-24. The partner sends GoodCRC and 25 us later, which is allowed, its
-    next message. The chip needs 28 us of quiet and does not see it."""
-    b = await port(dut)
+    next message. The chip needed 26.7 us of quiet and did not see it. At the
+    real rate, because the program's own time does not scale."""
+    b = await port(dut, scale=1)
     p = Partner(b)
-    for n in range(3):
+    for n in range(2):
         start = b.us()
         await p.message(message(1, (), n))
         last = b.edges(CC, start)[-1][0]

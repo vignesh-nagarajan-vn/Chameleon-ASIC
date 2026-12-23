@@ -140,10 +140,10 @@ async def cross_aud_reset(dut):
     await reset_within_address(dut, 2.7)
 
 
-@cocotb.test(expect_fail=True)
+@cocotb.test()
 async def cross_aud_reset_stops_output(dut):
     """FV-22. Section 20.2.1: when AUDRST goes low, the AUD enters the reset
-    state. The program sends the rest of the address first."""
+    state. The program sent the rest of the address first."""
     late = await reset_within_address(dut, 5.4)
     assert late < 0.54, 'the address went on for %.2f us' % late
 

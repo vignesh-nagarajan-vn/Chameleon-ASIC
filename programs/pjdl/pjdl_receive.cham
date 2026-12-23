@@ -7,6 +7,8 @@
 ;   0x203 follows 0x201 if the sender gave up first.
 ; TX word: the response byte (6 is PJON's ACK), at any time after the first
 ; byte of its frame. The next frame drops an answer that came too late.
+; From pad to pad the loop takes 178 ticks or more. A byte has 184, and 180.3
+; when its pad and its nonet are both as short as the specification allows.
 ; Config: OUT_RIGHT = 1, IN_RIGHT = 1, OUT_BASE = 0, IN_BASE = 0.
 .program pjdl_receive
     set pins, 1, 0
@@ -30,11 +32,11 @@ init:                           ; two more pads
     jmp t, hunt
     wait 0 pin 0 timeout
     jmp !t, hunt1
-    set x, 15
+    set x, 19
     mov tmo, x
     wait 0 pin 0 timeout        ; not longer than the tolerance
     jmp t, hunt
-    set x, 30
+    set x, 26
     mov tmo, x
     jmp y--, init
     pull noblock                ; an answer to an older frame is dropped
@@ -47,11 +49,11 @@ byte:
     jmp t, end                  ; low for 2 data bits: the frame is over
     wait 0 pin 0 timeout
     jmp !t, short
-    set x, 15
+    set x, 19
     mov tmo, x
     wait 0 pin 0 timeout        ; synchronize to this edge
     jmp t, lost
-    set x, 30
+    set x, 26
     mov tmo, x
     set y, 6
     nop [2]

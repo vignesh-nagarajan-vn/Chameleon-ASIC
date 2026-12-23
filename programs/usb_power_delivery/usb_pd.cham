@@ -23,7 +23,11 @@ listen:
 poll:
     jmp lane 3, receive       ; preamble seen
     jmp txe, poll
-    jmp !lane 5, poll         ; line quiet for the inter-frame gap
+    jmp !lane 5, poll         ; line quiet for 20 us
+    set x, 90
+    mov tmo, x
+    wait 0 lane 5 timeout     ; and 6 us more: the inter-frame gap is 25
+    jmp !t, poll              ; the partner was first
     pull block
     st osr, [set]
     out x, 10
@@ -230,7 +234,9 @@ rx_objects:
     st osr, [set]
     ld x, [answer_at]
     st x, [pointer]
-    wait 1 lane 5             ; inter-frame gap
+    wait 1 lane 5             ; inter-frame gap: 20 us and 6 more
+    set x, 90
+    wait ticks
     jmp send
 another:
     st y, [count]
@@ -254,7 +260,7 @@ bad:
 report:
     call tell
 quiet:
-    wait 1 lane 5
+    wait 1 lane 5             ; less than the gap a partner has to keep
 .wrap
 
 tell:                         ; RX FIFO word with status X

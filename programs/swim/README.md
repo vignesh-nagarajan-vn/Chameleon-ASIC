@@ -55,6 +55,11 @@ answer without any gap. They measure every low pulse and bit period. sigrok
 must read each command, count, address and byte. The negative controls are a
 frame refused too often, a silent target, and one bit changed on the line.
 
+A session that had not read the program tested it again in
+[test_cross_swim_chip.py](../../test/test_cross_swim_chip.py): a refusal at every
+frame of a write, spoiled parity in a read, a target that goes silent, and both
+speeds with the target's clock 5 % off. It found no fault.
+
 ISA features used: `LD` and `ST` for variables, event flags for modes, timed
 edge waits, open drain through `OUT pindirs`.
 

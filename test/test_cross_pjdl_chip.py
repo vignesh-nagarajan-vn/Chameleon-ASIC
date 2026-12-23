@@ -49,9 +49,8 @@ class Node:
         self.b.drive(BUS, 0)
 
     async def frame(self, data, preamble=0):
-        if preamble:
+        if preamble:                            # it runs into the first pad
             await self.level(1, preamble)
-            await self.level(0, self.bit)
         for _ in range(3):
             await self.sync()
         for d in data:
@@ -215,7 +214,7 @@ async def tolerance(dut, cases):
         got = []
 
         async def collect():
-            got.extend(await b.get(1, 5, 6000))
+            got.extend(await b.get(1, 5, 6000 + preamble))
         task = cocotb.start_soon(collect())
         await n.frame(data, preamble)
         await task
@@ -231,10 +230,10 @@ async def cross_pjdl_receive_tolerance(dut):
                           (-2.5, 9.5, 0), (0, 0, 6500), (0, 0, 0)))
 
 
-@cocotb.test(expect_fail=True)
+@cocotb.test()
 async def cross_pjdl_receive_both_short(dut):
     """FV-25. Pads near the lower limit, with nonets at the nominal length and
-    near the lower limit too: a sender whose clock is fast. The receiver ends
+    near the lower limit too: a sender whose clock is fast. The receiver ended
     some of the frames after one or two bytes."""
     await tolerance(dut, ((-2.5, 0, 0), (-2.5, -2.5, 0)) * 3)
 
@@ -328,3 +327,21 @@ async def cross_pjdl_receive_answers(dut):
         while await b.rx_level(1):
             assert await b.get(1, 1) == [END], 'after the answer'
     assert b.fights == 0
+
+
+@cocotb.test()
+async def cross_pjdl_receive_fast_sender(dut):
+    """FV-25 in a long frame: a clock 1.8 % fast, 16 bytes. The receiver took 182
+    ticks a byte, so it fell behind a little with each one."""
+    r = rng('pjdl fast')
+    b = await bench(dut, 1, 'pjdl_receive.cham', 4)
+    await b.start(1)
+    await b.wait(400)
+    data, got = [r.randrange(256) for _ in range(16)], []
+
+    async def collect():
+        got.extend(await b.get(1, len(data) + 1, 9000))
+    task = cocotb.start_soon(collect())
+    await Node(b, 4, scale=1 / 1.018).frame(data)
+    await task
+    assert got == data + [END], [hex(g) for g in got]

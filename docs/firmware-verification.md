@@ -123,16 +123,41 @@ All ten were fixed on the same night by another session, which could read the pr
 
 The fixing session added five tests to these modules: the second test in the rows of FV-13, FV-14, FV-16 and FV-21, and `cross_lin_header_cut_after_sync`, which guards the code changed for FV-15 and passed before too. These five are not independent, because their author had read the programs. The other four fail on the old programs. Two cases were tried once and are not in the modules: a Modbus frame over the length limit (with the limit lowered to 8 bytes) and TDM frames of one word.
 
-Not tested, but seen while reading: `usb_power_delivery` waits for 26.7 us of quiet before a packet, and the shortest legal gap is said to be 25 us. `lin` gives no word for a response that a new header cuts short. The `wiegand` controller takes a line held low for 8 ms as a normal bit.
+Not tested, but seen while reading: `lin` gives no word for a response that a new header cuts short. The `wiegand` controller takes a line held low for 8 ms as a normal bit.
 
-28 of the 37 have such a test: every number except 1, 3, 12, 20, 24, 28, 32, 34 and 36. For numbers 5, 6, 10, 13, 18, 21, 26, 30 and 37 the tester opened a standard, a data sheet or a published description. The others rest on the README, search extracts and general knowledge, which is weaker. `sle44xx` is the weakest. All ran at RTL with one seed.
+This round reached 28 of the 37: every number except 1, 3, 12, 20, 24, 28, 32, 34 and 36, which are the fourth round. For numbers 5, 6, 10, 13, 18, 21, 26, 30 and 37 the tester opened a standard, a data sheet or a published description. The others rest on the README, search extracts and general knowledge, which is weaker. `sle44xx` is the weakest. All ran at RTL with one seed.
+
+## Fourth Round: the Last Nine
+
+On 2026-12-23 a session that had opened none of the nine remaining programs, nor their first tests, wrote 43 tests for them (`3715b91` holds the tests from before it read the firmware). For `aud` and `sda2506` it had the manual and the data sheet the programs were written from, for `pjdl` the published specification. The other six rest on the READMEs and general knowledge.
+
+Four programs came out clean: `mdio`, `sdq`, `swim` and `dali`. Five had one fault each. The same session then read those five programs and fixed them. The table describes them as they were found. Each test in it fails on the old program and passes on the new one.
+
+| # | List | What happens | Against | Test | State |
+|---|---|---|---|---|---|
+| FV-22 | 36 `aud`, target | When AUDRST goes low, the address that is going out runs to its end, up to 2.2 us | SH7058 manual Rev. 3.0, 20.2.1: a low AUDRST resets the AUD | `cross_aud_reset_stops_output` | Fixed: the loop looks at AUDRST in every cycle |
+| FV-23 | 3 `qi`, sender | The last bit of the preamble is 525 us long | 2 kbit/s with 4 %: 480 to 520 us. From general knowledge | `cross_qi_send_clock` | Fixed: 500 us |
+| FV-24 | 34 `usb_power_delivery` | A message that begins 25 us after a GoodCRC is not heard, because the port waits for 26.7 us of quiet | tInterFrameGap is 25 us or more. From general knowledge | `cross_usb_pd_gap_after_goodcrc` | Fixed: it listens after 20 us, and still sends after 26 |
+| FV-25 | 28 `pjdl`, receiver | A sender 1.8 % fast loses its frame after two bytes. The loop needs 182 ticks from pad to pad and a byte has 184, so it falls behind with each byte | PJDL v5.0, table of tolerances: pad and nonet may each be 3 us short in mode 4, together 2 % of a byte | `cross_pjdl_receive_both_short`, `cross_pjdl_receive_fast_sender` | Fixed: the loop needs 178 ticks |
+| FV-26 | 1 `sda2506` | D is held for one tick after the clock falls. The tick is 2.5 us on average, but every other one is 2.47 us | Data sheet of 06.94, page 21: data hold 2.5 us or more | `cross_sda2506_real_rate` | Fixed: the README's divider is now 40.0, a tick of 2.67 us |
+
+FV-25 is the one that would have hurt in use, and the first test could not see it: its frames were too short for the error to add up.
+
+`cross_pjdl_receive_fast_sender` was written after the program was read. The other 43 were not. Several of them were wrong at first, and the program was right:
+
+- The model of the EEPROM answered 5 us after the clock. The data sheet says 2.5.
+- The Qi clock test failed for a reason of its own, a dropped edge, while it was marked `expect_fail`. The 525 us had been measured by a separate probe. **A test that is expected to fail can fail for the wrong reason**, so all five were run again on the old programs and the reason was read.
+- The host of the PJDL bench was too slow at 16 times the real rate, and the FIFO ran over.
+- One jitter value for USB PD was larger than the clock recovery takes at four times the rate, and had no source.
+
+What each of the four clean programs was put through is in its README. All ran at RTL with at least two values of `BLIND_SEED`.
 
 ## What This Does Not Show
 
 - Both sessions are the same kind of model. They can still read a standard the same wrong way. FV-05 nearly was such a case.
 - RTL only. The new tests are skipped at gate level because of their length.
 - No jitter, noise or analog behavior beyond the pulses in FV-03, and no real devices.
-- Every program from before the opening of the sealed list has a second test. Of the sealed programs, those in the third round do. The firmware of the USB demo (`demos/usb/firmware/`) has none; there Linux is the judge.
+- Every program in `programs/` from before the opening of the sealed list and all 37 sealed ones have a second test. The two breakpoint programs do not. The firmware of the USB demo (`demos/usb/firmware/`) has none; there Linux is the judge.
 
 ## Run It
 

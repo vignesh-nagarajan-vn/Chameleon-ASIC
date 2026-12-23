@@ -104,7 +104,7 @@ An empty row is a program that uses no lane: the engine does all the work.
 | [usb_ls](../programs/usb_ls/) | `usb_ls_packets` | 0 | TX | NRZI | yes | 6 ones | 5, 16 | A, B |  |  | SE0, idle |  |  |
 | [usb_ls](../programs/usb_ls/) | `usb_ls_rx` | 1 | RX | NRZI | yes | 6 ones | 16 | A | tracks | 8 bits |  | yes |  |
 | [usb_ls](../programs/usb_ls/) | `usb_ls_tx` | 0 | TX | NRZI | yes | 6 ones | 16 | A |  |  | SE0, idle |  |  |
-| [usb_power_delivery](../programs/usb_power_delivery/) | `usb_pd` | 0, 1 | RX, TX | NRZ, NRZI |  |  | 32 | A | tracks | 1 bits, 16 bits | active, idle | yes | 16 bits, status |
+| [usb_power_delivery](../programs/usb_power_delivery/) | `usb_pd` | 0, 1 | RX, TX | NRZ, NRZI |  |  | 32 | A | tracks | 1 bits, 16 bits | active, idle | yes | 12 bits, status |
 | [wiegand](../programs/wiegand/) | `wiegand_controller` |  |  |  |  |  |  |  |  |  |  |  |  |
 | [wiegand](../programs/wiegand/) | `wiegand_reader` |  |  |  |  |  |  |  |  |  |  |  |  |
 | [ws2812](../programs/ws2812/) | `ws2812` |  |  |  |  |  |  |  |  |  |  |  |  |

@@ -82,11 +82,11 @@ The first judging criterion is flexibility. It is easy to claim and hard to chec
 
 ![The sealed list: 37 of 37 protocols passed, in list order](images/sealed.svg)
 
-**37 of 37 passed, and then a second reader found 10 faults.** To pass, a protocol needs a program, a chip test at RTL and at gate level, a sigrok decode of the chip's pins, and a check that must fail. A script applies these rules and writes the table in [prereg.md](prereg.md). Later, other sessions tested 28 of the 37 again without opening the firmware. Their 100 tests found 10 faults that the pass rules had missed ([firmware-verification.md](firmware-verification.md), FV-12 to FV-21). All ten are fixed, and the eight changed programs were scored again.
+**37 of 37 passed, and then a second reader found 15 faults.** To pass, a protocol needs a program, a chip test at RTL and at gate level, a sigrok decode of the chip's pins, and a check that must fail. A script applies these rules and writes the table in [prereg.md](prereg.md). Later, other sessions tested all 37 again without opening the firmware. Their 143 tests found 15 faults that the pass rules had missed ([firmware-verification.md](firmware-verification.md), FV-12 to FV-26). In one, the receiver fell behind a sender whose clock was 1.8 % fast, and lost the frame after two bytes. The first test had only sent frames of two bytes. All 15 are fixed, and the changed programs were scored again.
 
 So "passed" means what the rules say and no more. The judge is a sigrok decoder, and a decoder can be more tolerant than a standard. Only 10 of the 37 were written with the standard or the maker's document open. Many slow protocols were tested faster than their real rate.
 
-The list runs from infrared remotes and RFID tags to LIN, DALI, the SD card command line, HDMI-CEC and USB Power Delivery. Together the 68 programs take 4,003 instruction words. The largest protocol takes 307 of the 1,024 words, the smallest 37.
+The list runs from infrared remotes and RFID tags to LIN, DALI, the SD card command line, HDMI-CEC and USB Power Delivery. Together their programs take 4,009 instruction words. The largest protocol takes 313 of the 1,024 words, the smallest 37.
 
 The protocols outside the list, with their roles, sizes, speeds and judges, are in [protocols.md](protocols.md). One chip test runs four of them at once, on four engines and both lanes.
 
@@ -123,7 +123,7 @@ $ ping -c 2 192.168.0.3                    # nobody is there
 
 The host loads two programs and then leaves the bus alone. One engine receives a frame into program memory and turns the request into its answer in place. Another sends it from the same buffer. The kernel checks every checksum.
 
-Each demo has a bridge between the simulated pins and the outside program, and the bridges are mine. They move bits and edges, and their READMEs say what they add. Below the system level, sigrok decodes the pins in most chip tests, and many tests include a corrupted frame that the decoder must reject.
+Each demo has a bridge between the simulated pins and the outside program, and the bridges are mine. They move bits and edges. [The digital bench](bench.md) lists every part, who wrote it, and what a simulation cannot show. Below the system level, sigrok decodes the pins in most chip tests, and many tests include a corrupted frame that the decoder must reject.
 
 ## 4. Agents That Check Each Other
 
@@ -221,7 +221,7 @@ Each subsystem has a plain-language [explainer](explainers/), which I used to ch
 
 - **No silicon.** Nothing here has run on real hardware or met a real device. A [self-test for the demo board](../bringup/README.md) is ready for the day the chip arrives.
 - **Functional, not compliant.** USB and Ethernet have had no electrical testing. 10BASE-T receive takes less jitter than the standard asks for.
-- **Unread programs.** 9 of the 37 sealed-list programs have had no second reader. The other 28 had 10 faults, since fixed, so expect a few more.
+- **Tests from memory.** Most second tests of the sealed list rest on general knowledge of a protocol, because the standard was not at hand. They found 15 faults in 37 programs, so expect a few more.
 - **The same kind of model on both sides.** The agents are kept apart, but they can misread a sentence in the same way. That is why the outside judges matter.
 - **Bounded checks.** 24 of the 45 formal tasks say nothing past their depth.
 

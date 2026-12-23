@@ -26,7 +26,7 @@ For an agent session that starts with no memory of this project. Written 2026-12
 
 ### 1. After a change to a sealed-list program: score it again
 
-Nothing is open here on 2026-12-23: all 37 pass with the fixes in. The ten faults found after the scoring (FV-12 to FV-21 in [firmware-verification.md](firmware-verification.md)) are fixed. If [prereg.md](prereg.md) section 6 shows a protocol as unfinished, these are the steps.
+Nothing is open here on 2026-12-23: all 37 pass with the fixes in. The fifteen faults found after the scoring (FV-12 to FV-26 in [firmware-verification.md](firmware-verification.md)) are fixed. If [prereg.md](prereg.md) section 6 shows a protocol as unfinished, these are the steps.
 
 **A change to a program folder or to its test voids that protocol's pass**, a README change included. So collect the fixes in one push, then run both levels again and score:
 
@@ -40,9 +40,9 @@ python3 scripts/blind_score.py --fetch
 
 The RTL level needs nothing: `test.yaml` runs on every push to `main`. The example names the eight modules of this change; list every one you changed. A gate-level job takes 5 to 20 minutes. Before the push, run `python3 scripts/blind_score.py` and `python3 scripts/evidence.py`: they mark the changed protocols unfinished until the new runs are in. Without that the `check` workflow is red, because the pages are stale. Run `scripts/check.sh` before the push.
 
-### 2. Test the rest a second time
+### 2. More second tests
 
-Nine sealed programs have no second test: 1 `sda2506`, 3 `qi`, 12 `mdio`, 20 `sdq`, 24 `swim`, 28 `pjdl`, 32 `dali`, 34 `usb_power_delivery` and 36 `aud`. The brief is [cross-test-brief.md](prereg/cross-test-brief.md). The session that tests a program must not have opened its `.cham` file or its first test. Use more than one `BLIND_SEED`.
+All 37 sealed programs have a second test. `programs/i2c_break` and `programs/uart_break` have none. The brief is [cross-test-brief.md](prereg/cross-test-brief.md). The session that tests a program must not have opened its `.cham` file or its first test. Use more than one `BLIND_SEED`.
 
 Where a standard can be had, compare it with the programs that were written from general knowledge (the "Source" line in each README). 21 of 37 are in that group. Start with `dali`, `lin`, `usb_power_delivery` and `mdio`, whose READMEs name timing limits that were not checked.
 

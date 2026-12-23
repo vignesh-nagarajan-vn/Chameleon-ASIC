@@ -50,12 +50,12 @@ Then build:
 
 One script that connects the chip's RTL to parts and software we did not write. It replaces the FPGA bench as far as a simulation can.
 
-- [ ] One command, `scripts/bench.py` (name open), with a wiring file: which part sits on which pin.
+- [x] One command, `scripts/bench.py`, with the wiring as a table in it: which part sits on which pin, and who wrote it.
 - [x] Real software at both ends: two Linux guests on the serial line. At one end of I2C, the Linux drivers (`demos/breakpoints/vhost_i2c.py`). Not tried yet: compiled AVR firmware in simavr. Hazard3 from `demos/jtag-gdb` is already here.
 - [x] A device at the other end that is not our own model: the monitor of QEMU's graphics card (`SCENE=monitor`). Linux's own bit-banging driver makes the edges there.
 - [x] Wires that behave badly, for the breakpoint demo: slow open-drain edges, noise and spikes ([bad wires](bad-wires.md)).
 - [x] A separate clock with its own error for each UART of the serial demo (1 % fast, 1 % slow). An I2C device has no clock of its own.
-- [ ] A log per run, and a page that says what a bench in simulation does not prove.
+- [x] A log per run (`.bench/`), and a page that says what a bench in simulation does not prove ([bench](bench.md)).
 - [x] First use: the breakpoint demo of section 1, with Linux in QEMU on a virtio I2C adapter. Its sensor and EEPROM are still our own models.
 
 ## 3. Fix the Ten Open Faults
@@ -63,7 +63,7 @@ One script that connects the chip's RTL to parts and software we did not write. 
 - [x] FV-12 to FV-21 ([findings](firmware-verification.md)): all ten fixed.
 - [x] Collect the fixes in one push. Each changed program loses its pass until it is scored again.
 - [x] Rerun RTL and gate level for the changed protocols, then `scripts/blind_score.py` and `scripts/evidence.py`: 37 of 37 (2026-12-23).
-- [ ] Second tests for the nine sealed programs without one: `sda2506`, `qi`, `mdio`, `sdq`, `swim`, `pjdl`, `dali`, `usb_power_delivery`, `aud`.
+- [x] Second tests for the nine sealed programs without one (2026-12-23). They found five more faults, FV-22 to FV-26, all fixed.
 
 ## 4. Write-Up: Shorter, Stories First
 

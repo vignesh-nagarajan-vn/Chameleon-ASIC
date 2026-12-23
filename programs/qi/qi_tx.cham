@@ -9,12 +9,12 @@
     set pindirs, 1, 1
 .wrap_target
     pull block
-    set x, 14                     ; preamble: 15 ones
+    set x, 10
+    set y, 14                     ; preamble: 15 ones
 preamble:
     mov pins, ~pins [9]
     mov pins, ~pins [8]
-    jmp x--, preamble
-    set x, 10
+    jmp y--, preamble
 bit:
     mov pins, ~pins               ; every bit starts with a transition
     out y, 1

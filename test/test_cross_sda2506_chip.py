@@ -10,7 +10,7 @@ from blind_bench import Bench, bidir, out, rng
 
 CLK, CE, D = out(0), out(1), bidir(0)
 SCALE = 10
-TICK = 2.5
+TICK = 8 / 3
 READ, WRITE, ERASE, WRITE_AGAIN = 0, 1, 2, 3
 
 
@@ -151,11 +151,11 @@ async def cross_sda2506_after_a_pause(dut):
     assert all(10_000 <= t <= 20_000 for t in m.times), m.times
 
 
-@cocotb.test(expect_fail=True)
+@cocotb.test()
 async def cross_sda2506_real_rate(dut):
     """FV-26. A read and the start of an erase at the real rate, against the
-    limits of page 21 with no slack. The README's divider of 37.5 makes ticks
-    of 2.47 and 2.53 us, and the data hold time of one tick is 2.5 at least."""
+    limits of page 21 with no slack. The first divider, 37.5, made ticks of 2.47
+    and 2.53 us, and the data hold time of one tick has to be 2.5."""
     r = rng('sda2506 real')
     cells = [r.randrange(256) for _ in range(128)]
     b, m = await bench(dut, cells, scale=1)

@@ -59,6 +59,11 @@ At 2.5 MHz, in [test_mdio_chip.py](../../test/test_mdio_chip.py):
 - Negative control: a missing PHY, a PHY slower than 300 ns, and a flipped
   data bit.
 
+A session that had not read the programs tested them again in
+[test_cross_mdio_chip.py](../../test/test_cross_mdio_chip.py): random frames of
+both clauses to several PHYs, an MDC that stops in the middle of a frame, and the
+times of clause 22. It found no fault.
+
 ISA features used: `LD` and `ST` for the register file, edge waits,
 side-set, and the input filter as a delay.
 

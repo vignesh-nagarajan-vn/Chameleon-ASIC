@@ -315,6 +315,6 @@
 <rect x="678" y="463" width="47" height="25" fill="#007666"/>
 <path d="M696.5 476 l4 4 l7 -8" stroke="white" stroke-width="2" fill="none"/>
 <rect x="727" y="463" width="47" height="25" fill="#255aa1"/>
-<text x="750.5" y="474" text-anchor="middle" fill="white" font-size="10" font-weight="normal">16 bits</text>
+<text x="750.5" y="474" text-anchor="middle" fill="white" font-size="10" font-weight="normal">12 bits</text>
 <text x="750.5" y="485" text-anchor="middle" fill="white" font-size="10" font-weight="normal">status</text>
 </svg>

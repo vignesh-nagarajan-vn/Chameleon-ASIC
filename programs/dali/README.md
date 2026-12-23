@@ -48,6 +48,11 @@ frame and one with a missing edge. The tests measure every half bit and gap,
 and check every frame from sigrok. The negative controls are two answers that
 overlap and a bit with its halves swapped on the recorded line.
 
+A session that had not read the programs tested them again in
+[test_cross_dali_chip.py](../../test/test_cross_dali_chip.py): both ends of the
+answer window, clocks 10 % off with jitter, a bus that is busy, frames of 8, 15,
+17 and 24 bits, and an answer from a late host. It found no fault.
+
 ISA features used: timed edge and level waits, `PULL` without blocking.
 
 Limits: not run at the real rate in simulation. The controller checks that the

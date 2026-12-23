@@ -77,9 +77,9 @@ This cuts `demos/video/out/chameleon.mp4` and its captions (`chameleon.srt`). Th
 
 ## 6. The sealed list (2:43 to 3:08)
 
-> The last question is whether I picked easy protocols. So I did not pick. A script chose thirty-seven of them by fixed rules, and I published only the fingerprint of the list. Then the hardware was frozen. Then the list was opened, and the programs were written. All thirty-seven pass **(n)**. Then a second reader tested most of them again, and found ten more faults **(n)**. They are fixed, and they are all on record, because that is the point of having one.
+> The last question is whether I picked easy protocols. So I did not pick. A script chose thirty-seven of them by fixed rules, and I published only the fingerprint of the list. Then the hardware was frozen. Then the list was opened, and the programs were written. All thirty-seven pass **(n)**. Then a second reader tested every one of them again, and found fifteen more faults **(n)**. They are fixed, and they are all on record, because that is the point of having one.
 
-The count comes from `docs/prereg.md` section 6 and the faults from `docs/firmware-verification.md`, third round (FV-12 to FV-21). All ten are fixed since 2026-12-23, and the count includes the fixes.
+The count comes from `docs/prereg.md` section 6 and the faults from `docs/firmware-verification.md`, third and fourth rounds (FV-12 to FV-26). All fifteen are fixed since 2026-12-23, and the count includes the fixes.
 
 | Shot | Asset | Seconds |
 |---|---|---|

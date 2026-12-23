@@ -17,8 +17,9 @@ TX word: a 32-bit branch destination address. The engine compares it with the
 last address it sent in full and sends the command 1000, 1001, 1010 or 1011
 and then 1, 2, 4 or 8 nibbles, low nibble first. AUDATA is 0011 in between.
 AUDCK never stops. A new word cuts off an address that is still going out, as
-a new branch does in the chip. A low AUDRST stops the output and sets the
-compared address to 0.
+a new branch does in the chip. A low AUDRST stops the output within two cycles,
+also in the middle of an address, and sets the compared address to 0. Keep it
+low for 10 cycles or more, as the manual asks.
 
 Example: after `0x12345678`, the word `0x1234ABCD` goes out as A, then D, C,
 B, A.
@@ -50,6 +51,11 @@ In [test_aud_chip.py](../../test/test_aud_chip.py):
 - sigrok reads the same addresses.
 - Negative control: a flipped AUDATA bit and an AUDSYNC that ends early, for
   sigrok and for the receiver.
+
+Tested a second time by a session that had not read the programs, in
+[test_cross_aud_chip.py](../../test/test_cross_aud_chip.py), from the same manual:
+every nibble as the first that differs, a second branch at every distance, AUDRST
+at every place of an address (FV-22, fixed: the address went on to its end).
 
 ISA features used: `LD` as a jump table, `LD` and `ST` for the last address,
 and side-set for a clock that never stops.

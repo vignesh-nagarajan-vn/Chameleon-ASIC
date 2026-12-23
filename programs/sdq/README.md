@@ -52,6 +52,11 @@ In [test_sdq_chip.py](../../test/test_sdq_chip.py):
 - Negative control: no device, a line held low, a flipped bit in an ID (found
   by the decoder and the CRC), and a device that lets go of its data at 9 us.
 
+A session that had not read the programs tested them again in
+[test_cross_sdq_chip.py](../../test/test_cross_sdq_chip.py): devices and hosts at
+the corners of the timing table, no device, a shorted line, and a reset in the
+middle of a command and of an ID. It found no fault.
+
 ISA features used: `LD` for the ID, timed waits for the reset, and
 `OUT pindirs` for open drain.
 

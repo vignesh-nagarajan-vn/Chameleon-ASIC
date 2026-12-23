@@ -30,6 +30,12 @@ real time.
 The roles are named after the data: a Qi power receiver sends, a power
 transmitter receives.
 
+Tested a second time by a session that had not read the programs, in
+[test_cross_qi_chip.py](../../test/test_cross_qi_chip.py): preambles of 11 to 25
+bits, a duty cycle of 45 to 55 %, a wrong parity and stop bit, and noise and cut
+packets before a good one. It found one bit of the sender 5 % too long (FV-23,
+fixed).
+
 ISA features used: `wait pattern` to see a change in either direction, `OSR`
 as a third counter, `ret t`.
 

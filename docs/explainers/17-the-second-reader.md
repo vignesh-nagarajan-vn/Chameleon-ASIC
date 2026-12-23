@@ -12,7 +12,9 @@ passed. The outside judges help, but each one looks at some things only.
 sigrok reads bits. It does not say that a frame started too early. Linux
 accepts an answer that is good enough for Linux.
 
-**What it found.** 11 faults, all in firmware, none in the hardware. The full
+**What it found.** 11 faults in the first library, all in firmware, none in
+the hardware. The same was then done for the 37 programs of the sealed list,
+and there it found 15 more (see below). The full
 list is in [firmware-verification.md](../firmware-verification.md). Three
 worth knowing:
 
@@ -39,7 +41,20 @@ now a fixed case in the test. The first fix for FV-10 worked but made the
 receiver slower, from 3.53 to 3.00 Mbit/s. The rate table showed it, and moving
 the check out of the fast loop brought the speed back.
 
-**Questions a judge may ask.**
+**The sealed list.** Each of its 37 programs had passed the rules of the exam
+when a second reader tested it. 15 faults came out, FV-12 to FV-26, and all are
+fixed. The clearest is PJDL (FV-25). The receiver took 182 steps for each byte,
+and a byte lasts 184. That is enough for a sender with a normal clock. A sender
+1.8 % fast is allowed too, and there the receiver fell a little further behind
+with each byte, until the frame was lost. The first test had such senders. Its
+frames had only two bytes, so the delay never had time to add up.
+
+**A trap in "expected to fail".** A test that shows an open fault is marked as
+expected to fail, so that the build stays green. One of these failed because
+of a mistake in the test, and the mark hid that. Now each such test also runs
+on the old program after the fix, and somebody reads why it fails.
+
+**Questions a judge may ask.
 
 - *Is the second session really independent?* It did not see the code, and its
   log lists every file that it read. But it is the same kind of model, so both

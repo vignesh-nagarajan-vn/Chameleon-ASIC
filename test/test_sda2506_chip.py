@@ -81,7 +81,7 @@ class Memory:
 
 async def setup(dut, cells):
     b = Bench(dut, await reset(dut), scale=SCALE, od=[D])
-    await b.load(0, 'sda2506/sda2506.cham', 2.5, outs=[CLK, D, CE], ins=[None, D],
+    await b.load(0, 'sda2506/sda2506.cham', 8 / 3, outs=[CLK, D, CE], ins=[None, D],
                  out_base=1, in_base=1)
     await b.start(0)
     return b, Memory(b, cells)

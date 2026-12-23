@@ -6,7 +6,7 @@
 ; what the last erase entered), 9:2 data, 16:10 address, 17 control bit CB
 ; (0 for a read, 1 otherwise).
 ; RX word: the byte read, or 0x100 when an erase or write has ended.
-; Config: one tick is 2.5 us, SIDE_BASE = 0, OUT_BASE = 1, IN_BASE = 1.
+; Config: one tick is 2.67 us (more than the data hold time of 2.5), SIDE_BASE = 0, OUT_BASE = 1, IN_BASE = 1.
 .program sda2506
 .side_set 1
     set pins, 6, 4 side 0         ; CE high: the memory is reset
@@ -39,7 +39,7 @@ enable:
     set pins, 4, 0 [3]            ; CE low
     nop side 1 [1]                ; start pulse
     set x, 4800 side 0
-    wait ticks                    ; 12 ms, the datasheet asks for 10 to 20
+    wait ticks                    ; 12.8 ms, the datasheet asks for 10 to 20
     set pins, 4, 4                ; CE high ends the operation
     set pindirs, 2, 0
     set x, 0x100

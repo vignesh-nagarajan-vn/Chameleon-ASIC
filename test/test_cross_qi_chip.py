@@ -11,7 +11,7 @@ from test import reset
 from blind_bench import Bench, bidir, rng, ui
 
 PIN, IN = bidir(0), ui(0)
-SCALE = 30
+SCALE = 46.875
 BIT = 500
 STOP, LAST, END = 1 << 10, 1 << 11, 0x400
 
@@ -103,10 +103,10 @@ async def cross_qi_send(dut):
     assert all(idle >= 6900 for _, _, idle in got[1:]), got
 
 
-@cocotb.test(expect_fail=True)
+@cocotb.test()
 async def cross_qi_send_clock(dut):
-    """FV-23. Every bit is 500 us long within 4 %. The last preamble bit is
-    one tick of 25 us longer, 524 us."""
+    """FV-23. Every bit is 500 us long within 4 %. The last preamble bit was
+    one tick of 25 us longer, 525 us."""
     r = rng('qi clock')
     b = Bench(dut, await reset(dut), scale=SCALE)
     await b.load(0, 'qi/qi_tx.cham', 25, outs=[PIN], ins=[PIN])
@@ -115,7 +115,7 @@ async def cross_qi_send_clock(dut):
     data = packet(r, 2)
     await b.put(0, words(data))
     await b.wait(35_000)
-    assert [d for _, d, _ in packets(b.edges(PIN)[2:], slack=20)] == [data]
+    assert [d for _, d, _ in packets(b.edges(PIN)[1:], slack=20)] == [data]
 
 
 class Sender:

@@ -64,14 +64,20 @@ In [test_pjdl_chip.py](../../test/test_pjdl_chip.py):
 - Negative control: a missing low bit after a pad, a pad of 90 us in the frame
   initializer and a flipped data bit. The next good frame arrives.
 
+Tested a second time by a session that had not read the programs, in
+[test_cross_pjdl_chip.py](../../test/test_cross_pjdl_chip.py), from the same
+specification: the sender in modes 3 and 4, the receiver at each end of the
+tolerances and with a sender 1.8 % fast for 16 bytes (FV-25, fixed: it fell
+behind a fast sender and lost the frame).
+
 ISA features used: `CALL`, timed waits for carrier sense and tolerances,
 `ST` and `LD` for scratch, and the TX FIFO flag.
 
 ## Limits
 
 - Mode 2 is not built: its padding bit is not 2.5 data bits.
-- Mode 3 is not tested. sigrok expects an 88 us padding bit there, and the
-  v5.0 specification says 70 us.
+- Mode 3 is tested for the sender only, by its edges. sigrok expects an 88 us
+  padding bit there, and the v5.0 specification says 70 us.
 - sigrok loses the first padding bit when a preamble comes before it, so the
   preamble is checked by its edges only.
 - The host picks the random part of the carrier sense time and counts
