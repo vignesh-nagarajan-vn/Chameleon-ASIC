@@ -23,12 +23,14 @@ noise on a slow edge counts as a clock ([bad wires](../../docs/bad-wires.md)).
 The host writes the instructions while the bus runs, so a breakpoint is code
 and costs no hardware. The program compares three things: the address byte,
 the register pointer (the first byte after a write address) and the index of
-the byte after that pointer.
+the byte after that pointer. The index starts again at 0 after every START.
+A pointer belongs to the device it was sent to. When another device is read
+before it got a pointer of its own, no register breakpoint stops there.
 
 | `wirebreak` call | Stops on |
 |---|---|
 | `breakpoint(p, slot, device, register, read, index)` | One byte of one register |
-| `breakpoint(..., linear=True)` | The same register however the transfer reached it, for devices that count their pointer up |
+| `breakpoint(..., linear=True)` | The same register however the transfer reached it, for devices that count their pointer up: also a read that sends no pointer and goes on where the last one ended, and one that goes on from 0xFF to 0 |
 | `every_byte(p, slot)` | Every data byte: a single step on the wire |
 | `empty(p, slot)` | Nothing |
 
@@ -42,15 +44,22 @@ and data, 8 bits each. If the host is too slow the word is dropped and
 `RX_OVERFLOW` is set. Write `push block` over `tracepush` to make the bus wait
 for the host instead, or `nop` to switch the trace off.
 
-**Speed.** `halfbit` is the downstream half period in ticks of 4 clocks; set
-it before the start. 75 gives 100 kHz. Bytes are stored and forwarded, so a
-transfer takes about twice as long as on a direct bus.
+**Speed.** `halfbit` is the downstream half period in ticks of 4 clocks; set it
+before the start. 75 stays under 100 kHz: 86 kHz measured with edges of 0.2 us.
+Bytes are stored and forwarded, so a transfer takes about twice as long as on a
+direct bus.
 
 **Limits.**
 
 - A controller that gives up when SCL is low for long, as SMBus allows after
   25 ms, will give up at a breakpoint. Plain I2C has no such limit.
 - Addresses and pointer bytes are passed on but cannot be breakpoints.
+- The program keeps one pointer, the last one sent to any device. After a
+  transfer with a pointer to another device, a read without a pointer does not
+  stop.
+- `linear` counts bytes, also one that the device refused, and takes the device
+  to have 256 registers. A write that wraps inside a page of an EEPROM is not
+  followed.
 - One controller: no arbitration, no 10-bit addresses as breakpoints.
 - START and STOP are found at any bit of a written byte. In the middle of a
   read byte, where a correct controller sends neither, they are not.

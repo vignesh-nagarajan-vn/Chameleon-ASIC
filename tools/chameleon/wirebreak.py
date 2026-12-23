@@ -26,12 +26,14 @@ def empty(program, slot):
 def breakpoint(program, slot, device, register, read, index=0, linear=False):
     """Stop on one byte of a 7-bit `device`: the byte at `index` after the
     register pointer `register`, read or written. With `linear`, the device
-    counts its pointer up, so any transfer that reaches `register` matches."""
+    counts its pointer up, so any transfer that reaches `register` matches,
+    also a read that sends no pointer and one that goes on from 0xFF to 0."""
     base = program.labels['slot%d' % slot]
     hit = program.labels['hit']
     key = (device << 1 | int(read)) << 8 | register
     if linear:
-        text = ('    add x, y\n    cmp x, %d\n    jmp z, %d\n    sub x, y\n' % (key, hit))
+        text = ('    ld y, [%d]\n    cmp y, %d\n    jmp z, %d\n    ld y, [%d]\n'
+                % (program.labels['pos'], key, hit, program.labels['index']))
     else:
         text = ('    cmp x, %d\n    jmp !z, %d\n    cmp y, %d\n    jmp z, %d\n'
                 % (key, base + 4, index, hit))
