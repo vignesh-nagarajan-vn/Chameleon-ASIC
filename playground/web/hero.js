@@ -206,8 +206,8 @@ export function start(run) {
 
   // The visitor's turn. The worker keeps the next stop ready.
   const mine = $('mine'), form = $('edit'), input = $('value');
-  let worker, stopped, wanted = false, live = false, owed = false;
-  const temperature = 21;
+  let worker, stopped, wanted = false, turns = 0, owed = false;
+  let temperature = 21;                           // a new one after every stop
   const failed = message => {
     form.hidden = true;
     state.className = '';
@@ -236,8 +236,9 @@ export function start(run) {
       if (wanted) turn();
     }
     if (data.finished) {
+      temperature = 15 + Math.floor(Math.random() * 20);
       worker.postMessage({temperature});
-      if (!live) return;
+      if (data.turn !== turns) return;            // the visitor left that one
       const {run, got} = data.finished;
       const whole = layout(run, SPAN);
       to = draw($('wires'), whole, names);
@@ -284,7 +285,8 @@ export function start(run) {
     form.hidden = true;
     state.className = '';
     state.textContent = 'Starting the chip';
-    wanted = live = true;
+    wanted = true;
+    turns++;
     if (stopped) turn();
   };
   form.onsubmit = e => {
@@ -294,14 +296,15 @@ export function start(run) {
     say(`(gdb) set var ${ADDRESS} = ${value}`);
     say('(gdb) continue');
     owed = false;
-    worker.postMessage({value});
+    worker.postMessage({value, turn: turns});
   };
   button.onclick = () => {
     // Back to the recording, also from the middle of a turn.
-    wanted = live = false;
+    wanted = false;
+    turns++;
     form.hidden = true;
     mine.disabled = false;
-    if (owed) worker.postMessage({value: temperature});
+    if (owed) worker.postMessage({value: 0});
     owed = false;
     to = draw($('wires'), view);
     $('gdbtitle').textContent = 'GDB, unmodified';

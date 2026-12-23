@@ -8,6 +8,6 @@ let wire;
 const next = temperature => post(() => ({stopped: wire.begin(temperature)}));
 self.onmessage = ({data}) => {
   if (data.program) post(() => { wire = new Wire(data.program); return {loaded: true}; });
-  if (data.value != null) post(() => ({finished: wire.finish(data.value)}));
+  if (data.value != null) post(() => ({finished: wire.finish(data.value), turn: data.turn}));
   if (wire && data.temperature != null) next(data.temperature);
 };
