@@ -52,7 +52,7 @@ The first six are one command each (`python3 scripts/bench.py` lists them), and 
 |---|---|
 | [GDB stops a live I2C bus](demos/breakpoints/README.md) | The run above. In a second one, neither end of the bus is a model from this project: Linux makes the edges, and QEMU's monitor gives its name as `GDB was here` |
 | [GDB stops a serial line](demos/serial-break/README.md) | A Linux laptop types `rm -rf /data`. GDB changes three letters on the wire, and the server runs `ls -rl /data` |
-| [GDB stops the Enter key](demos/usb-break/README.md) | A USB keyboard types `rm -rf /data` at a Linux shell. GDB turns Enter into Ctrl+C, and the files survive |
+| [GDB stops the Enter key](demos/usb-break/README.md) | QEMU's own USB keyboard types `rm -rf /data` at a Linux shell. GDB turns Enter into Ctrl+C in the cable, and the files survive |
 | [Linux sees a USB keyboard](demos/usb/README.md) | The chip is the keyboard. Linux binds `usbhid` and reads the line it types |
 | [GDB debugs a RISC-V core](demos/jtag-gdb/README.md) | GDB loads, breaks and single-steps. One engine makes all 577,216 JTAG clocks |
 | [Linux pings the chip](demos/ping/README.md) | Two programs answer ARP and ping over 10BASE-T: 508 of 508, 500 of them in a flood |

@@ -66,7 +66,7 @@ Two more letters, and the server runs `ls -rl /data`. The laptop gets a list of 
 
 Both programs fit on the chip together. One test holds an I2C bus and a serial line at the same time and changes a byte on each.
 
-**Then a USB cable.** USB has no line to hold. But a device with nothing to say answers NAK, and the computer asks again for as long as it takes. So a third program puts the chip between a keyboard and Linux: a USB device on one side and a USB host on the other, with one lane for each. It knows nothing about the keyboard, and Linux finds the keyboard, not the chip. The keyboard types `rm -rf /data` at a Linux shell, and GDB has a breakpoint on the Enter key:
+**Then a USB cable.** USB has no line to hold. But a device with nothing to say answers NAK, and the computer asks again for as long as it takes. So a third program puts the chip between a keyboard and Linux: a USB device on one side and a USB host on the other, with one lane for each. It knows nothing about the keyboard, which is QEMU's and not mine. Linux finds the keyboard, not the chip. The keyboard types `rm -rf /data` at a Linux shell, and GDB has a breakpoint on the Enter key:
 
 ```text
 (gdb) rwatch *(char *) 0x28

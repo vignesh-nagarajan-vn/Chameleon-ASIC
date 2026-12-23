@@ -62,8 +62,8 @@
   <section id="key">
     <h2 class="big">Or catch a key</h2>
     <p>A USB keyboard types the same command at Linux. The chip is in its cable, and GDB stops on the Enter key. USB has a way to wait too: the chip answers “not yet” until I let go. By then Enter is Ctrl+C.</p>
-    <a href="images/usb.svg"><img class="record" src="images/usb.svg" width="800" height="270" loading="lazy" alt="Both cables around the stop: the report with Enter stays in the chip for 0.52 ms while Linux asks and gets NAK, then Linux gets Ctrl+C"></a>
-    <p class="note">Recorded from the pins of the chip's RTL in simulation, with Linux in QEMU and a standard GDB. <a href="https://github.com/vignesh-nagarajan-vn/Chameleon-ASIC/tree/main/demos/usb-break">How the demo works</a></p>
+    <a href="images/usb.svg"><img class="record" src="images/usb.svg" width="800" height="270" loading="lazy" alt="Both cables around the stop: the report with Enter stays in the chip for 0.48 ms while Linux asks and gets NAK, then Linux gets Ctrl+C"></a>
+    <p class="note">Recorded from the pins of the chip's RTL in simulation, with Linux and the keyboard in QEMU and a standard GDB. <a href="https://github.com/vignesh-nagarajan-vn/Chameleon-ASIC/tree/main/demos/usb-break">How the demo works</a></p>
   </section>
   <div class="intro" id="chip">
     <div><span class="over">Live, in this browser</span><h2 id="title">UART transmitter</h2>
