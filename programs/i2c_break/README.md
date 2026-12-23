@@ -1,0 +1,60 @@
+# i2c_break
+
+Breakpoints on a live I2C bus. The chip sits between a controller and its
+devices and passes every byte on. When a byte matches a breakpoint, both buses
+stop with SCL low. The host reads the byte, may change it, and lets the bus go
+on. The controller sees a slow device; the device sees a slow controller.
+Neither needs any change, because I2C lets a target hold SCL low.
+
+One engine, 196 words of the shared memory, no lane. `tools/chameleon/wirebreak.py` is the
+host side: it builds the breakpoints and decodes the trace.
+
+| Engine pin | Line |
+|---|---|
+| 0, 1 | Upstream SCL and SDA (the controller) |
+| 2, 3 | Downstream SCL and SDA (the devices) |
+
+Configure `DIV = 0x100`, `IN_BASE = 1`, `IN_RIGHT = 0`, `OUT_BASE = 3`,
+`OUT_RIGHT = 0`. Every line needs a pull-up. The program only pulls a line low
+or releases it.
+
+**Breakpoints.** Four slots, `slot0` to `slot3`, of four instructions each.
+The host writes the instructions while the bus runs, so a breakpoint is code
+and costs no hardware. The program compares three things: the address byte,
+the register pointer (the first byte after a write address) and the index of
+the byte after that pointer.
+
+| `wirebreak` call | Stops on |
+|---|---|
+| `breakpoint(p, slot, device, register, read, index)` | One byte of one register |
+| `breakpoint(..., linear=True)` | The same register however the transfer reached it, for devices that count their pointer up |
+| `every_byte(p, slot)` | Every data byte: a single step on the wire |
+| `empty(p, slot)` | Nothing |
+
+**At a stop** the engine raises its interrupt. The words at `key` and `byte`
+hold the position and the byte. A write stops before the device has seen the
+byte; a read stops before the controller has. Write a new value to `byte` if
+you want one, clear the interrupt (sticky clear), then set event flag 0.
+
+**Trace.** Every data byte goes to the RX FIFO as address byte, pointer, index
+and data, 8 bits each. If the host is too slow the word is dropped and
+`RX_OVERFLOW` is set. Write `push block` over `tracepush` to make the bus wait
+for the host instead, or `nop` to switch the trace off.
+
+**Speed.** `halfbit` is the downstream half period in ticks of 4 clocks; set
+it before the start. 75 gives 100 kHz. Bytes are stored and forwarded, so a
+transfer takes about twice as long as on a direct bus.
+
+**Limits.**
+
+- A controller that gives up when SCL is low for long, as SMBus allows after
+  25 ms, will give up at a breakpoint. Plain I2C has no such limit.
+- Addresses and pointer bytes are passed on but cannot be breakpoints.
+- One controller: no arbitration, no 10-bit addresses as breakpoints.
+- START and STOP are found at any bit of a written byte. In the middle of a
+  read byte, where a correct controller sends neither, they are not.
+
+Tests: [test_i2c_break_chip.py](../../test/test_i2c_break_chip.py) through the
+chip pins. Each bus has its own sigrok decoder. With no breakpoint both decode
+the same transfers. With one, the device sends 21 on its bus and the
+controller reads 91 on the other.

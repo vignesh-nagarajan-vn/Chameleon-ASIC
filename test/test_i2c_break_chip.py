@@ -1,0 +1,205 @@
+"""Breakpoints on a live I2C bus (programs/i2c_break) through the chip pins.
+
+The chip sits between a controller and a target, both written from the I2C
+specification (i2c_bus.py). Each bus has its own pull-ups and its own sigrok
+decoder, so every claim about what a side saw comes from that side's wires.
+"""
+
+import os
+
+import cocotb
+from cocotb.triggers import ClockCycles, FallingEdge, with_timeout
+
+from test import reset, ROOT, oracle, CLOCK_HZ, IRQ
+from i2c_bus import Controller, Target
+from chameleon import asm, host, wirebreak
+
+E = 1
+PROGRAM = os.path.join(ROOT, 'programs', 'i2c_break', 'i2c_break.cham')
+DEV = 0x48
+
+
+class Bench:
+    """uio[0] and uio[1] are the upstream SCL and SDA, uio[2] and uio[3] the
+    downstream ones."""
+
+    def __init__(self, dut, spi, program):
+        self.dut, self.spi, self.program = dut, spi, program
+        self.up, self.down = [], []
+        self.controller = None
+        self.target = Target(DEV, [(7 * k + 21) & 0xFF for k in range(256)])
+        self.events = []
+
+    async def bus(self):
+        dut = self.dut
+        up_pull = down_pull = (False, False)
+        while True:
+            await FallingEdge(dut.clk)
+            oe = int(dut.uio_oe.value)
+            assert not int(dut.uio_out.value) & oe & 15, 'a line was driven high'
+            lines = [int(not (p or oe >> k & 1)) for k, p in enumerate(up_pull + down_pull)]
+            dut.uio_in.value = sum(v << k for k, v in enumerate(lines))
+            self.up.append(lines[0] | lines[1] << 1)
+            self.down.append(lines[2] | lines[3] << 1)
+            if self.controller:
+                up_pull = self.controller.step(tuple(lines[:2]))
+            down_pull = self.target.step(tuple(lines[2:]))
+
+    async def poke(self, label, word):
+        await self.spi.write(self.program.labels[label], [word])
+
+    async def peek(self, label):
+        return (await self.spi.read(self.program.labels[label]))[0]
+
+    async def arm(self, base, words):
+        for addr, part in wirebreak.writes(base, words):
+            await self.spi.write(addr, part)
+
+    def frozen(self):
+        return int(self.dut.uo_out.value) >> IRQ & 1
+
+    async def resume(self):
+        await self.spi.write(host.engine_addr(E, host.CONTROL), [host.CTRL_STICKY_CLEAR])
+        await self.spi.write(host.global_addr(host.G_FLAGS_SET), [wirebreak.RESUME_FLAG])
+
+    async def run(self, ops, on_hit=None, half=80):
+        """Play `ops`; call `on_hit` each time the bus freezes."""
+        self.up.clear(), self.down.clear()
+        self.controller = ctrl = Controller(ops, half=half)
+        stops = 0
+        while not ctrl.done:
+            await ClockCycles(self.dut.clk, 20)
+            if self.frozen():
+                assert on_hit, 'stopped without a breakpoint'
+                stops += 1
+                await on_hit(self)
+                await self.resume()
+        await ClockCycles(self.dut.clk, 1200)
+        assert self.up[-1] == self.down[-1] == 3, 'both buses idle at the end'
+        return ctrl.log, stops
+
+    def decoded(self, samples):
+        out = oracle.decode('i2c', samples, CLOCK_HZ, {'scl': 0, 'sda': 1})
+        return [tuple(p[:2]) if p[0].startswith(('ADDR', 'DATA')) else p[0]
+                for _, _, p in out if p[0] not in ('BITS', 'BIT')]
+
+
+async def bench(dut):
+    spi = await reset(dut)
+    dut.uio_in.value = 15
+    program = asm.assemble_file(PROGRAM)[0]
+    await spi.write(program.base, program.words)
+    b = Bench(dut, spi, program)
+    await b.poke('halfbit', 20)
+    for k in range(4):
+        src = host.src_engine(E, k)
+        await spi.write(host.xbar_bidir_addr(k), [host.route(src, oe_src=src)])
+    await spi.write(host.xbar_in_addr(E),
+                    [host.input_selects([host.in_pin_uio(k) for k in range(4)])])
+    await spi.write(host.engine_addr(E, host.CFG0), host.cfg_words(
+        program.config(), 0x100, in_base=1, in_right=False, out_base=3, out_right=False))
+    await spi.write(host.global_addr(host.G_IRQ_MASK), [1 << E])
+    cocotb.start_soon(b.bus())
+    await spi.write(host.engine_addr(E, host.CONTROL), [host.CTRL_START])
+    await ClockCycles(dut.clk, 100)
+    return b
+
+
+def write(reg, *data, dev=DEV):
+    return [('start',), ('write', dev << 1), ('write', reg)] + \
+        [('write', d) for d in data] + [('stop',)]
+
+
+def read(reg, n, dev=DEV):
+    return [('start',), ('write', dev << 1), ('write', reg), ('start',),
+            ('write', dev << 1 | 1)] + [('read', k < n - 1) for k in range(n)] + [('stop',)]
+
+
+@cocotb.test()
+async def chip_i2c_break_transparent(dut):
+    """With no breakpoint, a write, a read with a repeated START, a missing
+    device and a bare address pass through, and both buses decode the same."""
+    b = await bench(dut)
+    ops = write(0x10, 0xA5, 0x00, 0xFF) + read(0x10, 3) + write(0x10, 0x77, dev=0x22) + \
+        [('start',), ('write', DEV << 1), ('stop',)] + read(0x80, 1)
+    log, stops = await with_timeout(cocotb.start_soon(b.run(ops)), 5, 'ms')
+    assert not stops
+    assert b.target.regs[0x10:0x13] == [0xA5, 0x00, 0xFF]
+    assert [v[1] for v in log if v[0] == 'read'] == [0xA5, 0x00, 0xFF, (7 * 0x80 + 21) & 0xFF]
+    assert [v[2] for v in log if v[0] == 'write'] == [True] * 8 + [False] * 3 + [True] * 4
+    if oracle is not None:
+        up, down = b.decoded(b.up), b.decoded(b.down)
+        assert up == down, (up, down)
+        assert up.count('START REPEAT') == 2 and up.count('STOP') == 5
+
+
+@cocotb.test()
+async def chip_i2c_break_edit_read(dut):
+    """The sensor says 21; the bus freezes on that byte, the host changes it
+    to 91, and the controller reads 91. The bytes around it are untouched."""
+    b = await bench(dut)
+    b.target.regs[0:3] = [21, 0x40, 0x99]
+    await b.arm(*wirebreak.breakpoint(b.program, 0, DEV, 0, True))
+
+    async def edit(b):
+        assert wirebreak.event((await b.peek('key') & 0xFFFF) << 16) == (DEV, True, 0, 0, 0)
+        assert await b.peek('byte') == 21
+        seen = len(b.up)
+        await ClockCycles(dut.clk, 12_000)     # 200 us, 20 bit times at 100 kHz
+        assert not any(s & 1 for s in b.up[seen:]), 'SCL is held low'
+        assert not any(s & 1 for s in b.down[seen:])
+        await b.poke('byte', 91)
+
+    log, stops = await with_timeout(cocotb.start_soon(
+        b.run(read(0, 2) + read(1, 1), edit)), 10, 'ms')
+    assert stops == 1
+    assert [v[1] for v in log if v[0] == 'read'] == [91, 0x40, 0x40]
+    assert b.target.regs[0:3] == [21, 0x40, 0x99]
+    if oracle is not None:
+        up, down = b.decoded(b.up), b.decoded(b.down)
+        assert ('DATA READ', 91) in up and ('DATA READ', 21) not in up
+        assert ('DATA READ', 21) in down and ('DATA READ', 91) not in down
+
+
+@cocotb.test()
+async def chip_i2c_break_edit_write(dut):
+    """A write is stopped before the device sees the byte, and changed. A
+    linear breakpoint finds the register in the middle of a longer write."""
+    b = await bench(dut)
+    before = list(b.target.regs)
+    await b.arm(*wirebreak.breakpoint(b.program, 2, DEV, 0x32, False, linear=True))
+
+    async def edit(b):
+        assert await b.peek('byte') == 0x13
+        assert b.target.regs[0x32] == before[0x32], 'the device has not seen it'
+        await b.poke('byte', 0xEE)
+
+    log, stops = await with_timeout(cocotb.start_soon(
+        b.run(write(0x30, 0x11, 0x12, 0x13, 0x14) + write(0x20, 0x13), edit)), 5, 'ms')
+    assert stops == 1 and all(v[2] for v in log)
+    assert b.target.regs[0x30:0x34] == [0x11, 0x12, 0xEE, 0x14]
+    assert b.target.regs[0x20] == 0x13
+
+
+@cocotb.test()
+async def chip_i2c_break_step_and_remove(dut):
+    """Stop on every byte, then remove the breakpoint while the bus is
+    frozen: the rest of the transfer runs."""
+    b = await bench(dut)
+    b.target.stretch = 700                     # a slow device
+    await b.arm(*wirebreak.every_byte(b.program, 1))
+    seen = []
+
+    async def step(b):
+        seen.append(await b.peek('byte'))
+        if len(seen) == 3:
+            await b.arm(*wirebreak.empty(b.program, 1))
+
+    want = [(7 * k + 21) & 0xFF for k in range(5, 10)]
+    log, stops = await with_timeout(cocotb.start_soon(b.run(read(5, 5), step)), 5, 'ms')
+    assert stops == 3 and seen == want[:3]
+    assert [v[1] for v in log if v[0] == 'read'] == want
+    level = (await b.spi.read(host.engine_addr(E, host.FIFO_STATUS)))[0] >> 2 & 3
+    got = await b.spi.read(host.engine_addr(E, host.RX_FIFO), level)
+    assert [wirebreak.event(w) for w in got] == \
+        [(DEV, True, 5, k, want[k]) for k in range(level)] and level == 2
