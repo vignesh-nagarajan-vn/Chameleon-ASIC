@@ -19,6 +19,7 @@ import sys
 from board import ROOT, Board, log          # noqa: E402
 from chameleon import asm, host, wirebreak  # noqa: E402
 from gdbstub import Stub                    # noqa: E402
+from history import Gap, History             # noqa: E402
 from parport import Card                    # noqa: E402
 from vhost_i2c import Adapter               # noqa: E402
 
@@ -26,12 +27,14 @@ ENGINE = 0
 STEP_SLOT = wirebreak.SLOTS - 1         # the last slot halts and steps
 LINEAR = {0x50}                         # devices that count their pointer up
 ACCESS = 300                            # clocks between two port accesses, 5 us
+UNKNOWN = 1 << 24                       # no pointer was sent to this device
 
 
 class Byte:
     def __init__(self, device, read, register, index, value, clock):
         self.device, self.read, self.register, self.index = device, read, register, index
         self.original = self.value = value
+        self.write = not read
         self.clock = clock
         self.shown = False
         self.address = place(device, register, index)
@@ -49,9 +52,18 @@ def exists(address):
 
 
 def place(device, register, index):
+    """`register` is None if the chip has seen no pointer for this device."""
+    if register is None:
+        return UNKNOWN | device << 16 | index
     if device in LINEAR:
-        return device << 16 | (register + index) & 0xFF
+        return device << 16 | register
     return device << 16 | register << 8 | index
+
+
+def register(device, pointer, position):
+    """Where the byte is: the device's own count if it counts up, else the
+    pointer. `position` is None if the pointer went to another device."""
+    return position if device in LINEAR or position is None else pointer
 
 
 class Bus(Board):
@@ -60,7 +72,9 @@ class Bus(Board):
     def __init__(self, harness, wave):
         super().__init__(harness, wave)
         self.queue, self.active = [], None
-        self.pending, self.seen, self.trace = None, {}, []
+        self.pending, self.history = None, History()
+        self.words, self.changed = [], None     # of the trace; the byte GDB let go
+        self.sure = 0                   # up to this event nothing was lost
         self.watches = {}               # (address, read): slot
         self.accesses = 0
         self.stub = Stub(self, log)
@@ -71,6 +85,8 @@ class Bus(Board):
     def load(self):
         p = self.program
         self.write(p.base, p.words)
+        for address, words in wirebreak.full_trace(p, p.base + len(p.words)):
+            self.write(address, words)
         for k in range(4):
             src = host.src_engine(ENGINE, k)
             self.write(host.xbar_bidir_addr(k), [host.route(src, oe_src=src)])
@@ -114,7 +130,7 @@ class Bus(Board):
     def look(self, address):
         if self.pending and self.pending.address == address:
             return self.pending.value
-        return self.seen.get(address)
+        return self.history.value(address, self.history.end)
 
     def change(self, address, data):
         """Only the byte in flight can still be changed."""
@@ -128,6 +144,7 @@ class Bus(Board):
         p, self.pending = self.pending, None
         if not p:
             return
+        self.changed = p
         self.write(host.engine_addr(ENGINE, host.CONTROL), [host.CTRL_STICKY_CLEAR])
         self.write(host.global_addr(host.G_FLAGS_SET), [wirebreak.RESUME_FLAG])
         if p.shown:
@@ -137,8 +154,13 @@ class Bus(Board):
 
     def monitor(self, command):
         if command == 'trace':
-            return ''.join('%-5s 0x%06x  0x%02x  %3d\n' % row for row in self.trace[-16:])
-        return 'monitor trace: the last bytes on the wire\n'
+            here = self.stub.at[0] + 1 if self.stub.at else self.history.end
+            rows = [self.history.event(n) for n in range(max(self.history.first, here - 16), here)]
+            return ''.join('%s\n' % e if isinstance(e, Gap) else '%-5s 0x%06x  0x%02x  %3d\n' % (
+                'write' if e.write else 'read', e.address, e.value, e.value) for e in rows)
+        return ('monitor trace: the last 16 bytes up to here\n'
+                'monitor here: which byte this is, and what came if GDB changed it\n'
+                'monitor history ADDRESS: the last 32 bytes at an address\n')
 
     # The clock --------------------------------------------------------------
     def transfer(self, address, messages, done):
@@ -146,17 +168,32 @@ class Bus(Board):
         self.queue.append(('x %x %s' % (address, spec), done))
 
     def drain(self):
-        level = self.read(host.engine_addr(ENGINE, host.FIFO_STATUS))[0] >> 2 & 3
-        for word in self.read(host.engine_addr(ENGINE, host.RX_FIFO), level) if level else ():
-            device, read, register, index, value = wirebreak.event(word)
-            address = place(device, register, index)
-            self.seen[address] = value
-            self.trace.append(('read' if read else 'write', address, value, value))
+        """Move the trace of the bytes that passed into the history."""
+        while level := self.read(host.engine_addr(ENGINE, host.FIFO_STATUS))[0] >> 2 & 3:
+            self.words += self.read(host.engine_addr(ENGINE, host.RX_FIFO), level)
+        while len(self.words) >= 2:
+            word, position = self.words[:2]
+            del self.words[:2]
+            device, read, pointer, index, value = wirebreak.event(word)
+            byte = Byte(device, read, register(device, pointer, wirebreak.position(position)),
+                        index, value, self.clock)
+            if self.changed:            # the first one after a stop
+                assert self.changed.address == byte.address
+                byte.original, self.changed = self.changed.original, None
+            self.history.add(byte)
 
     def check(self):
         if self.irq and not self.pending:
-            key, value = (self.read(self.program.labels[n])[0] for n in ('key', 'byte'))
-            self.pending = Byte(key >> 9 & 0x7F, bool(key >> 8 & 1), key & 0xFF,
+            self.drain()                # everything before this byte
+            if self.read(host.global_addr(host.G_IRQ_STATUS))[0] >> 8 + ENGINE & 1:
+                self.words.clear()      # cannot happen while the trace blocks
+                self.history.lost_since(self.sure)
+            self.sure = self.history.end
+            key, position, value = (self.read(self.program.labels[n])[0]
+                                    for n in ('key', 'pos', 'byte'))
+            device = key >> 9 & 0x7F
+            self.pending = Byte(device, bool(key >> 8 & 1),
+                                register(device, key & 0xFF, wirebreak.position(position)),
                                 key >> 16, value, self.clock)
             self.stub.frozen()
 

@@ -46,6 +46,16 @@ def every_byte(program, slot):
     return base, _words('    jmp %d\n    nop\n    nop\n    nop\n' % program.labels['hit'], base)
 
 
+def full_trace(program, base):
+    """A trace that loses nothing: the bus waits for the host, and each byte
+    comes as two words, `event` and then `position`. It takes four free words of
+    the shared memory at `base`. Returns (address, words) writes, for a time
+    when no byte is passing."""
+    text = '    push block\n    ld isr, [%d]\n    push block\n    ret\n' % program.labels['pos']
+    push = program.labels['tracepush']
+    return [(base, _words(text, base)), (push, _words('    jmp %d\n' % base, push))]
+
+
 def writes(base, words):
     """The order that is safe while the program runs: a slot is emptied first
     and its first word, which arms it, goes in last."""
@@ -56,3 +66,9 @@ def writes(base, words):
 def event(word):
     """An RX word -> (device, read, register, index, byte)."""
     return (word >> 25, bool(word >> 24 & 1), word >> 16 & 0xFF, word >> 8 & 0xFF, word & 0xFF)
+
+
+def position(word):
+    """The word at `pos` -> the register a device that counts up is at, or None
+    if this device got no pointer of its own."""
+    return None if word >> 16 else word & 0xFF

@@ -207,6 +207,54 @@ async def chip_i2c_break_step_and_remove(dut):
 
 
 @cocotb.test()
+async def chip_i2c_break_full_trace(dut):
+    """The trace that waits for the host, with a host that looks once in
+    many bytes. No byte is missing, and each comes with the register that the
+    device was at, also for a read that sends no pointer. The control run with
+    the ordinary trace loses bytes and says so."""
+    rng = random.Random(int(os.environ.get('BLIND_SEED', '1')) + 40)
+    b = await bench(dut)
+    p = b.program
+    for full in (False, True):
+        if full:
+            for addr, part in wirebreak.full_trace(p, p.base + len(p.words)):
+                await b.spi.write(addr, part)
+        ops, want, pointer, sent = [], [], b.target.pointer, None
+        for k in range(6):
+            n, reading = rng.randrange(1, 4), k % 3 > 0
+            if k % 3 == 2:                      # no register: the device goes on
+                ops += [('start',), *read(0, n)[4:]]
+            else:
+                sent = pointer = rng.choice([0x40, 0xFE])
+                ops += read(pointer, n) if reading else write(pointer, *[k + 1] * n)
+            for i in range(n):
+                want.append((DEV, reading, sent, i, pointer))
+                pointer = pointer + 1 & 0xFF
+        words, over = [], []
+
+        async def slow_host():
+            while len(over) < 2:                # once more after the last byte
+                over.extend(over)
+                await ClockCycles(dut.clk, 15000)
+                while level := (await b.spi.read(
+                        host.engine_addr(E, host.FIFO_STATUS)))[0] >> 2 & 3:
+                    words.extend(await b.spi.read(host.engine_addr(E, host.RX_FIFO), level))
+
+        reader = cocotb.start_soon(slow_host())
+        await with_timeout(cocotb.start_soon(b.run(ops)), 20, 'ms')
+        over.append(True)
+        await reader
+        lost = (await b.spi.read(host.global_addr(host.G_IRQ_STATUS)))[0] >> 8 + E & 1
+        if full:
+            got = [(*wirebreak.event(a)[:4], wirebreak.position(c))
+                   for a, c in zip(words[::2], words[1::2])]
+            assert got == want and len(words) == 2 * len(want) and not lost
+        else:
+            assert len(words) < len(want) and lost
+            await b.spi.write(host.engine_addr(E, host.CONTROL), [host.CTRL_STICKY_CLEAR])
+
+
+@cocotb.test()
 async def chip_i2c_break_random(dut):
     """Random transfers with random breakpoints, stretching and bus speeds. A
     predictor written from the README says where the bus must stop, with which
@@ -233,7 +281,7 @@ async def chip_i2c_break_random(dut):
         def stops_at(device, reading, index):
             for s in slots:
                 if s and (s[0] == 'every' or device == DEV and s[3] == reading and (
-                        (last, index) == s[1:3] if s[0] == 'one' else last + index == s[1])):
+                        (last, index) == s[1:3] if s[0] == 'one' else pointer == s[1])):
                     return True
             return False
 

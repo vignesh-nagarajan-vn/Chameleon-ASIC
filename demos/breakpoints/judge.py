@@ -93,6 +93,62 @@ def monitor(text, changes):
     })
 
 
+def data_bytes(changes, shift):
+    """Every data byte on one bus, as sigrok's i2c decoder reads it, counted as
+    the bench does: (written, device, register, value). The first byte after a
+    write address is the register pointer. A device at 0x5x counts it up."""
+    lines = [lines >> shift & 3 for _, lines in changes]
+    samples = [lines[0]] + [b for a, b in zip(lines, lines[1:]) if a != b]
+    out, pointer, device, first = [], {}, None, False
+    for _, _, (kind, value) in oracle.decode('i2c', samples, 1_000_000, {'scl': 0, 'sda': 1}):
+        if kind.startswith('ADDRESS'):
+            device, first = value, kind == 'ADDRESS WRITE'
+        elif kind == 'DATA WRITE' and first:
+            pointer[device], first = value, False
+        elif kind.startswith('DATA'):
+            out.append((kind == 'DATA WRITE', device, pointer[device], value))
+            pointer[device] = pointer[device] + 1 & 0xFF
+    return out
+
+
+def reverse(text, changes):
+    """GDB names the byte it went back to by its number. The recording says
+    whether that is the write that made the value wrong."""
+    linux, gdb = text('linux.txt'), text('gdb.txt')
+    device, controller = data_bytes(changes, 2), data_bytes(changes, 0)
+    place, wrong = (0x50, 0x20), None
+    stops = [(p, int(n), w, int(a, 16), int(v)) for p, n, w, a, v in re.findall(
+        r'(on the live bus|in the past), byte (\d+) of \d+: (write|read) 0x(\w+), (\d+)', gdb)]
+    if len(stops) == 2 and stops[1][1] < stops[0][1] <= len(device):
+        wrong = stops[0][1]
+    # The truth, from the wire alone
+    writes = [n for n, (w, *where, _) in enumerate(device[:wrong], 1) if w and tuple(where) == place]
+    good, bad = [device[n - 1][3] for n in writes[:1]], writes[-1:]
+    if wrong:
+        print('sigrok, device side: byte %d reads %r from 0x%02x of device 0x%02x' % (
+            wrong, chr(device[wrong - 1][3]), *reversed(place)))
+        for n in writes:
+            print('                     byte %d writes %r there' % (n, chr(device[n - 1][3])))
+        print('GDB went back to     byte %d' % stops[1][1])
+    return verdict({
+        'Linux had the right limit, lost it, got it from GDB, and lost it again':
+        re.findall(r'the limit is (\d+)', linux) == ['80', '21', '80', '21'],
+        'Linux logged no bus error': 'errors in dmesg: 0' in linux,
+        'GDB stopped on a wrong read of the limit': bool(wrong)
+        and device[wrong - 1] == (False, *place, ord('2')) and stops[0][2:] == ('read', 0x500020, ord('2')),
+        'sigrok saw a right value written first, then the wrong one':
+        len(writes) == 2 and good == [ord('8')],
+        'GDB went back to the last write of it before that read':
+        len(stops) == 2 and stops[1][1:2] == tuple(bad),
+        'and showed what sigrok saw there': bool(bad) and len(stops) == 2
+        and stops[1][2:] == ('write', 0x500020, device[bad[0] - 1][3]) == ('write', 0x500020, ord('2')),
+        'GDB saw 2 become 8 on the way back': "Old value = 50 '2'\nNew value = 56 '8'" in gdb,
+        'the two sides differ in the two bytes GDB changed, and nowhere else': bool(wrong)
+        and len(device) == len(controller)
+        and [n for n, (d, c) in enumerate(zip(device, controller), 1) if d != c] == [wrong, wrong + 1],
+    })
+
+
 def patience(text, _):
     """A stop that outlasts the driver. Linux gives the transfer up and asks
     again, so the change is lost, and the bus works afterwards. What the
@@ -119,7 +175,7 @@ def main(folder, scene='sensor'):
 
     changes = [tuple(map(int, line.split())) for line in text('lines.txt').splitlines()]
     if scene != 'sensor':
-        return {'monitor': monitor, 'patience': patience}[scene](text, changes)
+        return {'monitor': monitor, 'patience': patience, 'reverse': reverse}[scene](text, changes)
     controller, device = bus(changes, 0), bus(changes, 2)
     for name, (temps, eeprom) in (('controller side', controller), ('device side', device)):
         print('sigrok, %-16s sensor %s, EEPROM written %r' % (

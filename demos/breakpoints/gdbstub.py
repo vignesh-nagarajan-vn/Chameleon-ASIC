@@ -11,6 +11,15 @@ what the other side will get. Other addresses read back the last byte seen
 there. `stepi` lets one byte go. The program counter is the address of the
 byte in flight.
 
+A bus that keeps a `history` (history.py) can also run backwards. The live bus
+stays held while GDB is in the past:
+
+    reverse-continue   back to the last byte that a watchpoint stops on. If that
+                       is a write, it is taken back: its address reads as it did
+                       before, as with a program that runs backwards
+    reverse-stepi      back by one byte, which then shows at its address
+    continue, stepi    forward through the past, up to the byte on the live bus
+
 demos/serial-break uses the same stub for a serial line. What an address means
 and which bytes can be changed is up to the bus.
 
@@ -19,9 +28,19 @@ Written from the "Remote Serial Protocol" chapter of the GDB manual.
 
 import asyncio
 
+from history import Gap
+
 KINDS = {'2': ('watch', (False,)), '3': ('rwatch', (True,)), '4': ('awatch', (False, True))}
 SIGINT, SIGTRAP = 2, 5
+PAST = 'E.This byte has passed. Only the byte on the live bus can be changed.'
 MOST = 0x800                            # bytes in one packet of 0x1000 digits
+
+
+def describe(event):
+    text = '%s, %d' % (event, event.value)
+    if event.original not in (None, event.value):
+        text += ' (GDB changed it, %d came)' % event.original
+    return text
 
 
 class Stub:
@@ -29,8 +48,11 @@ class Stub:
         self.bus, self.log = bus, log
         self.writer = None
         self.attached = False           # GDB is there and wants the stops
-        self.watches = {}               # address: (kind, directions)
+        self.watches = {}               # (address, digit of KINDS): directions
         self.running = True
+        self.past = getattr(bus, 'history', None)
+        self.at = None                  # None: on the live bus. Else in the past:
+                                        # (event, was it taken back)
 
     # packets ----------------------------------------------------------------
     async def serve(self, reader, writer):
@@ -73,7 +95,7 @@ class Stub:
     def packet(self, p):
         """The answer to a packet, or None if it comes later."""
         if p.startswith('qSupported'):
-            return 'PacketSize=1000'
+            return 'PacketSize=1000' + (';ReverseContinue+;ReverseStep+' if self.past else '')
         if p == '?':
             return 'T%02x' % SIGTRAP
         if p == 'qAttached':
@@ -81,20 +103,23 @@ class Stub:
         if p[0] == 'H':
             return 'OK'
         if p == 'g':
-            pc = self.bus.pending.address if self.bus.pending else 0
+            here = self.here()
+            pc = here.address if here else 0
             regs = [0] * 8 + [pc] + [0] * 7                 # i386: eip is the ninth
             return ''.join(r.to_bytes(4, 'little').hex() for r in regs)
         if p[0] == 'm':
             start, size = (int(v, 16) for v in p[1:].split(','))
             data = []
             for a in range(start, start + min(size, MOST)):
-                value = self.bus.look(a)
+                value = self.past.look(a, *self.at) if self.at else self.bus.look(a)
                 if value is None:
                     break
                 data.append(value)
             return bytes(data).hex() or 'E01'
         if p[0] == 'M':
             place, data = p[1:].split(':')
+            if self.at:
+                return PAST
             start = int(place.split(',')[0], 16)
             return 'OK' if self.bus.change(start, bytes.fromhex(data)) else 'E01'
         if p[0] in 'Zz' and p[1] in KINDS:
@@ -104,22 +129,25 @@ class Stub:
             wanted = dict(self.watches)
             for a in range(address, address + size):
                 if p[0] == 'Z':
-                    wanted[a] = KINDS[p[1]]
+                    wanted[a, p[1]] = KINDS[p[1]][1]
                 else:
-                    wanted.pop(a, None)
-            if not self.bus.set_watches([(a, d) for a, (_, ds) in wanted.items() for d in ds]):
+                    wanted.pop((a, p[1]), None)
+            if not self.bus.set_watches(list(dict.fromkeys(
+                    (a, d) for (a, _), ds in wanted.items() for d in ds))):
                 return 'E02'                                # no free slot
             self.watches = wanted
             return 'OK'
+        if p in ('bc', 'bs') and self.past:
+            return self.back(step=p == 'bs')
         if p[0] in 'cs':
-            self.go(step=p[0] == 's')
-            return None
+            return self.forward(step=p[0] == 's') if self.at else self.go(step=p[0] == 's')
         if p[0] in 'Dk':
             self.free()
             return 'OK' if p[0] == 'D' else None
         if p.startswith('qRcmd,'):
             command = bytes.fromhex(p[6:]).decode()
-            text = self.bus.monitor(command)
+            text = self.tell(command) if self.past else None
+            text = text or self.bus.monitor(command)
             return text.encode().hex() if text else 'OK'
         return ''
 
@@ -130,27 +158,26 @@ class Stub:
         self.bus.step(True)
 
     def free(self):
-        self.attached = False
+        self.attached, self.at = False, None
         self.watches = {}
         self.bus.set_watches([])
         self.running = True
         self.bus.step(False)
         self.bus.release()
 
-    def hit(self):
-        """The stop reply for the byte in flight, if a watchpoint wants it."""
-        for address, (kind, directions) in self.watches.items():
-            if self.bus.pending.matches(address, directions):
-                return 'T%02x%s:%x;' % (SIGTRAP, kind, address)
+    def hit(self, event, kinds='234'):
+        """The stop reply for this byte, if a watchpoint wants it."""
+        for (address, k), directions in self.watches.items():
+            if k in kinds and event.matches(address, directions):
+                return 'T%02x%s:%x;' % (SIGTRAP, KINDS[k][0], address)
 
     def go(self, step):
         if self.bus.pending and not self.bus.pending.shown:
             # It arrived while GDB had the bus halted, so nobody has seen it.
-            answer = self.hit() or ('T%02x' % SIGTRAP if step else None)
+            answer = self.hit(self.bus.pending) or ('T%02x' % SIGTRAP if step else None)
             if answer:
                 self.bus.pending.shown = True
-                self.send(answer)
-                return
+                return answer
         self.running = True
         self.bus.step(step)
         self.bus.release()
@@ -165,4 +192,75 @@ class Stub:
         self.bus.pending.shown = True
         self.running = False
         self.bus.step(True)
-        self.send(self.hit() or 'T%02x' % SIGTRAP)
+        self.send(self.hit(self.bus.pending) or 'T%02x' % SIGTRAP)
+
+    # The past ---------------------------------------------------------------
+    #
+    # GDB drops a stop at a `watch` if the value there is the one it saw last.
+    # So whenever a move does or undoes a write under a `watch`, the reply says so.
+
+    def here(self):
+        """The byte GDB stands on, or None between two bytes."""
+        if self.at and self.at[0] < self.past.end:
+            return self.past.event(self.at[0])
+        return self.bus.pending
+
+    def land(self, n, undone, answer):
+        if not self.at:
+            self.say('The bus stays held. This is the past: it can be read, not changed.')
+        self.at = n, undone
+        if isinstance(self.here(), Gap):
+            self.say('Here is ' + str(self.here()))
+        return answer or 'T%02x' % SIGTRAP
+
+    def say(self, text):
+        """A line on GDB's console. Only allowed before a stop reply."""
+        self.send('O' + (text + '\n').encode().hex())
+
+    def back(self, step):
+        past, here = self.past, self.here()
+        n, undone = self.at or (past.end, not here)
+        own = None if undone else self.hit(here, '2')   # a write to take back
+        if own and not step:
+            return self.land(n, True, own)
+        for m in range(n - 1, past.first - 1, -1):
+            event = past.event(m)
+            if step:
+                return self.land(m, False, own or self.hit(event, '34'))
+            if self.hit(event) or isinstance(event, Gap):
+                return self.land(m, event.write, self.hit(event))
+        if past.end > past.first and not step:
+            self.land(past.first, past.event(past.first).write, None)
+        return 'T%02xreplaylog:begin;' % SIGTRAP
+
+    def forward(self, step):
+        past, (n, undone) = self.past, self.at
+        own = self.hit(self.here(), '2') if undone else None    # a write to do again
+        if own and not step and n < past.end:
+            return self.land(n, False, own)
+        for m in range(n + 1, past.end):
+            event = past.event(m)
+            if step or self.hit(event) or isinstance(event, Gap):
+                return self.land(m, False, own or self.hit(event))
+        self.at, live = None, self.bus.pending
+        if live:
+            live.shown = True
+        return own or live and self.hit(live) or 'T%02xreplaylog:end;' % SIGTRAP
+
+    def tell(self, command):
+        past, here = self.past, self.here()
+        n = self.at[0] if self.at else past.end
+        words = command.split()
+        if words == ['here']:
+            if not here:
+                return 'on the live bus, between two bytes\n'
+            if isinstance(here, Gap):
+                return 'in the past, in %s\n' % here
+            return '%s, byte %d of %d: %s\n' % (
+                'in the past' if self.at else 'on the live bus', past.number(n),
+                past.number(past.end) - (not self.bus.pending), describe(here))
+        if words[:1] == ['history'] and len(words) == 2:
+            address = int(words[1], 0)
+            numbers = past.at(address)
+            return ''.join('byte %d: %s\n' % (past.number(m), describe(past.event(m)))
+                           for m in numbers[-32:]) or 'no byte at 0x%x\n' % address
