@@ -19,10 +19,12 @@
 ;
 ; State in shared memory (chameleon.usbbreak has the same numbers):
 ;   300 address upstream    301 address downstream   302 new address | 80, or 0
-;   303 report endpoint     304 1 while a report is held at a breakpoint
+;   303 report endpoint     304 1 while a report is held at a breakpoint,
+;                               2 when it may go, 0 when there is none
 ;   305 buffer to fill      306 buffer to send       307 endpoint of the OUT
 ;   308 result of the OUT   309 endpoint of the token   30A its PID
 ;   30B slot being filled   30C 1 for OUT, 0 for SETUP   30D buffer being sent
+;   30E how often the device did not take the SETUP
 ;   310 answer of endpoint 0, 320 report, 340 and 350 packets from the computer:
 ;     +0 SYNC and PID (0: the device was silent), +1 length, +2 bytes, one a word
 
@@ -33,6 +35,16 @@
 arm:
     lane rx arm
     mov isr, null
+; Every wait for a byte also looks for the end of the packet, which can come
+; too early. The two lines do not change together: up to 210 ns of SE0 between
+; two bits are no end, so SE0 counts when it is still there 5 ticks later.
+first:
+    jmp lane 2, first_in
+    jmp !lane 4, first
+    nop [3]
+    jmp !lane 4, first
+    jmp broke
+first_in:
     in lane, 8
     lane crc reset rx preset b    ; the next bit begins the token
     mov x, isr
@@ -45,29 +57,52 @@ retry:
     cmp x, 0x2D
     jmp !z, ignore
 token:
-    mov osr, x
-    in lane, 16
-    jmp !lane 7, ignore           ; CRC5
-    mov y, isr
+    st x, [0x30A]
+address:
+    jmp lane 2, address_in
+    jmp !lane 4, address
+    nop [3]
+    jmp !lane 4, address
+    jmp broke
+address_in:
+    in lane, 8
+    mov y, isr                    ; 7 bits of address, 1 of the endpoint
     and y, 127
     ld x, [0x300]
     jmp x!=y, ignore
+endpoint:                         ; the other 3 bits, and CRC5
+    jmp lane 2, endpoint_in
+    jmp !lane 4, endpoint
+    nop [3]
+    jmp !lane 4, endpoint
+    jmp broke
+endpoint_in:
+    in lane, 8
+    jmp !lane 7, ignore
     mov y, isr
-    shr y, 7
-    and y, 15
+    shl y, 1
+    and y, 14
+    mov x, isr
+    shr x, 15
+    or y, x
     mov isr, null
-    mov x, osr
+    ld x, [0x30A]
     cmp x, 0x69
     jmp !z, out_token
     wait 1 lane 4
     wait 0 lane 4
-    nop [19]
+    jmp flag 7, arm               ; that was a bus reset
+    nop [18]
     jmp !y, in0
     jmp !flag 1, ask
+    ld x, [0x304]
+    jmp !x, stale
     ld x, [0x303]
     jmp x!=y, nak
     set y, 0x320
     jmp reply
+stale:                            ; the host let a report go that a bus reset took
+    evt clr 2
 ask:
     jmp flag 5, nak
     st y, [0x303]
@@ -103,7 +138,14 @@ sent:
     call eop
     wait 1 lane 0
     lane rx arm
-    in lane, 8                    ; the packet that comes next, whenever
+after:                            ; the packet that comes next, whenever
+    jmp lane 2, after_in
+    jmp !lane 4, after
+    nop [3]
+    jmp !lane 4, after
+    jmp broke
+after_in:
+    in lane, 8
     lane crc reset rx preset b
     mov x, isr
     mov isr, null
@@ -132,6 +174,8 @@ once:                             ; STALL or silence: said once, then asked agai
     evt clr 0x11
     jmp once2
 once1:
+    set y, 0
+    st y, [0x304]
     evt clr 0x22
 once2:
     jmp !x, arm
@@ -139,6 +183,10 @@ once2:
 
 ignore:
     wait 1 lane 4
+    nop [3]
+    jmp !lane 4, ignore           ; the two lines crossed, see first
+broke:                            ; the packet ended too early: hear the next one
+    wait 0 lane 4
     jmp arm
 nak:
     set x, 0x5A80
@@ -148,22 +196,34 @@ finish:
     wait 1 lane 0
     jmp arm
 
-out_token:                        ; X = PID, Y = endpoint
-    st y, [0x309]
-    st x, [0x30A]
+out_token:                        ; 30A = PID, Y = endpoint
     wait 1 lane 4
+    st y, [0x309]
+    wait 0 lane 4
     lane rx arm
+second:
+    jmp lane 2, second_in
+    jmp !lane 4, second
+    nop [3]
+    jmp !lane 4, second
+    jmp broke
+second_in:
     in lane, 8
     mov x, isr
-    cmp x, 0xC3
-    jmp z, data
-    cmp x, 0x4B
-    jmp z, data
+    and x, 2
+    jmp !z, data
     lane crc reset rx preset b    ; no data came: this may be the next token
+    mov x, isr
     mov isr, null
     jmp retry
 data:
     lane crc reset rx
+    mov x, isr
+    cmp x, 0xC3
+    jmp z, data01
+    cmp x, 0x4B
+    jmp !z, ignore
+data01:
     ld y, [0x305]
     shl x, 8
     or x, 0x80
@@ -173,7 +233,10 @@ next:
     jmp lane 2, take
     jmp lane 6, arm               ; the packet broke off
     jmp !lane 4, next
+    nop [3]
+    jmp !lane 4, next
     wait 0 lane 4
+    jmp flag 7, arm
     ld x, [0x305]
     sub y, x
     sub y, 4                      ; without the two words before and the CRC
@@ -271,13 +334,12 @@ eop:
     set x, 0x340
     st x, [0x305]
 again:
-    evt clr 0x7F
-    set x, 0
-    st x, [0x300]
+    wait 0 lane 4
+    set x, 0                      ; now, because the other engines may have
+    st x, [0x300]                 ; finished a packet since the reset began
     st x, [0x302]
     st x, [0x304]
-    wait 0 lane 4
-    evt clr 0x80
+    evt clr 0xFF
 watch:
     wait 1 lane 4
     wait 0 lane 4 timeout
@@ -291,6 +353,7 @@ watch:
     lane mode 0x1BF
     set x, 0
     st x, [0x301]
+    st x, [0x30E]
 main:
     set x, 1700                   ; about 1 ms of looking
 look:
@@ -313,6 +376,7 @@ no_in1:
 reset:
     set x, 0
     st x, [0x301]
+    st x, [0x30E]
     lane line se0
     wait 0 flag 7
     mov osr, null
@@ -372,6 +436,8 @@ data:
 next:
     jmp lane 2, take
     jmp lane 6, broken
+    jmp !lane 4, next
+    nop [3]                       ; the two lines crossed, see first
     jmp !lane 4, next
     wait 0 lane 4
     ld x, [0x30B]
@@ -466,8 +532,16 @@ out_nak:
     evt clr 0x40
     jmp main
 setup_end:                        ; F3 stays until the device has the SETUP: the
-    cmp x, 0xD2                   ; computer has its ACK and will not repeat it
-    jmp !z, main
+    cmp x, 0xD2                   ; computer has its ACK and will not repeat it.
+    jmp z, setup_over
+    ld y, [0x30E]                 ; After three tries the device is silent, and
+    add y, 1                      ; the computer hears that when it asks
+    st y, [0x30E]
+    cmp y, 3
+    jmp !c, main
+setup_over:
+    set x, 0
+    st x, [0x30E]
     ld x, [0x306]
     ld y, [0x30D]
     jmp x!=y, main                ; meanwhile there is a newer one
@@ -552,6 +626,8 @@ slot3:
     nop
     nop
 pass:
+    set x, 2
+    st x, [0x304]
     evt sig 2
     jmp main
 hit:                              ; hold it: the host sets F1 to let it go

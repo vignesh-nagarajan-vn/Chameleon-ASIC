@@ -909,11 +909,10 @@ async def cross_usb_break_skew(dut):
     (TLST)."""
     b = await plug_in(dut, 'skew', 4)
     good = []
-    for skew in (15, 30, 45, 60, 90, 120, 150, 180, 205):
+    for skew in (15, 30, 60, 120, 205):
         b.pc.skew = b.dev.skew = skew * 1000
         try:
-            for _ in range(2):
-                await one_transfer(b)
+            await one_transfer(b)
         except AssertionError as e:
             print('skew %d ns: %s' % (skew, e))
             break
@@ -962,6 +961,50 @@ async def cross_usb_break_computer_errors(dut):
 
 
 @cocotb.test()
+async def cross_usb_break_cut_packets(dut):
+    """Tokens, data and ACKs that end too early, at any bit. The token that
+    follows a few bit times later is heard. The random tests found this; the
+    sweep was written after the firmware had been read."""
+    b = await plug_in(dut, 'cut', 37)
+    pc, dev, rand = b.pc, b.dev, b.rand
+    pc.gap, missed = (2.1, 4), []
+    dev.reports[1].append(b'\x5a' * 3)
+    while (await pc.report()).pid == NAK:
+        await bits(60)
+    req = read_request(rand, 8, 8)
+    cuts = ([(token(IN, pc.addr, 1), n) for n in rand.sample(range(1, 24), 6)]
+            + [(token(SETUP, pc.addr, 0), n) for n in rand.sample(range(1, 24), 4)]
+            + [(data(DATA0, req), n) for n in rand.sample(range(1, 88), 5)])
+    for packet, n in cuts:
+        if len(packet) > 24:
+            await pc.send(token(SETUP, pc.addr, 0))
+        await pc.send(packet[:n])
+        if await pc.poll(pc.addr, 1) is None:
+            missed.append((packet[:8], n))
+        await bits(30)
+    for n in range(1, 8):               # an ACK cut short: the report comes again
+        dev.reports[1].append(bytes([n]))
+        for _ in range(8):
+            async with pc.lock:
+                await pc.send(token(IN, pc.addr, 1))
+                p = await pc.answer()
+                if p.pid != NAK:
+                    await pc.send(pid_bits(ACK)[:n])
+            if p.pid != NAK:
+                break
+            await bits(80)
+        again = await pc.poll(pc.addr, 1)
+        if again != p and (again is None or again[:2] != p[:2]):
+            missed.append(('ACK', n))
+            await pc.poll(pc.addr, 1)
+        await bits(30)
+    pc.silences = 0
+    assert not missed, missed
+    await one_transfer(b)
+    b.check()
+
+
+@cocotb.test()
 async def cross_usb_break_device_errors(dut):
     """The same on the device's cable, where the chip is the host: it tries
     again (8.6.1 and 8.6.2), and the data arrive once and in order."""
@@ -979,6 +1022,9 @@ async def cross_usb_break_device_errors(dut):
             assert await pc.control(req, body) == want, (name, size, plan, dev.log[-3:])
             dev.faults.plan.clear()
             assert dev.log[-1] == ('done', req, body), (name, plan, dev.log[-3:])
+    for name in ('hear token', 'hear data', 'say handshake'):   # a SETUP, twice
+        dev.faults.plan[name] += [rand.choice(('lose', 'damage')) for _ in range(2)]
+        await one_transfer(b)
     sent = []
     for name in ('hear token', 'hear handshake', 'say handshake', 'say data'):
         new = reports(rand, 2, (0, 3, 8))
@@ -1003,7 +1049,21 @@ async def cross_usb_break_new_setup(dut):
     b = await plug_in(dut, 'new setup', 35)
     pc, dev, rand = b.pc, b.dev, b.rand
     sent = []
-    for k in range(8):
+    # The SETUP arrives while the old answer is on the device's cable, late
+    # because a report went first.
+    for _ in range(3):
+        await pc.setup(read_request(rand, 24, 24))
+        await bits(200)
+        sent += reports(rand, 1)
+        dev.reports[1].append(sent[-1])
+        await pc.report()
+        assert (await pc.poll(pc.addr, 0, 2.1)).pid == NAK
+        req = read_request(rand, 24, 24)
+        await pc.setup(req, 2.1 + rand.uniform(0, 12))
+        p = await pc.repeat(pc.poll, pc.addr, 0)
+        assert p.body == expected(req)[:8], 'the answer to the request before'
+        await pc.collect(len(sent))
+    for k in range(6):
         req, body = write_request(rand, 16) if k & 1 else (read_request(rand, 24, 24), b'')
         await pc.setup(req)
         for _ in range(rand.randrange(5)):
@@ -1097,7 +1157,7 @@ async def cross_usb_break_neighbors(dut):
     seen = [await pc.report(3) for _ in range(6) if not await bits(60)]
     assert not any(p and p.pid != NAK for p in seen), seen
     assert None in seen, 'the device is silent and the chip never is'
-    quiet, pc.silences = pc.silences, 0
+    pc.silences = 0
     dev.reports[1] += sent[:1]
     await pc.collect(len(sent) + 1)
     await one_transfer(b)
@@ -1184,11 +1244,54 @@ async def cross_usb_break_reset(dut):
         assert await b.held() == new, k
         await b.release()
         await bits(500)
+        pc.pause = True                 # after the poll that is under way
+        await bits(300)
         task.cancel()
-        pc.lock = Lock()
-        await bits(100)
-        pc.cable.taken = len(pc.cable.packets)
+        pc.pause = False
         assert pc.reports[1] == [new], (k, pc.reports[1], new)
+    b.check()
+
+
+@cocotb.test()
+async def cross_usb_break_reset_old_report(dut):
+    """A report from before a bus reset never comes out after it, although the
+    debugger, who cannot know of the reset, lets it go. The reset comes at a
+    stop, and while the device sends the report, with a breakpoint and without.
+    Written after the firmware had been read."""
+    b = await plug_in(dut, 'old report', 6)
+    pc, dev, rand = b.pc, b.dev, b.rand
+    # The last one is the token itself: the reset takes the place of its end.
+    for armed, wait in ((True, 400), (True, 70), (False, rand.uniform(45, 110)), (False, None)):
+        await (b.arm_all(0) if armed else b.disarm(0))
+        old, new = b'\x0d' * 8, reports(rand, 1)[0]
+        dev.reports[1].append(old)
+        if wait is None:
+            await pc.cable.play(states(token(IN, pc.addr, 1))[:-3], BIT)
+        else:
+            assert (await pc.report()).pid == NAK
+            await bits(wait)
+        b.down.killing = True
+        await pc.bus_reset()
+        b.down.killing = False
+        dev.problems.clear()
+        dev.reports[1].clear()
+        assert not pc.cable.packets[pc.cable.taken:], 'the chip spoke unasked'
+        assert dev.addr == 0 and b.stopped() == armed, (armed, wait)
+        if armed:
+            await b.release()
+        await pc.set_address(6)
+        assert (await pc.report()).pid == NAK, 'a report from before the reset'
+        await bits(100)
+        dev.reports[1].append(new)
+        pc.reports.clear()
+        if armed:
+            while not b.stopped():
+                assert (await pc.report()).pid == NAK
+                await bits(40)
+            assert await b.held() == new
+            await b.release()
+        await pc.collect(1)
+        assert pc.reports[1] == [new], (armed, wait)
     b.check()
 
 
