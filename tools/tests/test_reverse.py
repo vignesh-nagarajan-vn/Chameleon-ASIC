@@ -7,6 +7,7 @@ import os
 import random
 import shutil
 import sys
+import time
 
 import pytest
 
@@ -14,7 +15,7 @@ ROOT = os.path.join(os.path.dirname(os.path.abspath(__file__)), '..', '..')
 sys.path.insert(0, os.path.join(ROOT, 'demos', 'breakpoints'))
 import bench as i2c  # noqa: E402
 from gdbstub import PAST, Stub  # noqa: E402
-from history import Gap, History  # noqa: E402
+from history import KEEP, Gap, History  # noqa: E402
 
 from chameleon import asm, host, wirebreak  # noqa: E402
 
@@ -217,6 +218,29 @@ def test_an_empty_history():
         await gdb.talk([('bc', BEGIN), ('bs', BEGIN), ('m500020,1', '15'), ('M500020,1:50', 'OK')])
         assert gdb.stub.at is None and not gdb.said
     session(Bus([], byte(A, 21, True)), test)
+
+
+def test_the_oldest_bytes_go_when_the_history_is_full():
+    """At its real size. GDB sends a packet again after two seconds."""
+    extra = 1000
+    events = [byte(A, 80), byte(B, 7, True)] + \
+        [byte(0x480001, n & 255, True) for n in range(KEEP + extra - 2)]
+
+    async def test(gdb):
+        start = time.monotonic()
+        history = gdb.bus.history
+        assert (history.first, history.end) == (extra, KEEP + extra)
+        # The write of A is gone: no stop at it, but its value is still known.
+        await gdb.talk([('Z2,500020,1', 'OK'), ('bc', BEGIN)])
+        assert gdb.stub.at == (extra, False)
+        await gdb.talk([('m500020,1', '50'), ('m480000,1', '07'), ('bs', BEGIN), ('bc', BEGIN)])
+        here = await gdb.monitor('here')
+        assert f'byte {extra + 1} of {KEEP + extra + 1}' in here, here
+        assert await gdb.ask('s') == 'T05' and gdb.stub.at == (extra + 1, False)
+        await gdb.talk([('m480001,1', '%02x' % (extra - 1 & 255)), ('c', END), ('m500020,1', '15')])
+        assert not gdb.bus.released
+        assert time.monotonic() - start < 2
+    session(Bus(events, byte(A, 21, True)), test)
 
 
 def test_a_gap_stops_every_move_and_hides_older_values():
