@@ -4,7 +4,11 @@ without opening the programs or their first test.
 Source: general knowledge of DSP mode A, and search extracts of TI codec
 datasheets: PCM1820 (extra bit clocks after the last slot are allowed, the
 device sends 0 there) and TAD5212 (FSYNC may be one or more bit clocks wide,
-its rising edge starts the frame)."""
+its rising edge starts the frame).
+
+The last test came later, with two codec data sheets open: Cirrus CS42448
+(DS648F5, section 4.5.6 and the ADC/DAC port timing) and TI PCM3168A
+(SBAS452A, table 8.10)."""
 
 import cocotb
 
@@ -141,3 +145,64 @@ async def loop(dut, words):
     assert rx[1][:6] == there, [hex(w) for w in rx[1]]
     assert rx[0][:6] == back, [hex(w) for w in rx[0]]
     assert b.fights == 0
+
+
+@cocotb.test()
+async def cross_controller_codec_timing(dut):
+    """The controller against a codec with 8 slots of 32 bits, at its highest
+    BCLK of 3.75 MHz. The codec's output is right only from 35 ns after BCLK
+    falls (CS42448; 30 ns in the PCM3168A) to 10 ns after it rises, and wrong
+    at all other times. What the chip drives has to be still for the longest
+    setup and hold time in the two data sheets."""
+    r = rng('tdm-codec')
+    b = Bench(dut, await reset(dut))
+    bclk, fs, down, up = (bidir(k) for k in range(4))
+    p = await b.load(0, 'tdm_audio/tdm_controller.cham', TICK,
+                     outs=[bclk, fs, down], ins=[None, None, None, up],
+                     out_base=2, in_base=3, side_base=0, **CFG)
+    await frame_length(b, p, 8)
+    there, back = ([r.getrandbits(32) for _ in range(2)] for _ in range(2))
+    send = [w >> 31 - k & 1 for w in back for k in range(32)]
+    send += [r.getrandbits(1) for _ in range(256 - 64)]
+    heard, starts = [], []
+
+    async def codec():
+        n = None                        # the bit of the next rising edge
+        while True:
+            await b.until(bclk, 1)
+            frame = b.pin(fs)
+            if n is not None:
+                heard.append(b.pin(down))
+            if frame:
+                starts.append(len(heard))
+            n = 0 if frame else None if n is None else n + 1
+            await b.wait(0.010)
+            if n is not None:
+                b.drive(up, 1 - send[n])
+            await b.until(bclk, 0)
+            await b.wait(0.035)
+            if n is not None:
+                b.drive(up, send[n])
+    b.drive(up, 0)
+    await b.put(0, there)
+    cocotb.start_soon(codec())
+    await b.start(0)
+    await b.wait(2.2 * 256 / 3.75)
+    got = await b.get(0, 2)
+    assert got == back, [hex(w) for w in got]
+    assert starts[:3] == [0, 256, 512], starts
+    assert heard[:64] == [w >> 31 - k & 1 for w in there for k in range(32)]
+    assert not any(heard[64:256])       # nothing was queued: 0 is sent
+
+    clock = b.edges(bclk)
+    rises = [t for t, level in clock[1:] if level]
+    for a, c in zip(rises, rises[1:]):
+        assert abs(c - a - 1 / 3.75) < 0.0005, c - a
+    for level, width in b.pulses(bclk)[1:]:
+        assert abs(width * 3.75 - 0.5) < 0.05, width
+    for pin in (fs, down):
+        for t, _ in b.edges(pin)[1:]:
+            before = [x for x in rises if x <= t]
+            after = [x for x in rises if x > t]
+            assert not before or t - before[-1] >= 0.016, (pin, t)
+            assert not after or after[0] - t >= 0.010, (pin, t)
