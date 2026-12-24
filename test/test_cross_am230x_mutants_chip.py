@@ -1,6 +1,7 @@
-"""Closes a hole in the tests of programs/am230x, found by changing single
-instructions (docs/mutation-firmware.md, m165): the pause before the start
-pulse was twice as long and no test noticed."""
+"""Closes two holes in the tests of programs/am230x, found by changing single
+instructions (docs/mutation-firmware.md). m165: the pause before the start
+pulse was twice as long and no test noticed. m169: a reading began although the
+host had not taken the last one."""
 
 import cocotb
 
@@ -32,3 +33,21 @@ async def cross_am230x_host_pause(dut):
     # The same time for the host's own write is in each of them.
     for k in (1, 2):
         assert abs(starts[k] - starts[k - 1] - 64 * 64) < 0.05 * 64 * 64, starts
+
+
+@cocotb.test()
+async def cross_am230x_host_waits_for_the_host(dut):
+    """With two words in the RX FIFO the next start pulse waits until the host
+    has read one. A reading does not fit before that."""
+    b = Bench(dut, await reset(dut), scale=7.5, od=[LINE])
+    await b.load(0, 'am230x/am230x_host.cham', 1.0, outs=[LINE], ins=[LINE],
+                 in_right=False, autopush=True, push_bits=32)
+    await b.start(0)
+    await b.put(0, [1 << 16 | 800] * 3)                    # no sensor: a word each
+    while await b.rx_level(0) < 2:
+        await b.wait(100)
+    begin = b.us()
+    await b.wait(2000)
+    assert not [t for t, v in b.edges(LINE, begin)[1:] if not v], 'a start pulse'
+    assert await b.get(0, 1) == [0xFFFFFFFF]
+    assert await b.until(LINE, 0, 2000) is not None, 'no third reading'

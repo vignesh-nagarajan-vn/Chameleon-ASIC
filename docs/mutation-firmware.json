@@ -4222,6 +4222,46 @@
   "m299": [
    "no effect",
    "One tick later into the wait for the end of a break"
+  ],
+  "m251": [
+   "hole in the tests",
+   "While it waits for the link the target read DATA at the falling edge of the clock"
+  ],
+  "m169": [
+   "hole in the tests",
+   "A reading began although the last one was still in the FIFO, so words could be lost"
+  ],
+  "m138": [
+   "no effect",
+   "The pin latch is 0 after a reset already. Only a restart after another program would show it"
+  ],
+  "m242": [
+   "no effect",
+   "The quiet time before the first frame, 4 half bits, is 1/16 of a half bit longer. It is used again only after an error"
+  ],
+  "m245": [
+   "no effect",
+   "The program has stopped there. A delay after a halt changes nothing"
+  ],
+  "m041": [
+   "no effect",
+   "The pause after a command is 321 field periods and not 320"
+  ],
+  "m285": [
+   "no effect",
+   "One tick more while the program prepares the first frame. The line stays as it is"
+  ],
+  "m017": [
+   "no effect",
+   "The check in the middle of the sync pulse comes 1/8 of a short pulse later"
+  ],
+  "m046": [
+   "no effect",
+   "The rest of the bits are read 23 field periods after their start and not 24. The field stop lies between 18 and 41"
+  ],
+  "m217": [
+   "not decided",
+   "An answer whose first pad is up to twice as long as allowed is accepted if the rest fits. No test sends one, and the README gives no limit for it"
   ]
  }
 }

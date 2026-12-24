@@ -1,7 +1,7 @@
-"""Closes a hole in the tests of programs/avr_pdi, found by changing single
-instructions (docs/mutation-firmware.md, m250): the target read DATA at the
-falling edge of PDI_CLK and no test noticed, because the test's programmer held
-each bit for a whole clock."""
+"""Closes two holes in the tests of programs/avr_pdi, found by changing single
+instructions (docs/mutation-firmware.md, m250 and m251): the target read DATA at
+the falling edge of PDI_CLK, in a frame or while it waits for the link, and no
+test noticed, because the test's programmer held each bit for a whole clock."""
 
 import cocotb
 
@@ -14,7 +14,8 @@ CLK, DATA = bidir(0), bidir(1)
 @cocotb.test()
 async def cross_pdi_target_reads_at_the_rise(dut):
     """DATA is right only from 0.3 periods before each rise of the clock to
-    0.3 periods after it, and inverted for the rest of the period."""
+    0.3 periods after it, and inverted for the rest of the period. Clocks with
+    DATA low at the rise do not turn the link on."""
     b = Bench(dut, await reset(dut))
     b.drive(CLK, 1)
     b.drive(DATA, 1)
@@ -34,6 +35,9 @@ async def cross_pdi_target_reads_at_the_rise(dut):
         await b.wait(0.2)
 
     async def line():
+        for _ in range(20):
+            await bit(0, 1)
+        assert await b.rx_level(1) == 0, 'link on with DATA low at each rise'
         for _ in range(20):
             await bit(1, 1)
         for byte in values:
