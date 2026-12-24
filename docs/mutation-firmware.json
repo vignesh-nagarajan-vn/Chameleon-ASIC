@@ -4102,6 +4102,34 @@
   "m255": [
    "no effect",
    "One tick (67 ns) later the word to the host, in the gap after a packet"
+  ],
+  "m050": [
+   "hole in the tests",
+   "A busy device was given up after 68 us, whatever limit the host word had"
+  ],
+  "m250": [
+   "hole in the tests",
+   "The target read DATA at the falling edge of the clock, not at the rising one"
+  ],
+  "m116": [
+   "hole in the tests",
+   "TDI was never turned on. The tests use a pin that is always an output, so only a shared pin shows it"
+  ],
+  "m073": [
+   "no effect",
+   "After a space that is too long the line is still in the space. The next check, five ticks later, gives the same error"
+  ],
+  "m227": [
+   "no effect",
+   "After a pulse that is too short the line is low already, so the next check takes the same way back"
+  ],
+  "m320": [
+   "no effect",
+   "SCK is high for one tick at the start, in the same tick in which the target is deselected. No transfer has begun"
+  ],
+  "m072": [
+   "no effect",
+   "One tick later in a frame that has ended"
   ]
  }
 }
