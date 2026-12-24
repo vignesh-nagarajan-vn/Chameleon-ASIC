@@ -38,10 +38,14 @@ def outcome(case):
 
 
 def run(name):
+    """A test module, or one test of it as MODULE.TEST."""
+    module, _, test = name.partition(".")
     log = Path(name + ".log")
     results = name + ".xml"
     command = ["make", "-s", "GATES=yes", "PDK_LIBS_REF=" + os.environ["PDK_LIBS_REF"],
-               "COCOTB_RESULTS_FILE=" + results, "COCOTB_TEST_MODULES=" + name]
+               "COCOTB_RESULTS_FILE=" + results, "COCOTB_TEST_MODULES=" + module]
+    if test:
+        command.append("COCOTB_TEST_FILTER=" + test)
     with log.open("w") as stream:
         rc = subprocess.call(command, stdout=stream, stderr=subprocess.STDOUT)
     text = log.read_text()
@@ -62,7 +66,7 @@ def run(name):
 
 if __name__ == "__main__":
     check_delays()
-    # SDF_MODULES picks some of the chip test modules, all by default.
+    # SDF_MODULES picks some of the chip test modules or tests, all by default.
     modules = os.environ.get("SDF_MODULES")
     modules = modules.split(",") if modules else chip_modules.base(Path("Makefile").read_text())
     jobs = min(len(modules), int(os.environ.get("SDF_JOBS") or 1))

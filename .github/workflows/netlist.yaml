@@ -2,7 +2,8 @@ name: netlist checks
 
 # Ties a routed netlist back to the RTL, after the gds workflow made it:
 # logical equivalence (Yosys EQY), and the chip tests with the slow corner's
-# cell and wire delays, one job per test module. Runs on every successful gds
+# cell and wire delays, one job per test module (per test of the USB
+# breakpoints, which take hours each). Runs on every successful gds
 # run, or by hand with the number of one. Method: docs/netlist-checks.md.
 # The tests and scripts are those of main, which may be newer than the layout;
 # the first job checks that the layout was made from the RTL on main.
@@ -65,6 +66,12 @@ jobs:
           names = [n for n in names if n not in ('test_demoboard_chip', 'test_tables_chip')
                    and re.search(os.environ['MODULES'], n)]
           assert names, 'no module matches'
+          # Too long for one job: 59 ms of line time in six tests
+          slow = 'test_usb_break_chip'
+          if slow in names:
+              names.remove(slow)
+              names += [slow + '.' + t for t in re.findall(
+                  r'^async def (chip_\w+)', open('test/%s.py' % slow).read(), re.M)]
           print('modules=' + json.dumps(names))
           print('pdk=' + json.load(open('sub/tt_submission/pdk.json'))['PDK_VERSION'])
           EOF
