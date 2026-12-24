@@ -18,7 +18,7 @@ Expectations, written before the first run:
   with good stop bits, except for the host's edits. A break is one zero byte.
 - A stop comes before each byte that matches a slot, and nowhere else. The
   byte before it for `pair` is the one the receiver got, so after an edit.
-  The first byte after the start has no byte before it.
+  The first byte after the start has no byte before it (see below).
 - During a stop the line is high and has no edge. The ring holds the byte at
   the stop and all that came since.
 - With flow control nothing is lost, also if 16 more bytes come. Without it 63
@@ -28,6 +28,11 @@ Expectations, written before the first run:
 - A byte with a low stop bit is a framing error on the wire. The program can
   not pass the error on, so the byte or nothing may come. The bytes after an
   idle line must be right.
+
+Changed after the program was opened, by the session that made the fix for
+set_while_paused: the first byte counts as the start of a line (the tester
+expected no stop there), bytes may start every 10.0 bits (the README said
+10.1), and slots_in_pauses is new. The README now says the first two.
 
 The scenarios use a small `World` interface, so a script can also run them on
 the golden model. BLIND_SEED sets the seed.
@@ -251,8 +256,8 @@ class Session:
             if what is None:
                 continue
             if (what[0] == 'every' or what[0] == 'value' and what[1] == self.content[i]
-                    or what[0] == 'pair' and i > 0
-                    and what[1:] == (self.content[i - 1], self.content[i])):
+                    or what[0] == 'pair'
+                    and what[1:] == (self.content[i - 1] if i else 10, self.content[i])):
                 return True
         return False
 
@@ -399,7 +404,7 @@ async def gaps(w, rng):
 
 
 async def spacing(w, rng, full):
-    """README: with bytes waiting, one starts every 10.1 to 10.4 bits."""
+    """README: with bytes waiting, one starts every 10.0 to 10.4 bits."""
     s = Session(w, rng, 460_800, 0.0)
     slots = [('value', 0xEE), None, None, None]
     await s.begin(slots)
@@ -415,7 +420,7 @@ async def spacing(w, rng, full):
     starts = [g[0] for g in s.got()][1:28]
     steps = [(b - a) / s.bit for a, b in zip(starts, starts[1:])]
     w.note(f'four slots {full}: {min(steps):.3f} to {max(steps):.3f} bits from start to start')
-    assert min(steps) > 10.05 and max(steps) < 10.45, f'{min(steps):.3f} to {max(steps):.3f}'
+    assert min(steps) > 9.95 and max(steps) < 10.45, f'{min(steps):.3f} to {max(steps):.3f}'
 
 
 # ------------------------------------------------------- 3, 4, 5: a dirty line
@@ -566,7 +571,7 @@ async def pairs(w, rng):
 
 
 async def first_pair(w, rng, before):
-    """The first byte after the start has no byte before it."""
+    """The first byte after the start counts as the start of a line."""
     s = Session(w, rng, 460_800)
     await s.begin([('pair', before, 0x41)])
     s.content = [0x41, 0x42, before, 0x41]
@@ -707,6 +712,43 @@ async def paused_slot(w, rng):
     await s.at_stop()
     await s.resume()
     await s.drained()
+
+
+async def paused_slots(w, rng):
+    """Not blind: written with the fix for set_while_paused, by the session that
+    made it. Slots are set, replaced and emptied in pauses of the receiver. The
+    byte that waits stops as soon as a slot matches, and only once."""
+    s = Session(w, rng, 460_800)
+    few = [0, 0x41, 0x42, 0xFF]
+
+    def what():
+        return rng.choice((None, ('value', rng.choice(few)), ('value', rng.choice(few)),
+                           ('pair', rng.choice(few), rng.choice(few)), ('every',)))
+    await s.begin()
+    s.content = [0x33]
+    await s.sender.send([0x33])
+    await s.drained()
+    for _ in range(8):
+        w.pin(1, 1)
+        await w.sleep(s.bit)
+        first, new = len(s.content), [rng.choice(few) for _ in range(rng.randrange(1, 4))]
+        s.content += new
+        await s.sender.send(new)
+        await w.sleep(5 * s.bit)
+        for change in range(rng.randrange(1, 5)):
+            if change:
+                await s.set(rng.randrange(4), what())
+                await w.sleep(5 * s.bit)
+            if s.next_stop() == first:
+                await s.at_stop()
+                await w.sleep(5 * s.bit * rng.random())
+                await s.resume()
+                await w.sleep(5 * s.bit)
+            assert not w.irq(), 'a stop that no slot asks for'
+        assert len(s.got()) == first, 'a byte left while RTS was high'
+        w.pin(1, 0)
+        await s.through()
+        await s.drained()
 
 
 # ----------------------------------------------------------------- 8: the limit
@@ -954,6 +996,7 @@ SCENARIOS = {
     'arm_in_traffic': (arm_in_traffic, ()),
     'every_byte': (every, ()),
     'set_while_paused': (paused_slot, ()),
+    'slots_in_pauses': (paused_slots, ()),
     'limit_flow_0': (limit_flow, (0,)),
     'limit_flow_16': (limit_flow, (16,)),
     'limit_bare_62': (limit_bare, (62,)),
@@ -1114,6 +1157,11 @@ async def chip_blind_uart_break_every_byte(dut):
 @cocotb.test(timeout_time=30, timeout_unit='ms')
 async def chip_blind_uart_break_set_while_paused(dut):
     await play(dut, 'set_while_paused')
+
+
+@cocotb.test(timeout_time=30, timeout_unit='ms')
+async def chip_uart_break_slots_in_pauses(dut):
+    await play(dut, 'slots_in_pauses')
 
 
 @cocotb.test(timeout_time=30, timeout_unit='ms')

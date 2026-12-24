@@ -65,13 +65,13 @@ slot3:
     nop
     nop
 ready:
+    jmp pin 0, idle           ; the receiver is not ready: compare again later,
+go:                           ; since the host may set a breakpoint meanwhile
     ld y, [tail]
     ld osr, [y + ring]        ; read again: the host may have changed it
     ld x, [y + ring]
     shl x, 8
     st x, [prev]
-    jmp pin 0, busy
-start:
     set pins, 1, 0            ; the start bit, 32 ticks
     ld y, [tail]
     add y, 1
@@ -99,10 +99,11 @@ start:
 idle:
     call flow
     jmp next
-busy:                         ; the receiver is not ready
-    call flow
+busy:                         ; the receiver is not ready after a stop. No second
+    call flow                 ; look at the breakpoints: one stop a byte
+resumed:
     jmp pin 0, busy
-    jmp start
+    jmp go
 
 hit:
     set x, 1
@@ -111,7 +112,7 @@ hit:
 held:                         ; the host writes 0 to `hold` to go on
     call flow
     ld x, [hold]
-    jmp !x, ready
+    jmp !x, resumed
     jmp held
 
 flow:                         ; 31 ticks with the call. The sender may go while
