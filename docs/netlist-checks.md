@@ -27,7 +27,7 @@ and precheck are clean.
 The flow repeats. Run
 [51440348533](https://github.com/vignesh-nagarajan-vn/Chameleon-ASIC/actions/runs/51440348533)
 on `10b80b8` has the same `src/` and used the same version. Both gave the same
-netlist, byte for byte.
+netlist, byte for byte, and KLayout finds no difference between the two GDS files.
 
 The version before gave a slightly different layout. Runs
 [50956439588](https://github.com/vignesh-nagarajan-vn/Chameleon-ASIC/actions/runs/50956439588),
@@ -46,7 +46,7 @@ an antenna diode, 109 against 108.
 in 53 s in a cloud container.
 
 **Gate level, without delays: 207 of 207 chip tests pass** in CI
-[run 51534949617](https://github.com/vignesh-nagarajan-vn/Chameleon-ASIC/actions/runs/51534949617), one job per
+[run 51645960153](https://github.com/vignesh-nagarajan-vn/Chameleon-ASIC/actions/runs/51645960153), one job per
 test ([gates.yaml](../.github/workflows/gates.yaml)). This includes the tests
 of the firmware written after the layout, such as CAN, ping and the
 breakpoints, and the long tests that the `gds` workflow leaves out. The

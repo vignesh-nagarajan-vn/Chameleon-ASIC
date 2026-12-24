@@ -213,9 +213,9 @@ Each kind of check caught something that the others had let through.
 
 | Check | Size |
 |---|---|
-| RTL against the model, every output on every clock | 41.0 million clocks in 64 runs (32 seeds, two levels), no mismatch; new seeds every night |
+| RTL against the model, every output on every clock | 51.2 million clocks in 80 runs (40 seeds, two levels), no mismatch; new seeds every night |
 | Formal | 45 tasks: 16 proofs for all time, 24 bounded checks, 5 covers |
-| Chip tests through the pins | 578, reaching every line of the RTL. Second readers wrote about half of them |
+| Chip tests through the pins | 580, reaching every line of the RTL. Second readers wrote about half of them |
 | Would the tests notice a fault? | All 527 operators outside the engine core changed: 497 caught by the tests of that day, 522 with four new ones, and all 527 by the proof |
 | Routed netlist | Proved equal to the RTL; 207 of 207 chip tests, and 99 of 99 with slow-corner delays, without the longest tests |
 
