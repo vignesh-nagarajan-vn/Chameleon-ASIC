@@ -639,6 +639,56 @@ async def every(w, rng):
     await s.drained()
 
 
+async def arm_in_traffic(w, rng):
+    """A breakpoint armed at any moment for bytes that pass all the time. The
+    first stop can not be predicted, but it must be at a match, soon, with
+    the right queue. Some are taken away again after the resume."""
+    s = Session(w, rng, 460_800, rng.uniform(-0.02, 0.02))
+    await s.begin()
+    s.content = [rng.choice((0x20, 0x21)) for _ in range(90)]
+    w.start(s.sender.send(list(s.content), lambda: rng.choice((0, 0, 0, 2 * rng.random()))))
+
+    async def stop(what):
+        s.t_stop = w.now()
+        await w.sleep(1.2 * s.bit)
+        s.i = i = len(s.got())
+        _, _, data = await s.queue()
+        assert data and data == s.content[i:i + len(data)], f'stop at {i}: {data} wait'
+        hit = (what[0] == 'every' or what[0] == 'value' and s.content[i] == what[1]
+               or i and what[1:] == (s.content[i - 1], s.content[i]))
+        assert hit, f'a stop before byte {i} that does not match {what}'
+
+    for _ in range(7):
+        await w.sleep(s.bit * 40 * rng.random())
+        slot = rng.randrange(4)
+        what = rng.choice((('every',), ('value', 0x21), ('pair', 0x20, 0x21)))
+        n = len(s.got())
+        await s.set(slot, what)
+        end = w.now() + 60 * s.bit      # some matches are rare: then no stop
+        while not w.irq() and w.now() < end:
+            await w.sleep(s.bit / 16)
+        if what[0] == 'every' and len(s.sender.ends) < 80:
+            assert w.irq(), f'no stop at a single step, {n} bytes before it'
+        before = rng.random() < 0.5
+        if w.irq():
+            await stop(what)
+            if before:
+                await s.set(slot, None)
+            await s.resume()
+        if not before:
+            await s.set(slot, None)
+        await w.sleep(24 * s.bit)
+        if w.irq():
+            assert not before, 'a stop from a slot that is empty'
+            await stop(what)
+            await s.resume()
+    s.slots = [None] * 4
+    end = w.now() + 1000 * s.bit
+    while len(s.got()) < 90 and w.now() < end:
+        await w.sleep(10 * s.bit)
+    await s.drained()
+
+
 async def paused_slot(w, rng):
     """The receiver's RTS is high and a byte waits. A breakpoint set now for
     that byte must stop it, and one removed now must not."""
@@ -901,6 +951,7 @@ SCENARIOS = {
     'first_pair_newline': (first_pair, (10,)),
     'edit_to_match': (edit_to_match, ()),
     'set_in_traffic': (set_in_traffic, ()),
+    'arm_in_traffic': (arm_in_traffic, ()),
     'every_byte': (every, ()),
     'set_while_paused': (paused_slot, ()),
     'limit_flow_0': (limit_flow, (0,)),
@@ -1043,6 +1094,11 @@ async def chip_blind_uart_break_edit_to_match(dut):
 @cocotb.test(timeout_time=30, timeout_unit='ms')
 async def chip_blind_uart_break_set_in_traffic(dut):
     await play(dut, 'set_in_traffic')
+
+
+@cocotb.test(timeout_time=30, timeout_unit='ms')
+async def chip_blind_uart_break_arm_in_traffic(dut):
+    await play(dut, 'arm_in_traffic')
 
 
 @cocotb.test(timeout_time=30, timeout_unit='ms')
