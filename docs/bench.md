@@ -21,6 +21,7 @@ setups on GitHub.
 | Setup | What happens | Who judges |
 |---|---|---|
 | [`sensor`](../demos/breakpoints) | GDB stops an I2C read of a temperature sensor and changes 21 to 91 | Linux's `lm75` and `at24` drivers, GDB, sigrok |
+| [`reverse`](../demos/breakpoints) | A value on the bus is wrong. GDB runs the bus backwards to the write that did it | Linux, GDB, sigrok |
 | [`monitor`](../demos/breakpoints) | GDB renames a monitor while Linux reads its description over I2C | Linux, GDB, sigrok, the checksum in the data |
 | [`patience`](../demos/breakpoints) | The same driver meets a stop that lasts longer than it waits | Linux, GDB, sigrok |
 | [`serial`](../demos/serial-break) | GDB stops `rm -rf /data` on a serial line and makes it `ls -rl /data` | The files on the server, GDB, sigrok |
@@ -41,6 +42,8 @@ ours.
 |---|---|---|---|
 | `sensor` | `uio[1:0]` | I2C controller, fed by a Linux guest over virtio | ours |
 | `sensor` | `uio[3:2]` | LM75 sensor and 24C02 EEPROM | ours |
+| `reverse` | `uio[1:0]` | I2C controller, fed by a Linux guest over virtio | ours |
+| `reverse` | `uio[3:2]` | LM75 sensor and 24C02 EEPROM | ours |
 | `monitor` | `uio[1:0]` | Linux's bit-banging `i2c-parport` driver, through a parallel port | outside |
 | `monitor` | `uio[3:2]` | The monitor on QEMU's `ati-vga` graphics card | outside |
 | `patience` | `uio[1:0]` | Linux's bit-banging `i2c-parport` driver, through a parallel port | outside |

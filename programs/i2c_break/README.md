@@ -6,7 +6,7 @@ stop with SCL low. The host reads the byte, may change it, and lets the bus go
 on. The controller sees a slow device; the device sees a slow controller.
 Neither needs any change, because I2C lets a target hold SCL low.
 
-One engine, 218 words of the shared memory, no lane. `tools/chameleon/wirebreak.py` is the
+One engine, 231 words of the shared memory, no lane. `tools/chameleon/wirebreak.py` is the
 host side: it builds the breakpoints and decodes the trace.
 
 | Engine pin | Line |

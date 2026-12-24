@@ -38,6 +38,13 @@ SETUPS = {
         parts=[('uio[1:0]', 'I2C controller, fed by a Linux guest over virtio', OURS),
                ('uio[3:2]', 'LM75 sensor and 24C02 EEPROM', OURS), SPI],
         judge="Linux's `lm75` and `at24` drivers, GDB, sigrok"),
+    'reverse': dict(
+        does='A value on the bus is wrong. GDB runs the bus backwards to the write that did it',
+        run='demos/breakpoints/run.sh', env={'SCENE': 'reverse'}, needs=QEMU + ['gdb'],
+        logs=['demos/breakpoints/build/*.log', 'demos/breakpoints/build/*.txt'],
+        parts=[('uio[1:0]', 'I2C controller, fed by a Linux guest over virtio', OURS),
+               ('uio[3:2]', 'LM75 sensor and 24C02 EEPROM', OURS), SPI],
+        judge='Linux, GDB, sigrok'),
     'monitor': dict(
         does='GDB renames a monitor while Linux reads its description over I2C',
         run='demos/breakpoints/run.sh', env={'SCENE': 'monitor'}, needs=QEMU + ['gdb'],

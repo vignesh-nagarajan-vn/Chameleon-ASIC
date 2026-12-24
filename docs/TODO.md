@@ -104,7 +104,7 @@ Covers the playground, the figures page and the blog post. The playground was re
 ## 7. Owner
 
 - [ ] Say yes or no to the idea in section 1.
-- [ ] Rule on the provisional decisions: D-27, D-37, D-38, D-40 to D-47.
+- [ ] Rule on the provisional decisions: D-27, D-37, D-38, D-40 to D-48.
 - [ ] Read the final write-up.
 - [ ] Decide on the branch `claude/h1-usb-bridge` (recommendation: delete), and delete the merged branches listed in [HANDOFF.md](HANDOFF.md).
 - [ ] Watch for the submission form, submit, and save the confirmation.

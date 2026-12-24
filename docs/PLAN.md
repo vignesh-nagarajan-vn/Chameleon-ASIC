@@ -918,6 +918,7 @@ For any Claude Code session working in this repo.
 | D-45 | **Breakpoints also on a serial line.** `programs/uart_break` takes two engines in one direction of a UART link with flow control; `demos/serial-break` puts it between two Linux guests, and stock GDB turns `rm -rf /data` into `ls -rl /data` on the wire. It is the second half of H5. The 21-to-91 read stays the opening | Provisional | 2026-12-23 | One bus could be a trick of I2C; two show that the idea belongs to a programmable chip. The bytes behind the stop can be read and changed too, which the I2C version cannot do. Firmware and host software only. Breakpoints on both directions at once were dropped: with four engines running the host cannot reach the memory |
 | D-46 | **An I2C run with no bus model of ours.** `SCENE=monitor` in `demos/breakpoints`: Linux makes the edges itself (`i2c-parport` on a parallel port card that the bench offers through vfio-user), and the device is the monitor of a paused QEMU's graphics card. The 21-to-91 run with our models stays the opening | Provisional | 2026-12-23 | Our own controller, sensor and EEPROM were the weakest point of H5: a wrong reading of I2C could be in the models and in the chip. No new download, no change to Linux, GDB or QEMU. The opening keeps the sensor because a temperature is understood at once |
 | D-47 | **Breakpoints in a USB cable.** `programs/usb_break` puts the chip between a computer and a low-speed device, with one lane as the device and one as the host; `demos/usb-break` holds the Enter key behind `rm -rf /data`, and stock GDB makes it Ctrl+C. It is the third part of H5. The 21-to-91 read stays the opening | Provisional | 2026-12-23 | TODO section 1 named NAK as USB's way to wait, and nothing had tried it. It is the first program in which each lane both sends and receives. The limits are real: low speed, reports only, and a host port that is a model of ours. The keyboard is QEMU's own. Firmware and host software only |
+| D-48 | **GDB runs a bus backwards.** The chip reports every byte that passes and makes the bus wait instead of losing one; the host keeps the last 65,536, and `gdbstub.py` answers GDB's `reverse-continue` and `reverse-stepi` from them. The live bus stays held. `SCENE=reverse` of `demos/breakpoints` finds the write that spoiled a value. Part of H5. The 21-to-91 read stays the opening | Provisional | 2026-12-23 | It answers a question that a breakpoint alone cannot, with GDB's own commands, in firmware and host code only |
 
 ---
 
@@ -939,6 +940,13 @@ What Claude Code cannot do: test real silicon or physical boards, make the judgm
 ---
 
 ## 16. Status
+
+**GDB runs a bus backwards, 2026-12-23, night.** No change to `hw/` or `src/`.
+
+- **`reverse-continue` and `reverse-stepi` work on the I2C, serial and USB benches** (D-48, provisional). A session in a cloud container built it, with a page on [adding a protocol](adding-a-protocol.md), one on the [standards behind the 37 programs](standards.md) and [explainer 20](explainers/20-going-back-on-a-wire.md).
+- **`i2c_break` has two more fixes** and 231 words: no stop at the register pointer of another device, and a read that the controller cuts short ends on both buses.
+- **A claim was wrong again.** The `demos` workflow failed once in `SCENE=patience`: Linux gave up on a held read, asked again, and got the changed byte. The judge and the pages said that the change is always lost. What such a read returns is a matter of timing, with the old program and the new one, so the judge shows it and no longer judges it.
+- **Open.** Gate level for the new `i2c_break`, and the owner's items.
 
 **A second reader for the USB breakpoints, 2026-12-23, evening.** No change to `hw/` or `src/`.
 

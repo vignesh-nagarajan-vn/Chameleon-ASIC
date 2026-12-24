@@ -12,8 +12,8 @@
 <text x="776" y="129" text-anchor="end" fill="#172d46" font-size="14" font-weight="bold">397</text>
 <text x="24" y="159" text-anchor="start" fill="#172d46" font-size="14" font-weight="normal">Breakpoints on an I2C bus (H5)</text>
 <rect x="290" y="146" width="420" height="16" fill="#eff3f7"/>
-<rect x="290" y="146" width="199.043" height="16" fill="#255aa1"/>
-<text x="776" y="159" text-anchor="end" fill="#172d46" font-size="14" font-weight="bold">218</text>
+<rect x="290" y="146" width="210.913" height="16" fill="#255aa1"/>
+<text x="776" y="159" text-anchor="end" fill="#172d46" font-size="14" font-weight="bold">231</text>
 <text x="24" y="189" text-anchor="start" fill="#172d46" font-size="14" font-weight="normal">ARP and ping, receive and answer</text>
 <rect x="290" y="176" width="420" height="16" fill="#eff3f7"/>
 <rect x="290" y="176" width="150.652" height="16" fill="#255aa1"/>

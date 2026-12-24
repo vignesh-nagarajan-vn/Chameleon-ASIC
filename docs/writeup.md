@@ -13,7 +13,7 @@ Value = 21 '\025'
 
 ![The edited read on both sides of the chip: the sensor sends 21, both clocks stay low for 3.5 ms, and Linux receives 91](images/breakpoint.svg)
 
-GDB is the standard build, and it has no plugin. The kernel and its sensor driver are Ubuntu's own. Between the kernel and the sensor sits Chameleon, a chip I designed for this competition, running a 218-word program. Nothing in the hardware was made for this. Everything in this document is simulation: the chip's RTL, or its routed netlist. There is no silicon yet.
+GDB is the standard build, and it has no plugin. The kernel and its sensor driver are Ubuntu's own. Between the kernel and the sensor sits Chameleon, a chip I designed for this competition, running a 231-word program. Nothing in the hardware was made for this. Everything in this document is simulation: the chip's RTL, or its routed netlist. There is no silicon yet.
 
 Chameleon is a protocol emulator. Load a small program and its pins speak UART, I2C, USB, CAN or Ethernet. It is designed in Hardcaml for the Tiny Tapeout IHP SG13CMOS5L 130 nm shuttle, at the largest tile size (8x4) and 60 MHz. Three ideas hold it together.
 
@@ -54,6 +54,23 @@ It also works in the other direction. In the same session Linux writes `temp=21`
 
 The sensor and the bus controller above are models from this project, so a mistake in them could hide one in the chip. In a second run Linux toggles both lines itself, through its parallel port driver, and the device is a monitor on QEMU's graphics card. Linux asks the monitor for its name. GDB changes twelve letters and corrects the checksum, and Linux reads `GDB was here`.
 
+### Who wrote this value?
+
+A wrong value is often noticed long after the write that caused it. GDB can run a program backwards if the other side supports it, and mine does for a bus. The chip reports every byte that passes, and the host keeps the last 65,536.
+
+In this run Linux keeps a temperature limit of 80 in the EEPROM. Now it reads 21, and Linux has logged nothing. GDB stops the next read of it and goes back:
+
+```text
+(gdb) watch *(char *) 0x500020
+(gdb) reverse-continue
+Old value = 50 '2'
+New value = 56 '8'
+(gdb) monitor here
+in the past, byte 44 of 52: write 0x500020, 50
+```
+
+The bytes before that write are a log of temperatures, which ran one entry too far. Then I go forward again to the read that still waits on the wire and give Linux its 80. The bus itself does not run backwards. It stands still while GDB walks through the record.
+
 ### On a serial line
 
 A serial line may rest between two bytes for as long as it likes, so a second program puts breakpoints there. A Linux laptop types `rm -rf /data` to a Linux server, and GDB stops the line before the first letter gets out of the chip:
@@ -82,7 +99,7 @@ I make it Ctrl and C. Linux's screen shows `# rm -rf /data^C`, and the files are
 
 ### Where it ends
 
-The idea works where waiting is legal. It cannot stop CAN or Ethernet, which do not wait, and USB only at low speed. An I2C controller with its own timeout can give up at a breakpoint. SMBus allows that after 25 ms. The Linux driver of the second run waits one second. When I held the bus for longer, Linux asked again and my change was lost. Mostly it got the old byte. In some runs it got a wrong one, 3.5 degrees, and reported no error. A serial line needs flow control for a long stop.
+The idea works where waiting is legal. It cannot stop CAN or Ethernet, which do not wait, and USB only at low speed. An I2C controller with its own timeout can give up at a breakpoint. SMBus allows that after 25 ms. The Linux driver of the second run waits one second. When I held the bus for longer, Linux gave up and asked again. Mostly it got the old byte, once my new one, and in some runs a wrong one, 3.5 degrees. It reported no error. A serial line needs flow control for a long stop.
 
 All three programs were written after the hardware was frozen. The demos are in [demos/breakpoints](../demos/breakpoints/README.md), [demos/serial-break](../demos/serial-break/README.md) and [demos/usb-break](../demos/usb-break/README.md), [explainer 18](explainers/18-breakpoints-for-wires.md) tells how it works, and [bad wires](bad-wires.md) shows it on slow edges and noise.
 
