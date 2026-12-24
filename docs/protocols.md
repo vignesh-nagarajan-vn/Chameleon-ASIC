@@ -27,7 +27,7 @@ Everything here is simulation. A chip test runs the generated Verilog with the S
 
 The programs are short because the lanes and the ALU do most of the work.
 
-![Program size per protocol, in words, as assembled from the committed programs. The USB HID keyboard used by the Linux demo includes its descriptor tables.](images/programs.svg)
+![Program size per protocol, in words, as assembled from the committed programs, with the breakpoint programs at the top. The USB HID keyboard used by the Linux demo includes its descriptor tables.](images/programs.svg)
 
 **Several at once.** One chip test runs four protocols on four engines and both lanes at the same time: USB transmit on lane 0, UART transmit from an engine, UART receive on lane 1, and WS2812 on a fourth pin ([test_concurrent_chip.py](../test/test_concurrent_chip.py)). Each line is decoded separately.
 

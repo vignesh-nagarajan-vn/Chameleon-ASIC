@@ -29,6 +29,9 @@ def words(path):
 
 # Program sizes -------------------------------------------------------------
 PROGRAMS = [
+    ("Breakpoints in a USB cable (H5)", "programs/usb_break/usb_break.cham"),
+    ("Breakpoints on an I2C bus (H5)", "programs/i2c_break/i2c_break.cham"),
+    ("Breakpoints on a serial line (H5)", "programs/uart_break/uart_break.cham"),
     ("USB HID keyboard device (H1)", "demos/usb/firmware/usb_dev.cham"),
     ("ARP and ping, receive and answer", "programs/ping/ping_answer.cham"),
     ("ARP and ping, send", "programs/ping/ping_send.cham"),
@@ -59,7 +62,7 @@ PROGRAMS = [
 
 def programs():
     rows = sorted(((name, words(path)) for name, path in PROGRAMS), key=lambda r: -r[1])
-    top = 400
+    top = 460
     fig = Figure("Program size per protocol   /   words",
                  "tools/chameleon/asm.py on the committed programs   ·   data words included   ·   "
                  "program memory holds 1,024", 96 + 30 * len(rows))
