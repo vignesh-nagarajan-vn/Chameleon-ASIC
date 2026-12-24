@@ -4042,6 +4042,30 @@
   "m061": [
    "no effect",
    "LDAC changes one tick later, before the first clock. The data sheet sets no upper limit there"
+  ],
+  "m165": [
+   "hole in the tests",
+   "The pause before a reading was twice as long as the host word says"
+  ],
+  "m070": [
+   "no effect",
+   "The longest mark of a repeat frame moves from 2.1 T to 2.2 T. The README sets no limit, and a real mark is T"
+  ],
+  "m035": [
+   "no effect",
+   "In the wiring of the README the output enable of the coil pin comes from the reader, not from this engine"
+  ],
+  "m206": [
+   "no effect",
+   "The first mark after a host word comes 37.5 us later. The frame itself is the same"
+  ],
+  "m248": [
+   "no effect",
+   "One clock period between request and answer is a tick longer. The clock may stretch, the device follows it"
+  ],
+  "m277": [
+   "no effect",
+   "After a reset the target looks for the next address one tick (67 ns) later, before the first clock"
   ]
  }
 }
