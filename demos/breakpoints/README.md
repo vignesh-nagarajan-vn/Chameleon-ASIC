@@ -118,6 +118,9 @@ for halting and stepping.
   fail.
 - **Do not type `record`.** The bus is recorded from the start, and GDB itself
   crashes on `record` here (15.1 and 17.1).
+- **Leave `confirm` on.** After two quick Ctrl-C, GDB asks whether to stop
+  debugging. With `set confirm off` it answers yes by itself and disconnects.
+  The bus runs on.
 - **If GDB loses the bus,** `target remote` with the same port brings it back.
   The bus runs on in between.
 
