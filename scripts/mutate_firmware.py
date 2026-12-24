@@ -562,7 +562,7 @@ def seeds(args):
             f.write(json.dumps(dict(r, seed=seed, loads=None)) + '\n')
         if r['outcome'] != 'pass':
             print(r['outcome'], module, 'seed', seed, r['test'], r['reason'], flush=True)
-    pool(args.jobs, todo, work)
+    pool(args.jobs, todo, work, first=20)
     done = [json.loads(line) for line in open(path)]
     count = Counter(r['seed'] for r in done)
     print(len(modules), 'modules a round;', sum(n == len(modules) for n in count.values()),

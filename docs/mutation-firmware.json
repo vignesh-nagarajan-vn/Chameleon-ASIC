@@ -3973,5 +3973,75 @@
    "set": 4194304,
    "text": "CMP delay 0 -> 1"
   }
- ]
+ ],
+ "verdicts": {
+  "m084": [
+   "hole in the tests",
+   "The right word took a second input pin. With a 1 there the word has a bit too many"
+  ],
+  "m037": [
+   "hole in the tests",
+   "The carrier did not wait for the reader, so its phase to the field was random and the field stops cut its periods"
+  ],
+  "m184": [
+   "hole in the tests",
+   "The count field of a minute with too few pulses was 1. The README says 0"
+  ],
+  "m031": [
+   "hole in the tests",
+   "The pin was never turned on. The tests use a pin that is always an output, so only a shared pin shows it"
+  ],
+  "m028": [
+   "no effect",
+   "The table has no signal with index 127. Its entry is 0, and then the program delivers the same word as without the lookup"
+  ],
+  "m311": [
+   "no effect",
+   "One tick (67 ns) later back to waiting after a STOP. The next START comes at least 1.3 us later"
+  ],
+  "m329": [
+   "no effect",
+   "One tick more after the target is deselected, before it looks for the next selection. MISO is off already"
+  ],
+  "m326": [
+   "no effect",
+   "One tick (67 ns) more between the selection and the wait for the first clock edge, once, after an unfinished byte"
+  ],
+  "m180": [
+   "no effect",
+   "One tick (4 ms) later a word that reports a line that stayed high"
+  ],
+  "m319": [
+   "no effect",
+   "One tick more with the target deselected before a transfer. SPI sets no upper limit there"
+  ],
+  "m063": [
+   "no effect",
+   "LOAD is high one tick longer before LDAC falls. The data sheet has only a minimum"
+  ],
+  "m203": [
+   "no effect",
+   "The limits for the next bit move by T/16. The receiver still accepts the pulses the README names"
+  ],
+  "m254": [
+   "no effect",
+   "One tick (67 ns) longer until the link counts as off, a limit of 100 us"
+  ],
+  "m124": [
+   "no effect",
+   "One tick later in a frame that has ended. The host word comes 67 ns later"
+  ],
+  "m130": [
+   "no effect",
+   "One tick later in the report of a bit error. The frame is over"
+  ],
+  "m238": [
+   "no effect",
+   "The next instruction waits for the line to be low. It is low already, so the program takes the same way out"
+  ],
+  "m061": [
+   "no effect",
+   "LDAC changes one tick later, before the first clock. The data sheet sets no upper limit there"
+  ]
+ }
 }
