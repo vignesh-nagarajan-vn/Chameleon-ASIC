@@ -1,7 +1,7 @@
-<svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" viewBox="0 0 800 537" font-family="Arial, sans-serif" fill="#172d46">
-<title>Lane features by program</title><rect width="800" height="537" fill="white"/>
+<svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" viewBox="0 0 800 591" font-family="Arial, sans-serif" fill="#172d46">
+<title>Lane features by program</title><rect width="800" height="591" fill="white"/>
 <text x="24" y="34" text-anchor="start" fill="#172d46" font-size="22" font-weight="bold">Lane features by program</text>
-<text x="24" y="58" text-anchor="start" fill="#46596d" font-size="15" font-weight="normal">15 of 98 programs use a lane   ·   from the assembled words and the register writes</text>
+<text x="24" y="58" text-anchor="start" fill="#46596d" font-size="15" font-weight="normal">17 of 102 programs use a lane   ·   from the assembled words and the register writes</text>
 <text x="211.5" y="102" text-anchor="middle" fill="#172d46" font-size="12" font-weight="bold">Lane</text>
 <text x="260.5" y="102" text-anchor="middle" fill="#172d46" font-size="12" font-weight="bold">Path</text>
 <text x="309.5" y="102" text-anchor="middle" fill="#172d46" font-size="12" font-weight="bold">Codec</text>
@@ -61,32 +61,30 @@
 <text x="652.5" y="161" text-anchor="middle" fill="white" font-size="10" font-weight="normal">idle</text>
 <rect x="678" y="139" width="47" height="25" fill="#eff3f7"/>
 <rect x="727" y="139" width="47" height="25" fill="#eff3f7"/>
-<text x="24" y="183" text-anchor="start" fill="#172d46" font-size="13" font-weight="normal">can_node_tx</text>
+<text x="24" y="183" text-anchor="start" fill="#172d46" font-size="13" font-weight="normal">ax25_tx</text>
 <rect x="188" y="166" width="47" height="25" fill="#007666"/>
-<text x="211.5" y="183" text-anchor="middle" fill="white" font-size="12" font-weight="normal">0 1</text>
+<text x="211.5" y="183" text-anchor="middle" fill="white" font-size="12" font-weight="normal">0</text>
 <rect x="237" y="166" width="47" height="25" fill="#255aa1"/>
 <text x="260.5" y="183" text-anchor="middle" fill="white" font-size="12" font-weight="normal">TX</text>
 <rect x="286" y="166" width="47" height="25" fill="#007666"/>
-<text x="309.5" y="183" text-anchor="middle" fill="white" font-size="12" font-weight="normal">NRZ</text>
+<text x="309.5" y="183" text-anchor="middle" fill="white" font-size="12" font-weight="normal">NRZI</text>
 <rect x="335" y="166" width="47" height="25" fill="#eff3f7"/>
 <rect x="384" y="166" width="47" height="25" fill="#007666"/>
-<text x="407.5" y="183" text-anchor="middle" fill="white" font-size="12" font-weight="normal">5 equal</text>
+<text x="407.5" y="183" text-anchor="middle" fill="white" font-size="12" font-weight="normal">5 ones</text>
 <rect x="433" y="166" width="47" height="25" fill="#255aa1"/>
-<text x="456.5" y="183" text-anchor="middle" fill="white" font-size="12" font-weight="normal">15</text>
+<text x="456.5" y="183" text-anchor="middle" fill="white" font-size="12" font-weight="normal">16</text>
 <rect x="482" y="166" width="47" height="25" fill="#007666"/>
 <text x="505.5" y="183" text-anchor="middle" fill="white" font-size="12" font-weight="normal">A</text>
 <rect x="531" y="166" width="47" height="25" fill="#eff3f7"/>
 <rect x="580" y="166" width="47" height="25" fill="#eff3f7"/>
 <rect x="629" y="166" width="47" height="25" fill="#eff3f7"/>
 <rect x="678" y="166" width="47" height="25" fill="#eff3f7"/>
-<rect x="727" y="166" width="47" height="25" fill="#255aa1"/>
-<text x="750.5" y="177" text-anchor="middle" fill="white" font-size="10" font-weight="normal">8 bits</text>
-<text x="750.5" y="188" text-anchor="middle" fill="white" font-size="10" font-weight="normal">status</text>
-<text x="24" y="210" text-anchor="start" fill="#172d46" font-size="13" font-weight="normal">can_rx</text>
+<rect x="727" y="166" width="47" height="25" fill="#eff3f7"/>
+<text x="24" y="210" text-anchor="start" fill="#172d46" font-size="13" font-weight="normal">can_node_tx</text>
 <rect x="188" y="193" width="47" height="25" fill="#007666"/>
-<text x="211.5" y="210" text-anchor="middle" fill="white" font-size="12" font-weight="normal">1</text>
+<text x="211.5" y="210" text-anchor="middle" fill="white" font-size="12" font-weight="normal">0 1</text>
 <rect x="237" y="193" width="47" height="25" fill="#255aa1"/>
-<text x="260.5" y="210" text-anchor="middle" fill="white" font-size="12" font-weight="normal">RX</text>
+<text x="260.5" y="210" text-anchor="middle" fill="white" font-size="12" font-weight="normal">TX</text>
 <rect x="286" y="193" width="47" height="25" fill="#007666"/>
 <text x="309.5" y="210" text-anchor="middle" fill="white" font-size="12" font-weight="normal">NRZ</text>
 <rect x="335" y="193" width="47" height="25" fill="#eff3f7"/>
@@ -96,20 +94,18 @@
 <text x="456.5" y="210" text-anchor="middle" fill="white" font-size="12" font-weight="normal">15</text>
 <rect x="482" y="193" width="47" height="25" fill="#007666"/>
 <text x="505.5" y="210" text-anchor="middle" fill="white" font-size="12" font-weight="normal">A</text>
-<rect x="531" y="193" width="47" height="25" fill="#255aa1"/>
-<text x="554.5" y="210" text-anchor="middle" fill="white" font-size="12" font-weight="normal">tracks</text>
-<rect x="580" y="193" width="47" height="25" fill="#007666"/>
-<text x="603.5" y="210" text-anchor="middle" fill="white" font-size="12" font-weight="normal">11 bits</text>
+<rect x="531" y="193" width="47" height="25" fill="#eff3f7"/>
+<rect x="580" y="193" width="47" height="25" fill="#eff3f7"/>
 <rect x="629" y="193" width="47" height="25" fill="#eff3f7"/>
-<rect x="678" y="193" width="47" height="25" fill="#007666"/>
-<path d="M696.5 206 l4 4 l7 -8" stroke="white" stroke-width="2" fill="none"/>
+<rect x="678" y="193" width="47" height="25" fill="#eff3f7"/>
 <rect x="727" y="193" width="47" height="25" fill="#255aa1"/>
-<text x="750.5" y="210" text-anchor="middle" fill="white" font-size="12" font-weight="normal">8 bits</text>
-<text x="24" y="237" text-anchor="start" fill="#172d46" font-size="13" font-weight="normal">can_tx</text>
+<text x="750.5" y="204" text-anchor="middle" fill="white" font-size="10" font-weight="normal">8 bits</text>
+<text x="750.5" y="215" text-anchor="middle" fill="white" font-size="10" font-weight="normal">status</text>
+<text x="24" y="237" text-anchor="start" fill="#172d46" font-size="13" font-weight="normal">can_rx</text>
 <rect x="188" y="220" width="47" height="25" fill="#007666"/>
-<text x="211.5" y="237" text-anchor="middle" fill="white" font-size="12" font-weight="normal">0</text>
+<text x="211.5" y="237" text-anchor="middle" fill="white" font-size="12" font-weight="normal">1</text>
 <rect x="237" y="220" width="47" height="25" fill="#255aa1"/>
-<text x="260.5" y="237" text-anchor="middle" fill="white" font-size="12" font-weight="normal">TX</text>
+<text x="260.5" y="237" text-anchor="middle" fill="white" font-size="12" font-weight="normal">RX</text>
 <rect x="286" y="220" width="47" height="25" fill="#007666"/>
 <text x="309.5" y="237" text-anchor="middle" fill="white" font-size="12" font-weight="normal">NRZ</text>
 <rect x="335" y="220" width="47" height="25" fill="#eff3f7"/>
@@ -119,162 +115,156 @@
 <text x="456.5" y="237" text-anchor="middle" fill="white" font-size="12" font-weight="normal">15</text>
 <rect x="482" y="220" width="47" height="25" fill="#007666"/>
 <text x="505.5" y="237" text-anchor="middle" fill="white" font-size="12" font-weight="normal">A</text>
-<rect x="531" y="220" width="47" height="25" fill="#eff3f7"/>
-<rect x="580" y="220" width="47" height="25" fill="#eff3f7"/>
+<rect x="531" y="220" width="47" height="25" fill="#255aa1"/>
+<text x="554.5" y="237" text-anchor="middle" fill="white" font-size="12" font-weight="normal">tracks</text>
+<rect x="580" y="220" width="47" height="25" fill="#007666"/>
+<text x="603.5" y="237" text-anchor="middle" fill="white" font-size="12" font-weight="normal">11 bits</text>
 <rect x="629" y="220" width="47" height="25" fill="#eff3f7"/>
-<rect x="678" y="220" width="47" height="25" fill="#eff3f7"/>
-<rect x="727" y="220" width="47" height="25" fill="#eff3f7"/>
-<text x="24" y="264" text-anchor="start" fill="#172d46" font-size="13" font-weight="normal">lane_uart_rx</text>
+<rect x="678" y="220" width="47" height="25" fill="#007666"/>
+<path d="M696.5 233 l4 4 l7 -8" stroke="white" stroke-width="2" fill="none"/>
+<rect x="727" y="220" width="47" height="25" fill="#255aa1"/>
+<text x="750.5" y="237" text-anchor="middle" fill="white" font-size="12" font-weight="normal">8 bits</text>
+<text x="24" y="264" text-anchor="start" fill="#172d46" font-size="13" font-weight="normal">can_tx</text>
 <rect x="188" y="247" width="47" height="25" fill="#007666"/>
-<text x="211.5" y="264" text-anchor="middle" fill="white" font-size="12" font-weight="normal">1</text>
+<text x="211.5" y="264" text-anchor="middle" fill="white" font-size="12" font-weight="normal">0</text>
 <rect x="237" y="247" width="47" height="25" fill="#255aa1"/>
-<text x="260.5" y="264" text-anchor="middle" fill="white" font-size="12" font-weight="normal">RX</text>
+<text x="260.5" y="264" text-anchor="middle" fill="white" font-size="12" font-weight="normal">TX</text>
 <rect x="286" y="247" width="47" height="25" fill="#007666"/>
 <text x="309.5" y="264" text-anchor="middle" fill="white" font-size="12" font-weight="normal">NRZ</text>
 <rect x="335" y="247" width="47" height="25" fill="#eff3f7"/>
-<rect x="384" y="247" width="47" height="25" fill="#eff3f7"/>
-<rect x="433" y="247" width="47" height="25" fill="#eff3f7"/>
-<rect x="482" y="247" width="47" height="25" fill="#eff3f7"/>
-<rect x="531" y="247" width="47" height="25" fill="#255aa1"/>
-<text x="554.5" y="264" text-anchor="middle" fill="white" font-size="12" font-weight="normal">tracks</text>
-<rect x="580" y="247" width="47" height="25" fill="#007666"/>
-<text x="603.5" y="264" text-anchor="middle" fill="white" font-size="12" font-weight="normal">2 bits</text>
+<rect x="384" y="247" width="47" height="25" fill="#007666"/>
+<text x="407.5" y="264" text-anchor="middle" fill="white" font-size="12" font-weight="normal">5 equal</text>
+<rect x="433" y="247" width="47" height="25" fill="#255aa1"/>
+<text x="456.5" y="264" text-anchor="middle" fill="white" font-size="12" font-weight="normal">15</text>
+<rect x="482" y="247" width="47" height="25" fill="#007666"/>
+<text x="505.5" y="264" text-anchor="middle" fill="white" font-size="12" font-weight="normal">A</text>
+<rect x="531" y="247" width="47" height="25" fill="#eff3f7"/>
+<rect x="580" y="247" width="47" height="25" fill="#eff3f7"/>
 <rect x="629" y="247" width="47" height="25" fill="#eff3f7"/>
-<rect x="678" y="247" width="47" height="25" fill="#007666"/>
-<path d="M696.5 260 l4 4 l7 -8" stroke="white" stroke-width="2" fill="none"/>
+<rect x="678" y="247" width="47" height="25" fill="#eff3f7"/>
 <rect x="727" y="247" width="47" height="25" fill="#eff3f7"/>
-<text x="24" y="291" text-anchor="start" fill="#172d46" font-size="13" font-weight="normal">lane_uart_tx</text>
+<text x="24" y="291" text-anchor="start" fill="#172d46" font-size="13" font-weight="normal">lane_uart_rx</text>
 <rect x="188" y="274" width="47" height="25" fill="#007666"/>
-<text x="211.5" y="291" text-anchor="middle" fill="white" font-size="12" font-weight="normal">0</text>
+<text x="211.5" y="291" text-anchor="middle" fill="white" font-size="12" font-weight="normal">1</text>
 <rect x="237" y="274" width="47" height="25" fill="#255aa1"/>
-<text x="260.5" y="291" text-anchor="middle" fill="white" font-size="12" font-weight="normal">TX</text>
+<text x="260.5" y="291" text-anchor="middle" fill="white" font-size="12" font-weight="normal">RX</text>
 <rect x="286" y="274" width="47" height="25" fill="#007666"/>
 <text x="309.5" y="291" text-anchor="middle" fill="white" font-size="12" font-weight="normal">NRZ</text>
 <rect x="335" y="274" width="47" height="25" fill="#eff3f7"/>
 <rect x="384" y="274" width="47" height="25" fill="#eff3f7"/>
 <rect x="433" y="274" width="47" height="25" fill="#eff3f7"/>
 <rect x="482" y="274" width="47" height="25" fill="#eff3f7"/>
-<rect x="531" y="274" width="47" height="25" fill="#eff3f7"/>
-<rect x="580" y="274" width="47" height="25" fill="#eff3f7"/>
+<rect x="531" y="274" width="47" height="25" fill="#255aa1"/>
+<text x="554.5" y="291" text-anchor="middle" fill="white" font-size="12" font-weight="normal">tracks</text>
+<rect x="580" y="274" width="47" height="25" fill="#007666"/>
+<text x="603.5" y="291" text-anchor="middle" fill="white" font-size="12" font-weight="normal">2 bits</text>
 <rect x="629" y="274" width="47" height="25" fill="#eff3f7"/>
-<rect x="678" y="274" width="47" height="25" fill="#eff3f7"/>
+<rect x="678" y="274" width="47" height="25" fill="#007666"/>
+<path d="M696.5 287 l4 4 l7 -8" stroke="white" stroke-width="2" fill="none"/>
 <rect x="727" y="274" width="47" height="25" fill="#eff3f7"/>
-<text x="24" y="318" text-anchor="start" fill="#172d46" font-size="13" font-weight="normal">ping_answer</text>
+<text x="24" y="318" text-anchor="start" fill="#172d46" font-size="13" font-weight="normal">lane_uart_tx</text>
 <rect x="188" y="301" width="47" height="25" fill="#007666"/>
-<text x="211.5" y="318" text-anchor="middle" fill="white" font-size="12" font-weight="normal">1</text>
+<text x="211.5" y="318" text-anchor="middle" fill="white" font-size="12" font-weight="normal">0</text>
 <rect x="237" y="301" width="47" height="25" fill="#255aa1"/>
-<text x="260.5" y="318" text-anchor="middle" fill="white" font-size="12" font-weight="normal">RX</text>
+<text x="260.5" y="318" text-anchor="middle" fill="white" font-size="12" font-weight="normal">TX</text>
 <rect x="286" y="301" width="47" height="25" fill="#007666"/>
-<text x="309.5" y="318" text-anchor="middle" fill="white" font-size="12" font-weight="normal">Manch.</text>
+<text x="309.5" y="318" text-anchor="middle" fill="white" font-size="12" font-weight="normal">NRZ</text>
 <rect x="335" y="301" width="47" height="25" fill="#eff3f7"/>
 <rect x="384" y="301" width="47" height="25" fill="#eff3f7"/>
-<rect x="433" y="301" width="47" height="25" fill="#255aa1"/>
-<text x="456.5" y="318" text-anchor="middle" fill="white" font-size="12" font-weight="normal">32</text>
-<rect x="482" y="301" width="47" height="25" fill="#007666"/>
-<text x="505.5" y="318" text-anchor="middle" fill="white" font-size="12" font-weight="normal">A</text>
-<rect x="531" y="301" width="47" height="25" fill="#255aa1"/>
-<text x="554.5" y="312" text-anchor="middle" fill="white" font-size="10" font-weight="normal">hard</text>
-<text x="554.5" y="323" text-anchor="middle" fill="white" font-size="10" font-weight="normal">sync</text>
-<rect x="580" y="301" width="47" height="25" fill="#007666"/>
-<text x="603.5" y="318" text-anchor="middle" fill="white" font-size="12" font-weight="normal">16 bits</text>
+<rect x="433" y="301" width="47" height="25" fill="#eff3f7"/>
+<rect x="482" y="301" width="47" height="25" fill="#eff3f7"/>
+<rect x="531" y="301" width="47" height="25" fill="#eff3f7"/>
+<rect x="580" y="301" width="47" height="25" fill="#eff3f7"/>
 <rect x="629" y="301" width="47" height="25" fill="#eff3f7"/>
-<rect x="678" y="301" width="47" height="25" fill="#007666"/>
-<path d="M696.5 314 l4 4 l7 -8" stroke="white" stroke-width="2" fill="none"/>
+<rect x="678" y="301" width="47" height="25" fill="#eff3f7"/>
 <rect x="727" y="301" width="47" height="25" fill="#eff3f7"/>
-<text x="24" y="345" text-anchor="start" fill="#172d46" font-size="13" font-weight="normal">ping_send</text>
+<text x="24" y="345" text-anchor="start" fill="#172d46" font-size="13" font-weight="normal">ping_answer</text>
 <rect x="188" y="328" width="47" height="25" fill="#007666"/>
-<text x="211.5" y="345" text-anchor="middle" fill="white" font-size="12" font-weight="normal">0</text>
+<text x="211.5" y="345" text-anchor="middle" fill="white" font-size="12" font-weight="normal">1</text>
 <rect x="237" y="328" width="47" height="25" fill="#255aa1"/>
-<text x="260.5" y="345" text-anchor="middle" fill="white" font-size="12" font-weight="normal">TX</text>
+<text x="260.5" y="345" text-anchor="middle" fill="white" font-size="12" font-weight="normal">RX</text>
 <rect x="286" y="328" width="47" height="25" fill="#007666"/>
 <text x="309.5" y="345" text-anchor="middle" fill="white" font-size="12" font-weight="normal">Manch.</text>
-<rect x="335" y="328" width="47" height="25" fill="#255aa1"/>
-<path d="M353.5 341 l4 4 l7 -8" stroke="white" stroke-width="2" fill="none"/>
+<rect x="335" y="328" width="47" height="25" fill="#eff3f7"/>
 <rect x="384" y="328" width="47" height="25" fill="#eff3f7"/>
 <rect x="433" y="328" width="47" height="25" fill="#255aa1"/>
 <text x="456.5" y="345" text-anchor="middle" fill="white" font-size="12" font-weight="normal">32</text>
 <rect x="482" y="328" width="47" height="25" fill="#007666"/>
 <text x="505.5" y="345" text-anchor="middle" fill="white" font-size="12" font-weight="normal">A</text>
-<rect x="531" y="328" width="47" height="25" fill="#eff3f7"/>
-<rect x="580" y="328" width="47" height="25" fill="#eff3f7"/>
-<rect x="629" y="328" width="47" height="25" fill="#255aa1"/>
-<text x="652.5" y="339" text-anchor="middle" fill="white" font-size="10" font-weight="normal">SE0</text>
-<text x="652.5" y="350" text-anchor="middle" fill="white" font-size="10" font-weight="normal">idle</text>
-<rect x="678" y="328" width="47" height="25" fill="#eff3f7"/>
+<rect x="531" y="328" width="47" height="25" fill="#255aa1"/>
+<text x="554.5" y="339" text-anchor="middle" fill="white" font-size="10" font-weight="normal">hard</text>
+<text x="554.5" y="350" text-anchor="middle" fill="white" font-size="10" font-weight="normal">sync</text>
+<rect x="580" y="328" width="47" height="25" fill="#007666"/>
+<text x="603.5" y="345" text-anchor="middle" fill="white" font-size="12" font-weight="normal">16 bits</text>
+<rect x="629" y="328" width="47" height="25" fill="#eff3f7"/>
+<rect x="678" y="328" width="47" height="25" fill="#007666"/>
+<path d="M696.5 341 l4 4 l7 -8" stroke="white" stroke-width="2" fill="none"/>
 <rect x="727" y="328" width="47" height="25" fill="#eff3f7"/>
-<text x="24" y="372" text-anchor="start" fill="#172d46" font-size="13" font-weight="normal">sd_host</text>
+<text x="24" y="372" text-anchor="start" fill="#172d46" font-size="13" font-weight="normal">ping_send</text>
 <rect x="188" y="355" width="47" height="25" fill="#007666"/>
 <text x="211.5" y="372" text-anchor="middle" fill="white" font-size="12" font-weight="normal">0</text>
 <rect x="237" y="355" width="47" height="25" fill="#255aa1"/>
-<text x="260.5" y="372" text-anchor="middle" fill="white" font-size="12" font-weight="normal">RX TX</text>
+<text x="260.5" y="372" text-anchor="middle" fill="white" font-size="12" font-weight="normal">TX</text>
 <rect x="286" y="355" width="47" height="25" fill="#007666"/>
-<text x="309.5" y="372" text-anchor="middle" fill="white" font-size="12" font-weight="normal">NRZ</text>
-<rect x="335" y="355" width="47" height="25" fill="#eff3f7"/>
+<text x="309.5" y="372" text-anchor="middle" fill="white" font-size="12" font-weight="normal">Manch.</text>
+<rect x="335" y="355" width="47" height="25" fill="#255aa1"/>
+<path d="M353.5 368 l4 4 l7 -8" stroke="white" stroke-width="2" fill="none"/>
 <rect x="384" y="355" width="47" height="25" fill="#eff3f7"/>
 <rect x="433" y="355" width="47" height="25" fill="#255aa1"/>
-<text x="456.5" y="372" text-anchor="middle" fill="white" font-size="12" font-weight="normal">7</text>
+<text x="456.5" y="372" text-anchor="middle" fill="white" font-size="12" font-weight="normal">32</text>
 <rect x="482" y="355" width="47" height="25" fill="#007666"/>
 <text x="505.5" y="372" text-anchor="middle" fill="white" font-size="12" font-weight="normal">A</text>
-<rect x="531" y="355" width="47" height="25" fill="#255aa1"/>
-<text x="554.5" y="372" text-anchor="middle" fill="white" font-size="12" font-weight="normal">tracks</text>
-<rect x="580" y="355" width="47" height="25" fill="#007666"/>
-<text x="603.5" y="372" text-anchor="middle" fill="white" font-size="12" font-weight="normal">2 bits</text>
-<rect x="629" y="355" width="47" height="25" fill="#eff3f7"/>
-<rect x="678" y="355" width="47" height="25" fill="#007666"/>
-<path d="M696.5 368 l4 4 l7 -8" stroke="white" stroke-width="2" fill="none"/>
+<rect x="531" y="355" width="47" height="25" fill="#eff3f7"/>
+<rect x="580" y="355" width="47" height="25" fill="#eff3f7"/>
+<rect x="629" y="355" width="47" height="25" fill="#255aa1"/>
+<text x="652.5" y="366" text-anchor="middle" fill="white" font-size="10" font-weight="normal">SE0</text>
+<text x="652.5" y="377" text-anchor="middle" fill="white" font-size="10" font-weight="normal">idle</text>
+<rect x="678" y="355" width="47" height="25" fill="#eff3f7"/>
 <rect x="727" y="355" width="47" height="25" fill="#eff3f7"/>
-<text x="24" y="399" text-anchor="start" fill="#172d46" font-size="13" font-weight="normal">usb_break</text>
+<text x="24" y="399" text-anchor="start" fill="#172d46" font-size="13" font-weight="normal">pocsag_tx</text>
 <rect x="188" y="382" width="47" height="25" fill="#007666"/>
-<text x="211.5" y="399" text-anchor="middle" fill="white" font-size="12" font-weight="normal">0 1</text>
+<text x="211.5" y="399" text-anchor="middle" fill="white" font-size="12" font-weight="normal">0</text>
 <rect x="237" y="382" width="47" height="25" fill="#255aa1"/>
-<text x="260.5" y="399" text-anchor="middle" fill="white" font-size="12" font-weight="normal">RX TX</text>
+<text x="260.5" y="399" text-anchor="middle" fill="white" font-size="12" font-weight="normal">TX</text>
 <rect x="286" y="382" width="47" height="25" fill="#007666"/>
-<text x="309.5" y="399" text-anchor="middle" fill="white" font-size="12" font-weight="normal">NRZI</text>
-<rect x="335" y="382" width="47" height="25" fill="#255aa1"/>
-<path d="M353.5 395 l4 4 l7 -8" stroke="white" stroke-width="2" fill="none"/>
-<rect x="384" y="382" width="47" height="25" fill="#007666"/>
-<text x="407.5" y="399" text-anchor="middle" fill="white" font-size="12" font-weight="normal">6 ones</text>
+<text x="309.5" y="399" text-anchor="middle" fill="white" font-size="12" font-weight="normal">NRZ</text>
+<rect x="335" y="382" width="47" height="25" fill="#eff3f7"/>
+<rect x="384" y="382" width="47" height="25" fill="#eff3f7"/>
 <rect x="433" y="382" width="47" height="25" fill="#255aa1"/>
-<text x="456.5" y="399" text-anchor="middle" fill="white" font-size="12" font-weight="normal">5 16</text>
+<text x="456.5" y="399" text-anchor="middle" fill="white" font-size="12" font-weight="normal">10</text>
 <rect x="482" y="382" width="47" height="25" fill="#007666"/>
-<text x="505.5" y="399" text-anchor="middle" fill="white" font-size="12" font-weight="normal">A B</text>
-<rect x="531" y="382" width="47" height="25" fill="#255aa1"/>
-<text x="554.5" y="399" text-anchor="middle" fill="white" font-size="12" font-weight="normal">tracks</text>
-<rect x="580" y="382" width="47" height="25" fill="#007666"/>
-<text x="603.5" y="399" text-anchor="middle" fill="white" font-size="12" font-weight="normal">8 bits</text>
-<rect x="629" y="382" width="47" height="25" fill="#255aa1"/>
-<text x="652.5" y="393" text-anchor="middle" fill="white" font-size="10" font-weight="normal">SE0</text>
-<text x="652.5" y="404" text-anchor="middle" fill="white" font-size="10" font-weight="normal">idle</text>
-<rect x="678" y="382" width="47" height="25" fill="#007666"/>
-<path d="M696.5 395 l4 4 l7 -8" stroke="white" stroke-width="2" fill="none"/>
+<text x="505.5" y="399" text-anchor="middle" fill="white" font-size="12" font-weight="normal">A</text>
+<rect x="531" y="382" width="47" height="25" fill="#eff3f7"/>
+<rect x="580" y="382" width="47" height="25" fill="#eff3f7"/>
+<rect x="629" y="382" width="47" height="25" fill="#eff3f7"/>
+<rect x="678" y="382" width="47" height="25" fill="#eff3f7"/>
 <rect x="727" y="382" width="47" height="25" fill="#eff3f7"/>
-<text x="24" y="426" text-anchor="start" fill="#172d46" font-size="13" font-weight="normal">usb_ls_packets</text>
+<text x="24" y="426" text-anchor="start" fill="#172d46" font-size="13" font-weight="normal">sd_host</text>
 <rect x="188" y="409" width="47" height="25" fill="#007666"/>
 <text x="211.5" y="426" text-anchor="middle" fill="white" font-size="12" font-weight="normal">0</text>
 <rect x="237" y="409" width="47" height="25" fill="#255aa1"/>
-<text x="260.5" y="426" text-anchor="middle" fill="white" font-size="12" font-weight="normal">TX</text>
+<text x="260.5" y="426" text-anchor="middle" fill="white" font-size="12" font-weight="normal">RX TX</text>
 <rect x="286" y="409" width="47" height="25" fill="#007666"/>
-<text x="309.5" y="426" text-anchor="middle" fill="white" font-size="12" font-weight="normal">NRZI</text>
-<rect x="335" y="409" width="47" height="25" fill="#255aa1"/>
-<path d="M353.5 422 l4 4 l7 -8" stroke="white" stroke-width="2" fill="none"/>
-<rect x="384" y="409" width="47" height="25" fill="#007666"/>
-<text x="407.5" y="426" text-anchor="middle" fill="white" font-size="12" font-weight="normal">6 ones</text>
+<text x="309.5" y="426" text-anchor="middle" fill="white" font-size="12" font-weight="normal">NRZ</text>
+<rect x="335" y="409" width="47" height="25" fill="#eff3f7"/>
+<rect x="384" y="409" width="47" height="25" fill="#eff3f7"/>
 <rect x="433" y="409" width="47" height="25" fill="#255aa1"/>
-<text x="456.5" y="426" text-anchor="middle" fill="white" font-size="12" font-weight="normal">5 16</text>
+<text x="456.5" y="426" text-anchor="middle" fill="white" font-size="12" font-weight="normal">7</text>
 <rect x="482" y="409" width="47" height="25" fill="#007666"/>
-<text x="505.5" y="426" text-anchor="middle" fill="white" font-size="12" font-weight="normal">A B</text>
-<rect x="531" y="409" width="47" height="25" fill="#eff3f7"/>
-<rect x="580" y="409" width="47" height="25" fill="#eff3f7"/>
-<rect x="629" y="409" width="47" height="25" fill="#255aa1"/>
-<text x="652.5" y="420" text-anchor="middle" fill="white" font-size="10" font-weight="normal">SE0</text>
-<text x="652.5" y="431" text-anchor="middle" fill="white" font-size="10" font-weight="normal">idle</text>
-<rect x="678" y="409" width="47" height="25" fill="#eff3f7"/>
+<text x="505.5" y="426" text-anchor="middle" fill="white" font-size="12" font-weight="normal">A</text>
+<rect x="531" y="409" width="47" height="25" fill="#255aa1"/>
+<text x="554.5" y="426" text-anchor="middle" fill="white" font-size="12" font-weight="normal">tracks</text>
+<rect x="580" y="409" width="47" height="25" fill="#007666"/>
+<text x="603.5" y="426" text-anchor="middle" fill="white" font-size="12" font-weight="normal">2 bits</text>
+<rect x="629" y="409" width="47" height="25" fill="#eff3f7"/>
+<rect x="678" y="409" width="47" height="25" fill="#007666"/>
+<path d="M696.5 422 l4 4 l7 -8" stroke="white" stroke-width="2" fill="none"/>
 <rect x="727" y="409" width="47" height="25" fill="#eff3f7"/>
-<text x="24" y="453" text-anchor="start" fill="#172d46" font-size="13" font-weight="normal">usb_ls_rx</text>
+<text x="24" y="453" text-anchor="start" fill="#172d46" font-size="13" font-weight="normal">usb_break</text>
 <rect x="188" y="436" width="47" height="25" fill="#007666"/>
-<text x="211.5" y="453" text-anchor="middle" fill="white" font-size="12" font-weight="normal">1</text>
+<text x="211.5" y="453" text-anchor="middle" fill="white" font-size="12" font-weight="normal">0 1</text>
 <rect x="237" y="436" width="47" height="25" fill="#255aa1"/>
-<text x="260.5" y="453" text-anchor="middle" fill="white" font-size="12" font-weight="normal">RX</text>
+<text x="260.5" y="453" text-anchor="middle" fill="white" font-size="12" font-weight="normal">RX TX</text>
 <rect x="286" y="436" width="47" height="25" fill="#007666"/>
 <text x="309.5" y="453" text-anchor="middle" fill="white" font-size="12" font-weight="normal">NRZI</text>
 <rect x="335" y="436" width="47" height="25" fill="#255aa1"/>
@@ -282,18 +272,20 @@
 <rect x="384" y="436" width="47" height="25" fill="#007666"/>
 <text x="407.5" y="453" text-anchor="middle" fill="white" font-size="12" font-weight="normal">6 ones</text>
 <rect x="433" y="436" width="47" height="25" fill="#255aa1"/>
-<text x="456.5" y="453" text-anchor="middle" fill="white" font-size="12" font-weight="normal">16</text>
+<text x="456.5" y="453" text-anchor="middle" fill="white" font-size="12" font-weight="normal">5 16</text>
 <rect x="482" y="436" width="47" height="25" fill="#007666"/>
-<text x="505.5" y="453" text-anchor="middle" fill="white" font-size="12" font-weight="normal">A</text>
+<text x="505.5" y="453" text-anchor="middle" fill="white" font-size="12" font-weight="normal">A B</text>
 <rect x="531" y="436" width="47" height="25" fill="#255aa1"/>
 <text x="554.5" y="453" text-anchor="middle" fill="white" font-size="12" font-weight="normal">tracks</text>
 <rect x="580" y="436" width="47" height="25" fill="#007666"/>
 <text x="603.5" y="453" text-anchor="middle" fill="white" font-size="12" font-weight="normal">8 bits</text>
-<rect x="629" y="436" width="47" height="25" fill="#eff3f7"/>
+<rect x="629" y="436" width="47" height="25" fill="#255aa1"/>
+<text x="652.5" y="447" text-anchor="middle" fill="white" font-size="10" font-weight="normal">SE0</text>
+<text x="652.5" y="458" text-anchor="middle" fill="white" font-size="10" font-weight="normal">idle</text>
 <rect x="678" y="436" width="47" height="25" fill="#007666"/>
 <path d="M696.5 449 l4 4 l7 -8" stroke="white" stroke-width="2" fill="none"/>
 <rect x="727" y="436" width="47" height="25" fill="#eff3f7"/>
-<text x="24" y="480" text-anchor="start" fill="#172d46" font-size="13" font-weight="normal">usb_ls_tx</text>
+<text x="24" y="480" text-anchor="start" fill="#172d46" font-size="13" font-weight="normal">usb_ls_packets</text>
 <rect x="188" y="463" width="47" height="25" fill="#007666"/>
 <text x="211.5" y="480" text-anchor="middle" fill="white" font-size="12" font-weight="normal">0</text>
 <rect x="237" y="463" width="47" height="25" fill="#255aa1"/>
@@ -305,9 +297,9 @@
 <rect x="384" y="463" width="47" height="25" fill="#007666"/>
 <text x="407.5" y="480" text-anchor="middle" fill="white" font-size="12" font-weight="normal">6 ones</text>
 <rect x="433" y="463" width="47" height="25" fill="#255aa1"/>
-<text x="456.5" y="480" text-anchor="middle" fill="white" font-size="12" font-weight="normal">16</text>
+<text x="456.5" y="480" text-anchor="middle" fill="white" font-size="12" font-weight="normal">5 16</text>
 <rect x="482" y="463" width="47" height="25" fill="#007666"/>
-<text x="505.5" y="480" text-anchor="middle" fill="white" font-size="12" font-weight="normal">A</text>
+<text x="505.5" y="480" text-anchor="middle" fill="white" font-size="12" font-weight="normal">A B</text>
 <rect x="531" y="463" width="47" height="25" fill="#eff3f7"/>
 <rect x="580" y="463" width="47" height="25" fill="#eff3f7"/>
 <rect x="629" y="463" width="47" height="25" fill="#255aa1"/>
@@ -315,31 +307,76 @@
 <text x="652.5" y="485" text-anchor="middle" fill="white" font-size="10" font-weight="normal">idle</text>
 <rect x="678" y="463" width="47" height="25" fill="#eff3f7"/>
 <rect x="727" y="463" width="47" height="25" fill="#eff3f7"/>
-<text x="24" y="507" text-anchor="start" fill="#172d46" font-size="13" font-weight="normal">usb_pd</text>
+<text x="24" y="507" text-anchor="start" fill="#172d46" font-size="13" font-weight="normal">usb_ls_rx</text>
 <rect x="188" y="490" width="47" height="25" fill="#007666"/>
-<text x="211.5" y="507" text-anchor="middle" fill="white" font-size="12" font-weight="normal">0 1</text>
+<text x="211.5" y="507" text-anchor="middle" fill="white" font-size="12" font-weight="normal">1</text>
 <rect x="237" y="490" width="47" height="25" fill="#255aa1"/>
-<text x="260.5" y="507" text-anchor="middle" fill="white" font-size="12" font-weight="normal">RX TX</text>
+<text x="260.5" y="507" text-anchor="middle" fill="white" font-size="12" font-weight="normal">RX</text>
 <rect x="286" y="490" width="47" height="25" fill="#007666"/>
-<text x="309.5" y="501" text-anchor="middle" fill="white" font-size="10" font-weight="normal">NRZ</text>
-<text x="309.5" y="512" text-anchor="middle" fill="white" font-size="10" font-weight="normal">NRZI</text>
-<rect x="335" y="490" width="47" height="25" fill="#eff3f7"/>
-<rect x="384" y="490" width="47" height="25" fill="#eff3f7"/>
+<text x="309.5" y="507" text-anchor="middle" fill="white" font-size="12" font-weight="normal">NRZI</text>
+<rect x="335" y="490" width="47" height="25" fill="#255aa1"/>
+<path d="M353.5 503 l4 4 l7 -8" stroke="white" stroke-width="2" fill="none"/>
+<rect x="384" y="490" width="47" height="25" fill="#007666"/>
+<text x="407.5" y="507" text-anchor="middle" fill="white" font-size="12" font-weight="normal">6 ones</text>
 <rect x="433" y="490" width="47" height="25" fill="#255aa1"/>
-<text x="456.5" y="507" text-anchor="middle" fill="white" font-size="12" font-weight="normal">32</text>
+<text x="456.5" y="507" text-anchor="middle" fill="white" font-size="12" font-weight="normal">16</text>
 <rect x="482" y="490" width="47" height="25" fill="#007666"/>
 <text x="505.5" y="507" text-anchor="middle" fill="white" font-size="12" font-weight="normal">A</text>
 <rect x="531" y="490" width="47" height="25" fill="#255aa1"/>
 <text x="554.5" y="507" text-anchor="middle" fill="white" font-size="12" font-weight="normal">tracks</text>
 <rect x="580" y="490" width="47" height="25" fill="#007666"/>
-<text x="603.5" y="501" text-anchor="middle" fill="white" font-size="10" font-weight="normal">1 bits</text>
-<text x="603.5" y="512" text-anchor="middle" fill="white" font-size="10" font-weight="normal">16 bits</text>
-<rect x="629" y="490" width="47" height="25" fill="#255aa1"/>
-<text x="652.5" y="501" text-anchor="middle" fill="white" font-size="10" font-weight="normal">active</text>
-<text x="652.5" y="512" text-anchor="middle" fill="white" font-size="10" font-weight="normal">idle</text>
+<text x="603.5" y="507" text-anchor="middle" fill="white" font-size="12" font-weight="normal">8 bits</text>
+<rect x="629" y="490" width="47" height="25" fill="#eff3f7"/>
 <rect x="678" y="490" width="47" height="25" fill="#007666"/>
 <path d="M696.5 503 l4 4 l7 -8" stroke="white" stroke-width="2" fill="none"/>
-<rect x="727" y="490" width="47" height="25" fill="#255aa1"/>
-<text x="750.5" y="501" text-anchor="middle" fill="white" font-size="10" font-weight="normal">12 bits</text>
-<text x="750.5" y="512" text-anchor="middle" fill="white" font-size="10" font-weight="normal">status</text>
+<rect x="727" y="490" width="47" height="25" fill="#eff3f7"/>
+<text x="24" y="534" text-anchor="start" fill="#172d46" font-size="13" font-weight="normal">usb_ls_tx</text>
+<rect x="188" y="517" width="47" height="25" fill="#007666"/>
+<text x="211.5" y="534" text-anchor="middle" fill="white" font-size="12" font-weight="normal">0</text>
+<rect x="237" y="517" width="47" height="25" fill="#255aa1"/>
+<text x="260.5" y="534" text-anchor="middle" fill="white" font-size="12" font-weight="normal">TX</text>
+<rect x="286" y="517" width="47" height="25" fill="#007666"/>
+<text x="309.5" y="534" text-anchor="middle" fill="white" font-size="12" font-weight="normal">NRZI</text>
+<rect x="335" y="517" width="47" height="25" fill="#255aa1"/>
+<path d="M353.5 530 l4 4 l7 -8" stroke="white" stroke-width="2" fill="none"/>
+<rect x="384" y="517" width="47" height="25" fill="#007666"/>
+<text x="407.5" y="534" text-anchor="middle" fill="white" font-size="12" font-weight="normal">6 ones</text>
+<rect x="433" y="517" width="47" height="25" fill="#255aa1"/>
+<text x="456.5" y="534" text-anchor="middle" fill="white" font-size="12" font-weight="normal">16</text>
+<rect x="482" y="517" width="47" height="25" fill="#007666"/>
+<text x="505.5" y="534" text-anchor="middle" fill="white" font-size="12" font-weight="normal">A</text>
+<rect x="531" y="517" width="47" height="25" fill="#eff3f7"/>
+<rect x="580" y="517" width="47" height="25" fill="#eff3f7"/>
+<rect x="629" y="517" width="47" height="25" fill="#255aa1"/>
+<text x="652.5" y="528" text-anchor="middle" fill="white" font-size="10" font-weight="normal">SE0</text>
+<text x="652.5" y="539" text-anchor="middle" fill="white" font-size="10" font-weight="normal">idle</text>
+<rect x="678" y="517" width="47" height="25" fill="#eff3f7"/>
+<rect x="727" y="517" width="47" height="25" fill="#eff3f7"/>
+<text x="24" y="561" text-anchor="start" fill="#172d46" font-size="13" font-weight="normal">usb_pd</text>
+<rect x="188" y="544" width="47" height="25" fill="#007666"/>
+<text x="211.5" y="561" text-anchor="middle" fill="white" font-size="12" font-weight="normal">0 1</text>
+<rect x="237" y="544" width="47" height="25" fill="#255aa1"/>
+<text x="260.5" y="561" text-anchor="middle" fill="white" font-size="12" font-weight="normal">RX TX</text>
+<rect x="286" y="544" width="47" height="25" fill="#007666"/>
+<text x="309.5" y="555" text-anchor="middle" fill="white" font-size="10" font-weight="normal">NRZ</text>
+<text x="309.5" y="566" text-anchor="middle" fill="white" font-size="10" font-weight="normal">NRZI</text>
+<rect x="335" y="544" width="47" height="25" fill="#eff3f7"/>
+<rect x="384" y="544" width="47" height="25" fill="#eff3f7"/>
+<rect x="433" y="544" width="47" height="25" fill="#255aa1"/>
+<text x="456.5" y="561" text-anchor="middle" fill="white" font-size="12" font-weight="normal">32</text>
+<rect x="482" y="544" width="47" height="25" fill="#007666"/>
+<text x="505.5" y="561" text-anchor="middle" fill="white" font-size="12" font-weight="normal">A</text>
+<rect x="531" y="544" width="47" height="25" fill="#255aa1"/>
+<text x="554.5" y="561" text-anchor="middle" fill="white" font-size="12" font-weight="normal">tracks</text>
+<rect x="580" y="544" width="47" height="25" fill="#007666"/>
+<text x="603.5" y="555" text-anchor="middle" fill="white" font-size="10" font-weight="normal">1 bits</text>
+<text x="603.5" y="566" text-anchor="middle" fill="white" font-size="10" font-weight="normal">16 bits</text>
+<rect x="629" y="544" width="47" height="25" fill="#255aa1"/>
+<text x="652.5" y="555" text-anchor="middle" fill="white" font-size="10" font-weight="normal">active</text>
+<text x="652.5" y="566" text-anchor="middle" fill="white" font-size="10" font-weight="normal">idle</text>
+<rect x="678" y="544" width="47" height="25" fill="#007666"/>
+<path d="M696.5 557 l4 4 l7 -8" stroke="white" stroke-width="2" fill="none"/>
+<rect x="727" y="544" width="47" height="25" fill="#255aa1"/>
+<text x="750.5" y="555" text-anchor="middle" fill="white" font-size="10" font-weight="normal">12 bits</text>
+<text x="750.5" y="566" text-anchor="middle" fill="white" font-size="10" font-weight="normal">status</text>
 </svg>

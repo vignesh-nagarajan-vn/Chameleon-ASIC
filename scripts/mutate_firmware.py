@@ -624,6 +624,11 @@ New tests now notice {{closed}} more, so {{after}} of {{done}} ({{after_share}})
 second number is no estimate for other changes: each new test was written for a
 change that was known.
 
+The changes were made on 2026-12-24 in the programs of that morning. Three of them,
+`modbus_tx`, `dali_controller` and `tlc5620_dac`, were fixed afterwards (FV-52 to
+FV-54 in [firmware-verification.md](firmware-verification.md)), so a line number in
+them can be a few lines off.
+
 ## Method
 
 - **Programs.** {{files}} program files of {{folders}} protocols: 31 of the 37 sealed ones, and

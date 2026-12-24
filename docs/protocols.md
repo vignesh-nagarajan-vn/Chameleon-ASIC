@@ -24,6 +24,9 @@ Everything here is simulation. A chip test runs the generated Verilog with the S
 | I2C breakpoints | Sits between a controller and its devices; stops on a byte, shows it, changes it | `i2c_break` (230) | sigrok `i2c` on both sides of the chip; the Linux `lm75` and `at24` drivers and GDB | After the second freeze |
 | Serial breakpoints | Sits in a serial line with flow control; stops before a byte, shows the bytes queued behind it, changes them | `uart_break` (98, plus a ring of 64) | sigrok `uart` on both sides of the chip; two Linux machines and GDB | After the second freeze |
 | USB breakpoints | Sits in a low-speed cable, as a device to the computer and a host to the device; holds a report, shows it, changes it | `usb_break` (497 in three programs) | sigrok `usb_packet` on both cables; Linux's USB and HID drivers and GDB | After the second freeze |
+| POCSAG pager | TX at 1200 and 2400 bit/s, through a lane | `pocsag_tx` (80) | multimon-ng | After the second freeze |
+| AX.25 packet radio | TX at 1200 bit/s: HDLC frame through a lane, tones as a synthesized sine | `ax25_tx` (31), `afsk_tone` (49) | multimon-ng | After the second freeze |
+| Weather sensors | TX of any on-off keyed frame from a table; tables for an AcuRite 609TXC and a Fine Offset WH2 | `ook_sensor` (66) | rtl_433 | After the second freeze |
 
 The programs are short because the lanes and the ALU do most of the work.
 

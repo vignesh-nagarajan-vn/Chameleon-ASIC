@@ -18,6 +18,11 @@ New tests now notice 18 more, so 265 of 330 (80 %). That
 second number is no estimate for other changes: each new test was written for a
 change that was known.
 
+The changes were made on 2026-12-24 in the programs of that morning. Three of them,
+`modbus_tx`, `dali_controller` and `tlc5620_dac`, were fixed afterwards (FV-52 to
+FV-54 in [firmware-verification.md](firmware-verification.md)), so a line number in
+them can be a few lines off.
+
 ## Method
 
 - **Programs.** 66 program files of 37 protocols: 31 of the 37 sealed ones, and
@@ -205,7 +210,7 @@ The second test noticed 9 changes that the first one had not.
 | m221 | [sle44xx/sle44xx_reader.cham:54](../programs/sle44xx/sle44xx_reader.cham#L54) | PUSH delay 0 -> 1 | no effect | One tick more with CLK low between two bytes. The card has no longest time |  |
 | m227 | [sae_j1850_vpw/sae_j1850_vpw_rx.cham:18](../programs/sae_j1850_vpw/sae_j1850_vpw_rx.cham#L18) | JMP -> NOP | no effect | After a pulse that is too short the line is low already, so the next check takes the same way back |  |
 | m234 | [sae_j1850_vpw/sae_j1850_vpw_tx.cham:34](../programs/sae_j1850_vpw/sae_j1850_vpw_tx.cham#L34) | JMP -> NOP | no effect | After a lost arbitration the next call finds the bus active at once and returns. Nothing more is sent, and the next check sees the flag |  |
-| m238 | [dali/dali_controller.cham:81](../programs/dali/dali_controller.cham#L81) | JMP -> NOP | no effect | The next instruction waits for the line to be low. It is low already, so the program takes the same way out |  |
+| m238 | [dali/dali_controller.cham:80](../programs/dali/dali_controller.cham#L80) | JMP -> NOP | no effect | The next instruction waits for the line to be low. It is low already, so the program takes the same way out |  |
 | m242 | [dali/dali_gear.cham:18](../programs/dali/dali_gear.cham#L18) | SET immediate 64 -> 65 | no effect | The quiet time before the first frame, 4 half bits, is 1/16 of a half bit longer. It is used again only after an error |  |
 | m245 | [avr_pdi/pdi_programmer.cham:67](../programs/avr_pdi/pdi_programmer.cham#L67) | HALT delay 0 -> 1 | no effect | The program has stopped there. A delay after a halt changes nothing |  |
 | m248 | [avr_pdi/pdi_programmer.cham:41](../programs/avr_pdi/pdi_programmer.cham#L41) | CMP delay 0 -> 1 | no effect | One clock period between request and answer is a tick longer. The clock may stretch, the device follows it |  |

@@ -943,6 +943,13 @@ What Claude Code cannot do: test real silicon or physical boards, make the judgm
 
 ## 16. Status
 
+**Second judges for the sealed list, and three more faults fixed, 2026-12-24, evening.** No change to `hw/` or `src/`.
+
+- **Eight sealed protocols have a judge besides sigrok**: the Linux kernel's infrared decoders, pymodbus, python-dali, rtl_433 and multimon-ng ([second-judges.md](second-judges.md)). Eleven slow protocols ran once at their real rate ([real-rate.md](real-rate.md)). A session in a cloud container did this on a branch, and another reviewed and merged it.
+- **Three faults, all fixed**: a Modbus answer that could come too early (FV-52), two DALI gears that could pass for one (FV-53), and a TLC5620 frame that got lost next to an LDAC edge (FV-54). The three programs are on the sealed list, so they are scored again.
+- **The firmware tests were tested**: of 330 one-word changes in the programs they noticed 247. New tests close the 18 holes that this showed, and 4 more from a second sample ([mutation-firmware.md](mutation-firmware.md)).
+- **Three new programs** outside the list: `pocsag`, `ax25` and `ook_sensor`, transmit only.
+
 **Five programs against their documents, and long GDB sessions on every bench, 2026-12-24.** No change to `hw/` or `src/`.
 
 - **Five sealed programs were compared with a document for the first time**: `cec`, `onewire_link`, `tdm_audio`, `sdcard_sd` and `dsi` ([standards.md](standards.md)). One had a fault: 1-Wire in overdrive gave a device too little time to recover (FV-51, fixed). `caliper` has no document. The TDM controller passes against a codec with the worst timing of two data sheets.

@@ -6,7 +6,7 @@ Each row is one program in [programs/](../programs/). The instructions come from
 assembled words. The register values come from the host writes of its chip tests.
 An empty row is a program that uses no lane: the engine does all the work.
 
-15 of 98 programs use a lane.
+17 of 102 programs use a lane.
 
 ![Lane features used by each program that has a lane](images/lane-matrix.svg)
 
@@ -20,6 +20,8 @@ An empty row is a program that uses no lane: the engine does all the work.
 | [aud](../programs/aud/) | `aud_target` |  |  |  |  |  |  |  |  |  |  |  |  |
 | [avr_pdi](../programs/avr_pdi/) | `pdi_programmer` |  |  |  |  |  |  |  |  |  |  |  |  |
 | [avr_pdi](../programs/avr_pdi/) | `pdi_target` |  |  |  |  |  |  |  |  |  |  |  |  |
+| [ax25](../programs/ax25/) | `afsk_tone` |  |  |  |  |  |  |  |  |  |  |  |  |
+| [ax25](../programs/ax25/) | `ax25_tx` | 0 | TX | NRZI |  | 5 ones | 16 | A |  |  |  |  |  |
 | [caliper](../programs/caliper/) | `caliper` |  |  |  |  |  |  |  |  |  |  |  |  |
 | [caliper](../programs/caliper/) | `caliper_reader` |  |  |  |  |  |  |  |  |  |  |  |  |
 | [can](../programs/can/) | `can_node_tx` | 0, 1 | TX | NRZ |  | 5 equal | 15 | A |  |  |  |  | 8 bits, status |
@@ -71,10 +73,12 @@ An empty row is a program that uses no lane: the engine does all the work.
 | [morse](../programs/morse/) | `morse_rx` |  |  |  |  |  |  |  |  |  |  |  |  |
 | [morse](../programs/morse/) | `morse_tx` |  |  |  |  |  |  |  |  |  |  |  |  |
 | [onewire_link](../programs/onewire_link/) | `onewire_controller` |  |  |  |  |  |  |  |  |  |  |  |  |
+| [ook_sensor](../programs/ook_sensor/) | `ook_sensor` |  |  |  |  |  |  |  |  |  |  |  |  |
 | [ping](../programs/ping/) | `ping_answer` | 1 | RX | Manchester |  |  | 32 | A | hard sync | 16 bits |  | yes |  |
 | [ping](../programs/ping/) | `ping_send` | 0 | TX | Manchester | yes |  | 32 | A |  |  | SE0, idle |  |  |
 | [pjdl](../programs/pjdl/) | `pjdl_receive` |  |  |  |  |  |  |  |  |  |  |  |  |
 | [pjdl](../programs/pjdl/) | `pjdl_send` |  |  |  |  |  |  |  |  |  |  |  |  |
+| [pocsag](../programs/pocsag/) | `pocsag_tx` | 0 | TX | NRZ |  |  | 10 | A |  |  |  |  |  |
 | [ps2](../programs/ps2/) | `ps2_device` |  |  |  |  |  |  |  |  |  |  |  |  |
 | [qi](../programs/qi/) | `qi_rx` |  |  |  |  |  |  |  |  |  |  |  |  |
 | [qi](../programs/qi/) | `qi_tx` |  |  |  |  |  |  |  |  |  |  |  |  |
@@ -110,7 +114,7 @@ An empty row is a program that uses no lane: the engine does all the work.
 | [wiegand](../programs/wiegand/) | `wiegand_reader` |  |  |  |  |  |  |  |  |  |  |  |  |
 | [ws2812](../programs/ws2812/) | `ws2812` |  |  |  |  |  |  |  |  |  |  |  |  |
 | [ws2812](../programs/ws2812/) | `ws2812_framebuffer` |  |  |  |  |  |  |  |  |  |  |  |  |
-| | **Programs using it** | 15 | 15 | 15 | 6 | 7 | 13 | 13 | 8 | 8 | 6 | 8 | 3 |
+| | **Programs using it** | 17 | 17 | 17 | 6 | 8 | 15 | 15 | 8 | 8 | 6 | 8 | 3 |
 
 Column meanings, from [architecture.md](architecture.md) section 4:
 

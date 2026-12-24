@@ -58,6 +58,8 @@ The derated runs do not model everything:
 | `aud/aud_target` | no sweep is defined in `test/rate_sweep.py` | | | | | | |
 | `avr_pdi/pdi_programmer` | no sweep is defined in `test/rate_sweep.py` | | | | | | |
 | `avr_pdi/pdi_target` | no sweep is defined in `test/rate_sweep.py` | | | | | | |
+| `ax25/afsk_tone` | no sweep is defined in `test/rate_sweep.py` | | | | | | |
+| `ax25/ax25_tx` | no sweep is defined in `test/rate_sweep.py` | | | | | | |
 | `caliper/caliper` | no sweep is defined in `test/rate_sweep.py` | | | | | | |
 | `caliper/caliper_reader` | no sweep is defined in `test/rate_sweep.py` | | | | | | |
 | `cec/cec_rx` | no sweep is defined in `test/rate_sweep.py` | | | | | | |
@@ -98,8 +100,10 @@ The derated runs do not model everything:
 | `morse/morse_rx` | no sweep is defined in `test/rate_sweep.py` | | | | | | |
 | `morse/morse_tx` | no sweep is defined in `test/rate_sweep.py` | | | | | | |
 | `onewire_link/onewire_controller` | no sweep is defined in `test/rate_sweep.py` | | | | | | |
+| `ook_sensor/ook_sensor` | no sweep is defined in `test/rate_sweep.py` | | | | | | |
 | `pjdl/pjdl_receive` | no sweep is defined in `test/rate_sweep.py` | | | | | | |
 | `pjdl/pjdl_send` | no sweep is defined in `test/rate_sweep.py` | | | | | | |
+| `pocsag/pocsag_tx` | no sweep is defined in `test/rate_sweep.py` | | | | | | |
 | `qi/qi_rx` | no sweep is defined in `test/rate_sweep.py` | | | | | | |
 | `qi/qi_tx` | no sweep is defined in `test/rate_sweep.py` | | | | | | |
 | `rc_encode/rc_encode_rx` | no sweep is defined in `test/rate_sweep.py` | | | | | | |

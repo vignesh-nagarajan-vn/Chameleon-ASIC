@@ -43,8 +43,8 @@ python3 scripts/quickstart.py
 2. **A sealed exam.** I did not pick the protocols. Written rules cut sigrok's 130 decoders down to 37. Of the other 93, 59 only add messages on top of another protocol, 13 are not protocols, 9 were already built, 10 are too fast or too wide for the chip, and 2 are other cases ([all 130](docs/prereg/list.txt)). I committed to the list by its hash, froze the hardware, then opened it. All 37 pass, from infrared remotes to LIN and USB Power Delivery, in at most 313 of the 1,024 program words ([rules and results](docs/prereg.md)). Two things to know:
    - Loads, stores and a second CRC setting were specified before the hash and built after it, and a bug was fixed. 19 of the 37 programs use loads or stores. The sessions that built them were not given the list.
    - Passing means that a sigrok decoder and the chip tests accept the pins. Only 6 of the 37 were written with the standard open ([standards](docs/standards.md)).
-3. **Outside judges.** Linux, GDB, OpenOCD, sigrok, scapy and zlib decide whether the pins are right. None of them was written for this project.
-4. **Agents that check each other.** AI agents wrote the hardware. Another, which never read it, wrote the model it is compared with on every clock. Others tested the finished firmware again, most of them without opening it, and found 51 faults in programs that had passed their tests. 49 are fixed, 2 are documented limits ([what they found](docs/firmware-verification.md)).
+3. **Outside judges.** Linux, GDB, OpenOCD, sigrok, scapy and zlib decide whether the pins are right. None of them was written for this project. Eight of the sealed protocols have a second judge besides sigrok: the Linux kernel's infrared decoders, pymodbus, python-dali, rtl_433 and multimon-ng ([second judges](docs/second-judges.md)).
+4. **Agents that check each other.** AI agents wrote the hardware. Another, which never read it, wrote the model it is compared with on every clock. Others tested the finished firmware again, most of them without opening it, and found 54 faults in programs that had passed their tests. 52 are fixed, 2 are documented limits ([what they found](docs/firmware-verification.md)).
 
 ## Eight Demos
 
@@ -81,7 +81,7 @@ Small cycle-exact state machines, like the RP2040's PIO, have no CRC unit and no
 
 ## Protocols
 
-UART, SPI and I2C in both roles, low-speed USB, CAN at up to 1 Mbit/s, 10BASE-T Ethernet with ARP and ping, JTAG, SWD, PS/2 and WS2812. Then the sealed 37. One test runs four at once. [Protocols](docs/protocols.md) has the roles, program sizes and judges, [rates](docs/rates.md) the fastest setting that still passes, and [adding a protocol](docs/adding-a-protocol.md) the four steps to a new one.
+UART, SPI and I2C in both roles, low-speed USB, CAN at up to 1 Mbit/s, 10BASE-T Ethernet with ARP and ping, JTAG, SWD, PS/2 and WS2812. Then the sealed 37, and since then a pager transmitter, packet radio and weather sensors. One test runs four at once. [Protocols](docs/protocols.md) has the roles, program sizes and judges, [rates](docs/rates.md) the fastest setting that still passes, and [adding a protocol](docs/adding-a-protocol.md) the four steps to a new one.
 
 ## Results
 
@@ -95,7 +95,7 @@ UART, SPI and I2C in both roles, low-speed USB, CAN at up to 1 Mbit/s, 10BASE-T 
 | Chip tests | 322 of 322 through the pins on every push, 580 in the full check. They reach every line of the RTL |
 | Engine core against the model | 51.2 million random clocks, every output compared, no mismatch |
 | Formal | 45 SymbiYosys tasks: 16 unbounded proofs, 24 bounded checks, 5 covers ([formal](formal)) |
-| Mutation testing | [Engine core](docs/mutation-core.md): 148 of 150 sampled changes caught, the other 2 have no effect. [Rest of the chip](docs/mutation-chip.md): 522 of 527 caught by tests. An equivalence proof rejects all 527. Its reference reuses the chip's SPI and crossbar blocks, each proved separately |
+| Mutation testing | [Firmware](docs/mutation-firmware.md): 247 of 330 sampled changes caught, 64 of the others have no effect by one reader's verdict, 18 were holes in the tests and are closed. [Engine core](docs/mutation-core.md): 148 of 150 sampled changes caught, the other 2 have no effect. [Rest of the chip](docs/mutation-chip.md): 522 of 527 caught by tests. An equivalence proof rejects all 527. Its reference reuses the chip's SPI and crossbar blocks, each proved separately |
 
 USB and Ethernet are not compliance tested, and a sigrok decoder can be more tolerant than a standard. Known faults and limits are in [limitations](docs/limitations.md).
 

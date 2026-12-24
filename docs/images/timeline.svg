@@ -1,5 +1,5 @@
-<svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" viewBox="0 0 800 602" font-family="Arial, sans-serif" fill="#172d46">
-<title>Firmware written after the freeze</title><rect width="800" height="602" fill="white"/>
+<svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" viewBox="0 0 800 782" font-family="Arial, sans-serif" fill="#172d46">
+<title>Firmware written after the freeze</title><rect width="800" height="782" fill="white"/>
 <text x="24" y="34" text-anchor="start" fill="#172d46" font-size="22" font-weight="bold">Firmware written after the freeze</text>
 <text x="24" y="58" text-anchor="start" fill="#46596d" font-size="15" font-weight="normal">The commit that added each program   /   UTC, December 2026   /   from git</text>
 <rect x="32" y="87" width="2" height="30" fill="#bdcad4"/>
@@ -82,8 +82,38 @@
 <text x="56" y="542" text-anchor="start" fill="#172d46" font-size="14" font-weight="normal">Dec 22  17:51</text>
 <text x="176" y="542" text-anchor="start" fill="#255aa1" font-size="14" font-weight="normal">012b55f</text>
 <text x="256" y="542" text-anchor="start" fill="#a04b11" font-size="14" font-weight="bold">the sealed list is opened</text>
+<rect x="32" y="567" width="2" height="30" fill="#bdcad4"/>
 <rect x="27" y="561" width="12" height="12" fill="#007666"/>
-<text x="56" y="572" text-anchor="start" fill="#172d46" font-size="14" font-weight="normal">Dec 22  18:23</text>
-<text x="176" y="572" text-anchor="start" fill="#255aa1" font-size="14" font-weight="normal">cdd396c</text>
-<text x="256" y="572" text-anchor="start" fill="#172d46" font-size="14" font-weight="bold">68 programs for sealed-list protocols, from here on</text>
+<text x="56" y="572" text-anchor="start" fill="#172d46" font-size="14" font-weight="normal">Dec 23  06:52</text>
+<text x="176" y="572" text-anchor="start" fill="#255aa1" font-size="14" font-weight="normal">27805d9</text>
+<text x="256" y="572" text-anchor="start" fill="#172d46" font-size="14" font-weight="bold">i2c_break</text>
+<rect x="32" y="597" width="2" height="30" fill="#bdcad4"/>
+<rect x="27" y="591" width="12" height="12" fill="#007666"/>
+<text x="56" y="602" text-anchor="start" fill="#172d46" font-size="14" font-weight="normal">Dec 23  11:16</text>
+<text x="176" y="602" text-anchor="start" fill="#255aa1" font-size="14" font-weight="normal">b4d7885</text>
+<text x="256" y="602" text-anchor="start" fill="#172d46" font-size="14" font-weight="bold">uart_break</text>
+<rect x="32" y="627" width="2" height="30" fill="#bdcad4"/>
+<rect x="27" y="621" width="12" height="12" fill="#007666"/>
+<text x="56" y="632" text-anchor="start" fill="#172d46" font-size="14" font-weight="normal">Dec 23  22:05</text>
+<text x="176" y="632" text-anchor="start" fill="#255aa1" font-size="14" font-weight="normal">7120b82</text>
+<text x="256" y="632" text-anchor="start" fill="#172d46" font-size="14" font-weight="bold">usb_break</text>
+<rect x="32" y="657" width="2" height="30" fill="#bdcad4"/>
+<rect x="27" y="651" width="12" height="12" fill="#007666"/>
+<text x="56" y="662" text-anchor="start" fill="#172d46" font-size="14" font-weight="normal">Dec 24  17:57</text>
+<text x="176" y="662" text-anchor="start" fill="#255aa1" font-size="14" font-weight="normal">64dddfc</text>
+<text x="256" y="662" text-anchor="start" fill="#172d46" font-size="14" font-weight="bold">ook_sensor</text>
+<rect x="32" y="687" width="2" height="30" fill="#bdcad4"/>
+<rect x="27" y="681" width="12" height="12" fill="#007666"/>
+<text x="56" y="692" text-anchor="start" fill="#172d46" font-size="14" font-weight="normal">Dec 24  18:10</text>
+<text x="176" y="692" text-anchor="start" fill="#255aa1" font-size="14" font-weight="normal">45dba3e</text>
+<text x="256" y="692" text-anchor="start" fill="#172d46" font-size="14" font-weight="bold">pocsag_tx</text>
+<rect x="32" y="717" width="2" height="30" fill="#bdcad4"/>
+<rect x="27" y="711" width="12" height="12" fill="#007666"/>
+<text x="56" y="722" text-anchor="start" fill="#172d46" font-size="14" font-weight="normal">Dec 24  18:37</text>
+<text x="176" y="722" text-anchor="start" fill="#255aa1" font-size="14" font-weight="normal">4c72c42</text>
+<text x="256" y="722" text-anchor="start" fill="#172d46" font-size="14" font-weight="bold">afsk_tone, ax25_tx</text>
+<rect x="27" y="741" width="12" height="12" fill="#007666"/>
+<text x="56" y="752" text-anchor="start" fill="#172d46" font-size="14" font-weight="normal">Dec 22  18:23</text>
+<text x="176" y="752" text-anchor="start" fill="#255aa1" font-size="14" font-weight="normal">cdd396c</text>
+<text x="256" y="752" text-anchor="start" fill="#172d46" font-size="14" font-weight="bold">68 programs for sealed-list protocols, from here on</text>
 </svg>
