@@ -4,7 +4,7 @@ Modbus RTU framing by silent intervals, client and server. Sealed list #18; deco
 
 Two programs serve both roles. `modbus_tx.cham` sends a client's request or a server's reply. `modbus_rx.cham` receives the other direction. The host writes the message and reads the function code. The chip does the character format (8E1), the parity, the CRC-16 and the silences.
 
-Pins and configuration: the sender drives engine pin 0 (serial line) and engine pin 1 (driver enable for an RS-485 transceiver). The receiver reads engine input 0. One tick is 1/16 bit: `DIV` = 60e6 / (64 * bit rate) slots, 195.3125 (`0xC350`) at 19200 bit/s. Set `OUT_RIGHT = 1`, `IN_RIGHT = 1` and all bases 0.
+Pins and configuration: the sender drives engine pin 0 (serial line) and engine pin 1 (driver enable for an RS-485 transceiver). The receiver reads engine input 0. One tick is 1/16 bit: `DIV` = 60e6 / (64 * bit rate) slots, 48.828 (`0x30D4`) at 19200 bit/s. Set `OUT_RIGHT = 1`, `IN_RIGHT = 1` and all bases 0.
 
 Messages lie in the shared memory, four bytes to a word, first byte in bits 7:0. A frame can therefore not break the 1.5 character rule because the host is slow.
 

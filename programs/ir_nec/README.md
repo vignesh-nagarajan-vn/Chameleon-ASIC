@@ -2,7 +2,7 @@
 
 NEC infrared remote frame (demodulated), transmitter and receiver. Sealed list #10; decoder `ir_nec`.
 
-Pins and configuration: the line idles high and a mark is low, as an IR receiver module gives it. `nec_tx.cham` drives engine pin 0. `nec_rx.cham` reads engine input 0. Both use `OUT_RIGHT = 1`, `IN_RIGHT = 1` and one tick of T / 16, with T = 562.5 us: `DIV` = 2109.375 slots (`0x083D60`) at 60 MHz.
+Pins and configuration: the line idles high and a mark is low, as an IR receiver module gives it. `nec_tx.cham` drives engine pin 0. `nec_rx.cham` reads engine input 0. Both use `OUT_RIGHT = 1`, `IN_RIGHT = 1` and one tick of T / 16, with T = 562.5 us: `DIV` = 527.34375 slots (`0x020F58`) at 60 MHz.
 
 Host words, transmitter: bits 15:0 are the address field as sent (address, then inverted address, or a 16-bit extended address), 23:16 the command, 31:24 the number of repeat codes after the frame. The engine makes the inverted command. `0x0108FB04` is address `04`, command `08` and one repeat code. Frames and repeat codes start 108 ms apart, whatever the data, as long as the next word is in the FIFO.
 
