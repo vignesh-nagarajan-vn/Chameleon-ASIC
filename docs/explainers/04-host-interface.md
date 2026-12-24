@@ -21,7 +21,7 @@ Two commands, instead of the separate register, memory, FIFO, status and debug c
 
 ## The three pieces
 
-1. **`host_spi.ml`** turns SPI bits into word reads and writes. The SPI pins are sampled by the 60 MHz chip clock, so the host's clock must be slow enough to be seen: at most 5 MHz (decision D-23, provisional).
+1. **`host_spi.ml`** turns SPI bits into word reads and writes. The SPI pins are sampled by the 60 MHz chip clock, so the host's clock must be slow enough to be seen: at most 5 MHz (decision D-23).
 2. **`host_regs.ml`** decodes the address and drives the engine block: config writes, start and stop pulses, FIFO pushes and pops, flag writes, debug reads.
 3. **`chip.ml`** wires these to the engine block, the SRAM macro and the pins.
 

@@ -243,7 +243,7 @@ All write `r` to `dst` except `CMP`, and set `Z = (r == 0)`. Shifts of 16 or mor
 | 5 | `rx arm` | Clear the RX buffer, sync flag and error flags; start searching for the sync pattern (or accept all bits if the pattern is disabled) |
 | 6, 7 | reserved | |
 
-Lane commands in queue order (provisional, RTL day 3, details in architecture.md section 4.5). `line s` applies to the bits queued after it and, with an empty queue, from the next bit boundary. `crc emit` acts when all bits queued before it have been sent; the TX half of `crc reset` acts just before the next bit queued after it is sent. The CRC takes no queue room: `crc emit` stalls only while an earlier emit is pending or being sent. `IN crc` reads the RX CRC.
+Lane commands in queue order (details in architecture.md section 4.5). `line s` applies to the bits queued after it and, with an empty queue, from the next bit boundary. `crc emit` acts when all bits queued before it have been sent; the TX half of `crc reset` acts just before the next bit queued after it is sent. The CRC takes no queue room: `crc emit` stalls only while an earlier emit is pending or being sent. `IN crc` reads the RX CRC.
 
 **CRC presets (v1.4).** Each lane holds two CRC configurations, preset A and preset B. A preset is a full set of CRC parameters: width, polynomial, init value, final XOR, residue and output reflection (architecture.md sections 3.1 and 4.5). The TX CRC and the RX CRC each have a 1-bit preset select, 0 (A) after reset. `crc reset` writes the select of each direction it names, from bit 2:
 
