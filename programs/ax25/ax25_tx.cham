@@ -1,0 +1,52 @@
+; AX.25 packet radio transmitter, the HDLC part: flags, bit stuffing, frame
+; check sequence (CRC-16/X.25) and NRZI.
+; Pins: lane 0 line_p is the line, engine pin 0 keys the transmitter.
+; Host words: a header with the number of bytes in bits 15:0 and the number of
+; opening flags less one in 31:16, then the bytes from the first address byte to
+; the last information byte, 4 per word, first byte in bits 7:0.
+; A header that is already there when a frame ends starts the next one without
+; a pause.
+; The lane does the work: a bit keeps the stuffing setting it was queued with,
+; so flags and data can follow each other without a gap.
+; Config: OUT_RIGHT = 1, PULL_BITS = 32. Lane 0: LDIV = 60e6 / bit rate, stuffing
+; after 5 ones, CRC 16 bits, 0x1021, init and final XOR 0xFFFF.
+; Any DIV up to 1/40 of a bit: the lane keeps the time.
+.program ax25_tx
+    set pins, 1, 0
+    set pindirs, 1, 1
+    lane sel 0
+.wrap_target
+    lane mode 0b0100101       ; tx_en, crc_tx, NRZI, no stuffing
+    pull block
+header:
+    set pins, 1, 1
+    out y, 16
+    out x, 16
+    ld osr, [flags]
+opening:
+    mov isr, osr
+    out lane, 8
+    mov osr, isr
+    jmp x--, opening
+    out null, 32              ; nothing left: the first byte needs a new word
+    lane mode 0b0110101       ; the same with stuffing
+    lane crc reset tx
+byte:
+    jmp !y, end
+    sub y, 1
+    jmp !osre, send
+    pull block
+send:
+    out lane, 8
+    jmp byte
+end:
+    lane crc emit             ; stuffed as well
+    lane mode 0b0100101
+    ld osr, [flags]
+    out lane, 16
+    pull noblock
+    jmp !osre, header
+    wait 1 lane 0             ; the last flag is out
+    set pins, 1, 0
+.wrap
+flags: .word 0x7E7E

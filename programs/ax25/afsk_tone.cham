@@ -1,0 +1,66 @@
+; Bell 202 tones for 1200 bit/s packet radio: 1200 Hz while the input is 1, 2200
+; Hz while it is 0, without a jump in the phase.
+; Pins: the line on engine input 0, the tone on engine pin 1.
+; The output is a sine as pulse density: 1.15 million bits per second, whose
+; average follows the sine. A resistor and a capacitor make it a smooth tone.
+; Y is the phase, 65536 for a full turn. OSR is the error that the output still
+; owes: adding the sine to it gives a carry as often as the output has to be 1.
+; STATUS has the carry in bit 1, so `mov pins, status` puts it on pin 1 in
+; one instruction.
+; A turn of the loop is 13 ticks. Config: DIV = 1.0, so 52 clocks.
+; Steps: 1200 Hz x 65536 x 52 / 60 MHz = 68.2, 2200 Hz = 125.0.
+.program afsk_tone
+    set pindirs, 2, 2
+    mov osr, null
+    set y, 0
+.wrap_target
+    jmp pin 0, mark
+    add y, 125
+    jmp sine
+mark:
+    add y, 68
+    nop
+sine:
+    mov isr, y
+    mov x, y
+    shr x, 11
+    ld x, [x + table]         ; 2 ticks
+    mov y, osr
+    add y, x
+    mov pins, status
+    mov osr, y
+    mov y, isr
+.wrap
+table:                        ; 32 steps of a sine, 0.45 around the middle
+    .word 35659
+    .word 41329
+    .word 46670
+    .word 51477
+    .word 55565
+    .word 58777
+    .word 60989
+    .word 62117
+    .word 62117
+    .word 60989
+    .word 58777
+    .word 55565
+    .word 51477
+    .word 46670
+    .word 41329
+    .word 35659
+    .word 29877
+    .word 24207
+    .word 18866
+    .word 14059
+    .word 9971
+    .word 6759
+    .word 4547
+    .word 3419
+    .word 3419
+    .word 4547
+    .word 6759
+    .word 9971
+    .word 14059
+    .word 18866
+    .word 24207
+    .word 29877

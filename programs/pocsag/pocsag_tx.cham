@@ -1,0 +1,110 @@
+; POCSAG pager transmitter (ITU-R M.584, Radiopaging Code No. 1): preamble,
+; synchronisation, batches, idle code words, and the check bits of BCH(31,21).
+; Pins: lane 0 line_p is the data (1 = the lower frequency), engine pin 0 keys
+; the transmitter.
+; Host word, one per code word:
+;   31:11 the 21 information bits as the standard numbers them, bit 1 first:
+;         0 + 18 address bits + 2 function bits, or 1 + 20 message bits.
+;   3     1 for an address word. It then waits for its frame.
+;   2:0   the frame, which is the low 3 bits of the address.
+; The first word of a transmission must be an address word.
+; The lane makes the bit clock (LDIV) and the ten BCH bits as a CRC, x^10 + x^9
+; + x^8 + x^6 + x^5 + x^3 + 1. A CRC cannot cover its own check bits, so the
+; engine makes the even parity bit. Everything is linear: it is the parity of
+; the information bits under a fixed mask.
+; Config: OUT_RIGHT = 1. LDIV = 60e6 / bit rate, LCFG1 = 0x369 left-aligned,
+; width 10. Any DIV up to 1/500 of a bit: the lane keeps the time.
+.program pocsag_tx
+    set pindirs, 1, 1
+    lane sel 0
+    lane mode 0b101           ; tx_en, crc_tx, NRZ
+.wrap_target
+    set pins, 1, 0            ; transmitter off
+    pull block
+    st osr, [held]
+    set pins, 1, 1
+    set x, 17                 ; 18 x 32 = 576 bits of preamble
+preamble:
+    ld osr, [reversals]
+    out lane, 32
+    jmp x--, preamble
+batch:
+    set x, 16
+    st x, [left]              ; code words left in this batch
+    ld osr, [sync]
+    jmp send
+slot:
+    ld x, [left]
+    jmp !x, batch_end
+    sub x, 1
+    st x, [left]
+    ld osr, [held]            ; an address that waits for its frame, or 0
+    out x, 11
+    jmp !x, fetch
+    jmp check
+fetch:
+    pull noblock
+    jmp osre, idle            ; the host has nothing: fill up
+    st osr, [held]
+    out x, 11
+    jmp !x, take              ; a message word goes out at once
+check:                        ; X = 8 + frame
+    ld y, [left]              ; 15 to 0: this is frame 7 - left / 2
+    shr y, 1
+    xor y, 15
+    jmp x!=y, idle
+take:
+    ld osr, [held]
+    set x, 0
+    st x, [held]
+    set x, 1
+    jmp mark
+idle:
+    ld osr, [idle_word]
+    set x, 0
+mark:
+    st x, [last]              ; 1: the last code word came from the host
+send:
+    mov isr, osr
+    lane crc reset tx
+    mov osr, ::isr            ; the information bits, first one in bit 0
+    out lane, 21
+    lane crc emit
+    mov osr, isr
+    out null, 11
+    out x, 16                 ; parity of the information bits under 0x1CE299
+    out y, 5
+    and x, 0xE299
+    and y, 0x1C
+    xor x, y
+    mov y, x
+    shr y, 8
+    xor x, y
+    mov y, x
+    shr y, 4
+    xor x, y
+    mov y, x
+    shr y, 2
+    xor x, y
+    mov y, x
+    shr y, 1
+    xor x, y
+    mov osr, x
+    out lane, 1
+    jmp slot
+batch_end:                    ; one more batch while there is something to say
+    ld x, [held]
+    jmp x--, batch
+    ld x, [last]              ; or to end a message that filled the batch
+    jmp x--, batch
+    jmp txe, done
+    jmp batch
+done:
+    wait 1 lane 0             ; the last bit is out
+.wrap
+reversals: .word 0x55555555
+sync:      .word 0x7CD215D8
+idle_word: .word 0x7A89C197
+held:      .word 0
+left:      .word 0
+last:      .word 0

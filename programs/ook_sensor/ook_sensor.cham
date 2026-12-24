@@ -1,0 +1,93 @@
+; On-off keyed radio sensors: sends a frame whose pulses are described by a
+; table in the shared memory. One program, one table for each kind of sensor.
+; Pin: engine pin 0, 1 = carrier on.
+; Host word, 9:0: the address of a table. The table is sent `repeats` times:
+;   +0 the symbol for a 0 bit       a symbol is a mark and then a gap:
+;   +1 the symbol for a 1 bit       15:0 the mark, 31:16 the gap, in us
+;   +2 the start symbol, sent once before the bits. Mark 0: none
+;   +3 the end symbol, sent once after the bits. Mark 0: only its gap, on top
+;      of the gap of the last bit
+;   +4 the number of bits    +5 the number of repeats
+;   +6 the bits, the first one in bit 31
+; A mark takes 3 to 65535 us and a gap 58 to 65535 us. Both are exact.
+; Config: one tick is 1 us (DIV 0xF00). OUT_RIGHT = 0.
+.program ook_sensor
+    set pins, 1, 0
+    set pindirs, 1, 1
+.wrap_target
+    pull block
+    mov y, osr
+    st y, [table]
+    ld x, [y + 5]
+    st x, [repeats]
+again:
+    ld y, [table]
+    ld x, [y + 4]
+    st x, [bits]
+    mov x, y
+    add x, 6
+    st x, [next]
+    out null, 32              ; OSR is empty: load the first word of bits
+    ld x, [y + 2]
+    jmp !x, no_start
+    add y, 2
+    call send [19]
+    jmp bit
+no_start:
+    ld x, [bits]
+    jmp begin
+bit:
+    ld x, [bits]
+    jmp !x, finish
+    nop [28]
+begin:
+    sub x, 1
+    st x, [bits]
+    jmp osre, load
+    nop [6]
+    jmp shift
+load:
+    ld x, [next]
+    ld osr, [x++]
+    st x, [next]
+    nop [1]
+shift:
+    ld y, [table]
+    out x, 1
+    add y, x
+    call send [1]
+    jmp bit
+finish:
+    ld y, [table]
+    ld xy, [y + 3]
+    jmp !x, no_end
+    ld y, [table]
+    add y, 3 [28]
+    call send [10]
+    jmp after [9]
+no_end:                       ; only a longer gap, or nothing
+    jmp !y, after
+    mov x, y
+    sub x, 3
+    wait ticks
+after:
+    ld x, [repeats]
+    sub x, 1
+    st x, [repeats]
+    jmp !z, again
+.wrap
+send:                         ; the symbol at Y
+    ld xy, [y]                ; X the mark, Y the gap
+    set pins, 1, 1
+    sub x, 3
+    wait ticks
+    set pins, 1, 0
+    mov x, y
+    sub x, 58                 ; the way to the next mark takes 53 ticks. The delays
+                              ; in the loops make it the same on every path
+    wait ticks
+    ret
+table:   .word 0
+bits:    .word 0
+next:    .word 0
+repeats: .word 0
