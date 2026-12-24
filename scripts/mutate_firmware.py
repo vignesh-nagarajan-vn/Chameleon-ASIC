@@ -679,7 +679,7 @@ The second test noticed {{second}} changes that the first one had not.
 |---|---|---|---|---|---|
 {{survivors}}
 
-## What it does not show
+{{again}}## What it does not show
 
 - The sample is {{done}} of {{sites}} possible changes. The share for one program
   rests on {{per_file}} changes and says little about that program.
@@ -693,6 +693,63 @@ The second test noticed {{second}} changes that the first one had not.
 - Programs that no judge loads: {{not_loaded}}. Changes without a clear result:
   {{odd}}.
 """
+
+
+AGAIN = """## A second sample
+
+The second number at the top is too good, because the new tests were written
+for the changes they notice. So a second sample asks how much they help with
+changes nobody had seen: {per_file} for every program file, drawn with the seed {seed}
+after the tests were committed, none of them in the first sample.
+
+**The first two tests noticed {old} of {done} ({old_share}), and the tests written for the
+first sample {new} more.** {survived} survived: {classes}. Without the changes that have no
+effect, all tests together noticed {noticed} of {relevant}. {hang} of the {done} were noticed only by the
+time limit.
+
+{later}
+
+| Id | Place | Change | Verdict | Why | New test |
+|---|---|---|---|---|---|
+{survivors}
+
+"""
+
+
+def again(data):
+    """The section on the second sample."""
+    done = [m for m in data.get('again', {}).get('mutants', []) if 'result' in m]
+    if not done:
+        return ''
+    notes = data['verdicts']
+    alive = [m for m in done if m['result'] == 'survived']
+    noticed = [m for m in done if m['result'] in NOTICED]
+    new = [m for m in noticed if m['judges'][-1].endswith('_mutants_chip')]
+    classes = Counter(notes[m['id']][0] if m['id'] in notes else 'not looked at' for m in alive)
+    closed = sum(map(noticed_later, alive))
+    return AGAIN.format(
+        per_file=data['again']['per_file'], seed=data['again']['seed'], done=len(done),
+        old=len(noticed) - len(new), old_share=share(len(noticed) - len(new), len(done)),
+        new=len(new), survived=len(alive), noticed=len(noticed),
+        relevant=len(done) - classes['no effect'],
+        hang=sum(m['result'] == 'time limit' for m in done),
+        classes=', '.join(f'{n} {k}' for k, n in classes.most_common()),
+        later=f'Tests written after this run notice {closed} of the survivors. They are in no share '
+              'on this page.' if closed else '',
+        survivors=rows_of(alive, notes))
+
+
+def rows_of(alive, notes):
+    out = []
+    for m in alive:
+        line = programs(m['file'])[m['program']].src_lines[m['word']]
+        verdict, why = notes.get(m['id'], ('not looked at', ''))
+        late = '; '.join(f"{r['result']} by `{r['test']}`" if r['test'] else r['result']
+                         for r in m.get('later', {}).values())
+        name = m['file'].split('programs/')[1]
+        out.append(f"| {m['id']} | [{name}:{line}](../{m['file']}#L{line}) | {cell(m['text'])} | "
+                   f'{verdict} | {cell(why)} | {late} |')
+    return '\n'.join(out)
 
 
 def cell(text):
@@ -765,15 +822,7 @@ def report(args):
     table('Kind', lambda m: m['kind'])
     kinds, out = '\n'.join(out).strip(), []
     table('Program', lambda m: m['file'].split('programs/')[1].replace('.cham', ''))
-    files_table, out = '\n'.join(out).strip(), []
-    for m in alive:
-        line = programs(m['file'])[m['program']].src_lines[m['word']]
-        verdict, why = notes.get(m['id'], ('not looked at', ''))
-        late = '; '.join(f"{r['result']} by `{r['test']}`" if r['test'] else r['result']
-                         for r in m.get('later', {}).values())
-        name = m['file'].split('programs/')[1]
-        out.append(f"| {m['id']} | [{name}:{line}](../{m['file']}#L{line}) | {cell(m['text'])} | "
-                   f'{verdict} | {cell(why)} | {late} |')
+    files_table = '\n'.join(out).strip()
     values = dict(
         done=len(done), sampled=len(data['mutants']), files=len({m['file'] for m in done}),
         folders=len({m['folder'] for m in done}), sites=sum(data['sites'].values()),
@@ -785,13 +834,13 @@ def report(args):
         control=', '.join(f'{n} {k}' for k, n in data.get('control', {}).items()),
         not_loaded=', '.join(f'`{x}`' for x in data['not_loaded']) or 'none',
         odd=', '.join(m['id'] for m in odd) or 'none', kinds=kinds, programs=files_table,
-        survivors='\n'.join(out))
+        survivors=rows_of(alive, notes), again=again(data))
     for name, value in values.items():
         text = text.replace('{{' + name + '}}', str(value))
     assert '{{' not in text, text[text.index('{{'):][:40]
     with open(PAGE, 'w') as f:
         f.write(text)
-    print({k: v for k, v in values.items() if k not in ('kinds', 'programs', 'survivors')})
+    print({k: v for k, v in values.items() if k not in ('kinds', 'programs', 'survivors', 'again')})
 
 
 def main():
