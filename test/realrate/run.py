@@ -227,7 +227,7 @@ def morse(r):
         got += b.get(1, 1, 2 * unit, poll_us=5e3)
     ann = notes('morse', b.samples([TX], 2e3), 2e3, {'data': 0}, timeunit=unit / 1e6)
     return b, f'"{text}", 20 words a minute', \
-        [([t[0] for row, t in ann if row == 4], text.split()),
+        [([t[0] for row, t in ann if row == 4], text.lower().split()),
          (''.join(chr(w & 255) for w in got).strip(), text)]
 
 
@@ -322,7 +322,7 @@ def main():
             says = ['reads it' if g else 'WRONG' for g in good]
             rows.append(f'| [{name}](../programs/{name}/README.md) | {RUNS[name][1]} | {divs} | '
                         f'{RUNS[name][2]} times | {message} | {b.us() / 1e3:.0f} ms | '
-                        f'{seconds:.0f} s | {says[0]} | {says[1]} |')
+                        f'{max(seconds, 1):.0f} s | {says[0]} | {says[1]} |')
     if '--page' in sys.argv:
         text = open(PAGE).read()
         head, rest = text.split('<!-- table -->\n')[0], text.split('<!-- end -->')[1]

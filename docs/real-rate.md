@@ -25,6 +25,19 @@ python3 test/realrate/run.py --page
 ```
 
 <!-- table -->
+| Protocol | Rate | `DIV` | Its chip test is faster by | Message | Simulated time | Computer time | sigrok | Receiver on the chip |
+|---|---|---|---|---|---|---|---|---|
+| [ir_nec](../programs/ir_nec/README.md) | bursts of 562.5 us | `0x020F58` | 500 times | address 0x3e, command 0x1e | 111 ms | 5 s | reads it | reads it |
+| [ir_rc5](../programs/ir_rc5/README.md) | half bits of 889 us | `0x034170` | 784 times | address 21, command 19 | 71 ms | 3 s | reads it | reads it |
+| [ir_rc6](../programs/ir_rc6/README.md) | half bits of 444 us | `0x034140` | 400 times | mode 0, address 0x45, command 0xdc | 71 ms | 3 s | reads it | reads it |
+| [ir_sirc](../programs/ir_sirc/README.md) | units of 600 us | `0x023280` | 200 times | 12 bits, command 0x71, device 0x0c | 56 ms | 2 s | reads it | reads it |
+| [modbus](../programs/modbus/README.md) | 19200 bit/s, 8E1 | `0x0030D4` | 49 times | read 2 registers, reply 0x0a98 0x959b | 20 ms | 1 s | reads it | reads it |
+| [lin](../programs/lin/README.md) | 19200 bit/s | `0x000C35` | 12 times | ID 0x02, 8 bytes | 11 ms | 1 s | reads it | reads it |
+| [wiegand](../programs/wiegand/README.md) | one bit in 1 ms | `0x012C00`, `0x009600` | 100 times | 26 bits, site 197, card 419 | 92 ms | 4 s | reads it | reads it |
+| [dali](../programs/dali/README.md) | 1200 bit/s | `0x0186A0` | 64 times | query the level of address 62, answer 13 | 51 ms | 2 s | reads it | reads it |
+| [rc_encode](../programs/rc_encode/README.md) | short pulse 375 us | `0x15F900`, `0x02BF20` | 656 times | code 01001f10101f, 4 times | 197 ms | 11 s | reads it | reads it |
+| [am230x](../programs/am230x/README.md) | bits of 76 and 120 us | `0x000F00` | 7.5 times | 76.7 %, -0.6 C | 7 ms | 1 s | reads it | reads it |
+| [morse](../programs/morse/README.md) | units of 60 ms | `0x927C00` | 33333 times | "CQ TE", 20 words a minute | 3366 ms | 216 s | reads it | reads it |
 <!-- end -->
 
 The computer times are for a cloud machine with 4 cores, with 3 runs at a time
