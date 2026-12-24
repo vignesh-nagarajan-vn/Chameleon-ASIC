@@ -44,7 +44,7 @@ The RTL level needs nothing: `test.yaml` runs on every push to `main`. The examp
 
 All 37 sealed programs have a second test. So have the three breakpoint programs. `programs/usb_ls` and `demos/usb/firmware` are tested with lines that change up to 205 ns apart, as `usb_break` is (FV-41, FV-43 to FV-45). The brief is [cross-test-brief.md](prereg/cross-test-brief.md). The session that tests a program must not have opened its `.cham` file or its first test. Use more than one `BLIND_SEED`.
 
-Six sealed programs were never compared with a document: `cec`, `onewire_link`, `tdm_audio`, `sdcard_sd`, `caliper` and `dsi`. Start with `onewire_link` and `sdcard_sd` ([standards.md](standards.md)).
+One sealed program was never compared with a document: `caliper`. No maker's document is known ([standards.md](standards.md)).
 
 ### 3. After program changes
 

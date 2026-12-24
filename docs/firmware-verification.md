@@ -265,6 +265,18 @@ On the same day a tester who had not opened the program, its tests or its demo w
 
 The size stays at 98 words. Two more tests failed because the README was not exact: the first byte counts as the start of a line, and bytes can start every 10.0 bits, not 10.1. The README is corrected, and the test file says which expectations changed. No byte was lost, doubled or changed within the documented limits.
 
+## Five Programs Against a Data Sheet
+
+On 2026-12-24 a session compared five sealed programs that had never been compared with a document: `cec`, `onewire_link`, `tdm_audio`, `sdcard_sd` and `dsi`. It read the programs first, then the documents ([standards.md](standards.md)). Four had no fault. The fifth had one, in two places.
+
+| # | Program | What happened | Against | Test | State |
+|---|---|---|---|---|---|
+| FV-51 | `onewire_link`, controller | In overdrive the line was high for 1.73 us between a written 0 and the next slot, and for 2.47 us between a slot and a reset pulse | DS2431 data sheet, recovery time: 2 us, and 5 us directly before a reset | `cross_onewire_recovery` | Fixed: a slot has 82 ticks and not 78, and a reset waits 32 ticks more |
+
+The first test and the second test had both asked for 1 us, from memory. That is what the DS18B20 needs at standard speed. This is what a data sheet finds and a second reader without one does not.
+
+`cross_controller_codec_timing` is also new. A codec with the worst timing of two data sheets talks to `tdm_controller` at its highest clock. It passed at once.
+
 ## What This Does Not Show
 
 - Both sessions are the same kind of model. They can still read a standard the same wrong way. FV-05 nearly was such a case.

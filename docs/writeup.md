@@ -141,7 +141,7 @@ The hardware did change between the hash and the freeze. Loads, stores and the s
 
 All 37 passed, and then a second reader found 15 faults in them. To pass, a protocol needs a program, a chip test at RTL and at gate level, a sigrok decode of the chip's pins, and a check that must fail. A script applies these rules and writes the table in [prereg.md](prereg.md). Later, other sessions tested all 37 again without opening the firmware. Their 143 tests found 15 faults that the pass rules had missed ([firmware-verification.md](firmware-verification.md), FV-12 to FV-26). In one, the receiver lost every frame longer than two bytes when the sender's clock was 1.8 % fast. The first test had only sent two. All 15 are fixed, and the changed programs were scored again.
 
-So "passed" means what the rules say and no more. The judge is a sigrok decoder, and a decoder can be more tolerant than a standard. Only 6 of the 37 were written with the standard or the maker's document open. For 25 a document was opened afterwards, and for most of these only the README was compared with it. For 10 of the 25 it was not the standard or the maker's own document. 6 were never compared ([standards](standards.md)). Many slow protocols were tested faster than their real rate.
+So "passed" means what the rules say and no more. The judge is a sigrok decoder, and a decoder can be more tolerant than a standard. Only 6 of the 37 were written with the standard or the maker's document open. For 30 a document was opened afterwards, and for most of these only the README was compared with it. For 13 of the 30 it was not the standard or the maker's own document. 1 was never compared, because no document exists that I know of ([standards](standards.md)). Many slow protocols were tested faster than their real rate.
 
 The list runs from infrared remotes and RFID tags to LIN, DALI, the SD card command line, HDMI-CEC and USB Power Delivery. Together their programs take 4,009 instruction words. The largest protocol takes 313 of the 1,024 words, the smallest 37. 35 of the 37 run on the engines alone.
 
@@ -270,7 +270,7 @@ Each subsystem has a plain-language [explainer](explainers/), which I used to ch
 
 - **No silicon.** Nothing here has run on real hardware or met a real device. A [self-test for the demo board](../bringup/README.md) is ready for the day the chip arrives.
 - **Functional, not compliant.** USB and Ethernet have had no electrical testing. 10BASE-T receive takes less jitter than the standard asks for.
-- **More faults are likely.** Second tests found 50 in the firmware; 48 are fixed and 2 are kept as documented limits. Some of the last ones made USB fail when the two lines of the cable changed 15 to 30 ns apart. A real cable does that, and my simulations did not until a second reader asked.
+- **More faults are likely.** Second tests and data sheets found 51 in the firmware; 49 are fixed and 2 are kept as documented limits. Some of the last ones made USB fail when the two lines of the cable changed 15 to 30 ns apart. A real cable does that, and my simulations did not until a second reader asked.
 - **The same kind of model on both sides.** The agents are kept apart, but they can misread a sentence in the same way. That is why the outside judges matter.
 - **Bounded checks.** 24 of the 45 formal tasks say nothing past their depth.
 

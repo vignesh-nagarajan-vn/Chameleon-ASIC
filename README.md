@@ -44,7 +44,7 @@ python3 scripts/quickstart.py
    - Loads, stores and a second CRC setting were specified before the hash and built after it, and a bug was fixed. 19 of the 37 programs use loads or stores. The sessions that built them were not given the list.
    - Passing means that a sigrok decoder and the chip tests accept the pins. Only 6 of the 37 were written with the standard open ([standards](docs/standards.md)).
 3. **Outside judges.** Linux, GDB, OpenOCD, sigrok, scapy and zlib decide whether the pins are right. None of them was written for this project.
-4. **Agents that check each other.** AI agents wrote the hardware. Another, which never read it, wrote the model it is compared with on every clock. Others tested the finished firmware again, most of them without opening it, and found 50 faults in programs that had passed their tests. 48 are fixed, 2 are documented limits ([what they found](docs/firmware-verification.md)).
+4. **Agents that check each other.** AI agents wrote the hardware. Another, which never read it, wrote the model it is compared with on every clock. Others tested the finished firmware again, most of them without opening it, and found 51 faults in programs that had passed their tests. 49 are fixed, 2 are documented limits ([what they found](docs/firmware-verification.md)).
 
 ## Eight Demos
 
