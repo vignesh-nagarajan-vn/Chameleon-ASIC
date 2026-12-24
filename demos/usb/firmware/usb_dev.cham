@@ -3,6 +3,8 @@
 ; Lane 0 sends on D-/D+, lane 1 receives. OUT_RIGHT=1, IN_RIGHT=0.
 ; Flags: F0 EP0 ready, F1 key ready, F2 configured, F3 EP0 stall,
 ; F4 pending address, F5 SETUP, F6 unsupported endpoint, F7 sent EP1.
+; The two lines do not change together: up to 210 ns of SE0 between two bits
+; are no end of packet. SE0 counts when it is still there 5 ticks later.
 ; Shared SRAM (all numbers hex):
 ;   300 address, 301 pending address, 302/303 EP1/EP0 SYNC+PID
 ;   304 EP0 pointer, 305 remaining bytes, 306 EP1 halted, 307 configuration
@@ -45,7 +47,7 @@ token:
     mov x, osr
     cmp x, 0x69
     jmp !z, out_token
-    wait 1 lane 4
+    wait 1 lane 4                  ; 13 ticks after the last bit: no change left
     wait 0 lane 4
     nop [19]
     jmp !y, ep0
@@ -129,6 +131,8 @@ key_ack:
 
 ignore:
     wait 1 lane 4
+    nop [3]
+    jmp !lane 4, ignore
     jmp arm
 nak:
     set x, 0x5A80
@@ -146,21 +150,29 @@ data_wait:
     wait 1 lane 4
     lane rx arm
     in lane, 8                     ; the packet that comes next, whenever
+; The CRC reset must come before the next bit. After a late edge that is only
+; 27 clocks away, and not 40, so one bit of the PID decides.
     mov x, isr
-    cmp x, 0xC3
-    jmp z, data
-    cmp x, 0x4B
-    jmp z, data1
+    and x, 2
+    jmp !z, data
     lane crc reset rx preset b     ; no data came: this may be the next token
+    mov x, isr
     mov isr, null
     jmp retry
-data1:
-    jmp flag 5, ignore             ; SETUP has DATA0 only
 data:
     lane crc reset rx              ; CRC16 from preset A
+    mov x, isr
+    cmp x, 0xC3
+    jmp z, data01
+    cmp x, 0x4B
+    jmp !z, ignore
+    jmp flag 5, ignore             ; SETUP has DATA0 only
+data01:
     set y, 0
 next:
     jmp lane 2, take
+    jmp !lane 4, next
+    nop [3]
     jmp !lane 4, next
     wait 0 lane 4
     mov x, osr

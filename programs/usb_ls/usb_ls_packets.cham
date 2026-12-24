@@ -39,9 +39,11 @@ crc:
     lane crc emit             ; the selected preset's width, stuffed
 eop:
     mov osr, null             ; 32 filler bits for the line states below
-    lane line se0             ; end of packet: SE0 for 2 bits, then J
+    lane line se0             ; end of packet: SE0 for 2 bits
     out lane, 2
-    lane line idle            ; and 2 more: the gap to a next packet
-    out lane, 3
+    lane line idle            ; and J for one bit
+    out lane, 1
     lane line normal          ; release the bus
+    wait 1 lane 0             ; when the last bit is out: the gap to a
+    nop [9]                   ; next packet, at least 2 bits with that one
 .wrap

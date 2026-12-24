@@ -77,6 +77,7 @@ The derated runs do not model everything:
 | `em4305/em4305_carrier` | no sweep is defined in `test/rate_sweep.py` | | | | | | |
 | `em4305/em4305_reader` | no sweep is defined in `test/rate_sweep.py` | | | | | | |
 | `em4305/em4305_tag` | no sweep is defined in `test/rate_sweep.py` | | | | | | |
+| `i2c_break/i2c_break` | no sweep is defined in `test/rate_sweep.py` | | | | | | |
 | `i2s/i2s_controller` | no sweep is defined in `test/rate_sweep.py` | | | | | | |
 | `i2s/i2s_target` | no sweep is defined in `test/rate_sweep.py` | | | | | | |
 | `ir_nec/nec_rx` | no sweep is defined in `test/rate_sweep.py` | | | | | | |
@@ -117,6 +118,8 @@ The derated runs do not model everything:
 | `tdm_audio/tdm_target` | no sweep is defined in `test/rate_sweep.py` | | | | | | |
 | `tlc5620/tlc5620_controller` | no sweep is defined in `test/rate_sweep.py` | | | | | | |
 | `tlc5620/tlc5620_dac` | no sweep is defined in `test/rate_sweep.py` | | | | | | |
+| `uart_break/uart_break` | no sweep is defined in `test/rate_sweep.py` | | | | | | |
+| `usb_break/usb_break` | no sweep is defined in `test/rate_sweep.py` | | | | | | |
 | `usb_power_delivery/usb_pd` | no sweep is defined in `test/rate_sweep.py` | | | | | | |
 | `wiegand/wiegand_controller` | no sweep is defined in `test/rate_sweep.py` | | | | | | |
 | `wiegand/wiegand_reader` | no sweep is defined in `test/rate_sweep.py` | | | | | | |
@@ -136,7 +139,7 @@ check by the same factor. It shows how much time the program has left.
 | `can/can_node_tx`, `can/can_rx` | 1.00 M (ISO 11898-1 classical CAN, the fast end) | 1.00 M | 1.00 M, 1.0 times, LDIV 60; then lowest setting | 1.00 M, 1.0 times, LDIV 60; then lowest setting |
 | `usb_ls/usb_ls_tx` | 1.50 M (USB 2.0 low speed) | 1.50 M | 2.61 M, 1.7 times, LDIV 23; then `['0x80', '0xc3', '0x2', '0xfe', '0xff', '0xff', ...]` | 2.61 M, 1.7 times, LDIV 23; then `['0x80', '0xc3', '0x2', '0xfe', '0xff', '0xff', ...]` |
 | `usb_ls/usb_ls_packets` | 1.50 M (USB 2.0 low speed) | 1.50 M | 2.50 M, 1.7 times, LDIV 24; then `assert ('DATABYTES', [128, 6, 0, 1, 0, 0, ...]) in [('SYN...` | 2.50 M, 1.7 times, LDIV 24; then `assert ('DATABYTES', [128, 6, 0, 1, 0, 0, ...]) in [('SYN...` |
-| `usb_ls/usb_ls_rx` | 1.50 M (USB 2.0 low speed) | 1.50 M | 3.53 M, 2.4 times, LDIV 17; then `CRC_OK must be 0 for a bad CRC: 0xbb06` | 3.53 M, 2.4 times, LDIV 17; then `CRC_OK must be 0 for a bad CRC: 0xbb06` |
+| `usb_ls/usb_ls_rx` | 1.50 M (USB 2.0 low speed) | 1.50 M | 3.00 M, 2.0 times, LDIV 20; then `['0x4bdeffff', '0xefb5faff', '0x6b08']` | 3.00 M, 2.0 times, LDIV 20; then `['0x4bdeffff', '0xefb5faff', '0x6b08']` |
 | `10base_t/eth10_tx` | 10.00 M (IEEE 802.3 clause 14) | 10.00 M | 10.00 M, 1.0 times, LDIV 3; then `line idles at zero before the frame` | 10.00 M, 1.0 times, LDIV 3; then `line idles at zero before the frame` |
 
 The second table changes the rate and leaves the time axis alone. It shows the
@@ -162,5 +165,3 @@ A setting beyond the first failure passed, or one before it failed. The tables c
 - `i2c_target/i2c_target`, with pads: 36 clocks per SCL half
 - `ws2812/ws2812_framebuffer`, RTL only: DIV 1.9375
 - `ws2812/ws2812_framebuffer`, with pads: DIV 1.95312
-- `usb_ls/usb_ls_rx`, RTL only: LDIV 16
-- `usb_ls/usb_ls_rx`, with pads: LDIV 15

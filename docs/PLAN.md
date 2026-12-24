@@ -944,7 +944,8 @@ What Claude Code cannot do: test real silicon or physical boards, make the judgm
 
 - **Six faults in `programs/usb_break`, FV-37 to FV-42, all fixed** ([findings](firmware-verification.md)). Three let something from before a bus reset come out after it. One made the computer wait for ever on a dead device. One stopped all traffic when the two lines of the cable change 30 ns apart, which they do on a real one.
 - **19 tests** in `test/test_cross_usb_break_chip.py`. They fail on the old program and on eight programs damaged on purpose.
-- **Open.** The program changed, so its gate-level run and the `demos` workflow must run again. `programs/usb_ls` and `demos/usb/firmware` have the loop of FV-41 and no test with such lines.
+- **The USB receiver and the keyboard firmware had the same fault.** Lines that change 15 ns apart, as on a real cable, cut their packets. FV-43 to FV-45 are fixed and tested, and Linux accepts the new keyboard firmware. `usb_ls_rx` now works up to 3.00 Mbit/s instead of 3.53.
+- **The two USB senders of the library held the line too long** (FV-46). A test beside the Linux demo had shown it, but no regular check ran that test. Now `check.sh` does.
 
 **The I2C and serial breakpoints have a second reader, 2026-12-23, evening.** No change to `hw/` or `src/`.
 

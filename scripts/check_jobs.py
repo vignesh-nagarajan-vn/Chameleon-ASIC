@@ -4,7 +4,7 @@
 
 One job per cocotb chip test module (one per test for the slowest modules),
 one per lockstep top, one per formal task, and one each for the Python
-tests, the H1 tests, the Verilator lint, the evidence page and the sealed-list table. Every job has its own results
+tests, the H1 tests, the H1 pin tests, the Verilator lint, the evidence page and the sealed-list table. Every job has its own results
 file, log and work directory in .check/, so none can read another's result.
 The checks are the ones the serial scripts run (scripts/lockstep.sh,
 scripts/formal.sh, test/Makefile). Waveform dumps are off here (vvp -none):
@@ -79,6 +79,8 @@ def jobs(ocaml):
     out.append(dict(name='pytest', cmd=py + ['tools']))
     if os.path.isdir(os.path.join(ROOT, 'demos/usb/tests')):
         out.append(dict(name='h1', cmd=py + ['demos/usb/tests']))
+        out.append(cocotb_job('h1_pins', 'demos/usb/sim', os.path.join(OUT, 'h1_pins'),
+                              ['COCOTB_TEST_MODULES=test_usb_host_chip']))
     if not ocaml:
         return out
     for top in ('block', 'core'):
