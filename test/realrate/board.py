@@ -78,7 +78,7 @@ class Board:
                                     stdin=subprocess.PIPE, stdout=subprocess.PIPE)
         self.clock = self.fights = self.begin = 0
         self.trace, self._tail = [], None
-        self.programs = {}
+        self.programs, self.divs = {}, {}
         if od:
             self.ask('o %d' % sum(1 << p - 8 for p in od))
         self.ask('i 60')
@@ -118,6 +118,7 @@ class Board:
         self.ask('d %d %d' % (pin, 2 if level is None else level))
 
     def wire(self, source, target):
+        """An input follows a pin. With several sources, any 0 wins."""
         self.ask('w %d %d' % (source, target))
 
     def play(self, pin, pulses, at=None):
@@ -205,7 +206,7 @@ class Board:
         div = round(tick_us * CLOCK_HZ / 1e6 / 4 * 256)
         assert 0x100 <= div < 1 << 24, 'tick out of range'
         self.write(host.engine_addr(engine, host.CFG0), host.cfg_words(prog.config(), div, **cfg))
-        self.programs[engine] = prog
+        self.programs[engine], self.divs[engine] = prog, div
         return prog
 
     def start(self, *engines):

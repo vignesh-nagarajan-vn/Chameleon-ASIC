@@ -7,7 +7,8 @@
 //   u PIN LEVEL N   run until a pin has a level, at most N clocks
 //   s HEX           one host SPI frame at 5 MHz; answers with the MISO bytes
 //   o MASK          these pads have a pull-up and are open drain
-//   w FROM TO       a wire: input TO follows pin FROM one clock later
+//   w FROM TO       a wire: input TO follows pin FROM one clock later. With
+//                   several wires to one input, any 0 wins (open drain)
 //   d PIN LEVEL     the outside drives a pin to 0 or 1, or lets go (2)
 //   e PIN LEVEL AT WAIT...   drives PIN to LEVEL at clock AT, then inverts it
 //                   after each WAIT. Runs in the background of the others
@@ -29,7 +30,7 @@ static Vtt_um_vignesh_nagarajan_vn_chameleon *top;
 static uint64_t clocks = 0, next_event = UINT64_MAX;
 static FILE *wave;
 static int ext[21], pullup = 0, fights = 0;
-static int wire_from[21];
+static uint32_t wire_from[21];  // the pins an input follows, as a mask
 static bool wired = false;
 static uint32_t last = UINT32_MAX;
 static std::multimap<uint64_t, std::pair<int, int>> events;
@@ -60,7 +61,7 @@ static void tick() {
   }
   if (wired)
     for (int k = 8; k < 21; k++)
-      if (wire_from[k] >= 0) ext[k] = last >> wire_from[k] & 1;
+      if (wire_from[k]) ext[k] = (last & wire_from[k]) == wire_from[k];
   uint32_t v = pads();
   if (v != last) {
     fprintf(wave, "%llu %u\n", (unsigned long long)clocks, v);
@@ -99,7 +100,6 @@ int main(int argc, char **argv) {
   wave = fopen(argv[1], "w");
   top = new Vtt_um_vignesh_nagarajan_vn_chameleon;
   for (int &e : ext) e = 2;
-  for (int &w : wire_from) w = -1;
   top->ena = 1;
   top->ui_in = 1 << CS_N;
   top->rst_n = 0;
@@ -139,7 +139,7 @@ int main(int argc, char **argv) {
     } else if (cmd == "w") {
       int from, to;
       in >> from >> to;
-      wire_from[to] = from;
+      wire_from[to] |= 1u << from;
       wired = true;
     } else if (cmd == "d") {
       int p, level;
