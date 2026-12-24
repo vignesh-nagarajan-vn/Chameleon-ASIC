@@ -10,7 +10,7 @@ the computer asks again, for as long as it takes. So the chip answers NAK until
 the device's own answer is here, and a breakpoint is an answer that is held
 back.
 
-Three engines, both lanes, 440 words of the shared memory and about 60 more for its
+Three engines, both lanes, 497 words of the shared memory and about 60 more for its
 state. `tools/chameleon/usbbreak.py` is the host side.
 
 | Program | Engine | Does |
@@ -27,9 +27,11 @@ to 3.3 V, and 15 kohm from each of the device's lines to ground.
 **The chip knows nothing about the device.** It has no descriptors. Every
 request goes to the device and every answer comes from it: data, STALL, or
 silence. It follows `SET_ADDRESS`, because it has to know its own address, and
-it copies a bus reset. While a report is held, it sends the keep-alive signal
-once a millisecond, so the device does not fall asleep, and other requests
-still pass.
+it copies a bus reset. When it has nothing to send, it sends the keep-alive
+signal every 1.25 ms, so the device does not fall asleep. While a report is
+held, other requests still pass. If the device does not take a SETUP in three
+tries, the chip gives up, and the computer hears silence when it asks for the
+answer.
 
 **Breakpoints.** Four slots, `slot0` to `slot3`, of four instructions each. The
 host writes them while the bus runs.
@@ -59,7 +61,9 @@ it sends.
   only starts the transfer. A keyboard polled every 8 ms is 8 ms later.
 - If a device misses the ACK to a report, it sends the report again, as USB
   wants. The chip stops on both. The computer drops the second one.
-- If the computer resets the bus at a stop, the held report is lost.
+- If the computer resets the bus at a stop, the held report is lost. The
+  interrupt stays until `release()`, which then does nothing. The word at `HELD`
+  is 1 only while a report is held.
 - No sleep and wake-up: the computer's suspend is not passed on.
 
 Tests: [test_usb_break_chip.py](../../test/test_usb_break_chip.py) through the
@@ -69,3 +73,9 @@ chip pins, with sigrok on both cables. One test holds a key for longer than the
 packets on a faster simulator. It found two of the faults that are fixed here:
 the chip once asked for a report that nobody wanted, and it lost the data of a
 request when the device's first ACK was damaged.
+
+A second reader wrote
+[test_cross_usb_break_chip.py](../../test/test_cross_usb_break_chip.py) before
+opening the program: 19 tests now, with both clocks 1.5 % off, lost, damaged and
+cut packets, and resets at any moment. It found FV-37 to FV-42 in
+[firmware-verification.md](../../docs/firmware-verification.md), all fixed.

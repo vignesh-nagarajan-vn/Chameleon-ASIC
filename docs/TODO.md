@@ -39,7 +39,7 @@ Then build:
 - [x] Chip tests with sigrok on both sides of the chip, and a control run that must fail.
 - [x] A gate-level run: 4 of 4 tests pass on the routed netlist ([run 51270137110](https://github.com/vignesh-nagarajan-vn/Chameleon-ASIC/actions/runs/51270137110)), and 6 of 6 for the serial program ([run 51321712639](https://github.com/vignesh-nagarajan-vn/Chameleon-ASIC/actions/runs/51321712639)).
 - [x] Random tests with a predictor for both programs, by the session that wrote `uart_break`. They pass on the netlist too ([run 51390096244](https://github.com/vignesh-nagarajan-vn/Chameleon-ASIC/actions/runs/51390096244)).
-- [x] Tests by a second session that has not opened the program: 30 tests, five faults, FV-32 to FV-36, all fixed (2026-12-23). Not yet for the USB program.
+- [x] Tests by a second session that has not opened the program: 30 tests of the I2C and serial programs with five faults (FV-32 to FV-36), and 19 of the USB program with six (FV-37 to FV-42), all fixed (2026-12-23).
 - [x] CI job, README, explainer, decision log entry.
 - [x] A row in `docs/evidence.md` from the CI run.
 - [x] A recording for the video (`scripts/video/split.py`).
