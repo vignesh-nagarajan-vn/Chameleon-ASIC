@@ -120,6 +120,21 @@ def test_a_byte_that_came_while_halted_is_not_lost():
           ('Z2,500005,1', 'OK'), ('c', 'T05watch:500005;')])
 
 
+def test_a_step_from_the_byte_that_waited_when_gdb_came():
+    """GDB shows its address at once, so `stepi` goes on to the next byte."""
+    regs = '0' * 64 + '05005000' + '0' * 56
+
+    def it_went_on(bus, stub):
+        assert bus.pending is None and stub.running
+
+    bus = talk([(arrives(0x500005, 50), None), ('g', regs), ('s', None),
+                (it_went_on, None), (arrives(0x500006, 51), 'T05'),
+                # A byte that comes after GDB has looked is a new one.
+                ('c', None), ('\x03', 'T02'), ('g', '0' * 128),
+                (arrives(0x500007, 52), None), ('s', 'T05')])
+    assert bus.pending is None
+
+
 def test_directions_slots_and_interrupt():
     def only_the_last(bus, stub):
         assert bus.watches == [(0x500001, True)]

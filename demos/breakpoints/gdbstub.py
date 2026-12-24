@@ -53,6 +53,7 @@ class Stub:
         self.running = True
         self.interrupted = None         # the timer that answers a Ctrl-C
         self.past = getattr(bus, 'history', None)
+        self.seen = None                # the byte GDB's registers show
         self.at = None                  # None: on the live bus. Else in the past:
                                         # (event, was it taken back)
 
@@ -108,7 +109,7 @@ class Stub:
         if p[0] == 'H':
             return 'OK'
         if p == 'g':
-            here = self.here()
+            here = self.seen = self.here()
             pc = here.address if here else 0
             regs = [0] * 8 + [pc] + [0] * 7                 # i386: eip is the ninth
             return ''.join(r.to_bytes(4, 'little').hex() for r in regs)
@@ -189,10 +190,12 @@ class Stub:
 
     def go(self, step):
         if self.bus.pending and not self.bus.pending.shown:
-            # It arrived while GDB had the bus halted, so nobody has seen it.
-            answer = self.hit(self.bus.pending) or ('T%02x' % SIGTRAP if step else None)
+            # It arrived while GDB had the bus halted, so no stop has named it. If
+            # GDB found it by itself, as after connecting, a step goes past it.
+            new = self.bus.pending is not self.seen
+            answer = self.hit(self.bus.pending) or ('T%02x' % SIGTRAP if step and new else None)
+            self.bus.pending.shown = bool(answer) or step
             if answer:
-                self.bus.pending.shown = True
                 return answer
         self.running = True
         self.bus.step(step)
