@@ -1,6 +1,6 @@
 # Second judges from outside
 
-The sealed protocols were judged by sigrok's decoders. For these ten a second
+The sealed protocols were judged by sigrok's decoders. For eight of them a second
 judge read the chip's signal: software that other people wrote for real
 devices. Every result here is a simulation. Nothing was connected to a real
 receiver, lamp or radio.
@@ -16,10 +16,12 @@ so the chip tests in CI do not need them, and CI does not run them.
 | [rc_encode](../programs/rc_encode/README.md) | rtl_433 23.11, decoder 30 | The rtl_433 project | sent by the chip | real | 5 codes, 4 words each | 2 | `rc_rtl433.py` |
 | [morse](../programs/morse/README.md) | multimon-ng 1.3.0 | The multimon-ng project | sent by the chip | chip 100 times faster, recording stretched 100 times | all 36 letters and figures | 2 | `morse_multimon.py` |
 | [pocsag](../programs/pocsag/README.md) | multimon-ng 1.3.0 | The multimon-ng project | sent by the chip | real, 1200 and 2400 bit/s | 6 pages | 2 | `pocsag_multimon.py` |
+| [ax25](../programs/ax25/README.md) | multimon-ng 1.3.0 | The multimon-ng project | sent by the chip | real, 1200 bit/s | 5 frames | 2 | `ax25_multimon.py` |
 | [ook_sensor](../programs/ook_sensor/README.md) | rtl_433 23.11, all default decoders | The rtl_433 project | sent by the chip | real | 2 readings of each of 2 sensors | 4 | `weather_rtl433.py` |
 
-`pocsag` and `ook_sensor` are new protocols that sigrok has no decoder for.
-rtl_433 and multimon-ng are their first judges from outside, not the second.
+The last three are new protocols, `pocsag`, `ax25` and `ook_sensor`. sigrok's
+decoders were not used for them, so rtl_433 and multimon-ng are their first
+judges from outside, not the second.
 
 At the nominal times no judge refused or misread a message of a chip program.
 The random messages come from a fixed seed. `SEED=2` in front of a command picks others.
@@ -51,7 +53,7 @@ their pulses overlap on the wire. The search runs 32 times faster than the
 standard, groups and levels at 1200 bit/s.
 Controls: a frame and an answer that are one bit too short.
 
-**RC codes, Morse, POCSAG, weather sensors.** The pulses of the pin go to the
+**RC codes, Morse, POCSAG, AX.25, weather sensors.** The pulses of the pin go to the
 judge as a radio receiver would give them. There is no radio: the pin is the
 signal that would key a transmitter. Controls: a damaged pulse, and a program or
 table with one wrong word.
