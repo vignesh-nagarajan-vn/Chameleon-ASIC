@@ -244,8 +244,11 @@ def test_the_live_bus_stops_on_a_byte_while_gdb_is_in_the_past():
         await gdb.talk([('m480000,1', '08'), ('bs', 'T05')])    # nothing changes here
         assert gdb.bus.pending and not gdb.bus.released
         await gdb.talk([('c', 'T05rwatch:480000;'), ('m480000,1', '08'),
-                        ('c', 'T05rwatch:480000;'), ('m480000,1', '09')])
-        assert gdb.stub.at is None and gdb.bus.pending.shown
+                        ('c', END), ('m480000,1', '09')])
+        # The end of the past is always said. The watchpoint comes with the next move.
+        assert gdb.stub.at is None and not gdb.bus.released
+        await gdb.talk([('c', 'T05rwatch:480000;')])
+        assert gdb.bus.pending.shown and not gdb.bus.released
     session(Bus(traffic()[0]), test)
 
 
@@ -302,10 +305,44 @@ def test_awatch_names_the_write_that_made_the_change():
                 ((1, False), '07'):
             await gdb.talk([('bc', hit), ('m500020,1', value)])
             assert gdb.stub.at == place
-        for place, value in ((2, False), '08'), ((3, False), '08'), (None, '09'):
+        for place, value in ((2, False), '08'), ((3, False), '08'):
             await gdb.talk([('c', hit), ('m500020,1', value)])
             assert gdb.stub.at == place
+        await gdb.talk([('c', END), ('m500020,1', '09'), ('c', hit)])
+        assert gdb.stub.at is None and not gdb.bus.released
     session(Bus(events, byte(A, 9)), test)
+
+
+@pytest.mark.parametrize('undone', [False, True])
+@pytest.mark.parametrize('move', 'cs')
+def test_gdb_hears_that_the_past_ended_before_the_live_byte_goes(move, undone):
+    """GDB passes over a watchpoint with a false condition by itself. So every
+    way forward says the end once, with the byte still there."""
+    async def test(gdb):
+        await gdb.talk([('Z4,500020,1', 'OK'), ('m500020,1', '09'),
+                        ('bc' if undone else 'bs', 'T05awatch:500020;')])
+        if undone:
+            await gdb.talk([('bc', 'T05awatch:500020;')])
+        for _ in range(9):
+            answer = await gdb.ask(move)
+            assert not gdb.bus.released
+            if answer == END:
+                break
+            assert answer == 'T05awatch:500020;'
+        assert answer == END and await gdb.ask('m500020,1') == '09'
+        await gdb.talk([(move, 'T05awatch:500020;')])
+        gdb.give(move)
+        while not gdb.bus.released:
+            await asyncio.sleep(0)
+    session(Bus([byte(A, 7), byte(A, 8)], byte(A, 9)), test)
+
+
+def test_a_step_does_the_last_write_again_before_the_live_byte():
+    async def test(gdb):
+        await gdb.talk([('Z2,500020,1', 'OK'), ('bc', 'T05watch:500020;'), ('m500020,1', '07')])
+        await gdb.talk([('s', 'T05watch:500020;'), ('m500020,1', '08'), ('s', END)])
+        assert not gdb.bus.released and gdb.bus.pending.shown
+    session(Bus([byte(A, 7), byte(A, 8)], byte(B, 9, True)), test)
 
 
 def test_a_step_past_a_write_that_changed_nothing_is_not_a_stop_at_it():
@@ -330,10 +367,12 @@ def test_ctrl_c_waits_for_the_next_byte(watched):
         assert gdb.bus.stepping
         gdb.bus.pending = byte(A, 5, True)
         gdb.stub.frozen()
-        assert await gdb.answer() == ('T05rwatch:500020;' if watched else 'T02')
-        assert await gdb.pc() == A and gdb.bus.pending.shown
+        assert await gdb.answer() == 'T02'          # so GDB stops, whatever it watches
+        assert await gdb.pc() == A and gdb.bus.pending.shown is not watched
         await asyncio.sleep(.4)                     # one answer, not two
         assert await gdb.ask('?') == 'T05'
+        if watched:
+            assert await gdb.ask('c') == 'T05rwatch:500020;' and gdb.bus.pending
         # On a quiet bus the answer comes too. Then nothing is on the wire.
         gdb.give('c')
         await asyncio.sleep(.02)
@@ -343,6 +382,27 @@ def test_ctrl_c_waits_for_the_next_byte(watched):
         await asyncio.sleep(.02)
         gdb.writer.write(b'\x03')                  # and gone before the answer
     session(Bus([]), test)
+
+
+@pytest.mark.parametrize('packet', ['c', 's', 'C02', 'S02', 'bc', 'bs'])
+def test_a_ctrl_c_that_crosses_a_stop_counts_for_the_next_move(packet):
+    """GDB passes over a false condition and goes on. The bus is stopped then, and
+    the Ctrl-C of its user must not be lost."""
+    async def test(gdb):
+        await gdb.ask('Z3,480000,1')
+        gdb.give('c')
+        while not gdb.stub.running:
+            await asyncio.sleep(0)
+        gdb.bus.pending = byte(B, 5, True)
+        gdb.stub.frozen()
+        gdb.writer.write(b'\x03')
+        assert await gdb.answer() == 'T05rwatch:480000;'
+        assert await gdb.ask(packet) == 'T02'
+        assert await gdb.pc() == B and gdb.bus.pending and not gdb.stub.at
+        gdb.give('C02')                             # once, and a signal is no harm
+        while gdb.bus.pending:
+            await asyncio.sleep(0)
+    session(Bus([byte(A, 1)]), test)
 
 
 def test_a_byte_that_nobody_asked_for_passes():

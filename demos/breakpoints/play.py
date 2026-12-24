@@ -23,7 +23,7 @@ Change a reading of the sensor on the wire:
   continue                          the sensor sends 21, and the bus waits
   set var *(unsigned char *) 0x480000 = 91
   stepi                             the program at the other end gets 91
-  delete
+  delete                            GDB asks if you are sure: y
 
 Register 0x20 of the EEPROM should hold 80. Somebody will change it. Find out
 who:
@@ -41,6 +41,10 @@ who:
                                     "No more reverse-execution history"
   set var *(char *) 0x500020 = 80   this reader gets 80
   continue                          Ctrl-C stops the bus, quit leaves it
+
+Always write the (char *). Without it GDB watches four bytes, and three fit.
+Only watchpoints work here, not `break`. The bus is recorded from the start: do
+not type `record`. If GDB loses the bus: target remote 127.0.0.1:%s
 """
 
 
@@ -73,9 +77,10 @@ async def main(harness, wave, port, gdb, *arguments):
     bus = Bus(harness, wave)
     server = await asyncio.start_server(bus.stub.serve, '127.0.0.1', int(port))
     port = server.sockets[0].getsockname()[1]
+    os.write(TERMINAL, (HELP % port + '\n').encode())
     tasks = [asyncio.create_task(bus.run()), asyncio.create_task(traffic(bus))]
     gdb = await asyncio.create_subprocess_exec(
-        gdb, '-nx', '-q', '-ex', 'set confirm off', '-ex', 'set architecture i386',
+        gdb, '-nx', '-q', '-ex', 'set architecture i386',
         '-ex', 'target remote 127.0.0.1:%d' % port, *arguments, stdout=TERMINAL)
     await asyncio.wait([asyncio.create_task(gdb.wait()), *tasks],
                        return_when=asyncio.FIRST_COMPLETED)
@@ -86,7 +91,6 @@ async def main(harness, wave, port, gdb, *arguments):
 
 if __name__ == '__main__':
     harness, wave, logfile, *rest = sys.argv[1:]
-    print(HELP, flush=True)
     TERMINAL = os.dup(1)
     os.dup2(os.open(logfile, os.O_WRONLY | os.O_CREAT | os.O_TRUNC), 1)
     signal.signal(signal.SIGINT, lambda *_: None)       # Ctrl-C is for GDB

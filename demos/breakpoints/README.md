@@ -97,7 +97,7 @@ linux: errors in dmesg: 0
 | `print`, `x` | The byte in flight. Elsewhere, the last byte seen at that address |
 | `set var` | Change the byte in flight. Other addresses are refused |
 | `stepi` | Let one byte pass |
-| `continue`, Ctrl-C, `detach` | Run, stop at the next byte, leave the bus alone |
+| `continue`, Ctrl-C, `detach` | Run, stop at the next byte, leave the bus alone. After a Ctrl-C on a watched byte, the next `continue` names the watchpoint first |
 | `reverse-continue`, `reverse-stepi` | Go back through the bytes that passed ([below](#who-wrote-this-value)) |
 | `$pc` | The address of the byte in flight |
 | `monitor trace` | The last 16 bytes |
@@ -111,6 +111,15 @@ GDB conditions work too, because GDB evaluates them itself:
 against the watchpoints by itself, so the bus is not slowed by the host until
 one matches. Three watchpoints fit (an `awatch` takes two). The fourth slot is
 for halting and stepping.
+
+- **Always write the `(char *)`.** `rwatch *0x480000` means four bytes to GDB,
+  and three fit. GDB then blames "too many hardware breakpoints".
+- **Only watchpoints work.** A bus has no code, so `break`, `tbreak` and `until`
+  fail.
+- **Do not type `record`.** The bus is recorded from the start, and GDB itself
+  crashes on `record` here (15.1 and 17.1).
+- **If GDB loses the bus,** `target remote` with the same port brings it back.
+  The bus runs on in between.
 
 ## Who wrote this value?
 
@@ -187,8 +196,9 @@ walks through the record. The live bus is held the whole time.
   `monitor history` lists them all. Do not set `watch` and `rwatch` on the same
   address. GDB then mixes up the two. Use `awatch`.
 - **To come back, type `continue`.** GDB says "No more reverse-execution history"
-  when it reaches the live bus. That is not an error. A `stepi 6` that gets there
-  after three bytes lets three live bytes go.
+  when it reaches the live bus. That is not an error. The live byte still waits,
+  and if a watchpoint wants it, the next `continue` says so. A `stepi 6` that
+  gets there after three bytes lets three live bytes go.
 - When a step passes a watched write, GDB reports the change with `$pc` already on
   the next byte.
 - After a stop on a write, the first `reverse-continue` with a `watch` or an

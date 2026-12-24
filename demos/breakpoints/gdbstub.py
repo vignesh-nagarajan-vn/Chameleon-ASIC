@@ -53,6 +53,8 @@ class Stub:
         self.running = True
         self.stepping = False           # the next byte is a stop, wanted or not
         self.interrupted = None         # the timer that answers a Ctrl-C
+        self.asked = False              # a Ctrl-C came while GDB was being told of
+                                        # a stop: the next move answers it
         self.past = getattr(bus, 'history', None)
         self.seen = None                # the byte GDB's registers show
         self.at = None                  # None: on the live bus. Else in the past:
@@ -71,12 +73,15 @@ class Stub:
             self.halt()
             while True:
                 c = await reader.readexactly(1)
-                if c == b'\x03' and self.running:
-                    self.halt()             # frozen() answers if a byte comes
-                    self.interrupted = asyncio.get_running_loop().call_later(
-                        PATIENCE, self.interrupt)
-                    if self.bus.pending:
-                        self.interrupt()
+                if c == b'\x03':
+                    if self.running:
+                        self.halt()         # frozen() answers if a byte comes
+                        self.interrupted = asyncio.get_running_loop().call_later(
+                            PATIENCE, self.interrupt)
+                        if self.bus.pending:
+                            self.interrupt()
+                    elif not self.interrupted:
+                        self.asked = True
                 elif c == b'+':
                     last = None
                 elif c == b'$':
@@ -150,10 +155,13 @@ class Stub:
                 return 'E02'                                # no free slot
             self.watches = wanted
             return 'OK'
-        if p in ('bc', 'bs') and self.past:
-            return self.back(step=p == 'bs')
-        if p[0] in 'cs':
-            return self.forward(step=p[0] == 's') if self.at else self.go(step=p[0] == 's')
+        back = p in ('bc', 'bs') and self.past
+        if back or p[0] in 'csCS':          # C and S bring a signal, which a bus ignores
+            if self.asked:
+                self.asked = False
+                return 'T%02x' % SIGINT
+            move = self.back if back else self.forward if self.at else self.go
+            return move(step=p[-1] == 's' if back else p[0] in 'sS')
         if p[0] in 'Dk':
             self.free()
             return 'OK' if p[0] == 'D' else None
@@ -171,18 +179,19 @@ class Stub:
         self.bus.step(True)
 
     def interrupt(self):
-        """Answer a Ctrl-C, with the byte that waits if there is one."""
+        """Answer a Ctrl-C. A watchpoint on the byte that waits is named when GDB
+        goes on: named here, GDB may pass over it, and the Ctrl-C with it."""
         self.interrupted.cancel()
         self.interrupted, live = None, self.bus.pending
         if live:
-            live.shown = True
-        self.send(live and self.hit(live) or 'T%02x' % SIGINT)
+            live.shown = not self.hit(live)
+        self.send('T%02x' % SIGINT)
 
     def free(self):
         if self.interrupted:
             self.interrupted.cancel()
             self.interrupted = None
-        self.attached, self.at = False, None
+        self.attached, self.asked, self.at = False, False, None
         self.watches = {}
         self.bus.set_watches([])
         self.running = True
@@ -278,16 +287,18 @@ class Stub:
     def forward(self, step):
         past, (n, undone) = self.past, self.at
         own = self.watched_write(n, self.here(), step) if undone else None  # to do again
-        if own and not step and n < past.end:
+        if own and n < past.end and (not step or n + 1 == past.end):
             return self.land(n, False, own)
         for m in range(n + 1, past.end):
             event = past.event(m)
             if step or self.hit(event) or isinstance(event, Gap):
                 return self.land(m, False, own or self.hit(event))
+        # GDB always hears that the past ends here. It may pass over a watchpoint,
+        # and the live byte would be gone. The next move names the watchpoint.
         self.at, live = None, self.bus.pending
         if live:
-            live.shown = True
-        return own or live and self.hit(live) or 'T%02xreplaylog:end;' % SIGTRAP
+            live.shown = not self.hit(live)
+        return 'T%02xreplaylog:end;' % SIGTRAP
 
     def tell(self, command):
         past, here = self.past, self.here()
