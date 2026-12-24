@@ -5,6 +5,9 @@
 #
 #   demos/breakpoints/run.sh
 #   SESSION=other.gdb demos/breakpoints/run.sh     # another GDB script
+#   SCENE=reverse demos/breakpoints/run.sh         # a value is wrong: GDB runs
+#                                                    the bus backwards to the
+#                                                    write that did it
 #   SCENE=monitor demos/breakpoints/run.sh         # nothing on the bus is ours:
 #                                                    GDB renames a monitor
 #   SCENE=patience demos/breakpoints/run.sh        # a stop longer than Linux waits
@@ -25,9 +28,9 @@ WORK="${WORK:-$HOME/.cache/chameleon/h1}"
 PORT="${PORT:-4801}"
 SCENE="${SCENE:-sensor}"
 case "$SCENE" in
-  sensor) ;;
+  sensor | reverse) ;;
   monitor | patience) ADAPTER=parport ;;
-  *) echo "SCENE is sensor, monitor or patience" >&2; exit 2 ;;
+  *) echo "SCENE is sensor, reverse, monitor or patience" >&2; exit 2 ;;
 esac
 ADAPTER="${ADAPTER:-virtio}"
 SESSION="${SESSION:-$HERE/$([ "$SCENE" = sensor ] && echo session || echo "$SCENE").gdb}"

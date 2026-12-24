@@ -74,12 +74,14 @@ the chip.
 
 | In GDB | On the cable |
 |---|---|
-| `rwatch` on `0x28` | Hold the report in which Enter goes down. Other keys have [their codes](https://usb.org/document-library/hid-usage-tables-15) |
+| `rwatch` on `0x28` | Hold a report with Enter in its first key place. Other keys have [their codes](https://usb.org/document-library/hid-usage-tables-15). If another key is still down when Enter goes down, Enter comes in the second place and passes. `stepi` sees it |
 | `$pc` | The report in the chip: `0x10000000` plus 8 for each report before it |
 | `x/8xb $pc` | Its 8 bytes: modifier keys, a zero, six keys |
 | Memory below `$pc` | The reports that have passed |
 | `set var` at `$pc` | Change the report. One that has passed is refused |
 | `stepi` | Let one report pass |
+| `reverse-stepi`, `reverse-continue` | Go back through the reports, by one or to a watchpoint. The report on the cable stays held, and nothing in the past can be changed ([how it works](../breakpoints/README.md#who-wrote-this-value)) |
+| `monitor here` | Which report this is |
 
 ## Who judges
 
@@ -126,7 +128,7 @@ python3 demos/usb-break/faults.py demos/usb-break/build/obj/Vtt_um_vignesh_nagar
 | `cable.py`, `harness.cpp` | The chip between two cables |
 | `qemukbd.py` | QEMU's keyboard on the end of one of them |
 | `session.gdb` | What GDB is told |
-| `judge.py` | The twelve checks |
+| `judge.py` | The thirteen checks |
 | `faults.py` | Random traffic with damaged packets |
 | `run-local.sh` | `run.sh` with unpacked Ubuntu packages |
 | [`../breakpoints/gdbstub.py`](../breakpoints/gdbstub.py) | The GDB remote protocol, shared by the three breakpoint demos |

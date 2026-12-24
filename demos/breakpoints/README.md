@@ -32,6 +32,17 @@ bash demos/breakpoints/run.sh
 
 It needs QEMU, GDB, BusyBox, zstd, cpio, Verilator, a C++ compiler and Python 3
 with `test/requirements.txt`. No root. It ends with `run.sh: PASS` or `FAIL`.
+It runs on Ubuntu 26.04. With the QEMU 8.2 of Ubuntu 24.04 the guest hangs after
+its first transfer.
+
+**To try it yourself**, without Linux and QEMU, there is a GDB prompt on a
+simulated bus. It needs GDB, Verilator, make, a C++ compiler and Python 3. The
+first start builds the chip, which takes less than a minute. Ubuntu 24.04 is
+enough:
+
+```bash
+bash demos/breakpoints/play.sh
+```
 
 ## A run
 
@@ -78,14 +89,106 @@ linux: errors in dmesg: 0
 | `set var` | Change the byte in flight. Other addresses are refused |
 | `stepi` | Let one byte pass |
 | `continue`, Ctrl-C, `detach` | Run, stop at the next byte, leave the bus alone |
+| `reverse-continue`, `reverse-stepi` | Go back through the bytes that passed ([below](#who-wrote-this-value)) |
 | `$pc` | The address of the byte in flight |
 | `monitor trace` | The last 16 bytes |
+| `monitor here` | Which byte this is, and what came if GDB changed it |
+| `monitor history ADDRESS` | The last 32 bytes at that address |
+| Address `0x1DD00II` | Byte `II` of a read whose register is not known, because the last pointer the chip saw went to another device. It cannot be watched, and GDB then blames "too many hardware breakpoints" |
+| Address `0x80000000` and up | Bytes after the first 256 of one transfer. They cannot be watched either |
 
 GDB conditions work too, because GDB evaluates them itself:
 `condition 1 *(unsigned char *) 0x480000 > 30`. The chip compares every byte
 against the watchpoints by itself, so the bus is not slowed by the host until
 one matches. Three watchpoints fit (an `awatch` takes two). The fourth slot is
 for halting and stepping.
+
+## Who wrote this value?
+
+A value on the bus is wrong, and the write that did it is long gone. GDB can run
+a program backwards if the other end supports it. This one does, for a bus:
+
+```bash
+SCENE=reverse bash demos/breakpoints/run.sh
+```
+
+In the guest, three small programs share the EEPROM through Linux's own drivers.
+One keeps a limit of 80 degrees at register `0x20`. One logs the temperature
+below it, and writes one entry too many. One reads the limit and sets the
+sensor's alarm. When GDB arrives, all that is over. The limit reads 21, and
+Linux has logged nothing. From the run on 2026-12-23, shortened:
+
+```text
+(gdb) rwatch *(char *) 0x500020 if *(char *) 0x500020 != '8'
+(gdb) continue
+Hardware read watchpoint 1: *(char *) 0x500020
+Value = 50 '2'
+(gdb) delete
+(gdb) watch *(char *) 0x500020
+(gdb) reverse-continue
+The bus stays held. This is the past: it can be read, not changed.
+Hardware watchpoint 2: *(char *) 0x500020
+Old value = 50 '2'
+New value = 56 '8'
+(gdb) monitor here
+in the past, byte 44 of 52: write 0x500020, 50
+(gdb) monitor trace
+...
+write 0x50001e  0x32   50
+write 0x50001f  0x31   49
+read  0x480000  0x15   21
+read  0x480001  0x00    0
+write 0x500020  0x32   50
+```
+
+With `ADAPTER=parport` the scene also passes when Linux makes every edge of the
+bus itself.
+
+The writer had just read the temperature, and had filled the log up to `0x1f`.
+It is the log. Then `continue` goes forward to the read that is still waiting on
+the wire. GDB gives Linux the right value, and the bus goes on.
+
+**The bus does not run backwards.** Its bytes are recorded as they pass, and GDB
+walks through the record. The live bus is held the whole time.
+
+| In GDB | In the past |
+|---|---|
+| `reverse-continue` | Back to the last byte that a watchpoint stops on. A write is taken back there: its address shows the value from before, as in a program that runs backwards. So "Old value" is the later one |
+| `reverse-stepi` | Back by one byte. That byte shows at its address |
+| `continue`, `stepi` | Forward the same way, up to the byte on the live bus |
+| `print`, `x` | The value at that moment: the last byte seen at the address until then. An address not seen by then cannot be read |
+| `set var` | Refused. GDB only says "Cannot access memory". The reason is in the line it printed on the way into the past |
+| `detach`, or a lost connection | The live bus is let go |
+
+- **How much is kept:** the last 65,536 bytes since the chip was started, also
+  from before GDB came. The values from before that are kept too, but not when
+  they were written.
+- **No byte is missing.** The chip's trace waits for the host here
+  (`wirebreak.full_trace`), so a slow host slows the bus and loses nothing. If
+  the chip reports a lost word all the same, the bytes since the last stop are
+  replaced by a gap. GDB stops at the gap in both directions, and no value from
+  before it is shown after it.
+- **A byte that GDB changed** has two values. The history shows the one that was
+  passed on, because the receiver acted on it: a changed write is what the
+  device now holds. `monitor here` and `monitor history` add what came.
+- **`watch` stops on a change,** forwards and backwards. GDB passes over a write
+  that puts back the value it saw last. `awatch` stops on every access, and
+  `monitor history` lists them all. Do not set `watch` and `rwatch` on the same
+  address. GDB then mixes up the two. Use `awatch`.
+- **To come back, type `continue`.** GDB says "No more reverse-execution history"
+  when it reaches the live bus. That is not an error. A `stepi 6` that gets there
+  after three bytes lets three live bytes go.
+- When a step passes a watched write, GDB reports the change with `$pc` already on
+  the next byte.
+- After a stop on a write, the first `reverse-continue` with a `watch` or an
+  `awatch` stays at that write and takes it back.
+- The history holds what was on the wire. A byte that the device refused is in
+  it too. A value that a device changes by itself shows only once it is read.
+  A write that wraps around inside a page of an EEPROM is shown at the addresses
+  after the page, because the chip only counts up.
+
+`demos/serial-break` and `demos/usb-break` go back too, by one byte or by one
+report of the keyboard.
 
 ## Nothing of ours on the bus
 
@@ -145,6 +248,12 @@ right.
 The check can fail: with the two `set var` lines taken out of the session,
 four of the seven checks fail (`SESSION=other.gdb TRIES=60`).
 
+In the reverse scene GDB names the byte it went back to by its number. The judge
+counts the bytes that sigrok finds in the recording of the device's side, looks
+for the last write to that register before the wrong read, and compares. This
+check has failed too: a session without the first `delete` stops at an earlier
+wrong read, and three of the eight checks fail.
+
 ## What it does not prove
 
 - **Everything here is a simulation.** The chip is its RTL in Verilator, on
@@ -169,9 +278,11 @@ four of the seven checks fail (`SESSION=other.gdb TRIES=60`).
 | `board.py` | Talks to the harness, for both demos |
 | `vhost_i2c.py` | Gives the guest its I2C adapter (vhost-user) |
 | `gdbstub.py` | The GDB remote protocol, for a bus |
+| `history.py` | The bytes that passed, for the reverse commands |
 | `bench.py` | Joins them, and drives the chip over its host SPI |
 | `parport.py` | Gives the guest a parallel port card instead (vfio-user) |
-| `session.gdb`, `monitor.gdb`, `patience.gdb` | What GDB is told in each scene |
+| `play.sh`, `play.py` | A GDB prompt on a simulated bus, without Linux |
+| `session.gdb`, `reverse.gdb`, `monitor.gdb`, `patience.gdb` | What GDB is told in each scene |
 | `guest-*.sh` | What Linux does in each scene |
 | `judge.py` | The checks of each scene |
 | `wires.py` | The same bench on bad wires, with the glitch filter off and on |

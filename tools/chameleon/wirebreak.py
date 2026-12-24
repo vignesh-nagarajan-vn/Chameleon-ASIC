@@ -10,6 +10,7 @@ from . import asm
 
 SLOTS = 4
 RESUME_FLAG = 1 << 0   # event flag 0 lets a frozen bus go on
+NOBODY = 0x01          # an address byte that no device answers to
 
 
 def _words(text, base):
@@ -46,6 +47,17 @@ def every_byte(program, slot):
     return base, _words('    jmp %d\n    nop\n    nop\n    nop\n' % program.labels['hit'], base)
 
 
+def full_trace(program, base):
+    """A trace that loses nothing: the bus waits for the host, and each byte
+    comes as two words, for `full_event`. It takes six free words of the shared
+    memory at `base`. Returns (address, words) writes, for a time
+    when no byte is passing."""
+    text = ('    ld isr, [%d]\n    push block\n    ld isr, [%d]\n    in x, 8\n'      # X: the byte
+            '    push block\n    ret\n' % (program.labels['key'], program.labels['pos']))
+    push = program.labels['tracepush']
+    return [(base, _words(text, base)), (push, _words('    jmp %d\n' % base, push))]
+
+
 def writes(base, words):
     """The order that is safe while the program runs: a slot is emptied first
     and its first word, which arms it, goes in last."""
@@ -56,3 +68,16 @@ def writes(base, words):
 def event(word):
     """An RX word -> (device, read, register, index, byte)."""
     return (word >> 25, bool(word >> 24 & 1), word >> 16 & 0xFF, word >> 8 & 0xFF, word & 0xFF)
+
+
+def full_event(key, rest):
+    """The two words of a full trace -> (device, read, register, index, byte,
+    position). The index has 16 bits here, not 8."""
+    return (key >> 9 & 0x7F, bool(key >> 8 & 1), key & 0xFF, key >> 16, rest & 0xFF,
+            position(rest >> 8))
+
+
+def position(word):
+    """The word at `pos` -> the register a device that counts up is at, or None
+    if this device got no pointer of its own."""
+    return None if word >> 8 == NOBODY else word & 0xFF

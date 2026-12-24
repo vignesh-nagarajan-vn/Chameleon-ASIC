@@ -15,7 +15,9 @@ What GDB sees:
                           program counter is the address of the report that
                           waits in the chip, and that one can be changed.
     0x04 to 0xff          a watchpoint on a key code of the HID usage tables
-                          stops the report in which that key goes down
+                          stops a report with that key in the first of its six
+                          places. A key pressed while another one is still down
+                          comes in a later place and passes
 """
 
 import asyncio
@@ -30,6 +32,7 @@ from board import log                        # noqa: E402
 from cable import Cable                      # noqa: E402
 from chameleon import asm, usbbreak          # noqa: E402
 from gdbstub import Stub                     # noqa: E402
+from history import Stream                   # noqa: E402
 from qemukbd import QemuKeyboard             # noqa: E402
 from usbsim import hostctl, usbredir         # noqa: E402
 
@@ -39,9 +42,15 @@ STEP_SLOT = usbbreak.SLOTS - 1
 
 
 class Report:
-    def __init__(self, address, key, clock):
+    write = False                            # it changes nothing that GDB can see
+
+    def __init__(self, address, key, clock, original=None):
         self.address, self.key, self.clock = address, key, clock
+        self.value, self.original = key, original
         self.shown = False
+
+    def __str__(self):
+        return 'the key in the report at 0x%x' % self.address
 
     def matches(self, address, _):
         return self.key == address
@@ -54,6 +63,8 @@ class Bus:
     def __init__(self, cable):
         self.cable = cable
         self.pending, self.watches, self.changed, self.polls = None, {}, {}, 0
+        self.passed = 0                      # reports the chip has let go
+        self.history = Stream(self)
         self.stub = Stub(self, log)
         programs = asm.assemble_file(os.path.join(ROOT, 'programs', 'usb_break', 'usb_break.cham'))
         self.down = next(p for p in programs if p.name == 'usb_break_down')
@@ -108,11 +119,19 @@ class Bus:
         p, self.pending = self.pending, None
         if not p:
             return
+        self.passed += 1
         for address, words in usbbreak.release():
             self.cable.poke(address, words)
         if p.shown:
             log('report %d: held for %.1f ms of bus time, %d polls answered NAK' % (
                 (p.address - REPORTS) // 8, (self.cable.clock - p.clock) / 60e3, self.polls))
+
+    def past_events(self):
+        return self.passed
+
+    def past_event(self, n):
+        return Report(REPORTS + 8 * n, self.report(n)[KEY], None,
+                      self.cable.device.sent[n][KEY])
 
     def monitor(self, command):
         return 'nothing to show\n'
@@ -124,9 +143,12 @@ class Bus:
         elif self.cable.stopped():
             data = self.cable.peek(usbbreak.BYTES, 8)
             self.polls = 0                   # the ones that the stop costs
+            self.passed = len(self.cable.device.sent) - 1
             self.pending = Report(REPORTS + 8 * (len(self.cable.device.sent) - 1),
                                   data[KEY], self.cable.clock)
             self.stub.frozen()
+        else:
+            self.passed = len(self.cable.device.sent)
 
 
 async def main(harness, wave, usb_port, gdb_port, guest_log, text):

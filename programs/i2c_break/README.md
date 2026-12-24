@@ -42,7 +42,11 @@ you want one, clear the interrupt (sticky clear), then set event flag 0.
 **Trace.** Every data byte goes to the RX FIFO as address byte, pointer, index
 and data, 8 bits each. If the host is too slow the word is dropped and
 `RX_OVERFLOW` is set. Write `push block` over `tracepush` to make the bus wait
-for the host instead, or `nop` to switch the trace off.
+for the host instead, or `nop` to switch the trace off. `wirebreak.full_trace`
+makes it wait and sends two words for each byte, with the whole index and the
+register that a device which counts up is at. That needs six more words of
+memory. For a device that got no pointer of its own the word at `pos` has
+address byte 1, which no device answers to.
 
 **Speed.** `halfbit` is the downstream half period in ticks of 4 clocks; set it
 before the start. 75 stays under 100 kHz: 86 kHz measured with edges of 0.2 us.
@@ -61,8 +65,15 @@ direct bus.
   to have 256 registers. A write that wraps inside a page of an EEPROM is not
   followed.
 - One controller: no arbitration, no 10-bit addresses as breakpoints.
-- START and STOP are found at any bit of a written byte. In the middle of a
-  read byte, where a correct controller sends neither, they are not.
+- START and STOP are found at any bit of a byte, written or read.
+- The chip asks the device for a byte before the controller does, because a
+  breakpoint must hold it before its first bit. If the controller ends the read
+  there, as an SMBus quick read does, the device has sent one byte that nobody
+  took. That byte is in the trace, and a breakpoint can stop on it.
+- Breakpoints on a register take the pointer to be one byte. In a device with a
+  two-byte pointer the second byte counts as data, so different registers look
+  the same. A device without registers, such as a port expander, needs
+  `every_byte` when it is read: a read without a pointer has no register.
 
 Tests: [test_i2c_break_chip.py](../../test/test_i2c_break_chip.py) through the
 chip pins. Each bus has its own sigrok decoder. With no breakpoint both decode

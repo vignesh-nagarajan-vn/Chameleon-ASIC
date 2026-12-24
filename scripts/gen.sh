@@ -4,6 +4,12 @@
 set -euo pipefail
 source "$(dirname "${BASH_SOURCE[0]}")/env.sh"
 
+if ! command -v dune > /dev/null; then
+  echo "scripts/gen.sh: dune (OCaml) is not installed. Only a change in hw/ needs it." >&2
+  echo "For the checks without OCaml: CHAMELEON_NO_OCAML=1 bash scripts/check.sh" >&2
+  exit 1
+fi
+
 (cd hw && dune build 2>&1)
 out="$(mktemp)"
 (cd hw && dune exec --no-print-directory ./bin/generate.exe) > "$out"

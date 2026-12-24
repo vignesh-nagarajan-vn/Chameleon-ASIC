@@ -26,6 +26,7 @@ sys.path.insert(0, os.path.join(os.path.dirname(os.path.abspath(__file__)), '..'
 from board import ROOT, Board, log            # noqa: E402
 from chameleon import asm, host, serialbreak  # noqa: E402
 from gdbstub import Stub                      # noqa: E402
+from history import Stream                    # noqa: E402
 
 RX, TX = 1, 2                           # engine 0 stays free, for i2c_break
 STEP_SLOT = serialbreak.SLOTS - 1
@@ -35,11 +36,17 @@ STREAM = 0x10000000
 
 
 class Stop:
-    """The line rests before the byte at `address`."""
+    """The line rests before the byte at `address`. `key` is that byte and, in
+    the high half, the one before it."""
+    write = False                       # it changes nothing that GDB can see
 
-    def __init__(self, address, key, clock):
+    def __init__(self, address, key, clock, original=None):
         self.address, self.key, self.clock = address, key, clock
+        self.value, self.original = key & 0xFF, original
         self.shown = False
+
+    def __str__(self):
+        return 'byte at 0x%x' % self.address
 
     def matches(self, address, _):
         return self.key == address if address > 0xFF else self.key & 0xFF == address
@@ -53,6 +60,7 @@ class Line(Board):
         self.changed = {}                   # position: the byte A sent there
         self.head = self.tail = 0
         self.pending, self.watches, self.quiet = None, {}, 0
+        self.history = Stream(self)
         self.stub = Stub(self, log)
         self.program = asm.assemble_file(
             os.path.join(ROOT, 'programs', 'uart_break', 'uart_break.cham'))[0]
@@ -127,6 +135,15 @@ class Line(Board):
         if p.shown:
             log('byte %d: held for %.1f ms of line time' % (p.address - STREAM,
                                                            (self.clock - p.clock) / 60e3))
+
+    def past_events(self):
+        if self.pending:
+            return self.pending.address - STREAM
+        return len(self.stream) - (self.head - self.tail) % serialbreak.RING
+
+    def past_event(self, n):
+        before = self.stream[n - 1] if n else 0x0A      # as the program starts
+        return Stop(STREAM + n, before << 8 | self.stream[n], None, self.changed.get(n))
 
     def monitor(self, command):
         return 'nothing to show\n'
