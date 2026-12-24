@@ -3,7 +3,7 @@
     python scripts/video/split.py out.json [run.sh or run-local.sh]
 
 Both columns come from one real run, on one clock that starts when the guest
-is ready. Lines that are not part of the session (firmware, warnings) are
+is ready. SCENE=reverse takes that scene. Lines that are not part of the session (firmware, warnings) are
 left out. The run must pass its own checks. Run it from the repository root.
 """
 import json
@@ -36,6 +36,8 @@ class Tail:
 
 def main():
     out, script = sys.argv[1], sys.argv[2] if len(sys.argv) > 2 else 'run.sh'
+    scene = os.environ.get('SCENE', 'sensor')
+    session = 'video.gdb' if scene == 'sensor' else f'video-{scene}.gdb'
     build = os.environ.setdefault('OUT', os.path.join(DEMO, 'build'))
     logs = {n: os.path.join(build, n + '.log' if n == 'guest' else n + '.txt') for n in ('guest', 'gdb')}
     for path in logs.values():
@@ -43,7 +45,7 @@ def main():
             os.remove(path)
     tails = {n: Tail(p) for n, p in logs.items()}
     run = subprocess.Popen(['bash', os.path.join(DEMO, script)], stdout=subprocess.PIPE, text=True,
-                           env={**os.environ, 'SESSION': os.path.join(DEMO, 'video.gdb')})
+                           env={**os.environ, 'SESSION': os.path.join(DEMO, session)})
     while run.poll() is None:
         for tail in tails.values():
             tail.look(time.time())
@@ -59,7 +61,7 @@ def main():
              for n, lines in (('linux', linux), ('gdb', gdb))}
     with open(out, 'w', encoding='utf-8') as f:
         json.dump(panes, f, indent=1)
-    print(text[text.index('sigrok, controller'):])
+    print(text[text.index('\nsigrok, ') + 1:])
     print(f"{out}: {max(p[-1][0] for p in panes.values()):.1f} s")
 
 

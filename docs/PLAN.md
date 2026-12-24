@@ -946,6 +946,8 @@ What Claude Code cannot do: test real silicon or physical boards, make the judgm
 - **`reverse-continue` and `reverse-stepi` work on the I2C, serial and USB benches** (D-48, provisional). A session in a cloud container built it, with a page on [adding a protocol](adding-a-protocol.md), one on the [standards behind the 37 programs](standards.md) and [explainer 20](explainers/20-going-back-on-a-wire.md).
 - **`i2c_break` has two more fixes** and 231 words: no stop at the register pointer of another device, and a read that the controller cuts short ends on both buses.
 - **A claim was wrong again.** The `demos` workflow failed once in `SCENE=patience`: Linux gave up on a held read, asked again, and got the changed byte. The judge and the pages said that the change is always lost. What such a read returns is a matter of timing, with the old program and the new one, so the judge shows it and no longer judges it.
+- **The video shows it too.** 16 more seconds in section 3 of the script (`reverse.webm`), about 4 minutes 10 seconds in all.
+- **The timing simulation had never run `usb_break`.** `scripts/sdf_sim.sh` did not copy the folder with its USB host. Fixed, and the `netlist checks` workflow can now run a part of the tests.
 - **Open.** Gate level for the new `i2c_break`, and the owner's items.
 
 **A second reader for the USB breakpoints, 2026-12-23, evening.** No change to `hw/` or `src/`.
