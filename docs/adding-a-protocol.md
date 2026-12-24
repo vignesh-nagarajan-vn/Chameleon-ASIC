@@ -100,6 +100,8 @@ A program that only sends needs no script. This gives it words and writes a wave
     --set div=0x400 --set pull_bits=8 --tx 0x55,0xA3 --vcd uart_tx.vcd)
 ```
 
+The file is `tools/uart_tx.vcd`.
+
 ## 4. Test it at the chip's pins
 
 The test loads the program over SPI, as a real host does, and sees only pins. It has two judges that share no code with the program: a sensor written from the datasheet, and sigrok's `spi` decoder on the two wires.
@@ -260,7 +262,7 @@ python3 scripts/lane_matrix.py
 python3 scripts/check_jobs.py --no-ocaml --only 'hx711|lint|evidence|blind|pytest'
 ```
 
-The last command must say `5 of 5 jobs passed`. It takes about a minute, and covers all that a new program and its test can break.
+The last command must say `5 of 5 jobs passed`. It takes about a minute, and covers all that a new program and its test can break. The script starts one job per core. `--jobs 2` limits that.
 
 The full check also runs the tests of every other protocol. That is more than four hours of processor time, so well over an hour on four cores:
 
@@ -270,7 +272,7 @@ CHAMELEON_NO_OCAML=1 bash scripts/check.sh
 
 Without `CHAMELEON_NO_OCAML=1` it also needs OCaml and SymbiYosys, to compare the Verilog with its source and to run the proofs. You need that only for a change in `hw/`.
 
-To remove the example:
+To remove the example (before you add your own test, because this also resets the list in `test/Makefile`):
 
 ```bash
 rm -r programs/hx711 test/test_hx711_chip.py
@@ -309,7 +311,8 @@ The template's README is about a list of protocols that was sealed before the ch
 
 - **Engine 1 drives `uio[0]` with its pin 0, but its input 0 reads `ui_in[0]`.** To read a `uio` pin, set the input select. If you forget it, the program waits for ever or reads 0, and there is no error.
 - `uio` pins need `set pindirs`. `uo_out` pins always drive.
-- For an open-drain wire, keep the pin at 0 and switch its direction: `set pindirs` or `out pindirs`, where a 1 pulls the wire low. The test must then build the wire: low if either side pulls, else high. [test_ps2_chip.py](../test/test_ps2_chip.py) does this.
+- For an open-drain wire, keep the pin at 0 and switch its direction: `set pindirs` or `out pindirs`, where a 1 pulls the wire low. So invert the data before you send it with `out pindirs`: `mov osr, ~osr`. The test must then build the wire: low if either side pulls, else high. The function `bus()` in [test_ps2_chip.py](../test/test_ps2_chip.py) does this. The device model must let go of the wire after its last bit, or no stop can follow.
+- The template's `record` sees only `uo_out`. For a bus on `uio`, start from `bus()` in the same test.
 - In a test, drive `ui_in[4:0]` with `spi._pin(n, level)`. The other three `ui_in` pins are the host's SPI, so do not write `dut.ui_in`. `dut.uio_in` is free.
 
 ### Settings
@@ -320,7 +323,7 @@ The template's README is about a list of protocols that was sealed before the ch
 |---|---|---|
 | `div` | none | `round(tick in seconds * 15e6 * 256)`. The shortest tick is 1/15 us, `0x100`. Count the ticks of one bit in your program, then divide the bit time by that |
 | `out_right` | `True` | `True` sends bit 0 first. `False` sends the highest bit first |
-| `in_right` | `True` | `True` is for the lowest bit first. The bits enter at bit 31, so 8 bits end in bits 31:24 of the RX word. `False` is for the highest bit first, and the bits end in the low bits |
+| `in_right` | `True` | `True` is for the lowest bit first. The bits enter at bit 31, so 8 bits end in bits 31:24 of the RX word, and 9 bits are `word >> 23`. `False` is for the highest bit first, and the bits end in the low bits |
 | `pull_bits`, `push_bits` | 32 | 8, 16 or 32. With `out_right=False`, set `pull_bits` to the size of your TX word, or its high bits are taken as data |
 | `autopull`, `autopush` | `False` | `out` pulls and `in` pushes by itself at the word size |
 | `side_base`, `out_base`, `in_base` | 0 | The first engine pin of `side`, `out pins` and `in pins`. `set pins`, `wait pin` and `jmp pin` count from pin 0 |
@@ -341,6 +344,7 @@ python3 -c "from importlib.metadata import entry_points as e; print(*sorted(x.na
 - `oracle.decode` returns `(start, end, data)` tuples. Some decoders, such as `ps2` and `pwm`, give annotations only. Then the list is empty and there is no error: pass `annotations=True`.
 - Always check that the result is not empty, and compare values.
 - Record some idle time before and after the traffic. Many decoders need it.
+- A decoder for a similar bus can serve. sigrok's `i2c` reads any bus with a start, 8 bits, an acknowledge and a stop. If yours sends the lowest bit first, reverse the bits of each byte.
 - With no decoder for your protocol, decode the recorded pin in the test, from the document's timing. [test_ws2812_chip.py](../test/test_ws2812_chip.py) does this.
 
 ### Around the frame
@@ -357,7 +361,7 @@ Test what happens around a frame too. The PS/2 program passed its first test and
 ### When it does not work
 
 - **No edge on the pin:** read `await spi.read(host.engine_addr(ENGINE, host.DEBUG0), 6)`. The words are PC, X, Y, OSR, ISR and status. The PC is the address of the instruction that waits. `status & 7` is 0 stopped, 1 running, 2 halted, 3 illegal instruction, 4 stack fault.
-- **The RX word is 0:** an empty RX FIFO also reads 0. Look at `FIFO_STATUS` first, as the example does.
+- **The RX word is 0:** an empty RX FIFO also reads 0. Look at `FIFO_STATUS` first, as the example does. Its bits 3:2 are the number of words in the RX FIFO.
 - **Words are missing on the way out:** a write to a full TX FIFO is dropped. It holds 2 words.
 - **All bits are there, in the wrong order:** see `out_right`, `in_right` and the word size above.
 - **A check says that a page is stale:** run the two scripts of step 6 again.
