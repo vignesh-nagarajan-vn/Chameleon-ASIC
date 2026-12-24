@@ -4130,6 +4130,46 @@
   "m072": [
    "no effect",
    "One tick later in a frame that has ended"
+  ],
+  "m027": [
+   "no effect",
+   "The limit between the spaces inside and after a letter moves by 1/24 unit, from 2 units. The lengths are 1 and 3"
+  ],
+  "m045": [
+   "no effect",
+   "One tick later at the start of the program, before the field is on"
+  ],
+  "m056": [
+   "no effect",
+   "One tick (67 ns) later in one clock of an erase of all words. It matters only above the clock rate the README gives"
+  ],
+  "m219": [
+   "no effect",
+   "The line is held low one tick longer before a frame starts. The frame is the same"
+  ],
+  "m106": [
+   "no effect",
+   "The one count that would go the other way, 23, has left the loop one instruction earlier"
+  ],
+  "m316": [
+   "no effect",
+   "SCK is high for one tick at the start, in the same tick in which the target is deselected. No transfer has begun"
+  ],
+  "m036": [
+   "no effect",
+   "In the wiring of the README the output enable of the coil pin comes from the reader, not from this engine"
+  ],
+  "m309": [
+   "no effect",
+   "Both lines are released after a reset already. Only a restart after another program would show it"
+  ],
+  "m142": [
+   "no effect",
+   "The reset pulse is 502 us long and not 501. The shortest is 480 us"
+  ],
+  "m161": [
+   "no effect",
+   "The pause after a card is 20 us shorter of 30 ms. The instructions around it take longer than that"
   ]
  }
 }
