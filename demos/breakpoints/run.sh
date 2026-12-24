@@ -117,7 +117,11 @@ grep -q 'linux: ready' "$B/guest.log" || fail 'the guest is not ready'
 
 echo "\$ gdb -x $(basename "$SESSION")"
 LD_LIBRARY_PATH= timeout 120 "${GDB:-gdb}" -nx -q -batch -ex "set architecture i386" -ex "target remote 127.0.0.1:$PORT" -x "$SESSION" 2>&1 | tee "$B/gdb.txt"
-wait $GUEST || fail 'the guest'
+wait $GUEST || {
+  [ "$ADAPTER" != parport ] || echo 'Linux waits one second for a held clock with this adapter. If the stop took' \
+    'longer, as on a busy machine, it gave up and never got the new value. Run it again.'
+  fail 'the guest'
+}
 GUEST=
 kill $BENCH
 wait $BENCH 2>/dev/null || true
