@@ -948,7 +948,8 @@ What Claude Code cannot do: test real silicon or physical boards, make the judgm
 - **A claim was wrong again.** The `demos` workflow failed once in `SCENE=patience`: Linux gave up on a held read, asked again, and got the changed byte. The judge and the pages said that the change is always lost. What such a read returns is a matter of timing, with the old program and the new one, so the judge shows it and no longer judges it.
 - **The video shows it too.** 16 more seconds in section 3 of the script (`reverse.webm`), about 4 minutes 10 seconds in all.
 - **The timing simulation had never run `usb_break`.** `scripts/sdf_sim.sh` did not copy the folder with its USB host. Fixed, and the `netlist checks` workflow can now run a part of the tests.
-- **Open.** Gate level for the new `i2c_break`, and the owner's items.
+- **Two faults in the GDB server of the breakpoint demos, fixed.** Neither is in the chip or in the programs. (1) GDB sends a packet again when the acknowledgement takes more than two seconds, as on a busy machine. The server answered both copies, so later answers were one too late, or a second `continue` let a stopped byte go. That is how the serial demo failed once. With a real GDB and each packet or answer delayed in turn, 61 of 144 sessions went wrong before the fix and none after it. (2) A byte that stopped just as GDB went on was reported although no watchpoint wanted it. That is how `SCENE=monitor` failed once in CI. Both have a test in `tools/tests/test_reverse.py`.
+- **Gate level passes** for the new `i2c_break` ([run](https://github.com/vignesh-nagarajan-vn/Chameleon-ASIC/actions/runs/51494046658)). Open: the owner's items.
 
 **A second reader for the USB breakpoints, 2026-12-23, evening.** No change to `hw/` or `src/`.
 
