@@ -65,6 +65,8 @@ the server guest. Nothing outside the two guests is touched.
 | `rwatch` on `0x0a72` | Stop before an `r` that follows a newline (`0x0a`) |
 | `if ...` | GDB looks at the waiting text and lets the line go on if it does not like it |
 | `stepi` | Let one byte pass |
+| `reverse-stepi`, `reverse-continue` | Go back through all that A has sent, by a byte or to a watchpoint. The line stays stopped, and nothing there can be changed ([how it works](../breakpoints/README.md#who-wrote-this-value)) |
+| `monitor here` | Where this is, and what A sent if GDB changed it |
 
 The laptop first types `readlink -f /data`, which also starts with an r. The
 chip stops there too. GDB sees that no m follows and continues without a word.

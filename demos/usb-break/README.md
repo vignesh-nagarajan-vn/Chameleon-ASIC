@@ -80,6 +80,8 @@ the chip.
 | Memory below `$pc` | The reports that have passed |
 | `set var` at `$pc` | Change the report. One that has passed is refused |
 | `stepi` | Let one report pass |
+| `reverse-stepi`, `reverse-continue` | Go back through the reports, by one or to a watchpoint. The report on the cable stays held, and nothing in the past can be changed ([how it works](../breakpoints/README.md#who-wrote-this-value)) |
+| `monitor here` | Which report this is |
 
 ## Who judges
 

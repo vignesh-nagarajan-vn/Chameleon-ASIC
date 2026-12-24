@@ -442,3 +442,53 @@ def test_the_full_trace_replaces_one_word():
     (base, extra), (at, jump) = wirebreak.full_trace(program, 0x300)
     assert (base, len(extra), at, len(jump)) == (0x300, 4, program.labels['tracepush'], 1)
     assert wirebreak.position(0xA113) == 0x13 and wirebreak.position(0xA11300) is None
+
+
+# The other two buses --------------------------------------------------------
+
+def other(demo):
+    import importlib.util
+    path = os.path.join(ROOT, 'demos', demo, 'bench.py')
+    spec = importlib.util.spec_from_file_location(demo.replace('-', '_') + '_reverse', path)
+    module = importlib.util.module_from_spec(spec)
+    spec.loader.exec_module(module)
+    return module
+
+
+def test_back_on_a_serial_line():
+    serial = other('serial-break')
+    line = serial.Line.__new__(serial.Line)
+    line.stream, line.changed = bytearray(b'rm\nls\n'), {3: ord('r')}
+    line.head = line.tail = 6
+    line.pending = serial.Stop(serial.STREAM + 5, ord('s') << 8 | 10, 0)
+    line.history = serial.Stream(line)
+    line.step = line.set_watches = lambda on: True
+    line.release = lambda: setattr(line, 'pending', None)
+
+    async def test(gdb):
+        await gdb.talk([('Z3,a72,1', 'OK'), ('Z3,a6c,1', 'OK'), ('bc', 'T05rwatch:a6c;')])
+        assert await gdb.pc() == serial.STREAM + 3
+        assert '114 came' in await gdb.monitor('here')
+        await gdb.talk([('M10000003,1:41', PAST), ('bc', 'T05rwatch:a72;'), ('bc', BEGIN),
+                        ('s', 'T05'), ('c', 'T05rwatch:a6c;'), ('c', END)])
+    line.stepping, line.watches = False, []
+    session(line, test)
+
+
+def test_back_on_the_cable_of_a_keyboard():
+    usb = other('usb-break')
+    bus = usb.Bus.__new__(usb.Bus)
+    sent = [bytes([0, 0, key, 0, 0, 0, 0, 0]) for key in (4, 0, 5, 0, 0x28)]
+    bus.cable = type('Cable', (), {'device': type('Device', (), {'sent': sent})})
+    bus.changed, bus.passed = {}, 4
+    bus.pending = usb.Report(usb.REPORTS + 32, 0x28, 0)
+    bus.history = usb.Stream(bus)
+    bus.step = bus.set_watches = lambda on: True
+    bus.release = lambda: setattr(bus, 'pending', None)
+
+    async def test(gdb):
+        await gdb.talk([('Z3,4,1', 'OK'), ('bs', 'T05'), ('bc', 'T05rwatch:4;'),
+                        ('m10000000,8', '0000040000000000'), ('c', END)])
+        assert await gdb.pc() == usb.REPORTS + 32
+    bus.stepping, bus.watches = False, []
+    session(bus, test)

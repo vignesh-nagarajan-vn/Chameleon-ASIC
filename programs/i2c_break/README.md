@@ -42,7 +42,9 @@ you want one, clear the interrupt (sticky clear), then set event flag 0.
 **Trace.** Every data byte goes to the RX FIFO as address byte, pointer, index
 and data, 8 bits each. If the host is too slow the word is dropped and
 `RX_OVERFLOW` is set. Write `push block` over `tracepush` to make the bus wait
-for the host instead, or `nop` to switch the trace off.
+for the host instead, or `nop` to switch the trace off. `wirebreak.full_trace`
+makes it wait and adds a second word for each byte, with the register that a
+device which counts up is at. That needs four more words of memory.
 
 **Speed.** `halfbit` is the downstream half period in ticks of 4 clocks; set it
 before the start. 75 stays under 100 kHz: 86 kHz measured with edges of 0.2 us.
