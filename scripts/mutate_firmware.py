@@ -703,9 +703,9 @@ changes nobody had seen: {per_file} for every program file, drawn with the seed 
 after the tests were committed, none of them in the first sample.
 
 **The first two tests noticed {old} of {done} ({old_share}), and the tests written for the
-first sample {new} more.** {survived} survived: {classes}. Without the changes that have no
-effect, all tests together noticed {noticed} of {relevant}. {hang} of the {done} were noticed only by the
-time limit.
+first sample {new} more.** {survived} survived: {classes}.
+Without the changes that have no effect, all tests together noticed {noticed} of {relevant}.
+{hang} of the {done} were noticed only by the time limit.
 
 {later}
 
@@ -734,8 +734,8 @@ def again(data):
         relevant=len(done) - classes['no effect'],
         hang=sum(m['result'] == 'time limit' for m in done),
         classes=', '.join(f'{n} {k}' for k, n in classes.most_common()),
-        later=f'Tests written after this run notice {closed} of the survivors. They are in no share '
-              'on this page.' if closed else '',
+        later=f'Tests written after this run notice {closed} of the survivors. They are in no '
+              'share on this page.' if closed else '',
         survivors=rows_of(alive, notes))
 
 

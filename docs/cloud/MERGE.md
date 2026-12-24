@@ -34,15 +34,16 @@ python-dali, rtl_433 and multimon-ng
 
 **docs/limitations.md**, row "Sealed list": "Eleven slow protocols also ran
 once at their real rate ([real-rate.md](real-rate.md))." A new row, "Firmware
-tests": "Of {{done}} random one-word changes in the programs, the tests noticed
-{{first}}, and {{after}} with the tests added since
+tests": "Of 330 random one-word changes in the programs, the tests noticed 247.
+64 of the other 83 have no effect, by one reader's verdict, and 18 showed holes
+that new tests close. In a second sample of 132 changes, 4 more holes appeared
 ([mutation-firmware.md](mutation-firmware.md))."
 
 **docs/verification.md**, table of layers:
 
 | Layer | What it checks | Numbers |
 |---|---|---|
-| Firmware mutation | One instruction word changed at a time in 66 program files, judged by the two chip tests of the protocol | {{first}} of {{done}} noticed, {{after}} with the new tests ([mutation-firmware.md](../mutation-firmware.md)) |
+| Firmware mutation | One instruction word changed at a time in 66 program files, judged by the two chip tests of the protocol | 247 of 330 noticed, 64 have no effect, 18 holes closed. Second sample: 105 of 132 noticed, 22 have no effect, 4 holes closed ([mutation-firmware.md](../mutation-firmware.md)) |
 | Second outside judges | Linux infrared decoders, pymodbus, python-dali, rtl_433, multimon-ng | 8 sealed protocols and 3 new ones ([second-judges.md](../second-judges.md)) |
 | Real rate | Slow protocols at the divider a user would set, in Verilator, read by sigrok | 11 protocols ([real-rate.md](../real-rate.md)) |
 | More seeds | The tests with random data, on seeds 101 and up | {{seeds}} ([seed-runs.md](../seed-runs.md)) |

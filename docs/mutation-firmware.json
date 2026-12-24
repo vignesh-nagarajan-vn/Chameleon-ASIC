@@ -6369,6 +6369,66 @@
   "a070": [
    "hole in the tests",
    "At low speed a target that stopped before the data gave the status of a refused frame and not of a silent target"
+  ],
+  "a127": [
+   "no effect",
+   "One tick later at the start of the program, with the target deselected"
+  ],
+  "a079": [
+   "no effect",
+   "After a stored 0 the next gap is measured one field clock shorter. The limits are many clocks away from the nominal gaps"
+  ],
+  "a109": [
+   "no effect",
+   "One tick (67 ns) later the address to the host. The next clock edge is further away at the rates the README gives"
+  ],
+  "a067": [
+   "no effect",
+   "One tick later at the start of the program"
+  ],
+  "a042": [
+   "no effect",
+   "The idle time after a short packet is up to 22 us longer. The standard sets only a shortest time between breaks there"
+  ],
+  "a069": [
+   "no effect",
+   "One tick later at the start of the program"
+  ],
+  "a036": [
+   "no effect",
+   "One tick (67 ns) later into the wait for the next clock. It matters only above the clock rate the README gives"
+  ],
+  "a023": [
+   "hole in the tests",
+   "A command to lock the cells counted although it was cut off before its last address bit"
+  ],
+  "a058": [
+   "hole in the tests",
+   "After an error the lowest of the bits read so far was always 1"
+  ],
+  "a089": [
+   "not decided",
+   "CLK has one pulse of a tick at the start of the program, before the first command. The next start condition or reset should make up for it, but no card data sheet was open here"
+  ],
+  "a050": [
+   "no effect",
+   "One tick later at the start of the program"
+  ],
+  "a052": [
+   "no effect",
+   "One tick later in the report of a wrong checksum. The frame is over"
+  ],
+  "a057": [
+   "no effect",
+   "The ISR is 0 already: each push before this place has cleared it"
+  ],
+  "a000": [
+   "no effect",
+   "The data line is held low and not released before the first command. CE is high then, so the memory does not drive it either"
+  ],
+  "a100": [
+   "no effect",
+   "One tick later at the start of the program"
   ]
  },
  "control": {
@@ -6531,7 +6591,12 @@
     "word": 1,
     "field": 2,
     "set": 2,
-    "text": "SET pindirs bit 1 flipped"
+    "text": "SET pindirs bit 1 flipped",
+    "result": "survived",
+    "judges": [
+     "test_sda2506_chip",
+     "test_cross_sda2506_chip"
+    ]
    },
    {
     "id": "a001",
@@ -6542,7 +6607,13 @@
     "word": 34,
     "field": 4,
     "set": 4,
-    "text": "SET pins bit 2 flipped"
+    "text": "SET pins bit 2 flipped",
+    "result": "killed",
+    "judges": [
+     "test_sda2506_chip"
+    ],
+    "test": "test_sda2506_chip.chip_sda2506",
+    "reason": "AssertionError: [255, 255, 256, 256, 255, 256, ...]"
    },
    {
     "id": "a002",
@@ -6623,7 +6694,13 @@
     "word": 9,
     "field": 4161011711,
     "set": 0,
-    "text": "JMP -> NOP"
+    "text": "JMP -> NOP",
+    "result": "killed",
+    "judges": [
+     "test_rc_encode_chip"
+    ],
+    "test": "test_rc_encode_chip.chip_rc_encode_receive",
+    "reason": "AssertionError: RX: 0 of 2 words: []"
    },
    {
     "id": "a007",
@@ -6656,7 +6733,13 @@
     "word": 9,
     "field": 262144,
     "set": 0,
-    "text": "NOP side-set bit 0 flipped"
+    "text": "NOP side-set bit 0 flipped",
+    "result": "killed",
+    "judges": [
+     "test_rc_encode_chip"
+    ],
+    "test": "test_rc_encode_chip.chip_rc_encode_send",
+    "reason": "AssertionError: ff11f00ff01U11UU00UUfUUU00ff01Uff11f0UUfU"
    },
    {
     "id": "a009",
@@ -6684,7 +6767,13 @@
     "word": 2,
     "field": 65535,
     "set": 0,
-    "text": "SET immediate 1 -> 0"
+    "text": "SET immediate 1 -> 0",
+    "result": "killed",
+    "judges": [
+     "test_morse_chip"
+    ],
+    "test": "test_morse_chip.chip_morse_receive",
+    "reason": "AssertionError: [(0, '0x8000', '0x41'), (1, '0x8000', '0x54'), (3, '0x8000', '0x45')]"
    },
    {
     "id": "a011",
@@ -6695,7 +6784,13 @@
     "word": 24,
     "field": 65535,
     "set": 32769,
-    "text": "OR immediate 32768 -> 32769"
+    "text": "OR immediate 32768 -> 32769",
+    "result": "killed",
+    "judges": [
+     "test_morse_chip"
+    ],
+    "test": "test_morse_chip.chip_morse_receive",
+    "reason": "AssertionError: [(6, '0x8029', '0x8028'), (7, '0x8025', '0x8024'), (8, '0x8101', '0x8100')]"
    },
    {
     "id": "a012",
@@ -6740,7 +6835,14 @@
     "word": 1,
     "field": 130023424,
     "set": 4194304,
-    "text": "WAIT delay 0 -> 1"
+    "text": "WAIT delay 0 -> 1",
+    "result": "killed",
+    "judges": [
+     "test_em4305_chip",
+     "test_cross_em4305_mutants_chip"
+    ],
+    "test": "test_cross_em4305_mutants_chip.cross_em4305_carrier_in_step",
+    "reason": "AssertionError: [0.49997999999959575, 0.49997999999959575, 0.49997999999959575, 0.49998000000050524, 0.49998000000050524, 0.49998000000050524, ...]"
    },
    {
     "id": "a015",
@@ -6768,7 +6870,13 @@
     "word": 25,
     "field": 4161011711,
     "set": 0,
-    "text": "JMP -> NOP"
+    "text": "JMP -> NOP",
+    "result": "killed",
+    "judges": [
+     "test_em4305_chip"
+    ],
+    "test": "test_em4305_chip.chip_em4305_random",
+    "reason": "AssertionError: (('001', None, 3788268119), [0, 0, 0, 1, 1, 0, ...])"
    },
    {
     "id": "a017",
@@ -6847,7 +6955,13 @@
     "word": 29,
     "field": 253952,
     "set": 90112,
-    "text": "JMP z -> !z"
+    "text": "JMP z -> !z",
+    "result": "killed",
+    "judges": [
+     "test_microwire_chip"
+    ],
+    "test": "test_microwire_chip.chip_microwire_controller",
+    "reason": "AssertionError: device ready"
    },
    {
     "id": "a022",
@@ -6858,7 +6972,13 @@
     "word": 22,
     "field": 31,
     "set": 2,
-    "text": "IN 1 -> 2 bits"
+    "text": "IN 1 -> 2 bits",
+    "result": "killed",
+    "judges": [
+     "test_microwire_chip"
+    ],
+    "test": "test_microwire_chip.chip_microwire_eeprom",
+    "reason": "AssertionError: 30"
    },
    {
     "id": "a023",
@@ -6869,7 +6989,18 @@
     "word": 44,
     "field": 4161011711,
     "set": 0,
-    "text": "JMP -> NOP"
+    "text": "JMP -> NOP",
+    "result": "survived",
+    "judges": [
+     "test_microwire_chip",
+     "test_cross_microwire_chip"
+    ],
+    "later": {
+     "test_cross_microwire_cut_mutants_chip": {
+      "result": "killed",
+      "test": "test_cross_microwire_cut_mutants_chip.cross_eeprom_lock_broken_off"
+     }
+    }
    },
    {
     "id": "a024",
@@ -6880,7 +7011,13 @@
     "word": 3,
     "field": 4161011711,
     "set": 0,
-    "text": "OUT -> NOP"
+    "text": "OUT -> NOP",
+    "result": "killed",
+    "judges": [
+     "test_tlc5620_chip"
+    ],
+    "test": "test_tlc5620_chip.chip_tlc5620_controller",
+    "reason": "AssertionError: assert [0, 1023, 338, 535, 1000, 832, ...] == ([0, 2047, 677, 1071, 2000, 1665] + [1482, 211, 1675, 558])"
    },
    {
     "id": "a025",
@@ -6891,7 +7028,13 @@
     "word": 6,
     "field": 4161011711,
     "set": 0,
-    "text": "JMP -> NOP"
+    "text": "JMP -> NOP",
+    "result": "killed",
+    "judges": [
+     "test_tlc5620_chip"
+    ],
+    "test": "test_tlc5620_chip.chip_tlc5620_controller",
+    "reason": "AssertionError: the stored values came out early"
    },
    {
     "id": "a026",
@@ -6954,7 +7097,13 @@
     "word": 34,
     "field": 65536,
     "set": 65536,
-    "text": "WAIT for the other level"
+    "text": "WAIT for the other level",
+    "result": "killed",
+    "judges": [
+     "test_ir_nec_chip"
+    ],
+    "test": "test_ir_nec_chip.chip_ir_nec_rx",
+    "reason": "AssertionError: ['0x40000000', '0x1000000', '0x40000000', '0x40000000']"
    },
    {
     "id": "a030",
@@ -6982,7 +7131,13 @@
     "word": 29,
     "field": 4161011711,
     "set": 0,
-    "text": "SET -> NOP"
+    "text": "SET -> NOP",
+    "result": "killed",
+    "judges": [
+     "test_ir_nec_chip"
+    ],
+    "test": "test_ir_nec_chip.chip_ir_nec_tx",
+    "reason": "AssertionError: (3, 5064)"
    },
    {
     "id": "a032",
@@ -6993,7 +7148,13 @@
     "word": 11,
     "field": 31,
     "set": 2,
-    "text": "OUT 1 -> 2 bits"
+    "text": "OUT 1 -> 2 bits",
+    "result": "killed",
+    "judges": [
+     "test_i2s_chip"
+    ],
+    "test": "test_i2s_chip.chip_i2s_controller",
+    "reason": "AssertionError: [('L', 2), ('R', 32766), ('L', 65534), ('R', 0), ('L', 59294), ('R', 56737), ...]"
    },
    {
     "id": "a033",
@@ -7038,7 +7199,13 @@
     "word": 21,
     "field": 4161011711,
     "set": 0,
-    "text": "PUSH -> NOP"
+    "text": "PUSH -> NOP",
+    "result": "killed",
+    "judges": [
+     "test_i2s_chip"
+    ],
+    "test": "test_i2s_chip.chip_i2s_target",
+    "reason": "AssertionError: ['0x0', '0x80007fff', '0x0', '0x1fffe', '0x9f76', '0x4164', ...]"
    },
    {
     "id": "a036",
@@ -7049,7 +7216,12 @@
     "word": 13,
     "field": 130023424,
     "set": 4194304,
-    "text": "IN delay 0 -> 1"
+    "text": "IN delay 0 -> 1",
+    "result": "survived",
+    "judges": [
+     "test_mdio_chip",
+     "test_cross_mdio_chip"
+    ]
    },
    {
     "id": "a037",
@@ -7060,7 +7232,13 @@
     "word": 32,
     "field": 4161011711,
     "set": 0,
-    "text": "JMP -> NOP"
+    "text": "JMP -> NOP",
+    "result": "killed",
+    "judges": [
+     "test_mdio_chip"
+    ],
+    "test": "test_mdio_chip.chip_mdio_phy",
+    "reason": "AssertionError: 0x560"
    },
    {
     "id": "a038",
@@ -7071,7 +7249,13 @@
     "word": 23,
     "field": 4161011711,
     "set": 0,
-    "text": "JMP -> NOP"
+    "text": "JMP -> NOP",
+    "result": "killed",
+    "judges": [
+     "test_mdio_chip"
+    ],
+    "test": "test_mdio_chip.chip_mdio_station",
+    "reason": "AssertionError: ('0x6ffe0001', 51)"
    },
    {
     "id": "a039",
@@ -7082,7 +7266,13 @@
     "word": 25,
     "field": 262144,
     "set": 262144,
-    "text": "OUT side-set bit 0 flipped"
+    "text": "OUT side-set bit 0 flipped",
+    "result": "killed",
+    "judges": [
+     "test_mdio_chip"
+    ],
+    "test": "test_mdio_chip.chip_mdio_station",
+    "reason": "AssertionError: ['0x1ffff', '0x1', '0x1ffff', '0xc3f0', '0x7ffe']"
    },
    {
     "id": "a040",
@@ -7127,7 +7317,13 @@
     "word": 29,
     "field": 130023424,
     "set": 4194304,
-    "text": "JMP delay 0 -> 1"
+    "text": "JMP delay 0 -> 1",
+    "result": "survived",
+    "judges": [
+     "test_dmx512_chip",
+     "test_cross_dmx512_chip",
+     "test_cross_shared_pins_mutants_chip"
+    ]
    },
    {
     "id": "a043",
@@ -7138,7 +7334,13 @@
     "word": 29,
     "field": 253952,
     "set": 106496,
-    "text": "JMP c -> !c"
+    "text": "JMP c -> !c",
+    "result": "killed",
+    "judges": [
+     "test_dmx512_chip"
+    ],
+    "test": "test_dmx512_chip.chip_dmx512_send",
+    "reason": "AssertionError: ['Short BREAK to BREAK interval']"
    },
    {
     "id": "a044",
@@ -7149,7 +7351,13 @@
     "word": 12,
     "field": 262144,
     "set": 262144,
-    "text": "OUT side-set bit 0 flipped"
+    "text": "OUT side-set bit 0 flipped",
+    "result": "killed",
+    "judges": [
+     "test_cjtag_chip"
+    ],
+    "test": "test_cjtag_chip.chip_cjtag_probe",
+    "reason": "AssertionError: assert False"
    },
    {
     "id": "a045",
@@ -7245,7 +7453,12 @@
     "word": 0,
     "field": 130023424,
     "set": 4194304,
-    "text": "SET delay 0 -> 1"
+    "text": "SET delay 0 -> 1",
+    "result": "survived",
+    "judges": [
+     "test_modbus_chip",
+     "test_cross_modbus_chip"
+    ]
    },
    {
     "id": "a051",
@@ -7273,7 +7486,12 @@
     "word": 89,
     "field": 130023424,
     "set": 4194304,
-    "text": "JMP delay 0 -> 1"
+    "text": "JMP delay 0 -> 1",
+    "result": "survived",
+    "judges": [
+     "test_lin_chip",
+     "test_cross_lin_chip"
+    ]
    },
    {
     "id": "a053",
@@ -7284,7 +7502,13 @@
     "word": 10,
     "field": 1,
     "set": 1,
-    "text": "SET pins bit 0 flipped"
+    "text": "SET pins bit 0 flipped",
+    "result": "killed",
+    "judges": [
+     "test_lin_chip"
+    ],
+    "test": "test_lin_chip.chip_lin_commander",
+    "reason": "AssertionError: assert (106, 1) == (106, 0)"
    },
    {
     "id": "a054",
@@ -7328,7 +7552,13 @@
     "word": 0,
     "field": 1,
     "set": 1,
-    "text": "SET pins bit 0 flipped"
+    "text": "SET pins bit 0 flipped",
+    "result": "killed",
+    "judges": [
+     "test_sdq_chip"
+    ],
+    "test": "test_sdq_chip.chip_sdq_nominal_rate",
+    "reason": "AssertionError: drove a 1 on an open-drain line"
    },
    {
     "id": "a057",
@@ -7339,7 +7569,12 @@
     "word": 3,
     "field": 4161011711,
     "set": 0,
-    "text": "MOV -> NOP"
+    "text": "MOV -> NOP",
+    "result": "survived",
+    "judges": [
+     "test_sdq_chip",
+     "test_cross_sdq_chip"
+    ]
    },
    {
     "id": "a058",
@@ -7350,7 +7585,18 @@
     "word": 27,
     "field": 65535,
     "set": 32769,
-    "text": "OR immediate 32768 -> 32769"
+    "text": "OR immediate 32768 -> 32769",
+    "result": "survived",
+    "judges": [
+     "test_ir_rc5_chip",
+     "test_cross_ir_rc5_chip"
+    ],
+    "later": {
+     "test_cross_ir_rc5_mutants_chip": {
+      "result": "killed",
+      "test": "test_cross_ir_rc5_mutants_chip.cross_ir_rc5_error_word"
+     }
+    }
    },
    {
     "id": "a059",
@@ -7394,7 +7640,13 @@
     "word": 17,
     "field": 253952,
     "set": 65536,
-    "text": "JMP !osre -> osre"
+    "text": "JMP !osre -> osre",
+    "result": "killed",
+    "judges": [
+     "test_ir_rc5_chip"
+    ],
+    "test": "test_ir_rc5_chip.chip_rc5_send",
+    "reason": "AssertionError: []"
    },
    {
     "id": "a062",
@@ -7422,7 +7674,13 @@
     "word": 22,
     "field": 1023,
     "add": 1,
-    "text": "ST address +1"
+    "text": "ST address +1",
+    "result": "killed",
+    "judges": [
+     "test_wiegand_chip"
+    ],
+    "test": "test_wiegand_chip.chip_wiegand_26",
+    "reason": "AssertionError: assert ([0, 0, 0, 0, 0, 0, ...], 0) == ([1, 0, 1, 1, 1, 0, ...], 0)"
    },
    {
     "id": "a064",
@@ -7450,7 +7708,13 @@
     "word": 33,
     "field": 130023424,
     "set": 4194304,
-    "text": "AND delay 0 -> 1"
+    "text": "AND delay 0 -> 1",
+    "result": "killed",
+    "judges": [
+     "test_wiegand_chip"
+    ],
+    "test": "test_wiegand_chip.chip_wiegand_26",
+    "reason": "AssertionError: 1019.9592"
    },
    {
     "id": "a066",
@@ -7461,7 +7725,13 @@
     "word": 13,
     "field": 4161011711,
     "set": 0,
-    "text": "WAIT -> NOP"
+    "text": "WAIT -> NOP",
+    "result": "time limit",
+    "judges": [
+     "test_am230x_chip"
+    ],
+    "test": "test_am230x_chip.chip_am230x_host_errors",
+    "reason": "TimeoutError: simulated time limit of the mutation run"
    },
    {
     "id": "a067",
@@ -7472,7 +7742,13 @@
     "word": 0,
     "field": 130023424,
     "set": 4194304,
-    "text": "SET delay 0 -> 1"
+    "text": "SET delay 0 -> 1",
+    "result": "survived",
+    "judges": [
+     "test_am230x_chip",
+     "test_cross_am230x_chip",
+     "test_cross_am230x_mutants_chip"
+    ]
    },
    {
     "id": "a068",
@@ -7500,7 +7776,12 @@
     "word": 2,
     "field": 130023424,
     "set": 4194304,
-    "text": "SET delay 0 -> 1"
+    "text": "SET delay 0 -> 1",
+    "result": "survived",
+    "judges": [
+     "test_am230x_chip",
+     "test_cross_am230x_chip"
+    ]
    },
    {
     "id": "a070",
@@ -7569,7 +7850,13 @@
     "word": 12,
     "field": 4161011711,
     "set": 0,
-    "text": "ADD -> NOP"
+    "text": "ADD -> NOP",
+    "result": "killed",
+    "judges": [
+     "test_dcf77_chip"
+    ],
+    "test": "test_dcf77_chip.chip_dcf77_source_and_receiver",
+    "reason": "AssertionError: assert [0, 0, 0] == [27, 28, 27]"
    },
    {
     "id": "a074",
@@ -7580,7 +7867,13 @@
     "word": 13,
     "field": 262144,
     "set": 262144,
-    "text": "WAIT side-set bit 0 flipped"
+    "text": "WAIT side-set bit 0 flipped",
+    "result": "killed",
+    "judges": [
+     "test_dcf77_chip"
+    ],
+    "test": "test_dcf77_chip.chip_dcf77_source_and_receiver",
+    "reason": "AssertionError: (181, 178)"
    },
    {
     "id": "a075",
@@ -7591,7 +7884,16 @@
     "word": 0,
     "field": 4161011711,
     "set": 0,
-    "text": "SET -> NOP"
+    "text": "SET -> NOP",
+    "result": "killed",
+    "judges": [
+     "test_dcf77_chip",
+     "test_cross_dcf77_chip",
+     "test_cross_dcf77_mutants_chip",
+     "test_cross_shared_pins_mutants_chip"
+    ],
+    "test": "test_cross_shared_pins_mutants_chip.cross_pins_are_driven",
+    "reason": "AssertionError: [('dcf77/dcf77_source.cham', '0b0')]"
    },
    {
     "id": "a076",
@@ -7619,7 +7921,13 @@
     "word": 1,
     "field": 130023424,
     "set": 4194304,
-    "text": "NOP delay 0 -> 1"
+    "text": "NOP delay 0 -> 1",
+    "result": "killed",
+    "judges": [
+     "test_t55xx_chip"
+    ],
+    "test": "test_t55xx_chip.chip_t55xx_reader",
+    "reason": "AssertionError: carrier high time"
    },
    {
     "id": "a078",
@@ -7630,7 +7938,13 @@
     "word": 21,
     "field": 253952,
     "set": 90112,
-    "text": "JMP z -> !z"
+    "text": "JMP z -> !z",
+    "result": "killed",
+    "judges": [
+     "test_t55xx_chip"
+    ],
+    "test": "test_t55xx_chip.chip_t55xx_tag",
+    "reason": "IndexError: pop from empty list"
    },
    {
     "id": "a079",
@@ -7641,7 +7955,12 @@
     "word": 31,
     "field": 130023424,
     "set": 4194304,
-    "text": "JMP delay 0 -> 1"
+    "text": "JMP delay 0 -> 1",
+    "result": "survived",
+    "judges": [
+     "test_t55xx_chip",
+     "test_cross_t55xx_chip"
+    ]
    },
    {
     "id": "a080",
@@ -7652,7 +7971,13 @@
     "word": 49,
     "field": 65535,
     "set": 25,
-    "text": "CMP immediate 24 -> 25"
+    "text": "CMP immediate 24 -> 25",
+    "result": "killed",
+    "judges": [
+     "test_ir_sirc_chip"
+    ],
+    "test": "test_ir_sirc_chip.chip_ir_sirc_rx",
+    "reason": "AssertionError: assert [201326666] == [201326741]"
    },
    {
     "id": "a081",
@@ -7663,7 +7988,13 @@
     "word": 40,
     "field": 4161011711,
     "set": 0,
-    "text": "CMP -> NOP"
+    "text": "CMP -> NOP",
+    "result": "killed",
+    "judges": [
+     "test_ir_sirc_chip"
+    ],
+    "test": "test_ir_sirc_chip.chip_ir_sirc_rx",
+    "reason": "AssertionError: assert [2348810389] == [201326741]"
    },
    {
     "id": "a082",
@@ -7793,7 +8124,12 @@
     "word": 1,
     "field": 262144,
     "set": 262144,
-    "text": "SET side-set bit 0 flipped"
+    "text": "SET side-set bit 0 flipped",
+    "result": "survived",
+    "judges": [
+     "test_sle44xx_chip",
+     "test_cross_sle44xx_chip"
+    ]
    },
    {
     "id": "a090",
@@ -7804,7 +8140,14 @@
     "word": 0,
     "field": 65535,
     "set": 31,
-    "text": "SET immediate 32 -> 31"
+    "text": "SET immediate 32 -> 31",
+    "result": "killed",
+    "judges": [
+     "test_sae_j1850_vpw_chip",
+     "test_cross_sae_j1850_vpw_chip"
+    ],
+    "test": "test_cross_sae_j1850_vpw_chip.cross_j1850_receive_windows",
+    "reason": "AssertionError: assert [49, 50, 51, 52, 53, 54, ...] == [49, 50, 51, 52, 53, 54, ...]"
    },
    {
     "id": "a091",
@@ -7832,7 +8175,13 @@
     "word": 50,
     "field": 4161011711,
     "set": 0,
-    "text": "LD -> NOP"
+    "text": "LD -> NOP",
+    "result": "killed",
+    "judges": [
+     "test_sae_j1850_vpw_chip"
+    ],
+    "test": "test_sae_j1850_vpw_chip.chip_j1850_arbitration",
+    "reason": "AssertionError: timeout: [([72, 107, 16, 65, 59], 257)] []"
    },
    {
     "id": "a093",
@@ -7912,7 +8261,13 @@
     "word": 7,
     "field": 65536,
     "set": 65536,
-    "text": "WAIT for the other level"
+    "text": "WAIT for the other level",
+    "result": "killed",
+    "judges": [
+     "test_dali_chip"
+    ],
+    "test": "test_dali_chip.chip_dali_gear",
+    "reason": "AssertionError: assert [] == [8644]"
    },
    {
     "id": "a098",
@@ -7923,7 +8278,13 @@
     "word": 3,
     "field": 262144,
     "set": 262144,
-    "text": "NOP side-set bit 0 flipped"
+    "text": "NOP side-set bit 0 flipped",
+    "result": "killed",
+    "judges": [
+     "test_avr_pdi_chip"
+    ],
+    "test": "test_avr_pdi_chip.chip_avr_pdi_programmer",
+    "reason": "AssertionError: assert [None] == [2]"
    },
    {
     "id": "a099",
@@ -7951,7 +8312,13 @@
     "word": 1,
     "field": 130023424,
     "set": 4194304,
-    "text": "MOV delay 0 -> 1"
+    "text": "MOV delay 0 -> 1",
+    "result": "survived",
+    "judges": [
+     "test_avr_pdi_chip",
+     "test_cross_avr_pdi_chip",
+     "test_cross_avr_pdi_mutants_chip"
+    ]
    },
    {
     "id": "a101",
@@ -7962,7 +8329,13 @@
     "word": 8,
     "field": 65535,
     "set": 1023,
-    "text": "SET immediate 1024 -> 1023"
+    "text": "SET immediate 1024 -> 1023",
+    "result": "killed",
+    "judges": [
+     "test_avr_pdi_chip"
+    ],
+    "test": "test_avr_pdi_chip.chip_avr_pdi_target",
+    "reason": "AssertionError: assert [1023] == [1024]"
    },
    {
     "id": "a102",
@@ -7973,7 +8346,13 @@
     "word": 243,
     "field": 31,
     "set": 21,
-    "text": "OUT 22 -> 21 bits"
+    "text": "OUT 22 -> 21 bits",
+    "result": "killed",
+    "judges": [
+     "test_usb_power_delivery_chip"
+    ],
+    "test": "test_usb_power_delivery_chip.chip_usb_pd_contract",
+    "reason": "AssertionError: assert (2, 541200, None, []) == (0, 607793, 10081, [134320428, 184520])"
    },
    {
     "id": "a103",
@@ -7984,7 +8363,13 @@
     "word": 185,
     "field": 4161011711,
     "set": 0,
-    "text": "JMP -> NOP"
+    "text": "JMP -> NOP",
+    "result": "killed",
+    "judges": [
+     "test_usb_power_delivery_chip"
+    ],
+    "test": "test_usb_power_delivery_chip.chip_usb_pd_negative",
+    "reason": "AssertionError: 3"
    },
    {
     "id": "a104",
@@ -8065,7 +8450,13 @@
     "word": 36,
     "field": 4161011711,
     "set": 0,
-    "text": "JMP -> NOP"
+    "text": "JMP -> NOP",
+    "result": "killed",
+    "judges": [
+     "test_aud_chip"
+    ],
+    "test": "test_aud_chip.chip_aud_successive_branches",
+    "reason": "AssertionError: assert [305419896, 305450368] == [305419896, 305441741]"
    },
    {
     "id": "a109",
@@ -8076,7 +8467,12 @@
     "word": 9,
     "field": 130023424,
     "set": 4194304,
-    "text": "MOV delay 0 -> 1"
+    "text": "MOV delay 0 -> 1",
+    "result": "survived",
+    "judges": [
+     "test_aud_chip",
+     "test_cross_aud_chip"
+    ]
    },
    {
     "id": "a110",
@@ -8104,7 +8500,13 @@
     "word": 56,
     "field": 262144,
     "set": 0,
-    "text": "SET side-set bit 0 flipped"
+    "text": "SET side-set bit 0 flipped",
+    "result": "killed",
+    "judges": [
+     "test_aud_chip"
+    ],
+    "test": "test_aud_chip.chip_aud_successive_branches",
+    "reason": "AssertionError: 32"
    },
    {
     "id": "a112",
@@ -8115,7 +8517,13 @@
     "word": 61,
     "field": 4161011711,
     "set": 0,
-    "text": "SET -> NOP"
+    "text": "SET -> NOP",
+    "result": "killed",
+    "judges": [
+     "test_em4100_chip"
+    ],
+    "test": "test_em4100_chip.chip_em4100_read",
+    "reason": "AssertionError: (['0x7c', '0xe66a3733', '0x0', '0x0', '0xff', '0xffffffff'], ['0x7c', '0xe66a3733', '0x7c', '0xe66a3733', '0x0', '0x0', ...])"
    },
    {
     "id": "a113",
@@ -8126,7 +8534,13 @@
     "word": 22,
     "field": 65535,
     "set": 0,
-    "text": "SHL immediate 1 -> 0"
+    "text": "SHL immediate 1 -> 0",
+    "result": "killed",
+    "judges": [
+     "test_em4100_chip"
+    ],
+    "test": "test_em4100_chip.chip_em4100_read",
+    "reason": "AssertionError: ([], ['0x7c', '0xe66a3733', '0x7c', '0xe66a3733', '0x0', '0x0', ...])"
    },
    {
     "id": "a114",
@@ -8188,7 +8602,13 @@
     "word": 2,
     "field": 262144,
     "set": 262144,
-    "text": "SET side-set bit 0 flipped"
+    "text": "SET side-set bit 0 flipped",
+    "result": "killed",
+    "judges": [
+     "test:chip_uart_tx_sigrok"
+    ],
+    "test": "test.chip_uart_tx_sigrok",
+    "reason": "AssertionError: sigrok uart: INVALID STOPBIT"
    },
    {
     "id": "a118",
@@ -8216,7 +8636,13 @@
     "word": 2,
     "field": 31,
     "set": 2,
-    "text": "IN 1 -> 2 bits"
+    "text": "IN 1 -> 2 bits",
+    "result": "killed",
+    "judges": [
+     "test_uart_rx_chip"
+    ],
+    "test": "test_uart_rx_chip.chip_uart_rx",
+    "reason": "AssertionError: assert [136, 34] == [165, 90]"
    },
    {
     "id": "a120",
@@ -8277,7 +8703,13 @@
     "word": 14,
     "field": 31,
     "set": 2,
-    "text": "OUT 1 -> 2 bits"
+    "text": "OUT 1 -> 2 bits",
+    "result": "killed",
+    "judges": [
+     "test_i2c_controller_chip"
+    ],
+    "test": "test_i2c_controller_chip.chip_i2c_controller_register_read",
+    "reason": "AssertionError: assert [31, 287, 63, 511, 511, 495, ...] == [320, 128, 322, 390, 404, 419, ...]"
    },
    {
     "id": "a124",
@@ -8354,7 +8786,13 @@
     "word": 4,
     "field": 8,
     "set": 8,
-    "text": "SET pins bit 3 flipped"
+    "text": "SET pins bit 3 flipped",
+    "result": "time limit",
+    "judges": [
+     "test_spi_controller_chip"
+    ],
+    "test": "test_spi_controller_chip.chip_spi_stream",
+    "reason": "TimeoutError: simulated time limit of the mutation run"
    },
    {
     "id": "a129",
@@ -8381,7 +8819,13 @@
     "word": 2,
     "field": 65536,
     "set": 65536,
-    "text": "WAIT for the other level"
+    "text": "WAIT for the other level",
+    "result": "killed",
+    "judges": [
+     "test_spi_target_chip"
+    ],
+    "test": "test_spi_target_chip.chip_spi_target",
+    "reason": "AssertionError: assert not (4 & 4)"
    },
    {
     "id": "a131",

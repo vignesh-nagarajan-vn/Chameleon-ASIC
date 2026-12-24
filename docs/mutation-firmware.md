@@ -229,6 +229,50 @@ The second test noticed 9 changes that the first one had not.
 | m327 | [spi_target/spi_target.cham:23](../programs/spi_target/spi_target.cham#L23) | JMP -> NOP | hole in the tests | MISO was let go for 16 clocks after each byte of a selection | killed by `test_cross_spi_target_mutants_chip.cross_spi_target_holds_miso` |
 | m329 | [spi_target/spi_target.cham:28](../programs/spi_target/spi_target.cham#L28) | CMP delay 0 -> 1 | no effect | One tick more after the target is deselected, before it looks for the next selection. MISO is off already |  |
 
+## A second sample
+
+The second number at the top is too good, because the new tests were written
+for the changes they notice. So a second sample asks how much they help with
+changes nobody had seen: 2 for every program file, drawn with the seed 20261225
+after the tests were committed, none of them in the first sample.
+
+**The first two tests noticed 101 of 132 (77 %), and the tests written for the
+first sample 4 more.** 27 survived: 22 no effect, 4 hole in the tests, 1 not decided.
+Without the changes that have no effect, all tests together noticed 105 of 110.
+4 of the 132 were noticed only by the time limit.
+
+Tests written after this run notice 4 of the survivors. They are in no share on this page.
+
+| Id | Place | Change | Verdict | Why | New test |
+|---|---|---|---|---|---|
+| a000 | [sda2506/sda2506.cham:13](../programs/sda2506/sda2506.cham#L13) | SET pindirs bit 1 flipped | no effect | The data line is held low and not released before the first command. CE is high then, so the memory does not drive it either |  |
+| a007 | [rc_encode/rc_encode_rx.cham:14](../programs/rc_encode/rc_encode_rx.cham#L14) | JMP t -> !t | hole in the tests | A word counted although no gap came before it | killed by `test_cross_rc_encode_mutants_chip.cross_rc_encode_word_needs_a_gap` |
+| a020 | [microwire/microwire_controller.cham:33](../programs/microwire/microwire_controller.cham#L33) | SHR delay 0 -> 1 | no effect | One tick more with the clock low between the command and the first word read |  |
+| a023 | [microwire/microwire_eeprom.cham:63](../programs/microwire/microwire_eeprom.cham#L63) | JMP -> NOP | hole in the tests | A command to lock the cells counted although it was cut off before its last address bit | killed by `test_cross_microwire_cut_mutants_chip.cross_eeprom_lock_broken_off` |
+| a036 | [mdio/mdio_phy.cham:31](../programs/mdio/mdio_phy.cham#L31) | IN delay 0 -> 1 | no effect | One tick (67 ns) later into the wait for the next clock. It matters only above the clock rate the README gives |  |
+| a042 | [dmx512/dmx512_tx.cham:51](../programs/dmx512/dmx512_tx.cham#L51) | JMP delay 0 -> 1 | no effect | The idle time after a short packet is up to 22 us longer. The standard sets only a shortest time between breaks there |  |
+| a045 | [cjtag/cjtag_probe.cham:56](../programs/cjtag/cjtag_probe.cham#L56) | XOR immediate 2 -> 3 | no effect | The change sets pin 0, which is the clock. The side-set of the same instruction holds it at 1 |  |
+| a046 | [cjtag/cjtag_target.cham:74](../programs/cjtag/cjtag_target.cham#L74) | JMP delay 0 -> 1 | no effect | One tick (67 ns) later into the wait for the next edge of an escape |  |
+| a050 | [modbus/modbus_tx.cham:11](../programs/modbus/modbus_tx.cham#L11) | SET delay 0 -> 1 | no effect | One tick later at the start of the program |  |
+| a052 | [lin/lin_node.cham:109](../programs/lin/lin_node.cham#L109) | JMP delay 0 -> 1 | no effect | One tick later in the report of a wrong checksum. The frame is over |  |
+| a055 | [sdq/sdq_device.cham:76](../programs/sdq/sdq_device.cham#L76) | JMP delay 0 -> 1 | no effect | One tick later into the wait for a memory command |  |
+| a057 | [sdq/sdq_host.cham:16](../programs/sdq/sdq_host.cham#L16) | MOV -> NOP | no effect | The ISR is 0 already: each push before this place has cleared it |  |
+| a058 | [ir_rc5/rc5_rx.cham:45](../programs/ir_rc5/rc5_rx.cham#L45) | OR immediate 32768 -> 32769 | hole in the tests | After an error the lowest of the bits read so far was always 1 | killed by `test_cross_ir_rc5_mutants_chip.cross_ir_rc5_error_word` |
+| a059 | [ir_rc5/rc5_rx.cham:17](../programs/ir_rc5/rc5_rx.cham#L17) | JMP delay 0 -> 1 | no effect | One tick later into the wait for the middle of the first bit |  |
+| a060 | [ir_rc5/rc5_tx.cham:37](../programs/ir_rc5/rc5_tx.cham#L37) | SET delay 0 -> 1 | no effect | The pause between two frames is one tick of 2048 longer |  |
+| a067 | [am230x/am230x_host.cham:13](../programs/am230x/am230x_host.cham#L13) | SET delay 0 -> 1 | no effect | One tick later at the start of the program |  |
+| a069 | [am230x/am230x_sensor.cham:12](../programs/am230x/am230x_sensor.cham#L12) | SET delay 0 -> 1 | no effect | One tick later at the start of the program |  |
+| a070 | [swim/swim_host.cham:99](../programs/swim/swim_host.cham#L99) | JMP -> NOP | hole in the tests | At low speed a target that stopped before the data gave the status of a refused frame and not of a silent target | killed by `test_cross_swim_mutants_chip.cross_swim_silent_before_data` |
+| a079 | [t55xx/t55xx_tag.cham:51](../programs/t55xx/t55xx_tag.cham#L51) | JMP delay 0 -> 1 | no effect | After a stored 0 the next gap is measured one field clock shorter. The limits are many clocks away from the nominal gaps |  |
+| a089 | [sle44xx/sle44xx_reader.cham:20](../programs/sle44xx/sle44xx_reader.cham#L20) | SET side-set bit 0 flipped | not decided | CLK has one pulse of a tick at the start of the program, before the first command. The next start condition or reset should make up for it, but no card data sheet was open here |  |
+| a100 | [avr_pdi/pdi_target.cham:17](../programs/avr_pdi/pdi_target.cham#L17) | MOV delay 0 -> 1 | no effect | One tick later at the start of the program |  |
+| a106 | [ir_rc6/ir_rc6_tx.cham:20](../programs/ir_rc6/ir_rc6_tx.cham#L20) | OUT delay 0 -> 1 | no effect | One tick later into a frame after a host word |  |
+| a109 | [aud/aud_receive.cham:29](../programs/aud/aud_receive.cham#L29) | MOV delay 0 -> 1 | no effect | One tick (67 ns) later the address to the host. The next clock edge is further away at the rates the README gives |  |
+| a122 | [i2c_controller/i2c_transfer.cham:33](../programs/i2c_controller/i2c_transfer.cham#L33) | OUT 1 -> 2 bits | no effect | The STOP flag takes the unused bit 4 of the host word too. In the words of the README it is 0 |  |
+| a124 | [i2c_target/i2c_target.cham:52](../programs/i2c_target/i2c_target.cham#L52) | JMP -> NOP | no effect | After a STOP the program goes to the wait for an address at once. SCL falls there only after the next START, so it reads the same bits |  |
+| a127 | [spi_controller/spi_controller.cham:5](../programs/spi_controller/spi_controller.cham#L5) | SET delay 0 -> 1 | no effect | One tick later at the start of the program, with the target deselected |  |
+| a129 | [spi_controller/spi_stream.cham:13](../programs/spi_controller/spi_stream.cham#L13) | SET delay 0 -> 1 | no effect | One tick more with the clock low before each byte. SPI sets no upper limit there |  |
+
 ## What it does not show
 
 - The sample is 330 of 10617 possible changes. The share for one program
