@@ -25,7 +25,7 @@ Without a fix, three sentences for the READMEs or for `docs/limitations.md`:
 
 ## Sentences for the pages
 
-`{{...}}` marks a number that is filled in at the end of the session.
+The links are written for the page they go to, so they do not work here.
 
 **README.md**, "Outside judges": "Eight of the sealed protocols have a second
 judge besides sigrok: the Linux kernel's infrared decoders, pymodbus,
@@ -43,15 +43,17 @@ that new tests close. In a second sample of 132 changes, 4 more holes appeared
 
 | Layer | What it checks | Numbers |
 |---|---|---|
-| Firmware mutation | One instruction word changed at a time in 66 program files, judged by the two chip tests of the protocol | 247 of 330 noticed, 64 have no effect, 18 holes closed. Second sample: 105 of 132 noticed, 22 have no effect, 4 holes closed ([mutation-firmware.md](../mutation-firmware.md)) |
-| Second outside judges | Linux infrared decoders, pymodbus, python-dali, rtl_433, multimon-ng | 8 sealed protocols and 3 new ones ([second-judges.md](../second-judges.md)) |
-| Real rate | Slow protocols at the divider a user would set, in Verilator, read by sigrok | 11 protocols ([real-rate.md](../real-rate.md)) |
-| More seeds | The tests with random data, on seeds 101 and up | {{seeds}} ([seed-runs.md](../seed-runs.md)) |
+| Firmware mutation | One instruction word changed at a time in 66 program files, judged by the two chip tests of the protocol | 247 of 330 noticed, 64 have no effect, 18 holes closed. Second sample: 105 of 132 noticed, 22 have no effect, 4 holes closed ([mutation-firmware.md](mutation-firmware.md)) |
+| Second outside judges | Linux infrared decoders, pymodbus, python-dali, rtl_433, multimon-ng | 8 sealed protocols and 3 new ones ([second-judges.md](second-judges.md)) |
+| Real rate | Slow protocols at the divider a user would set, in Verilator, read by sigrok | 11 protocols ([real-rate.md](real-rate.md)) |
+| More seeds | The tests with random data, on seeds 101 and up | {{seeds}} ([seed-runs.md](seed-runs.md)) |
 
 **docs/writeup.md**, after "a decoder can be more tolerant than a standard":
 "So eight of them got a second judge. The Linux kernel read the infrared
 remotes, pymodbus talked to the Modbus programs, and python-dali gave addresses
-to lamps through the chip. They found two faults that sigrok could not see."
+to lamps through the chip. Each judge read the chip's messages. Connecting them still showed two faults that the tests with sigrok
+had missed: a Modbus answer that can come too early, and two lamps that can pass
+for one."
 
 **docs/writeup.md**, new protocols: "Three more protocols came after the
 freeze and have judges other than sigrok: a pager transmitter, packet radio
@@ -64,13 +66,13 @@ container worked on the branch `cloud/firmware-checks` while another session
 worked on the repository. It added files only. It read the programs it changed
 for the mutation run and their tests. It wrote the judge scripts, three new
 programs with their tests, and the tests for the holes. So the tests of the
-three new programs are by the author of the programs. It found CF-1 and CF-2
-and fixed neither."
+three new programs are by the author of the programs. It found CF-1, CF-2 and
+CF-3 and fixed none of them."
 
 ## Generated pages
 
 These go stale because of the new folders and tests. Checked in a scratch
-merge with `main` at `7b75192`.
+merge with `main` at `be75ef9`.
 
 | Page | Command |
 |---|---|
@@ -78,5 +80,17 @@ merge with `main` at `7b75192`.
 | `docs/rates.md` | `python3 scripts/rates.py --render` (four new rows, "no sweep is defined") |
 | `docs/evidence.md` | `python3 scripts/evidence.py --fetch` after a CI run on `main`, for the new test count |
 
-`scripts/bench.py --check` passes. `scripts/blind_score.py --check` said "stale"
-on `main` before the merge as well.
+`scripts/bench.py --check` passes after the merge, and `scripts/evidence.py --check`
+until new CI results are fetched. `scripts/blind_score.py --check` cannot be
+judged here: it needs the full git history, and this clone is shallow. It has to
+run once on the owner's computer. No sealed folder is changed, so nothing should
+be stale. `demos/breakpoints/wires.py --check` was
+not run; no file it uses is changed.
+
+## The last check
+
+`scripts/check_jobs.py --no-ocaml --only "_mutants_chip|cross_(ax25|pocsag|ook_sensor|modbus_reply|dali_overlap|tlc5620_load)_chip"`:
+22 of 22 modules, 39 chip tests, 182 s on four cores. Three of the 39 are the
+expected failures of CF-1 to CF-3. `scripts/check_jobs.py` finds the modules by
+itself, so CI runs them after a merge. The whole `scripts/check.sh` was not run
+on this branch.
