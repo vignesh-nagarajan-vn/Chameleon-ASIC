@@ -116,9 +116,9 @@ On 2026-12-20 I froze the RTL. In the hours that followed, CAN, WS2812, JTAG, SW
 
 A protocol picked after a freeze can still be picked because it is easy. So for the second round I did not pick. An AI session put each of the 130 decoders in the sigrok catalogue into one class, by written rules such as "already built" or "too fast for the chip". 37 were left, and a script drew their order. I published the rules and the SHA-256 hash of the list together, then froze the hardware, then opened the list. It shows the class of all 130, so anyone can check each one, and the hash.
 
-<!-- interactive: sealed-list -->
-
 ![The sealed list: 37 of 37 protocols passed, in list order](images/sealed.svg)
+
+<!-- interactive: sealed-list -->
 
 All 37 passed, and then a second reader found 15 faults in them. To pass, a protocol needs a program, a chip test at RTL and at gate level, a sigrok decode of the chip's pins, and a check that must fail. A script applies these rules and writes the table in [prereg.md](prereg.md). Later, other sessions tested all 37 again without opening the firmware. Their 143 tests found 15 faults that the pass rules had missed ([firmware-verification.md](firmware-verification.md), FV-12 to FV-26). In one, the receiver lost every frame longer than two bytes when the sender's clock was 1.8 % fast. The first test had only sent two. All 15 are fixed, and the changed programs were scored again.
 
