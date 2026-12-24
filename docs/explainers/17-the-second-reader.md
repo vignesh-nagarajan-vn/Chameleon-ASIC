@@ -39,7 +39,9 @@ failed at the next random seed. The waiting time depended on the length of the
 frame, and the short test had not tried the shortest path. The shortest path is
 now a fixed case in the test. The first fix for FV-10 worked but made the
 receiver slower, from 3.53 to 3.00 Mbit/s. The rate table showed it, and moving
-the check out of the fast loop brought the speed back.
+the check out of the fast loop brought the speed back. A later fix, FV-43,
+gives that speed away on purpose: the receiver looks twice for the end of a
+packet, and USB low speed needs only 1.5 Mbit/s.
 
 **The sealed list.** Each of its 37 programs had passed the rules of the exam
 when a second reader tested it. 15 faults came out, FV-12 to FV-26, and all are

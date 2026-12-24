@@ -34,6 +34,7 @@
   "em4305/em4305_carrier",
   "em4305/em4305_reader",
   "em4305/em4305_tag",
+  "i2c_break/i2c_break",
   "i2c_controller/i2c_controller",
   "i2c_controller/i2c_transfer",
   "i2c_target/i2c_target",
@@ -87,8 +88,10 @@
   "tdm_audio/tdm_target",
   "tlc5620/tlc5620_controller",
   "tlc5620/tlc5620_dac",
+  "uart_break/uart_break",
   "uart_rx/uart_rx",
   "uart_tx/uart_tx",
+  "usb_break/usb_break",
   "usb_ls/usb_ls_packets",
   "usb_ls/usb_ls_rx",
   "usb_ls/usb_ls_tx",
@@ -1164,22 +1167,18 @@
      "clocks": 40
     },
     "fast": {
-     "value": 17,
-     "clocks": 17,
-     "stop": "AssertionError: CRC_OK must be 0 for a bad CRC: 0xbb06",
-     "odd": [
-      16
-     ]
+     "value": 20,
+     "clocks": 20,
+     "stop": "AssertionError: ['0x4bdeffff', '0xefb5faff', '0x6b08']",
+     "odd": []
     },
     "runs": {
      "2": false,
      "12": false,
-     "13": false,
-     "14": false,
-     "15": true,
-     "16": false,
-     "17": true,
-     "18": true,
+     "17": false,
+     "18": false,
+     "19": false,
+     "20": true,
      "21": true,
      "40": true
     }
@@ -1190,19 +1189,17 @@
      "clocks": 40
     },
     "fast": {
-     "value": 17,
-     "clocks": 17,
-     "stop": "AssertionError: CRC_OK must be 0 for a bad CRC: 0xbb06",
-     "odd": [
-      15
-     ]
+     "value": 20,
+     "clocks": 20,
+     "stop": "AssertionError: ['0x4bdeffff', '0xefb5faff', '0x6b08']",
+     "odd": []
     },
     "runs": {
      "2": false,
-     "15": true,
-     "16": false,
-     "17": true,
-     "18": true,
+     "18": false,
+     "19": false,
+     "20": true,
+     "21": true,
      "40": true
     }
    }
@@ -1227,7 +1224,7 @@
     "fast": {
      "value": 935,
      "clocks": 37.4,
-     "stop": "AssertionError: ['0x4bdeff7d', '0xefb5', '0x3b06']",
+     "stop": "AssertionError: ['0x4bdeff7d', '0xefb5', '0x2b06']",
      "odd": []
     },
     "slow": {
@@ -1263,7 +1260,7 @@
     "fast": {
      "value": 935,
      "clocks": 37.4,
-     "stop": "AssertionError: ['0x4bdeff7d', '0xefb5', '0x3b06']",
+     "stop": "AssertionError: ['0x4bdeff7d', '0xefb5', '0x2b06']",
      "odd": []
     },
     "slow": {

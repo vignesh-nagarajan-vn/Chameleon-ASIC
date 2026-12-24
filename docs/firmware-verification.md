@@ -197,11 +197,25 @@ Transfers of every length, STALL, two report endpoints, an interrupt OUT endpoin
 | FV-36 | Lines that change 30 ns apart stop all traffic | 7.1.4 and TLST in table 7-10: SE0 of up to 210 ns between two bits is no end of packet | `cross_usb_break_skew` | Fixed: SE0 counts when it is still there 5 ticks (333 ns) later |
 | FV-37 | A reset begins where a token would end. The chip answers the token after the reset, unasked, and polls the device at address 0 | 8.3 and 9.1.1: no token came after the reset | `cross_usb_break_reset`, `cross_usb_break_reset_old_report` | Fixed: a SE0 that was a reset ends the token |
 
-**FV-36 matters most on a board.** In a simulation both lines change in the same instant. On a cable they cross slowly, and two pins never switch at quite the same voltage. The chip's data come from one line, so only the search for the end of the packet was wrong. `programs/usb_ls` and the keyboard of the Linux demo have the same loop, and nobody has tested them with skew yet.
+**FV-36 matters most on a board.** In a simulation both lines change in the same instant. On a cable they cross slowly, and two pins never switch at quite the same voltage. The chip's data come from one line, so only the search for the end of the packet was wrong. `programs/usb_ls` and the keyboard of the Linux demo had the same loop. They are in the next section.
 
 **What came after the program was opened.** FV-33 was found by reading, while FV-32 was diagnosed. FV-37 came out of the committed reset test with a new seed. `cross_usb_break_reset_old_report` and `cross_usb_break_cut_packets` were written then, and both fail on the old program. The first fix of FV-35 was wrong: it reached the CRC reset a few ticks too late, a bit has only ten, and most of the tests failed at once.
 
 **Damaged on purpose.** Eight copies of the fixed program, each with one rule broken, all fail: any packet taken as an ACK, no CRC16 check, old bytes behind a short report, an old answer after a new SETUP, a keep-alive every 5 ms, one look at SE0, one try for a SETUP, an address that changes too early. Two of them passed at first, so `cross_usb_break_new_setup` and `cross_usb_break_device_errors` got a directed case each.
+
+## The Loop of FV-36 in Two Older Programs
+
+On 2026-12-23 another session tested `usb_ls_rx` and `usb_dev`, the keyboard of the Linux demo, with lines that change 15, 30, 60, 120 and 205 ns apart. Each program was tried in four ways: D- first, D+ first, SE0 at each change, and SE1 at each change. This time the programs were read first, because the fault was known. Both had it.
+
+| # | Program | What happened | Against | Test | State |
+|---|---|---|---|---|---|
+| FV-43 | `usb_ls_rx` | Lines that change 15 ns apart cut packets into pieces | TLST in table 7-10, as in FV-36 | `chip_indep_usb_ls_rx_skew` | Fixed: SE0 counts when it is still there 5 ticks (333 ns) later |
+| FV-44 | `usb_dev` | Lines that change 15 ns apart: no answer to a SETUP. After packets for others it listened too early | The same | `cross_usb_keyboard_skew_dm_first`, `_dp_first`, `_se0` | Fixed in the same way, in the data loop and where it skips a packet |
+| FV-45 | `usb_dev` | Lines that change 205 ns apart, also with SE1 only: no ACK for the status stage | The same | `cross_usb_keyboard_skew_se1`, `_se0` | Fixed: the CRC reset comes 5 ticks after the PID and not 8 |
+
+**FV-45 is not about SE0.** The chip takes its data from D- alone. When D- falls late and rises on time, two samples are only 27 clocks apart, and not 40. After a DATA1 PID the firmware needed 8 ticks of 4 clocks to reset the CRC. The first bit of the data was then lost to the CRC, and a good packet was dropped.
+
+A copy of the firmware with FV-44 fixed in the data loop only still answered in the middle of a packet for another device. The test puts the bits of a SYNC and a token in such a packet. After the fixes Linux enumerates the keyboard and reads its line as before. The new tests run at RTL only, and the recorded runs of the demo used the older firmware. The second look costs speed that USB does not use: `usb_ls_rx` now works up to 3.00 Mbit/s and not 3.53 ([rates.md](rates.md)).
 
 ## What This Does Not Show
 
