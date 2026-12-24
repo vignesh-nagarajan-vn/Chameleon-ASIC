@@ -50,17 +50,20 @@ const page = `<!doctype html><style>
       state.textContent = held ? 'Bus stopped' : 'Bus running';
       state.className = held ? 'held' : '';
     };
+    let past = false;           // GDB looks at bytes that have passed; the bus stands
     const add = ({ pane, text }) => {
       const box = document.getElementById(pane), row = document.createElement('div');
       const prompt = text.match(/^(\(gdb\) |linux: )/);
       if (prompt) row.append(Object.assign(document.createElement('i'), { textContent: prompt[0] }));
       row.append(prompt ? text.slice(prompt[0].length) : text);
-      if (/^(New v|V)alue = |= 91|'9'|temp=91/.test(text)) row.className = 'hit';
+      if (/^(New v|V)alue = |= 91|'9'|temp=91|^in the past|^write 0x500020/.test(text)) row.className = 'hit';
       box.append(row);
       if (box.scrollHeight > box.clientHeight) box.classList.remove('top');
       // The bus stands from the moment GDB shows the byte until it goes on.
-      if (/^(New v|V)alue = /.test(text)) set(true);
-      if (/^\(gdb\) (continue|detach)/.test(text)) set(false);
+      if (!past && /^(New v|V)alue = /.test(text)) set(true);
+      if (/^\(gdb\) reverse-/.test(text)) { past = true; state.textContent = 'Bus stopped, GDB goes back'; }
+      else if (past && /^\(gdb\) continue/.test(text)) { past = false; set(true); }
+      else if (/^\(gdb\) (continue|detach)/.test(text)) set(false);
     };
     const start = performance.now();
     const tick = () => {

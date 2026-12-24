@@ -12,6 +12,9 @@ on:
       run:
         description: Number of the gds run to check
         required: true
+      modules:
+        description: Which test modules, as a regular expression (default all)
+        default: .
   workflow_run:
     workflows: [gds]
     types: [completed]
@@ -23,6 +26,7 @@ permissions:
 env:
   OSS_CAD: https://github.com/YosysHQ/oss-cad-suite-build/releases/download/2026-12-21/oss-cad-suite-linux-x64-20261221.tgz
   RUN: ${{ inputs.run || github.event.workflow_run.id }}
+  MODULES: ${{ inputs.modules || '.' }}
 
 defaults:
   run:
@@ -54,11 +58,13 @@ jobs:
         # are 255 ms and 20 ms of line time, and a minute covers about 0.1 ms.
         run: |
           python3 - >> "$GITHUB_OUTPUT" <<'EOF'
-          import json, sys
+          import json, os, re, sys
           sys.path.insert(0, 'scripts')
           import chip_modules
           names = chip_modules.base(open('test/Makefile').read())
-          names = [n for n in names if n not in ('test_demoboard_chip', 'test_tables_chip')]
+          names = [n for n in names if n not in ('test_demoboard_chip', 'test_tables_chip')
+                   and re.search(os.environ['MODULES'], n)]
+          assert names, 'no module matches'
           print('modules=' + json.dumps(names))
           print('pdk=' + json.load(open('sub/tt_submission/pdk.json'))['PDK_VERSION'])
           EOF

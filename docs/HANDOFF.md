@@ -6,7 +6,7 @@ For an agent session that starts with no memory of this project. Written 2026-12
 
 **The sealed list is built and scored: 37 of 37 pass** at RTL and gate level ([prereg.md](prereg.md) section 6). None failed, none is unfinished. The parallel workers have stopped.
 
-**The demos to lead with** came after this page was first written: breakpoints on live wires, in [demos/breakpoints](../demos/breakpoints/README.md), [demos/serial-break](../demos/serial-break/README.md) and [demos/usb-break](../demos/usb-break/README.md) (D-44 to D-47). [TODO.md](TODO.md) has the open work around them.
+**The demos to lead with** came after this page was first written: breakpoints on live wires, in [demos/breakpoints](../demos/breakpoints/README.md), [demos/serial-break](../demos/serial-break/README.md) and [demos/usb-break](../demos/usb-break/README.md) (D-44 to D-48). [TODO.md](TODO.md) has the open work around them.
 
 - **Hardware: finished and frozen.** Tag `rtl-freeze-2` on `4f2eff7`. `git diff rtl-freeze-2 -- hw src` must stay empty. Layout, timing, precheck, gate level, equivalence and IR drop are done ([evidence.md](evidence.md)).
 - **Firmware, model, proofs, demos, write-up, README, playground: done**, apart from what is listed below.
@@ -58,7 +58,7 @@ Where a standard can be had, compare it with the programs that were written from
 ### 4. The owner's part
 
 - Read the write-up.
-- Accept or change the provisional decisions D-37, D-38 and D-40 to D-47 (PLAN section 14).
+- Accept or change the provisional decisions D-37, D-38 and D-40 to D-48 (PLAN section 14).
 - Record the voice for the video ([SCRIPT.md](../demos/video/SCRIPT.md)). Section 6 has the count.
 - Decide on `claude/h1-usb-bridge`, an older version of the Linux USB demo. `main` has the newer one. Recommendation: delete it.
 - Delete the merged branches (below).

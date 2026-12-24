@@ -51,6 +51,7 @@ class Stub:
         self.attached = False           # GDB is there and wants the stops
         self.watches = {}               # (address, digit of KINDS): directions
         self.running = True
+        self.stepping = False           # the next byte is a stop, wanted or not
         self.interrupted = None         # the timer that answers a Ctrl-C
         self.past = getattr(bus, 'history', None)
         self.seen = None                # the byte GDB's registers show
@@ -65,6 +66,7 @@ class Stub:
         self.writer = writer
         self.log('GDB connected')
         self.attached = True
+        last = None                     # the packet whose answer GDB has not acked
         try:
             self.halt()
             while True:
@@ -75,9 +77,14 @@ class Stub:
                         PATIENCE, self.interrupt)
                     if self.bus.pending:
                         self.interrupt()
+                elif c == b'+':
+                    last = None
                 elif c == b'$':
                     body = (await reader.readuntil(b'#'))[:-1]
                     await reader.readexactly(2)
+                    if body == last:
+                        continue        # GDB repeats itself after two seconds
+                    last = body
                     writer.write(b'+')
                     try:
                         answer = self.packet(body.decode('latin1'))
@@ -197,7 +204,7 @@ class Stub:
             self.bus.pending.shown = bool(answer) or step
             if answer:
                 return answer
-        self.running = True
+        self.running, self.stepping = True, step
         self.bus.step(step)
         self.bus.release()
 
@@ -211,10 +218,14 @@ class Stub:
             return
         if not self.running:
             return                      # halted: GDB finds it when it goes on
+        answer = self.hit(self.bus.pending)
+        if not answer and not self.stepping:
+            self.bus.release()          # it came while halt() was being taken back
+            return
         self.bus.pending.shown = True
         self.running = False
         self.bus.step(True)
-        self.send(self.hit(self.bus.pending) or 'T%02x' % SIGTRAP)
+        self.send(answer or 'T%02x' % SIGTRAP)
 
     # The past ---------------------------------------------------------------
     #

@@ -117,6 +117,7 @@ class Gdb:
         while True:
             raw = await asyncio.wait_for(self.reader.readuntil(b'#'), 5)
             await self.reader.readexactly(2)
+            self.writer.write(b'+')
             text = raw.lstrip(b'+')[1:-1].decode()
             if not text.startswith('O') or text == 'OK':
                 return text
@@ -341,6 +342,57 @@ def test_ctrl_c_waits_for_the_next_byte(watched):
         gdb.give('c')
         await asyncio.sleep(.02)
         gdb.writer.write(b'\x03')                  # and gone before the answer
+    session(Bus([]), test)
+
+
+def test_a_byte_that_nobody_asked_for_passes():
+    """GDB connects, and the next byte is to wait. GDB continues, and a byte
+    comes before the chip has been told. No watchpoint wants it."""
+    bus = Bus([])
+
+    async def test(gdb):
+        await gdb.talk([('?', 'T05'), (f'Z3,{A:x},1', 'OK')])
+        gdb.give('c')
+        while bus.stepping is not False:
+            await asyncio.sleep(0)
+        bus.pending = byte(B, 21, read=True)
+        gdb.stub.frozen()
+        assert not bus.pending and bus.history.end == 1, 'it goes on'
+        bus.pending = byte(A, 50, read=True)
+        gdb.stub.frozen()
+        assert await gdb.answer() == f'T05rwatch:{A:x};'
+        gdb.give('s')               # a step does stop at any byte
+        while bus.pending:
+            await asyncio.sleep(0)
+        bus.pending = byte(B, 22, read=True)
+        gdb.stub.frozen()
+        assert await gdb.answer() == 'T05'
+
+    session(bus, test)
+
+
+def test_a_packet_that_gdb_repeats_counts_once():
+    """GDB sends a packet again if the + takes more than two seconds, as on a
+    busy machine. Answered twice, every later answer is one too late, and a
+    second c lets the byte go that the first one stopped at."""
+    async def test(gdb):
+        assert await gdb.ask('?') == 'T05'
+        gdb.give('qAttached')
+        gdb.give('qAttached')
+        assert await gdb.answer() == '1'
+        assert await gdb.ask(f'Z3,{A:x},1') == 'OK'
+        gdb.give('c')
+        while not gdb.stub.running:
+            await asyncio.sleep(0)
+        gdb.bus.pending = byte(A, 50, read=True)
+        gdb.stub.frozen()
+        gdb.give('c')
+        assert await gdb.answer() == f'T05rwatch:{A:x};'
+        assert await gdb.pc() == A and gdb.bus.pending, 'the byte still waits'
+        gdb.give('c')                   # after a + it is a new one
+        while gdb.bus.pending:
+            await asyncio.sleep(0)
+
     session(Bus([]), test)
 
 

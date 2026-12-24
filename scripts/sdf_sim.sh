@@ -15,7 +15,7 @@ cell=${pdk#ihp-}
 libs="$PDK_ROOT/$pdk/libs.ref"
 work=$(mktemp -d "${TMPDIR:-/tmp}/chameleon-sdf.XXXXXXXX")
 echo "SDF work directory $work"
-ln -s "$root"/{programs,tools,src,bringup} "$work/"
+ln -s "$root"/{programs,tools,src,bringup,demos} "$work/"
 mkdir -p "$work/test" "$work/lib/${cell}_stdcell/verilog"
 cp -r test/{Makefile,*.py,tb.v,sram_model} "$work/test/"
 ln -s "$libs/${cell}_io" "$work/lib/"

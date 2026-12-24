@@ -7,7 +7,8 @@ name: demos
 #       (demos/jtag-gdb).
 #   H4: the Linux network stack pings the chip over 10BASE-T (demos/ping).
 #   H5: GDB stops an I2C bus between Linux and its devices, changes a byte and
-#       lets it go on (demos/breakpoints). The same on a serial line between
+#       lets it go on, and runs the bus backwards to find a wrong write
+#       (demos/breakpoints). The same on a serial line between
 #       two Linux machines (demos/serial-break), and in the cable of a USB
 #       keyboard (demos/usb-break). And on a bus where neither side is a model
 #       of this project (demos/breakpoints, SCENE=monitor).
@@ -146,18 +147,23 @@ jobs:
           python3 demos/breakpoints/wires.py --check \
             demos/breakpoints/build/obj/Vtt_um_vignesh_nagarajan_vn_chameleon | tee wires.txt
           cat wires.txt >> "$GITHUB_STEP_SUMMARY"
+      - name: GDB runs the bus backwards to the write that did it
+        run: |
+          SCENE=reverse OUT="$PWD/demos/breakpoints/build/reverse" PYTHON="$HOME/venv/bin/python" \
+            bash demos/breakpoints/run.sh | tee reverse.txt
       - name: Show the transcript
         if: always()
         run: |
-          { echo '```text'; grep -v '^build:' h5.txt; echo '```'; } >> "$GITHUB_STEP_SUMMARY"
+          { echo '```text'; cat h5.txt reverse.txt | grep -v '^build:'; echo '```'; } >> "$GITHUB_STEP_SUMMARY"
       - uses: actions/upload-artifact@v7
         if: always()
         with:
           name: demo-breakpoints
           path: |
             h5.txt
-            demos/breakpoints/build/*.log
-            demos/breakpoints/build/*.txt
+            reverse.txt
+            demos/breakpoints/build/**/*.log
+            demos/breakpoints/build/**/*.txt
 
   monitor:
     name: GDB renames a monitor, with no bus model of ours

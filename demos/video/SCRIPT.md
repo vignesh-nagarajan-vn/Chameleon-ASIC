@@ -1,6 +1,6 @@
 # Video Script
 
-Target length: 3 minutes 45 seconds to 4 minutes, in eight sections. About 600 spoken words, so 150 to 160 a minute. Record each section as its own file (`1.wav` to `8.wav`), so one can be redone alone. Each section has the words to say and the shots to show over them.
+Target length: about 4 minutes, in eight sections. About 680 spoken words, so 150 to 160 a minute. Record each section as its own file (`1.wav` to `8.wav`), so one can be redone alone. Each section has the words to say and the shots to show over them.
 
 Before recording, run `python scripts/evidence.py` and compare the numbers marked **(n)** with [docs/evidence.md](../../docs/evidence.md). They change as work lands. Rewrite any sentence that does not sound like you.
 
@@ -47,17 +47,20 @@ This cuts `demos/video/out/chameleon.mp4` and its captions (`chameleon.srt`). Th
 | Block diagram, highlight engines, then lanes, then crossbar | `chameleon-block.png` | 18 |
 | Lane datapath | `lane.png` | 12 |
 
-## 3. One chip, many protocols (1:10 to 1:38)
+## 3. One chip, many protocols (1:10 to 1:54)
 
 > That is why the programs are short. CAN is thirteen words. JTAG is three. A breakpoint on a serial line is ninety-eight. Here a laptop types: delete everything. The command waits in the chip. I change three letters, and the server lists the files instead. This is the actual hardware description, compiled to JavaScript, in a browser. Open the page and stop it yourself. It even works in the cable of a USB keyboard. There I catch the Enter key, and turn it into Control C.
+>
+> And GDB can go back. A limit in a memory chip should be eighty. It reads twenty-one, and Linux logged nothing. I stop the wire, and type: reverse continue. There is the write that did it. A temperature log, one entry too far.
 
 | Shot | Asset | Seconds |
 |---|---|---|
 | CAN trace with the sigrok labels | `trace-can.png` | 5 |
 | The page: `rm -rf /data` stops, three letters change, `ls -rl /data` goes on | `line.webm` | 16 |
 | Both cables: Enter goes in, Linux gets NAK, Ctrl+C comes out | `usb.png` | 7 |
+| Linux and GDB again: `reverse-continue` lands on byte 44, the write to `0x500020`, with the log above it | `reverse.webm` | 16 |
 
-## 4. Judges I did not write (1:38 to 2:08)
+## 4. Judges I did not write (1:54 to 2:24)
 
 > How do you know it works? My tests could be wrong in the same way as my chip. So the judges are programs that have never heard of it. Linux finds a USB keyboard and reads what it types. It is the chip. Linux pings it over Ethernet, and the chip answers by itself. And GDB debugs a RISC-V processor through it. Every clock on that debug cable, more than half a million of them, comes out of Chameleon.
 
@@ -67,7 +70,7 @@ This cuts `demos/video/out/chameleon.mp4` and its captions (`chameleon.srt`). Th
 | Linux pings the chip, stop on `500 received, 0% packet loss` | `h4.webm` | 8 |
 | GDB session, stop on the breakpoint and the backtrace | `h2.webm` | 13 |
 
-## 5. Agents that check each other (2:08 to 2:48)
+## 5. Agents that check each other (2:24 to 3:04)
 
 > AI agents wrote the code. That is allowed, and it is also a problem: who checks the AI? I split them. One agent wrote the hardware. A second agent wrote a model of the same chip from the specification, and it was never allowed to read the hardware. Then we compare the two on every clock, for millions of clocks **(n)**. When they disagree, someone is wrong, and it goes in a log. It has happened about fifty times **(n)**. Once, the hardware sent a broken checksum, and the model caught it. Then a third agent, which had not seen the programs, tested them again. It found eleven mistakes **(n)**, one of them in a program that Linux had been happy with. All of it is in the repository.
 
@@ -76,7 +79,7 @@ This cuts `demos/video/out/chameleon.mp4` and its captions (`chameleon.srt`). Th
 | Verification flow | `verification.png` | 20 |
 | Scroll through the V rows in `docs/ai-log.md`, stop on V-42 (bug B-02) | screen capture of GitHub | 20 |
 
-## 6. The sealed list (2:48 to 3:13)
+## 6. The sealed list (3:04 to 3:29)
 
 > The last question is whether I picked easy protocols. So I did not pick. From a catalogue of a hundred and thirty, fixed rules left thirty-seven. I published only the fingerprint of that list, and the hardware was frozen. Then the list was opened, and the programs were written. All thirty-seven pass **(n)**. A second reader tested every one of them again, and found fifteen more faults **(n)**. They are fixed, and they are all on record.
 
@@ -86,7 +89,7 @@ The count comes from `docs/prereg.md` section 6 and the faults from `docs/firmwa
 |---|---|---|
 | The page: 130 names, the rules strike them out one after another, 37 are sealed, then each one passes | `exam.webm` | 25 |
 
-## 7. The layout (3:13 to 3:33)
+## 7. The layout (3:29 to 3:49)
 
 > And it is a real layout. It fills the largest size this shuttle offers, meets sixty megahertz in the slowest corner, and passes the fabrication checks. The block in the corner is the memory all four engines share.
 
@@ -94,7 +97,7 @@ The count comes from `docs/prereg.md` section 6 and the faults from `docs/firmwa
 |---|---|---|
 | Slow zoom from the whole die to the SRAM edge | `die.png` | 20 |
 
-## 8. Try it (3:33 to 3:53)
+## 8. Try it (3:49 to 4:09)
 
 > If you have a minute, clone the repository and run one Python file. It needs nothing installed. If you have ten, open the evidence page. It lists every claim I made here, and what each check does not prove. Thanks for watching.
 
@@ -108,5 +111,6 @@ The count comes from `docs/prereg.md` section 6 and the faults from `docs/firmwa
 - Not "compliant": USB and Ethernet are functional, with no electrical testing.
 - Not "on silicon": everything here is simulation of the RTL or the routed netlist.
 - Not "no device can tell" about the breakpoints: some controllers give up when the clock is held for long, SMBus ones after 25 ms.
+- Not "the bus runs backwards": the bus stands still, and GDB goes back through the bytes that passed.
 - Not "two Linux machines" over the clip of the page: there the laptop and the server are models. They are Linux in [demos/serial-break](../serial-break/README.md).
 - Not "the first" or "the only": we have not seen it elsewhere, and that is all we know.

@@ -84,6 +84,7 @@ def bus():
     b.device_words = b.cable.device.sent[2]                 # 2 goes down
     b.cable.device.sent = b.cable.device.sent[:3]
     b.stub.attached, b.stub.send = True, lambda text: b.said.append(text)
+    b.stub.stepping = True                                  # GDB said stepi
     b.said = []
     b.cable.poke(usbbreak.BYTES, list(b.device_words))
     b.cable.irq = True

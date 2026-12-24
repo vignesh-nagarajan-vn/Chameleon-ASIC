@@ -27,7 +27,9 @@ part() {
     h4) record h4 8 'Linux pings the chip over 10BASE-T' bash demos/ping/run.sh ;;
     h5)
       python3 scripts/video/split.py "$out/h5.json"
-      node scripts/video/split.cjs "$out/h5.json" "$out/h5.webm" ;;
+      node scripts/video/split.cjs "$out/h5.json" "$out/h5.webm"
+      SCENE=reverse python3 scripts/video/split.py "$out/reverse.json"
+      node scripts/video/split.cjs "$out/reverse.json" "$out/reverse.webm" ;;
     playground) node scripts/video/playground.cjs "$out" ${PLAYGROUND_URL:-} ;;
     readme)     # the animation at the top of README.md, from wire.webm of the playground part
       ffmpeg -y -loglevel error -ss 1.2 -i "$out/wire.webm" -loop 0 -vf "crop=1800:1020:60:60,fps=12,\
