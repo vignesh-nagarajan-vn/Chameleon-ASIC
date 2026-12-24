@@ -1,9 +1,10 @@
 """Static IR drop of the routed layout, from its own power grid.
 
-    python scripts/ir_drop.py FINAL_DIR POWER_RPT PDK_DIR     # writes docs/ir-drop.md
+    python scripts/ir_drop.py FINAL_DIR POWER_RPT PDK_DIR RUN     # writes docs/ir-drop.md
 
 Needs scipy. FINAL_DIR is `final/` of a harden, POWER_RPT the nom_typ power.rpt
-of its *-openroad-stapostpnr step, PDK_DIR the folder ihp-sg13cmos5l.
+of its *-openroad-stapostpnr step, PDK_DIR the folder ihp-sg13cmos5l, RUN the
+number of the CI gds run.
 
 LibreLane's report is off: OpenROAD stops at the SRAM's layout view
 (src/config.json). This script solves the same problem with less detail. It
@@ -21,6 +22,7 @@ Supply: how the shuttle feeds the stripes is not in our data. Two cases bound
 it from the bad side: ideal sources at both ends of each stripe, and at the
 bottom end only. Any strap in between lowers the drop.
 """
+import csv
 import os
 import re
 import sys
@@ -34,6 +36,7 @@ ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 TOP = 'tt_um_vignesh_nagarajan_vn_chameleon'
 MACRO = 'RM_IHPSG13_1P_1024x32_c2_bm_bist'
 VDD = 1.2
+PASSIVE = 'fill|decap|antenna|tap'   # cells that draw no current of their own
 STEP = 5000                      # split long stripes every 5 um (DEF units)
 
 
@@ -132,7 +135,7 @@ def solve(net, cells, sizes, ohms, i_cells, i_macro, ends):
         edges.append((node('s', s[0], y), node('r', r[0], x),
                       sum(ohms['Via' + k] / n for k, n in v.items())))
     std = [(x, y, *sizes[c]) for c, x, y in cells
-           if c != MACRO and not re.search('fill|decap|antenna|tap', c, re.I)]
+           if c != MACRO and not re.search(PASSIVE, c, re.I)]
     area = sum(w * h for _, _, w, h in std)
     at_cell = []
     for x, y, w, h in std:
@@ -169,12 +172,15 @@ def solve(net, cells, sizes, ohms, i_cells, i_macro, ends):
 
 
 def main():
-    final, report, pdk = sys.argv[1:]
+    final, report, pdk, run = sys.argv[1:]
+    metrics = dict(csv.reader(open(os.path.join(final, 'metrics.csv'))))
+    slack = min(float(x) for k, x in metrics.items() if k.startswith('timing__setup__ws__corner:'))
     text = open(report).read()
     power = {m[1]: float(m[2]) for m in re.finditer(
         r'^(\w+)\s+(?:\S+\s+){3}(\S+)\s+[\d.]+%', text, re.M)}
     macro, total = power['Macro'], power['Total']
     cells, nets = read_def(os.path.join(final, 'def', TOP + '.def'))
+    diodes = sum(bool(re.search('antenna', c, re.I)) for c, _, _ in cells)
     sizes, ohms = cell_sizes(pdk), tech(pdk)
     out = {(net, ends): solve(nets[net], cells, sizes, ohms, (total - macro) / VDD,
                               macro / VDD, ends)
@@ -196,17 +202,19 @@ the resistor network of each supply net: {v['stripes']} Metal4 stripes, {v['rail
 and {v['stacks']:,} via stacks for VPWR, as they are in the final DEF, with the sheet and
 via resistances of the PDK's technology LEF.
 
-From CI gds run 50992173614.
+From CI [gds run {run}](https://github.com/vignesh-nagarajan-vn/Chameleon-ASIC/actions/runs/{run}).
 
 Load: {1e3 * total:.1f} mW at {VDD} V, {1e3 * macro:.1f} mW of it in the SRAM, from the typical-corner
-power report of static timing. {v['cells']:,} cells share the rest by area.
+power report of static timing. {v['cells']:,} cells share the rest by area. The
+layout has {v['cells'] + diodes:,} standard cells. The other {diodes} are antenna diodes, which
+draw no current.
 
 | Stripes fed at | Worst drop, VPWR | Worst rise, VGND | Sum | At the SRAM, one net | Power for a 5% sum |
 |---|---:|---:|---:|---:|---:|
-""" + '\n'.join(rows) + """
+""" + '\n'.join(rows) + f"""
 
 The sum adds the worst cell of each net, which need not be the same cell. The
-slow timing corner, which the layout meets with +0.897 ns, assumes 1.08 V at every
+slow timing corner, which the layout meets with {slack:+.3f} ns, assumes 1.08 V at every
 cell: 120 mV below nominal.
 
 **What this does not show.** How the shuttle's top level feeds the stripes is
