@@ -4170,6 +4170,34 @@
   "m161": [
    "no effect",
    "The pause after a card is 20 us shorter of 30 ms. The instructions around it take longer than that"
+  ],
+  "m300": [
+   "hole in the tests",
+   "SDA fell while another device held SCL low. That is no START condition"
+  ],
+  "m188": [
+   "hole in the tests",
+   "The pulse of a 0 was 104 ms long and not 100. The first test allows 5 ms"
+  ],
+  "m109": [
+   "no effect",
+   "The break starts 1 us later after the host word. All lengths in the packet are the same"
+  ],
+  "m145": [
+   "no effect",
+   "The quiet time before a frame is 1/16 of a half bit longer than two bit times. Real frames are much further apart"
+  ],
+  "m149": [
+   "no effect",
+   "One tick later into the wait for a quiet line"
+  ],
+  "m211": [
+   "no effect",
+   "After a low bit that is too long the next check finds the line low and also goes back to the search"
+  ],
+  "m234": [
+   "no effect",
+   "After a lost arbitration the next call finds the bus active at once and returns. Nothing more is sent, and the next check sees the flag"
   ]
  }
 }
