@@ -10,7 +10,7 @@ merge should add to the pages that exist.
 |---|---|---|---|
 | CF-1 | `modbus` | A host that answers at once starts the reply 3.46 character times after the request at 19200 bit/s. The Modbus serial line guide asks for 3.5 | `test/test_cross_modbus_reply_chip.py` |
 | CF-2 | `dali_controller` | Two gears that both answer 0xFF, 1.1 to 1.6 half bits apart, give 0xFF and not 0x200 as the README says | `test/test_cross_dali_overlap_chip.py` |
-| CF-3 | `tlc5620`, DAC side | A whole frame is lost when LDAC falls up to 170 ns before the last CLK edge and a LOAD pulse of 250 ns follows 500 ns after CLK falls. LOAD is seen only if it is still low about 1.1 us after CLK fell. FV-14 was the same path and its fix left this case. Found with `BLIND_SEED=103` | `test/test_cross_tlc5620_load_chip.py` |
+| CF-3 | `tlc5620`, DAC side | A whole frame is lost when LDAC falls up to 170 ns before the last CLK edge and a LOAD pulse of 250 ns follows 500 ns after CLK falls. LOAD is seen only if it is still low about 1.1 us after CLK fell. FV-14 was the same path and its fix left this case. Found with `BLIND_SEED` 103 and 107 | `test/test_cross_tlc5620_load_chip.py` |
 
 All three programs are on the sealed list. A fix changes the folder and voids the
 saved score, so `scripts/blind_score.py` has to run again afterwards. After a fix
@@ -46,7 +46,7 @@ that new tests close. In a second sample of 132 changes, 4 more holes appeared
 | Firmware mutation | One instruction word changed at a time in 66 program files, judged by the two chip tests of the protocol | 247 of 330 noticed, 64 have no effect, 18 holes closed. Second sample: 105 of 132 noticed, 22 have no effect, 4 holes closed ([mutation-firmware.md](mutation-firmware.md)) |
 | Second outside judges | Linux infrared decoders, pymodbus, python-dali, rtl_433, multimon-ng | 8 sealed protocols and 3 new ones ([second-judges.md](second-judges.md)) |
 | Real rate | Slow protocols at the divider a user would set, in Verilator, read by sigrok | 11 protocols ([real-rate.md](real-rate.md)) |
-| More seeds | The tests with random data, on seeds 101 and up | {{seeds}} ([seed-runs.md](seed-runs.md)) |
+| More seeds | The tests with random data, on seeds 101 and up | 12 whole rounds and part of a 13th, 1704 tests passed, 2 failed, both CF-3 ([seed-runs.md](seed-runs.md)) |
 
 **docs/writeup.md**, after "a decoder can be more tolerant than a standard":
 "So eight of them got a second judge. The Linux kernel read the infrared
