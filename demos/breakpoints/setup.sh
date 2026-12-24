@@ -1,5 +1,21 @@
 # Sourced by run.sh here, in demos/serial-break and in demos/usb-break: builds
 # the simulated board into $B and finds a kernel. Sets KERNEL and MODULES.
+# First it looks for what the demo needs, so that nothing fails half-way.
+lack() { echo "$(basename "$0"): $1" >&2; exit 2; }
+if [ "${KERNEL:-}" != none ]; then
+  for tool in "${QEMU:-qemu-system-x86_64}" busybox zstd verilator make "${GDB:-gdb}" "${PYTHON:-python3}"; do
+    command -v "$tool" > /dev/null || lack "$tool is not installed. On Ubuntu:
+  sudo apt install qemu-system-x86 busybox-static zstd verilator g++ make gdb python3-venv"
+  done
+  if ldd "$(command -v busybox)" 2>/dev/null | grep -q '=>'; then
+    lack "this busybox needs shared libraries, which the guest does not have. On Ubuntu:
+  sudo apt install busybox-static"
+  fi
+  "${PYTHON:-python3}" -c 'import sigrokdecode' 2>/dev/null || lack "${PYTHON:-python3} has no pysigrok, which judges the run:
+  python3 -m venv ~/chameleon-venv
+  ~/chameleon-venv/bin/pip install \$(grep ^pysigrok test/requirements.txt)
+  PYTHON=~/chameleon-venv/bin/python bash $0"
+fi
 HARNESS="${HARNESS:-$ROOT/demos/breakpoints/harness.cpp}"
 if [ ! -x "$B/obj/V$TOP" ] || [ -n "$(find "$HARNESS" "$ROOT/src/chameleon.v" -newer "$B/obj/V$TOP")" ]; then
   echo "build: verilating the chip"

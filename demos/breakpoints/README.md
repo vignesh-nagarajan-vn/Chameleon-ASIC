@@ -30,8 +30,17 @@ Run it:
 bash demos/breakpoints/run.sh
 ```
 
-It needs QEMU, GDB, BusyBox, zstd, cpio, Verilator, a C++ compiler and Python 3
-with `test/requirements.txt`. No root. It ends with `run.sh: PASS` or `FAIL`.
+It needs these packages once. The demo itself needs no root, and it says what is
+missing before it starts:
+
+```bash
+sudo apt install qemu-system-x86 busybox-static zstd verilator g++ make gdb python3-venv
+python3 -m venv ~/chameleon-venv
+~/chameleon-venv/bin/pip install $(grep ^pysigrok test/requirements.txt)
+```
+
+It ends with `run.sh: PASS` or `FAIL`. Put `PYTHON=~/chameleon-venv/bin/python` in front of
+`bash` if that environment is not active.
 It runs on Ubuntu 26.04. With the QEMU 8.2 of Ubuntu 24.04 the guest hangs after
 its first transfer.
 
