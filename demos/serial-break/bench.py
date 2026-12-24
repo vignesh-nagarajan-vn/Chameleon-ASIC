@@ -168,11 +168,14 @@ class Line(Board):
         busy = moved or a != '-' or b != '-' or left_a != '0' or left_b != '0' or waiting
         return moved, waiting, busy
 
-    def stopped(self):
-        """Let everything that A still sends arrive, up to a full ring."""
+    async def stopped(self):
+        """Let everything that A still sends arrive, up to a full ring. GDB's
+        condition looks at the next byte, and a busy computer runs A slowly, so
+        this takes real time and not only simulated time."""
         clock, still = self.clock, 0
         while still < 3:
             self.call('i %d' % BYTE)
+            await asyncio.sleep(0.02)
             still = 0 if self.poll()[0] else still + 1
         _, waiting, _ = self.poll()
         key = self.read(self.program.labels['key'])[0]
@@ -187,7 +190,7 @@ class Line(Board):
             self.call('i 2000')
             _, _, busy = self.poll()
             if self.irq and not self.pending:
-                self.stopped()
+                await self.stopped()
             self.quiet = 0 if busy and not self.pending else self.quiet + 1
             await asyncio.sleep(0.001 if self.pending else 0)
 

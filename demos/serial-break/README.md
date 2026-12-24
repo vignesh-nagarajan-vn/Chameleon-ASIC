@@ -71,6 +71,10 @@ the server guest. Nothing outside the two guests is touched.
 The laptop first types `readlink -f /data`, which also starts with an r. The
 chip stops there too. GDB sees that no m follows and continues without a word.
 
+GDB can only look at letters that have arrived. After a stop the bench waits
+until nothing new has come for 60 ms. Somebody who types one letter a second
+would get past this condition. Then stop on the r alone, and use `stepi`.
+
 ## Why the stop is legal
 
 A serial line may rest between two bytes for any time, so the server only sees

@@ -151,7 +151,9 @@ write 0x500020  0x32   50
 ```
 
 With `ADAPTER=parport` the scene also passes when Linux makes every edge of the
-bus itself.
+bus itself. That driver waits one second for a held clock, so do not type the
+commands by hand there. On a busy machine even the script can take too long, and
+the run fails.
 
 The writer had just read the temperature, and had filled the log up to `0x1f`.
 It is the log. Then `continue` goes forward to the read that is still waiting on
