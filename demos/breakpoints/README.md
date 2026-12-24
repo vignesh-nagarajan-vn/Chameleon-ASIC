@@ -139,6 +139,9 @@ read  0x480001  0x00    0
 write 0x500020  0x32   50
 ```
 
+With `ADAPTER=parport` the scene also passes when Linux makes every edge of the
+bus itself.
+
 The writer had just read the temperature, and had filled the log up to `0x1f`.
 It is the log. Then `continue` goes forward to the read that is still waiting on
 the wire. GDB gives Linux the right value, and the bus goes on.
