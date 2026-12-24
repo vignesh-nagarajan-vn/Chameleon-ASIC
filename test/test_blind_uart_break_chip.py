@@ -119,9 +119,9 @@ class CocotbWorld:
 
     async def watch(self):
         while True:
-            out = int(self.dut.uo_out.value)
-            self.dout.put(self.now(), out & 1)
-            self.cts.put(self.now(), out >> 1 & 1)
+            out = self.dut.uo_out.value     # MISO can be X: memory not yet written
+            self.dout.put(self.now(), int(out[0]))
+            self.cts.put(self.now(), int(out[1]))
             await ValueChange(self.dut.uo_out)
 
     def now(self):
@@ -139,7 +139,7 @@ class CocotbWorld:
         self.spi._pin(k, level)
 
     def irq(self):
-        return int(self.dut.uo_out.value) >> 6 & 1
+        return int(self.dut.uo_out.value[6])
 
     async def write(self, addr, words):
         await self.spi.write(addr, words)
@@ -284,7 +284,7 @@ class Session:
         while not self.w.irq():
             assert self.w.now() < end, (
                 f'no stop, expected before byte {self.next_stop()}, receiver has {len(self.got())}')
-            await self.w.sleep(self.bit / 16)
+            await self.w.sleep(min(self.bit / 16, 1_000_000))
 
     def got(self, error=0.0):
         return receive(self.w.dout, self.bit / (1 + error), self.w.now(), self.t0)
@@ -488,7 +488,7 @@ async def glitches(w, rng):
             await s.sender.idle(rng.choice((0.75 - width, 1, 1.3, 2, 9)))
             s.content.append(rng.choice((0, 255, rng.randrange(256))))
             await s.sender.byte(s.content[-1])
-        await s.sender.idle(rng.choice((0.02, 0.5, 1, 11)))
+        await s.sender.idle(rng.choice((0.02, 0.5, 1, 11)) + (0 if k % 3 else 1))
     await s.drained()
     s.check_wire()
 
@@ -552,18 +552,18 @@ async def pairs(w, rng):
     right after a resume."""
     s = Session(w, rng, 460_800)
     await s.begin([('pair', 10, 0x72), ('pair', 0x72, 0x72), ('value', 0x40), ('pair', 0, 0)])
-    s.content = [0x72, 0x72, 0x72, 10, 0x72, 0x72, 0x31, 0x72, 0x40, 0x72, 0x40, 0x40, 10, 10,
+    s.content = [0x20, 0x72, 0x72, 0x72, 10, 0x72, 0x72, 0x31, 0x72, 0x40, 0x72, 0x40, 0x40, 10, 10,
                  0x72, 0, 0, 0, 1, 0, 0x72, 10, 0x40, 0x72, 0x20, 0x21]
     w.start(s.sender.send(list(s.content)))
-    edits = {8: 10,             # 0x40 -> 10: the 0x72 after it now follows a 10
-             1: 0x33}           # the 0x72 after it no longer follows a 0x72
+    edits = {9: 10,             # 0x40 -> 10: the 0x72 after it now follows a 10
+             2: 0x33}           # the 0x72 after it no longer follows a 0x72
     while s.next_stop() is not None:
         i, where = await s.at_stop()
         if i in edits:
             await s.edit(where, 0, edits[i])
         await s.resume()
     await s.drained()
-    assert 9 in s.stops and 2 not in s.stops
+    assert 10 in s.stops and 3 not in s.stops
 
 
 async def first_pair(w, rng, before):
@@ -689,20 +689,54 @@ async def limit_bare(w, rng, count):
     s = Session(w, rng, 460_800, 0.02, extra=None)
     await s.begin([('value', 0xF1)])
     lead = [rng.randrange(0xF0) for _ in range(rng.randrange(0, 5))]
-    sent = lead + [0xF1] + [rng.randrange(0xF0) for _ in range(count - 1)]
-    s.content = list(sent)
-    await s.sender.send(sent)
-    await s.at_stop() if count < 64 else await s.at_stop(look=False)
+    s.content = lead + [0xF1] + [rng.randrange(0xF0) for _ in range(count - 1)]
+    await s.sender.send(list(s.content))
+    await s.at_stop()
     await w.sleep(5 * s.bit)
     _, _, data = await s.queue()
-    w.note(f'{count} sent into the stop, {len(data)} wait')
-    if count >= 64:
-        assert data == sent[len(lead):][:63], 'the ring does not keep the first 63 bytes'
-        s.content = lead + data
+    assert len(data) == count, f'{len(data)} wait'
     await s.resume()
     await w.sleep(700 * s.bit)
     s.content += [1, 2, 3]
     await s.sender.send([1, 2, 3])
+    await s.drained()
+
+
+async def overflow(w, rng, count):
+    """More than 63 bytes in a stop without flow control. The README says that
+    bytes are lost. What comes must be good frames, in order, and the traffic
+    after it must be right. The log says how much is left."""
+    s = Session(w, rng, 460_800, 0.0, extra=None)
+    await s.begin([('value', 0xF1)])
+    s.content = [0xF1] + [k + 1 for k in range(count - 1)]
+    await s.sender.send(list(s.content))
+    await s.at_stop(look=False)
+    await w.sleep(5 * s.bit)
+    _, _, data = await s.queue()
+    await s.resume()
+    await w.sleep(750 * s.bit)
+    left = [g[1] for g in s.got()]
+    w.note(f'{count} came into the stop, the queue said {len(data)}, {len(left)} left the chip')
+    rest = iter(s.content)
+    assert all(b in rest for b in left), f'{left} is not a part of what was sent'
+    s.content = left + [1, 2, 3]
+    await s.sender.send([1, 2, 3])
+    await s.drained()
+
+
+async def full_ring_race(w, rng):
+    """63 bytes wait and one more is on its way when the host resumes. The
+    byte at the stop leaves the ring before the new one needs its place."""
+    s = Session(w, rng, 460_800, 0.0, extra=None)
+    await s.begin([('value', 0xF1)])
+    s.content = [0xF1] + [rng.randrange(0xF0) for _ in range(63)]
+    await s.sender.send(s.content[:63])
+    await s.at_stop()
+    wait = 11 * s.bit * rng.random()
+    w.start(s.sender.send(s.content[63:]))
+    task = w.now() + wait - 2 * 56 * 12 * CLOCK_PS      # the writes of a resume
+    await w.sleep(max(0, task - w.now()))
+    await s.resume()
     await s.drained()
 
 
@@ -775,6 +809,26 @@ async def slow_baud(w, rng, baud, count):
     await s.drained()
 
 
+async def slot_noise(w, rng, baud, count):
+    """All slots change all the time between breakpoints that no byte of the
+    traffic matches. No stop may come from a half-written slot, and one
+    breakpoint that is set all the time must work."""
+    s = Session(w, rng, baud, 0.0)
+    keep = rng.randrange(4)
+    slots = [None] * 4
+    slots[keep] = ('value', 0x77)
+    await s.begin(slots)
+    s.content = [rng.choice((0, 0, 1, 0x20, 10, 255)) for _ in range(count - 2)] + [0x77, 0]
+    w.start(s.sender.send(list(s.content)))
+    while not w.irq():
+        slot = rng.choice([k for k in range(4) if k != keep])
+        v = rng.choice((0x90, 0x91))
+        await s.set(slot, rng.choice((None, ('value', v), ('pair', v, 0), ('pair', 0, v))))
+    await s.at_stop()
+    await s.resume()
+    await s.drained()
+
+
 async def fuzz(w, rng, count=70, baud=460_800):
     """Any mixture: slots, edits, gaps, RTS and the host's delays. Every byte
     and every stop is predicted."""
@@ -787,8 +841,8 @@ async def fuzz(w, rng, count=70, baud=460_800):
     s = Session(w, rng, baud, rng.uniform(-0.02, 0.02), extra=rng.choice((0, 1, 16)))
     await s.begin([what() for _ in range(4)])
     s.content = [pick() if rng.random() < 0.8 else rng.randrange(256) for _ in range(count)]
-    if any(x and x[0] == 'pair' and x[1:] == (0, s.content[0]) for x in s.slots):
-        s.content[0] ^= 0x55        # first_pair_zero has this case
+    if any(x and x[0] == 'pair' and x[1:] in ((0, s.content[0]), (10, s.content[0])) for x in s.slots):
+        s.content[0] ^= 0x55        # first_pair has this case
     rest = rng.choice((0, 1, 30))
     w.start(s.sender.send(list(s.content), lambda: rng.choice((0, 0, rng.random(), rest))))
     rts = rng.random() < 0.5
@@ -844,6 +898,7 @@ SCENARIOS = {
     'pairs': (pairs, ()),
     'first_pair': (first_pair, (0x33,)),
     'first_pair_zero': (first_pair, (0,)),
+    'first_pair_newline': (first_pair, (10,)),
     'edit_to_match': (edit_to_match, ()),
     'set_in_traffic': (set_in_traffic, ()),
     'every_byte': (every, ()),
@@ -852,11 +907,15 @@ SCENARIOS = {
     'limit_flow_16': (limit_flow, (16,)),
     'limit_bare_62': (limit_bare, (62,)),
     'limit_bare_63': (limit_bare, (63,)),
-    'limit_bare_64': (limit_bare, (64,)),
+    'full_ring_race': (full_ring_race, ()),
+    'overflow_64': (overflow, (64,)),
+    'overflow_70': (overflow, (70,)),
     'rts_random': (rts_random, (False,)),
     'rts_random_stops': (rts_random, (True,)),
     'rts_long': (rts_long, ()),
     'slow_baud': (slow_baud, (9600, 2)),
+    'slot_noise': (slot_noise, (460_800, 60)),
+    'slot_noise_9600': (slot_noise, (9600, 3)),
     'fuzz': (fuzz, ()),
 }
 
@@ -972,6 +1031,11 @@ async def chip_blind_uart_break_first_pair_zero(dut):
 
 
 @cocotb.test(timeout_time=30, timeout_unit='ms')
+async def chip_blind_uart_break_first_pair_newline(dut):
+    await play(dut, 'first_pair_newline')
+
+
+@cocotb.test(timeout_time=30, timeout_unit='ms')
 async def chip_blind_uart_break_edit_to_match(dut):
     await play(dut, 'edit_to_match')
 
@@ -1012,8 +1076,18 @@ async def chip_blind_uart_break_limit_bare_63(dut):
 
 
 @cocotb.test(timeout_time=30, timeout_unit='ms')
-async def chip_blind_uart_break_limit_bare_64(dut):
-    await play(dut, 'limit_bare_64')
+async def chip_blind_uart_break_full_ring_race(dut):
+    await play(dut, 'full_ring_race')
+
+
+@cocotb.test(timeout_time=30, timeout_unit='ms')
+async def chip_blind_uart_break_overflow_64(dut):
+    await play(dut, 'overflow_64')
+
+
+@cocotb.test(timeout_time=30, timeout_unit='ms')
+async def chip_blind_uart_break_overflow_70(dut):
+    await play(dut, 'overflow_70')
 
 
 @cocotb.test(timeout_time=30, timeout_unit='ms')
@@ -1034,6 +1108,16 @@ async def chip_blind_uart_break_rts_long(dut):
 @cocotb.test(timeout_time=30, timeout_unit='ms')
 async def chip_blind_uart_break_slow_baud(dut):
     await play(dut, 'slow_baud')
+
+
+@cocotb.test(timeout_time=30, timeout_unit='ms')
+async def chip_blind_uart_break_slot_noise(dut):
+    await play(dut, 'slot_noise')
+
+
+@cocotb.test(timeout_time=30, timeout_unit='ms')
+async def chip_blind_uart_break_slot_noise_9600(dut):
+    await play(dut, 'slot_noise_9600')
 
 
 @cocotb.test(timeout_time=30, timeout_unit='ms')
