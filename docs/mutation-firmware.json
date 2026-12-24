@@ -4066,6 +4066,42 @@
   "m277": [
    "no effect",
    "After a reset the target looks for the next address one tick (67 ns) later, before the first clock"
+  ],
+  "m032": [
+   "hole in the tests",
+   "The space before a signal code was 1/24 unit too short. The README says that the lengths are exact"
+  ],
+  "m102": [
+   "hole in the tests",
+   "After a framing error a low of 56 us counted as a break. DMX512 asks for 88 us"
+  ],
+  "m019": [
+   "no effect",
+   "The program goes on one place earlier, where it waits for the gap after the sync pulse. That gap is there, so it reads the same words"
+  ],
+  "m057": [
+   "no effect",
+   "One tick (67 ns) more of the half clock period before A0. It matters only above the clock rate the README gives"
+  ],
+  "m181": [
+   "no effect",
+   "One tick (4 ms) later the second word of a report about a line that stayed high"
+  ],
+  "m210": [
+   "no effect",
+   "The longest low bit in the preamble is 1/16 of a data bit shorter. The nominal length is far from the limit"
+  ],
+  "m212": [
+   "no effect",
+   "One tick later in the report of a lost frame"
+  ],
+  "m221": [
+   "no effect",
+   "One tick more with CLK low between two bytes. The card has no longest time"
+  ],
+  "m255": [
+   "no effect",
+   "One tick (67 ns) later the word to the host, in the gap after a packet"
   ]
  }
 }
