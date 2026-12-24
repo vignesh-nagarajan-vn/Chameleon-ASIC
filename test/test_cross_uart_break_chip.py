@@ -23,9 +23,9 @@ import os
 
 import cocotb
 
-from chameleon import asm, host, serialbreak
-from test import reset
+from test import reset              # first: it puts tools/ on the path
 from blind_bench import ROOT, Bench, in_code, out, rng, ui
+from chameleon import asm, host, serialbreak
 
 RX, TX = 0, 1                       # engines
 FROM_SENDER, RTS = ui(0), ui(1)     # RTS of the receiver, low = go

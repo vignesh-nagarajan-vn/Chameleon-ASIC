@@ -18,6 +18,17 @@ export const el = (name, attrs, parent, text) => {
   return parent.appendChild(node);
 };
 
+// The names of the lines stay at the left edge when a narrow screen scrolls.
+export function pin(svg, labels) {
+  const pane = svg.parentElement;
+  const move = () => {
+    const units = svg.viewBox.baseVal.width / svg.clientWidth || 1;
+    labels.setAttribute('transform', `translate(${pane.scrollLeft * units} 0)`);
+  };
+  pane.onscroll = move;
+  move();
+}
+
 // Bytes and START clocks on one bus. Bit 0 of a sample is SCL, bit 1 SDA.
 export function decode(run, shift) {
   const bytes = [], starts = [];
@@ -82,10 +93,8 @@ function draw(svg, view, names = ['Linux', 'Sensor']) {
   const values = [];
   const edited = i => i && view.linux[i]?.value !== view.sensor[i]?.value && view.linux[i];
   for (const [name, shift, top, bytes] of [[names[0], 0, 26, view.linux], [names[1], 2, 154, view.sensor]]) {
-    el('text', {x: 0, y: top + 42, class: name.length > 6 ? 'side long' : 'side'}, svg, name);
     for (const [k, wire] of ['SCL', 'SDA'].entries()) {
       const y = top + 40 * k, level = lines => y + 24 * (1 - (lines >> shift + k & 1));
-      el('text', {x: LEFT - 10, y: y + 17, 'text-anchor': 'end', class: 'wire'}, svg, wire);
       let last = level(view.points[0].lines), path = `M${LEFT} ${last}`;
       for (const p of view.points) {
         const next = level(p.lines);
@@ -104,6 +113,14 @@ function draw(svg, view, names = ['Linux', 'Sensor']) {
       values.push({node, x: b.x + (b.end - b.x) * (i && shift ? .25 : 1)});
     });
   }
+  const labels = el('g', {class: 'labels'}, svg);
+  el('rect', {x: 0, y: 0, width: LEFT - 4, height: 292}, labels);
+  for (const [name, top] of [[names[0], 26], [names[1], 154]]) {
+    el('text', {x: 0, y: top + 42, class: name.length > 6 ? 'side long' : 'side'}, labels, name);
+    for (const [k, wire] of ['SCL', 'SDA'].entries())
+      el('text', {x: LEFT - 10, y: top + 40 * k + 17, 'text-anchor': 'end', class: 'wire'}, labels, wire);
+  }
+  pin(svg, labels);
   const head = el('line', {x1: LEFT, x2: LEFT, y1: 8, y2: 260, class: 'head'}, svg);
   return x => {
     window_.setAttribute('width', x);

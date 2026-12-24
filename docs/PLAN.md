@@ -940,6 +940,13 @@ What Claude Code cannot do: test real silicon or physical boards, make the judgm
 
 ## 16. Status
 
+**The I2C and serial breakpoints have a second reader, 2026-12-23, evening.** No change to `hw/` or `src/`.
+
+- **30 blind tests found four faults, and a fifth turned up during the fixes** (FV-32 to FV-36, [findings](firmware-verification.md)). All are fixed. `i2c_break` now has 218 words, `uart_break` 98.
+- **Claims corrected.** The proof of the chip outside the core has two exceptions, the classes of the 130 decoders were assigned by an AI session, and one change alone made the layout route. The write-up, README and [verification.md](verification.md) now say so.
+- **The write-up explains the architecture right after the breakpoints.**
+- **Open.** A gate-level run of the two changed programs, a second reader for `usb_break`, and the owner's items.
+
 **Breakpoints in a USB cable, new README, 2026-12-23, afternoon.** No change to `hw/` or `src/`.
 
 - **USB breakpoints work (D-47, provisional).** `programs/usb_break` (440 words, three engines, both lanes), six chip tests, host helpers, `demos/usb-break` with Linux and stock GDB, and a job in the `demos` workflow. All 13 checks of the judge pass. The keyboard is QEMU's own, in a second QEMU, and Linux finds it behind the chip.

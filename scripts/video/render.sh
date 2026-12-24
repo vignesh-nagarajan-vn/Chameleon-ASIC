@@ -36,7 +36,6 @@ scale=1100:-1:flags=lanczos,split[a][b];[a]palettegen=max_colors=32[p];[b][p]pal
     pages)
       local docs=https://github.com/vignesh-nagarajan-vn/Chameleon-ASIC/blob/main/docs
       node scripts/video/page.cjs $docs/ai-log.md "$out/page-ailog.webm" 20 V-36 V-42
-      node scripts/video/page.cjs $docs/prereg.md "$out/page-prereg.webm" 12 SHA-256
       node scripts/video/page.cjs $docs/evidence.md "$out/page-evidence.webm" 12 'Does not check' ;;
     die) python3 scripts/render_gds.py "${GDS:?set GDS to a .gds file}" "$out/die.png" "${LYP:-}" 3840 ;;
     figures)

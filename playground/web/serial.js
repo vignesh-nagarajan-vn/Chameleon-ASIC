@@ -1,7 +1,7 @@
 // A command on a serial line, stopped in the chip that runs in this page
 // (serial.mjs). Every edge comes from the chip's pins, every letter is decoded
 // from the edges, and only the length of the rest is cut short.
-import {el, LEFT, RIGHT, WIDTH} from './hero.js';
+import {el, LEFT, pin, RIGHT, WIDTH} from './hero.js';
 import {letters} from './serial.mjs';
 
 const $ = id => document.getElementById(id);
@@ -33,7 +33,6 @@ function draw(svg, run, bit, length) {
   const stop = done ? RIGHT : at.again, shown = [];
   for (const [name, top, edges, text, other] of [['Laptop', 24, run.sent, at.sent, at.got],
                                                  ['Server', 114, run.got, at.got, at.sent]]) {
-    el('text', {x: 0, y: top + 19, class: 'side'}, svg, name);
     let path = `M${LEFT} ${top}`;
     for (const [clock, level] of edges.slice(1)) path += `H${at.x(clock).toFixed(1)}V${top + 26 * (1 - level)}`;
     path += `H${stop.toFixed(1)}`;
@@ -48,6 +47,11 @@ function draw(svg, run, bit, length) {
       shown.push({node, x: at.x(l.to - 1) - .5});
     });
   }
+  const labels = el('g', {class: 'labels'}, svg);
+  el('rect', {x: 0, y: 0, width: LEFT - 4, height: 214}, labels);
+  for (const [name, top] of [['Laptop', 24], ['Server', 114]])
+    el('text', {x: 0, y: top + 19, class: 'side'}, labels, name);
+  pin(svg, labels);
   return {at, stop, to(x) {
     clip.setAttribute('width', x);
     shade.classList.toggle('on', x >= at.rest);

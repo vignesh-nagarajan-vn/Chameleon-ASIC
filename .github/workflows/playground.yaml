@@ -13,6 +13,8 @@ on:
       - 'programs/**'
       - 'tools/chameleon/**'
       - 'docs/images/**'
+      - 'docs/prereg/**'
+      - 'docs/prereg.md'
       - '.github/workflows/playground.yaml'
   workflow_dispatch:
 

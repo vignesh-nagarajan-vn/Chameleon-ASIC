@@ -54,6 +54,13 @@ their first start bit.
 ones a few tenths, because the browser compiles the chip's code while it
 runs. The live breakpoint has reached 300,000 clocks per second in Node.
 
+## 37 protocols I did not pick
+
+[exam.js](web/exam.js) replays how the rules cut 130 decoders down to 37, and
+how those passed. `site.py` writes the names, classes and order from
+`docs/prereg/list.txt` and the results from `docs/prereg.md` into the page. It
+stops if the hash is not the published one or if a protocol has not passed.
+
 ## Stop it yourself
 
 The top of the page plays a recorded transfer of

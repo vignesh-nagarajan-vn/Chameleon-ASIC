@@ -21,13 +21,13 @@ Everything here is simulation. A chip test runs the generated Verilog with the S
 | 10BASE-T Ethernet | TX and RX at 10 Mbit/s, both at once; link pulses sent and counted | `eth10_tx` (57, including the 17-word frame), `eth10_rx` (69) | zlib's CRC-32 on the FCS and scapy on the frame, decoded from the pins by a Manchester decoder written from IEEE 802.3; 802.3 pulse timing. Receive: a sender model with its own clock and edge jitter | After the freeze |
 | ARP and ping over 10BASE-T | Answers requests on its own, up to 1,500-byte packets | `ping_answer` (165), `ping_send` (52) | The Linux network stack and `ping`; scapy recomputes each checksum | After the second freeze |
 | Capture and replay | 8 pins in, 8 pins out | `capture` (12), `replay` (14) | sigrok `uart` reads the original line, the stored samples and the replay identically | v1.4 |
-| I2C breakpoints | Sits between a controller and its devices; stops on a byte, shows it, changes it | `i2c_break` (196) | sigrok `i2c` on both sides of the chip; the Linux `lm75` and `at24` drivers and GDB | After the second freeze |
-| Serial breakpoints | Sits in a serial line with flow control; stops before a byte, shows the bytes queued behind it, changes them | `uart_break` (97, plus a ring of 64) | sigrok `uart` on both sides of the chip; two Linux machines and GDB | After the second freeze |
+| I2C breakpoints | Sits between a controller and its devices; stops on a byte, shows it, changes it | `i2c_break` (218) | sigrok `i2c` on both sides of the chip; the Linux `lm75` and `at24` drivers and GDB | After the second freeze |
+| Serial breakpoints | Sits in a serial line with flow control; stops before a byte, shows the bytes queued behind it, changes them | `uart_break` (98, plus a ring of 64) | sigrok `uart` on both sides of the chip; two Linux machines and GDB | After the second freeze |
 | USB breakpoints | Sits in a low-speed cable, as a device to the computer and a host to the device; holds a report, shows it, changes it | `usb_break` (440 in three programs) | sigrok `usb_packet` on both cables; Linux's USB and HID drivers and GDB | After the second freeze |
 
 The programs are short because the lanes and the ALU do most of the work.
 
-![Program size per protocol, in words, as assembled from the committed programs. The USB HID keyboard used by the Linux demo includes its descriptor tables.](images/programs.svg)
+![Program size per protocol, in words, as assembled from the committed programs, with the breakpoint programs at the top. The USB HID keyboard used by the Linux demo includes its descriptor tables.](images/programs.svg)
 
 **Several at once.** One chip test runs four protocols on four engines and both lanes at the same time: USB transmit on lane 0, UART transmit from an engine, UART receive on lane 1, and WS2812 on a fourth pin ([test_concurrent_chip.py](../test/test_concurrent_chip.py)). Each line is decoded separately.
 

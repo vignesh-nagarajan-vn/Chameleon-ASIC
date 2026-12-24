@@ -144,9 +144,9 @@ footer{padding:22px 0 40px;gap:6px}
 .screen i{font-style:normal;color:var(--muted)}
 #answer{font-size:40px;line-height:1.4;min-height:56px;color:var(--hit);font-weight:600}
 .screens small{margin:0}
-#line,#key{margin-top:72px}
-#line h2.big,#key h2.big{font-size:clamp(26px,3.4vw,40px);font-weight:600;letter-spacing:-.03em;line-height:1.1}
-#line>p,#key>p{max-width:700px;font-size:17px;margin-top:14px}
+#line,#key,#exam{margin-top:72px;scroll-margin-top:12px}
+h2.big{font-size:clamp(26px,3.4vw,40px);font-weight:600;letter-spacing:-.03em;line-height:1.1}
+#line>p,#key>p,#exam>p{max-width:700px;font-size:17px;margin-top:14px}
 #line .stagehead{height:auto;min-height:56px;flex-wrap:wrap;gap:8px 16px;padding:10px 0}
 #line .stage{margin-top:26px}
 #line .edit input{width:min(100%,21ch)}
@@ -155,7 +155,7 @@ footer{padding:22px 0 40px;gap:6px}
 .wires svg .letter.space{fill:#aeb4bc}
 #got{font-size:30px;line-height:1.4;min-height:44px;color:var(--hit);font-weight:600}
 #line #typed{color:var(--ink);border-color:var(--ink);width:19ch}
-#line>.note,#key>.note{font-size:14px;max-width:none}
+#line>.note,#key>.note,#exam>.note{font-size:14px;max-width:none}
 @media(max-width:930px){
  .wrap{padding:0 20px}.bench{grid-template-columns:255px minmax(0,1fr);gap:14px}
  fieldset{padding:16px}.toolbar,.frames{padding:12px 14px;gap:9px}
@@ -168,7 +168,7 @@ footer{padding:22px 0 40px;gap:6px}
  .screen{height:auto;min-height:60px;font-size:12px}.screens>div:first-child .screen{min-height:240px}
  .opts input{grid-column:1/-1}
  .bench{grid-template-columns:1fr}.intro{margin:22px 0 18px;gap:10px}
- .links{gap:12px}.links a:is(:first-child,:nth-child(4)){display:none}.source .toolbar span{display:none}
+ .links{gap:12px}.links a:is(:first-child,:nth-child(5)){display:none}.source .toolbar span{display:none}
  fieldset{display:grid;grid-template-columns:1fr 1fr;gap:7px 14px}
  label{margin:5px 0 0}.inputrow,label:first-child,small,.run{grid-column:1/-1}
  small{margin:0}#baud{grid-area:5/1}#pin{grid-area:5/2}.run{margin-top:9px}
@@ -180,3 +180,18 @@ footer{padding:22px 0 40px;gap:6px}
 }
 @media(max-width:405px){.analyzer h2 svg,#window{display:none}.toolbar{gap:4px;padding:10px}.modes button{padding:0 6px}}
 .record{display:block;width:100%;height:auto;margin-top:28px;border-top:1px solid var(--ink);border-bottom:1px solid var(--ink)}
+.hero>.over{display:inline-block;margin-bottom:14px;text-underline-offset:3px}
+.hero>.over:hover{color:var(--hit)}
+.names{list-style:none;margin:0;padding:18px 0;border-top:1px solid var(--line);display:grid;grid-template-columns:repeat(auto-fill,minmax(148px,1fr));gap:1px 10px;font:13px/1.75 var(--mono)}
+.names li{color:#6b737c;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;transition:color .3s}
+.names a{color:var(--ink);font-weight:600;text-decoration:none;display:block;overflow:hidden;text-overflow:ellipsis}
+.names a:before{content:"";display:inline-block;width:8px;height:8px;margin-right:7px;background:var(--hit);border:1px solid var(--hit);transition:background .15s}
+.names a:hover,.names a:focus-visible{color:var(--hit);text-decoration:underline}
+.names .in,.names .in a{color:var(--ink);font-weight:400}
+.names .now{color:var(--hit);text-decoration:line-through}
+.names .in a:before{display:none}
+.names .open a:before{background:white}
+#examplay[hidden]{display:none}
+#exam .examline{font:14px/1.5 var(--mono);color:var(--ink);margin:0;padding:0 0 14px;max-width:none;min-height:56px}
+.wires .labels rect{fill:white}
+@media(max-width:760px){.names{grid-template-columns:repeat(auto-fill,minmax(112px,1fr));font-size:11px;gap:0 8px}#exam .examline{min-height:86px;font-size:12px}.links a:nth-child(2){display:none}}

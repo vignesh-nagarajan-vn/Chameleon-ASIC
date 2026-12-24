@@ -174,7 +174,23 @@ After the fixes, Linux enumerates the keyboard and reads its line as before. The
 
 **All second tests with a new seed.** On 2026-12-23 all 220 second tests ran again with another random seed. One failed, `cross_target_wide_fs`, and the fault was in the test: its bus model always sent the last bit of a run as 0. With an odd last word the program was right and the test was not. It is fixed, and passes with four seeds. A run of all 220 with one more seed passed.
 
-**Random traffic on a damaged cable.** `programs/usb_break` was written on 2026-12-23 and has no second reader yet. Its own author gave it [faults.py](../demos/usb-break/faults.py): random reports, breakpoints, edits and requests, with packets damaged in all four directions. The first runs found three faults, all fixed before the first commit:
+## Sixth Round: the Breakpoint Programs
+
+On 2026-12-23 a session on another machine tested `i2c_break` and `uart_break`. Its two test writers worked in copies of the repository without the first tests, the demos, the bus models and the git history. They committed 30 tests before anyone opened a program (`e34a7fb` and `2b32cbb`). The serial tests rest on UART data sheets, the I2C tests mostly on general knowledge, because NXP's specification could not be opened. For each test, its writer broke something once in a copy and saw it fail.
+
+| # | Program | What happened | Against | Test | State |
+|---|---|---|---|---|---|
+| FV-32 | `i2c_break` | A read that goes on without a pointer passed a breakpoint for a device that counts its registers up | The README, and the current address read of EEPROMs | `cross_i2c_break_linear_goes_on` | Fixed |
+| FV-33 | `i2c_break` | A register pointer sent to one device also counted for another one. A read stopped at a register it was not at | The README: one register of one device | `cross_i2c_break_other_pointer` | Fixed. The program keeps one pointer, so such a read now does not stop |
+| FV-34 | `i2c_break` | A read from register 0xFF on passed register 0x00 without a stop | A device with 256 registers goes on at 0 | `cross_i2c_break_linear_wrap` | Fixed |
+| FV-35 | `uart_break` | A low pulse of a quarter bit became a byte that nobody sent, and spoiled the bytes behind it | UART practice: a start bit is checked again half a bit later. FV-16 was the same fault | `cross_uart_break_glitch` | Fixed |
+| FV-36 | `i2c_break` | The count past 0xFF went into the device address. A read of device 0x50 stopped on a breakpoint for a write to 0x51 | The wrong device and the wrong direction | `cross_i2c_break_linear_next_device` | Fixed. Found in the program, after the blind tests |
+
+The recorded sessions of the demos do not change: they need a pointer in every read, and have one. `i2c_break` grew from 196 to 218 words and `uart_break` from 97 to 98.
+
+## Random Traffic on a Damaged Cable
+
+`programs/usb_break` was written on 2026-12-23 and has no second reader yet. Its own author gave it [faults.py](../demos/usb-break/faults.py): random reports, breakpoints, edits and requests, with packets damaged in all four directions. The first runs found three faults, all fixed before the first commit:
 
 - A breakpoint matched bytes that a short report did not have: its CRC, or what an earlier report had left there.
 - After a lost packet the chip asked the device for a report that the computer had not asked for, and gave it to the wrong endpoint.
@@ -187,7 +203,7 @@ The directed tests had passed with all three in place.
 - Both sessions are the same kind of model. They can still read a standard the same wrong way. FV-05 nearly was such a case.
 - RTL only. The new tests are skipped at gate level because of their length.
 - No jitter, noise or analog behavior beyond the pulses in FV-03, and no real devices.
-- Every program in `programs/` from before the opening of the sealed list and all 37 sealed ones have a second test. So does the firmware of the USB demo. The three breakpoint programs do not. The session that wrote `uart_break` gave that one and `i2c_break` a random test with a predictor. It passes with three seeds and fails on six programs damaged on purpose, one of them only in a directed test. That finds slips, but not a misread standard.
+- Every program in `programs/` from before the opening of the sealed list and all 37 sealed ones have a second test. So do the firmware of the USB demo and two of the three breakpoint programs. `usb_break` does not yet. The session that wrote `uart_break` also gave that one and `i2c_break` a random test with a predictor. It passes with three seeds and fails on six programs damaged on purpose, one of them only in a directed test. That finds slips, but not a misread standard.
 
 ## Run It
 

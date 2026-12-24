@@ -24,6 +24,9 @@ the spec:
 The proof says that both shells agree in every clock: on every pin, and on
 every command to the core. There are no assumptions about the host. It may
 send broken frames, toggle the clock at any speed, or reset the chip halfway.
+Two limits come with the blocks proved before: the exact bits on MISO are
+checked to 450 clocks, and the crossbar proof lets the input filters change
+only right after reset.
 
 **What it found.** Bug B-03. Eight reserved addresses should read 0 and read
 the status register instead. In Hardcaml, a `mux` with too few entries repeats

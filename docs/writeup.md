@@ -1,6 +1,6 @@
 # Chameleon: A Breakpoint on a Wire
 
-Linux reads a temperature sensor. The sensor sends 21 degrees. The bus stops in the middle of the transfer, GDB shows the byte, I change it to 91 and type `stepi`. Linux reports 91 degrees and logs no error.
+Linux reads a temperature sensor, and the sensor sends 21 degrees. In the middle of the transfer the bus stops. GDB shows me the byte, I change it to 91 and type `stepi`. Linux reports 91 degrees and logs no error.
 
 ```text
 (gdb) rwatch *(unsigned char *) 0x480000
@@ -13,7 +13,7 @@ Value = 21 '\025'
 
 ![The edited read on both sides of the chip: the sensor sends 21, both clocks stay low for 3.5 ms, and Linux receives 91](images/breakpoint.svg)
 
-GDB is the standard build, and it has no plugin. The kernel and its sensor driver are Ubuntu's own. Between the kernel and the sensor sits Chameleon, a chip I designed for this competition, running a 196-word program. Nothing in the hardware was made for this. Everything in this document is simulation: the chip's RTL, or its routed netlist. There is no silicon yet.
+GDB is the standard build, and it has no plugin. The kernel and its sensor driver are Ubuntu's own. Between the kernel and the sensor sits Chameleon, a chip I designed for this competition, running a 218-word program. Nothing in the hardware was made for this. Everything in this document is simulation: the chip's RTL, or its routed netlist. There is no silicon yet.
 
 Chameleon is a protocol emulator. Load a small program and its pins speak UART, I2C, USB, CAN or Ethernet. It is designed in Hardcaml for the Tiny Tapeout IHP SG13CMOS5L 130 nm shuttle, at the largest tile size (8x4) and 60 MHz. Three ideas hold it together.
 
@@ -33,26 +33,30 @@ python3 scripts/quickstart.py
 | A passing GDS and precheck | The `gds` workflow on GitHub; section 6 |
 | Architecture and ISA | [architecture.md](architecture.md), [isa.md](isa.md), [host-interface.md](host-interface.md) |
 | Toolchain and example programs | `tools/chameleon/` (assembler, model, host library), [programs/](../programs/) |
-| Tests and verification | `hw/test/`, `test/`, `tools/tests/`, `formal/`; section 4 |
-| Protocols added after the design | Section 2, and [protocols.md](protocols.md) |
-| Every number, with its source | [Claims and evidence](evidence.md), written by a script |
+| Tests and verification | `hw/test/`, `test/`, `tools/tests/`, `formal/`; section 5 |
+| Protocols added after the design | Section 3, and [protocols.md](protocols.md) |
+| The main claims, with their sources | [Claims and evidence](evidence.md), written by a script |
 | AI use | Section 8 and [ai-log.md](ai-log.md) |
 
 ## 1. Breakpoints for Wires
 
-A logic analyzer shows what happened on a bus. It cannot stop the bus, and it cannot change anything. A software debugger can do both, but only to software. I wanted the second kind of tool for wires.
+A logic analyzer shows what happened on a bus, but it cannot stop the bus or change anything. A software debugger can do both, but only to software. I wanted that kind of tool for wires.
 
-I2C makes it possible. A device that needs time may hold the clock line low, and the controller has to wait. So the chip goes between the two sides and passes every byte on. When a byte matches a breakpoint, it holds both clocks low. To the controller it looks like a slow device, and to the device like a slow controller. Nobody reports an error, and the byte waits while I think.
+I2C makes it possible. A device that needs time may hold the clock line low, and the controller has to wait. So the chip goes between the two sides and passes every byte on. When a byte matches a breakpoint, it holds both clocks low. To the controller it looks like a slow device, and to the device like a slow controller. Neither side reports an error, as long as the stop is shorter than the controller's own timeout. The stop above lasted 3.5 ms on the bus. Simulated time runs slower than real time while GDB waits, so on silicon the same pause at the keyboard would take seconds. Plain I2C sets no limit.
 
-**A breakpoint is code.** The program has four breakpoint slots of four instructions each. To set one, the host writes those instructions into the program memory while the bus runs. The chip has no breakpoint hardware, and did not need any.
+The chip has no breakpoint hardware. The program has four slots of four instructions each, and to set a breakpoint the host writes those instructions into the program memory while the bus runs.
 
-**GDB needs no plugin.** A bus becomes memory: address `0x480000` is device `0x48`, register 0, byte 0. A small server translates GDB's remote protocol to the chip's host port. The commands keep their meaning. `rwatch` stops on a read, `watch` on a write, `set var` changes the byte on the wire, and `stepi` runs the bus for one byte. Conditions work too, because GDB evaluates them.
+GDB sees the bus as memory, so it needs no plugin. Address `0x480000` is device `0x48`, register 0, byte 0. A small server translates GDB's remote protocol to the chip's host port. The commands keep their meaning. `rwatch` stops on a read, `watch` on a write, `set var` changes the byte on the wire, and `stepi` runs the bus for one byte. Conditions work too, because GDB evaluates them.
 
-**It works in both directions.** In the same session Linux writes `temp=21` to an EEPROM. GDB turns the 2 into a 9 on the way, and Linux reads back `temp=91`. sigrok decodes the wires on each side of the chip, and the two decodings differ in exactly the edited bytes. Without the two edits the same script fails, as it should.
+It also works in the other direction. In the same session Linux writes `temp=21` to an EEPROM. GDB turns the 2 into a 9 on the way, and Linux reads back `temp=91`. sigrok decodes the wires on each side of the chip, and the two decodings differ in exactly the edited bytes. Without the two edits the same script fails, as it should.
 
-**It also works with none of my models on the bus.** The sensor and the bus controller above are models I wrote, so a mistake in them could hide one in the chip. In a second run Linux toggles both lines itself, through its parallel port driver, and the device is a monitor on QEMU's graphics card. Linux asks the monitor for its name. GDB changes twelve letters and corrects the checksum, and Linux reads `GDB was here`.
+### With no model of mine on the bus
 
-**The next bus took a program, not a chip.** A serial line may rest between two bytes for as long as it likes. So a second program puts breakpoints there. A Linux laptop types `rm -rf /data` to a Linux server, and GDB stops the line before the first letter gets out of the chip:
+The sensor and the bus controller above are models from this project, so a mistake in them could hide one in the chip. In a second run Linux toggles both lines itself, through its parallel port driver, and the device is a monitor on QEMU's graphics card. Linux asks the monitor for its name. GDB changes twelve letters and corrects the checksum, and Linux reads `GDB was here`.
+
+### On a serial line
+
+A serial line may rest between two bytes for as long as it likes, so a second program puts breakpoints there. A Linux laptop types `rm -rf /data` to a Linux server, and GDB stops the line before the first letter gets out of the chip:
 
 ```text
 (gdb) x/s $pc
@@ -64,9 +68,9 @@ Two more letters, and the server runs `ls -rl /data`. The laptop gets a list of 
 
 ![The command on both sides of the chip: the laptop sends rm -rf /data, the line rests three times while GDB has it, and the server gets ls -rl /data](images/serial.svg)
 
-Both programs fit on the chip together. One test holds an I2C bus and a serial line at the same time and changes a byte on each.
+### In a USB cable
 
-**Then a USB cable.** USB has no line to hold. But a device with nothing to say answers NAK, and the computer asks again for as long as it takes. So a third program puts the chip between a keyboard and Linux: a USB device on one side and a USB host on the other, with one lane for each. It knows nothing about the keyboard, which is QEMU's and not mine. Linux finds the keyboard, not the chip. The keyboard types `rm -rf /data` at a Linux shell, and GDB has a breakpoint on the Enter key:
+USB has no line to hold, but a device with nothing to say answers NAK, and the computer asks again for as long as it takes. A third program uses that. It puts the chip between a keyboard and Linux: a USB device on one side and a USB host on the other, with one lane for each. It knows nothing about the keyboard, which is QEMU's and not mine. Linux finds the keyboard, not the chip. The keyboard types `rm -rf /data` at a Linux shell, and GDB has a breakpoint on the Enter key:
 
 ```text
 (gdb) rwatch *(char *) 0x28
@@ -76,39 +80,78 @@ Both programs fit on the chip together. One test holds an I2C bus and a serial l
 
 I make it Ctrl and C. Linux's screen shows `# rm -rf /data^C`, and the files are still there.
 
-**Where it ends.** The idea works where waiting is legal. It cannot stop CAN or Ethernet, which do not wait, and USB only at low speed. An I2C controller with its own timeout can give up at a breakpoint. SMBus allows that after 25 ms. The Linux driver of the second run waits one second. When I held the bus for longer, Linux asked again and my change was lost. Mostly it got the old byte. In some runs it got a wrong one, 3.5 degrees, and reported no error. A serial line needs flow control for a long stop.
+### Where it ends
+
+The idea works where waiting is legal. It cannot stop CAN or Ethernet, which do not wait, and USB only at low speed. An I2C controller with its own timeout can give up at a breakpoint. SMBus allows that after 25 ms. The Linux driver of the second run waits one second. When I held the bus for longer, Linux asked again and my change was lost. Mostly it got the old byte. In some runs it got a wrong one, 3.5 degrees, and reported no error. A serial line needs flow control for a long stop.
 
 All three programs were written after the hardware was frozen. The demos are in [demos/breakpoints](../demos/breakpoints/README.md), [demos/serial-break](../demos/serial-break/README.md) and [demos/usb-break](../demos/usb-break/README.md), [explainer 18](explainers/18-breakpoints-for-wires.md) tells how it works, and [bad wires](bad-wires.md) shows it on slow edges and noise.
 
-## 2. Protocols It Was Not Designed For
+## 2. The Architecture
 
-The first judging criterion is flexibility. It is easy to claim and hard to check, so I set it up to be checked.
+![Chameleon block diagram: host SPI interface, shared program SRAM, four engines on one pipeline, two lanes for bit-level work, and a crossbar to 19 pins](images/chameleon-block.svg)
 
-**First freeze.** On 2026-12-20 I froze the RTL. In the hours that followed, CAN, WS2812, JTAG, SWD, PS/2 and USB receive arrived as firmware. The hardware was reopened once, for loads, stores, a second CRC setting and two bug fixes, and frozen for good on 2026-12-22.
+The RP2040's PIO is the natural reference point: tiny state machines with exact timing. As a general protocol emulator it has three limits. It has no CRC unit and no bit stuffer, so at USB rates most of that work goes back to the CPU. There is no arithmetic. Waits have no timeout, so a stuck bus hangs the machine.
 
-**The sealed list.** A protocol picked after a freeze can still be picked because it is easy. So for the second round I did not pick. A script went through all 130 decoders in the sigrok catalogue and excluded each one only by rules written down in advance, such as "already built" or "too fast for the chip". 37 were left. I published only the SHA-256 hash of the list, then froze the hardware, then opened the list. Anyone can check it against the hash.
+Chameleon keeps small cycle-exact engines and changes three things.
+
+**Engines.** An engine has two registers with an ALU, waits with timeouts, event flags, and loads and stores. The breakpoint program lives on these: it compares, stores each byte, signals the host, and reads the byte back after the host has changed it.
+
+**Memory.** The four engines take turns, one instruction each every four clocks: 15 million instructions per second per engine. This is what makes the memory affordable. One SRAM macro holds 1,024 words. Four small memories would cost 0.06 mm² more, about 6% of the die, and hold each engine to 256 words. One memory cannot serve four independent engines in the same clock. Taking turns, it is read once per clock for a different engine each time. A load or store uses the engine's own fetch clock, so it never takes a cycle from another engine. The one memory holds code, lookup tables, USB descriptors, network packets and the breakpoints of section 1.
+
+**Lanes.** These do the work on every bit. Each of the two has a queue, a CRC of any width up to 32, a bit stuffer and destuffer, four line codes, clock recovery and a sync matcher. An engine claims a lane, sets it up and then deals in whole frames. CAN shows what that saves: a polynomial in a register, a stuffing rule of five equal bits, and 13 words of program to transmit.
+
+![Lane datapath: the TX chain (queue, CRC, stuffer, encoder, override) and the RX chain (DPLL, decoder, sync, destuffer, CRC) with presets A and B](images/lane.svg)
+
+<!-- interactive: lane-explorer -->
+
+A crossbar connects any engine or lane to any pin, with open drain, inversion and an input filter. The host loads programs and moves data over SPI. [protocols.md](protocols.md) shows the same UART written both ways, on an engine alone and through a lane, and [architecture.md](architecture.md) has the rest.
+
+## 3. Protocols It Was Not Designed For
+
+Flexibility is easy to claim and hard to check, so I set it up to be checked.
+
+On 2026-12-20 I froze the RTL. In the hours that followed, CAN, WS2812, JTAG, SWD, PS/2 and USB receive arrived as firmware. The lanes had been designed with CAN and USB in mind. The hardware was reopened once, for loads, stores, a second CRC setting and two bug fixes, and frozen for good on 2026-12-22.
+
+### The sealed list
+
+A protocol picked after a freeze can still be picked because it is easy. So for the second round I did not pick. An AI session put each of the 130 decoders in the sigrok catalogue into one class, by written rules such as "already built" or "too fast for the chip". 37 were left, and a script drew their order. I published the rules and the SHA-256 hash of the list together, then froze the hardware, then opened the list. It shows the class of all 130, so anyone can check each one, and the hash.
 
 <!-- interactive: sealed-list -->
 
 ![The sealed list: 37 of 37 protocols passed, in list order](images/sealed.svg)
 
-**37 of 37 passed, and then a second reader found 15 faults.** To pass, a protocol needs a program, a chip test at RTL and at gate level, a sigrok decode of the chip's pins, and a check that must fail. A script applies these rules and writes the table in [prereg.md](prereg.md). Later, other sessions tested all 37 again without opening the firmware. Their 143 tests found 15 faults that the pass rules had missed ([firmware-verification.md](firmware-verification.md), FV-12 to FV-26). In one, the receiver fell behind a sender whose clock was 1.8 % fast, and lost the frame after two bytes. The first test had only sent frames of two bytes. All 15 are fixed, and the changed programs were scored again.
+All 37 passed, and then a second reader found 15 faults in them. To pass, a protocol needs a program, a chip test at RTL and at gate level, a sigrok decode of the chip's pins, and a check that must fail. A script applies these rules and writes the table in [prereg.md](prereg.md). Later, other sessions tested all 37 again without opening the firmware. Their 143 tests found 15 faults that the pass rules had missed ([firmware-verification.md](firmware-verification.md), FV-12 to FV-26). In one, the receiver lost every frame longer than two bytes when the sender's clock was 1.8 % fast. The first test had only sent two. All 15 are fixed, and the changed programs were scored again.
 
 So "passed" means what the rules say and no more. The judge is a sigrok decoder, and a decoder can be more tolerant than a standard. Only 10 of the 37 were written with the standard or the maker's document open, 6 more from articles and extracts, and 21 from general knowledge. Many slow protocols were tested faster than their real rate.
 
-The list runs from infrared remotes and RFID tags to LIN, DALI, the SD card command line, HDMI-CEC and USB Power Delivery. Together their programs take 4,009 instruction words. The largest protocol takes 313 of the 1,024 words, the smallest 37.
+The list runs from infrared remotes and RFID tags to LIN, DALI, the SD card command line, HDMI-CEC and USB Power Delivery. Together their programs take 4,009 instruction words. The largest protocol takes 313 of the 1,024 words, the smallest 37. 35 of the 37 run on the engines alone.
 
-The protocols outside the list, with their roles, sizes, speeds and judges, are in [protocols.md](protocols.md). One chip test runs four of them at once, on four engines and both lanes.
+### The others
 
-### The Receiver That Could Not Exist
+These are the main protocols outside the list. The rate is the highest that still passes its chip test in simulation ([rates.md](rates.md)).
 
-An earlier page in this repository said that the chip cannot receive 10BASE-T Ethernet. The reasoning was sound. At 60 MHz the chip has three clocks for each half bit, and the lane's clock recovery needs four to follow a sender.
+| Protocol | Role | Words | Rate | Judge |
+|---|---|---|---|---|
+| UART | TX and RX, through a lane | 4 + 4 | 30 Mbit/s | sigrok |
+| SPI | Controller; target | 9; 22 | 5; 1.88 Mbit/s | sigrok |
+| I2C | Controller; target | 28; 85 | 1.67 MHz; 845 kHz | sigrok |
+| USB low speed | Keyboard with descriptors | 389 | 1.5 Mbit/s, the only one | Linux |
+| CAN 2.0B | Full node | 88 + 71 | 1 Mbit/s | sigrok, a CAN node model |
+| 10BASE-T | RX and TX with ping | 165 + 52 | 10 Mbit/s, the only one | Linux, scapy, zlib |
+| JTAG | Controller | 3 | 3.75 MHz | OpenOCD, GDB |
+| SWD | Controller | 92 | 3.75 MHz | sigrok |
 
-A register setting got around it. A lane has an idle length. After that much quiet, the next edge restarts its bit timer. Set to 0, every edge restarts the timer. For most line codes that would be useless. Manchester has an edge in every bit, so the timer never has time to drift. The chip then received 800 of 800 full-length frames from a sender whose clock is 100 ppm off, with every edge moved by 8 ns ([margin report](eth10-rx-margin.md)). The standard asks for 13.5 ns, so this is a working receiver and not a compliant one.
+The rest are in [protocols.md](protocols.md). One chip test runs four protocols at once, on four engines and both lanes.
 
-## 3. Judged by Software I Did Not Write
+### Receiving 10BASE-T
 
-The author's own tests share the author's mistakes. The best evidence is a real implementation at the other end that was never told about the chip. Section 1 has three such tests. There are three more, and all six run [on GitHub](https://github.com/vignesh-nagarajan-vn/Chameleon-ASIC/actions/workflows/demos.yaml) from a clean machine whenever the RTL, the firmware or the demos change.
+An earlier page in this repository said that the chip cannot receive 10BASE-T Ethernet. At 60 MHz it has three clocks for each half bit, and the lane's clock recovery needs four to follow a sender.
+
+A register setting got around it. After a set length of quiet, the next edge restarts a lane's bit timer. With the length at 0, every edge does. Manchester code has an edge in every bit, so the timer never has time to drift. The chip then received 800 of 800 full-length frames from a sender whose clock is 100 ppm off, with every edge moved by 8 ns ([margin report](eth10-rx-margin.md)). The standard asks for 13.5 ns, so this is a working receiver and not a compliant one.
+
+## 4. Judged by Software I Did Not Write
+
+The author's own tests share the author's mistakes. So the best evidence is a real implementation at the other end. Section 1 has three such tests. There are three more, and all six run [on GitHub](https://github.com/vignesh-nagarajan-vn/Chameleon-ASIC/actions/workflows/demos.yaml) from a clean machine whenever the RTL, the firmware or the demos change.
 
 ![Three of the end-to-end demos: Linux with QEMU and a usbredir bridge to the simulated chip, GDB with OpenOCD through Chameleon's JTAG to a Hazard3 RISC-V core, and the Linux network stack through a TAP device to the chip's 10BASE-T pins](images/judges.svg)
 
@@ -131,55 +174,33 @@ $ ping -c 2 192.168.0.3                    # nobody is there
 2 packets transmitted, 0 received, 100% packet loss
 ```
 
-The host loads two programs and then leaves the bus alone. One engine receives a frame into program memory and turns the request into its answer in place. Another sends it from the same buffer. The kernel checks every checksum.
+The host only loads the two programs. One engine turns the request into its answer in program memory, and another sends it from there. The kernel checks every checksum.
 
 Each demo has a bridge between the simulated pins and the outside program, and the bridges are mine. They move bits and edges. [The digital bench](bench.md) lists every part, who wrote it, and what a simulation cannot show. Below the system level, sigrok decodes the pins in most chip tests, and many tests include a corrupted frame that the decoder must reject.
 
-## 4. Agents That Check Each Other
+## 5. Agents That Check Each Other
 
-Whoever checks a design should not share the designer's mistakes. Two AI sessions with the same specification can still make the same one. So they are kept apart, and the outside judges stand behind both.
+One agent wrote the RTL. A second wrote the assembler, the golden model and the comparison from the specification alone. When the two disagree, neither side is quietly patched. The disagreement becomes a numbered ruling in [ai-log.md](ai-log.md), and the losing side changes. There are 53. Most were gaps in the text, and there the model often took the behavior measured on the RTL, so the comparison proves less in those places. Twice the RTL was wrong and was fixed.
 
-One agent wrote the RTL. A second wrote the assembler, the golden model and the comparison from the specification alone. When the two disagree, neither side is quietly patched. The disagreement becomes a numbered ruling in [ai-log.md](ai-log.md), and the losing side changes. There are more than fifty, and it has gone both ways.
+Each kind of check caught something that the others had let through.
 
-What I trust most is that each kind of check caught something that the others had let through.
+**B-02, found by the model.** A random run stopped at clock 1042. Reduced, it was two "send the checksum" commands in a row. The hardware sent a wrong value the second time. The bug had been in the design since version 1.3.
 
-**The model caught the RTL.** A random run stopped at clock 1042. Reduced, it was two "send the checksum" commands in a row. The hardware sent a wrong value the second time. The bug had been in the design since version 1.3 (B-02).
+**B-01, found by a protocol.** RTL and model agreed, and USB receive still lost one word per burst. The SPI port fetches its next word early, and for the FIFO that early fetch was a read. The comparison could not see it, because the host port is outside the compared block.
 
-**A protocol caught both.** RTL and model agreed, and USB receive still lost one word per burst. The SPI port fetches its next word early, and for the FIFO that early fetch was a read. The comparison could not see it, because the host port is outside the compared block (B-01).
+**B-03, found by a proof.** To see whether the tests would notice a fault, a script changed every operator in the host interface, one at a time. Some changes went unnoticed: a write to one register could also change another, and no test looked. So everything outside the engine core was compared with the specification by proof, for any host behavior and with no time limit. It has two exceptions: the exact bits on MISO are checked to 450 clocks, and the input filters are not changed after the start. The proof found that eight reserved addresses return a status register where the specification says 0. A chip test had read one of them, at a moment when that register happened to be 0. The bug is harmless and stays in the chip ([explainer 16](explainers/16-the-shell-proof.md)).
 
-**A proof caught what every test had passed.** To see whether the tests would notice a fault, a script changed every operator in the host interface, one at a time. Some changes went unnoticed: a write to one register could also change another, and no test looked. So everything outside the engine core was proved equal to the specification, for any input and for all time. The proof found that eight reserved addresses return a status register where the specification says 0. A chip test had read one of them, at a moment when that register happened to be 0. The bug is harmless. It stays in the chip and is written into the specification (B-03, [explainer 16](explainers/16-the-shell-proof.md)).
-
-**A second reader caught what Linux had accepted.** Another session got the protocol standards and the READMEs, but not the firmware or its tests. It wrote 69 tests of its own and found 11 faults in firmware that had passed everything. One had passed a real Linux kernel. The chip sent its ARP answer to the Ethernet address the request came from. The standard says to use the address written inside the request. On an ordinary host the two are the same, so ping worked (FV-05, [explainer 17](explainers/17-the-second-reader.md)). The USB keyboard, which Linux had also accepted, had five more. One of those was in its first test too: the test asked for the wrong answer.
+**FV-05, found by a second reader.** Another session got the READMEs, but not the firmware or its tests. It wrote 69 tests and found 11 faults in firmware that had passed everything. One had passed a real Linux kernel. The chip sent its ARP answer to the Ethernet address the request came from. The standard says to use the address written inside the request. On an ordinary host the two are the same, so ping worked ([explainer 17](explainers/17-the-second-reader.md)). The USB keyboard, which Linux had also accepted, had five more.
 
 | Check | Size |
 |---|---|
 | RTL against the model, every output on every clock | 30.7 million clocks in 48 runs (24 seeds, two levels), no mismatch; new seeds every night |
 | Formal | 45 tasks: 16 proofs for all time, 24 bounded checks, 5 covers |
-| Chip tests through the pins | About 470, reaching every line of the RTL. A second reader wrote about 220 of them |
-| Would the tests notice a fault? | All 527 operators outside the engine core changed: 522 caught by tests, and all 527 by the proof |
-| Routed netlist | Proved equal to the RTL; 115 of 115 chip tests, and 73 of 73 with slow-corner delays |
+| Chip tests through the pins | About 510, reaching every line of the RTL. Second readers wrote about 250 of them |
+| Would the tests notice a fault? | All 527 operators outside the engine core changed: 497 caught by the tests of that day, 522 with four new ones, and all 527 by the proof |
+| Routed netlist | Proved equal to the RTL; 115 of 115 chip tests, and 73 of 73 with slow-corner delays, without the longest tests |
 
 [verification.md](verification.md) has the layers one by one, the faults each one found, and what is not independent.
-
-## 5. The Architecture
-
-![Chameleon block diagram: host SPI interface, shared program SRAM, four engines on one pipeline, two lanes for bit-level work, and a crossbar to 19 pins](images/chameleon-block.svg)
-
-The RP2040's PIO is the natural reference point: tiny state machines with exact timing. As a general protocol emulator it has three limits. Every bit costs instructions, so CRC, bit stuffing and NRZI at USB rates go back to the CPU. There is no arithmetic. Waits have no timeout, so a stuck bus hangs the machine.
-
-Chameleon keeps small cycle-exact engines and changes three things.
-
-**Engines that can compute.** An engine has two registers with an ALU, waits with timeouts, event flags, and loads and stores. The breakpoint program lives on these: it compares, stores each byte, signals the host, and reads the byte back after the host has changed it.
-
-**One pipeline, one memory.** The four engines take turns, one instruction each every four clocks: 15 million instructions per second per engine. This is what makes the memory affordable. One SRAM macro holds 1,024 words. Four memories of a useful size do not fit, and one memory cannot serve four independent engines in the same clock. Taking turns, it is read once per clock for a different engine each time. A load or store uses the engine's own fetch clock, so it never takes a cycle from another engine. The one memory holds code, lookup tables, USB descriptors, network packets and the breakpoints of section 1.
-
-**Lanes for the work on every bit.** Each of the two lanes has a queue, a CRC of any width up to 32, a bit stuffer and destuffer, four line codes, clock recovery and a sync matcher. An engine claims a lane, sets it up and then deals in whole frames. CAN shows what that saves: a polynomial in a register, a stuffing rule of five equal bits, and 13 words of program to transmit.
-
-![Lane datapath: the TX chain (queue, CRC, stuffer, encoder, override) and the RX chain (DPLL, decoder, sync, destuffer, CRC) with presets A and B](images/lane.svg)
-
-<!-- interactive: lane-explorer -->
-
-A crossbar connects any engine or lane to any pin, with open drain, inversion and an input filter. The host loads programs and moves data over SPI. [protocols.md](protocols.md) shows the same UART written both ways, on an engine alone and through a lane, and [architecture.md](architecture.md) has the rest.
 
 ## 6. The Layout
 
@@ -187,7 +208,7 @@ Chameleon fills the 8x4 Tiny Tapeout area, about 1.0 mm². The program memory is
 
 ![The routed layout: the program SRAM at the lower left, logic above it and across the rest of the 8x4 tiles, and vertical power stripes extended over the SRAM](images/floorplan.svg)
 
-**The first full layout did not route.** It ended with 13,764 overflows on one metal layer ([explainer 06](explainers/06-making-it-route.md)). Three changes fixed it, each measured before the next.
+The first full layout did not route. It ended with 13,764 overflows on one metal layer ([explainer 06](explainers/06-making-it-route.md)). The first change below removed the overflow. The second cut area and wire, and the third made the chip meet 60 MHz.
 
 1. The PDK's default synthesis strategy builds large buffer trees, and they crowded the wiring. A strategy that saves area replaced it.
 2. Each engine had selected its registers out of four banks through wide multiplexers. Now the four contexts form a ring that moves one stage per clock, so the logic sits still and the engines come to it. That cut the logic area by a further 19%.
@@ -200,7 +221,7 @@ Chameleon fills the 8x4 Tiny Tapeout area, about 1.0 mm². The program memory is
 | Hold slack | +0.092 ns in the fast corner |
 | Routing DRC, LVS, antenna | 0 errors, 0 errors, no violating nets |
 | Tiny Tapeout precheck | Passed |
-| Open warnings | 32 slew (slow corner only), 7 capacitance, 5 fanout, 23 Magic overlaps at the SRAM |
+| Open warnings | 32 slew (slow corner only), 7 capacitance, 5 fanout, 23 Magic overlaps at the SRAM (the KLayout rule checks in the precheck find none) |
 | Static IR drop | 5.7 mV, or 20.3 mV if the power stripes are fed at one end only ([ir-drop.md](ir-drop.md)); the slow corner allows 120 mV |
 
 ## 7. The Decisions
@@ -219,9 +240,9 @@ The agents wrote the code. The decisions are mine, and each is in the decision l
 
 I designed Chameleon and directed its construction. AI coding agents, mostly Claude Code with some Codex sessions, wrote the RTL, tools, tests and documents. The competition allows AI tools and asks entrants to describe how they used them. Every session is listed in [ai-log.md](ai-log.md).
 
-**What worked.** Writing the specification first. Keeping the verification agent away from the RTL. Reducing every decision to one question with a recommendation.
+Three things worked: writing the specification first, keeping the verification agent away from the RTL, and reducing every decision to one question with a recommendation.
 
-**What did not.** The first schedule assumed that the layout would be quick, and the routing problem took most of a day. The random comparison ran too short for too long: the same test, run for longer, found four more errors in the model. A nightly job now runs it with new seeds.
+Two did not. The first schedule assumed that the layout would be quick, and it did not route. The random comparison ran too short for too long: the same test, run for longer, found four more errors in the model. A nightly job now runs it with new seeds.
 
 Each subsystem has a plain-language [explainer](explainers/), which I used to check my own understanding.
 
@@ -229,7 +250,7 @@ Each subsystem has a plain-language [explainer](explainers/), which I used to ch
 
 - **No silicon.** Nothing here has run on real hardware or met a real device. A [self-test for the demo board](../bringup/README.md) is ready for the day the chip arrives.
 - **Functional, not compliant.** USB and Ethernet have had no electrical testing. 10BASE-T receive takes less jitter than the standard asks for.
-- **More faults are likely.** Second readers found 31 in the firmware; 29 are fixed and 2 are kept as documented limits. The breakpoint programs have no second reader yet.
+- **More faults are likely.** Second readers found 36 in the firmware; 34 are fixed and 2 are kept as documented limits. The USB breakpoint program has no second reader yet.
 - **The same kind of model on both sides.** The agents are kept apart, but they can misread a sentence in the same way. That is why the outside judges matter.
 - **Bounded checks.** 24 of the 45 formal tasks say nothing past their depth.
 
