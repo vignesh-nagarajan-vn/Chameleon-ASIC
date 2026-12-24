@@ -151,9 +151,9 @@ def reverse(text, changes):
 
 def patience(text, _):
     """A stop that outlasts the driver. Linux gives the transfer up and asks
-    again, so the change is lost, and the bus works afterwards. What the
-    interrupted read returns depends on where the retry meets the end of the
-    stop: mostly the sensor's 21, sometimes a wrong value."""
+    again, and the bus works afterwards. What the interrupted read returns
+    depends on where the retry meets the end of the stop: mostly the sensor's
+    21, sometimes a wrong value, and once the 91. So it is shown, not judged."""
     reads = [(float(b) - float(a), v) for a, b, v in
              re.findall(r'from ([\d.]+) to ([\d.]+) s: temp1_input = (.*)', text('linux.txt'))]
     took = [t for t, _ in reads]
@@ -163,7 +163,7 @@ def patience(text, _):
     return verdict({
         'one read took longer than the stop of 2.5 s': sum(t > 2.5 for t in took) == 1,
         'GDB changed the byte': 'changed from 21 to 91' in text('bench.log'),
-        'Linux never got the 91': len(reads) == 20 and '91000' not in [v for _, v in reads],
+        'Linux made 20 reads': len(reads) == 20,
         'every other read got 21': {v for k, (_, v) in enumerate(reads) if k != late} == {'21000'},
         'Linux logged no bus error': 'errors in dmesg: 0' in text('linux.txt'),
     })
