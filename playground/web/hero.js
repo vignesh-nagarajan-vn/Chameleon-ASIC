@@ -156,6 +156,7 @@ export function start(run) {
   const pane = svg.parentElement;
   const follow = x => {                            // on a narrow screen
     pane.scrollLeft = x / WIDTH * svg.clientWidth - pane.clientWidth * .7;
+    pane.onscroll();                               // the names, in the same frame
   };
   const speed = (RIGHT - LEFT) / 7000;            // page units in a millisecond
   let frame = 0;

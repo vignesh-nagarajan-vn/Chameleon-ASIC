@@ -35,7 +35,7 @@
   <section class="hero">
     <a class="over" href="https://blog.janestreet.com/protocol-emulator-asic-competition/">An entry in Jane Street's protocol emulator ASIC competition</a>
     <h1>A breakpoint on a wire</h1>
-    <p>Linux asks a sensor for the temperature. GDB stops the bus in the middle of the answer, changes the byte and lets it go on. Linux reports the new value and no error. Between them sits Chameleon, a chip that learns protocols from small programs.</p>
+    <p>Linux asks a sensor for the temperature. GDB stops the bus in the middle of the answer, changes the byte and lets it go on. The bus can wait because I2C lets a slow device hold the clock low. Linux reports the new value and no error. Between them sits Chameleon, a chip that learns protocols from small programs. It is laid out for fabrication but not made yet, so everything here is a simulation of its hardware description.</p>
     <div id="stage" class="stage">
       <div class="stagehead"><span id="state" class="state" role="status">Bus running</span><div class="turns"><button id="replay" type="button">Restart</button><button id="mine" type="button" hidden>Stop it yourself</button></div></div>
       <div class="wires"><svg id="wires" role="img" aria-label="Clock and data lines on both sides of the chip. The sensor sends 21, the bus stops for 3.5 milliseconds, and Linux receives 91."></svg></div>

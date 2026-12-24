@@ -84,6 +84,7 @@ function start(program) {
       before = now;
       view.to(reached);
       pane.scrollLeft = reached / WIDTH * svg.clientWidth - pane.clientWidth * .7;
+      pane.onscroll();                               // the names, in the same frame
       if (reached < until) requestAnimationFrame(step);
       else done();
     };
