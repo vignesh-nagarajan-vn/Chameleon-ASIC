@@ -21,6 +21,8 @@ sys.path.insert(0, os.path.join(ROOT, 'demos', 'usb'))
 from usbsim import device, hostctl, link  # noqa: E402
 
 BIT = 2_000_000 / 3                     # ps
+SETTLE = 3_000                          # ps. With the delays of the layout the four
+                                        # outputs of a cable do not switch as one
 PROGRAM = os.path.join(ROOT, 'programs', 'usb_break', 'usb_break.cham')
 CODES = {link.J: 1, link.K: 2, link.SE0: 0}     # D- is the lower line
 STATES = {v: k for k, v in CODES.items()}
@@ -109,17 +111,22 @@ class Bench:
         self.computer = hostctl.Host(self, nak_limit=60, retries=4)
         self.last_error = None
 
+    def look(self):
+        self.driven = int(self.dut.uio_oe.value), int(self.dut.uio_out.value)
+        self.update()
+
     def update(self):
-        oe, out = int(self.dut.uio_oe.value), int(self.dut.uio_out.value)
+        oe, out = self.driven
         self.dut.uio_in.value = self.pc.see(oe, out) | self.dev.see(oe, out)
 
     async def _watch(self, signal):
         while True:
             await ValueChange(signal)
-            self.update()
+            await Timer(SETTLE, 'ps')
+            self.look()
 
     async def start(self):
-        self.update()
+        self.look()
         cocotb.start_soon(self._watch(self.dut.uio_out))
         cocotb.start_soon(self._watch(self.dut.uio_oe))
         for address, words in usbbreak.setup(self.programs):
