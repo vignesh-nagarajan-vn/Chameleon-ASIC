@@ -111,6 +111,8 @@ def fetch():
             continue
         text = art.read('summary.txt').decode()
         sdf = re.findall(r'^(\S+) (\d+) passed, (\d+) failed, (\d+) skipped$', text, re.M)
+        if len(sdf) < 30:               # a run of a few modules only
+            continue
         out['netlist'] = {
             **head(run), 'gds_run': int(re.search(r'gds run (\d+)', text)[1]),
             'state_bits': int(re.search(r'(\d+) matched state bits', text)[1]),
