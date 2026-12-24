@@ -5,17 +5,21 @@ All results are simulations.
 
 ## Done
 
-- C: `programs/pocsag` and `programs/ook_sensor` with chip tests. Judges
-  multimon-ng and rtl_433.
-- B: judges in `test/judges/` for infrared, Modbus, RC codes, Morse and DALI.
-- D: `test/realrate/run.py`, 11 slow protocols at their real rate.
+- C: `programs/pocsag`, `programs/ook_sensor` and `programs/ax25` with chip
+  tests. Judges multimon-ng and rtl_433.
+- B: judges in `test/judges/` for infrared, Modbus, RC codes, Morse and DALI,
+  and [second-judges.md](../second-judges.md).
+- D: `test/realrate/run.py`, 11 slow protocols at their real rate,
+  [real-rate.md](../real-rate.md).
 - CF-1: `modbus` can answer a request too early at the real rate.
   `test/test_cross_modbus_reply_chip.py`.
+- CF-2: `dali_controller` can miss that two gears answered.
+  `test/test_cross_dali_overlap_chip.py`.
+- A: baseline, control and sample of `scripts/mutate_firmware.py`.
 
 ## Next
 
-- A: baseline, control, sample, run of `scripts/mutate_firmware.py`, then the
-  survivors and `docs/mutation-firmware.md`.
-- B: `docs/second-judges.md`.
+- A: the run over the 330 changes, a verdict for each survivor, tests for the
+  holes, `docs/mutation-firmware.md`.
 - E: more seeds, `docs/seed-runs.md`.
-- `docs/cloud/MERGE.md` and the last checks.
+- [MERGE.md](MERGE.md): fill in the numbers. Then the last checks.
