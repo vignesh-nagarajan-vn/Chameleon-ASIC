@@ -68,6 +68,10 @@ the lane.
 lane) into `ui_in[1:0]` from a sender 1% slow, and checks the bytes and that
 `CRC_OK` is 1 for a good packet and 0 for a corrupted one.
 
+`chip_indep_usb_ls_rx_skew` changes D- and D+ 15 to 205 ns apart, with SE0 or SE1 in
+between. USB 2.0 allows up to 210 ns of SE0 there. The program takes SE0 for the end of
+the packet only when it is still there 5 ticks (333 ns) later.
+
 `chip_usb_ls_packets` sends SETUP (address 5, endpoint 0), DATA0 with a
 GET_DESCRIPTOR request, ACK and IN (address 5, endpoint 1) from
 `usb_ls_packets.cham`. sigrok's `usb_packet` decoder, stacked on
