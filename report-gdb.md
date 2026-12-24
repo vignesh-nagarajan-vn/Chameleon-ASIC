@@ -105,3 +105,5 @@ Mistakes in my script that I corrected on the way: edits made later were counted
 ## Not tested
 
 The Linux demos with these commands, `serial-break` and `usb-break`, the limit of 65,536 bytes, a gap in the trace, `watch` and `rwatch` on one address (the README warns about it), other GDB versions, GDB on another machine. The full test suite was not run with the trial fixes, only the four breakpoint test files.
+
+FINISHED 08:45 UTC
