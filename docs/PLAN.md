@@ -948,7 +948,8 @@ What Claude Code cannot do: test real silicon or physical boards, make the judgm
 - **The two wrong dividers** in the READMEs of `modbus` and `ir_nec` are corrected. The three changed sealed programs were scored again.
 - **Stock GDB was driven by script on the I2C, serial and USB benches**, with Linux on the wires: Ctrl-C twice in 10 ms, false conditions, trips to the past, a second edit, `detach`, `quit`, `kill -9` and coming back. All 27, 27 and 26 checks passed. The recorded wires show no byte lost, doubled or changed, except the edited ones. No fault in the GDB server.
 - **The history of a bus is tested at its real size**, 65,536 bytes, through the GDB server.
-- **The write-up describes the layout of LibreLane 3.1.0** (D-49, provisional).
+- **The write-up describes the layout of LibreLane 3.1.0** (D-49, provisional). On this layout the netlist is proved equal to the RTL, 207 of 207 chip tests pass without delays and 99 of 99 with the delays of the slow corner ([netlist-checks.md](netlist-checks.md)).
+- **The full check passes** with 580 of 580 chip tests and 45 of 45 formal tasks ([run](https://github.com/vignesh-nagarajan-vn/Chameleon-ASIC/actions/runs/51639959522)).
 
 **GDB runs a bus backwards, 2026-12-23, night.** No change to `hw/` or `src/`.
 

@@ -43,7 +43,8 @@ an antenna diode, 109 against 108.
 ```
 
 **EQY: equivalent.** All 4,414 state bits match, and all six partitions pass
-in 53 s in a cloud container.
+in 43 s in CI
+[run 51645965885](https://github.com/vignesh-nagarajan-vn/Chameleon-ASIC/actions/runs/51645965885).
 
 **Gate level, without delays: 207 of 207 chip tests pass** in CI
 [run 51645960153](https://github.com/vignesh-nagarajan-vn/Chameleon-ASIC/actions/runs/51645960153), one job per
@@ -56,9 +57,7 @@ The `gds` workflow runs 80 of the tests
 that existed at the freeze, one after another, and all pass.
 
 **SDF slow corner: 99 of 99 chip tests pass**, at `nom_slow_1p08V_125C` and the
-tests' 60 MHz clock, in CI
-[run 51522737282](https://github.com/vignesh-nagarajan-vn/Chameleon-ASIC/actions/runs/51522737282),
-which also repeats the equivalence proof. It ran on the layout of LibreLane 3.1.0, described above.
+tests' 60 MHz clock, in the same run.
 The breakpoint programs, the CAN node and two of the ping tests are among
 them. The other 108 of the 207 did not run here. 26 are the demo-board and
 lookup-table modules, which are 275 ms of line time. 82 are marked RTL only.
