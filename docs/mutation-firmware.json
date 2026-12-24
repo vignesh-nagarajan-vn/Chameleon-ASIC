@@ -4198,6 +4198,30 @@
   "m234": [
    "no effect",
    "After a lost arbitration the next call finds the bus active at once and returns. Nothing more is sent, and the next check sees the flag"
+  ],
+  "m327": [
+   "hole in the tests",
+   "MISO was let go for 16 clocks after each byte of a selection"
+  ],
+  "m122": [
+   "hole in the tests",
+   "The status of a frame of more than 256 bytes did not say so"
+  ],
+  "m029": [
+   "no effect",
+   "One tick later the word to the host, after the letter has ended"
+  ],
+  "m271": [
+   "no effect",
+   "The nibble is read one tick (67 ns) later, still in the low half of AUDCK at the rates the README gives"
+  ],
+  "m148": [
+   "no effect",
+   "The first sample after S1 comes 1/16 of a half bit later. Every later one is timed from its own edge"
+  ],
+  "m299": [
+   "no effect",
+   "One tick later into the wait for the end of a break"
   ]
  }
 }
