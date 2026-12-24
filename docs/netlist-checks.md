@@ -30,6 +30,14 @@ on `4f2eff7` have the same `src/`. All three gave the same netlist and the same
 OASIS layout, byte for byte. The GDS files differ in their time stamps, and the
 metrics only in tool run times. So a check on one of them holds for all.
 
+That holds for one version of the tools. Those three runs used LibreLane
+3.1.0rc1. Then Tiny Tapeout moved its action to 3.1.0. Run
+[51440348533](https://github.com/vignesh-nagarajan-vn/Chameleon-ASIC/actions/runs/51440348533)
+on `10b80b8` has the same `src/` and gave 39,530 cells in place of 39,531, a
+slow setup slack of +0.890 ns and a fast hold slack of +0.091 ns. The design
+rule, LVS, antenna and precheck results are as clean, and the netlist is proved
+equal to the RTL too. The [evidence page](evidence.md) shows the newest run.
+
 ```text
 3964163ec66edfb73d52f819495b33b8219bda987042f622f4020ddd37c0a7fd  src/chameleon.v
 37e98978802cec27a61df6f61b5db8cd2f7028de89c36ac28df2a12ac31e2324  final/nl/tt_um_vignesh_nagarajan_vn_chameleon.nl.v
@@ -38,21 +46,25 @@ metrics only in tool run times. So a check on one of them holds for all.
 **EQY: equivalent.** All 4,414 state bits match, and all six partitions pass
 in 53 s in a cloud container.
 
-**Gate level, without delays: 115 of 115 chip tests pass** in CI
-[run 51102043961](https://github.com/vignesh-nagarajan-vn/Chameleon-ASIC/actions/runs/51102043961), one job per
+**Gate level, without delays: 207 of 207 chip tests pass** in CI
+[run 51534949617](https://github.com/vignesh-nagarajan-vn/Chameleon-ASIC/actions/runs/51534949617), one job per
 test ([gates.yaml](../.github/workflows/gates.yaml)). This includes the tests
-of the CAN and ping firmware, which was written after the layout, and the long
-tests that the `gds` workflow leaves out. The tests of the second firmware
-session run on the RTL only. That workflow runs 80 of the tests
+of the firmware written after the layout, such as CAN, ping and the
+breakpoints, and the long tests that the `gds` workflow leaves out. The
+sealed list has its own gate-level run ([blind.yaml](../.github/workflows/blind.yaml)).
+The later second tests (`test_cross_*`, `test_blind_*`) run on the RTL only.
+The `gds` workflow runs 80 of the tests
 that existed at the freeze, one after another, and all pass.
 
-**SDF slow corner: 73 of 73 chip tests pass**, at `nom_slow_1p08V_125C` and the
+**SDF slow corner: 99 of 99 chip tests pass**, at `nom_slow_1p08V_125C` and the
 tests' 60 MHz clock, in CI
-[run 51035116771](https://github.com/vignesh-nagarajan-vn/Chameleon-ASIC/actions/runs/51035116771),
-which also repeats the equivalence proof. The CAN node and two of
-the ping tests are among them. Of the 111 chip tests at that commit, 38 did not
-run here. 26 are the demo-board and lookup-table modules, which are 275 ms of
-line time. The other 12 are marked RTL only for the same reason.
+[run 51522737282](https://github.com/vignesh-nagarajan-vn/Chameleon-ASIC/actions/runs/51522737282),
+which also repeats the equivalence proof. It ran on the layout of LibreLane 3.1.0, described above.
+The breakpoint programs, the CAN node and two of the ping tests are among
+them. The other 108 of the 207 did not run here. 26 are the demo-board and
+lookup-table modules, which are 275 ms of line time. 82 are marked RTL only.
+An earlier run on the layout to submit passed 73 of 73
+([run 51035116771](https://github.com/vignesh-nagarajan-vn/Chameleon-ASIC/actions/runs/51035116771)), with this report:
 
 ```text
 Annotating 83476 cell paths, 88181 interconnects, 32 SRAM outputs

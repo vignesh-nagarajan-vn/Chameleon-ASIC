@@ -112,7 +112,7 @@ Covers the playground, the figures page and the blog post. The playground was re
 ## 8. Before Submitting
 
 - [ ] Freeze the text and refresh every count from CI.
-- [ ] On the final commit: `test`, `check`, `gds` and precheck green. `gds` takes about 4 hours. `gate level` runs the newer chip tests on the netlist. Check the Tiny Tapeout action tag again.
+- [ ] On the final commit: `test`, `check`, `gds` and precheck green. `gds` takes about 4 hours. `gate level` runs the newer chip tests on the netlist. Check the Tiny Tapeout action tag again: it moved from LibreLane 3.1.0rc1 to 3.1.0 on Dec 22 or 23, so the final layout differs a little from the one in the write-up ([netlist checks](netlist-checks.md)). Take the numbers in section 6 of the write-up from the final run.
 - [ ] `git diff rtl-freeze-2 -- hw src` is empty.
 - [ ] Follow every link in the README, write-up, site and video description from a clean browser. (Dec 23: all links in the repository's pages work.)
 - [ ] Work through PLAN section 17.

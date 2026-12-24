@@ -213,11 +213,11 @@ Each kind of check caught something that the others had let through.
 
 | Check | Size |
 |---|---|
-| RTL against the model, every output on every clock | 30.7 million clocks in 48 runs (24 seeds, two levels), no mismatch; new seeds every night |
+| RTL against the model, every output on every clock | 41.0 million clocks in 64 runs (32 seeds, two levels), no mismatch; new seeds every night |
 | Formal | 45 tasks: 16 proofs for all time, 24 bounded checks, 5 covers |
-| Chip tests through the pins | About 530, reaching every line of the RTL. Second readers wrote about half of them |
+| Chip tests through the pins | 578, reaching every line of the RTL. Second readers wrote about half of them |
 | Would the tests notice a fault? | All 527 operators outside the engine core changed: 497 caught by the tests of that day, 522 with four new ones, and all 527 by the proof |
-| Routed netlist | Proved equal to the RTL; 115 of 115 chip tests, and 73 of 73 with slow-corner delays, without the longest tests |
+| Routed netlist | Proved equal to the RTL; 207 of 207 chip tests, and 99 of 99 with slow-corner delays, without the longest tests |
 
 [verification.md](verification.md) has the layers one by one, the faults each one found, and what is not independent.
 
@@ -238,6 +238,7 @@ The first full layout did not route. It ended with 13,764 overflows on one metal
 | Size | 39,531 standard cells after routing, at 56.1% utilization, plus the SRAM macro |
 | Setup slack at 60 MHz | +0.897 ns in the slow corner; 63.4 MHz maximum there |
 | Hold slack | +0.092 ns in the fast corner |
+| The same sources on the next LibreLane release | One cell fewer, +0.890 ns and +0.091 ns ([netlist-checks.md](netlist-checks.md)) |
 | Routing DRC, LVS, antenna | 0 errors, 0 errors, no violating nets |
 | Tiny Tapeout precheck | Passed |
 | Open warnings | 32 slew (slow corner only), 7 capacitance, 5 fanout, 23 Magic overlaps at the SRAM (the KLayout rule checks in the precheck find none) |
