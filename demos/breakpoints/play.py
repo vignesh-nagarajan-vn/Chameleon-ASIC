@@ -1,6 +1,6 @@
 """A live bus to try GDB on, without Linux. play.sh starts it.
 
-    python3 play.py HARNESS WAVEFILE LOGFILE PORT GDB...
+    python3 play.py HARNESS WAVEFILE LOGFILE PORT GDB [ARGUMENT...]
 
 The bus controller here is a short script, `traffic`. It plays three programs
 that share an EEPROM. One keeps a limit of 80 degrees at register 0x20. One
@@ -56,14 +56,15 @@ async def traffic(bus):
         await asyncio.sleep(0.1)
 
 
-async def main(harness, wave, port, *command):
+async def main(harness, wave, port, gdb, *arguments):
     from bench import Bus
     bus = Bus(harness, wave)
     server = await asyncio.start_server(bus.stub.serve, '127.0.0.1', int(port))
     port = server.sockets[0].getsockname()[1]
     tasks = [asyncio.create_task(bus.run()), asyncio.create_task(traffic(bus))]
     gdb = await asyncio.create_subprocess_exec(
-        *command, '-ex', 'target remote 127.0.0.1:%d' % port, stdout=TERMINAL)
+        gdb, '-nx', '-q', '-ex', 'set confirm off', '-ex', 'set architecture i386',
+        '-ex', 'target remote 127.0.0.1:%d' % port, *arguments, stdout=TERMINAL)
     await asyncio.wait([asyncio.create_task(gdb.wait()), *tasks],
                        return_when=asyncio.FIRST_COMPLETED)
     for task in tasks:

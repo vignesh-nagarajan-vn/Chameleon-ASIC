@@ -37,7 +37,8 @@ its first transfer.
 
 **To try it yourself**, without Linux and QEMU, there is a GDB prompt on a
 simulated bus. It needs GDB, Verilator, make, a C++ compiler and Python 3. The
-first start builds the chip, which takes about a minute:
+first start builds the chip, which takes less than a minute. Ubuntu 24.04 is
+enough:
 
 ```bash
 bash demos/breakpoints/play.sh
