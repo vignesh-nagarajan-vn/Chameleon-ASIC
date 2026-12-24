@@ -88,7 +88,7 @@ SETUPS = {
     'jtag': dict(
         does='GDB debugs a RISC-V core, and the chip makes every JTAG clock',
         run='demos/jtag-gdb/run.sh',
-        needs=['openocd', 'gdb-multiarch', 'riscv64-unknown-elf-gcc', 'verilator'],
+        needs=['openocd', 'gdb-multiarch', 'riscv64-unknown-elf-gcc', 'verilator', 'bc'],
         logs=['demos/jtag-gdb/build/*.log'],
         parts=[('uo[2:0], ui[3]', 'Hazard3, a RISC-V core with its own debug module', OUTSIDE), SPI],
         judge='OpenOCD, GDB'),

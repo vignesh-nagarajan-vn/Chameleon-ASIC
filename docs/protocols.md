@@ -21,7 +21,7 @@ Everything here is simulation. A chip test runs the generated Verilog with the S
 | 10BASE-T Ethernet | TX and RX at 10 Mbit/s, both at once; link pulses sent and counted | `eth10_tx` (57, including the 17-word frame), `eth10_rx` (69) | zlib's CRC-32 on the FCS and scapy on the frame, decoded from the pins by a Manchester decoder written from IEEE 802.3; 802.3 pulse timing. Receive: a sender model with its own clock and edge jitter | After the freeze |
 | ARP and ping over 10BASE-T | Answers requests on its own, up to 1,500-byte packets | `ping_answer` (165), `ping_send` (52) | The Linux network stack and `ping`; scapy recomputes each checksum | After the second freeze |
 | Capture and replay | 8 pins in, 8 pins out | `capture` (12), `replay` (14) | sigrok `uart` reads the original line, the stored samples and the replay identically | v1.4 |
-| I2C breakpoints | Sits between a controller and its devices; stops on a byte, shows it, changes it | `i2c_break` (231) | sigrok `i2c` on both sides of the chip; the Linux `lm75` and `at24` drivers and GDB | After the second freeze |
+| I2C breakpoints | Sits between a controller and its devices; stops on a byte, shows it, changes it | `i2c_break` (230) | sigrok `i2c` on both sides of the chip; the Linux `lm75` and `at24` drivers and GDB | After the second freeze |
 | Serial breakpoints | Sits in a serial line with flow control; stops before a byte, shows the bytes queued behind it, changes them | `uart_break` (98, plus a ring of 64) | sigrok `uart` on both sides of the chip; two Linux machines and GDB | After the second freeze |
 | USB breakpoints | Sits in a low-speed cable, as a device to the computer and a host to the device; holds a report, shows it, changes it | `usb_break` (497 in three programs) | sigrok `usb_packet` on both cables; Linux's USB and HID drivers and GDB | After the second freeze |
 
@@ -56,7 +56,7 @@ On 2026-12-20 I froze the RTL with the tag `rtl-freeze`. In the hours that follo
 
 CAN went further on 2026-12-22, after the second freeze: a receiver that acknowledges and a transmitter that arbitrates make a full node, on two engines and both lanes. In the test it starts in the same bit as another node nine times, and the lower identifier always goes through undamaged, down to a difference in the last of 29 bits.
 
-None of them needed a register, opcode or mode named after it. To be fair: CAN and USB appear in the lane's design matrix ([below](#lane-settings-per-protocol)), so the lanes were built with them in mind, though with no CAN or USB logic. WS2812, JTAG, SWD and PS/2 were not considered during the design at all.
+None of them needed a register, opcode or mode named after it. To be fair: CAN and USB appear in the lane's design matrix ([below](#lane-settings-per-protocol)), so the lanes were built with them in mind, though with no CAN or USB logic. No hardware was added for WS2812, JTAG, SWD or PS/2.
 
 The RTL was then reopened once, for ISA v1.4: loads and stores into the program memory, and a second CRC preset per lane (D-28). 10BASE-T Ethernet and capture and replay use them.
 

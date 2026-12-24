@@ -13,15 +13,15 @@
   <img src="docs/images/breakpoint.gif" width="900" alt="One I2C read, recorded on both sides of the chip. The sensor sends 21. GDB stops the bus for 3.5 ms and sets the byte to 91. Linux receives 91 and prints 91000.">
 </p>
 
-Linux asks a temperature sensor for a reading. I2C lets a slow device hold the clock line low, so when a GDB watchpoint matches, the chip in the middle holds the clocks and the bus waits. I change 21 to 91, and Linux reports 91 degrees and no error. GDB and the Linux driver are standard copies. Between them sits Chameleon, running a program of 231 words ([how it works](demos/breakpoints/README.md)). Other programs do the same on a [serial line](demos/serial-break/README.md) and in a [USB keyboard's cable](demos/usb-break/README.md). The chip has no breakpoint hardware.
+Linux asks a temperature sensor for a reading. I2C lets a slow device hold the clock line low, so when a GDB watchpoint matches, the chip in the middle holds the clocks and the bus waits. I change 21 to 91, and Linux reports 91 degrees and no error. The stop lasted a few milliseconds of bus time, because the simulation runs slowly while I type. On a real chip it would last seconds, and a controller with a time limit gives up. GDB and the Linux driver are standard copies. Between them sits Chameleon, running a program of 230 words ([how it works](demos/breakpoints/README.md)). Other programs do the same on a [serial line](demos/serial-break/README.md) and in a [USB keyboard's cable](demos/usb-break/README.md). The chip has no breakpoint hardware.
 
 Chameleon is a solo entry by a first-year college student in the [Jane Street protocol emulator ASIC competition](https://blog.janestreet.com/protocol-emulator-asic-competition/). It is written in Hardcaml and laid out for Tiny Tapeout on IHP's 130 nm process at 60 MHz. The RTL went from first commit to final freeze in about a week (14 to 22 December 2026).
 
 **Nothing is fabricated yet.** I used no physical hardware such as an FPGA board, because of cost. Everything was tested in simulation instead, and [the digital bench](docs/bench.md) says what that can and cannot show.
 
-| 37 of 37 | 30.7 million | 527 of 527 | 63.4 MHz |
+| 37 of 37 | 30.7 million | 522 of 527 | 63.4 MHz |
 |:---:|:---:|:---:|:---:|
-| protocols from a sealed list pass, in firmware only | random clocks match a model written without reading the RTL | operator changes outside the engine core are rejected by a proof | maximum clock in the slow corner; the target is 60 |
+| protocols from a sealed list pass, in firmware only | random clocks match a model written without reading the RTL | operator changes outside the engine core are caught by the chip tests | maximum clock in the slow corner; the target is 60 |
 
 **[Stop the bus yourself, in the browser](https://vigneshnagarajan.me/Chameleon-ASIC/)** · **[Read the write-up](docs/writeup.md)** · **[Check the claims](docs/evidence.md)**
 
@@ -40,13 +40,13 @@ python3 scripts/quickstart.py
 ## Why It Is Different
 
 1. **No protocol in the hardware.** A protocol is a program and a few register values. To transmit CAN takes a CRC polynomial, a stuffing rule and 13 words of program.
-2. **A sealed exam.** Written rules cut sigrok's 130 decoders down to 37 protocols, and the class of all 130 is published. I committed to the list by its hash, froze the hardware, then opened it. All 37 pass, from infrared remotes to HDMI-CEC and USB Power Delivery, in at most 313 of the 1,024 program words ([rules and results](docs/prereg.md)).
+2. **A sealed exam.** Written rules cut sigrok's 130 decoders down to 37 protocols, and the reason for each of the other 93 is published. The rules leave out what is too fast or too wide for the chip, so this tests variety, not speed. I committed to the list by its hash, froze the hardware, then opened it. All 37 pass, from infrared remotes to HDMI-CEC and USB Power Delivery, in at most 313 of the 1,024 program words ([rules and results](docs/prereg.md)).
 3. **Outside judges.** Linux, GDB, OpenOCD, sigrok, scapy and zlib decide whether the pins are right. None of them was written for this project.
-4. **Agents that check each other.** AI agents wrote the hardware. Another, which never read it, wrote the model it is compared with on every clock. Others tested the finished firmware again, most of them without opening it, and found 46 faults in programs that had passed their tests. 44 are fixed, 2 are documented limits ([what they found](docs/firmware-verification.md)).
+4. **Agents that check each other.** AI agents wrote the hardware. Another, which never read it, wrote the model it is compared with on every clock. Others tested the finished firmware again, most of them without opening it, and found 49 faults in programs that had passed their tests. 47 are fixed, 2 are documented limits ([what they found](docs/firmware-verification.md)).
 
 ## Eight Demos
 
-The first seven need Linux with QEMU, GDB or OpenOCD. Each is one command, and `python3 scripts/bench.py` lists them. [CI](https://github.com/vignesh-nagarajan-vn/Chameleon-ASIC/actions/workflows/demos.yaml) runs them against the RTL.
+The first seven need Linux with QEMU, GDB or OpenOCD ([packages](#run-it)). Each is one command, and `python3 scripts/bench.py` lists them. [CI](https://github.com/vignesh-nagarajan-vn/Chameleon-ASIC/actions/workflows/demos.yaml) runs them against the RTL.
 
 | Demo | What happens |
 |---|---|
@@ -55,7 +55,7 @@ The first seven need Linux with QEMU, GDB or OpenOCD. Each is one command, and `
 | [GDB stops a serial line](demos/serial-break/README.md) | A Linux laptop types `rm -rf /data`. GDB changes three letters on the wire, and the server runs `ls -rl /data` |
 | [GDB stops the Enter key](demos/usb-break/README.md) | QEMU's own USB keyboard types `rm -rf /data` at a Linux shell. GDB turns Enter into Ctrl+C in the cable, and the files survive |
 | [Linux sees a USB keyboard](demos/usb/README.md) | The chip is the keyboard. Linux binds `usbhid` and reads the line it types |
-| [GDB debugs a RISC-V core](demos/jtag-gdb/README.md) | GDB loads, breaks and single-steps. One engine makes all of the more than 577,000 JTAG clocks |
+| [GDB debugs a RISC-V core](demos/jtag-gdb/README.md) | GDB loads, breaks and single-steps. One engine makes all of the about 577,000 JTAG clocks |
 | [Linux pings the chip](demos/ping/README.md) | Two programs answer ARP and ping over 10BASE-T: 508 of 508, 500 of them in a flood |
 | [The chip in a browser](https://vigneshnagarajan.me/Chameleon-ASIC/) | The same Hardcaml source, compiled to JavaScript |
 
@@ -93,18 +93,34 @@ UART, SPI and I2C in both roles, low-speed USB, CAN at up to 1 Mbit/s, 10BASE-T 
 | Chip tests | 317 of 317 through the pins on every push, about 530 in the full check. They reach every line of the RTL |
 | Engine core against the model | 30.7 million random clocks, every output compared, no mismatch |
 | Formal | 45 SymbiYosys tasks: 16 unbounded proofs, 24 bounded checks, 5 covers ([formal](formal)) |
-| Mutation testing | [Engine core](docs/mutation-core.md): 148 of 150 sampled changes caught, the other 2 have no effect. [Rest of the chip](docs/mutation-chip.md): 522 of 527 caught by tests, all 527 by proof |
+| Mutation testing | [Engine core](docs/mutation-core.md): 148 of 150 sampled changes caught, the other 2 have no effect. [Rest of the chip](docs/mutation-chip.md): 522 of 527 caught by tests. An equivalence proof rejects all 527. Its reference reuses the chip's SPI and crossbar blocks, each proved separately |
 
 USB and Ethernet are not compliance tested, and a sigrok decoder can be more tolerant than a standard. Known faults and limits are in [limitations](docs/limitations.md).
 
 ## Run It
 
-The tools run on Linux or in WSL, from a path without spaces ([setup](docs/PLAN.md#10-environment-setup)):
+On Ubuntu 26.04, or in WSL, from a path without spaces. This tests one program at the chip's pins, then gives you a GDB prompt on a simulated bus:
 
 ```bash
-scripts/setup_wsl.sh   # one-time toolchain install, no sudo
-scripts/check.sh       # every check, RTL included
-scripts/harden.sh      # LibreLane flow to GDS
+sudo apt install git make g++ iverilog verilator gdb python3-venv
+python3 -m venv ~/chameleon-venv && source ~/chameleon-venv/bin/activate
+pip install -r test/requirements.txt hypothesis
+python3 scripts/check_jobs.py --no-ocaml --only ps2
+bash demos/breakpoints/play.sh
+```
+
+The demos with Linux in them also need these:
+
+```bash
+sudo apt install bc qemu-system-x86 busybox-static zstd cpio openocd gdb-multiarch gcc-riscv64-unknown-elf iputils-ping iproute2
+```
+
+Every check, with OCaml and the formal tools, and then the layout ([setup](docs/PLAN.md#10-environment-setup)):
+
+```bash
+bash scripts/setup_wsl.sh   # one-time toolchain install, no sudo
+bash scripts/check.sh       # every check, RTL included
+bash scripts/harden.sh      # LibreLane flow to GDS
 ```
 
 ## Read More
@@ -115,4 +131,4 @@ scripts/harden.sh      # LibreLane flow to GDS
 - **Decisions:** [plan](docs/PLAN.md), with the decision log
 - **When a chip arrives:** [self-test for the demo board](bringup/README.md)
 
-*Claude Code wrote the RTL, tools, tests and docs. The owner, [Vignesh Nagarajan](https://github.com/vignesh-nagarajan-vn), made the design decisions.*
+*AI agents, mostly Claude Code, wrote the RTL, tools, tests and docs. The owner, [Vignesh Nagarajan](https://github.com/vignesh-nagarajan-vn), made the design decisions.*

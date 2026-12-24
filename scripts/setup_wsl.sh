@@ -56,7 +56,7 @@ if [ ! -x "$ASIC/venv/bin/python" ]; then
   "$ASIC/sys/bin/python3" -m venv "$ASIC/venv"
 fi
 "$ASIC/venv/bin/pip" install -q --upgrade pip
-"$ASIC/venv/bin/pip" install -q cocotb pytest hypothesis pyyaml numpy
+"$ASIC/venv/bin/pip" install -q -r "$REPO/test/requirements.txt" hypothesis pyyaml numpy
 "$ASIC/venv/bin/pip" install -q cocotbext-uart cocotbext-spi cocotbext-i2c \
   || echo "WARN: some cocotbext packages failed; tests use in-house bus models instead"
 # Sigrok oracle (PLAN section 6, L3). sigrok-cli has no conda-forge build and

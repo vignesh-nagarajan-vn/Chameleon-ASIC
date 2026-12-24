@@ -944,7 +944,9 @@ What Claude Code cannot do: test real silicon or physical boards, make the judgm
 **GDB runs a bus backwards, 2026-12-23, night.** No change to `hw/` or `src/`.
 
 - **`reverse-continue` and `reverse-stepi` work on the I2C, serial and USB benches** (D-48, provisional). A session in a cloud container built it, with a page on [adding a protocol](adding-a-protocol.md), one on the [standards behind the 37 programs](standards.md) and [explainer 20](explainers/20-going-back-on-a-wire.md).
-- **`i2c_break` has two more fixes** and 231 words: no stop at the register pointer of another device, and a read that the controller cuts short ends on both buses.
+- **`i2c_break` has three more fixes** (FV-47 to FV-49) and 230 words. The last one: a STOP or START in the ninth clock of a byte that nobody acknowledged was missed.
+- **The serial demo waits for the text behind a stop.** On a busy machine GDB's condition looked at the r before the m had arrived, and `rm -rf` went through.
+- **Three fresh judges read the repository.** Their corrections are in: 6 sealed programs were written with the document open, not 10; the README's third number is now 522 of 527 by tests; and "Run It" works on a plain Ubuntu.
 - **A claim was wrong again.** The `demos` workflow failed once in `SCENE=patience`: Linux gave up on a held read, asked again, and got the changed byte. The judge and the pages said that the change is always lost. What such a read returns is a matter of timing, with the old program and the new one, so the judge shows it and no longer judges it.
 - **The video shows it too.** 16 more seconds in section 3 of the script (`reverse.webm`), about 4 minutes 10 seconds in all.
 - **The timing simulation had never run `usb_break`.** `scripts/sdf_sim.sh` did not copy the folder with its USB host. Fixed, and the `netlist checks` workflow can now run a part of the tests.
@@ -1022,7 +1024,7 @@ What Claude Code cannot do: test real silicon or physical boards, make the judgm
 
 - **37 of 37 sealed protocols pass** at RTL and gate level, in firmware only, scored by `scripts/blind_score.py` from runs [51175648629](https://github.com/vignesh-nagarajan-vn/Chameleon-ASIC/actions/runs/51175648629) and [51175648632](https://github.com/vignesh-nagarajan-vn/Chameleon-ASIC/actions/runs/51175648632) on `e3ccb99`. The target was 20. None failed, none is unfinished.
 - **How.** Nine sessions side by side, numbers dealt in list order (D-43, provisional). One worker did its third number before its second.
-- **Honest limits.** 21 of the 37 come from general knowledge, without the standard open. Most slow protocols were tested above their real rate.
+- **Honest limits.** 6 of the 37 were written with the document open ([standards.md](standards.md)). Most slow protocols were tested above their real rate.
 - **Cross tests.** Afterwards the worker sessions tested 28 of the 37 a second time, from the READMEs and their own sources, without opening the firmware: 100 more tests, 10 open faults ([findings](firmware-verification.md)).
 - **CI.** The `test` workflow runs on four runners, about 16 minutes for all 299 tests.
 
@@ -1034,7 +1036,7 @@ What Claude Code cannot do: test real silicon or physical boards, make the judgm
 - **Second firmware check.** 11 findings, 9 fixed (below).
 - **Power.** Static IR drop estimated from the final layout ([ir-drop.md](ir-drop.md)).
 - **Waiting on the owner.** `list.txt` and `make_list.py` from the sealed folder, attached to the session that waits for them (it did not touch `hw/`). The voiceover (`demos/video/SCRIPT.md`). Review of the write-up and of the provisional decisions D-37, D-38, D-40, D-41 and D-42.
-- **Next.** Open the list as `docs/prereg.md` says, then attempt the 37 protocols in order, each with a chip test at RTL and gate level. Test what happens around each frame, not only in it ([adding-a-protocol.md](adding-a-protocol.md) step 4).
+- **Next.** Open the list as `docs/prereg.md` says, then attempt the 37 protocols in order, each with a chip test at RTL and gate level. Test what happens around each frame, not only in it ([adding-a-protocol.md](adding-a-protocol.md), "Around the frame").
 
 **As of 2026-12-22, morning: hardware frozen again (gate G6, tag `rtl-freeze-2` on `4f2eff7`, D-39).** One 10-hour run by a coordinator session with four other sessions. The RTL did not change; the layout did.
 

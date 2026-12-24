@@ -1,6 +1,6 @@
 # Preregistered protocols (blind challenge v2)
 
-**Status: sealed on 2026-12-20, opened on 2026-12-22.** Decision D-31 in [PLAN.md](PLAN.md) section 14. The hardware was frozen on 2026-12-22 (tag `rtl-freeze-2`), before the opening. The list and the script that drew it are in [prereg/](prereg). Results are in section 6.
+**Status: sealed in the night to 2026-12-21, opened on 2026-12-22.** Decision D-31 in [PLAN.md](PLAN.md) section 14. The hardware was frozen on 2026-12-22 (tag `rtl-freeze-2`), before the opening. The list and the script that drew it are in [prereg/](prereg). Results are in section 6.
 
 Chameleon's first judging criterion is flexibility: protocols the chip was not designed for. Protocols added after a freeze show this only if nobody picked them because the chip already handled them. This page fixes the method before the list is known to the RTL. A list of protocols was drawn by a written rule, sealed with a hash committed here, and will be opened only after the hardware is frozen again. Every protocol on it is then attempted in order and reported, passed or failed.
 
@@ -8,7 +8,7 @@ Chameleon's first judging criterion is flexibility: protocols the chip was not d
 
 | Step | Date | Evidence |
 |---|---|---|
-| List drawn and sealed | 2026-12-20 | The SHA-256 in section 5, in the commit that adds this file |
+| List drawn and sealed | 2026-12-21, 02:44 local time | The SHA-256 in section 5, in the commit that adds this file |
 | Hardware window for ISA v1.4 (D-28) | Dec 21 to 24 | Commits to `hw/` and `src/` |
 | Hardware frozen | Gate G6, planned Dec 24 | Tag `rtl-freeze-2`. If G6 falls back, the fallback commit on top of tag `rtl-freeze` |
 | List opened | After the freeze tag exists | A commit that adds `list.txt` byte for byte, plus the script that drew it |

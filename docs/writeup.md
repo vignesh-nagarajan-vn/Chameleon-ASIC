@@ -13,7 +13,7 @@ Value = 21 '\025'
 
 ![The edited read on both sides of the chip: the sensor sends 21, both clocks stay low for 3.5 ms, and Linux receives 91](images/breakpoint.svg)
 
-GDB is the standard build, and it has no plugin. The kernel and its sensor driver are Ubuntu's own. Between the kernel and the sensor sits Chameleon, a chip I designed for this competition, running a 231-word program. Nothing in the hardware was made for this. Everything in this document is simulation: the chip's RTL, or its routed netlist. There is no silicon yet.
+GDB is the standard build, and it has no plugin. The kernel and its sensor driver are Ubuntu's own. Between the kernel and the sensor sits Chameleon, a chip I designed for this competition, running a 230-word program. Nothing in the hardware was made for this. Everything in this document is simulation: the chip's RTL, or its routed netlist. There is no silicon yet.
 
 Chameleon is a protocol emulator. Load a small program and its pins speak UART, I2C, USB, CAN or Ethernet. It is designed in Hardcaml for the Tiny Tapeout IHP SG13CMOS5L 130 nm shuttle, at the largest tile size (8x4) and 60 MHz. Three ideas hold it together.
 
@@ -139,7 +139,7 @@ A protocol picked after a freeze can still be picked because it is easy. So for 
 
 All 37 passed, and then a second reader found 15 faults in them. To pass, a protocol needs a program, a chip test at RTL and at gate level, a sigrok decode of the chip's pins, and a check that must fail. A script applies these rules and writes the table in [prereg.md](prereg.md). Later, other sessions tested all 37 again without opening the firmware. Their 143 tests found 15 faults that the pass rules had missed ([firmware-verification.md](firmware-verification.md), FV-12 to FV-26). In one, the receiver lost every frame longer than two bytes when the sender's clock was 1.8 % fast. The first test had only sent two. All 15 are fixed, and the changed programs were scored again.
 
-So "passed" means what the rules say and no more. The judge is a sigrok decoder, and a decoder can be more tolerant than a standard. Only 10 of the 37 were written with the standard or the maker's document open, 6 more from articles and extracts, and 21 from general knowledge. Many slow protocols were tested faster than their real rate.
+So "passed" means what the rules say and no more. The judge is a sigrok decoder, and a decoder can be more tolerant than a standard. Only 6 of the 37 were written with the standard or the maker's document open. 25 were compared with a document afterwards, 10 of them only with another document that describes the protocol, and 6 never ([standards](standards.md)). Many slow protocols were tested faster than their real rate.
 
 The list runs from infrared remotes and RFID tags to LIN, DALI, the SD card command line, HDMI-CEC and USB Power Delivery. Together their programs take 4,009 instruction words. The largest protocol takes 313 of the 1,024 words, the smallest 37. 35 of the 37 run on the engines alone.
 
@@ -149,7 +149,7 @@ These are the main protocols outside the list. The rate is the highest that stil
 
 | Protocol | Role | Words | Rate | Judge |
 |---|---|---|---|---|
-| UART | TX and RX, through a lane | 4 + 4 | 30 Mbit/s | sigrok |
+| UART | TX and RX, through a lane | 4 + 4 | 30 Mbit/s, between two lanes on one clock | sigrok |
 | SPI | Controller; target | 9; 22 | 5; 1.88 Mbit/s | sigrok |
 | I2C | Controller; target | 28; 85 | 1.67 MHz; 845 kHz | sigrok |
 | USB low speed | Keyboard with descriptors | 389 | 1.5 Mbit/s, the only one | Linux |
@@ -193,11 +193,11 @@ $ ping -c 2 192.168.0.3                    # nobody is there
 
 The host only loads the two programs. One engine turns the request into its answer in program memory, and another sends it from there. The kernel checks every checksum.
 
-Each demo has a bridge between the simulated pins and the outside program, and the bridges are mine. They move bits and edges. [The digital bench](bench.md) lists every part, who wrote it, and what a simulation cannot show. Below the system level, sigrok decodes the pins in most chip tests, and many tests include a corrupted frame that the decoder must reject.
+Each demo has a bridge between the simulated pins and the outside program, and the bridges are mine. They move bits and edges. The USB bridges also add the packet layer, and QEMU's keyboard is a full-speed model carried at low speed. [The digital bench](bench.md) lists every part, who wrote it, and what a simulation cannot show. Below the system level, sigrok decodes the pins in most chip tests, and many tests include a corrupted frame that the decoder must reject.
 
 ## 5. Agents That Check Each Other
 
-One agent wrote the RTL. A second wrote the assembler, the golden model and the comparison from the specification alone. When the two disagree, neither side is quietly patched. The disagreement becomes a numbered ruling in [ai-log.md](ai-log.md), and the losing side changes. There are 53. Most were gaps in the text, and there the model often took the behavior measured on the RTL, so the comparison proves less in those places. Twice the RTL was wrong and was fixed.
+One agent wrote the RTL. A second wrote the assembler, the golden model and the comparison from the specification, without reading the RTL. When the two disagree, neither side is quietly patched. The disagreement becomes a numbered ruling in [ai-log.md](ai-log.md), and the losing side changes. There are 53. Most were gaps in the text, and there the model often took the behavior measured on the RTL, so the comparison proves less in those places. Twice the RTL was wrong and was fixed.
 
 Each kind of check caught something that the others had let through.
 
@@ -205,7 +205,7 @@ Each kind of check caught something that the others had let through.
 
 **B-01, found by a protocol.** RTL and model agreed, and USB receive still lost one word per burst. The SPI port fetches its next word early, and for the FIFO that early fetch was a read. The comparison could not see it, because the host port is outside the compared block.
 
-**B-03, found by a proof.** To see whether the tests would notice a fault, a script changed every operator in the host interface, one at a time. Some changes went unnoticed: a write to one register could also change another, and no test looked. So everything outside the engine core was compared with the specification by proof, for any host behavior and with no time limit. It has two exceptions: the exact bits on MISO are checked to 450 clocks, and the input filters are not changed after the start. The proof found that eight reserved addresses return a status register where the specification says 0. A chip test had read one of them, at a moment when that register happened to be 0. The bug is harmless and stays in the chip ([explainer 16](explainers/16-the-shell-proof.md)).
+**B-03, found by a proof.** To see whether the tests would notice a fault, a script changed every operator in the host interface, one at a time. Some changes went unnoticed: a write to one register could also change another, and no test looked. So everything outside the engine core was compared with the specification by proof, for any host that keeps the SPI timing and with no time limit. It has two exceptions: the exact bits on MISO are checked to 450 clocks, and the input filters are not changed after the start. The proof found that eight reserved addresses return a status register where the specification says 0. A chip test had read one of them, at a moment when that register happened to be 0. The bug is harmless and stays in the chip ([explainer 16](explainers/16-the-shell-proof.md)).
 
 **FV-05, found by a second reader.** Another session got the READMEs, but not the firmware or its tests. It wrote 69 tests and found 11 faults in firmware that had passed everything. One had passed a real Linux kernel. The chip sent its ARP answer to the Ethernet address the request came from. The standard says to use the address written inside the request. On an ordinary host the two are the same, so ping worked ([explainer 17](explainers/17-the-second-reader.md)). The USB keyboard, which Linux had also accepted, had five more.
 
@@ -267,7 +267,7 @@ Each subsystem has a plain-language [explainer](explainers/), which I used to ch
 
 - **No silicon.** Nothing here has run on real hardware or met a real device. A [self-test for the demo board](../bringup/README.md) is ready for the day the chip arrives.
 - **Functional, not compliant.** USB and Ethernet have had no electrical testing. 10BASE-T receive takes less jitter than the standard asks for.
-- **More faults are likely.** Second tests found 46 in the firmware; 44 are fixed and 2 are kept as documented limits. Some of the last ones made USB fail when the two lines of the cable changed 15 to 30 ns apart. A real cable does that, and my simulations did not until a second reader asked.
+- **More faults are likely.** Second tests found 49 in the firmware; 47 are fixed and 2 are kept as documented limits. Some of the last ones made USB fail when the two lines of the cable changed 15 to 30 ns apart. A real cable does that, and my simulations did not until a second reader asked.
 - **The same kind of model on both sides.** The agents are kept apart, but they can misread a sentence in the same way. That is why the outside judges matter.
 - **Bounded checks.** 24 of the 45 formal tasks say nothing past their depth.
 

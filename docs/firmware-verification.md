@@ -181,7 +181,7 @@ On 2026-12-23 a session on another machine tested `i2c_break` and `uart_break`. 
 | # | Program | What happened | Against | Test | State |
 |---|---|---|---|---|---|
 | FV-32 | `i2c_break` | A read that goes on without a pointer passed a breakpoint for a device that counts its registers up | The README, and the current address read of EEPROMs | `cross_i2c_break_linear_goes_on` | Fixed |
-| FV-33 | `i2c_break` | A register pointer sent to one device also counted for another one. A read stopped at a register it was not at | The README: one register of one device | `cross_i2c_break_other_pointer` | Fixed. The program keeps one pointer, so such a read now does not stop |
+| FV-33 | `i2c_break` | A register pointer sent to one device also counted for another one. A read stopped at a register it was not at | The README: one register of one device | `cross_i2c_break_other_pointer` | Fixed. The program keeps one pointer, so such a read now does not stop. The first fix was incomplete, see FV-47 |
 | FV-34 | `i2c_break` | A read from register 0xFF on passed register 0x00 without a stop | A device with 256 registers goes on at 0 | `cross_i2c_break_linear_wrap` | Fixed |
 | FV-35 | `uart_break` | A low pulse of a quarter bit became a byte that nobody sent, and spoiled the bytes behind it | UART practice: a start bit is checked again half a bit later. FV-16 was the same fault | `cross_uart_break_glitch` | Fixed |
 | FV-36 | `i2c_break` | The count past 0xFF went into the device address. A read of device 0x50 stopped on a breakpoint for a write to 0x51 | The wrong device and the wrong direction | `cross_i2c_break_linear_next_device` | Fixed. Found in the program, after the blind tests |
@@ -200,7 +200,7 @@ The directed tests had passed with all three in place.
 
 ## Seventh Round: Breakpoints in a USB Cable
 
-On 2026-12-23 a session that had not opened `programs/usb_break`, its first test or the files of its demo wrote a computer and a device for the two ends of the cable (`test/test_cross_usb_break_chip.py`, committed in `4d7fd4d` before the program was opened). Both use all the room that the standard gives: clocks 1.5 % off in opposite directions, the shortest and the longest gaps, packets lost and damaged in every direction, a new SETUP in the middle of a transfer, and bus resets at any moment. Each test compares what one end sent with what the other got. It rests on general knowledge of USB 2. The commit messages of this round say FV-32 to FV-37: the numbers were taken by the sixth round at the same time.0, not on the document.
+On 2026-12-23 a session that had not opened `programs/usb_break`, its first test or the files of its demo wrote a computer and a device for the two ends of the cable (`test/test_cross_usb_break_chip.py`, committed in `4d7fd4d` before the program was opened). Both use all the room that the standard gives: clocks 1.5 % off in opposite directions, the shortest and the longest gaps, packets lost and damaged in every direction, a new SETUP in the middle of a transfer, and bus resets at any moment. Each test compares what one end sent with what the other got. It rests on general knowledge of USB 2. The commit messages of this round say FV-32 to FV-37: the numbers were taken by the sixth round at the same time.
 
 Transfers of every length, STALL, two report endpoints, an interrupt OUT endpoint, packets for other addresses, edits, four breakpoints at once and breakpoints that change under traffic were right. So was a stop of 3.4 ms. Six things were not:
 
@@ -242,6 +242,18 @@ A copy of the firmware with FV-44 fixed in the data loop only still answered in 
 | FV-46 | `usb_ls_tx`, `usb_ls_packets` | After a packet the chip drives J for 3 bit times. The other side may answer after 2, so for one bit both can drive the line | 7.1.13.2: the sender drives J for one bit time and lets go | `shared_pair_both_ways` | Fixed: one bit of J, then a pause with the line released |
 
 The keyboard and the breakpoint program have their own code for this and let go in time when they answer the computer. `scripts/check.sh` runs the test now.
+
+## Transfers That End Early in `i2c_break`
+
+Found on 2026-12-23 in the session that built reverse execution. The three finders had not written the program: a tester of the new feature, a judge who went through the claims, and a blind tester who compared about 600 random transfers with a direct bus.
+
+| # | Program | What happened | Against | Test | State |
+|---|---|---|---|---|---|
+| FV-47 | `i2c_break` | After a pointer to one device, a read of another without a pointer lost its address. A breakpoint could stop on the wrong byte | The README: one register of one device | `chip_i2c_break_no_pointer` | Fixed |
+| FV-48 | `i2c_break` | A read that ends before its first byte, as an SMBus quick read does, lost the next transfer | A direct bus | `chip_i2c_break_cut_read` | Fixed |
+| FV-49 | `i2c_break` | A STOP or START in the ninth clock of a byte that no device acknowledged was missed, and the next transfer was lost. A bus clear with nine clocks can end this way | A direct bus | `chip_i2c_break_cut_ack` | Fixed |
+
+Each test fails on the program from before its fix. The program has 230 words now.
 
 ## What This Does Not Show
 
