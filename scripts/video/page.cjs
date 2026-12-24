@@ -18,9 +18,10 @@ const [url, out, seconds, from, to] = process.argv.slice(2);
   await page.addStyleTag({ content: `article { zoom: 1.5 }
     [class*="PageLayout-Pane"], [class*="PaneWrapper"], [class*="react-directory"] { display: none !important }` });
   const place = (text) => page.evaluate((text) => {
+    const word = new RegExp(`(?<![\\w-])${text}(?![\\w-])`);     // V-36, but not FV-36
     const walk = document.createTreeWalker(document.querySelector('article') || document.body, NodeFilter.SHOW_TEXT);
     while (walk.nextNode()) {
-      if (walk.currentNode.data.includes(text)) {
+      if (word.test(walk.currentNode.data)) {
         const box = walk.currentNode.parentElement.getBoundingClientRect();
         return box.top + scrollY - 220;
       }
