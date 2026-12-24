@@ -24,6 +24,8 @@
 next:
     jmp lane 2, take          ; a full byte is waiting
     jmp !lane 4, next         ; no SE0 yet
+    nop [3]                   ; the two lines do not change together: up to
+    jmp !lane 4, next         ; 210 ns of SE0 between two bits are no end
 end:
     mov x, y                  ; end of packet
     and x, 3
@@ -36,8 +38,8 @@ status:
 .wrap
 take:
     in lane, 8
-    add y, 1
     mov osr, lane             ; keep the status (CRC_OK) after this byte
+    add y, 1
     jmp !lane 6, next
     mov osr, lane             ; STUFF_ERR: seven 1s, the packet broke off
     jmp end

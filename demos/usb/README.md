@@ -81,8 +81,10 @@ addresses, reset and unknown IN and OUT endpoints.
 A session that had not read the firmware tested it again with a host of its
 own, in [test_cross_usb_keyboard_chip.py](../../test/test_cross_usb_keyboard_chip.py).
 It found five faults that Linux never meets, FV-27 to FV-31 in the
-[findings](../../docs/firmware-verification.md). They are fixed. The recorded
-runs on this page used the firmware from before the fixes.
+[findings](../../docs/firmware-verification.md). They are fixed. Later the same
+file got tests with D- and D+ up to 205 ns apart, as on a real cable. They found
+FV-44 and FV-45, also fixed. The recorded runs on this page used the firmware
+from before all these fixes.
 
 ## Speed and gate-level evidence
 

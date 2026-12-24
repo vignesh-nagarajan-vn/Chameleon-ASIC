@@ -143,9 +143,33 @@ class Bus:
         return out
 
 
-async def drive(put, line, bit):
-    """Play line states: put(D+, D-)."""
-    t = now_ps()
+# The two lines of a real cable do not change together. Which one is first can
+# depend on the direction, so there are four ways.
+CROSSINGS = {'D- first': {'K': '0', 'J': '1'}, 'D+ first': {'K': '1', 'J': '0'},
+             'SE0 at each': {'K': '0', 'J': '0'}, 'SE1 at each': {'K': '1', 'J': '1'}}
+
+
+def crossing(last, s, kind):
+    """The line state in the middle of a change from J to K or back, else None.
+    7.1.4 and TLST in table 7-10: SE0 of up to 210 ns there is no end of packet."""
+    return CROSSINGS[kind][s] if last + s in ('JK', 'KJ') else None
+
+
+def ends_stuffed(bits):
+    """True if a stuff bit is the last bit before the EOP."""
+    line = states(bits)[:-3]
+    return line[-8:-1] == line[-8:-7] * 7 and line[-1] != line[-2]
+
+
+async def drive(put, line, bit, skew=0, kind='D- first'):
+    """Play line states: put(D+, D-). `skew` ps lie between the two lines of a
+    change, in the way `kind` says."""
+    t, last = now_ps(), 'J'
     for i, s in enumerate(line):
+        between = crossing(last, s, kind) if skew else None
+        if between:
+            put(*(int(between),) * 2)
+            await Timer(skew, 'ps')
         put(*{'J': (0, 1), 'K': (1, 0), '0': (0, 0)}[s])
         await Timer(max(1, round(t + (i + 1) * bit) - now_ps()), 'ps')
+        last = s

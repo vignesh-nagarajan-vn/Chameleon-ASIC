@@ -8,8 +8,8 @@
 <text x="776" y="99" text-anchor="end" fill="#172d46" font-size="14" font-weight="bold">497</text>
 <text x="24" y="129" text-anchor="start" fill="#172d46" font-size="14" font-weight="normal">USB HID keyboard device (H1)</text>
 <rect x="290" y="116" width="420" height="16" fill="#eff3f7"/>
-<rect x="290" y="116" width="355.174" height="16" fill="#255aa1"/>
-<text x="776" y="129" text-anchor="end" fill="#172d46" font-size="14" font-weight="bold">389</text>
+<rect x="290" y="116" width="362.478" height="16" fill="#255aa1"/>
+<text x="776" y="129" text-anchor="end" fill="#172d46" font-size="14" font-weight="bold">397</text>
 <text x="24" y="159" text-anchor="start" fill="#172d46" font-size="14" font-weight="normal">Breakpoints on an I2C bus (H5)</text>
 <rect x="290" y="146" width="420" height="16" fill="#eff3f7"/>
 <rect x="290" y="146" width="199.043" height="16" fill="#255aa1"/>
@@ -60,13 +60,13 @@
 <text x="776" y="489" text-anchor="end" fill="#172d46" font-size="14" font-weight="bold">28</text>
 <text x="24" y="519" text-anchor="start" fill="#172d46" font-size="14" font-weight="normal">USB LS tokens and data</text>
 <rect x="290" y="506" width="420" height="16" fill="#eff3f7"/>
-<rect x="290" y="506" width="21" height="16" fill="#255aa1"/>
-<text x="776" y="519" text-anchor="end" fill="#172d46" font-size="14" font-weight="bold">23</text>
-<text x="24" y="549" text-anchor="start" fill="#172d46" font-size="14" font-weight="normal">SPI target</text>
+<rect x="290" y="506" width="22.8261" height="16" fill="#255aa1"/>
+<text x="776" y="519" text-anchor="end" fill="#172d46" font-size="14" font-weight="bold">25</text>
+<text x="24" y="549" text-anchor="start" fill="#172d46" font-size="14" font-weight="normal">USB LS receive</text>
 <rect x="290" y="536" width="420" height="16" fill="#eff3f7"/>
-<rect x="290" y="536" width="20.087" height="16" fill="#255aa1"/>
-<text x="776" y="549" text-anchor="end" fill="#172d46" font-size="14" font-weight="bold">22</text>
-<text x="24" y="579" text-anchor="start" fill="#172d46" font-size="14" font-weight="normal">USB LS receive</text>
+<rect x="290" y="536" width="21.913" height="16" fill="#255aa1"/>
+<text x="776" y="549" text-anchor="end" fill="#172d46" font-size="14" font-weight="bold">24</text>
+<text x="24" y="579" text-anchor="start" fill="#172d46" font-size="14" font-weight="normal">SPI target</text>
 <rect x="290" y="566" width="420" height="16" fill="#eff3f7"/>
 <rect x="290" y="566" width="20.087" height="16" fill="#255aa1"/>
 <text x="776" y="579" text-anchor="end" fill="#172d46" font-size="14" font-weight="bold">22</text>
@@ -76,8 +76,8 @@
 <text x="776" y="609" text-anchor="end" fill="#172d46" font-size="14" font-weight="bold">18</text>
 <text x="24" y="639" text-anchor="start" fill="#172d46" font-size="14" font-weight="normal">USB LS transmit</text>
 <rect x="290" y="626" width="420" height="16" fill="#eff3f7"/>
-<rect x="290" y="626" width="14.6087" height="16" fill="#255aa1"/>
-<text x="776" y="639" text-anchor="end" fill="#172d46" font-size="14" font-weight="bold">16</text>
+<rect x="290" y="626" width="16.4348" height="16" fill="#255aa1"/>
+<text x="776" y="639" text-anchor="end" fill="#172d46" font-size="14" font-weight="bold">18</text>
 <text x="24" y="669" text-anchor="start" fill="#172d46" font-size="14" font-weight="normal">Replay</text>
 <rect x="290" y="656" width="420" height="16" fill="#eff3f7"/>
 <rect x="290" y="656" width="12.7826" height="16" fill="#255aa1"/>

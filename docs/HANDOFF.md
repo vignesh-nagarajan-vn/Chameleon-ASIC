@@ -42,11 +42,13 @@ The RTL level needs nothing: `test.yaml` runs on every push to `main`. The examp
 
 ### 2. More second tests
 
-All 37 sealed programs have a second test. So have the three breakpoint programs. `programs/usb_ls` and `demos/usb/firmware` have not been tested with lines that change up to 210 ns apart, where `usb_break` had a fault (FV-41); a session is on it. The brief is [cross-test-brief.md](prereg/cross-test-brief.md). The session that tests a program must not have opened its `.cham` file or its first test. Use more than one `BLIND_SEED`.
+All 37 sealed programs have a second test. So have the three breakpoint programs. `programs/usb_ls` and `demos/usb/firmware` are tested with lines that change up to 205 ns apart, as `usb_break` is (FV-41, FV-43 to FV-45). The brief is [cross-test-brief.md](prereg/cross-test-brief.md). The session that tests a program must not have opened its `.cham` file or its first test. Use more than one `BLIND_SEED`.
 
 Where a standard can be had, compare it with the programs that were written from general knowledge (the "Source" line in each README). 21 of 37 are in that group. Start with `dali`, `lin`, `usb_power_delivery` and `mdio`, whose READMEs name timing limits that were not checked.
 
 ### 3. After program changes
+
+**Open since 2026-12-23, evening.** Four runs on `1764241` had not finished: [gate level](https://github.com/vignesh-nagarajan-vn/Chameleon-ASIC/actions/runs/51483689897), [check](https://github.com/vignesh-nagarajan-vn/Chameleon-ASIC/actions/runs/51483688436), [test](https://github.com/vignesh-nagarajan-vn/Chameleon-ASIC/actions/runs/51483688417) and [demos](https://github.com/vignesh-nagarajan-vn/Chameleon-ASIC/actions/runs/51483688446). When they are green, run `python scripts/evidence.py --fetch` and update the test counts in the README. The breakpoint demo with the USB keyboard (`demos/usb-break`) can fail on a busy machine, because the simulation falls behind Linux. Run it alone.
 
 - Update the counts in `README.md`, `docs/writeup.md` (summary, section on the sealed list, protocol table, section on limits), `CLAUDE.md` and `AGENTS.md` (the two mirror each other), `demos/video/SCRIPT.md` section 6 and PLAN section 16.
 - `python3 scripts/evidence.py --fetch`, then `--check`.
