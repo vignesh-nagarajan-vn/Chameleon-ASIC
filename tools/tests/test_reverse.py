@@ -117,6 +117,7 @@ class Gdb:
         while True:
             raw = await asyncio.wait_for(self.reader.readuntil(b'#'), 5)
             await self.reader.readexactly(2)
+            self.writer.write(b'+')
             text = raw.lstrip(b'+')[1:-1].decode()
             if not text.startswith('O') or text == 'OK':
                 return text
@@ -368,6 +369,31 @@ def test_a_byte_that_nobody_asked_for_passes():
         assert await gdb.answer() == 'T05'
 
     session(bus, test)
+
+
+def test_a_packet_that_gdb_repeats_counts_once():
+    """GDB sends a packet again if the + takes more than two seconds, as on a
+    busy machine. Answered twice, every later answer is one too late, and a
+    second c lets the byte go that the first one stopped at."""
+    async def test(gdb):
+        assert await gdb.ask('?') == 'T05'
+        gdb.give('qAttached')
+        gdb.give('qAttached')
+        assert await gdb.answer() == '1'
+        assert await gdb.ask(f'Z3,{A:x},1') == 'OK'
+        gdb.give('c')
+        while not gdb.stub.running:
+            await asyncio.sleep(0)
+        gdb.bus.pending = byte(A, 50, read=True)
+        gdb.stub.frozen()
+        gdb.give('c')
+        assert await gdb.answer() == f'T05rwatch:{A:x};'
+        assert await gdb.pc() == A and gdb.bus.pending, 'the byte still waits'
+        gdb.give('c')                   # after a + it is a new one
+        while gdb.bus.pending:
+            await asyncio.sleep(0)
+
+    session(Bus([]), test)
 
 
 def test_history_of_one_address():

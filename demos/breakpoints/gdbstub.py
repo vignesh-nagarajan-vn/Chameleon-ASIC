@@ -65,6 +65,7 @@ class Stub:
         self.writer = writer
         self.log('GDB connected')
         self.attached = True
+        last = None                     # the packet whose answer GDB has not acked
         try:
             self.halt()
             while True:
@@ -75,9 +76,14 @@ class Stub:
                         PATIENCE, self.interrupt)
                     if self.bus.pending:
                         self.interrupt()
+                elif c == b'+':
+                    last = None
                 elif c == b'$':
                     body = (await reader.readuntil(b'#'))[:-1]
                     await reader.readexactly(2)
+                    if body == last:
+                        continue        # GDB repeats itself after two seconds
+                    last = body
                     writer.write(b'+')
                     try:
                         answer = self.packet(body.decode('latin1'))
