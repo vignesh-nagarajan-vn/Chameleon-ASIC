@@ -94,7 +94,8 @@ linux: errors in dmesg: 0
 | `monitor trace` | The last 16 bytes |
 | `monitor here` | Which byte this is, and what came if GDB changed it |
 | `monitor history ADDRESS` | The last 32 bytes at that address |
-| Address `0x1DD00II` | Byte `II` of a read whose register is not known, because the chip saw no pointer for this device |
+| Address `0x1DD00II` | Byte `II` of a read whose register is not known, because the last pointer the chip saw went to another device. It cannot be watched, and GDB then blames "too many hardware breakpoints" |
+| Address `0x80000000` and up | Bytes after the first 256 of one transfer. They cannot be watched either |
 
 GDB conditions work too, because GDB evaluates them itself:
 `condition 1 *(unsigned char *) 0x480000 > 30`. The chip compares every byte
@@ -172,11 +173,19 @@ walks through the record. The live bus is held the whole time.
   device now holds. `monitor here` and `monitor history` add what came.
 - **`watch` stops on a change,** forwards and backwards. GDB passes over a write
   that puts back the value it saw last. `awatch` stops on every access, and
-  `monitor history` lists them all.
-- After a stop on a write, the first `reverse-continue` with a `watch` stays at
-  that write and takes it back.
+  `monitor history` lists them all. Do not set `watch` and `rwatch` on the same
+  address. GDB then mixes up the two. Use `awatch`.
+- **To come back, type `continue`.** GDB says "No more reverse-execution history"
+  when it reaches the live bus. That is not an error. A `stepi 6` that gets there
+  after three bytes lets three live bytes go.
+- When a step passes a watched write, GDB reports the change with `$pc` already on
+  the next byte.
+- After a stop on a write, the first `reverse-continue` with a `watch` or an
+  `awatch` stays at that write and takes it back.
 - The history holds what was on the wire. A byte that the device refused is in
   it too. A value that a device changes by itself shows only once it is read.
+  A write that wraps around inside a page of an EEPROM is shown at the addresses
+  after the page, because the chip only counts up.
 
 `demos/serial-break` and `demos/usb-break` go back too, by one byte or by one
 report of the keyboard.

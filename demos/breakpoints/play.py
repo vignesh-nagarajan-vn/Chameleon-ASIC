@@ -22,12 +22,14 @@ EEPROM should hold 80. Somebody will change it. Find out who:
   continue                          a wrong value is on the wire, and waits
   delete
   watch *(char *) 0x500020
-  reverse-continue                  back to the write that did it
+  reverse-continue                  back to the write that did it, which is
+                                    undone: "New value" is the one before it
   monitor trace                     and what the bus did just before
   reverse-stepi                     one byte further back
   delete
-  continue                          forward again, to the live bus
-  set var *(char *) 0x500020 = 80   nobody will notice
+  continue                          forward again, to the live bus. GDB says
+                                    "No more reverse-execution history"
+  set var *(char *) 0x500020 = 80   this reader gets 80
   continue                          Ctrl-C stops the bus, quit leaves it
 """
 

@@ -290,6 +290,70 @@ def test_two_kinds_of_watchpoint_on_one_address():
     session(Bus(*traffic()), test)
 
 
+def test_awatch_names_the_write_that_made_the_change():
+    """Not the next byte at the address, where GDB would see the change late."""
+    events = [byte(A, 7), byte(A, 7, True), byte(A, 8), byte(A, 8, True)]
+
+    async def test(gdb):
+        hit = 'T05awatch:500020;'
+        await gdb.talk([('Z4,500020,1', 'OK'), ('m500020,1', '09')])
+        for place, value in ((4, True), '08'), ((3, False), '08'), ((2, True), '07'), \
+                ((1, False), '07'):
+            await gdb.talk([('bc', hit), ('m500020,1', value)])
+            assert gdb.stub.at == place
+        for place, value in ((2, False), '08'), ((3, False), '08'), (None, '09'):
+            await gdb.talk([('c', hit), ('m500020,1', value)])
+            assert gdb.stub.at == place
+    session(Bus(events, byte(A, 9)), test)
+
+
+def test_a_step_past_a_write_that_changed_nothing_is_not_a_stop_at_it():
+    async def test(gdb):
+        await gdb.talk([('Z4,500020,1', 'OK'), ('bs', 'T05'), ('bs', 'T05awatch:500020;'),
+                        ('bs', 'T05'), ('bs', 'T05awatch:500020;'), ('bs', BEGIN)])
+        await gdb.talk([('bc', 'T05awatch:500020;'), ('s', 'T05awatch:500020;')])
+        await gdb.talk([('s', 'T05awatch:500020;'), ('bc', 'T05awatch:500020;'),
+                        ('s', 'T05')])
+    session(Bus([byte(A, 7), byte(B, 1, True), byte(A, 7), byte(B, 2, True)],
+                byte(B, 3, True)), test)
+
+
+@pytest.mark.parametrize('watched', [False, True])
+def test_ctrl_c_waits_for_the_next_byte(watched):
+    async def test(gdb):
+        assert await gdb.ask('Z3,500020,1') == 'OK' if watched else True
+        gdb.give('c')
+        await asyncio.sleep(.02)
+        gdb.writer.write(b'\x03')
+        await asyncio.sleep(.02)
+        assert gdb.bus.stepping
+        gdb.bus.pending = byte(A, 5, True)
+        gdb.stub.frozen()
+        assert await gdb.answer() == ('T05rwatch:500020;' if watched else 'T02')
+        assert await gdb.pc() == A and gdb.bus.pending.shown
+        await asyncio.sleep(.4)                     # one answer, not two
+        assert await gdb.ask('?') == 'T05'
+        # On a quiet bus the answer comes too. Then nothing is on the wire.
+        gdb.give('c')
+        await asyncio.sleep(.02)
+        gdb.writer.write(b'\x03')
+        assert await gdb.answer() == 'T02' and await gdb.pc() == 0
+        gdb.give('c')
+        await asyncio.sleep(.02)
+        gdb.writer.write(b'\x03')                  # and gone before the answer
+    session(Bus([]), test)
+
+
+def test_history_of_one_address():
+    async def test(gdb):
+        assert await gdb.monitor('history 0x500020') == (
+            'byte 1: write 0x500020, 80\nbyte 3: read 0x500020, 80\n'
+            'byte 4: write 0x500020, 21\nbyte 6, on the live bus: read 0x500020, 21\n')
+        assert await gdb.monitor('history 0x500021') == 'no byte at 0x500021\n'
+        assert 'such as' in await gdb.monitor('history zz')
+    session(Bus(*traffic()), test)
+
+
 def test_a_bus_without_a_history_says_so():
     async def test(gdb):
         assert 'Reverse' not in await gdb.ask('qSupported')
@@ -380,7 +444,7 @@ class Chip(i2c.Bus):
         pass
 
     def passes(self, address, pointer, index, value, position):
-        self.fifo += [address << 24 | pointer << 16 | index << 8 | value, position]
+        self.fifo += [index << 16 | address << 8 | pointer, position << 8 | value]
 
     def stops(self, address, pointer, index, value, position):
         self.pending = None
@@ -404,9 +468,32 @@ def test_a_read_without_a_pointer_shows_its_own_register():
     assert chip.pending.address == 0x480000
     # The pointer went to another device: no register is claimed.
     for address, device in (0xA3, 0x51), (0xA1, 0x50):
-        chip.stops(address, 0x12, 1, 6, address << 16)
+        chip.stops(address, 0x12, 1, 6, 0x0100)
         assert chip.pending.address == i2c.UNKNOWN | device << 16 | 1
         assert not i2c.exists(chip.pending.address)
+
+
+def test_a_long_transfer_does_not_reach_into_the_next_register():
+    chip = Chip()
+    chip.passes(0x91, 0, 255, 1, 0x91FF)
+    chip.passes(0x91, 0, 256, 2, 0x9100)
+    chip.drain()
+    first, second = (chip.history.event(n).address for n in range(2))
+    assert first == 0x4800FF and second == 0xC8000100 and not i2c.exists(second)
+    chip.stops(0x91, 0, 257, 3, 0x9101)
+    chip.release()
+    chip.passes(0x91, 0, 257, 3, 0x9101)
+    chip.drain()                                    # the same place both times
+
+
+def test_the_trace_when_the_live_write_was_taken_back():
+    chip = Chip()
+    chip.passes(0xA0, 0x20, 0, 80, 0xA020)
+    chip.stops(0xA0, 0x20, 0, 21, 0xA020)
+    want = 'write 0x500020  0x50   80\n'
+    assert chip.monitor('trace') == want
+    chip.stub.at = (chip.history.end, True)
+    assert chip.monitor('trace') == want
 
 
 def test_a_changed_byte_keeps_what_came():
@@ -440,8 +527,9 @@ def test_a_lost_word_becomes_a_gap_from_the_last_sure_byte():
 def test_the_full_trace_replaces_one_word():
     program = asm.assemble_file(os.path.join(ROOT, 'programs', 'i2c_break', 'i2c_break.cham'))[0]
     (base, extra), (at, jump) = wirebreak.full_trace(program, 0x300)
-    assert (base, len(extra), at, len(jump)) == (0x300, 4, program.labels['tracepush'], 1)
-    assert wirebreak.position(0xA113) == 0x13 and wirebreak.position(0xA11300) is None
+    assert (base, len(extra), at, len(jump)) == (0x300, 6, program.labels['tracepush'], 1)
+    assert wirebreak.position(0xA113) == 0x13 and wirebreak.position(0x0100) is None
+    assert wirebreak.full_event(0x0102A112, 0xA11305) == (0x50, True, 0x12, 0x102, 5, 0x13)
 
 
 # The other two buses --------------------------------------------------------
@@ -450,6 +538,7 @@ def other(demo):
     import importlib.util
     path = os.path.join(ROOT, 'demos', demo, 'bench.py')
     spec = importlib.util.spec_from_file_location(demo.replace('-', '_') + '_reverse', path)
+    sys.path.append(os.path.dirname(path))      # it imports its neighbors
     module = importlib.util.module_from_spec(spec)
     spec.loader.exec_module(module)
     return module

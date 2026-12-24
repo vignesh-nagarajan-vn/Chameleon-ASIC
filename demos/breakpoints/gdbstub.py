@@ -34,6 +34,7 @@ KINDS = {'2': ('watch', (False,)), '3': ('rwatch', (True,)), '4': ('awatch', (Fa
 SIGINT, SIGTRAP = 2, 5
 PAST = 'E.This byte has passed. Only the byte on the live bus can be changed.'
 MOST = 0x800                            # bytes in one packet of 0x1000 digits
+PATIENCE = 0.3                          # seconds to wait for a byte after Ctrl-C
 
 
 def describe(event):
@@ -50,6 +51,7 @@ class Stub:
         self.attached = False           # GDB is there and wants the stops
         self.watches = {}               # (address, digit of KINDS): directions
         self.running = True
+        self.interrupted = None         # the timer that answers a Ctrl-C
         self.past = getattr(bus, 'history', None)
         self.at = None                  # None: on the live bus. Else in the past:
                                         # (event, was it taken back)
@@ -67,8 +69,11 @@ class Stub:
             while True:
                 c = await reader.readexactly(1)
                 if c == b'\x03' and self.running:
-                    self.halt()
-                    self.send('T%02x' % SIGINT)
+                    self.halt()             # frozen() answers if a byte comes
+                    self.interrupted = asyncio.get_running_loop().call_later(
+                        PATIENCE, self.interrupt)
+                    if self.bus.pending:
+                        self.interrupt()
                 elif c == b'$':
                     body = (await reader.readuntil(b'#'))[:-1]
                     await reader.readexactly(2)
@@ -157,7 +162,18 @@ class Stub:
         self.running = False
         self.bus.step(True)
 
+    def interrupt(self):
+        """Answer a Ctrl-C, with the byte that waits if there is one."""
+        self.interrupted.cancel()
+        self.interrupted, live = None, self.bus.pending
+        if live:
+            live.shown = True
+        self.send(live and self.hit(live) or 'T%02x' % SIGINT)
+
     def free(self):
+        if self.interrupted:
+            self.interrupted.cancel()
+            self.interrupted = None
         self.attached, self.at = False, None
         self.watches = {}
         self.bus.set_watches([])
@@ -187,6 +203,9 @@ class Stub:
         if not self.attached:
             self.bus.release()          # it hit just before GDB left
             return
+        if self.interrupted:
+            self.interrupt()
+            return
         if not self.running:
             return                      # halted: GDB finds it when it goes on
         self.bus.pending.shown = True
@@ -196,14 +215,23 @@ class Stub:
 
     # The past ---------------------------------------------------------------
     #
-    # GDB drops a stop at a `watch` if the value there is the one it saw last.
-    # So whenever a move does or undoes a write under a `watch`, the reply says so.
+    # GDB drops a stop at a `watch` if the value there is the one it saw last, and
+    # calls the next byte at the address the culprit. So whenever a move does or
+    # undoes a write that is watched, the reply says so.
 
     def here(self):
         """The byte GDB stands on, or None between two bytes."""
         if self.at and self.at[0] < self.past.end:
             return self.past.event(self.at[0])
         return self.bus.pending
+
+    def watched_write(self, n, event, step):
+        """The stop for doing or undoing event n. A step past a write that
+        changed nothing needs none."""
+        if not event or not event.write or \
+                step and self.past.look(event.address, n, True) == event.value:
+            return None
+        return self.hit(event, '24')
 
     def land(self, n, undone, answer):
         if not self.at:
@@ -220,7 +248,7 @@ class Stub:
     def back(self, step):
         past, here = self.past, self.here()
         n, undone = self.at or (past.end, not here)
-        own = None if undone else self.hit(here, '2')   # a write to take back
+        own = None if undone else self.watched_write(n, here, step)    # to take back
         if own and not step:
             return self.land(n, True, own)
         for m in range(n - 1, past.first - 1, -1):
@@ -235,7 +263,7 @@ class Stub:
 
     def forward(self, step):
         past, (n, undone) = self.past, self.at
-        own = self.hit(self.here(), '2') if undone else None    # a write to do again
+        own = self.watched_write(n, self.here(), step) if undone else None  # to do again
         if own and not step and n < past.end:
             return self.land(n, False, own)
         for m in range(n + 1, past.end):
@@ -260,7 +288,14 @@ class Stub:
                 'in the past' if self.at else 'on the live bus', past.number(n),
                 past.number(past.end) - (not self.bus.pending), describe(here))
         if words[:1] == ['history'] and len(words) == 2:
-            address = int(words[1], 0)
-            numbers = past.at(address)
-            return ''.join('byte %d: %s\n' % (past.number(m), describe(past.event(m)))
-                           for m in numbers[-32:]) or 'no byte at 0x%x\n' % address
+            try:
+                address = int(words[1], 0)
+            except ValueError:
+                return 'monitor history ADDRESS, such as 0x500020\n'
+            rows = ['byte %d: %s\n' % (past.number(m), describe(past.event(m)))
+                    for m in past.at(address)[-32:]]
+            live = self.bus.pending
+            if live and live.address == address:
+                rows.append('byte %d, on the live bus: %s\n' % (
+                    past.number(past.end), describe(live)))
+            return ''.join(rows) or 'no byte at 0x%x\n' % address
