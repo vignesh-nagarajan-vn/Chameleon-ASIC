@@ -116,9 +116,9 @@ On 2026-12-20 I froze the RTL. In the hours that followed, CAN, WS2812, JTAG, SW
 
 A protocol picked after a freeze can still be picked because it is easy. So for the second round I did not pick. An AI session put each of the 130 decoders in the sigrok catalogue into one class, by written rules such as "already built" or "too fast for the chip". 37 were left, and a script drew their order. I published the rules and the SHA-256 hash of the list together, then froze the hardware, then opened the list. It shows the class of all 130, so anyone can check each one, and the hash.
 
-<!-- interactive: sealed-list -->
-
 ![The sealed list: 37 of 37 protocols passed, in list order](images/sealed.svg)
+
+<!-- interactive: sealed-list -->
 
 All 37 passed, and then a second reader found 15 faults in them. To pass, a protocol needs a program, a chip test at RTL and at gate level, a sigrok decode of the chip's pins, and a check that must fail. A script applies these rules and writes the table in [prereg.md](prereg.md). Later, other sessions tested all 37 again without opening the firmware. Their 143 tests found 15 faults that the pass rules had missed ([firmware-verification.md](firmware-verification.md), FV-12 to FV-26). In one, the receiver lost every frame longer than two bytes when the sender's clock was 1.8 % fast. The first test had only sent two. All 15 are fixed, and the changed programs were scored again.
 
@@ -196,7 +196,7 @@ Each kind of check caught something that the others had let through.
 |---|---|
 | RTL against the model, every output on every clock | 30.7 million clocks in 48 runs (24 seeds, two levels), no mismatch; new seeds every night |
 | Formal | 45 tasks: 16 proofs for all time, 24 bounded checks, 5 covers |
-| Chip tests through the pins | About 510, reaching every line of the RTL. Second readers wrote about 250 of them |
+| Chip tests through the pins | About 530, reaching every line of the RTL. Second readers wrote about half of them |
 | Would the tests notice a fault? | All 527 operators outside the engine core changed: 497 caught by the tests of that day, 522 with four new ones, and all 527 by the proof |
 | Routed netlist | Proved equal to the RTL; 115 of 115 chip tests, and 73 of 73 with slow-corner delays, without the longest tests |
 
@@ -250,7 +250,7 @@ Each subsystem has a plain-language [explainer](explainers/), which I used to ch
 
 - **No silicon.** Nothing here has run on real hardware or met a real device. A [self-test for the demo board](../bringup/README.md) is ready for the day the chip arrives.
 - **Functional, not compliant.** USB and Ethernet have had no electrical testing. 10BASE-T receive takes less jitter than the standard asks for.
-- **More faults are likely.** Second readers found 36 in the firmware; 34 are fixed and 2 are kept as documented limits. The USB breakpoint program has no second reader yet.
+- **More faults are likely.** Second readers found 42 in the firmware; 40 are fixed and 2 are kept as documented limits. One of the last made the USB breakpoints fail when the two lines of the cable changed 30 ns apart. A real cable does that, and my simulations did not until a second reader asked.
 - **The same kind of model on both sides.** The agents are kept apart, but they can misread a sentence in the same way. That is why the outside judges matter.
 - **Bounded checks.** 24 of the 45 formal tasks say nothing past their depth.
 

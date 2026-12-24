@@ -146,6 +146,21 @@ def exam(page):
     return page
 
 
+def stamp(out):
+    """Name the version in every link between the site's own files. A browser
+    keeps each file for ten minutes, and after an update it would otherwise
+    show the new page with the old styles."""
+    files = sorted(p for p in out.iterdir() if p.suffix in (".css", ".js", ".mjs", ".json"))
+    version = hashlib.sha256(b"".join(p.name.encode() + p.read_bytes() for p in files)).hexdigest()[:10]
+    names = "|".join(re.escape(p.name) for p in files)
+    link = re.compile(rf"""(["'])((?:\.\.?/)?(?:{names}))\1""")
+    for path in [*out.glob("*.html"), *out.glob("images/*.html"), *out.glob("*.js"), *out.glob("*.mjs")]:
+        old = path.read_text(encoding="utf-8")
+        new = link.sub(rf"\1\2?v={version}\1", old)
+        if new != old:
+            path.write_text(new, encoding="utf-8", newline="\n")
+
+
 def main(out):
     out = Path(out)
     if out.exists():
@@ -172,6 +187,7 @@ def main(out):
                      f'<div>{"".join(figures)}</div></section>')
     (out / "images" / "index.html").write_text(
         PAGE.format(header=header(), sources=SOURCES, parts="\n".join(parts)), encoding="utf-8")
+    stamp(out)
     (out / ".nojekyll").write_text("")
     print(f"{out}: playground and {len(placed)} figures")
 

@@ -940,12 +940,18 @@ What Claude Code cannot do: test real silicon or physical boards, make the judgm
 
 ## 16. Status
 
+**A second reader for the USB breakpoints, 2026-12-23, evening.** No change to `hw/` or `src/`.
+
+- **Six faults in `programs/usb_break`, FV-37 to FV-42, all fixed** ([findings](firmware-verification.md)). Three let something from before a bus reset come out after it. One made the computer wait for ever on a dead device. One stopped all traffic when the two lines of the cable change 30 ns apart, which they do on a real one.
+- **19 tests** in `test/test_cross_usb_break_chip.py`. They fail on the old program and on eight programs damaged on purpose.
+- **Open.** The program changed, so its gate-level run and the `demos` workflow must run again. `programs/usb_ls` and `demos/usb/firmware` have the loop of FV-41 and no test with such lines.
+
 **The I2C and serial breakpoints have a second reader, 2026-12-23, evening.** No change to `hw/` or `src/`.
 
 - **30 blind tests found four faults, and a fifth turned up during the fixes** (FV-32 to FV-36, [findings](firmware-verification.md)). All are fixed. `i2c_break` now has 218 words, `uart_break` 98.
 - **Claims corrected.** The proof of the chip outside the core has two exceptions, the classes of the 130 decoders were assigned by an AI session, and one change alone made the layout route. The write-up, README and [verification.md](verification.md) now say so.
 - **The write-up explains the architecture right after the breakpoints.**
-- **Open.** A gate-level run of the two changed programs, a second reader for `usb_break`, and the owner's items.
+- **Open.** The owner's items.
 
 **Breakpoints in a USB cable, new README, 2026-12-23, afternoon.** No change to `hw/` or `src/`.
 

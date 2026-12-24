@@ -42,11 +42,11 @@ python3 scripts/quickstart.py
 1. **No protocol in the hardware.** A protocol is a program and a few register values. To transmit CAN takes a CRC polynomial, a stuffing rule and 13 words of program.
 2. **A sealed exam.** Written rules cut sigrok's 130 decoders down to 37 protocols, and the class of all 130 is published. I committed to the list by its hash, froze the hardware, then opened it. All 37 pass, from infrared remotes to HDMI-CEC and USB Power Delivery, in at most 313 of the 1,024 program words ([rules and results](docs/prereg.md)).
 3. **Outside judges.** Linux, GDB, OpenOCD, sigrok, scapy and zlib decide whether the pins are right. None of them was written for this project.
-4. **Agents that check each other.** AI agents wrote the hardware. Another, which never read it, wrote the model it is compared with on every clock. Others tested the firmware without opening it and found 36 faults in programs that had passed their tests. 34 are fixed, 2 are documented limits ([what they found](docs/firmware-verification.md)).
+4. **Agents that check each other.** AI agents wrote the hardware. Another, which never read it, wrote the model it is compared with on every clock. Others tested the firmware without opening it and found 42 faults in programs that had passed their tests. 40 are fixed, 2 are documented limits ([what they found](docs/firmware-verification.md)).
 
 ## Seven Demos
 
-The first six need Linux with QEMU, GDB or OpenOCD, and are one command each (`python3 scripts/bench.py` lists them), and [CI](https://github.com/vignesh-nagarajan-vn/Chameleon-ASIC/actions/workflows/demos.yaml) runs them against the RTL.
+The first six need Linux with QEMU, GDB or OpenOCD. Each is one command, and `python3 scripts/bench.py` lists them. [CI](https://github.com/vignesh-nagarajan-vn/Chameleon-ASIC/actions/workflows/demos.yaml) runs them against the RTL.
 
 | Demo | What happens |
 |---|---|
@@ -89,7 +89,7 @@ UART, SPI and I2C in both roles, low-speed USB, CAN at up to 1 Mbit/s, 10BASE-T 
 | Timing at 60 MHz | Met in all corners: setup slack +0.897 ns, hold slack +0.092 ns ([CI run](https://github.com/vignesh-nagarajan-vn/Chameleon-ASIC/actions/runs/50992173614)) |
 | Layout | 0 routing DRC, LVS and antenna errors. Tiny Tapeout precheck passes. Open warnings: 32 slew, 7 capacitance, 5 fanout, 23 Magic overlaps at the SRAM, where the precheck's KLayout rules find nothing |
 | Routed netlist | Proved equivalent to the RTL. Passes 115 of 115 chip tests, and 73 of 73 with slow-corner delays, without the longest ones ([netlist checks](docs/netlist-checks.md)) |
-| Chip tests | 317 of 317 through the pins on every push, about 510 in the full check. They reach every line of the RTL |
+| Chip tests | 317 of 317 through the pins on every push, about 530 in the full check. They reach every line of the RTL |
 | Engine core against the model | 30.7 million random clocks, every output compared, no mismatch |
 | Formal | 45 SymbiYosys tasks: 16 unbounded proofs, 24 bounded checks, 5 covers ([formal](formal)) |
 | Mutation testing | [Engine core](docs/mutation-core.md): 148 of 150 sampled changes caught, the other 2 have no effect. [Rest of the chip](docs/mutation-chip.md): 522 of 527 caught by tests, all 527 by proof |

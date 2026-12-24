@@ -86,6 +86,9 @@ Scripts:
 | `scripts/evidence.py` | Writes `docs/evidence.md` from CI results and reports. `--fetch` reads CI, `--check` fails if the page is stale |
 | `scripts/bench.py` | The digital bench: lists the demo setups, runs one or `all`, keeps a record in `.bench/`. `--page` writes `docs/bench.md`, `--check` fails if it is stale |
 | `scripts/quickstart.py` | Two protocols on the golden model with the standard library only, for a first-time reader |
+| `playground/build.sh`, `playground/test.sh` | The website's chip (Hardcaml to JavaScript) and its checks |
+| `demos/breakpoints/wires.py` | The breakpoint demo on bad wires; writes `docs/bad-wires.md`, `--check` is the short run in CI |
+| `scripts/video/assemble.py` | Cuts the rendered shots to the owner's voice files, with captions |
 | `scripts/video/render.sh` | Records the demos, playground and figures for the video into `demos/video/out/` (script in `demos/video/SCRIPT.md`) |
 | `scripts/harden.sh` | Local LibreLane harden (Docker or udocker), then warnings and stats |
 | `scripts/area.sh` | Yosys area study of the engine block, one FIFO and the top; reports in `docs/area/` |
