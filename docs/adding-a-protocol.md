@@ -100,7 +100,7 @@ A program that only sends needs no script. This gives it words and writes a wave
     --set div=0x400 --set pull_bits=8 --tx 0x55,0xA3 --vcd uart_tx.vcd)
 ```
 
-The file is `tools/uart_tx.vcd`.
+The file is `tools/uart_tx.vcd`. To see such a program's pins as text, use the script above, with `m.host_push(engine, word)` before `sim.run`.
 
 ## 4. Test it at the chip's pins
 
@@ -198,12 +198,12 @@ async def run(dut, values, in_right=False):
     check(samples, values, received)
 
 
-@cocotb.test(skip=oracle is None)
+@cocotb.test(skip=oracle is None, timeout_time=5, timeout_unit='ms')
 async def chip_hx711(dut):
     await run(dut, [0x800001, 0x7FFFFE, random.getrandbits(24)])
 
 
-@cocotb.test(skip=oracle is None)
+@cocotb.test(skip=oracle is None, timeout_time=5, timeout_unit='ms')
 async def chip_hx711_negative(dut):
     """The check must notice a wrong setting: the bits shifted in backwards."""
     try:
@@ -234,6 +234,8 @@ sed -i 's/set x, 23/set x, 22/' programs/hx711/hx711.cham
 python3 scripts/check_jobs.py --no-ocaml --only hx711      # FAIL: 24 clock pulses
 sed -i 's/set x, 22/set x, 23/' programs/hx711/hx711.cham
 ```
+
+`timeout_time` in the test matters here. With a broken program an edge may never come, and without a limit the run never ends. The limit is chip time: 1 ms takes about 15 seconds to simulate.
 
 To see a failure as a waveform, run the module with `make` and open `test/tb.fst` in GTKWave (`sudo apt install gtkwave`):
 
@@ -294,7 +296,7 @@ sed -i "s/^COCOTB_TEST_MODULES = /&test_${name}_chip,/" test/Makefile
 Then, in the test:
 
 - set `PROGRAM` to your file;
-- replace `skip=True` with `skip=oracle is None`, or drop it if you do not use sigrok;
+- replace `skip=True` with `skip=oracle is None`, or drop it if you do not use sigrok, and add the time limit of the example;
 - rename the tests. Their names must start with `chip_`;
 - write the checks and the negative test. As copied, the first test passes without checking a value, and the negative one fails until you write it;
 - run it, make it fail once and finish as in steps 4 to 6, with your name in place of `hx711`.
@@ -310,7 +312,7 @@ The template's README is about a list of protocols that was sealed before the ch
 | Inputs 0 to 7 of every engine | 0 to 4 read `ui_in[4:0]`, 5 to 7 read `uio[2:0]` | `spi.write(host.xbar_in_addr(engine), [host.input_selects([...])])` with `host.in_pin_ui(n)` or `host.in_pin_uio(n)` for each input |
 
 - **Engine 1 drives `uio[0]` with its pin 0, but its input 0 reads `ui_in[0]`.** To read a `uio` pin, set the input select. If you forget it, the program waits for ever or reads 0, and there is no error.
-- `uio` pins need `set pindirs`. `uo_out` pins always drive.
+- `uio` pins need `set pindirs`. `uo_out` pins always drive. They are 0 from reset until the program sets them, so a select that is active when low starts active. Set it in the first instruction.
 - For an open-drain wire, keep the pin at 0 and switch its direction: `set pindirs` or `out pindirs`, where a 1 pulls the wire low. So invert the data before you send it with `out pindirs`: `mov osr, ~osr`. The test must then build the wire: low if either side pulls, else high. The function `bus()` in [test_ps2_chip.py](../test/test_ps2_chip.py) does this. The device model must let go of the wire after its last bit, or no stop can follow.
 - The template's `record` sees only `uo_out`. For a bus on `uio`, start from `bus()` in the same test.
 - In a test, drive `ui_in[4:0]` with `spi._pin(n, level)`. The other three `ui_in` pins are the host's SPI, so do not write `dut.ui_in`. `dut.uio_in` is free.
@@ -326,7 +328,7 @@ The template's README is about a list of protocols that was sealed before the ch
 | `in_right` | `True` | `True` is for the lowest bit first. The bits enter at bit 31, so 8 bits end in bits 31:24 of the RX word, and 9 bits are `word >> 23`. `False` is for the highest bit first, and the bits end in the low bits |
 | `pull_bits`, `push_bits` | 32 | 8, 16 or 32. With `out_right=False`, set `pull_bits` to the size of your TX word, or its high bits are taken as data |
 | `autopull`, `autopush` | `False` | `out` pulls and `in` pushes by itself at the word size |
-| `side_base`, `out_base`, `in_base` | 0 | The first engine pin of `side`, `out pins` and `in pins`. `set pins`, `wait pin` and `jmp pin` count from pin 0 |
+| `side_base`, `out_base`, `in_base` | 0 | The first engine pin of `side`, `out pins` and `in pins`. Bit 0 of the value is that pin. `set pins`, `wait pin` and `jmp pin` count from pin 0 |
 
 ### Engine or lane
 
@@ -341,7 +343,7 @@ python3 -c "from importlib.metadata import entry_points as e; print(*sorted(x.na
 ```
 
 - The channel and option names are in the decoder's source: `python3 -c "import decoders.spi.pd as d; print(d.__file__)"`.
-- `oracle.decode` returns `(start, end, data)` tuples. Some decoders, such as `ps2` and `pwm`, give annotations only. Then the list is empty and there is no error: pass `annotations=True`.
+- `oracle.decode` returns `(start, end, data)` tuples. Some decoders, such as `ps2` and `pwm`, give annotations only. Then the list is empty and there is no error: pass `annotations=True`. Each `data` is then `[class, [text, ...]]`, and the class is the index in the decoder's `annotations`.
 - Always check that the result is not empty, and compare values.
 - Record some idle time before and after the traffic. Many decoders need it.
 - A decoder for a similar bus can serve. sigrok's `i2c` reads any bus with a start, 8 bits, an acknowledge and a stop. If yours sends the lowest bit first, reverse the bits of each byte.
@@ -354,7 +356,7 @@ Test what happens around a frame too. The PS/2 program passed its first test and
 - two frames queued together: is the gap between them long enough;
 - a slow host: does the program stall where the bus may rest;
 - the start after an error, a retry, or the other side letting go of the bus;
-- a frame that breaks off in the middle: does the next one still arrive;
+- a frame that breaks off in the middle: does the next one still arrive. One SPI write of one word takes about 700 clocks (12 us), so a fast frame is over before the next write lands. Raise `div` in that test, and wait for an edge on the pin first;
 - two values that are equal in the easy case, such as the two sender addresses of an ARP request: which one does the standard ask for;
 - more than one random seed.
 
@@ -362,7 +364,7 @@ Test what happens around a frame too. The PS/2 program passed its first test and
 
 - **No edge on the pin:** read `await spi.read(host.engine_addr(ENGINE, host.DEBUG0), 6)`. The words are PC, X, Y, OSR, ISR and status. The PC is the address of the instruction that waits. `status & 7` is 0 stopped, 1 running, 2 halted, 3 illegal instruction, 4 stack fault.
 - **The RX word is 0:** an empty RX FIFO also reads 0. Look at `FIFO_STATUS` first, as the example does. Its bits 3:2 are the number of words in the RX FIFO.
-- **Words are missing on the way out:** a write to a full TX FIFO is dropped. It holds 2 words.
+- **Words are missing on the way out:** a write to a full TX FIFO is dropped. It holds 2 words, and bits 1:0 of `FIFO_STATUS` are how many are in it.
 - **All bits are there, in the wrong order:** see `out_right`, `in_right` and the word size above.
 - **A check says that a page is stale:** run the two scripts of step 6 again.
 
