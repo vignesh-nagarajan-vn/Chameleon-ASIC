@@ -16,8 +16,8 @@ from cocotb.triggers import Event, First, Timer, ValueChange
 
 from test import reset
 from blind_bench import ROOT, rng
-from indep_usb import (ACK, BIT, DATA0, DATA1, IN, NAK, OUT, SETUP, STALL, data, parse, pid_bits,
-                       states, token)
+from indep_usb import (ACK, BIT, DATA0, DATA1, IN, NAK, OUT, SETUP, STALL, crossing, data, parse,
+                       pid_bits, states, token)
 
 _spec = importlib.util.spec_from_file_location(
     'usb_init', os.path.join(ROOT, 'demos', 'usb', 'sim', 'usb_init.py'))
@@ -29,6 +29,7 @@ GET_CONFIGURATION, SET_CONFIGURATION, GET_INTERFACE, SET_INTERFACE = 8, 9, 10, 1
 GET_REPORT, GET_IDLE, GET_PROTOCOL, SET_REPORT, SET_IDLE, SET_PROTOCOL = 1, 2, 3, 9, 10, 11
 PINS = {'J': 1, 'K': 2, '0': 0}         # uio[0] is D-, uio[1] is D+
 NAMES = {v: k for k, v in PINS.items()}
+PINS['1'] = 3                           # only in the middle of a change, never from the chip
 
 
 def request(kind, number, value=0, index=0, length=0):
@@ -43,6 +44,7 @@ class Port:
         self.dut, self.spi, self.rand = dut, spi, rand
         self.mine = None                # the state the host drives
         self.rate, self.jitter = 1.0, 0
+        self.skew, self.kind = 0, 'D- first'    # ps between the two lines of a change
         self.changed = Event()
         self.log = []
         self.nak_wait = 30              # bit times before a NAKed packet is sent again
@@ -77,9 +79,14 @@ class Port:
 
     async def line(self, line):
         """Drive line states, then let go."""
-        start = self.now()
+        start, last = self.now(), 'J'
         for k, s in enumerate(line):
-            self.mine = s
+            between = crossing(last, s, self.kind) if self.skew else None
+            if between:
+                self.mine = between
+                self._update()
+                await Timer(self.skew, 'ps')
+            self.mine = last = s
             self._update()
             edge = start + (k + 1) * BIT / self.rate + self.rand.uniform(-1, 1) * self.jitter
             await Timer(max(1, round(edge - self.now())), 'ps')
@@ -523,3 +530,61 @@ async def cross_usb_keyboard_neighbors(dut):
     assert await port.setup(addr, get) is None, 'the old address after a reset'
     assert await port.read(0, get) == device
     assert await port.read(0, request(0x80, GET_CONFIGURATION, 0, 0, 1)) == b'\0'
+
+
+async def skewed(dut, kind):
+    """The two lines of the cable do not change together (7.1.4, TLST): SE0 or
+    SE1 of 15 to 205 ns at each change of the data, in one of four ways.
+    Written after the firmware had been read, because programs/usb_break had a
+    fault here (FV-36)."""
+    port = await plug_in(dut)
+    addr, port.kind = 37, kind
+    await configure(port, addr)
+    get = request(0x80, GET_DESCRIPTOR, 0x100, 0, 8)
+    device = await port.read(addr, get)
+    # Data for another device with the bits of a SYNC and an IN token for us.
+    # Whoever takes a short SE0 for the end of the packet looks for a SYNC there.
+    inner = [0] * 7 + [1] + token(IN, addr, 0)
+    trap = bytes(sum(b << k for k, b in enumerate(inner[i:i + 8])) for i in range(0, 32, 8))
+    pid, bad = DATA0, []
+    for skew in (15, 30, 60, 120, 205):
+        port.skew = skew * 1000
+        port.rate = port.rand.uniform(0.9975, 1.0025)
+        port.gap = port.rand.uniform(2, 6)
+        try:
+            assert await port.read(addr, get) == device, 'the descriptor'
+            report = bytes(port.rand.choice((0, 0xFF, port.rand.randrange(256))) for _ in range(8))
+            await usb_init.send_key(port.spi, report)
+            await port.bits(60)
+            assert await port.poll(addr, 1) == (pid, report), 'the report'
+            pid ^= DATA0 ^ DATA1
+            led = request(0x21, SET_REPORT, 0x200, 0, 1)
+            assert await port.write(addr, led, port.rand.randbytes(1)) == b'', 'the LEDs'
+            for before in (0, port.rand.randrange(1, 5)):
+                body = bytes(before) + trap + bytes(4 - before)
+                assert await port.setup(addr ^ 0x11, body) is None, 'data for another device'
+            port.prompt()
+        except AssertionError as e:     # the state of the device is unknown now
+            bad.append((skew, str(e).split('\n')[0]))
+            break
+    assert not bad, (kind, bad)
+
+
+@cocotb.test()
+async def cross_usb_keyboard_skew_dm_first(dut):
+    await skewed(dut, 'D- first')
+
+
+@cocotb.test()
+async def cross_usb_keyboard_skew_dp_first(dut):
+    await skewed(dut, 'D+ first')
+
+
+@cocotb.test()
+async def cross_usb_keyboard_skew_se0(dut):
+    await skewed(dut, 'SE0 at each')
+
+
+@cocotb.test()
+async def cross_usb_keyboard_skew_se1(dut):
+    await skewed(dut, 'SE1 at each')

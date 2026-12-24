@@ -8,8 +8,8 @@ from cocotb.triggers import Timer
 
 from indep import (GATES, SCALE, SHORT, cases, host, levels, load, now_ps, pop, program, push,
                    reset, seeded, spawn, start)
-from indep_usb import (ACK, BIT, DATA0, DATA1, IN, NAK, OUT, SETUP, SOF, STALL, Bus, data, drive,
-                       parse, pid_bits, states, token)
+from indep_usb import (ACK, BIT, CROSSINGS, DATA0, DATA1, IN, NAK, OUT, SETUP, SOF, STALL, Bus, data,
+                       drive, ends_stuffed, parse, pid_bits, states, token)
 
 TX, RX = 0, 1
 CRC16 = host.lane_crc_preset('a', 16, 0x8005, 0xFFFF, 0xFFFF, 0x800D)
@@ -224,6 +224,41 @@ async def chip_indep_usb_ls_rx(dut):
     assert got == want, [
         (k, g, w) for k, (g, w) in enumerate(zip(got, want))
         if g != w][:3] or (len(got), len(want))
+
+
+@cocotb.test(skip=GATES)
+async def chip_indep_usb_ls_rx_skew(dut):
+    """The two lines of the cable do not change together (7.1.4, TLST): SE0 or
+    SE1 of 15 to 205 ns at each change of the data, in four ways. Written after
+    the program had been read, because usb_break had a fault here (FV-36)."""
+    rng = seeded(dut, 'usb_ls_rx_skew')
+    h = await setup_rx(dut)
+    bad = []
+    for skew in (15, 30, 60, 120, 205):
+        for kind in CROSSINGS:
+            sent = [data(DATA0, payload(rng, 8)) for _ in range(cases(5))]
+            while not ends_stuffed(sent[-1]):       # a change just before the EOP
+                sent[-1] = data(DATA1, rng.randbytes(8))
+            broken = data(DATA1, payload(rng, 8))
+            broken[rng.randrange(8, len(broken))] ^= 1
+            sent += [broken, token(IN, rng.randrange(128), rng.randrange(16))]
+            for k, bits in enumerate(sent):
+                h.words, h.busy = [], True
+                task = cocotb.start_soon(h.read())
+                await drive(h.put, states(bits), BIT * (1 + rng.uniform(-0.015, 0.015)),
+                            skew * 1000, kind)
+                await Timer(rng.randrange(25_000, 27_000), 'ns')
+                h.busy = False
+                await task
+                want = (octets(bits), bits is not broken and len(bits) > 24)
+                try:
+                    got = h.take([len(want[0])])
+                    assert (got[0][0], bool(got[0][1] & 0x80)) == want, (got, want)
+                except AssertionError as e:
+                    bad.append((skew, kind, k, str(e).split('\n')[0]))
+    for b in bad[:20]:
+        dut._log.info('%s', b)
+    assert not bad, '%d packets, the first %s' % (len(bad), bad[0])
 
 
 @cocotb.test(skip=GATES or SHORT)
