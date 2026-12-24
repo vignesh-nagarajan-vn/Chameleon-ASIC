@@ -1,6 +1,6 @@
 """Closes a hole in the tests of programs/dmx512, found by changing single
 instructions (docs/mutation-firmware.md, m102): after a framing error a low of
-less than 60 us counted as a break and no test noticed. ANSI E1.11 asks a
+75 us counted as a break and no test noticed. ANSI E1.11 asks a
 receiver for breaks of 88 us or more."""
 
 import cocotb

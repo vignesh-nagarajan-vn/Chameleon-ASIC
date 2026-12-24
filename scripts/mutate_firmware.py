@@ -584,11 +584,14 @@ fails has noticed the change. [mutation.md](mutation.md) and
 [mutation-chip.md](mutation-chip.md) ask the same about the hardware. All of
 this is simulation.
 
-**{{first}} of {{done}} changes ({{first_share}}) were noticed by the tests as
-they were. {{after}} of {{done}} ({{after_share}}) are noticed with the tests
-that were added because of this run.** {{same}} of the {{survived}} survivors
-have no effect that a test could see. Without those the shares are
-{{effective_first}} and {{effective}}.
+**The tests as they were noticed {{first}} of {{done}} changes ({{first_share}}).** A verdict on
+each of the {{survived}} survivors says that {{same}} change nothing that the README or the
+protocol fixes. Most of those shift an uncritical time by one tick. Of the other
+{{relevant}} changes the tests noticed {{first}} ({{effective_first}}).
+
+New tests now notice {{closed}} more, so {{after}} of {{done}} ({{after_share}}). That
+second number is no estimate for other changes: each new test was written for a
+change that was known.
 
 ## Method
 
@@ -654,7 +657,8 @@ The second test noticed {{second}} changes that the first one had not.
 - One wrong word is not the only kind of fault. Missing code, two faults at once
   and a wrong table are not tried.
 - The verdicts on the survivors come from one reader, the session that wrote
-  the script. It had not written the programs.
+  the script. It had not written the programs. The reasons come from reading the
+  program, not from a measurement.
 - Programs that no judge loads: {{not_loaded}}. Changes without a clear result:
   {{odd}}.
 """
@@ -745,7 +749,7 @@ def report(args):
         per_file=data['per_file'], seed=data['seed'], first=first, first_share=share(first, len(done)),
         after=after, after_share=share(after, len(done)), hang=hang, second=second,
         survived=len(alive), same=same,
-        effective=share(after, len(done) - same), effective_first=share(first, len(done) - same),
+        relevant=len(done) - same, closed=after - first, effective_first=share(first, len(done) - same),
         classes=', '.join(f'{n} {k}' for k, n in classes.most_common()),
         control=', '.join(f'{n} {k}' for k, n in data.get('control', {}).items()),
         not_loaded=', '.join(f'`{x}`' for x in data['not_loaded']) or 'none',
