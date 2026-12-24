@@ -1,7 +1,8 @@
 // Render an asciicast to a 1920x1080 video.
 //   node scripts/video/terminal.cjs in.cast out.webm [seconds] [title]
 // The whole recording is scaled to the given length (default: at most 20 s)
-// and the speed-up is printed in the corner of the picture.
+// and the speed-up is printed in the corner of the picture. A wait of more than
+// 10 s becomes 2 s, and a line in the picture says so. Lines of make are left out.
 const { chromium } = require('playwright');
 const fs = require('fs');
 const path = require('path');
@@ -9,7 +10,19 @@ const path = require('path');
 const [cast, out, seconds, title] = process.argv.slice(2);
 const lines = fs.readFileSync(cast, 'utf8').trim().split('\n').map(JSON.parse);
 const header = lines[0];
-const events = lines.slice(1).filter((e) => e[1] === 'o');
+const QUIET = 10, SHOWN = 2;
+const events = [];
+let cut = 0, last = 0;
+for (const [at, kind, text] of lines.slice(1)) {
+  const kept = text.split('\n').filter((line) => !line.startsWith('make: ')).join('\n');
+  if (kind !== 'o' || (text && !kept)) continue;
+  if (at - last > QUIET) {
+    events.push([last - cut, 'o', `[${Math.round(at - last)} s of waiting, cut]\n`]);
+    cut += at - last - SHOWN;
+  }
+  events.push([at - cut, 'o', kept]);
+  last = at;
+}
 const real = events.length ? events[events.length - 1][0] : 1;
 const target = seconds ? Number(seconds) : Math.min(real, 20);
 const speed = Math.max(real / target, 1);
