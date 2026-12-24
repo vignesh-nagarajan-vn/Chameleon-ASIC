@@ -7,12 +7,14 @@ file needs no other program. The receiver below is written from the frame format
 (AX.25 2.2 section 3, CRC-16/X.25) and not from the program."""
 
 import math
+import os
 
 import cocotb
+from cocotb.triggers import ClockCycles
 
-from test import reset
+from test import reset, ROOT
 from blind_bench import CLOCK_PS, Bench, bidir, out, rng, ui
-from chameleon import host
+from chameleon import asm, host
 
 SCALE = 1000
 BIT = 50 * CLOCK_PS / 1e6 * SCALE       # us of protocol time, 50 clocks
@@ -45,12 +47,17 @@ def words(data, flags=16):
         int.from_bytes(data[k:k + 4], 'little') for k in range(0, len(data), 4)]
 
 
+async def lane(spi, poly=0x1021):
+    """The settings of lane 0."""
+    await spi.write(host.lane_addr(0, host.L_DIV), [50 * 256])
+    await spi.write(host.lane_addr(0, host.L_CTRL), [host.lane_ctrl(16, stuff_n=5)])
+    for offset, word in host.lane_crc_preset('a', 16, poly, 0xFFFF, 0xFFFF):
+        await spi.write(host.lane_addr(0, offset), [word])
+
+
 async def setup(dut, poly=0x1021):
     b = Bench(dut, await reset(dut), scale=SCALE)
-    await b.spi.write(host.lane_addr(0, host.L_DIV), [50 * 256])
-    await b.spi.write(host.lane_addr(0, host.L_CTRL), [host.lane_ctrl(16, stuff_n=5)])
-    for offset, word in host.lane_crc_preset('a', 16, poly, 0xFFFF, 0xFFFF):
-        await b.spi.write(host.lane_addr(0, offset), [word])
+    await lane(b.spi, poly)
     await b.load(0, 'ax25/ax25_tx.cham', SCALE / 15, outs=[KEY])
     await b.spi.write(host.xbar_bidir_addr(0), [host.route(host.src_lane(0),
                                                            host.src_engine(0, 0))])
@@ -104,6 +111,24 @@ def receive(levels, before=1):
             ones = ones + 1 if bits[k] else 0
         k += 1
     return good, bad, flags
+
+
+@cocotb.test()
+async def cross_ax25_idle(dut):
+    """Started without a host word: the transmitter is off and the line is 1.
+    This test loads the chip without Bench, so that scripts/lane_matrix.py can
+    read the lane's settings from it."""
+    spi = await reset(dut)
+    await lane(spi)
+    prog = asm.assemble_file(os.path.join(ROOT, 'programs/ax25/ax25_tx.cham'))[0]
+    await spi.write(prog.base, prog.words)
+    await spi.write(host.engine_addr(0, host.CFG0), host.cfg_words(prog.config(), 0x100))
+    await spi.write(host.xbar_out_addr(1), [host.route(host.src_engine(0, 0))])
+    await spi.write(host.xbar_bidir_addr(0), [host.route(host.src_lane(0),
+                                                         host.src_engine(0, 0))])
+    await spi.write(host.engine_addr(0, host.CONTROL), [host.CTRL_START])
+    await ClockCycles(dut.clk, 500)
+    assert (int(dut.uo_out.value) >> 1 & 1, int(dut.uio_out.value) & 1) == (0, 1)
 
 
 @cocotb.test()

@@ -8,11 +8,14 @@ standard (ITU-R M.584) and nothing of the program: it finds the
 synchronisation, divides every code word by the generator polynomial, checks
 the parity and the frame of each address, and reads the text."""
 
-import cocotb
+import os
 
-from test import reset
+import cocotb
+from cocotb.triggers import ClockCycles
+
+from test import reset, ROOT
 from blind_bench import CLOCK_PS, Bench, out, rng
-from chameleon import host
+from chameleon import asm, host
 
 SCALE = 1000
 BIT = 50 * CLOCK_PS / 1e6 * SCALE       # 833.3 us of protocol time, 50 clocks
@@ -34,12 +37,17 @@ def page(address, function, text):
     return words
 
 
+async def lane(spi, poly=0x369):
+    """The settings of lane 0."""
+    await spi.write(host.lane_addr(0, host.L_DIV), [round(60e6 / 1.2e6 * 256)])
+    await spi.write(host.lane_addr(0, host.L_CTRL), [host.lane_ctrl(10)])
+    for offset, word in host.lane_crc_preset('a', 10, poly, 0, 0):
+        await spi.write(host.lane_addr(0, offset), [word])
+
+
 async def setup(dut, poly=0x369):
     b = Bench(dut, await reset(dut), scale=SCALE)
-    await b.spi.write(host.lane_addr(0, host.L_DIV), [round(60e6 / 1.2e6 * 256)])
-    await b.spi.write(host.lane_addr(0, host.L_CTRL), [host.lane_ctrl(10)])
-    for offset, word in host.lane_crc_preset('a', 10, poly, 0, 0):
-        await b.spi.write(host.lane_addr(0, offset), [word])
+    await lane(b.spi, poly)
     await b.load(0, 'pocsag/pocsag_tx.cham', SCALE / 15, outs=[KEY])
     await b.spi.write(host.xbar_out_addr(DATA), [host.route(host.src_lane(0))])
     await b.start(0)
@@ -98,6 +106,23 @@ def receive(bits):
                        for k in range(0, len(data) - 6, 7))
         result.append((address, function, text.rstrip('\0')))
     return result, batches
+
+
+@cocotb.test()
+async def cross_pocsag_idle(dut):
+    """Started without a host word: the transmitter is off and the line is 1.
+    This test loads the chip without Bench, so that scripts/lane_matrix.py can
+    read the lane's settings from it."""
+    spi = await reset(dut)
+    await lane(spi)
+    prog = asm.assemble_file(os.path.join(ROOT, 'programs/pocsag/pocsag_tx.cham'))[0]
+    await spi.write(prog.base, prog.words)
+    await spi.write(host.engine_addr(0, host.CFG0), host.cfg_words(prog.config(), 0x100))
+    await spi.write(host.xbar_out_addr(1), [host.route(host.src_engine(0, 0))])
+    await spi.write(host.xbar_out_addr(0), [host.route(host.src_lane(0))])
+    await spi.write(host.engine_addr(0, host.CONTROL), [host.CTRL_START])
+    await ClockCycles(dut.clk, 500)
+    assert (int(dut.uo_out.value) >> 1 & 1, int(dut.uo_out.value) & 1) == (0, 1)
 
 
 @cocotb.test()
