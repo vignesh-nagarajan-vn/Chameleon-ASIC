@@ -58,7 +58,7 @@ The breakpoint demo with the USB keyboard (`demos/usb-break`) can fail on a busy
 ### 4. The owner's part
 
 - Read the write-up.
-- Accept or change the provisional decisions D-37, D-38 and D-40 to D-48 (PLAN section 14).
+- Accept or change the provisional decisions D-37, D-38 and D-40 to D-49 (PLAN section 14).
 - Record the voice for the video ([SCRIPT.md](../demos/video/SCRIPT.md)). Section 6 has the count.
 - Decide on `claude/h1-usb-bridge`, an older version of the Linux USB demo. `main` has the newer one. Recommendation: delete it.
 - Delete the merged branches (below).

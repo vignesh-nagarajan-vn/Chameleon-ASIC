@@ -919,6 +919,7 @@ For any Claude Code session working in this repo.
 | D-46 | **An I2C run with no bus model of ours.** `SCENE=monitor` in `demos/breakpoints`: Linux makes the edges itself (`i2c-parport` on a parallel port card that the bench offers through vfio-user), and the device is the monitor of a paused QEMU's graphics card. The 21-to-91 run with our models stays the opening | Provisional | 2026-12-23 | Our own controller, sensor and EEPROM were the weakest point of H5: a wrong reading of I2C could be in the models and in the chip. No new download, no change to Linux, GDB or QEMU. The opening keeps the sensor because a temperature is understood at once |
 | D-47 | **Breakpoints in a USB cable.** `programs/usb_break` puts the chip between a computer and a low-speed device, with one lane as the device and one as the host; `demos/usb-break` holds the Enter key behind `rm -rf /data`, and stock GDB makes it Ctrl+C. It is the third part of H5. The 21-to-91 read stays the opening | Provisional | 2026-12-23 | TODO section 1 named NAK as USB's way to wait, and nothing had tried it. It is the first program in which each lane both sends and receives. The limits are real: low speed, reports only, and a host port that is a model of ours. The keyboard is QEMU's own. Firmware and host software only |
 | D-48 | **GDB runs a bus backwards.** The chip reports every byte that passes and makes the bus wait instead of losing one; the host keeps the last 65,536, and `gdbstub.py` answers GDB's `reverse-continue` and `reverse-stepi` from them. The live bus stays held. `SCENE=reverse` of `demos/breakpoints` finds the write that spoiled a value. Part of H5. The 21-to-91 read stays the opening | Provisional | 2026-12-23 | It answers a question that a breakpoint alone cannot, with GDB's own commands, in firmware and host code only |
+| D-49 | **The write-up describes the layout of LibreLane 3.1.0.** Tiny Tapeout moved its action from 3.1.0rc1 to 3.1.0, so that version makes the layout that gets submitted. The sources are the same. The old layout stays in [netlist-checks.md](netlist-checks.md) as history | Provisional | 2026-12-24 | A judge who opens the submitted layout should find the numbers of the write-up in it. The two layouts differ by one cell and 0.007 ns |
 
 ---
 
@@ -940,6 +941,14 @@ What Claude Code cannot do: test real silicon or physical boards, make the judgm
 ---
 
 ## 16. Status
+
+**Five programs against their documents, and long GDB sessions on every bench, 2026-12-24.** No change to `hw/` or `src/`.
+
+- **Five sealed programs were compared with a document for the first time**: `cec`, `onewire_link`, `tdm_audio`, `sdcard_sd` and `dsi` ([standards.md](standards.md)). One had a fault: 1-Wire in overdrive gave a device too little time to recover (FV-51, fixed). `caliper` has no document. The TDM controller passes against a codec with the worst timing of two data sheets.
+- **The two wrong dividers** in the READMEs of `modbus` and `ir_nec` are corrected. The three changed sealed programs were scored again.
+- **Stock GDB was driven by script on the I2C, serial and USB benches**, with Linux on the wires: Ctrl-C twice in 10 ms, false conditions, trips to the past, a second edit, `detach`, `quit`, `kill -9` and coming back. All 27, 27 and 26 checks passed. The recorded wires show no byte lost, doubled or changed, except the edited ones. No fault in the GDB server.
+- **The history of a bus is tested at its real size**, 65,536 bytes, through the GDB server.
+- **The write-up describes the layout of LibreLane 3.1.0** (D-49, provisional).
 
 **GDB runs a bus backwards, 2026-12-23, night.** No change to `hw/` or `src/`.
 

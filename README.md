@@ -77,7 +77,7 @@ Small cycle-exact state machines, like the RP2040's PIO, have no CRC unit and no
   <img src="docs/images/floorplan.svg" width="900" alt="The routed chip layout. The program SRAM is the green block at the lower left. Red and purple rows of standard cells fill the rest.">
 </p>
 
-<p align="center"><i>The routed layout, about 1.0 mm² (8x4 tiles, the largest Tiny Tapeout size). It holds 39,531 standard cells, at 56.1% utilization, and the 0.140 mm² program SRAM. The first try <a href="docs/explainers/06-making-it-route.md">did not route</a>.</i></p>
+<p align="center"><i>The routed layout, about 1.0 mm² (8x4 tiles, the largest Tiny Tapeout size). It holds 39,530 standard cells, at 56.1% utilization, and the 0.140 mm² program SRAM. The first try <a href="docs/explainers/06-making-it-route.md">did not route</a>.</i></p>
 
 ## Protocols
 
@@ -89,7 +89,7 @@ UART, SPI and I2C in both roles, low-speed USB, CAN at up to 1 Mbit/s, 10BASE-T 
 
 | Check | Result |
 |---|---|
-| Timing at 60 MHz | Met in all corners: setup slack +0.897 ns, hold slack +0.092 ns ([CI run](https://github.com/vignesh-nagarajan-vn/Chameleon-ASIC/actions/runs/50992173614)) |
+| Timing at 60 MHz | Met in all corners: setup slack +0.890 ns, hold slack +0.091 ns ([CI run](https://github.com/vignesh-nagarajan-vn/Chameleon-ASIC/actions/runs/51630964140)) |
 | Layout | 0 routing DRC, LVS and antenna errors. Tiny Tapeout precheck passes. Open warnings: 32 slew, 7 capacitance, 5 fanout, 23 Magic overlaps at the SRAM, where the precheck's KLayout rules find nothing |
 | Routed netlist | Proved equivalent to the RTL. Passes 207 of 207 chip tests, and 99 of 99 with slow-corner delays, without the longest ones ([netlist checks](docs/netlist-checks.md)) |
 | Chip tests | 322 of 322 through the pins on every push, 578 in the full check. They reach every line of the RTL |

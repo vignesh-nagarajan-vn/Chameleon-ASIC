@@ -6,10 +6,12 @@ the resistor network of each supply net: 48 Metal4 stripes, 93 Metal1 rails
 and 3,590 via stacks for VPWR, as they are in the final DEF, with the sheet and
 via resistances of the PDK's technology LEF.
 
-From CI gds run 50992173614.
+From CI [gds run 51630964140](https://github.com/vignesh-nagarajan-vn/Chameleon-ASIC/actions/runs/51630964140).
 
 Load: 23.8 mW at 1.2 V, 1.6 mW of it in the SRAM, from the typical-corner
-power report of static timing. 39,422 cells share the rest by area.
+power report of static timing. 39,422 cells share the rest by area. The
+layout has 39,530 standard cells. The other 108 are antenna diodes, which
+draw no current.
 
 | Stripes fed at | Worst drop, VPWR | Worst rise, VGND | Sum | At the SRAM, one net | Power for a 5% sum |
 |---|---:|---:|---:|---:|---:|
@@ -17,7 +19,7 @@ power report of static timing. 39,422 cells share the rest by area.
 | Bottom end only | 9.9 mV | 10.4 mV | 20.3 mV (1.69%) | 3.8 mV | 70 mW |
 
 The sum adds the worst cell of each net, which need not be the same cell. The
-slow timing corner, which the layout meets with +0.897 ns, assumes 1.08 V at every
+slow timing corner, which the layout meets with +0.890 ns, assumes 1.08 V at every
 cell: 120 mV below nominal.
 
 **What this does not show.** How the shuttle's top level feeds the stripes is

@@ -233,12 +233,12 @@ The first full layout did not route. It ended with 13,764 overflows on one metal
 2. Each engine had selected its registers out of four banks through wide multiplexers. Now the four contexts form a ring that moves one stage per clock, so the logic sits still and the engines come to it. That cut the logic area by a further 19%.
 3. Instructions are fetched and decoded ahead of their slot, which took the SRAM and the decoder out of the critical path.
 
-| Item | Layout to submit (CI run [50992173614](https://github.com/vignesh-nagarajan-vn/Chameleon-ASIC/actions/runs/50992173614), tag `rtl-freeze-2`) |
+| Item | Layout to submit (CI run [51630964140](https://github.com/vignesh-nagarajan-vn/Chameleon-ASIC/actions/runs/51630964140), tag `rtl-freeze-2`) |
 |---|---|
-| Size | 39,531 standard cells after routing, at 56.1% utilization, plus the SRAM macro |
-| Setup slack at 60 MHz | +0.897 ns in the slow corner; 63.4 MHz maximum there |
-| Hold slack | +0.092 ns in the fast corner |
-| The same sources on the next LibreLane release | One cell fewer, +0.890 ns and +0.091 ns ([netlist-checks.md](netlist-checks.md)) |
+| Size | 39,530 standard cells after routing, at 56.1% utilization, plus the SRAM macro |
+| Setup slack at 60 MHz | +0.890 ns in the slow corner; 63.4 MHz maximum there |
+| Hold slack | +0.091 ns in the fast corner |
+| The same sources on the LibreLane version before | One antenna diode more, +0.897 ns and +0.092 ns ([netlist-checks.md](netlist-checks.md)) |
 | Routing DRC, LVS, antenna | 0 errors, 0 errors, no violating nets |
 | Tiny Tapeout precheck | Passed |
 | Open warnings | 32 slew (slow corner only), 7 capacitance, 5 fanout, 23 Magic overlaps at the SRAM (the KLayout rule checks in the precheck find none) |

@@ -18,29 +18,28 @@ scripts/coverage.sh
 
 ## Layout to submit
 
-CI [gds run 50992173614](https://github.com/vignesh-nagarajan-vn/Chameleon-ASIC/actions/runs/50992173614)
-on `4f2eff7`, the commit of tag `rtl-freeze-2`. The RTL is the one of the
-previous layout; only the repair settings changed (PLAN D-38).
+CI [gds run 51630964140](https://github.com/vignesh-nagarajan-vn/Chameleon-ASIC/actions/runs/51630964140)
+on `4f2eff7`, the commit of tag `rtl-freeze-2`, with LibreLane 3.1.0, the version
+of the Tiny Tapeout action (PLAN D-49). It has 39,530 standard cells, a slow setup
+slack of +0.890 ns and a fast hold slack of +0.091 ns. Design rules, LVS, antenna
+and precheck are clean.
 
 The flow repeats. Run
-[50956439588](https://github.com/vignesh-nagarajan-vn/Chameleon-ASIC/actions/runs/50956439588)
-on `23b3a1d` and run
-[50984152748](https://github.com/vignesh-nagarajan-vn/Chameleon-ASIC/actions/runs/50984152748)
-on `4f2eff7` have the same `src/`. All three gave the same netlist and the same
-OASIS layout, byte for byte. The GDS files differ in their time stamps, and the
-metrics only in tool run times. So a check on one of them holds for all.
-
-That holds for one version of the tools. Those three runs used LibreLane
-3.1.0rc1. Then Tiny Tapeout moved its action to 3.1.0. Run
 [51440348533](https://github.com/vignesh-nagarajan-vn/Chameleon-ASIC/actions/runs/51440348533)
-on `10b80b8` has the same `src/` and gave 39,530 cells in place of 39,531, a
-slow setup slack of +0.890 ns and a fast hold slack of +0.091 ns. The design
-rule, LVS, antenna and precheck results are as clean, and the netlist is proved
-equal to the RTL too. The [evidence page](evidence.md) shows the newest run.
+on `10b80b8` has the same `src/` and used the same version. Both gave the same
+netlist, byte for byte.
+
+The version before gave a slightly different layout. Runs
+[50956439588](https://github.com/vignesh-nagarajan-vn/Chameleon-ASIC/actions/runs/50956439588),
+[50984152748](https://github.com/vignesh-nagarajan-vn/Chameleon-ASIC/actions/runs/50984152748) and
+[50992173614](https://github.com/vignesh-nagarajan-vn/Chameleon-ASIC/actions/runs/50992173614)
+have the same `src/` and used 3.1.0rc1. All three gave one netlist and one OASIS
+layout, byte for byte: 39,531 cells, +0.897 ns and +0.092 ns. The one cell more is
+an antenna diode, 109 against 108.
 
 ```text
 3964163ec66edfb73d52f819495b33b8219bda987042f622f4020ddd37c0a7fd  src/chameleon.v
-37e98978802cec27a61df6f61b5db8cd2f7028de89c36ac28df2a12ac31e2324  final/nl/tt_um_vignesh_nagarajan_vn_chameleon.nl.v
+83f88d8b8680fec399ff0a8c79a67b425a5471d91dbd7894878ec440b8d5ce22  final/nl/tt_um_vignesh_nagarajan_vn_chameleon.nl.v
 ```
 
 **EQY: equivalent.** All 4,414 state bits match, and all six partitions pass
@@ -63,7 +62,7 @@ which also repeats the equivalence proof. It ran on the layout of LibreLane 3.1.
 The breakpoint programs, the CAN node and two of the ping tests are among
 them. The other 108 of the 207 did not run here. 26 are the demo-board and
 lookup-table modules, which are 275 ms of line time. 82 are marked RTL only.
-An earlier run on the layout to submit passed 73 of 73
+An earlier run on the 3.1.0rc1 layout passed 73 of 73
 ([run 51035116771](https://github.com/vignesh-nagarajan-vn/Chameleon-ASIC/actions/runs/51035116771)), with this report:
 
 ```text
@@ -73,8 +72,8 @@ Verified 88213 elaborated links delays
 ```
 
 Icarus does not enforce the timing checks. Static timing for this layout
-shows setup and hold met in every corner (slow setup +0.897 ns, fast hold
-+0.092 ns).
+shows setup and hold met in every corner (slow setup +0.890 ns, fast hold
++0.091 ns).
 
 ## Previous v1.4 layout with B-02
 

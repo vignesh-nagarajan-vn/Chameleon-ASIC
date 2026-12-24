@@ -29,7 +29,7 @@ Three lines in `src/config.json`, and nothing in the RTL:
 | Fanout warnings | 29 | 5 |
 | Cells | 38,769 | 39,531 |
 
-The numbers are from CI `gds` runs 50853495624 and 50956439588.
+The numbers are from CI `gds` runs 50853495624 and 50956439588. The layout to submit comes from a newer LibreLane with the same settings. It has one cell less and +0.890 ns ([netlist checks](../netlist-checks.md)).
 
 ## What it costs
 

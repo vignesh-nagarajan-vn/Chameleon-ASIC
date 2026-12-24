@@ -67,6 +67,7 @@ One script that connects the chip's RTL to parts and software we did not write. 
 - [x] Rerun RTL and gate level for the changed protocols, then `scripts/blind_score.py` and `scripts/evidence.py`: 37 of 37 (2026-12-23).
 - [x] Second tests for the nine sealed programs without one (2026-12-23). They found five more faults, FV-22 to FV-26, all fixed.
 - [x] A second test of the USB keyboard firmware (2026-12-23). Five faults, FV-27 to FV-31, all fixed.
+- [x] Compare `cec`, `onewire_link`, `tdm_audio`, `sdcard_sd` and `dsi` with a document (2026-12-24). One fault, FV-51, fixed.
 
 ## 4. Write-Up: Shorter, Stories First
 
@@ -104,7 +105,7 @@ Covers the playground, the figures page and the blog post. The playground was re
 ## 7. Owner
 
 - [ ] Say yes or no to the idea in section 1.
-- [ ] Rule on the provisional decisions: D-27, D-37, D-38, D-40 to D-48.
+- [ ] Rule on the provisional decisions: D-27, D-37, D-38, D-40 to D-49.
 - [ ] Read the final write-up.
 - [ ] Decide on the branch `claude/h1-usb-bridge` (recommendation: delete), and delete the merged branches listed in [HANDOFF.md](HANDOFF.md).
 - [ ] Watch for the submission form, submit, and save the confirmation.
@@ -112,7 +113,7 @@ Covers the playground, the figures page and the blog post. The playground was re
 ## 8. Before Submitting
 
 - [ ] Freeze the text and refresh every count from CI.
-- [ ] On the final commit: `test`, `check`, `gds` and precheck green. `gds` takes about 4 hours. `gate level` runs the newer chip tests on the netlist. Check the Tiny Tapeout action tag again: it moved from LibreLane 3.1.0rc1 to 3.1.0 on Dec 22 or 23, so the final layout differs a little from the one in the write-up ([netlist checks](netlist-checks.md)). Take the numbers in section 6 of the write-up from the final run.
+- [ ] On the final commit: `test`, `check`, `gds` and precheck green. `gds` takes about 4 hours. `gate level` runs the newer chip tests on the netlist. Check the Tiny Tapeout action tag again: it moved from LibreLane 3.1.0rc1 to 3.1.0 on Dec 22 or 23. The write-up describes a 3.1.0 layout since Dec 24 (D-49). If the tag moved again, take the numbers in section 6 from the final run.
 - [ ] `git diff rtl-freeze-2 -- hw src` is empty.
 - [ ] Follow every link in the README, write-up, site and video description from a clean browser. (Dec 23: all links in the repository's pages work.)
 - [ ] Work through PLAN section 17.
