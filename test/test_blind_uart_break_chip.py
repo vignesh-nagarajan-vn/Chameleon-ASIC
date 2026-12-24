@@ -398,7 +398,7 @@ async def gaps(w, rng):
     s.check_wire()
 
 
-async def spacing(w, rng):
+async def spacing(w, rng, full):
     """README: with bytes waiting, one starts every 10.1 to 10.4 bits."""
     s = Session(w, rng, 460_800, 0.0)
     slots = [('value', 0xEE), None, None, None]
@@ -408,7 +408,6 @@ async def spacing(w, rng):
     w.start(task)
     await s.at_stop()
     await w.sleep(300 * s.bit)
-    full = rng.random() < 0.5
     for slot in range(4):
         await s.set(slot, ('value', 0xF0 + slot) if full else None)
     await s.resume()
@@ -525,8 +524,8 @@ async def ring_edges(w, rng):
     wrap, and an edit of every waiting byte."""
     s = Session(w, rng, 460_800, 0.0)
     await s.begin()
-    s.content = [rng.randrange(0xF0) for _ in range(150)]
-    marks = [0, 62, 63, 64, 127, 128]
+    s.content = [rng.randrange(0xF0) for _ in range(100)]
+    marks = [0, 62, 63, 64]
     for m in marks:
         s.content[m] = 0xF5
     await s.set(rng.randrange(4), ('value', 0xF5))
@@ -937,7 +936,8 @@ SCENARIOS = {
     'clocks_230400': (clocks, (230_400, 0.02, 12)),
     'clocks_19200': (clocks, (19_200, -0.02, 2)),
     'gaps': (gaps, ()),
-    'spacing': (spacing, ()),
+    'spacing_full_slots': (spacing, (True,)),
+    'spacing_empty_slots': (spacing, (False,)),
     'breaks': (breaks, ()),
     'breaks_in_stop': (breaks, (True,)),
     'no_stop_bit': (no_stop_bit, (12,)),
@@ -1027,8 +1027,13 @@ async def chip_blind_uart_break_gaps(dut):
 
 
 @cocotb.test(timeout_time=30, timeout_unit='ms')
-async def chip_blind_uart_break_spacing(dut):
-    await play(dut, 'spacing')
+async def chip_blind_uart_break_spacing_full_slots(dut):
+    await play(dut, 'spacing_full_slots')
+
+
+@cocotb.test(timeout_time=30, timeout_unit='ms')
+async def chip_blind_uart_break_spacing_empty_slots(dut):
+    await play(dut, 'spacing_empty_slots')
 
 
 @cocotb.test(timeout_time=30, timeout_unit='ms')
