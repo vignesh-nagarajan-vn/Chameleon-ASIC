@@ -17,7 +17,8 @@ does not change the pins.
 | Write 1 or read low | 9 | 9 us | 1.1 us |
 | Sample after the falling edge | 14 | 14 us | 1.75 us |
 | Write 0 low | 64 | 64 us | 8 us |
-| Slot | 78 | 78 us | 9.75 us |
+| Recovery after a write 0 | 18 | 18 us | 2.25 us |
+| Slot | 82 | 82 us | 10.25 us |
 
 Host words: bits 7:0 are `n`, bits 31:8 are data, first bit in bit 8.
 
@@ -46,9 +47,13 @@ ISA features used: `WAIT ticks`, `OUT pindirs` for open drain, calls.
 
 Limits: the device role is not written. There is no strong pull-up for
 parasite power. The host computes the CRC-8. The model line rises in 0.3 us.
-In overdrive the line must rise within 0.6 us of a release to read a 1.
+In overdrive the line must rise within 0.6 us of a release to read a 1. A reset
+pulse starts at least 5 us after the end of a slot, also in overdrive.
 
 Source: general knowledge of the Maxim 1-Wire documents (DS18B20 and DS2431
 datasheets, application notes 27 and 187). None was opened in the session that
 wrote this. The time windows agree with the constants in sigrok's decoder, which
-was read for its options and output.
+was read for its options and output. The DS2431 and DS18B20 data sheets were opened
+later ([FV-51](../../docs/firmware-verification.md)): the slot and the pause before a
+reset became longer. The recovery times are checked in
+[test_cross_onewire_link_chip.py](../../test/test_cross_onewire_link_chip.py).

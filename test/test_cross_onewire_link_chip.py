@@ -6,7 +6,10 @@ Rules used: a device samples a write slot 15 to 60 us after the fall; it keeps
 a read 0 low for at least 15 us; presence starts 15 to 60 us after a reset and
 lasts 60 to 240 us; a slot is at least 60 us with 1 us of recovery; a reset is
 480 us low and 480 us high. Overdrive: 2 to 6 us, 2 us, 2 to 6 and 8 to 24 us,
-6 us, 48 us."""
+6 us, 48 us.
+
+The last test came later, when the DS2431 data sheet was opened. It checks the
+recovery times of its table of electrical characteristics."""
 
 import cocotb
 
@@ -162,6 +165,27 @@ async def cross_onewire_stuck_and_back(dut):
     cocotb.start_soon(bus.device('a', bits, lambda w: r.uniform(*w)))
     got = await ask(b, [0, 0x3308, 0xFFFFFF08])
     assert got[0] == 1 and got[2] == int(''.join(map(str, bits[:8])), 2), got
+
+
+@cocotb.test()
+async def cross_onewire_recovery(dut):
+    """The high time between slots and before a reset pulse, against the DS2431
+    data sheet: 5 us at standard speed, and in overdrive 2 us, or 5 us directly
+    before a reset. A write 0 leaves the least time."""
+    short = []
+    for tick, rst, between, before in ((0.125, 48, 2, 5), (1, 480, 5, 5)):
+        b, _ = await start(dut, STANDARD, tick)
+        await ask(b, [0x0008, 0x0004, 0, 0x0001, 0])
+        pulses = list(b.pulses(DQ))
+        lows = [k for k, (level, w) in enumerate(pulses) if not level]
+        assert len(lows) == 15, pulses
+        assert sum(pulses[k][1] >= rst for k in lows) == 2
+        for a, k in zip(lows, lows[1:]):
+            high, need = pulses[k - 1][1], before if pulses[k][1] >= rst else between
+            if high < need:
+                short.append('tick %g us: %.2f us before a low of %.1f us, limit %g' % (
+                    tick, high, pulses[k][1], need))
+    assert not short, short
 
 
 @cocotb.test()
