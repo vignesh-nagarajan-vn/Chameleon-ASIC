@@ -6,7 +6,7 @@ stop with SCL low. The host reads the byte, may change it, and lets the bus go
 on. The controller sees a slow device; the device sees a slow controller.
 Neither needs any change, because I2C lets a target hold SCL low.
 
-One engine, 231 words of the shared memory, no lane. `tools/chameleon/wirebreak.py` is the
+One engine, 230 words of the shared memory, no lane. `tools/chameleon/wirebreak.py` is the
 host side: it builds the breakpoints and decodes the trace.
 
 | Engine pin | Line |
@@ -65,6 +65,10 @@ direct bus.
   to have 256 registers. A write that wraps inside a page of an EEPROM is not
   followed.
 - One controller: no arbitration, no 10-bit addresses as breakpoints.
+- For a controller up to 400 kHz. At 1 MHz the chip can let go of SCL and SDA at
+  the same moment, and a slow edge on SDA then looks like a STOP.
+- If a device holds SDA low when the chip starts, the controller does not see it.
+  Nine clocks with SDA high free the device, as on a direct bus.
 - START and STOP are found at any bit of a byte, written or read.
 - The chip asks the device for a byte before the controller does, because a
   breakpoint must hold it before its first bit. If the controller ends the read

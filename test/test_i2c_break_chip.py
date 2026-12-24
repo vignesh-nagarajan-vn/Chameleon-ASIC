@@ -312,19 +312,40 @@ async def chip_i2c_break_cut_read(dut):
     The next transfer, right behind it, works as on a direct bus, and a
     breakpoint in it stops."""
     rng = random.Random(int(os.environ.get('BLIND_SEED', '1')) + 80)
+    first = [('start',), ('write', DEV << 1), ('write', 0x60), ('start',),
+             ('write', DEV << 1 | 1)]
+    await cut(dut, rng, [(f'{n} bits', first + [('bits', n)], end) for n, end in (
+        (0, 'stop'), (rng.randrange(1, 8), 'stop'), (rng.randrange(1, 8), 'start'), (0, 'start'),
+        (8, 'stop'), (8, 'start'))])            # in the place of its own ACK
+
+
+@cocotb.test()
+async def chip_i2c_break_cut_ack(dut):
+    """The STOP or START comes in the ninth clock of a byte that no device
+    acknowledges: an address or data after it. With SDA high the nine clocks of
+    a bus clear (UM10204, 3.1.16) are such bytes, wherever they begin."""
+    rng = random.Random(int(os.environ.get('BLIND_SEED', '1')) + 90)
+    nobody = [('start',), ('write', 0x62)]
+    clear = [('start',), ('write', DEV << 1), ('write', 0x60), ('start',),
+             ('write', DEV << 1 | 1), ('bits', 8 + 9)]      # after 8 bits of a read
+    await cut(dut, rng, [('address', [('start',), ('bits', 8)], 'stop'),
+                         ('address', [('start',), ('bits', 8)], 'start'),
+                         ('data', nobody + [('bits', 8)], 'stop'),
+                         ('data', nobody + [('bits', 8)], 'start'),
+                         ('bus clear', clear, 'stop'),
+                         ('nine clocks', [('start',), ('bits', 9)], 'stop')])
+
+
+async def cut(dut, rng, cases):
+    """Each case is a name, a transfer that ends too soon, and its end."""
     b = await bench(dut)
     b.target.regs[0x60:0x70] = [0xFF] * 16      # a 0 would hold SDA, as on any bus
     await b.arm(*wirebreak.breakpoint(b.program, 0, DEV, 0x21, True, linear=True))
-    cuts = [(0, 'stop'), (rng.randrange(1, 8), 'stop'), (rng.randrange(1, 8), 'start'),
-            (0, 'start')]
-    cuts += [(8, 'stop'), (8, 'start')]         # in the place of its own ACK
-    rng.shuffle(cuts)
-    for k, (bits, end) in enumerate(cuts):
+    rng.shuffle(cases)
+    for k, (name, ops, end) in enumerate(cases):
         value, half = rng.randrange(256), rng.choice([40, 80, 150])
         b.target.stretch = rng.choice([0, 700])
-        ops = [('start',), ('write', DEV << 1), ('write', 0x60), ('start',),
-               ('write', DEV << 1 | 1), ('bits', bits)]
-        ops += [('stop',)] if end == 'stop' else []
+        ops = ops + ([('stop',)] if end == 'stop' else [])
         ops += write(0x20 + k % 2, value, value ^ 0xFF)
         ops += read(0x20 + k % 2, 2)
 
@@ -345,13 +366,13 @@ async def chip_i2c_break_cut_read(dut):
                     await b.resume()
             await ClockCycles(dut.clk, 2500)
 
-        case = f'{bits} bits, then {end}, half {half}, stretch {b.target.stretch}'
+        case = f'{name}, then {end}, half {half}, stretch {b.target.stretch}'
         await with_timeout(cocotb.start_soon(play()), 5, 'ms')
         want = [value, value ^ 0xFF]
         assert b.target.regs[0x20 + k % 2:0x22 + k % 2] == want, case
         want[1 - k % 2] = 0x5A
         assert [v[1] for v in ctrl.log if v[0] == 'read'] == want and stops == 1, case
-        assert all(v[2] for v in ctrl.log if v[0] == 'write'), case
+        assert all(v[2] for v in ctrl.log[-9:] if v[0] == 'write'), case
         assert b.up[-1] == b.down[-1] == 3, case
 
 

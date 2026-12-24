@@ -64,9 +64,8 @@ ackup:                        ; ISR bit 0: the device's ACK level
     jmp !z, ackclk
     set pindirs, 2, 2 [3]
 ackclk:
-    set pindirs, 1, 0
-    wait 1 pin 0
-    wait 0 pin 0
+    call pulse
+    jmp pin 0, startstop      ; after a NACK it may come here too
     set pindirs, 1, 1 [3]
     jmp rxbyte
 
