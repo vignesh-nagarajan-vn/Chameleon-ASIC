@@ -25,7 +25,9 @@ args=()
 if [[ ${MODEL:-0} == 1 ]]; then
   args+=(--model)
 elif [[ -z ${H1_SIM:-} ]]; then
-  make -C "$USB/sim" fast
+  mkdir -p "$OUT"
+  echo "build: verilating the chip"
+  make -C "$USB/sim" fast > "$OUT/build.log" 2>&1 || { tail -n 40 "$OUT/build.log"; exit 1; }
 fi
 mkdir -p "$OUT" "$WORK"
 
@@ -112,4 +114,8 @@ timeout "${QEMU_TIMEOUT:-300}" "${QEMU:-qemu-system-x86_64}" "$@" -nic none -acc
   -device usb-redir,chardev=redir0,bus=uhci.0 < /dev/null \
   | tee "$OUT/guest.log" | grep --line-buffered '^H1:'
 wait "$BRIDGE"
-tr -d '\r' < "$OUT/guest.log" | grep -Fx "H1: RESULT typed '$TYPE'" > /dev/null
+if tr -d '\r' < "$OUT/guest.log" | grep -Fx "H1: RESULT typed '$TYPE'" > /dev/null; then
+  echo "run.sh: PASS"
+else
+  echo "run.sh: FAIL"; exit 1
+fi

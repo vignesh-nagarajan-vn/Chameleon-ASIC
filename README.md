@@ -52,7 +52,7 @@ The first seven need Linux with QEMU, GDB or OpenOCD ([packages](#run-it)). Each
 
 | Demo | What happens |
 |---|---|
-| [GDB stops a live I2C bus](demos/breakpoints/README.md) | The run above. In a second one, neither end of the bus is a model from this project: Linux makes the edges, and QEMU's monitor gives its name as `GDB was here` |
+| [GDB stops a live I2C bus](demos/breakpoints/README.md) | The run above. In a second one, neither end of the bus is a model from this project: Linux makes the edges, and QEMU's monitor sends its name, which Linux reads as `GDB was here` |
 | [GDB runs the bus backwards](demos/breakpoints/README.md#who-wrote-this-value) | A limit in an EEPROM is wrong and nobody saw it happen. `reverse-continue` finds the write that did it, in the bytes that passed |
 | [GDB stops a serial line](demos/serial-break/README.md) | A Linux laptop types `rm -rf /data`. GDB changes three letters on the wire, and the server runs `ls -rl /data` |
 | [GDB stops the Enter key](demos/usb-break/README.md) | QEMU's own USB keyboard types `rm -rf /data` at a Linux shell. GDB turns Enter into Ctrl+C in the cable, and the files survive |
@@ -116,6 +116,8 @@ The demos with Linux in them need Ubuntu 26.04 and these:
 ```bash
 sudo apt install bc qemu-system-x86 busybox-static zstd cpio openocd gdb-multiarch gcc-riscv64-unknown-elf iputils-ping iproute2
 ```
+
+The first run downloads an Ubuntu kernel, about 190 MB. After that a demo takes 10 seconds to 2 minutes. The JTAG demo also fetches the RISC-V core it debugs from GitHub.
 
 Every check, with OCaml and the formal tools, and then the layout ([setup](docs/PLAN.md#10-environment-setup)):
 
