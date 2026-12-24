@@ -668,7 +668,7 @@ async def arm_in_traffic(w, rng):
             await w.sleep(s.bit / 16)
         if what[0] == 'every' and len(s.sender.ends) < 80:
             assert w.irq(), f'no stop at a single step, {n} bytes before it'
-        before = rng.random() < 0.5
+        before = rng.random() < 0.5 and w.irq()     # empty the slot before the resume
         if w.irq():
             await stop(what)
             if before:
