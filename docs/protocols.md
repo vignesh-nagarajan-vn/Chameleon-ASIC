@@ -12,7 +12,7 @@ Everything here is simulation. A chip test runs the generated Verilog with the S
 | UART through a lane | TX, RX | `lane_uart_tx` (4), `lane_uart_rx` (4) | sigrok `uart` | Design |
 | SPI | Controller with streaming; target of any length | `spi_controller` (9), `spi_stream` (12), `spi_target` (22) | sigrok `spi` | Design |
 | I2C | Controller: any transfer, repeated START. Target: reads, writes, clock stretching | `i2c_transfer` (28), `i2c_target` (85) | sigrok `i2c`, against bus models written from the I2C specification | Design, extended Dec 21 |
-| USB low speed | TX; RX; tokens with CRC5 beside data with CRC16; a full HID device | `usb_ls_tx` (16), `usb_ls_rx` (24), `usb_ls_packets` (23), `usb_dev` (397) | sigrok `usb_signalling` and `usb_packet`; the Linux USB stack | TX at design; RX after the freeze |
+| USB low speed | TX; RX; tokens with CRC5 beside data with CRC16; a full HID device | `usb_ls_tx` (18), `usb_ls_rx` (24), `usb_ls_packets` (25), `usb_dev` (397) | sigrok `usb_signalling` and `usb_packet`; the Linux USB stack | TX at design; RX after the freeze |
 | CAN 2.0B | Full node at up to 1 Mbit/s: transmit, receive, ACK, arbitration, retry | `can_tx` (13), `can_rx` (88), `can_node_tx` (71) | sigrok `can`, plus a bus with other nodes: a CAN controller model written from ISO 11898-1 that arbitrates and acknowledges | After the freeze |
 | WS2812 | TX, also from a frame buffer read with `LD` | `ws2812` (5), `ws2812_framebuffer` (18) | Pulse widths against the datasheet; sigrok has no Python output for it | After the freeze |
 | JTAG | Controller | `jtag` (3) | sigrok `jtag` against a TAP model; OpenOCD, GDB and a RISC-V core | After the freeze |
