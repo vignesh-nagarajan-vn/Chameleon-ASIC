@@ -28,6 +28,7 @@ STEP_SLOT = wirebreak.SLOTS - 1         # the last slot halts and steps
 LINEAR = {0x50}                         # devices that count their pointer up
 ACCESS = 300                            # clocks between two port accesses, 5 us
 UNKNOWN = 1 << 24                       # no pointer was sent to this device
+LONG = 1 << 31                          # more than 256 bytes after one pointer
 
 
 class Byte:
@@ -52,11 +53,14 @@ def exists(address):
 
 
 def place(device, register, index):
-    """`register` is None if the chip has seen no pointer for this device."""
+    """`register` is None if the chip has seen no pointer for this device. No
+    two places share an address."""
     if register is None:
         return UNKNOWN | device << 16 | index
     if device in LINEAR:
         return device << 16 | register
+    if index > 0xFF:
+        return LONG | device << 24 | register << 16 | index
     return device << 16 | register << 8 | index
 
 
@@ -154,7 +158,9 @@ class Bus(Board):
 
     def monitor(self, command):
         if command == 'trace':
-            here = self.stub.at[0] + 1 if self.stub.at else self.history.end
+            here = self.history.end     # the byte on the live bus is not in it
+            if self.stub.at:
+                here = min(self.stub.at[0] + 1, here)
             rows = [self.history.event(n) for n in range(max(self.history.first, here - 16), here)]
             return ''.join('%s\n' % e if isinstance(e, Gap) else '%-5s 0x%06x  0x%02x  %3d\n' % (
                 'write' if e.write else 'read', e.address, e.value, e.value) for e in rows)
@@ -172,10 +178,9 @@ class Bus(Board):
         while level := self.read(host.engine_addr(ENGINE, host.FIFO_STATUS))[0] >> 2 & 3:
             self.words += self.read(host.engine_addr(ENGINE, host.RX_FIFO), level)
         while len(self.words) >= 2:
-            word, position = self.words[:2]
+            device, read, pointer, index, value, position = wirebreak.full_event(*self.words[:2])
             del self.words[:2]
-            device, read, pointer, index, value = wirebreak.event(word)
-            byte = Byte(device, read, register(device, pointer, wirebreak.position(position)),
+            byte = Byte(device, read, register(device, pointer, position),
                         index, value, self.clock)
             if self.changed:            # the first one after a stop
                 assert self.changed.address == byte.address

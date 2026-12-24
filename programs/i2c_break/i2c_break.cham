@@ -209,7 +209,7 @@ half:
 ; X = address byte << 8 | register pointer, Y = byte index after it. [pos] is
 ; address byte << 8 | register for a device that counts up: it goes on from one
 ; transfer to the next and from 0xFF to 0. A pointer belongs to one device. On
-; a read of another device, X and [pos] are too large to match a register.
+; a read of another device, X and [pos] get address byte 1, which matches none.
 ; Each slot is 4 instructions that the host writes (chameleon.wirebreak). It
 ; must leave X and Y as they are. Empty slots jump to the next one.
 check:
@@ -226,7 +226,7 @@ check:
     xor y, x
     cmp y, 0x0200             ; same device: only the read bit and pointer left
     jmp !c, counted
-    shl x, 8
+    set x, 0x0100             ; address byte 1: no device has it
     st x, [pos]
     jmp compare
 counted:

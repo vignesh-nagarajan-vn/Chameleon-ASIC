@@ -246,12 +246,50 @@ async def chip_i2c_break_full_trace(dut):
         await reader
         lost = (await b.spi.read(host.global_addr(host.G_IRQ_STATUS)))[0] >> 8 + E & 1
         if full:
-            got = [(*wirebreak.event(a)[:4], wirebreak.position(c))
-                   for a, c in zip(words[::2], words[1::2])]
-            assert got == want and len(words) == 2 * len(want) and not lost
+            got = [wirebreak.full_event(*pair) for pair in zip(words[::2], words[1::2])]
+            assert [(*e[:4], e[5]) for e in got] == want and len(words) == 2 * len(want) and not lost
         else:
             assert len(words) < len(want) and lost
             await b.spi.write(host.engine_addr(E, host.CONTROL), [host.CTRL_STICKY_CLEAR])
+
+
+@cocotb.test()
+async def chip_i2c_break_no_pointer(dut):
+    """A read of a device that got no pointer of its own, after a pointer to
+    another one. The program does not know the register, so no breakpoint may
+    stop there, whatever the other pointer was, and the full trace says so."""
+    b = await bench(dut)
+    p = b.program
+    for addr, part in wirebreak.full_trace(p, p.base + len(p.words)):
+        await b.spi.write(addr, part)
+    own = DEV << 1 | 1
+    # The pointer that went to device 0x22 is the address byte of this read.
+    await b.arm(*wirebreak.breakpoint(p, 0, DEV, 0, True))
+    await b.arm(*wirebreak.breakpoint(p, 1, DEV, 0, True, linear=True))
+    await b.arm(*wirebreak.breakpoint(p, 2, DEV, own, True))
+    await b.arm(*wirebreak.breakpoint(p, 3, DEV, own, True, linear=True))
+    words = []
+
+    async def reader():
+        while True:
+            await ClockCycles(dut.clk, 500)
+            if (await b.spi.read(host.engine_addr(E, host.FIFO_STATUS)))[0] >> 2 & 3:
+                words.extend(await b.spi.read(host.engine_addr(E, host.RX_FIFO)))
+
+    task = cocotb.start_soon(reader())
+    stops = 0
+    for dev, ops in ((0x22, [('start',), ('write', 0x22 << 1), ('write', own), ('stop',)]),
+                     (DEV, [('start',), *read(0, 2)[4:]])):
+        b.target.address = dev                  # one model plays both devices
+        log, more = await with_timeout(cocotb.start_soon(b.run(ops)), 5, 'ms')
+        assert all(v[2] for v in log if v[0] == 'write'), 'the device answers'
+        stops += more
+    await ClockCycles(dut.clk, 3000)
+    task.cancel()
+    assert not stops, f'{stops} stops at a register the device was not at'
+    got = [wirebreak.full_event(*words[k:k + 2]) for k in (0, 2)]
+    assert len(words) == 4 and [(e[0], e[1], e[3], e[5]) for e in got] == \
+        [(DEV, True, 0, None), (DEV, True, 1, None)], got
 
 
 @cocotb.test()
