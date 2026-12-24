@@ -1,10 +1,10 @@
-"""Finding CF-2: programs/dali takes some overlapping answers for a clean yes.
+"""FV-53: programs/dali took some overlapping answers for a clean yes. Fixed.
 
 Two control gears that answer yes (0xFF) at the same query pull the bus low
 one after the other. The controller's README says that such an answer gives
 0x200, and that the receiver rejects a frame without a stop time. When the
 second gear starts 1.1 to 1.6 Te after the first, its last low pulse breaks the
-stop time of the first answer, and the program still gives 0xFF. It looks at
+stop time of the first answer, and the program still gave 0xFF. It looked at
 the line again only 1.6 Te after the last bit. A DALI search uses the
 difference to notice two gears with the same random address.
 test/judges/dali_python.py found it."""
@@ -33,9 +33,9 @@ async def answers(dut, offset):
     return word
 
 
-@cocotb.test(expect_fail=True)
+@cocotb.test()
 async def cross_dali_overlap_short(dut):
-    """CF-2: 1.3 Te apart."""
+    """FV-53: 1.3 Te apart."""
     word = await answers(dut, 1.3)
     assert word == INVALID, hex(word)
 

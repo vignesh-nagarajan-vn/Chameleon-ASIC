@@ -8,7 +8,7 @@ Pins and configuration: the sender drives engine pin 0 (serial line) and engine 
 
 Messages lie in the shared memory, four bytes to a word, first byte in bits 7:0. A frame can therefore not break the 1.5 character rule because the host is slow.
 
-Sender word: bits 9:0 buffer address, bits 31:16 number of bytes without the CRC. After a frame the line stays silent for 3.5 characters before the next one.
+Sender word: bits 9:0 buffer address, bits 31:16 number of bytes without the CRC. After a frame the line stays silent for 3.5 characters before the next one. The first start bit comes at least 2.5 bits after the host word, so a reply that the host sends at once still starts 3.6 characters after the request ([FV-52](../../docs/firmware-verification.md)).
 
 Receiver words: the host posts the address of a 64-word buffer (bits 9:0) for each frame, at least one bit time before the frame. After the frame the RX FIFO gives the number of bytes, CRC included, in bits 15:0 and the status in bits 31:16. Status 0 is a good frame. A frame that arrives while no buffer is posted is skipped.
 

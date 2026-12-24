@@ -16,7 +16,7 @@ Manchester code and the times on the bus are made and read here.
 The same sequence also runs inside python-dali alone. Each command and each
 answer must be the same. Two gears that say yes at once overlap on the wire.
 python-dali takes an invalid answer as a yes too. The script counts how many of
-them are invalid on the wire; see CF-2 in docs/second-judges.md. The search
+them are invalid on the wire; see FV-53 in docs/second-judges.md. The search
 runs 32 times faster than
 the standard's 1200 bit/s, because it needs hundreds of frames. Groups and
 levels run at the real rate. Controls: one changed number in each program.

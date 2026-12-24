@@ -51,14 +51,14 @@ notice, because they set their own dividers.
 
 ## What it found
 
-CF-1, in `modbus`. The receiver gives the host the request 3.3 character times
-after its end. A host that answers at once starts the reply after 3.46
+FV-52, in `modbus`. The receiver gives the host the request 3.3 character times
+after its end. A host that answered at once started the reply after 3.46
 character times at 19200 bit/s. The Modbus serial line guide asks for 3.5.
 `modbus_tx` keeps the silence after its own frames but does not look at the
 receive line. The chip tests run 49 times faster, where the SPI transfers of the
-host hide it. The host can wait half a character more.
-[test_cross_modbus_reply_chip.py](../test/test_cross_modbus_reply_chip.py) shows
-the fault, marked `expect_fail`, and the way around it.
+host hide it. The sender now waits 2 bits more, and the reply starts after 3.64.
+[test_cross_modbus_reply_chip.py](../test/test_cross_modbus_reply_chip.py) measures
+it.
 
 ## Left out
 

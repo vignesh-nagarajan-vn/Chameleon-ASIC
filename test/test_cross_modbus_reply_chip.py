@@ -1,4 +1,4 @@
-"""Finding CF-1: programs/modbus can answer a request too early.
+"""FV-52: programs/modbus could answer a request too early. Fixed.
 
 Source of the rule: "Specification and Implementation Guide for MODBUS over
 serial line" (modbus.org), RTU transmission mode: frames are 3.5 character
@@ -6,7 +6,8 @@ times of silence apart.
 
 modbus_rx gives the host the request about 3.3 characters after its end.
 modbus_tx keeps its distance from its own last frame, not from the frame on the
-RX pin. A host that has the reply ready and sends it at once breaks the rule.
+RX pin. A host that had the reply ready and sent it at once broke the rule. Now
+modbus_tx waits at least 2.5 bits before each frame.
 At the 937.5 kbit/s of the other tests the host's SPI transfers take longer than
 the missing time, so they do not show it. Here the rate is the nominal 19.2
 kbit/s, and the request is the shortest one, "read exception status".
@@ -62,14 +63,14 @@ async def silence(dut, extra, rate=19200):
     return gap
 
 
-@cocotb.test(expect_fail=True)
+@cocotb.test()
 async def cross_modbus_reply_at_once(dut):
-    """CF-1: the reply starts before 3.5 characters have passed."""
+    """FV-52: the reply started 3.46 characters after the request."""
     assert await silence(dut, 0) >= 3.5
 
 
 @cocotb.test()
 async def cross_modbus_reply_waits(dut):
-    """The way around it: the host waits half a character more. At 4 times
-    the rate, to save time."""
+    """A host that waits half a character more. At 4 times the rate, to save
+    time."""
     assert 3.5 <= await silence(dut, 0.5, 4 * 19200) < 4.5

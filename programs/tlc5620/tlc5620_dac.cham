@@ -3,13 +3,22 @@
 ; Texas Instruments TLC5620C datasheet. Written after the RTL freeze.
 ; Engine inputs: CLK 0, DATA 1, LOAD 2, LDAC 3. No outputs.
 ; RX words:
-;   LOAD fell: a marker 1, then every bit since the last LOAD, then the pins
-;   LDAC, LOAD (0) and DATA. The last 11 bits are the command, as in the DAC.
+;   LOAD fell: a marker 1, then every bit since the last LOAD, then the level
+;   of LDAC and two zeros. The last 11 bits are the command, as in the DAC.
 ;   A word below 0x4000 had fewer than 11 bits.
 ;   LDAC fell: 0xFFFFF2FB. Every stored register moves to its output.
 ; CLK low is where the program looks for LOAD and LDAC. With CLK high it only
-; waits for the falling edge. CLK may rise right after LDAC moves, so an
-; LDAC path looks at CLK again before its high half (500 ns) can pass.
+; waits for the falling edge. LDAC may move at any time before a CLK edge or a
+; LOAD pulse, and a pulse lasts 250 ns: 3 ticks see it for sure. So:
+; - The place in the program holds the last level of LDAC: `high` and `low` are
+;   the two waits.
+; - While CLK is low, LOAD and LDAC are each looked at every third tick or more
+;   often.
+; - Pin 3 is read again at most 4 ticks after LOAD fell, for the frame's word.
+; - The next CLK can fall 12 ticks after LOAD does. Every path has looked at
+;   CLK before.
+; Y is the marker 1. PUSH clears ISR, so a frame waits in OSR while the word for
+; LDAC goes out.
 ; Config: IN_RIGHT = 0, IN_BASE = 1, DIV = 1.0, 4-clock filter on DATA. The
 ; filter delays DATA by 4 clocks, which makes up for the one tick between
 ; seeing CLK fall and taking the bit.
@@ -17,33 +26,119 @@
     set y, 1
     mov isr, y
     set x, 0x0D0C             ; look at CLK, LOAD, LDAC; expect 0, 1, 1
-    jmp top
-bit:
+    jmp high
+bit_high:
     wait 0 pin 0
     in pins, 1
+    jmp !pin 2, load_high
+    jmp !pin 3, ldac_low
 .wrap_target
-top:
-    wait 0 pattern            ; CLK rose, LOAD fell or LDAC moved
-    jmp !pin 2, latch
-    jmp pin 0, bit
-    xor x, 8                  ; expect the new LDAC level from now on
-    cmp x, 0x0D08
-    jmp c, top                ; it rose
+high:                         ; LDAC is high
+    wait 0 pattern            ; CLK rose, LOAD fell or LDAC fell
+    jmp !pin 2, load_high
+    jmp !pin 3, ldac_low
+    jmp pin 0, bit_high
+    jmp high
+
+ldac_low:                     ; LDAC fell
+    set x, 0x0D04
+    jmp !pin 2, both
     jmp pin 0, first          ; CLK rose meanwhile: its bit goes first
-fell:
+save:
     mov osr, isr              ; keep the bits of a frame in progress
-    mov isr, ~x
+    jmp !pin 2, both
+    mov isr, ~x               ; the word for LDAC
     push noblock
+    jmp !pin 2, after
     mov isr, osr
-    jmp pin 0, bit
-    jmp top
+    jmp pin 0, bit_low
+    jmp !pin 2, load_low
+    jmp low
+clk_high:
+    jmp pin 3, bit_high
+    set x, 0x0D04
 first:
     wait 0 pin 0
     in pins, 1
-    jmp fell
-latch:
-    in pins, 3
+    jmp !pin 2, both
+    jmp save
+
+load_high:                    ; LOAD fell, and LDAC was high
+    jmp pin 3, latch_high
+    set x, 0x0D04
+both_low:                     ; LDAC fell first, so its word goes first
+    mov osr, isr
+    mov isr, ~x
     push noblock
+told:
+    mov isr, osr
+latch_low:                    ; LOAD may be high again: do not read the pins
+    in null, 3
+push_low:
+    push noblock
+    jmp pin 0, bit_first      ; the next frame has begun, and CLK may fall now
     mov isr, y                ; marker for the next frame
+    jmp pin 0, bit_low
     wait 1 pin 2
+    jmp low
+both:                         ; LDAC fell, then LOAD
+    jmp !pin 3, both_low
+    mov osr, isr              ; LDAC was only a pulse. `low` will see it high
+    mov isr, ~x
+    push noblock
+    mov isr, osr
+    in x, 3                   ; X ends in 100: LDAC high, then two zeros
+    push noblock
+    mov isr, y
+    jmp pin 0, bit_low
+    wait 1 pin 2
+    jmp low
+after:                        ; the same, and the word for LDAC is out
+    jmp !pin 3, told
+    mov isr, osr
+    in x, 3
+    jmp push_low
+
+bit_first:                    ; the bit first, then the marker in front of it
+    wait 0 pin 0
+    in pins, 1
+    mov osr, isr
+    mov isr, y
+    in osr, 1
+    jmp low
+bit_low:
+    wait 0 pin 0
+    in pins, 1
+    jmp !pin 2, load_low
+low:                          ; LDAC is low
+    wait 0 pattern            ; CLK rose, LOAD fell or LDAC rose
+    jmp !pin 2, load_low
+    jmp pin 0, bit_low
+    set x, 0x0D0C
+    jmp !pin 2, latch_high
+    jmp high
+load_low:
+    jmp !pin 3, latch_low
+    set x, 0x0D0C
+    jmp latch_high
+
+ldac_fell:                    ; after LOAD, which may still be low
+    mov isr, y
+    set x, 0x0D04
+    jmp pin 0, first
+    mov isr, ~x
+    push noblock
+    mov isr, y
+    jmp pin 0, bit_low
+    wait 1 pin 2
+    jmp low
+latch_high:
+    in x, 3
+    push noblock
+    jmp !pin 3, ldac_fell
+    mov isr, y
+    jmp pin 0, clk_high       ; the next frame has begun
+    jmp !pin 3, ldac_fell
+    wait 1 pin 2
+    jmp !pin 3, ldac_low
 .wrap

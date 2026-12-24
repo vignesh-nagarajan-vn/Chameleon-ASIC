@@ -85,9 +85,11 @@ times at all. The bridge code in `test/judges/` makes and checks them.
 
 ## What disagreed
 
-Two findings, both in programs of the chip. Neither is fixed here.
+Two findings, both in programs of the chip. Both are fixed now
+([firmware-verification.md](firmware-verification.md)). The text describes the
+programs as they were. The judges ran before the fixes, the chip tests also after them.
 
-**CF-1, `modbus` answers too early.** Modbus frames need 3.5 character times of
+**FV-52, `modbus` answers too early.** Modbus frames need 3.5 character times of
 silence between them ("Modbus over serial line" guide, RTU transmission mode).
 `modbus_rx` hands over a request after about 3.3, and a host that answers at
 once starts its reply at 3.46 at 19200 bit/s. pymodbus does not complain,
@@ -95,7 +97,7 @@ because it gets bytes without times. The bridge measured it.
 [test_cross_modbus_reply_chip.py](../test/test_cross_modbus_reply_chip.py)
 shows it.
 
-**CF-2, `dali_controller` takes some overlapping answers for a clean yes.** Two
+**FV-53, `dali_controller` takes some overlapping answers for a clean yes.** Two
 gears that both answer 0xFF, the second one 1.1 to 1.6 half bits later, give
 0xFF. The README promises 0x200, because the second gear breaks the stop time
 of the first. The program looks at the line again only 1.6 half bits after the

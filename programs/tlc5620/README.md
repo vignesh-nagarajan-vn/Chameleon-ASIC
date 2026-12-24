@@ -39,7 +39,7 @@ RX words:
 
 | Word | Meaning |
 |---|---|
-| marker 1, bits, LDAC, 0, DATA | LOAD fell. The last 11 bits are the command: `(w >> 3) & 0x7FF`. `w.bit_length() - 4` is the number of clocks. Bit 2 is the LDAC level |
+| marker 1, bits, LDAC, 0, 0 | LOAD fell. The last 11 bits are the command: `(w >> 3) & 0x7FF`. `w.bit_length() - 4` is the number of clocks. Bit 2 is the LDAC level |
 | `0xFFFFF2FB` | LDAC fell: all stored registers go to the outputs. Also sent once at the start if LDAC is tied low |
 
 A word below 0x4000 is a frame with fewer than 11 clocks. More than 11 is
@@ -63,14 +63,24 @@ ISA features used: `wait pattern` on three pins at once, side-set, a marker
 bit in `ISR`.
 
 LDAC may move at any time while CLK is low, also right before CLK rises: the
-datasheet sets no time between the two.
+datasheet sets no time between the two. A frame whose LDAC moves right before
+the last CLK edge is reported too, also with the shortest LOAD pulse
+([FV-54](../../docs/firmware-verification.md)).
+[test_cross_tlc5620_load_chip.py](../../test/test_cross_tlc5620_load_chip.py)
+moves and pulses LDAC in steps of 50 ns around the last edge and around LOAD, and
+[test_tlc5620_dac.py](../../tools/tests/test_tlc5620_dac.py) does it at every clock
+on the golden model.
 
 ## Limits
 
 - The DAC side needs DATA valid for 67 ns after the falling CLK edge. The
   datasheet allows 50 ns. It needs no setup time.
 - The DAC side looks for LOAD and LDAC while CLK is low. An LDAC pulse that
-  starts and ends while CLK is high is missed.
+  starts while CLK is high is seen only if it is still low 270 ns after CLK
+  falls. One that starts and ends while LOAD is low can be missed.
+- When LDAC falls less than 270 ns after LOAD, the two words can come in either
+  order. The registers and the outputs end the same.
+- When LDAC rises less than 270 ns after LOAD fell, bit 2 can already be 1.
 - The RX FIFO holds 2 words. The program drops a word when it is full, and
   `RX_OVERFLOW` is set. At 1 MHz a host with a 5 MHz SPI must read all the
   time.

@@ -51,7 +51,11 @@ overlap and a bit with its halves swapped on the recorded line.
 A session that had not read the programs tested them again in
 [test_cross_dali_chip.py](../../test/test_cross_dali_chip.py): both ends of the
 answer window, clocks 10 % off with jitter, a bus that is busy, frames of 8, 15,
-17 and 24 bits, and an answer from a late host. It found no fault.
+17 and 24 bits, and an answer from a late host. It found no fault. A later test
+with python-dali as the judge found one: two gears that both answered yes, 1.1 to
+1.6 Te apart, gave 0xFF and not 0x200
+([FV-53](../../docs/firmware-verification.md)). It is fixed. Two gears that answer
+the same within 0.6 Te still look like one, because their pulses melt together.
 
 ISA features used: timed edge and level waits, `PULL` without blocking.
 

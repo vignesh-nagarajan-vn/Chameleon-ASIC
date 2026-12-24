@@ -17,7 +17,8 @@
     out x, 16
     st x, [left]
     set y, 0xFFFF
-    set pins, 2, 2 [7]
+    nop [31]                  ; a reply to a frame that has just been read
+    set pins, 2, 2 [7]        ; must still start 3.5 characters after it
 word:
     ld x, [ptr]
     ld osr, [x++]

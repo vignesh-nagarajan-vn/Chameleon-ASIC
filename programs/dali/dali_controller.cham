@@ -70,15 +70,17 @@ rx_bit:
     wait 1 pin 0 timeout      ; a 1 rises
     jmp t, bad
     jmp y--, rx_bit
-    jmp rx_stop
+    set x, 67                 ; after a 1 the line stays high at once
+    mov tmo, x
+    jmp rx_idle
 rx_zero:
     wait 0 pin 0 timeout      ; a 0 falls
     jmp t, bad
     jmp y--, rx_bit
-rx_stop:
     set x, 46
     mov tmo, x [20]
-    jmp !pin 0, bad           ; the line must be high for the stop time
+    jmp !pin 0, bad           ; after a 0 it rises half a bit later
+rx_idle:                      ; and must be high for the stop time
     wait 0 pin 0 timeout
     jmp !t, bad
     mov y, ~isr

@@ -64,18 +64,19 @@ To run it: `python3 scripts/mutate_firmware.py seeds 101 110 --jobs 3`.
 
 ## The failures
 
-All failures are one fault, **CF-3**: `cross_tlc5620_dac_ldac_near_clk` with the
+All failures are one fault, **FV-54**: `cross_tlc5620_dac_ldac_near_clk` with the
 seeds 103 and 107. It is a fault of the program, not of the test. The test moves
-LDAC at a random bit of each frame. When LDAC falls up to 170 ns before the
-last clock edge, `tlc5620_dac` handles LDAC first and looks at LOAD again only
-about 1 us after CLK fell. A LOAD pulse of 250 ns, the shortest of the data sheet, is
-over by then, and the host never hears of the frame. The default seed does not
+LDAC at a random bit of each frame. When LDAC fell up to 170 ns before the
+last clock edge, `tlc5620_dac` handled LDAC first and looked at LOAD again only
+about 1 us after CLK fell. A LOAD pulse of 250 ns, the shortest of the data sheet, was
+over by then, and the host never heard of the frame. The default seed does not
 draw this case. The drawn times of the seeds 101 to 113 were listed: only the two
 seeds that fail have a fall of LDAC that close to the last edge.
 
 [test_cross_tlc5620_load_chip.py](../test/test_cross_tlc5620_load_chip.py) shows
-it with fixed times and is marked as an expected failure. The program is not
-changed, because its folder is sealed.
+it with fixed times and in a sweep. The program is fixed now. The runs on this page
+used the version before
+([firmware-verification.md](firmware-verification.md)).
 
 ## What it does not show
 
