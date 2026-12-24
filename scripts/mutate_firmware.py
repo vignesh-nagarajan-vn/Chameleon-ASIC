@@ -46,6 +46,7 @@ DATA = os.path.join(ROOT, 'docs', 'mutation-firmware.json')
 PAGE = os.path.join(ROOT, 'docs', 'mutation-firmware.md')
 RESULTS = os.path.join(WORK, 'results.jsonl')
 RERUNS = os.path.join(WORK, 'reruns.jsonl')
+BASELINE_2 = os.path.join(WORK, 'baseline2.json')
 BASELINE = os.path.join(WORK, 'baseline.json')
 SEED = 20261224
 
@@ -123,6 +124,12 @@ def judges(folder):
         return OLDER[folder]
     return [(f'test_{folder}_chip', None),
             (SECOND.get(folder, f'test_cross_{folder}_chip'), None)]
+
+
+def later_judges(file):
+    """The tests written because of the first sample that load this program."""
+    base = json.load(open(BASELINE_2))
+    return [(m, None) for m, r in base.items() if any(x.endswith(' ' + file) for x in r['loads'])]
 
 
 def key(module, only):
@@ -352,8 +359,14 @@ def files():
 
 
 def sample(args):
-    if os.path.exists(DATA) and not args.force:
+    seed, first = SEED, {}
+    if args.again:
+        first, seed = load(), SEED + 1
+    elif os.path.exists(DATA):
         sys.exit('the sample is drawn already: ' + DATA)
+    if 'again' in first:
+        sys.exit('the second sample is drawn already')
+    taken = {(m['file'], m['kind'], m['program'], m['word']) for m in first.get('mutants', [])}
     loaded = {}
     for r in json.load(open(BASELINE)).values():
         for line in r['loads']:
@@ -363,7 +376,7 @@ def sample(args):
         if not loaded.get(file, set()) & {key(*j) for j in judges(folder)}:
             skipped.append(file)
             continue
-        rng = random.Random(f'{SEED}/{file}')
+        rng = random.Random(f'{seed}/{file}')
         pools = {k: [] for k in KINDS}
         for n, prog in enumerate(programs(file)):
             for kind, items in changes(prog).items():
@@ -377,19 +390,20 @@ def sample(args):
         while len(drawn) < args.per_file and any(pools.values()):
             kind = rng.choice([k for k in KINDS if pools[k]])
             n, word, mask, how, text = pools[kind].pop()
-            if (kind, n, word) in used:
+            if (kind, n, word) in used or (file, kind, n, word) in taken:
                 continue
             used.add((kind, n, word))
             drawn.append(dict(id='', file=file, folder=folder, kind=kind, program=n,
                               word=word, field=mask, **how, text=text))
         out += drawn
     for k, m in enumerate(out):
-        m['id'] = f'm{k:03d}'
+        m['id'] = f"{'a' if args.again else 'm'}{k:03d}"
     order = [m['id'] for m in out]
-    random.Random(SEED).shuffle(order)
+    random.Random(seed).shuffle(order)
+    drawn = dict(seed=seed, per_file=args.per_file, sites=dict(sites), not_loaded=skipped,
+                 order=order, mutants=out)
     with open(DATA, 'w') as f:
-        json.dump(dict(seed=SEED, per_file=args.per_file, sites=dict(sites),
-                       not_loaded=skipped, order=order, mutants=out), f, indent=1)
+        json.dump(dict(first, again=drawn) if args.again else drawn, f, indent=1)
         f.write('\n')
     print(len(out), 'mutants of', len({m['file'] for m in out}), 'programs,',
           sum(sites.values()), 'possible changes', dict(Counter(m['kind'] for m in out)),
@@ -398,6 +412,11 @@ def sample(args):
 
 def load():
     return json.load(open(DATA))
+
+
+def both(data):
+    """The changes of both samples."""
+    return data['mutants'] + data.get('again', {}).get('mutants', [])
 
 
 def results():
@@ -412,10 +431,10 @@ def results():
 CHANGE_KEYS = ('file', 'program', 'word', 'field', 'set', 'add', 'self')
 
 
-def try_mutant(slot, m, base):
+def try_mutant(slot, m, base, more=()):
     """The judges in turn until one fails."""
     runs = []
-    for j in judges(m['folder']):
+    for j in judges(m['folder']) + list(more):
         b = base[key(*j)]
         if not any(line.endswith(' ' + m['file']) for line in b['loads']):
             continue
@@ -435,6 +454,17 @@ def try_mutant(slot, m, base):
 def run(args):
     prepare()
     data, base, done = load(), json.load(open(BASELINE)), results()
+    if args.again:
+        data = data['again']
+        modules = sorted(f[:-3] for f in os.listdir(os.path.join(ROOT, 'test'))
+                         if f.startswith('test_cross_') and f.endswith('_mutants_chip.py'))
+        new = json.load(open(BASELINE_2)) if os.path.exists(BASELINE_2) else {}
+        for module in modules:
+            if module not in new:
+                new[module] = judge(30, module, None)
+                assert new[module]['outcome'] == 'pass', new[module]
+                json.dump(new, open(BASELINE_2, 'w'), indent=1)
+        base.update(new)
     by_id = {m['id']: m for m in data['mutants']}
     todo = [by_id[i] for i in data['order'] if i not in done]
     if args.limit:
@@ -442,7 +472,7 @@ def run(args):
     lock, start, n = threading.Lock(), time.time(), [0]
 
     def work(slot, m):
-        r = try_mutant(slot, m, base)
+        r = try_mutant(slot, m, base, later_judges(m['file']) if args.again else ())
         with lock:
             with open(RESULTS, 'a') as f:
                 f.write(json.dumps(r) + '\n')
@@ -450,8 +480,9 @@ def run(args):
             print(f"{n[0]}/{len(todo)} {time.time() - start:.0f}s {r['result']:10} {m['id']} "
                   f"{m['file'].split('/')[-1]} w{m['word']} {m['text']} "
                   f"{sum(x['cpu'] for x in r['runs']):.0f}s", flush=True)
-    pool(args.jobs, todo, work)
-    print(Counter(r['result'] for r in results().values()))
+    pool(args.jobs, todo, work, first=30 if args.again else 0)
+    done = results()
+    print(Counter(done[i]['result'] for i in data['order'] if i in done))
 
 
 def control(args):
@@ -500,7 +531,7 @@ def pilot(args):
 def show(args):
     """A mutant and the source lines around it."""
     data = load()
-    for m in data['mutants']:
+    for m in both(data):
         if m['id'] not in args.ids:
             continue
         prog = programs(m['file'])[m['program']]
@@ -517,7 +548,7 @@ def rerun(args):
     """One more test module on some mutants, for the tests written later."""
     prepare()
     data = load()
-    chosen = [m for m in data['mutants'] if m['id'] in args.ids]
+    chosen = [m for m in both(data) if m['id'] in args.ids]
     plain = judge(10, args.module, None)        # not the folders of `run`
     if plain['outcome'] != 'pass':
         sys.exit(f"{args.module} fails on the unchanged programs: {plain['test']}")
@@ -675,7 +706,7 @@ def share(part, whole):
 def collect(data):
     """Copy the saved results into the data of the page."""
     done = results()
-    for m in data['mutants']:
+    for m in both(data):
         r = done.get(m['id'])
         if r:
             last = r['runs'][-1]
@@ -687,7 +718,7 @@ def collect(data):
     if os.path.exists(RERUNS):
         for line in open(RERUNS):
             r = json.loads(line)
-            m = next(x for x in data['mutants'] if x['id'] == r['id'])
+            m = next(x for x in both(data) if x['id'] == r['id'])
             m.setdefault('later', {})[r['judge']] = dict(result=r['result'], test=r['test'])
     control = os.path.join(WORK, 'control.jsonl')
     if os.path.exists(control):
@@ -770,9 +801,10 @@ def main():
         p = sub.add_parser(name)
         p.add_argument('--jobs', type=int, default=3)
         p.add_argument('--limit', type=int)
+        p.add_argument('--again', action='store_true')
     p = sub.add_parser('sample')
     p.add_argument('--per-file', type=int, required=True)
-    p.add_argument('--force', action='store_true')
+    p.add_argument('--again', action='store_true')
     p = sub.add_parser('rerun')
     p.add_argument('module')
     p.add_argument('ids', nargs='+')
