@@ -4,12 +4,20 @@
 # Uses Docker when a daemon is reachable. Otherwise runs the same LibreLane
 # image through udocker, which needs no root and no daemon (decision D-17):
 # tt_tool calls "python -m librelane ...", and a "python" shim forwards that
-# call into the container.
+# call into the container. The container keeps the version it was made with:
+# run "udocker rm librelane" once after a change of LIBRELANE_VERSION.
+#
+# Needs git, rsync and the Python packages of tt-support-tools (chevron and
+# others in its requirements.txt).
 set -euo pipefail
 source "$(dirname "${BASH_SOURCE[0]}")/env.sh"
 
-LIBRELANE_VERSION="${LIBRELANE_VERSION:-3.1.0rc1}"   # tt-gds-action ttihp27a default for sg13cmos5l
+LIBRELANE_VERSION="${LIBRELANE_VERSION:-3.1.0}"   # tt-gds-action ttihp27a default for sg13cmos5l
 IMAGE="ghcr.io/librelane/librelane:$LIBRELANE_VERSION"
+
+command -v rsync >/dev/null || { echo "rsync is missing" >&2; exit 1; }
+python3 -c 'import chevron' 2>/dev/null || {
+  echo "The Python package chevron is missing (tt-support-tools needs it)" >&2; exit 1; }
 
 # Python's os.getcwd() resolves the ~/chameleon symlink back to the Windows
 # path with spaces, which breaks Yosys inside tt_tool. Harden from a copy on
