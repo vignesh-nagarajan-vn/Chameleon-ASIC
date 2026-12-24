@@ -15,7 +15,9 @@ What GDB sees:
                           program counter is the address of the report that
                           waits in the chip, and that one can be changed.
     0x04 to 0xff          a watchpoint on a key code of the HID usage tables
-                          stops the report in which that key goes down
+                          stops a report with that key in the first of its six
+                          places. A key pressed while another one is still down
+                          comes in a later place and passes
 """
 
 import asyncio

@@ -65,8 +65,15 @@ direct bus.
   to have 256 registers. A write that wraps inside a page of an EEPROM is not
   followed.
 - One controller: no arbitration, no 10-bit addresses as breakpoints.
-- START and STOP are found at any bit of a written byte. In the middle of a
-  read byte, where a correct controller sends neither, they are not.
+- START and STOP are found at any bit of a byte, written or read.
+- The chip asks the device for a byte before the controller does, because a
+  breakpoint must hold it before its first bit. If the controller ends the read
+  there, as an SMBus quick read does, the device has sent one byte that nobody
+  took. That byte is in the trace, and a breakpoint can stop on it.
+- Breakpoints on a register take the pointer to be one byte. In a device with a
+  two-byte pointer the second byte counts as data, so different registers look
+  the same. A device without registers, such as a port expander, needs
+  `every_byte` when it is read: a read without a pointer has no register.
 
 Tests: [test_i2c_break_chip.py](../../test/test_i2c_break_chip.py) through the
 chip pins. Each bus has its own sigrok decoder. With no breakpoint both decode

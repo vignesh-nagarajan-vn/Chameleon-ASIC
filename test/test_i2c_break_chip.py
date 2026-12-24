@@ -292,6 +292,69 @@ async def chip_i2c_break_no_pointer(dut):
         [(DEV, True, 0, None), (DEV, True, 1, None)], got
 
 
+class Quitter(Controller):
+    """A controller with one more op: ('bits', n) reads n bits of a byte. The
+    START or STOP after it comes in the middle of the byte."""
+
+    def _run(self, ops):
+        for op in ops:
+            if op[0] == 'bits':
+                for _ in range(op[1]):
+                    yield from self._clock(False)
+            else:
+                yield from super()._run([op])
+
+
+@cocotb.test()
+async def chip_i2c_break_cut_read(dut):
+    """A read that ends before its first byte does: the SMBus quick read, which
+    is an address and a STOP, and a controller that gives up after some bits.
+    The next transfer, right behind it, works as on a direct bus, and a
+    breakpoint in it stops."""
+    rng = random.Random(int(os.environ.get('BLIND_SEED', '1')) + 80)
+    b = await bench(dut)
+    b.target.regs[0x60:0x70] = [0xFF] * 16      # a 0 would hold SDA, as on any bus
+    await b.arm(*wirebreak.breakpoint(b.program, 0, DEV, 0x21, True, linear=True))
+    cuts = [(0, 'stop'), (rng.randrange(1, 8), 'stop'), (rng.randrange(1, 8), 'start'),
+            (0, 'start')]
+    cuts += [(8, 'stop'), (8, 'start')]         # in the place of its own ACK
+    rng.shuffle(cuts)
+    for k, (bits, end) in enumerate(cuts):
+        value, half = rng.randrange(256), rng.choice([40, 80, 150])
+        b.target.stretch = rng.choice([0, 700])
+        ops = [('start',), ('write', DEV << 1), ('write', 0x60), ('start',),
+               ('write', DEV << 1 | 1), ('bits', bits)]
+        ops += [('stop',)] if end == 'stop' else []
+        ops += write(0x20 + k % 2, value, value ^ 0xFF)
+        ops += read(0x20 + k % 2, 2)
+
+        async def edit(b):
+            assert await b.peek('pos') == (DEV << 1 | 1) << 8 | 0x21
+            await b.poke('byte', 0x5A)
+
+        b.controller, b.up[:], b.down[:] = Quitter(ops, half=half), [], []
+        ctrl, stops = b.controller, 0
+
+        async def play():
+            nonlocal stops
+            while not ctrl.done:
+                await ClockCycles(dut.clk, 20)
+                if b.frozen():
+                    stops += 1
+                    await edit(b)
+                    await b.resume()
+            await ClockCycles(dut.clk, 2500)
+
+        case = f'{bits} bits, then {end}, half {half}, stretch {b.target.stretch}'
+        await with_timeout(cocotb.start_soon(play()), 5, 'ms')
+        want = [value, value ^ 0xFF]
+        assert b.target.regs[0x20 + k % 2:0x22 + k % 2] == want, case
+        want[1 - k % 2] = 0x5A
+        assert [v[1] for v in ctrl.log if v[0] == 'read'] == want and stops == 1, case
+        assert all(v[2] for v in ctrl.log if v[0] == 'write'), case
+        assert b.up[-1] == b.down[-1] == 3, case
+
+
 @cocotb.test()
 async def chip_i2c_break_random(dut):
     """Random transfers with random breakpoints, stretching and bus speeds. A
