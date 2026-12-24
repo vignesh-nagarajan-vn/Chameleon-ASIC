@@ -93,7 +93,7 @@ All registers are R/W. Unused bits read 0. Behavior is in architecture.md sectio
 | `0x10-0x13` | `XI0-XI3` | Engine `e` input selects, 4 bits per input: input `k` is in bits `4k+3:4k` |
 | `0x18` | `XF_UI` | Glitch filters of `ui_in[4:0]`, 3 bits per pin: pin `n` is in bits `3n+2:3n` |
 | `0x19` | `XF_UIO` | Glitch filters of `uio[7:0]`, 3 bits per pin, same layout |
-| `0x14` | `XL` | Lane input selects, 4 bits each: 3:0 lane 0 `rx_p`, 7:4 lane 0 `rx_n`, 11:8 lane 1 `rx_p`, 15:12 lane 1 `rx_n`. Same input pin numbers as `XIe` (D-27, provisional) |
+| `0x14` | `XL` | Lane input selects, 4 bits each: 3:0 lane 0 `rx_p`, 7:4 lane 0 `rx_n`, 11:8 lane 1 `rx_p`, 15:12 lane 1 `rx_n`. Same input pin numbers as `XIe` (D-27) |
 
 Source codes (`src`, `oe_src`):
 
@@ -113,7 +113,7 @@ Reset values follow the reset map: `XOn = n`, `XBn = 0x0101 * (8 + n)`, `XIe = 0
 
 Lane inputs take the same path as engine inputs: 2 synchronizer flops, the pin's glitch filter, the select, then one register.
 
-### 3.5 Lanes (`0x1200 + 0x80 l + offset`, D-27, provisional)
+### 3.5 Lanes (`0x1200 + 0x80 l + offset`, D-27)
 
 | Offset | Name | Meaning |
 |---|---|---|

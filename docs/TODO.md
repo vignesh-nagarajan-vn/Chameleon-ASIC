@@ -6,7 +6,7 @@ Fixed limits: `hw/` and `src/` stay at `rtl-freeze-2`. There is no physical hard
 
 ## 1. The One Memorable Idea: Breakpoints for Wires
 
-**Status: works in simulation since 2026-12-22 (D-44, provisional), and on a serial line and in a USB cable since 2026-12-23 (D-45 and D-47, provisional).** [I2C demo](../demos/breakpoints/README.md), [serial demo](../demos/serial-break/README.md), [USB demo](../demos/usb-break/README.md), [explainer](explainers/18-breakpoints-for-wires.md).
+**Status: works in simulation since 2026-12-22 (D-44), and on a serial line and in a USB cable since 2026-12-23 (D-45 and D-47).** [I2C demo](../demos/breakpoints/README.md), [serial demo](../demos/serial-break/README.md), [USB demo](../demos/usb-break/README.md), [explainer](explainers/18-breakpoints-for-wires.md).
 
 Put Chameleon in the middle of a live bus between two devices. Set a breakpoint on a bus address or value. When the traffic hits it, the chip freezes the bus, the user inspects and edits the transfer, and then lets it continue. Neither device knows. The interface is plain, unmodified GDB: device registers appear as memory, and a watchpoint means "stop when the wire touches this register".
 
@@ -104,8 +104,8 @@ Covers the playground, the figures page and the blog post. The playground was re
 
 ## 7. Owner
 
-- [ ] Say yes or no to the idea in section 1.
-- [ ] Rule on the provisional decisions: D-27, D-37, D-38, D-40 to D-49.
+- [x] Say yes or no to the idea in section 1. Yes, with D-44 on 2026-12-24.
+- [x] Rule on the provisional decisions: D-27, D-37, D-38, D-40 to D-49. All accepted on 2026-12-24.
 - [ ] Read the final write-up.
 - [ ] Decide on the branch `claude/h1-usb-bridge` (recommendation: delete), and delete the merged branches listed in [HANDOFF.md](HANDOFF.md).
 - [ ] Watch for the submission form, submit, and save the confirmation.
