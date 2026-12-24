@@ -38,7 +38,8 @@ who:
   reverse-stepi                     one byte further back
   delete
   continue                          forward again, to the live bus. GDB says
-                                    "No more reverse-execution history"
+                                    "No more reverse-execution history" or
+                                    "Reached end of recorded history"
   set var *(char *) 0x500020 = 80   this reader gets 80
   continue                          Ctrl-C stops the bus, quit leaves it
 

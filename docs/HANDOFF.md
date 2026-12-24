@@ -48,7 +48,7 @@ Six sealed programs were never compared with a document: `cec`, `onewire_link`, 
 
 ### 3. After program changes
 
-**Open since 2026-12-23, evening.** Four runs on `1764241` had not finished: [gate level](https://github.com/vignesh-nagarajan-vn/Chameleon-ASIC/actions/runs/51483689897), [check](https://github.com/vignesh-nagarajan-vn/Chameleon-ASIC/actions/runs/51483688436), [test](https://github.com/vignesh-nagarajan-vn/Chameleon-ASIC/actions/runs/51483688417) and [demos](https://github.com/vignesh-nagarajan-vn/Chameleon-ASIC/actions/runs/51483688446). When they are green, run `python scripts/evidence.py --fetch` and update the test counts in the README. The breakpoint demo with the USB keyboard (`demos/usb-break`) can fail on a busy machine, because the simulation falls behind Linux. Run it alone.
+The breakpoint demo with the USB keyboard (`demos/usb-break`) can fail on a busy machine, because the simulation falls behind Linux. Run it alone.
 
 - Update the counts in `README.md`, `docs/writeup.md` (summary, section on the sealed list, protocol table, section on limits), `CLAUDE.md` and `AGENTS.md` (the two mirror each other), `demos/video/SCRIPT.md` section 6 and PLAN section 16.
 - `python3 scripts/evidence.py --fetch`, then `--check`.

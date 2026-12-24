@@ -196,7 +196,7 @@ walks through the record. The live bus is held the whole time.
   `monitor history` lists them all. Do not set `watch` and `rwatch` on the same
   address. GDB then mixes up the two. Use `awatch`.
 - **To come back, type `continue`.** GDB says "No more reverse-execution history"
-  when it reaches the live bus. That is not an error. The live byte still waits,
+  (GDB 17: "Reached end of recorded history") when it reaches the live bus. That is not an error. The live byte still waits,
   and if a watchpoint wants it, the next `continue` says so. A `stepi 6` that
   gets there after three bytes lets three live bytes go.
 - When a step passes a watched write, GDB reports the change with `$pc` already on
