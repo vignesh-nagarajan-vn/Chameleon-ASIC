@@ -51,6 +51,7 @@ class Stub:
         self.attached = False           # GDB is there and wants the stops
         self.watches = {}               # (address, digit of KINDS): directions
         self.running = True
+        self.stepping = False           # the next byte is a stop, wanted or not
         self.interrupted = None         # the timer that answers a Ctrl-C
         self.past = getattr(bus, 'history', None)
         self.at = None                  # None: on the live bus. Else in the past:
@@ -194,7 +195,7 @@ class Stub:
             if answer:
                 self.bus.pending.shown = True
                 return answer
-        self.running = True
+        self.running, self.stepping = True, step
         self.bus.step(step)
         self.bus.release()
 
@@ -208,10 +209,14 @@ class Stub:
             return
         if not self.running:
             return                      # halted: GDB finds it when it goes on
+        answer = self.hit(self.bus.pending)
+        if not answer and not self.stepping:
+            self.bus.release()          # it came while halt() was being taken back
+            return
         self.bus.pending.shown = True
         self.running = False
         self.bus.step(True)
-        self.send(self.hit(self.bus.pending) or 'T%02x' % SIGTRAP)
+        self.send(answer or 'T%02x' % SIGTRAP)
 
     # The past ---------------------------------------------------------------
     #

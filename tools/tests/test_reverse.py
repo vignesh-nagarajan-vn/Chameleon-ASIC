@@ -344,6 +344,32 @@ def test_ctrl_c_waits_for_the_next_byte(watched):
     session(Bus([]), test)
 
 
+def test_a_byte_that_nobody_asked_for_passes():
+    """GDB connects, and the next byte is to wait. GDB continues, and a byte
+    comes before the chip has been told. No watchpoint wants it."""
+    bus = Bus([])
+
+    async def test(gdb):
+        await gdb.talk([('?', 'T05'), (f'Z3,{A:x},1', 'OK')])
+        gdb.give('c')
+        while bus.stepping is not False:
+            await asyncio.sleep(0)
+        bus.pending = byte(B, 21, read=True)
+        gdb.stub.frozen()
+        assert not bus.pending and bus.history.end == 1, 'it goes on'
+        bus.pending = byte(A, 50, read=True)
+        gdb.stub.frozen()
+        assert await gdb.answer() == f'T05rwatch:{A:x};'
+        gdb.give('s')               # a step does stop at any byte
+        while bus.pending:
+            await asyncio.sleep(0)
+        bus.pending = byte(B, 22, read=True)
+        gdb.stub.frozen()
+        assert await gdb.answer() == 'T05'
+
+    session(bus, test)
+
+
 def test_history_of_one_address():
     async def test(gdb):
         assert await gdb.monitor('history 0x500020') == (
