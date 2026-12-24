@@ -15,8 +15,18 @@ import sys
 
 HELP = """
 A sensor (device 0x48) and an EEPROM (device 0x50) share an I2C bus with three
-programs. The bus stands still until you type `continue`. Register 0x20 of the
-EEPROM should hold 80. Somebody will change it. Find out who:
+programs. The bus stands still until you type `continue`.
+
+Change a reading of the sensor on the wire:
+
+  rwatch *(unsigned char *) 0x480000
+  continue                          the sensor sends 21, and the bus waits
+  set var *(unsigned char *) 0x480000 = 91
+  stepi                             the program at the other end gets 91
+  delete
+
+Register 0x20 of the EEPROM should hold 80. Somebody will change it. Find out
+who:
 
   rwatch *(char *) 0x500020 if *(char *) 0x500020 != 80
   continue                          a wrong value is on the wire, and waits

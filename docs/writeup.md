@@ -107,7 +107,7 @@ All three programs were written after the hardware was frozen. The demos are in 
 
 ![Chameleon block diagram: host SPI interface, shared program SRAM, four engines on one pipeline, two lanes for bit-level work, and a crossbar to 19 pins](images/chameleon-block.svg)
 
-The RP2040's PIO is the natural reference point: tiny state machines with exact timing. As a general protocol emulator it has three limits. It has no CRC unit and no bit stuffer, so at USB rates most of that work goes back to the CPU. There is no arithmetic. Waits have no timeout, so a stuck bus hangs the machine.
+The RP2040's PIO is the natural reference point: tiny state machines with exact timing. As a general protocol emulator it has three limits. It has no CRC unit and no bit stuffer, so at USB rates most of that work goes back to the CPU. Its only arithmetic is counting down. Waits have no timeout, so a stuck bus hangs the machine.
 
 Chameleon keeps small cycle-exact engines and changes three things.
 
@@ -121,7 +121,7 @@ Chameleon keeps small cycle-exact engines and changes three things.
 
 <!-- interactive: lane-explorer -->
 
-A crossbar connects any engine or lane to any pin, with open drain, inversion and an input filter. The host loads programs and moves data over SPI. [protocols.md](protocols.md) shows the same UART written both ways, on an engine alone and through a lane, and [architecture.md](architecture.md) has the rest.
+A crossbar connects any engine or lane to the 19 protocol pins (5 inputs, 6 outputs, 8 both), with open drain, inversion and an input filter. The host loads programs and moves data over SPI. [protocols.md](protocols.md) shows the same UART written both ways, on an engine alone and through a lane, and [architecture.md](architecture.md) has the rest.
 
 ## 3. Protocols It Was Not Designed For
 
@@ -133,13 +133,15 @@ On 2026-12-20 I froze the RTL. In the hours that followed, CAN, WS2812, JTAG, SW
 
 A protocol picked after a freeze can still be picked because it is easy. So for the second round I did not pick. An AI session put each of the 130 decoders in the sigrok catalogue into one class, by written rules such as "already built" or "too fast for the chip". 37 were left, and a script drew their order. I published the rules and the SHA-256 hash of the list together, then froze the hardware, then opened the list. It shows the class of all 130, so anyone can check each one, and the hash.
 
+The hardware did change between the hash and the freeze. Loads, stores and the second CRC setting had been specified four hours before the hash, and their RTL was committed right after it. A bug fix (B-02) followed. 19 of the 37 programs use loads or stores. The sessions that worked on the hardware were not given the list, but that rests on my word: the plain text was on my machine.
+
 ![The sealed list: 37 of 37 protocols passed, in list order](images/sealed.svg)
 
 <!-- interactive: sealed-list -->
 
 All 37 passed, and then a second reader found 15 faults in them. To pass, a protocol needs a program, a chip test at RTL and at gate level, a sigrok decode of the chip's pins, and a check that must fail. A script applies these rules and writes the table in [prereg.md](prereg.md). Later, other sessions tested all 37 again without opening the firmware. Their 143 tests found 15 faults that the pass rules had missed ([firmware-verification.md](firmware-verification.md), FV-12 to FV-26). In one, the receiver lost every frame longer than two bytes when the sender's clock was 1.8 % fast. The first test had only sent two. All 15 are fixed, and the changed programs were scored again.
 
-So "passed" means what the rules say and no more. The judge is a sigrok decoder, and a decoder can be more tolerant than a standard. Only 6 of the 37 were written with the standard or the maker's document open. 25 were compared with a document afterwards, 10 of them only with another document that describes the protocol, and 6 never ([standards](standards.md)). Many slow protocols were tested faster than their real rate.
+So "passed" means what the rules say and no more. The judge is a sigrok decoder, and a decoder can be more tolerant than a standard. Only 6 of the 37 were written with the standard or the maker's document open. For 25 a document was opened afterwards, and for most of these only the README was compared with it. For 10 of the 25 it was not the standard or the maker's own document. 6 were never compared ([standards](standards.md)). Many slow protocols were tested faster than their real rate.
 
 The list runs from infrared remotes and RFID tags to LIN, DALI, the SD card command line, HDMI-CEC and USB Power Delivery. Together their programs take 4,009 instruction words. The largest protocol takes 313 of the 1,024 words, the smallest 37. 35 of the 37 run on the engines alone.
 
@@ -152,7 +154,7 @@ These are the main protocols outside the list. The rate is the highest that stil
 | UART | TX and RX, through a lane | 4 + 4 | 30 Mbit/s, between two lanes on one clock | sigrok |
 | SPI | Controller; target | 9; 22 | 5; 1.88 Mbit/s | sigrok |
 | I2C | Controller; target | 28; 85 | 1.67 MHz; 845 kHz | sigrok |
-| USB low speed | Keyboard with descriptors | 389 | 1.5 Mbit/s, the only one | Linux |
+| USB low speed | Keyboard with descriptors | 397 | 1.5 Mbit/s, the only one | Linux |
 | CAN 2.0B | Full node | 88 + 71 | 1 Mbit/s | sigrok, a CAN node model |
 | 10BASE-T | RX and TX with ping | 165 + 52 | 10 Mbit/s, the only one | Linux, scapy, zlib |
 | JTAG | Controller | 3 | 3.75 MHz | OpenOCD, GDB |
@@ -168,7 +170,7 @@ A register setting got around it. After a set length of quiet, the next edge res
 
 ## 4. Judged by Software I Did Not Write
 
-The author's own tests share the author's mistakes. So the best evidence is a real implementation at the other end. Section 1 has three such tests. There are three more, and all six run [on GitHub](https://github.com/vignesh-nagarajan-vn/Chameleon-ASIC/actions/workflows/demos.yaml) from a clean machine whenever the RTL, the firmware or the demos change.
+The author's own tests share the author's mistakes. So the best evidence is a real implementation at the other end. Section 1 has five such runs. There are three more, and all of them run [on GitHub](https://github.com/vignesh-nagarajan-vn/Chameleon-ASIC/actions/workflows/demos.yaml) from a clean machine whenever the RTL, the firmware or the demos change.
 
 ![Three of the end-to-end demos: Linux with QEMU and a usbredir bridge to the simulated chip, GDB with OpenOCD through Chameleon's JTAG to a Hazard3 RISC-V core, and the Linux network stack through a TAP device to the chip's 10BASE-T pins](images/judges.svg)
 
@@ -205,7 +207,7 @@ Each kind of check caught something that the others had let through.
 
 **B-01, found by a protocol.** RTL and model agreed, and USB receive still lost one word per burst. The SPI port fetches its next word early, and for the FIFO that early fetch was a read. The comparison could not see it, because the host port is outside the compared block.
 
-**B-03, found by a proof.** To see whether the tests would notice a fault, a script changed every operator in the host interface, one at a time. Some changes went unnoticed: a write to one register could also change another, and no test looked. So everything outside the engine core was compared with the specification by proof, for any host that keeps the SPI timing and with no time limit. It has two exceptions: the exact bits on MISO are checked to 450 clocks, and the input filters are not changed after the start. The proof found that eight reserved addresses return a status register where the specification says 0. A chip test had read one of them, at a moment when that register happened to be 0. The bug is harmless and stays in the chip ([explainer 16](explainers/16-the-shell-proof.md)).
+**B-03, found by a proof.** To see whether the tests would notice a fault, a script changed every operator in the host interface, one at a time. Some changes went unnoticed: a write to one register could also change another, and no test looked. So everything outside the engine core was compared with the specification by proof, for any host that keeps the SPI timing and with no time limit. It has two exceptions: the exact bits on MISO are checked to 450 clocks, and the input filters are not changed after the start. The reference reuses the chip's SPI and crossbar blocks, each proved on its own, and its author had read the RTL. The proof found that eight reserved addresses return a status register where the specification says 0. A chip test had read one of them, at a moment when that register happened to be 0. The bug is harmless and stays in the chip ([explainer 16](explainers/16-the-shell-proof.md)).
 
 **FV-05, found by a second reader.** Another session got the READMEs, but not the firmware or its tests. It wrote 69 tests and found 11 faults in firmware that had passed everything. One had passed a real Linux kernel. The chip sent its ARP answer to the Ethernet address the request came from. The standard says to use the address written inside the request. On an ordinary host the two are the same, so ping worked ([explainer 17](explainers/17-the-second-reader.md)). The USB keyboard, which Linux had also accepted, had five more.
 

@@ -76,6 +76,17 @@ def junit(text):
                 skipped=skipped)
 
 
+def uses_memory(name):
+    """Whether a program folder has an LD or ST instruction."""
+    folder = os.path.join(ROOT, 'programs', name)
+    for path in sorted(os.listdir(folder)):
+        if path.endswith('.cham'):
+            with open(os.path.join(folder, path), encoding='utf-8') as f:
+                if re.search(r'^[ \t]*(?:\w+:)?[ \t]*(?:ld|st)[ \t]', f.read(), re.M):
+                    return True
+    return False
+
+
 def fetch():
     out = {}
     for run in runs('gds.yaml')[:1]:
@@ -261,21 +272,27 @@ def rows(ci):
         'A block can fit one protocol without naming it. The register map in '
         '[architecture.md](architecture.md) section 4 is the better argument'))
     after = [n for n, late in ci['programs_after_freeze'].items() if late]
+    memory = [n for n in after if uses_memory(n)]
+    with open(os.path.join(ROOT, 'docs', 'prereg', 'list.txt'), encoding='utf-8') as f:
+        sealed = re.findall(r'^\d+ \| (\w+) \|', f.read(), re.M)
     neutral.append((
         'Protocols were added after the hardware was first frozen',
         f'{len(after)} of {len(ci["programs_after_freeze"])} program folders are newer '
         f'than tag `{FREEZE}`: ' + ', '.join(f'`{n}`' for n in after),
         'git history, read by this script',
         f'The RTL changed after that tag: {len(ci["hw_commits_since_freeze"])} commits, for '
-        'two bugs (B-01, B-02) and ISA v1.4 (D-28). `10base_t`, `capture_replay` and the '
-        'frame buffer of `ws2812` use v1.4'))
+        'two bugs (B-01, B-02) and ISA v1.4 (D-28). Loads and stores, new in v1.4, are used by '
+        f'{len(memory)} of them: ' + ', '.join(f'`{n}`' for n in memory)))
     seal = find('docs/prereg.md', r'SHA-256 ([0-9a-f]{64})')[1]
     count = find('docs/prereg.md', r'The list has (\d+) protocols')[1]
     neutral.append((
         'The next protocols were chosen by a rule, before the final hardware',
         f'{count} protocols sealed by SHA-256 `{seal[:8]}...{seal[-4:]}`',
         '[prereg.md](prereg.md)',
-        'That the list is hard: the rule leaves out what is too fast or needs too many pins'))
+        'That the list is hard: the rule leaves out what is too fast or needs too many pins. '
+        'ISA v1.4 (loads, stores, a second CRC setting) was specified before the seal and its RTL '
+        f'committed after it, with the fix of B-02. {sum(n in memory for n in sealed)} of the '
+        f'{len(sealed)} programs use loads or stores'))
     done = find('docs/prereg.md', r'\*\*(\d+) of (\d+) passed\*\*, (\d+) failed, (\d+) unfinished')
     neutral.append((
         'The sealed protocols run on the frozen hardware, in firmware only',

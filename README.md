@@ -13,7 +13,7 @@
   <img src="docs/images/breakpoint.gif" width="900" alt="One I2C read, recorded on both sides of the chip. The sensor sends 21. GDB stops the bus for 3.5 ms and sets the byte to 91. Linux receives 91 and prints 91000.">
 </p>
 
-Linux asks a temperature sensor for a reading. I2C lets a slow device hold the clock line low, so when a GDB watchpoint matches, the chip in the middle holds the clocks and the bus waits. I change 21 to 91, and Linux reports 91 degrees and no error. The stop lasted a few milliseconds of bus time, because the simulation runs slowly while I type. On a real chip it would last seconds, and a controller with a time limit gives up. GDB and the Linux driver are standard copies. Between them sits Chameleon, running a program of 230 words ([how it works](demos/breakpoints/README.md)). Other programs do the same on a [serial line](demos/serial-break/README.md) and in a [USB keyboard's cable](demos/usb-break/README.md). The chip has no breakpoint hardware.
+Linux asks a temperature sensor for a reading. I2C lets a slow device hold the clock line low, so when a GDB watchpoint matches, the chip in the middle holds the clocks and the bus waits. I change 21 to 91, and Linux reports 91 degrees and no error. The stop lasted a few milliseconds of bus time, because the simulation runs slowly while I type. On a real chip it would last seconds, and a controller with a time limit gives up. GDB and the Linux driver are standard copies. The sensor and the circuit that drives the bus for Linux are my simulation models; a [second run](#eight-demos) has neither. Between them sits Chameleon, running a program of 230 words ([how it works](demos/breakpoints/README.md)). Other programs do the same on a [serial line](demos/serial-break/README.md) and in a [USB keyboard's cable](demos/usb-break/README.md). The chip has no breakpoint hardware.
 
 Chameleon is a solo entry by a first-year college student in the [Jane Street protocol emulator ASIC competition](https://blog.janestreet.com/protocol-emulator-asic-competition/). It is written in Hardcaml and laid out for Tiny Tapeout on IHP's 130 nm process at 60 MHz. The RTL went from first commit to final freeze in about a week (14 to 22 December 2026).
 
@@ -21,7 +21,7 @@ Chameleon is a solo entry by a first-year college student in the [Jane Street pr
 
 | 37 of 37 | 30.7 million | 522 of 527 | 63.4 MHz |
 |:---:|:---:|:---:|:---:|
-| protocols from a sealed list pass, in firmware only | random clocks match a model written without reading the RTL | operator changes outside the engine core are caught by the chip tests | maximum clock in the slow corner; the target is 60 |
+| protocols from a sealed list pass, in firmware only | random clocks match a model written without reading the RTL | faults planted in the RTL around the engines are caught by the chip tests | maximum clock in the slow corner; the target is 60 |
 
 **[Stop the bus yourself, in the browser](https://vigneshnagarajan.me/Chameleon-ASIC/)** · **[Read the write-up](docs/writeup.md)** · **[Check the claims](docs/evidence.md)**
 
@@ -40,7 +40,9 @@ python3 scripts/quickstart.py
 ## Why It Is Different
 
 1. **No protocol in the hardware.** A protocol is a program and a few register values. To transmit CAN takes a CRC polynomial, a stuffing rule and 13 words of program.
-2. **A sealed exam.** Written rules cut sigrok's 130 decoders down to 37 protocols, and the reason for each of the other 93 is published. The rules leave out what is too fast or too wide for the chip, so this tests variety, not speed. I committed to the list by its hash, froze the hardware, then opened it. All 37 pass, from infrared remotes to HDMI-CEC and USB Power Delivery, in at most 313 of the 1,024 program words ([rules and results](docs/prereg.md)).
+2. **A sealed exam.** I did not pick the protocols. Written rules cut sigrok's 130 decoders down to 37. Of the other 93, 59 only add messages on top of another protocol, 13 are not protocols, 9 were already built, 10 are too fast or too wide for the chip, and 2 are other cases ([all 130](docs/prereg/list.txt)). I committed to the list by its hash, froze the hardware, then opened it. All 37 pass, from infrared remotes to LIN and USB Power Delivery, in at most 313 of the 1,024 program words ([rules and results](docs/prereg.md)). Two things to know:
+   - Loads, stores and a second CRC setting were specified before the hash and built after it, and a bug was fixed. 19 of the 37 programs use loads or stores. The sessions that built them were not given the list.
+   - Passing means that a sigrok decoder and the chip tests accept the pins. Only 6 of the 37 were written with the standard open ([standards](docs/standards.md)).
 3. **Outside judges.** Linux, GDB, OpenOCD, sigrok, scapy and zlib decide whether the pins are right. None of them was written for this project.
 4. **Agents that check each other.** AI agents wrote the hardware. Another, which never read it, wrote the model it is compared with on every clock. Others tested the finished firmware again, most of them without opening it, and found 50 faults in programs that had passed their tests. 48 are fixed, 2 are documented limits ([what they found](docs/firmware-verification.md)).
 
@@ -69,7 +71,7 @@ Small cycle-exact state machines, like the RP2040's PIO, have no CRC unit and no
 
 - Four **engines** run framing, addressing, handshakes and timeouts from a shared memory of 1,024 words. They take turns on one pipeline, 15 million instructions per second each.
 - Two **lanes** do the work on every bit: CRC, stuffing, line codes, clock recovery. Registers configure them.
-- A **crossbar** puts any engine pin or lane line on any of the 19 protocol pins.
+- A **crossbar** connects any engine pin or lane line to the 19 protocol pins: 5 inputs, 6 outputs and 8 that do both.
 
 <p align="center">
   <img src="docs/images/floorplan.svg" width="900" alt="The routed chip layout. The program SRAM is the green block at the lower left. Red and purple rows of standard cells fill the rest.">
@@ -99,17 +101,17 @@ USB and Ethernet are not compliance tested, and a sigrok decoder can be more tol
 
 ## Run It
 
-On Ubuntu 26.04, or in WSL, from a path without spaces. This tests one program at the chip's pins, then gives you a GDB prompt on a simulated bus:
+On Ubuntu 24.04 or 26.04, or in WSL, from a path without spaces. This tests one program at the chip's pins, then gives you a GDB prompt on a simulated bus:
 
 ```bash
 sudo apt install git make g++ iverilog verilator gdb python3-venv
 python3 -m venv ~/chameleon-venv && source ~/chameleon-venv/bin/activate
 pip install -r test/requirements.txt hypothesis
-python3 scripts/check_jobs.py --no-ocaml --only ps2
+python3 scripts/check_jobs.py --no-ocaml --only ps2   # about 3 minutes
 bash demos/breakpoints/play.sh
 ```
 
-The demos with Linux in them also need these:
+The demos with Linux in them need Ubuntu 26.04 and these:
 
 ```bash
 sudo apt install bc qemu-system-x86 busybox-static zstd cpio openocd gdb-multiarch gcc-riscv64-unknown-elf iputils-ping iproute2

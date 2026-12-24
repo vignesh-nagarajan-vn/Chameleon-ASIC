@@ -51,6 +51,9 @@ case "$ADAPTER" in
   parport) DRIVERS="parport/parport parport/parport_pc i2c/algos/i2c-algo-bit i2c/i2c-smbus i2c/busses/i2c-parport" ;;
   *) echo "ADAPTER is virtio or parport" >&2; exit 2 ;;
 esac
+first="$MODULES/kernel/drivers/${DRIVERS%% *}.ko"
+[ -f "$first.zst" ] || [ -f "$first" ] || { echo "run.sh: this kernel's package has no \
+${DRIVERS%% *}. The demo needs Ubuntu 26.04. play.sh runs without Linux." >&2; exit 2; }
 for m in $DRIVERS i3c/i3c hwmon/lm75 misc/eeprom/at24; do
   src="$MODULES/kernel/drivers/$m.ko"
   if [ -f "$src.zst" ]; then zstd -q -d -f "$src.zst" -o "$R/root/mod/$(basename $m).ko"

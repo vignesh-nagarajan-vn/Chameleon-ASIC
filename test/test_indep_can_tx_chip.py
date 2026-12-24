@@ -93,9 +93,9 @@ async def chip_indep_can_tx_only(dut):
             if rng.random() < 0.5:
                 await Timer(round(rng.uniform(0, 200) * bit), 'ps')
         await Timer(round(300 * bit), 'ps')
-        gaps = split(log, want, bit)
+        gaps = split(log, want, bit)        # none if the scale leaves one frame
         dut._log.info('%g clocks a bit: %d frames, gaps from %.2f bits', clocks, len(want),
-                      min(gaps))
+                      min(gaps, default=float('nan')))
 
 
 @cocotb.test(skip=GATES)

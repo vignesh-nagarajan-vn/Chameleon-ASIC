@@ -120,8 +120,8 @@ class Line:
     # From the chip.
 
     def level(self):
-        v = int(self.dut.uo_out.value)
-        return (v >> self.p & 1) - (v >> self.n & 1)
+        v = self.dut.uo_out.value       # only the pair: MISO is unknown while the
+        return int(v[self.p]) - int(v[self.n])  # host reads memory nobody wrote
 
     async def run(self):
         last, log = 0, []
