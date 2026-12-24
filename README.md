@@ -42,11 +42,11 @@ python3 scripts/quickstart.py
 1. **No protocol in the hardware.** A protocol is a program and a few register values. To transmit CAN takes a CRC polynomial, a stuffing rule and 13 words of program.
 2. **A sealed exam.** Written rules cut sigrok's 130 decoders down to 37 protocols, and the class of all 130 is published. I committed to the list by its hash, froze the hardware, then opened it. All 37 pass, from infrared remotes to HDMI-CEC and USB Power Delivery, in at most 313 of the 1,024 program words ([rules and results](docs/prereg.md)).
 3. **Outside judges.** Linux, GDB, OpenOCD, sigrok, scapy and zlib decide whether the pins are right. None of them was written for this project.
-4. **Agents that check each other.** AI agents wrote the hardware. Another, which never read it, wrote the model it is compared with on every clock. Others tested the firmware without opening it and found 42 faults in programs that had passed their tests. 34 are fixed, 2 are documented limits ([what they found](docs/firmware-verification.md)).
+4. **Agents that check each other.** AI agents wrote the hardware. Another, which never read it, wrote the model it is compared with on every clock. Others tested the firmware without opening it and found 42 faults in programs that had passed their tests. 40 are fixed, 2 are documented limits ([what they found](docs/firmware-verification.md)).
 
 ## Seven Demos
 
-The first six need Linux with QEMU, GDB or OpenOCD, and are one command each (`python3 scripts/bench.py` lists them), and [CI](https://github.com/vignesh-nagarajan-vn/Chameleon-ASIC/actions/workflows/demos.yaml) runs them against the RTL.
+The first six need Linux with QEMU, GDB or OpenOCD. Each is one command, and `python3 scripts/bench.py` lists them. [CI](https://github.com/vignesh-nagarajan-vn/Chameleon-ASIC/actions/workflows/demos.yaml) runs them against the RTL.
 
 | Demo | What happens |
 |---|---|
