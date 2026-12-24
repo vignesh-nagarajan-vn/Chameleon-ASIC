@@ -267,7 +267,7 @@ Each subsystem has a plain-language [explainer](explainers/), which I used to ch
 
 - **No silicon.** Nothing here has run on real hardware or met a real device. A [self-test for the demo board](../bringup/README.md) is ready for the day the chip arrives.
 - **Functional, not compliant.** USB and Ethernet have had no electrical testing. 10BASE-T receive takes less jitter than the standard asks for.
-- **More faults are likely.** Second tests found 49 in the firmware; 47 are fixed and 2 are kept as documented limits. Some of the last ones made USB fail when the two lines of the cable changed 15 to 30 ns apart. A real cable does that, and my simulations did not until a second reader asked.
+- **More faults are likely.** Second tests found 50 in the firmware; 48 are fixed and 2 are kept as documented limits. Some of the last ones made USB fail when the two lines of the cable changed 15 to 30 ns apart. A real cable does that, and my simulations did not until a second reader asked.
 - **The same kind of model on both sides.** The agents are kept apart, but they can misread a sentence in the same way. That is why the outside judges matter.
 - **Bounded checks.** 24 of the 45 formal tasks say nothing past their depth.
 

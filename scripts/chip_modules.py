@@ -6,7 +6,7 @@ COCOTB_TEST_MODULES holds the base suite. gates.yaml runs all of it at gate
 level, one job per test, and the gds workflow the part from before the freeze. BLIND_TEST_MODULES
 holds the sealed-list protocols, which run at gate level in blind.yaml. With --blind, only the second list.
 
-The second tests (test_cross_*_chip.py), of the sealed list and the USB demo, are in neither list:
+The second tests (test_cross_*_chip.py and test_blind_*_chip.py) are in neither list:
 they run at RTL in scripts/check.sh and do not count for the score.
 """
 import glob
@@ -26,8 +26,8 @@ def blind(text):
 
 
 def cross():
-    paths = glob.glob(os.path.join(os.path.dirname(MAKEFILE), 'test_cross_*_chip.py'))
-    return sorted(os.path.basename(p)[:-3] for p in paths)
+    return sorted(os.path.basename(p)[:-3] for kind in ('cross', 'blind') for p in glob.glob(
+        os.path.join(os.path.dirname(MAKEFILE), f'test_{kind}_*_chip.py')))
 
 
 def _names(text, var):

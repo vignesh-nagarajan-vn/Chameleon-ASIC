@@ -945,6 +945,8 @@ What Claude Code cannot do: test real silicon or physical boards, make the judgm
 
 - **`reverse-continue` and `reverse-stepi` work on the I2C, serial and USB benches** (D-48, provisional). A session in a cloud container built it, with a page on [adding a protocol](adding-a-protocol.md), one on the [standards behind the 37 programs](standards.md) and [explainer 20](explainers/20-going-back-on-a-wire.md).
 - **`i2c_break` has three more fixes** (FV-47 to FV-49) and 230 words. The last one: a STOP or START in the ninth clock of a byte that nobody acknowledged was missed.
+- **`uart_break` has a third reader and one more fix** (FV-50): a breakpoint set while the receiver holds the line now stops the byte that waits.
+- **The timing simulation of `usb_break` failed because of its test**, which wanted both lines of a cable to change in the same picosecond. The test now looks 3 ns later, and each test has its own CI job.
 - **The serial demo waits for the text behind a stop.** On a busy machine GDB's condition looked at the r before the m had arrived, and `rm -rf` went through.
 - **Three fresh judges read the repository.** Their corrections are in: 6 sealed programs were written with the document open, not 10; the README's third number is now 522 of 527 by tests; and "Run It" works on a plain Ubuntu.
 - **A claim was wrong again.** The `demos` workflow failed once in `SCENE=patience`: Linux gave up on a held read, asked again, and got the changed byte. The judge and the pages said that the change is always lost. What such a read returns is a matter of timing, with the old program and the new one, so the judge shows it and no longer judges it.

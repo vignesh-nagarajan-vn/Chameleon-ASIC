@@ -255,6 +255,16 @@ Found on 2026-12-23 in the session that built reverse execution. The three finde
 
 Each test fails on the program from before its fix. The program has 230 words now.
 
+## A Third Look at `uart_break`
+
+On the same day a tester who had not opened the program, its tests or its demo wrote 41 tests for it, against a direct wire ([test_blind_uart_break_chip.py](../test/test_blind_uart_break_chip.py), committed before the program was opened). They cover clocks 2 % off, gaps, breaks, missing stop bits, glitches, edits at both ends of the ring, and breakpoints that change under traffic.
+
+| # | Program | What happened | Against | Test | State |
+|---|---|---|---|---|---|
+| FV-50 | `uart_break` | The receiver holds the line while a byte waits in the chip. A breakpoint set for that byte at that moment did not stop it, because each byte was compared once | The README: a stop comes before each byte that matches | `chip_blind_uart_break_set_while_paused`, `chip_uart_break_slots_in_pauses` | Fixed: the byte is compared until it leaves, and still stops once |
+
+The size stays at 98 words. Two more tests failed because the README was not exact: the first byte counts as the start of a line, and bytes can start every 10.0 bits, not 10.1. The README is corrected, and the test file says which expectations changed. No byte was lost, doubled or changed within the documented limits.
+
 ## What This Does Not Show
 
 - Both sessions are the same kind of model. They can still read a standard the same wrong way. FV-05 nearly was such a case.

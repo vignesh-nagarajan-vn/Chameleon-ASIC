@@ -42,7 +42,7 @@ python3 scripts/quickstart.py
 1. **No protocol in the hardware.** A protocol is a program and a few register values. To transmit CAN takes a CRC polynomial, a stuffing rule and 13 words of program.
 2. **A sealed exam.** Written rules cut sigrok's 130 decoders down to 37 protocols, and the reason for each of the other 93 is published. The rules leave out what is too fast or too wide for the chip, so this tests variety, not speed. I committed to the list by its hash, froze the hardware, then opened it. All 37 pass, from infrared remotes to HDMI-CEC and USB Power Delivery, in at most 313 of the 1,024 program words ([rules and results](docs/prereg.md)).
 3. **Outside judges.** Linux, GDB, OpenOCD, sigrok, scapy and zlib decide whether the pins are right. None of them was written for this project.
-4. **Agents that check each other.** AI agents wrote the hardware. Another, which never read it, wrote the model it is compared with on every clock. Others tested the finished firmware again, most of them without opening it, and found 49 faults in programs that had passed their tests. 47 are fixed, 2 are documented limits ([what they found](docs/firmware-verification.md)).
+4. **Agents that check each other.** AI agents wrote the hardware. Another, which never read it, wrote the model it is compared with on every clock. Others tested the finished firmware again, most of them without opening it, and found 50 faults in programs that had passed their tests. 48 are fixed, 2 are documented limits ([what they found](docs/firmware-verification.md)).
 
 ## Eight Demos
 
