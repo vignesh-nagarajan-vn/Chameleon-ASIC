@@ -6,7 +6,7 @@ coverage of the chip tests.
 
 The [netlist workflow](../.github/workflows/netlist.yaml) runs the first two
 on every successful `gds` run, with one job per chip test module, and one per
-test of the USB breakpoints. It first
+test of the breakpoint programs. It first
 checks that the layout was made from the committed Verilog. To run the checks
 by hand, use the repo root after sourcing `~/asic/env.sh`.
 
