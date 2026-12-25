@@ -1,0 +1,21 @@
+; Writes to an ST7735 display on the 4-wire interface (public draw #63). Engine
+; pins 0 SCL, 1 SDA, 2 D/C, 3 CS_N.
+; Host word, highest bit first: CS_N, D/C and SDA while the byte starts (CS_N is
+; 0), 8 bits of data, then CS_N, D/C and SDA after the byte. CS_N stays low
+; between the bytes until the host sets it in the last word.
+; SCL has two ticks per bit: 7.5 MHz with DIV 1.0.
+; Config: OUT_RIGHT 0, OUT_BASE 1.
+.program st7735_write
+.side_set 1
+    set pins, 14, 8    side 0
+    set pindirs, 15, 15 side 0
+.wrap_target
+    pull block         side 0
+    out pins, 3        side 0
+    set x, 7           side 0
+bit:
+    out pins, 1        side 0
+    jmp x--, bit       side 1
+    nop                side 0
+    out pins, 3        side 0
+.wrap
