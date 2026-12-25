@@ -68,7 +68,7 @@ This cuts `demos/video/out/chameleon.mp4` and its captions (`chameleon.srt`). Th
 |---|---|---|
 | Linux log, stop on `RESULT typed 'chameleon typed this'` | `h1.webm` | 13 |
 | Linux pings the chip, stop on `500 received, 0% packet loss` | `h4.webm` | 9 |
-| GDB on the bus and the processor, stop on the second backtrace: `log_reading`, `thermostat.c:30` | `code.webm` | 14 |
+| GDB on the bus and the processor, it ends on the line that wrote the byte (`log_reading`, `thermostat.c:30`) and the six checks. The long waits are cut, and the picture says so | `code.webm` | 14 |
 
 ## 5. Agents that check each other (2:32 to 3:12)
 
