@@ -158,16 +158,19 @@ class Engine:
                 + tuple(name(v) for v in self.oe) + tuple((a, name(v)) for a, v in sorted(self.mem.items())))
 
     def slot(self, pins, decide):
-        """One slot. `decide(condition)` says which way a branch goes."""
+        """One slot. `decide(condition)` says which way a branch goes. Returns the
+        address of the instruction that completed, or None."""
+        completed = None
         if self.delay:
             self.delay -= 1
         else:
-            d = self.words[self.pc]
+            pc, d = self.pc, self.words[self.pc]
             if self.run(d, pins, decide):
-                self.stalled, self.delay = 0, d['delay']
+                completed, self.stalled, self.delay = pc, 0, d['delay']
             else:
                 self.stalled = 1
         self.before = pins
+        return completed
 
     def waits(self):
         d = self.words[self.pc]
@@ -334,8 +337,9 @@ class Engine:
 # ---------------------------------------------------------------- the two buses
 class Wires:
     """A controller that plays a script and a device that answers, one fixed timing.
-    Script: 'S', 'P', or the level of SDA in one clock: 0, 1 or a formula. After the
-    script the controller holds SCL low, or the bus is free."""
+    Script: 'S', 'P', or the level of SDA in one clock: 0, 1 or a formula. 'Z' lets go
+    of SDA after a clock. After the script the controller holds SCL low, or the bus is
+    free."""
 
     LOW, HIGH = 22, 12
 
@@ -378,6 +382,9 @@ class Wires:
         elif self.phase == 'start':
             if self.timer > self.HIGH:
                 self.scl, self.phase, self.timer, self.at = 0, 'low', 0, self.at + 1
+        elif self.phase == 'low' and isinstance(item, str) and item == 'Z':
+            if self.timer > 3:
+                self.sda, self.at = 1, self.at + 1
         elif self.phase == 'low' and item is not None:
             if self.since is None:
                 self.sda = {'S': 1, 'P': 0}[item] if isinstance(item, str) else item
@@ -529,6 +536,8 @@ class Proof:
         self.known = {}
         self.cases = []
         self.fresh = 0
+        self.note = set()              # instructions that `run` writes down, see order.py
+        self.routes = []               # (place, what happened, next place)
 
     def possible(self, *conditions):
         self.queries += 1
@@ -562,22 +571,34 @@ class Proof:
         v = z3.BitVec('data%d' % self.fresh, width)
         return z3.ZeroExt(WIDTH - width, v) if width < WIDTH else v
 
-    def run(self, engine, wires, assume):
+    def completed(self, log, pc):
+        """The log with instruction `pc`. The code in the breakpoint slots belongs to
+        the host: it is one step, written down when it ends."""
+        labels = self.program.labels
+        if pc is None or not labels['slot0'] <= pc < labels['miss']:
+            return log + (pc,) if pc in self.note else log
+        return log if log and log[-1] == 'slots' else log + ('slots',) * bool(self.note)
+
+    def run(self, engine, wires, assume, events):
         """Every way of the program from here until the bus is quiet:
-        (engine, wires, conditions, number of stops)."""
+        (engine, wires, conditions, number of stops, log). `events` names what is
+        complete after an item of the script and after a clock of the device."""
         done, seen = [], set()
-        todo = [(engine, wires, tuple(assume), 0)]
+        todo = [(engine, wires, tuple(assume), 0, ())]
         while todo:
-            e, w, path, stops = todo.pop()
+            e, w, path, stops, log = todo.pop()
             idle = 0
             for _ in range(20000):
                 # So long that nothing is on its way behind the pins any more.
                 idle = idle + 1 if w.quiet() and e.waits() else 0
                 if idle == 9:
-                    done.append((e, w, path, stops))
+                    done.append((e, w, path, stops, log))
                     break
-                w = w.copy()
+                at, falls, w = w.at, w.falls, w.copy()
                 pins = w.step(e.oe[:4])
+                if self.note:
+                    log += tuple(events[k, n] for k, was, now in (('up', at, w.at), ('down', falls, w.falls))
+                                 for n in range(was, now) if (k, n) in events)
                 asked = []
 
                 def decide(c):
@@ -587,7 +608,7 @@ class Proof:
                     raise Fork
                 before, e = e, e.copy()
                 try:
-                    e.slot(pins, decide)
+                    log = self.completed(log, e.slot(pins, decide))
                 except Fork:
                     c = asked[0]
                     for way in (True, False):
@@ -599,12 +620,12 @@ class Proof:
                         if not self.possible(*path, more):
                             continue
                         f = before.copy()
-                        f.slot(pins, lambda _, way=way: way)
-                        mark = (f.key(), w.key(), tuple(p.get_id() for p in extra), stops)
+                        more_log = self.completed(log, f.slot(pins, lambda _, way=way: way))
+                        mark = (f.key(), w.key(), tuple(p.get_id() for p in extra), stops, more_log)
                         if mark not in seen:
                             seen.add(mark)
                             self.keep.append((f, w, extra))
-                            todo.append((f, w, extra, stops))
+                            todo.append((f, w, extra, stops, more_log))
                     break
                 if e.irq:              # the host lets the bus go on at once
                     e.irq, e.flags, stops = 0, e.flags | 1, stops + 1
@@ -613,15 +634,19 @@ class Proof:
         return done
 
     # The places between two bytes, and what can come next in each.
-    #   free     no transfer         named  the device has its address, for a write
+    #   free     no transfer         begun  a START, and no byte after it
+    #   named    the device has its address, for a write
     #   written  a pointer or a data byte was written
-    #   ended    a byte was refused  waiting  a byte of a read waits for the controller
+    #   ended    a byte was refused
+    #   waiting  a byte of a read waits for the controller
     AHEAD = {'waiting': 1}
 
     def events(self, place, wires):
         if place != 'waiting' or wires.lines[USDA]:     # else SDA is not the controller's
             if place != 'free':
                 yield 'stop', None
+            yield 'start', None
+        if place == 'begun':
             for read in (0, 1):
                 for refuse in (0, 1):
                     yield 'address', (read, refuse)
@@ -648,11 +673,13 @@ class Proof:
             place = node[0]
             engine, wires = places[node]
             for event, arg in self.events(place, wires):
-                for new_place, e, w in self.step(place, engine, wires, event, arg):
+                for new_place, e, w, log in self.step(place, engine, wires, event, arg):
                     new = self.settle(new_place, e, w)
+                    self.routes.append((node, log, new))
                     if new not in places and not (once and new_place in {n[0] for n in places}):
                         places[new] = (e, w)
                         todo.append(new)
+        self.first = first
         self.places = sorted(n[0] for n in places)
         return not self.problems
 
@@ -689,27 +716,33 @@ class Proof:
         checked, new = False, None
         byte, answer = self.byte(), self.byte()
         levels, sent = ([spread(word(v))[7 - k] for k in range(8)] for v in (byte, answer))
-        # `device` has the level after each falling edge of the device's SCL.
+        # `device` has the level after each falling edge of the device's SCL. `events`
+        # has what is complete after an item of the script, or after a falling edge.
         if event == 'stop':
-            script, device, new = ['P'], [], 'free'
+            script, device, new, events = ['P'], [], 'free', {('up', 0): 'P'}
+        elif event == 'start':
+            script, device, new, events = ['S'], [], 'begun', {('up', 0): 'S'}
         elif event == 'address':
             read, refuse = arg
-            script = ['S'] + levels[:7] + [read, 1]
-            # The chip first refuses a byte that waits. That is one more clock.
-            device = [1] * (9 if place == 'waiting' else 8) + [refuse] + (sent if read and not refuse else [])
+            script = levels[:7] + [read, 1]
+            device = [1] * 8 + [refuse] + (sent if read and not refuse else [])
             now.start(byte & 0xFE | read)
             new = 'ended' if refuse else 'waiting' if read else 'named'
             checked = new == 'waiting'
+            events = {('up', 7): 'WR'[read], ('down', 9): 'kn'[refuse], ('down', 17): 'D'}
         elif event == 'write':
             script, device = levels + [1], [1] * 7 + [arg]
             new = 'ended' if arg else 'written'
             checked = place == 'written'
+            events = {('up', 7): 'B', ('down', 8): 'kn'[arg]}
             if not checked:
                 now.set_pointer(byte)
         else:
-            script, device = [1] * 8 + [arg], [] if arg else sent
+            # After its ACK the controller lets go of SDA: the next byte is the device's.
+            script, device = [1] * 8 + [arg] + ['Z'] * (not arg), [] if arg else sent
             new = 'ended' if arg else 'waiting'
             checked = not arg
+            events = {('up', 8): 'ax'[arg], ('down', 8): 'D'}
         w.play(script, device)
         want = [now.stops(b) for b in self.stops] if checked else []
         should = z3.Or(want) if checked else z3.BoolVal(False)
@@ -717,12 +750,13 @@ class Proof:
         if checked:
             after.data()
         out = []
-        for e2, w2, path, stops in self.run(e, w, reach):
+        for e2, w2, path, stops, log in self.run(e, w, reach, events):
             case = '%s, then %s%s' % (place, event, '' if arg is None else ' %s' % (arg,))
             self.cases.append((case, stops))
             # Each event has its number of clocks for the device. If the bus went
             # another way, the program has lost it, and there is nothing to follow.
-            clocks = 0 if event == 'stop' and place != 'waiting' else len(device) + 1
+            # A byte that waits is refused first, which takes one.
+            clocks = int(place == 'waiting') if event in ('stop', 'start') else len(device) + 1
             if w2.falls != clocks or (new == 'free' and w2.lines != (1, 1, 1, 1)):
                 if ('lost', case) not in self.known:
                     self.known['lost', case] = self.possible(*path)
@@ -733,14 +767,14 @@ class Proof:
                 self.problem('stops twice', case, now, byte)
             self.wrong_stops(stops, should, case, path, now, byte)
             for n, (has, wants) in self.invariant(e2, after, self.AHEAD.get(new, 0)).items():
-                if n == 'index' and new in ('free', 'ended', 'named') and event != 'address':
+                if n == 'index' and new in ('free', 'begun', 'ended', 'named') and event != 'address':
                     continue           # the next address sets it
                 if ('loses', n, case) in self.known:
                     continue
                 if self.possible(*path, term(has) != term(wants)):
                     self.known['loses', n, case] = True
                     self.problem('loses its %s' % n, case, now, byte)
-            out.append((new, e2, w2))
+            out.append((new, e2, w2, log))
         return out
 
     def wrong_stops(self, stops, should, case, path, now, byte):

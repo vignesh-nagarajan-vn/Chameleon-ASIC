@@ -47,6 +47,8 @@ enum Line { USCL, USDA, DSCL, DSDA };
 enum Phase : uint8_t { FREE, START_HOLD, LOW, RISING, HIGH };
 enum Kind : uint8_t { ADDRESS, WRITE, READ, END, NOBODY };   // what the byte of a slot is
 enum Token : uint8_t { NONE, T_START, T_STOP, T_BYTE, T_ACK, T_NACK };
+// What is complete on a bus after a slot, for order.py: its letters S P W R B k n D a x.
+enum Event : uint8_t { E_NONE, E_START, E_STOP, E_WRITE, E_READ, E_BYTE, E_TAKEN, E_REFUSED, E_DATA, E_MORE, E_LAST };
 
 struct Bus {                          // plain bytes, so states compare with memcmp
   // the lines as they were in the last slot
@@ -68,6 +70,7 @@ struct Bus {                          // plain bytes, so states compare with mem
   uint8_t written, read;              // the followed bit of the byte on its way
   // the chip's own timing: slots since the last change of each line
   uint8_t steady[4];
+  uint8_t events[4];                  // what this slot completed, for whoever asks; not kept
   uint8_t held;                       // the lines that the chip pulled in the last slot
 };
 
@@ -168,6 +171,9 @@ struct Judge {
       last = t;
     }
     return false;
+  }
+  static void tell(Bus &b, uint8_t event) {
+    for (uint8_t &e : b.events) if (!e) { e = event; return; }
   }
   static void pop(Bus &b) {
     memmove(b.pending, b.pending + 1, 3);
@@ -305,6 +311,7 @@ struct Judge {
       }
       b.acked = 2;
       if (!push(b, sda ? T_STOP : T_START)) return "the chip falls behind the controller";
+      tell(b, sda ? E_STOP : E_START);
       if (log) *log += sda ? " P" : " S";
       b.timer = 0;
       if (sda) b.phase = FREE;
@@ -324,12 +331,14 @@ struct Judge {
         b.k++;
       } else {
         if (!push(b, level ? T_NACK : T_ACK)) return "the chip falls behind the controller";
+        tell(b, level ? E_LAST : E_MORE);
         b.kind = level ? END : READ, b.k = 0;
       }
     } else if (b.k < 8) {
       if (b.k == rules.follow) b.written = uint8_t(level);
       if (b.kind == ADDRESS && b.k == 7) b.reading = uint8_t(level);
       if (++b.k == 8 && !push(b, T_BYTE)) return "the chip falls behind the controller";
+      if (b.k == 8) tell(b, b.kind != ADDRESS ? E_BYTE : b.reading ? E_READ : E_WRITE);
     } else {
       if (b.acked == 2) return "the controller gets an answer before the device gave one";
       if (b.acked != level) return "the controller gets another answer than the device gave";
@@ -382,7 +391,7 @@ struct Judge {
       if (b.d_k < 8) {
         if (sda0 != was.d_sda) return "the chip damages a bit of the device";
         if (b.d_k == rules.follow) b.read = sda0;
-        b.d_k++;
+        if (++b.d_k == 8) tell(b, E_DATA);
       } else {
         uint8_t asked = b.pending[0];
         if (asked == T_ACK || asked == T_NACK) {
@@ -405,6 +414,7 @@ struct Judge {
       b.d_k++;
     } else {
       if (sda0 != was.d_sda) return "the chip damages the device's answer";
+      tell(b, sda0 ? E_REFUSED : E_TAKEN);
       pop(b);
       if (b.pending[0] == NONE) b.acked = sda0;
       b.d_kind = sda0 ? END : b.d_kind == ADDRESS && b.d_reading ? READ : WRITE;

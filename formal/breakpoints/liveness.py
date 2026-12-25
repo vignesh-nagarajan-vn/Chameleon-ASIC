@@ -55,8 +55,10 @@ def _effects(d, data):
     return set(), set()
 
 
-def dead(words, entry, data):
-    """{address: names that are dead there}, for every address that can run."""
+def graph(words, entry, data):
+    """(code, follow, effects) of every address that can run: the decoded words, the
+    addresses that can come next, and what each reads and writes. A return may go
+    behind any call."""
     code, todo, returns = {}, [entry], set()
     while todo:
         a = todo.pop()
@@ -76,7 +78,12 @@ def dead(words, entry, data):
         if d['name'] == 'ret':
             on |= returns
         follow[a] = on
-    effects = {a: _effects(d, data) for a, d in code.items()}
+    return code, follow, {a: _effects(d, data) for a, d in code.items()}
+
+
+def dead(words, entry, data):
+    """{address: names that are dead there}, for every address that can run."""
+    code, follow, effects = graph(words, entry, data)
     live = {a: set() for a in code}
     changed = True
     while changed:

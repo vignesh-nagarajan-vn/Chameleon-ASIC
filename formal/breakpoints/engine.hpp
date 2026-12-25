@@ -19,6 +19,9 @@ struct Program {
   int slots = 0, entry = 0;
   int slots_at = -1, miss = 0, hit = 0;   // if set, the breakpoint slots can do anything: see slot()
   Config cfg;
+  // For order.py: the symbol of each data instruction, and of the slots as a whole.
+  uint8_t note[1024] = {}, slots_symbol = 0;
+  int slots_from = 0, slots_to = 0;   // where the code of the slots is, if it runs
   bool exact = false;                 // keep every bit: for the comparison with the model
   Program() { memset(slot_of, -1, sizeof slot_of); }
 };
@@ -55,25 +58,29 @@ struct Machine {
   }
 
   // One slot with the pins as `in`; `data` marks pins with data that is not followed.
-  void slot(Engine &e, uint8_t in, uint8_t data, Choices &ch) const {
+  // Returns the symbol of the data instruction that completed, or 0.
+  uint8_t slot(Engine &e, uint8_t in, uint8_t data, Choices &ch) const {
+    uint8_t completed = 0;
     if (e.pc == p.slots_at && !e.delay) {
       // The code in the slots belongs to the host. Whatever it is, it takes some
       // time, leaves the pins, X and Y alone, and ends at `miss` or at `hit`.
-      if (ch.eager || !ch.act()) e.pc = uint16_t(ch.pick(2) ? p.hit : p.miss);
+      if (ch.eager || !ch.act()) e.pc = uint16_t(ch.pick(2) ? p.hit : p.miss), completed = p.slots_symbol;
     } else if (e.delay) e.delay--;
     else {
       uint32_t w = p.words[e.pc];
+      uint8_t symbol = p.note[e.pc];
       if (p.slot_of[e.pc] >= 0) throw std::runtime_error("the program runs into its data");
       bool issue = !e.stalled;
-      if (run(e, w, issue, in, data, ch)) e.stalled = 0, e.delay = uint8_t(w >> 22 & 31);
+      if (run(e, w, issue, in, data, ch)) e.stalled = 0, e.delay = uint8_t(w >> 22 & 31), completed = symbol;
       else e.stalled = 1;
       if (w >> 21 & 1 && p.cfg.side_count) throw std::runtime_error("side-set is not modeled");
     }
     e.before = in;
     // What the proof does not follow becomes unknown once it is stored.
-    if (p.exact) return;
+    if (p.exact) return completed;
     e.isr = forget(e.isr), e.osr = forget(e.osr);
     if (!e.stalled) trim(e);
+    return completed;
   }
 
  private:
