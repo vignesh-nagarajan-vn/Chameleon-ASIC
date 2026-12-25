@@ -1,33 +1,28 @@
 # Chameleon: A Debugger for Wires
 
-Linux asks a monitor for its name. The answer comes back over I2C, one byte at a time. In the middle of it the bus stops, and GDB shows me the letter on the wire. I change it and let the bus go on to the next one:
+**Set a breakpoint on a wire, and find the line of code behind the byte.**
 
-```text
-(gdb) rwatch *(unsigned char *) 0x500071
-(gdb) continue
-Value = 81 'Q'
-0x500071: 'Q' -> 'G'
-0x500072: 'E' -> 'D'
-0x500073: 'M' -> 'B'
-...
-the checksum: 59 -> 127
+An alarm should go off at 80 degrees. The thermostat reads a limit of 21 from its memory chip instead. Which line of code wrote the 21?
 
-linux: the monitor is 'GDB was here'
-```
+A logic analyzer shows the byte, but not the code behind it. A debugger shows the code, but not the wire. Chameleon joins the two, because it sits on the bus and on the debug port of the processor. It pauses the bus with the wrong byte on it and halts the processor. GDB shows the function that is reading the byte, then goes back to the one that wrote it: a log of temperatures that ran one entry too far.
+
+![The chip holds the clock of both sides low for 342 ms. Below it the two call stacks that GDB shows: now, update_alarm at thermostat.c line 37 reads the wrong limit; in the past, log_reading at line 30 wrote it](images/wire-to-code.svg)
+
+It can do this because it is a **protocol emulator**. Load a small program, and its pins speak UART, I2C, USB, CAN or Ethernet. A chip that speaks a protocol can stand in the middle of a conversation and pause it. Nothing in the hardware was made for debugging.
+
+This document makes three claims:
+
+1. **It pauses a conversation between other devices.** Below, Linux asks a monitor for its name. GDB pauses the answer and changes it letter by letter, and Linux reads `GDB was here`. I wrote neither end ([section 1](#1-breakpoints-for-wires)).
+2. **It learns protocols it was not designed for.** I froze the hardware and then opened a sealed list of 37 protocols. All 37 pass, with new programs and no change to the chip ([section 3](#3-protocols-it-was-not-designed-for)).
+3. **Software I did not write is the judge.** Linux, GDB, OpenOCD and sigrok decide whether the pins are right ([section 4](#4-judged-by-software-i-did-not-write)).
 
 ![Linux on the left, GDB on the right. The bus stops at each of twelve letters, GDB changes them and the checksum, and Linux reads GDB was here](images/monitor.gif)
 
-The text is shortened. The session is a script, because this Linux driver gives up on a held clock after one second.
-
-I wrote neither end of this bus. Linux makes every clock edge with its own driver, and the monitor belongs to QEMU's graphics card. GDB is the standard build, without a plugin. Between them sits Chameleon, a chip I designed for this competition, running a 230-word program. Nothing in the hardware was made for this.
-
-GDB can also go back. When a value on the bus is wrong, `reverse-continue` finds the write that did it. And when one Chameleon sits on both the bus and the debug port of the processor behind it, GDB goes on to the line of C that sent the byte ([section 1](#which-line-of-code-did-that)).
-
-Chameleon is a protocol emulator. Load a small program and its pins speak UART, I2C, USB, CAN or Ethernet. It is designed in Hardcaml for the Tiny Tapeout IHP SG13CMOS5L 130 nm shuttle, at the largest tile size (8x4) and 60 MHz. The hardware knows no protocol. Four engines run programs. Two lanes do CRC, bit stuffing, line coding and clock recovery from register settings.
+**Everything here is simulation.** The thermostat's program and its memory chip are mine. The processor core is not. The chip is designed in Hardcaml for the Tiny Tapeout IHP SG13CMOS5L 130 nm shuttle, at the largest tile size (8x4) and 60 MHz.
 
 ## No Lab, So I Built One
 
-I am a first-year college student, and I could not pay for a lab bench. There is no FPGA board behind this document, and no silicon yet. Everything in it is simulation: the chip's RTL, or its routed netlist.
+I am a first-year college student, and I could not pay for a lab bench. There is no FPGA board behind this document, and no silicon yet. What runs is the chip's RTL or its routed netlist, in simulation.
 
 A simulation with only my own tests would prove little, because my tests can be wrong in the same way as my chip. So I made two rules, and they shaped the project.
 
@@ -55,15 +50,13 @@ python3 scripts/quickstart.py
 
 ## 1. Breakpoints for Wires
 
-A logic analyzer shows what happened on a bus, but it cannot stop the bus or change anything. A software debugger can do both, but only to software. I wanted that kind of tool for wires.
-
-I2C makes it possible. A device that needs time may hold the clock line low, and the controller has to wait. So the chip goes between the two sides and passes every byte on. When a byte matches a breakpoint, it holds both clocks low. To the controller it looks like a slow device, and to the device like a slow controller. Neither side reports an error, as long as the stop is shorter than the controller's own timeout.
+I wanted a debugger for wires: stop, look, change, go on. I2C makes it possible. A device that needs time may hold the clock line low, and the controller has to wait. So the chip goes between the two sides and passes every byte on. When a byte matches a breakpoint, it holds both clocks low. To the controller it looks like a slow device, and to the device like a slow controller. Neither side reports an error, as long as the stop is shorter than the controller's own timeout.
 
 The chip has no breakpoint hardware. The program has four slots of four instructions each, and to set a breakpoint the host writes those instructions into the program memory while the bus runs.
 
 ### What GDB sees
 
-GDB sees the bus as memory, so it needs no plugin. In a second run Linux reads a temperature sensor, and address `0x480000` is device `0x48`, register 0, byte 0. A small server translates GDB's remote protocol to the chip's host port. The commands keep their meaning. `rwatch` stops on a read, `watch` on a write, `set var` changes the byte on the wire, and `stepi` runs the bus for one byte. Conditions work too, because GDB evaluates them.
+GDB sees the bus as memory, so it needs no plugin. In the simplest run Linux reads a temperature sensor, and address `0x480000` is device `0x48`, register 0, byte 0. A small server translates GDB's remote protocol to the chip's host port. The commands keep their meaning. `rwatch` stops on a read, `watch` on a write, `set var` changes the byte on the wire, and `stepi` runs the bus for one byte. Conditions work too, because GDB evaluates them.
 
 ![The edited read on both sides of the chip: the sensor sends 21, both clocks stay low for 3.5 ms, and Linux receives 91](images/breakpoint.svg)
 
@@ -71,9 +64,24 @@ The sensor sends 21 degrees, and Linux reports 91. The stop lasted 3.5 ms on the
 
 It also works in the other direction. In the same session Linux writes `temp=21` to an EEPROM. GDB turns the 2 into a 9 on the way, and Linux reads back `temp=91`. sigrok decodes the wires on each side of the chip, and the two decodings differ in exactly the edited bytes. Without the two edits the same script fails, as it should.
 
-### Why the first run uses a monitor
+### Nothing of mine on the bus
 
-The sensor, the EEPROM and the bus controller of that second run are models from this project. A mistake in them could hide one in the chip. The monitor run has none of them. Linux toggles both lines itself, through its parallel port driver, and the device is code that shipped with QEMU. The description of a monitor ends in a checksum, so GDB corrects that byte too, and sigrok finds every checksum right on both sides of the chip. What is still mine is the wire between the programs.
+The sensor, the EEPROM and the bus controller of that run are models from this project. A mistake in them could hide one in the chip. The monitor run at the top of this page has none of them. Linux toggles both lines itself, through its parallel port driver, and the monitor belongs to QEMU's graphics card. GDB is the standard build, without a plugin. Between them sits Chameleon, running a 230-word program:
+
+```text
+(gdb) rwatch *(unsigned char *) 0x500071
+(gdb) continue
+Value = 81 'Q'
+0x500071: 'Q' -> 'G'
+0x500072: 'E' -> 'D'
+0x500073: 'M' -> 'B'
+...
+the checksum: 59 -> 127
+
+linux: the monitor is 'GDB was here'
+```
+
+The text is shortened. The description of a monitor ends in a checksum, so GDB corrects that byte too, and sigrok finds every checksum right on both sides of the chip. The session is a script, because this Linux driver gives up on a held clock after one second. What is still mine is the wire between the programs.
 
 ### Who wrote this value?
 
@@ -94,7 +102,7 @@ The controller and the EEPROM are my models again. The bytes before that write a
 
 ### Which line of code did that?
 
-GDB now knows the byte. The next question is which line of the program sent it, and the wire cannot say. But a chip with four engines can do two things at once. In this run one engine sits in the I2C bus of a small RISC-V microcontroller, and another drives the JTAG port of the same microcontroller. Its program makes the bus with two pins and a loop. While the chip holds the clock line, that loop waits. So the processor is still inside the call that moves the byte, however long it takes to halt it:
+GDB now knows the byte. The next question is which line of the program sent it, and the wire cannot say. But a chip with four engines can do two things at once. In the run that opens this page, one engine sits in the I2C bus of a small RISC-V microcontroller, and another drives the JTAG port of the same microcontroller. Its program makes the bus with two pins and a loop. While the chip holds the clock line, that loop waits. So the processor is still inside the call that moves the byte, however long it takes to halt it:
 
 ```text
 (gdb) rwatch *(char *) 0xc0500020 if *(char *) 0xc0500020 != 80
@@ -105,9 +113,7 @@ GDB now knows the byte. The next question is which line of the program sent it, 
 (gdb) backtrace
 ```
 
-![The chip holds the clock of both sides low for 342 ms. Below it the two call stacks that GDB shows: now, update_alarm at thermostat.c line 37 reads the wrong limit; in the past, log_reading at line 30 wrote it](images/wire-to-code.svg)
-
-The program is about to read a limit of 21, and it should be 80. The other stack is from the past. The chip had stopped at every byte the program wrote, just long enough to copy its registers and its stack over JTAG. The log has room for two entries, and this is the third.
+The first `backtrace` is live: the program is about to read the 21. The second is from the past. The chip had stopped at every byte the program wrote, just long enough to copy its registers and its stack over JTAG. The log has room for two entries, and this is the third.
 
 As a control I let the chip release the byte before the halt. The call stack then names a later transfer. The processor core, GDB and OpenOCD are not mine. The program with the bug and the devices are ([demos/wire-to-code](../demos/wire-to-code/README.md)). It works because this program waits for the clock line. With an I2C block and DMA the processor would be elsewhere.
 

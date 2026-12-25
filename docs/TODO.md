@@ -12,7 +12,7 @@ Put Chameleon in the middle of a live bus between two devices. Set a breakpoint 
 
 The freeze is legal, because some buses have their own way to say "wait": I2C has clock stretching, SWD has WAIT, USB has NAK. Chameleon uses the protocol's own pause.
 
-**Headline demo since 2026-12-24 (D-51):** Linux asks QEMU's monitor for its name, GDB changes it on the wire to `GDB was here`, and neither end of the bus is a model of ours.
+**The opening since 2026-12-25 (D-53)** is the thermostat with the wrong limit (`demos/wire-to-code`). **The first proof after it (D-51):** Linux asks QEMU's monitor for its name, GDB changes it on the wire to `GDB was here`, and neither end of the bus is a model of ours.
 
 **The first demo:** Linux reads a temperature sensor through the chip. GDB stops the read on the wire, changes 21 to 91, and continues. Linux reports 91. This is the `temp=21` to `temp=91` demo of `test/test_sniff_chip.py`, made much stronger.
 
@@ -102,6 +102,7 @@ Covers the playground, the figures page and the blog post. The playground was re
 - [x] [SCRIPT.md](../demos/video/SCRIPT.md) opens with the breakpoint demo.
 - [x] A figure of the edited read on both sides of the chip (`docs/images/breakpoint.svg`).
 - [x] The opening: Linux next to GDB in real time (`h5.webm`), and the same read on both sides of the chip, animated (`wire.webm`).
+- [ ] Give the video the opening of the other pages (D-53): the thermostat first, then the monitor run. Before the voice is recorded.
 - [ ] Owner: record the voice, planned for Dec 23 or 24, and hand over the files. One file per section.
 - [x] Render every shot and make a rough cut (`scripts/video/assemble.py`, tested with a stand-in voice: 4:03).
 - [ ] Cut to the owner's voice, check the captions, and upload.

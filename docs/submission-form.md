@@ -81,9 +81,11 @@ The hardware is the one of tag `rtl-freeze-2` (`4f2eff7`). What came after it is
 ### What does your chip do, and what makes it unique? (max 100 words)
 
 ```text
-A debugger for wires. Chameleon sits between two devices, such as Linux and a monitor, and unmodified GDB stops the bus, changes a byte, lets it go, or steps back to the write that caused a bug. The same chip speaks JTAG to the processor behind the bus, so GDB ends at the line of C behind the byte.
+Set a breakpoint on a wire, and find the line of code behind the byte.
 
-It works on I2C, serial lines and low-speed USB.
+A thermostat reads a wrong limit from its memory chip. Chameleon pauses the bus with that byte on it and halts the processor over JTAG. Unmodified GDB shows the code reading the byte, then goes back to the line that wrote it.
+
+It also edits traffic on I2C, serial lines and low-speed USB.
 
 None of that is in the hardware. Four cycle-exact engines run programs from one SRAM; two lanes do CRC, stuffing, line coding and clock recovery. Breakpoints are firmware, written after the freeze.
 ```
@@ -112,11 +114,11 @@ All results are simulation.
 The form adds: For each, point us to a test or result at the submitted commit. Tell us what you tested, under what conditions and what's still untested.
 
 ```text
-1. GDB edits a live I2C bus whose ends I did not write: Linux drives it, and QEMU's monitor answers. https://github.com/vignesh-nagarajan-vn/Chameleon-ASIC/blob/{TAG}/demos/breakpoints/README.md#nothing-of-ours-on-the-bus
-2. GDB goes from a wrong byte on a bus back to the line of C that wrote it, and sigrok confirms the byte. https://github.com/vignesh-nagarajan-vn/Chameleon-ASIC/blob/{TAG}/demos/wire-to-code/README.md
+1. GDB goes from a wrong byte on a bus back to the line of C that wrote it, and sigrok confirms the byte. https://github.com/vignesh-nagarajan-vn/Chameleon-ASIC/blob/{TAG}/demos/wire-to-code/README.md
+2. GDB edits a live I2C bus whose ends I did not write: Linux drives it, and QEMU's monitor answers. https://github.com/vignesh-nagarajan-vn/Chameleon-ASIC/blob/{TAG}/demos/breakpoints/README.md#nothing-of-ours-on-the-bus
 3. 37 of 37 protocols from a sealed list pass at RTL and gate level. sigrok judges, which can be laxer than a standard. https://github.com/vignesh-nagarajan-vn/Chameleon-ASIC/blob/{TAG}/docs/prereg.md
 
-Conditions: RTL in simulation, ideal wires. In 2, the program and the EEPROM are mine, the RISC-V core is not. Untested: silicon, FPGA, electrical behavior.
+Conditions: RTL in simulation, ideal wires. In 1, the program and the EEPROM are mine, the RISC-V core is not. Untested: silicon, FPGA, electrical behavior.
 Runs and gaps: https://github.com/vignesh-nagarajan-vn/Chameleon-ASIC/blob/{TAG}/docs/evidence.md
 ```
 

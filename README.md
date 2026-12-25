@@ -1,6 +1,6 @@
 <h1 align="center"><img src="docs/logo.svg" height="40" alt=""> Chameleon ASIC</h1>
 
-<p align="center"><b>A debugger for wires. GDB stops a live bus, changes a byte, and goes back to the write that caused a bug.</b></p>
+<p align="center"><b>Set a breakpoint on a wire, and find the line of code behind the byte.</b></p>
 
 <p align="center">
   <a href="https://github.com/vignesh-nagarajan-vn/Chameleon-ASIC/actions/workflows/test.yaml"><img src="https://github.com/vignesh-nagarajan-vn/Chameleon-ASIC/actions/workflows/test.yaml/badge.svg"></a>
@@ -9,27 +9,39 @@
   <a href="LICENSE"><img src="https://img.shields.io/badge/license-Apache%202.0-1a5fb4.svg"></a>
 </p>
 
+An alarm should go off at 80 degrees. The thermostat reads a limit of 21 from its memory chip instead. Which line of code wrote the 21?
+
+Chameleon sits on that wire and on the debug port of the processor. It pauses the bus with the wrong byte on it and halts the processor. GDB shows the code that is reading the byte, then goes back to the line that wrote it.
+
+<p align="center">
+  <img src="docs/images/wire-to-code.svg" width="800" alt="The chip holds the clock of both sides low. Below it are the two call stacks that GDB shows: now, update_alarm at thermostat.c line 37 reads the wrong limit; in the past, log_reading at line 30 wrote it.">
+</p>
+
+It can do this because it is a **protocol emulator**: a chip that learns a protocol from a small program. A chip that speaks the protocol can stand in the middle of a conversation and pause it.
+
+**[Pause a bus in your browser](https://vigneshnagarajan.me/Chameleon-ASIC/#stop)** · **[Write a protocol for the chip](https://vigneshnagarajan.me/Chameleon-ASIC/#try)** · **[Read the write-up](docs/writeup.md)** · **[Check the claims](docs/evidence.md)**
+
+## Three Claims
+
+| Claim | Proof |
+|---|---|
+| **It pauses a conversation between other devices** | Linux asks a monitor for its name. GDB pauses the answer and changes it, and Linux reads `GDB was here`. I wrote neither end: Linux uses its own driver, and the monitor is part of QEMU ([how it works](demos/breakpoints/README.md#nothing-of-ours-on-the-bus)) |
+| **It learns protocols it was not designed for** | I froze the hardware and then opened a sealed list of 37 protocols. All 37 pass, with new programs and no change to the chip ([rules and results](docs/prereg.md)) |
+| **Software I did not write is the judge** | Linux, GDB, OpenOCD and sigrok decide whether the pins are right ([claims and evidence](docs/evidence.md)) |
+
+**Everything here is simulation.** Nothing is fabricated yet, and nothing has run on an FPGA. The thermostat's program and its memory chip are mine. The processor core is not.
+
 <p align="center">
   <img src="docs/images/monitor.gif" width="900" alt="A recorded run. Linux on the left asks a monitor for its name. GDB on the right stops the bus at each of twelve letters, changes them and the checksum, and Linux reads GDB was here.">
 </p>
 
-Linux asks a monitor for its name over I2C. The bus stops in the middle of the answer. GDB changes twelve letters and the checksum, then lets the bus go. Linux reads `GDB was here`.
+<p align="center"><i>The first claim, recorded. GDB is a standard copy without a plugin.</i></p>
 
-Between the two sits Chameleon, a chip that knows no protocol. A program of 230 words teaches it I2C and the breakpoints. I wrote neither end of the bus: Linux uses its own driver, the monitor is part of QEMU, and GDB is a standard copy without a plugin ([how it works](demos/breakpoints/README.md#nothing-of-ours-on-the-bus)).
+## The Project
 
-**[Stop the bus in your browser](https://vigneshnagarajan.me/Chameleon-ASIC/)** · **[Write a protocol for the chip](https://vigneshnagarajan.me/Chameleon-ASIC/#try)** · **[Read the write-up](docs/writeup.md)** · **[Check the claims](docs/evidence.md)**
+This is my solo entry in the [Jane Street protocol emulator ASIC competition](https://blog.janestreet.com/protocol-emulator-asic-competition/), written in Hardcaml for a Tiny Tapeout shuttle on IHP's 130 nm process.
 
-## What It Is
-
-Chameleon is a chip that learns digital protocols from software, after it is made. It is my solo entry in the [Jane Street protocol emulator ASIC competition](https://blog.janestreet.com/protocol-emulator-asic-competition/), written in Hardcaml for a Tiny Tapeout shuttle on IHP's 130 nm process.
-
-I am a first-year college student and could not pay for a lab bench, so I built one from software I did not write. Linux, GDB, QEMU, OpenOCD and sigrok sit at the other end of the wires and decide whether the chip is right.
-
-**Everything here is simulation.** Nothing is fabricated yet, and nothing has run on an FPGA. [The digital bench](docs/bench.md) says what that can and cannot show.
-
-| 37 of 37 | 81.9 million | 522 of 527 | 63.4 MHz |
-|:---:|:---:|:---:|:---:|
-| protocols from a sealed list pass, in firmware only | random clocks match a model written without reading the RTL | faults planted around the engines are caught by the chip tests | maximum clock in the slow corner with nominal wires; the target is 60 |
+I am a first-year college student and could not pay for a lab bench, so I built one from software: Linux, GDB, QEMU, OpenOCD and sigrok sit at the other end of the wires. [The digital bench](docs/bench.md) says what that can and cannot show.
 
 ## Try It
 
@@ -42,19 +54,29 @@ python3 scripts/quickstart.py
 
 ## Demos
 
-Each demo is one command, listed by `python3 scripts/bench.py`. All but the last need the [packages below](#run-it), and [CI](https://github.com/vignesh-nagarajan-vn/Chameleon-ASIC/actions/workflows/demos.yaml) runs them against the RTL.
+Each demo is one command. The [packages](#run-it) are below, and [CI](https://github.com/vignesh-nagarajan-vn/Chameleon-ASIC/actions/workflows/demos.yaml) runs them all against the RTL.
 
 | Demo | What happens |
 |---|---|
-| [GDB stops an I2C bus](demos/breakpoints/README.md) | The run above. In a second one, a thermometer sends 21 degrees and Linux reads 91 |
+| [Find the line of code](demos/wire-to-code/README.md) | The run at the top of this page |
+| [Stop a command](demos/serial-break/README.md) | One Linux machine types `rm -rf /data` to another. GDB changes three letters on the way, and the other runs `ls -rl /data` |
+| [Ping the chip](demos/ping/README.md) | Linux pings the chip over 10BASE-T, and it answers 508 of 508 |
+
+<details>
+<summary><b>Six more</b></summary>
+
+| Demo | What happens |
+|---|---|
+| [GDB stops an I2C bus](demos/breakpoints/README.md) | The run with the monitor. In a second one, a thermometer sends 21 degrees and Linux reads 91 |
 | [GDB runs the bus backwards](demos/breakpoints/README.md#who-wrote-this-value) | A value in an EEPROM is wrong. `reverse-continue` finds the write that did it |
-| [GDB finds the line of code](demos/wire-to-code/README.md) | A byte on the bus of a microcontroller is wrong. The chip holds the bus and halts the processor over JTAG, and GDB shows the line of C that wrote the byte |
-| [GDB stops a serial line](demos/serial-break/README.md) | A laptop types `rm -rf /data`. GDB changes three letters, and the server runs `ls -rl /data` |
 | [GDB stops the Enter key](demos/usb-break/README.md) | A USB keyboard types `rm -rf /data`. GDB turns Enter into Ctrl+C in the cable, and the files survive |
 | [Linux sees a USB keyboard](demos/usb/README.md) | The chip is the keyboard, and Linux reads the line it types |
 | [GDB debugs a RISC-V core](demos/jtag-gdb/README.md) | GDB loads, breaks and steps through the chip's JTAG |
-| [Linux pings the chip](demos/ping/README.md) | The chip answers 508 of 508 pings over 10BASE-T |
 | [The chip in a browser](https://vigneshnagarajan.me/Chameleon-ASIC/) | The same Hardcaml source, compiled to JavaScript. Write a program, or run [any of the 37 sealed protocols](https://vigneshnagarajan.me/Chameleon-ASIC/#exam) |
+
+`python3 scripts/bench.py` lists the ones that run on your machine.
+
+</details>
 
 ## How It Works
 
@@ -101,7 +123,7 @@ AI agents wrote the code, so other agents checked it. One wrote the reference mo
 | Planted faults, [engine core](docs/mutation-core.md) | 148 of 150 sampled changes caught. The other 2 have no effect |
 | Planted faults, [firmware](docs/mutation-firmware.md) | 247 of 330 sampled changes caught. 18 of the rest were holes in the tests, now closed |
 | Routed netlist | Proved equal to the RTL. Passes 207 of 207 chip tests, and 104 of 104 with slow-corner delays, without the longest ones |
-| Layout | Meets 60 MHz with nominal wires, setup slack +0.890 ns. 0 routing DRC, LVS and antenna errors. The Tiny Tapeout precheck passes. Every open warning is [explained](docs/layout-margin.md) |
+| Layout | Meets 60 MHz with nominal wires, setup slack +0.890 ns, so 63.4 MHz is the maximum in the slow corner. 0 routing DRC, LVS and antenna errors. The Tiny Tapeout precheck passes. Every open warning is [explained](docs/layout-margin.md) |
 
 [Claims and evidence](docs/evidence.md) gives the source of each number and what its check does not cover. [Limitations](docs/limitations.md) lists the known faults. USB and Ethernet are not compliance tested.
 

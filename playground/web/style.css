@@ -99,7 +99,9 @@ pre span{color:#68758b}
 footer{padding:22px 0 40px;gap:6px}
 .hero{padding-top:56px}
 .hero>p{max-width:700px;font-size:19px;margin-top:18px}
+.hero>h1{max-width:980px}
 .hero>.note{font-size:14px;margin-top:14px;max-width:none}
+.hero>.big{margin-top:64px;scroll-margin-top:24px}
 .note a{color:inherit}
 .stage{margin-top:36px;border-top:1px solid var(--ink);border-bottom:1px solid var(--ink)}
 .stagehead{display:flex;align-items:center;justify-content:space-between;height:52px;font:14px var(--mono)}

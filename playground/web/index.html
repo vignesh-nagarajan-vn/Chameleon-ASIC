@@ -3,8 +3,8 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Chameleon: a breakpoint on a wire</title>
-<meta name="description" content="A protocol emulator chip that lets stock GDB stop a live I2C bus. Recorded and live simulations of the real hardware description.">
+<title>Chameleon: set a breakpoint on a wire</title>
+<meta name="description" content="Set a breakpoint on a wire, and find the line of code behind the byte. A protocol emulator chip, recorded and live in simulation.">
 <link rel="icon" href="logo.svg" type="image/svg+xml">
 <link rel="stylesheet" href="style.css">
 <script type="module" src="hero.js"></script>
@@ -24,6 +24,7 @@
     Chameleon
   </div>
   <nav class="links">
+    <a href="#stop">Pause a bus</a>
     <a href="#try">Write a program</a>
     <a href="#chip">Run the chip</a>
     <a href="#exam">37 protocols</a>
@@ -36,8 +37,14 @@
 <main class="wrap">
   <section class="hero">
     <a class="over" href="https://blog.janestreet.com/protocol-emulator-asic-competition/">An entry in Jane Street's protocol emulator ASIC competition</a>
-    <h1>A breakpoint on a wire</h1>
-    <p>Linux asks a sensor for the temperature. GDB stops the bus in the middle of the answer, changes the byte and lets it go on. The bus can wait because I2C lets a slow device hold the clock low. Linux reports the new value and no error. Between them sits Chameleon, a chip that learns protocols from small programs. It is laid out for fabrication but not made yet, so everything here is a simulation of its hardware description.</p>
+    <h1>Set a breakpoint on a wire, and find the line of code behind the byte</h1>
+    <p>An alarm should go off at 80 degrees. The thermostat reads a limit of 21 from its memory chip instead. Which line of code wrote the 21?</p>
+    <p>Chameleon sits on that wire and on the debug port of the processor. It pauses the bus with the wrong byte on it and halts the processor. GDB shows the code that is reading the byte, then goes back to the line that wrote it.</p>
+    <a href="images/wire-to-code.svg"><img class="record" src="images/wire-to-code.svg" width="800" height="392" alt="The chip holds the clock of both sides low. Below it are the two call stacks that GDB shows: now, update_alarm at thermostat.c line 37 reads the wrong limit; in the past, log_reading at line 30 wrote it"></a>
+    <p>It can do this because it is a protocol emulator: a chip that learns a protocol from a small program. A chip that speaks the protocol can stand in the middle of a conversation and pause it. It is laid out for fabrication but not made yet, so everything here is a simulation of its hardware description.</p>
+    <p class="note">Recorded from the pins of the chip's RTL and from GDB. The thermostat's program and its memory chip are mine, the processor core and GDB are not. <a href="https://github.com/vignesh-nagarajan-vn/Chameleon-ASIC/tree/main/demos/wire-to-code">How the demo works</a></p>
+    <h2 class="big" id="stop">Pause a bus yourself</h2>
+    <p>Linux asks a sensor for the temperature. GDB stops the bus in the middle of the answer, changes the byte and lets it go on. The bus can wait because I2C lets a slow device hold the clock low. Linux reports the new value and no error.</p>
     <div id="stage" class="stage">
       <div class="stagehead"><span id="state" class="state" role="status">Bus running</span><div class="turns"><button id="replay" type="button">Restart</button><button id="mine" type="button" hidden>Stop it yourself</button></div></div>
       <div class="wires"><svg id="wires" role="img" aria-label="Clock and data lines on both sides of the chip. The sensor sends 21, the bus stops for 3.5 milliseconds, and Linux receives 91."></svg></div>
