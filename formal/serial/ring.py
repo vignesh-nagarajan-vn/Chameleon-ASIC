@@ -51,6 +51,9 @@ class Case:
         self.program = p = assemble(source)
         labels = p.labels
         words = dict(enumerate(p.words, p.base))
+        wrong = [a for a, w in words.items() if a < labels['head'] and isa.decode(w)['illegal']]
+        if wrong:                           # the chip stops at one, and ring.cpp does not know that
+            raise ValueError('an illegal instruction at %s' % wrong)
         data = [labels[n] for n in DATA]
         dead = liveness.dead(words, labels['tx'], data)
         names = {n: b for n, b in liveness.BITS.items()} | {a: 256 << k for k, a in enumerate(data)}
@@ -142,6 +145,29 @@ def rotation(source=CURRENT):
                 return 'place %d, %d waiting: another way through the program' % (place, waiting)
             if start is not None and waiting == 1 and chip.mem[labels['tail']] != (place + 1) & 63:
                 return '`tail` does not move on from place %d' % place
+    # The same with a stop at the first byte, and a receiver that is not ready before it
+    # and after it: at all places the same addresses, one stop, and the host sees
+    # the two bytes in `key`.
+    base, words = serialbreak.every_byte(p, 0)
+    for waiting in (1, 2, 40, 63):
+        for place in range(64):
+            chip = Alone(p)
+            chip.mem[base:base + len(words)] = words
+            chip.mem[labels['head']], chip.mem[labels['tail']] = (place + waiting) & 63, place
+            chip.mem[labels['prev']], chip.mem[labels['ring'] + place] = 0xA500, place + 100
+            chip.engine.out, chip.engine.pc = 1, labels['next']
+            path, stops = [], 0
+            for n in range(700):
+                if n == 200:
+                    if chip.mem[labels['key']] != 0xA500 | place + 100:
+                        return 'at a stop the host does not see the two bytes in `key`'
+                    chip.mem[labels['hold']] = 0
+                before = chip.engine.pc
+                chip.slot(int(n < 300))
+                stops += before != labels['hit'] == chip.engine.pc and chip.mem[labels['tail']] == place
+                path.append((chip.engine.pc, chip.engine.out & 2))
+            if stops != 1 or path != first.setdefault((waiting, 'stop'), path):
+                return 'place %d, %d waiting: %d stops at one byte' % (place, waiting, stops)
     return None
 
 

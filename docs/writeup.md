@@ -246,7 +246,7 @@ Each kind of check caught something that the others had let through.
 
 The serial program is proved too: every byte comes out once and in order, if the sender stops within 16 bytes ([proof](../formal/serial/README.md)). For the USB program the search covers the reports, not the control transfers ([proof](../formal/usb/README.md)). It found a fault that all tests had missed: a mouse that is polled twice as often as the keyboard beside it could shut the keyboard out for good. That is fixed, and the search now closes.
 
-The proofs were tested as well. Hundreds of random one-bit changes went into the programs. Some that did harm passed the first serial proof, which showed five gaps in it. They are closed.
+The proofs were tested as well. Hundreds of random one-bit changes went into the programs. Some that did harm passed the first serial proof, which showed six gaps in it. They are closed.
 
 | Check | Size |
 |---|---|

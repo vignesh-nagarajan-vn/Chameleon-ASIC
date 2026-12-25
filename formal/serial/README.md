@@ -8,7 +8,7 @@
 | `python3 formal/serial/receiver.py --long` | 14 min | The same at the 115,200 baud of the demo |
 | `python3 formal/serial/ring.py` | 40 s | Every byte in the ring goes out once, and the ring never overflows |
 | `python3 formal/serial/ring.py --long` | 8 min | The same, compared with 60 random runs of the golden model |
-| `python3 -m pytest tools/tests/test_timing_serial.py` | 25 s | The proofs fail on two old faults and on 17 planted ones |
+| `python3 -m pytest tools/tests/test_timing_serial.py` | 25 s | The proofs fail on two old faults and on 19 planted ones |
 
 ## The Theorem
 
@@ -60,8 +60,8 @@ A sender that is a little too fast fails late: at 468,750 baud and 3.76% it take
 
 - **FV-35**, the noise pulse that became a byte: the version before `135dcd7` fails in `receiver.py`.
 - **FV-50**, the breakpoint that came too late while the receiver held the line: the version before `d65613f` fails in `ring.py`.
-- **Planted:** three faults in the receiving engine and 14 in the sending engine. Each fails with the reason that it should.
-- **Random changes:** a second session flipped single bits of the assembled program, 924 times. Eleven of the changes that did harm passed the first version of these proofs. They showed five gaps, now closed: the byte before was not checked, a counter stopped below its limit, the output drivers and the level at the start were taken for granted, noise could move the place in the ring, and "go" after "stop" had no time limit. The program had none of these faults.
+- **Planted:** three faults in the receiving engine and 16 in the sending engine. Each fails with the reason that it should.
+- **Random changes:** a second session flipped single bits of the assembled program, 924 times. Twelve of the changes that did harm passed the first version of these proofs. They showed six gaps, now closed: the byte before was not checked, a counter stopped below its limit, the output drivers and the level at the start were taken for granted, noise could move the place in the ring, "go" after "stop" had no time limit, and the 64 places were compared without a stop. The program had none of these faults.
 - **Nothing is left out:** every instruction of the sending engine runs in the search.
 - **The search is the model:** each tick of random runs of the golden model, with both engines and real breakpoints, is a step of the search.
 

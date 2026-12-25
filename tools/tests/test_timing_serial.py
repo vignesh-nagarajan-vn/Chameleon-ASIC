@@ -116,6 +116,15 @@ def test_all_places_of_the_ring_are_alike(tmp_path):
     assert ring.rotation(str(path))
 
 
+def test_one_stop_at_all_places(tmp_path):
+    # `y` is `head` here, and 0 at one place of 64.
+    path = tmp_path / 'planted.cham'
+    path.write_text(changed('    jmp pin 0, busy\n    jmp go\n', '    jmp pin 0, busy\n    jmp y--, go\n'), encoding='utf-8')
+    assert 'stops at one byte' in ring.rotation(str(path))
+    path.write_text(changed('    st x, [key]\n', '    st y, [key]\n'), encoding='utf-8')
+    assert '`key`' in ring.rotation(str(path))
+
+
 @pytest.mark.parametrize('old, new', [
     # Two random bit flips that the proof once let through.
     ('    ld x, [y + ring]\n    shl x, 8\n', '    ld x, [y + hold]\n    shl x, 8\n'),
