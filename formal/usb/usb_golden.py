@@ -1,6 +1,6 @@
 """usb_break on the golden model, between a computer and a device that work with packets.
 
-    python3 formal/usb/packets.py        # the trace of FV-59, before and after the repair
+    python3 formal/usb/usb_golden.py        # the trace of FV-59, before and after the repair
 
 The computer asks when it is told to. The device answers every packet by itself. Both are
 written from USB 2.0, with the link layer of demos/usb, which shares no code with the chip.
@@ -284,11 +284,44 @@ def hurry(silent, path=PROGRAM):
     return g
 
 
+def reuse(rand, path=PROGRAM):
+    """SETUPs that come 2 bits apart, or nearly so, with data that needs many stuffed bits.
+    Returns how many bits after the down engine has read a word of a packet buffer the up
+    engine writes that word again, at least."""
+    g = Golden(Device(lambda what: rand.choice(('ACK', None)) if what == 'SETUP' else 'NAK', toggles=False), path)
+    read, least = {}, None
+
+    def look(m):
+        nonlocal least
+        t = m.trace
+        if not t or not t['issue'] or t['engine'] == 1 or isa.decode(m.mem[t['pc']])['name'] not in ('ld', 'st'):
+            return
+        address = m.engines[t['engine']].mem_req[1]
+        if not 0x340 <= address < 0x360:
+            return
+        if t['engine'] == 2:
+            read[address] = m.cycle
+        elif address in read:
+            bits = (m.cycle - read.pop(address)) / BIT
+            least = bits if least is None else min(least, bits)
+    g.each = look
+    longest = rand.choice((32, 32, 40 * BIT))
+    for _ in range(30):
+        data = bytes(rand.choice((0xFF, 0xFF, 0, 0x55)) for _ in range(8))
+        for packet in (link.token(link.SETUP, 0, 0), link.data_packet(link.DATA0, data)):
+            g.lines[0].send(packet, 2)
+            g.until_sent(g.lines[0])
+        g.wait()
+        g.run(rand.randrange(longest))
+    return least
+
+
 def main():
     for name, path in (('before FV-59', os.path.join(HERE, 'old', 'before_fv59.cham')), ('of today', PROGRAM)):
-        g = frames(TWICE_AS_OFTEN * 6, path=path)
-        print('The program %s. The device always has a report on both endpoints. The computer asks for %s in one '
-              'frame and for %s in the next:' % (name, *(' and '.join(map(str, asked)) for asked in TWICE_AS_OFTEN)))
+        order = TWICE_AS_OFTEN
+        g = frames(order * 6, path=path)
+        print('The program ' + name + '. The device always has a report on both endpoints. The computer asks for %s in one frame and for %s in '
+              'the next:' % tuple(' and '.join(map(str, asked)) for asked in order))
         for clock, who, text in g.log[:18]:
             print('  %7.3f ms  %-17s %s' % (clock / 60_000, who, text))
         print('  ... in 12 frames the computer got %d reports of endpoint 1 and %d of 2. The chip asked the device '

@@ -12,7 +12,7 @@ ROOT = os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__)
 sys.path.insert(0, os.path.join(ROOT, 'formal', 'usb'))
 
 import endpoints  # noqa: E402
-import packets  # noqa: E402
+import usb_golden as golden  # noqa: E402
 
 pytestmark = pytest.mark.skipif(not shutil.which('g++'), reason='needs g++')
 SOURCE = endpoints.read(endpoints.CURRENT)
@@ -28,23 +28,32 @@ def changed(old, new, source=SOURCE):
     return source.replace(old, new)
 
 
-@pytest.mark.parametrize('control', [endpoints.NOTHING, endpoints.READS])
-def test_nothing_is_assumed_about_the_other_endpoint(cable, control):
-    assert endpoints.holds(endpoints.Case().run(cable, control))
+def test_nothing_is_assumed_about_the_other_endpoint(cable):
+    assert endpoints.holds(endpoints.Case().run(cable))
+
+
+def test_requests_on_endpoint_0_do_not_get_in_the_way(cable):
+    r = endpoints.Case().run(cable, endpoints.READS)
+    assert endpoints.holds(r)
+
+
+def test_one_setup_after_the_other(cable):
+    for silent in (False, True):
+        assert endpoints.Case().follow(cable, golden.hurry(silent).recorded()) is None
+
+
+def test_a_buffer_is_read_before_it_is_written_again():
+    # The search takes this for granted. README.md has the number for 60 runs.
+    assert min(golden.reuse(random.Random(seed)) for seed in range(6)) > 60
 
 
 def test_the_program_before_fv59(cable):
     r = endpoints.Case(endpoints.read(endpoints.SKIPPED)).run(cable)
     assert endpoints.holds(r, ['other_forgotten', 'asked_in_turn'])
     assert r['starved'][1, 'no_errors'] and r['starved'][2, 'no_errors']
-    seldom = packets.frames(packets.TWICE_AS_OFTEN * 4, path=endpoints.SKIPPED)
+    seldom = golden.frames(golden.TWICE_AS_OFTEN * 4, path=endpoints.SKIPPED)
     assert 1 not in seldom.device.asked
-    assert {report[0] for report in packets.frames(packets.TWICE_AS_OFTEN * 4).got} >= {1, 2}
-
-
-def test_one_setup_after_the_other(cable):
-    for silent in (False, True):
-        assert endpoints.Case().follow(cable, packets.hurry(silent).recorded()) is None
+    assert {report[0] for report in golden.frames(golden.TWICE_AS_OFTEN * 4).got} >= {1, 2}
 
 
 def test_the_program_before_fv55_and_fv57(cable):
@@ -82,7 +91,7 @@ def test_the_golden_model_does_nothing_that_the_search_leaves_out(cable, seed):
 
 
 def test_a_wrong_word_shows_in_the_comparison(cable):
-    lines = packets.anything(random.Random(7), 400_000).recorded()
+    lines = golden.anything(random.Random(7), 400_000).recorded()
     assert endpoints.Case().follow(cable, lines) is None
     # The question for the other endpoint is not written down.
     forgets = endpoints.Case(changed('    st y, [0x30F]\n    jmp nak\nother:', '    nop\n    jmp nak\nother:'))

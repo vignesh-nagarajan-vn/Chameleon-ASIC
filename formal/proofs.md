@@ -6,7 +6,7 @@ Every command runs from the repository root and ends with exit code 0 only if ev
 
 ## Every Proof
 
-All searches end when no new state is left. None has a depth limit.
+The searches end when no new state is left, and the lane proofs use induction. None has a depth limit.
 
 | Proof | Command | Time | Assumes |
 |---|---|---|---|
@@ -19,19 +19,19 @@ All searches end when no new state is left. None has a depth limit.
 | The same with four breakpoints at once | `... which_byte.py --long` | 2.5 min | The same |
 | **Timing does not change which byte stops** | `python3 formal/breakpoints/order.py` | 35 s | As the first `i2c_break` proof. Two bits of a byte |
 | The same for all eight bits and standard mode | `... order.py --long` | 15 min, 8 GB | The same. With this, the right byte stops at any timing |
-| **`uart_break` receives every byte** into its ring | `python3 formal/serial/receiver.py` | 70 s | 8N1, clean edges, the clock limits in the table there |
+| **`uart_break` receives every byte** into its ring | `python3 formal/serial/receiver.py` | 90 s | 8N1, clean edges, the clock limits in the table there |
 | The same at 115,200 baud | `... receiver.py --long` | 14 min | The same, without moving edges |
-| **`uart_break` sends every byte once**, in order, and the ring never overflows | `python3 formal/serial/ring.py` | 40 s | At most 16 bytes after "stop". The slot code comes from `serialbreak.py` |
+| **`uart_break` sends every byte once**, in order, and the ring never overflows | `python3 formal/serial/ring.py` | 45 s | At most 16 bytes after "stop". The slot code comes from `serialbreak.py` |
 | The same, with 60 random runs of the golden model | `... ring.py --long` | 8 min | The same |
-| **`usb_break` loses no report** and leaves neither of two report endpoints out | `python3 formal/usb/endpoints.py` | 70 s | Whole packets, no bus reset, reports of one byte. [Full list](usb/README.md#what-is-proved). Only IN requests on endpoint 0 |
-| The same with SETUP or OUT requests | `... endpoints.py --long` | 8 min, 13 GB | The same. Not SETUP and OUT together |
+| **`usb_break` loses no report and leaves no report endpoint out** | `python3 formal/usb/endpoints.py` | 1 min | Whole packets, no bus reset, reports of one byte. [Full list](usb/README.md#what-is-proved). Only IN requests on endpoint 0 |
+| The same with SETUP or OUT requests | `... endpoints.py --long` | 11 min, 9 GB | The same. Not SETUP and OUT together |
 | **The lane:** round trip of NRZ, NRZI, both Manchester codes and stuffing, and the CRC against its definition, for streams of any length. 12 tasks | `cd formal/lane && sby -f stream.sby TASK` | 2 to 26 s each | One command a clock, settings written once, a queue that does not run empty. [Full list](lane/README.md) |
 
-The lane proofs need SymbiYosys and `formal/build/lane.v`, which `scripts/formal.sh` writes. That script and `scripts/check.sh` run them with the other formal tasks. All 37 tasks of the file took 7 minutes on 4 cores. The others need Python, `g++` and `z3-solver`. The [proofs](../.github/workflows/proofs.yaml) workflow runs them, and these tests:
+The lane proofs need SymbiYosys and `formal/build/lane.v`, which `scripts/formal.sh` writes. That script and `scripts/check.sh` run them with the other formal tasks. The 37 tasks of this file and the 16 older ones of the lane took 7 minutes on 4 cores. The others need Python, `g++` and `z3-solver`. The [proofs](../.github/workflows/proofs.yaml) workflow runs them, and these tests:
 
 | Tests: each proof must fail on old and planted faults | Time |
 |---|---|
-| `python3 -m pytest tools/tests -k timing`, 99 tests | 5 min |
+| `python3 -m pytest tools/tests -k timing`, 100 tests | 5 min |
 
 Times are from a cloud machine with 4 cores and 15 GB.
 
@@ -45,8 +45,8 @@ Details: [timing/README.md](timing/README.md), [timing/receivers.md](timing/rece
 | USB, CAN and UART receive | Two limits in the documentation were too good, see below |
 | `i2c_break` | A breakpoint on address byte 1 also stops other devices. The GDB bridge refuses it now |
 | The right byte at any timing | No fault in the program. The older proof left one case out, a read that breaks off after an ACK. It is in now and holds |
-| `uart_break` | No fault. The limits in its README hold |
-| `usb_break` | A fault, FV-59, repaired. If the computer asked for one endpoint twice as often as for the other, and the device always had a report on the first, the second one never got a turn |
+| `uart_break` | No fault. The limits in its README hold. The first version of this proof had six gaps, which a second session found with random changes to the program. They are closed |
+| `usb_break` | **FV-59.** If the computer asked for one endpoint twice as often as for the other, and the device always had a report on the first, the second one never got a turn. Tests had missed it. The program is repaired and the search closes |
 | The lane | No fault |
 
 ## What the Proofs Corrected

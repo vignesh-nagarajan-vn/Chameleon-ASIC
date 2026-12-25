@@ -4,14 +4,14 @@
 
 | Command | Time | Shows |
 |---|---|---|
-| `python3 formal/usb/endpoints.py` | 70 s | The results below, for the program of today and two old ones |
-| `python3 formal/usb/endpoints.py --long` | 8 min | The same with SETUP and with OUT requests on endpoint 0. Up to 13 GB of memory |
-| `python3 formal/usb/packets.py` | 20 s | FV-59 on the golden model, before and after the repair |
-| `python3 -m pytest tools/tests/test_timing_usb.py` | 45 s | The search finds old and planted faults |
+| `python3 formal/usb/endpoints.py` | 1 min | The results below, for the program of today and two old ones |
+| `python3 formal/usb/endpoints.py --long` | 11 min | The same with SETUP and OUT requests on endpoint 0. About 9 GB of memory |
+| `python3 formal/usb/usb_golden.py` | 20 s | FV-59 on the golden model, before and after the repair |
+| `python3 -m pytest tools/tests/test_timing_usb.py` | 90 s | The search finds old and planted faults |
 
 ## What Is Proved
 
-For the program of today, with the two engines at every relative speed that the assumptions allow:
+With the two engines at every relative speed that the assumptions allow:
 
 1. **No report is lost or mixed up.** Each report that the chip has acknowledged to the device reaches the computer, on its own endpoint, before any later one.
 2. **No endpoint is left out.** An endpoint that the computer asks for again and again gets its reports. Nothing is assumed about the other endpoint.
@@ -22,14 +22,14 @@ For the program of today, with the two engines at every relative speed that the 
 | IN | 2.0 million | Both hold |
 | IN and SETUP | 47 million | Both hold |
 | IN and OUT | 64 million | Both hold |
-| IN, SETUP and OUT | Not finished | The program before the repair needed more than 15 GB of memory. Not tried again |
+| IN, SETUP and OUT | Not finished | More than 15 GB of memory |
 
 **Assumed**, besides the five points of the statement:
 
 - Requests on endpoint 0 end at some time. If the computer repeats one for ever and the device always says NAK, it can keep the reports out. The search finds that run too.
 - A packet arrives whole or not at all. A damaged one counts as one that did not arrive.
 - Reports of one byte, addresses 0 on both sides, and always the same data in a SETUP and an OUT.
-- An engine that does not wait for its lane makes at least 2 steps between two packets. A step takes at most 26 ticks, and two packets are at least 205 ticks apart. So the engines may be almost four times slower than they are.
+- An engine that does not wait for its lane makes at least 2 steps between two packets. A step takes at most 26 ticks, and two packets are at least 205 ticks apart. So the engines may be more than three times slower than they are.
 - The down engine reads each word of a packet buffer before the up engine writes that word again. This is measured, not proved: at least 67 bits lie between the two in 60 random runs of the golden model, with SETUPs 2 bits apart and data that needs the most stuffing.
 - The code in the breakpoint slots takes at most 16 ticks and then hits or not.
 
@@ -63,4 +63,4 @@ The computer asks for endpoint 2 twice as often as for endpoint 1, and first for
 - **Planted:** five faults. One gives a report as the wrong endpoint, one needs no ACK, one forgets a report put aside, one leaves its bytes behind, and one never lets a report go.
 - **The model is right:** in random runs of the golden model every instruction, flag and stored word is a step of the search. The runs have requests on endpoint 0, lost ACKs, STALL, silence and stops. One more run sends SETUPs as fast as USB allows.
 - **What the comparison corrected:** SE0 that is over before the second look, a chip that hears itself, the packet behind a token, and two rules about the speed that were too strict.
-- **Nothing important is left out:** the command lists every instruction that never runs. They serve damaged packets and the bus reset.
+- **Nothing important is left out:** the command lists every instruction that never runs. With `--long`, 477 of 531 run. The others serve damaged packets, bus resets and errors.
