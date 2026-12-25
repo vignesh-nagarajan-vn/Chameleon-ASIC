@@ -56,7 +56,9 @@ class Case:
         data = [p.labels[n] for n in DATA if n in p.labels]
         dead = liveness.dead(self.words, p.base, data + [p.labels['halfbit']])
         region = range(p.labels['slot0'], p.labels['miss']) if slots == 'any' else ()
-        self.code = set(dead) - set(region)
+        # What the search has to run through: all but the start-up and the slots.
+        slots_at = range(p.labels['slot0'], p.labels['miss'])
+        self.code = {a for a in dead if a >= p.labels['idle'] and a not in slots_at}
         names = {n: b for n, b in liveness.BITS.items()} | {a: 256 << k for k, a in enumerate(data)}
         lines = ['entry %x 0' % p.base]
         lines += ['word %x %x' % w for w in sorted(self.words.items())]

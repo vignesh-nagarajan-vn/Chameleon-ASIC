@@ -507,7 +507,7 @@ def host_words(host, program, slot, b):
 
 # ---------------------------------------------------------------- the induction
 class Proof:
-    def __init__(self, source=CURRENT, host=wirebreak, kinds=(True, False, True, False), nobody=True):
+    def __init__(self, source=CURRENT, host=wirebreak, kinds=(True, False, True, False), assume=True):
         self.program = p = asm.assemble(open(source, encoding='utf-8').read())[0]
         self.host = host
         self.words = {p.base + i: dict(isa.decode(w), raw=w) for i, w in enumerate(p.words)}
@@ -515,8 +515,12 @@ class Proof:
         data = [a for n, a in p.labels.items() if n in DATA]
         self.dead = liveness.dead({p.base + i: w for i, w in enumerate(p.words)}, p.base, data)
         self.stops = [Breakpoint(k, linear) for k, linear in enumerate(kinds)]
-        # The README: address byte 1 is what the program uses for "no device".
-        self.assume = [z3.Not(z3.And(b.device == 0, b.read == 1)) for b in self.stops] if nobody else []
+        # The program writes address byte 1 and register 0 for "this device has no
+        # pointer of its own". A breakpoint on a read of device 0 at register 0 is
+        # the same number. I2C has no such device: 0x01 is the START byte, which
+        # nobody may acknowledge (UM10204 3.1.12 and 3.1.15).
+        self.assume = [z3.Not(z3.And(b.device == 0, b.read == 1, b.register == 0))
+                       for b in self.stops] if assume else []
         for k, b in enumerate(self.stops):
             for i, d in enumerate(host_words(host, p, k, b)):
                 self.words[p.labels['slot%d' % k] + i] = d
