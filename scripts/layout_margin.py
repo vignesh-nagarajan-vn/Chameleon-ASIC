@@ -14,6 +14,8 @@ docs/layout-margin.md and fails if a stripe over the SRAM touches a wrong net.
 2. The power stripes over the SRAM. LVS and the timing tools see the SRAM as a
    black box, and a design rule check accepts metal that merges. So this opens
    the SRAM's layout and names each piece of its Metal4 that our metal touches.
+3. The connections of the power grid. The flow checks them once, before the step
+   that finishes the stripes. This runs OpenROAD's check on the final layout.
 """
 from concurrent.futures import ThreadPoolExecutor
 from pathlib import Path
@@ -47,6 +49,28 @@ def warnings(run):
         if '(VIOLATED)' in line and kind in out:
             pin, limit, value = line.split()[:3]
             out[kind].append((pin, float(limit), float(value)))
+    return out
+
+
+def grid(run):
+    """{net: (shapes and cells without a connection, [box of a shape that touches the SRAM])}"""
+    work = Path(tempfile.mkdtemp(dir=Path.home() / 'build'))
+    shutil.copy(next((run / 'final' / 'odb').glob('*.odb')), work / 'top.odb')
+    (work / 'run.tcl').write_text('read_db /work/top.odb\nforeach net {VPWR VGND} {\n'
+                                  '  catch {check_power_grid -net $net -error_file /work/$net.rpt}\n  puts "DONE $net"\n}\nexit\n')
+    text = subprocess.run(['udocker', '--quiet', 'run', '--nobanner', f'--volume={work}:/work', 'librelane',
+                           'openroad', '-exit', '/work/run.tcl'], check=True, capture_output=True, text=True).stdout
+    out, seen = {}, text.split('DONE ')
+    for net, part in zip(('VPWR', 'VGND'), seen):
+        loose = len(re.findall(r'PSM-003[789]', part))
+        touch = re.findall(r'PSM-0043\] Shorted shape on net \S+ to instance sram at \((\S+)um, (\S+)um\) - '
+                           r'\((\S+)um, (\S+)um\), layer: Metal4', part)
+        # Either the check says that all is connected, or every complaint is one of these.
+        assert 'PSM-0040' in part or loose or touch, part[-500:]
+        assert len(re.findall(r'WARNING PSM', part)) == loose + len(touch), part[-500:]
+        out[net] = loose, touch
+    assert len(out) == 2 and len(seen) == 3
+    shutil.rmtree(work)
     return out
 
 
@@ -150,6 +174,12 @@ def main():
     joined = sum(names == supplies for names, _ in pieces)
     if wrong or vias:
         sys.exit(f'our metal over the SRAM touches {wrong}, vias {vias}')
+    power = grid(run)
+    crossings = power['VPWR'][1]
+    if any(loose for loose, _ in power.values()) or power['VGND'][1] or len(crossings) != joined:
+        sys.exit(f'the power grid of the final layout: {power}')
+    assert len({(y0, y1) for _, y0, _, y1 in crossings}) == 1, 'crossings in more than one row'
+    early = flow['design__power_grid_violation__count']
     boxes = next(run.glob('*-magic-spiceextraction')) / 'feedback.txt'
     overlaps = re.findall(r'^box (.*)\nfeedback add "(.*?)"', boxes.read_text(), re.M)
     assert {t for _, t in overlaps} == {'Illegal overlap between obsm4 and metal4 (types do not connect)'}
@@ -181,7 +211,8 @@ def main():
         f'| Capacitance | {len(cap)} | All on data outputs of the SRAM | {least("capacitance", "slow", 0):.2f} ns | {least("capacitance", "fast", 1):.2f} ns |',
         f'| Slew | {len(slew)} | Logic, slow corner only | {least("slew", "slow", 0):.2f} ns | {least("slew", "fast", 1):.2f} ns |',
         f'| Fanout | {len(warned["fanout"])} | {max(v for _, _, v in warned["fanout"]):.0f} loads at most, the limit is {warned["fanout"][0][1]:.0f} | {least("fanout", "slow", 0):.2f} ns | {least("fanout", "fast", 1):.2f} ns |',
-        f'| Magic overlap | {len(overlaps)} | One row over the SRAM | no timing | no timing |', '',
+        f'| Magic overlap | {len(overlaps)} | One row over the SRAM | no timing | no timing |',
+        f'| Power grid | {early:,} | Before the stripes are finished; {len(crossings)} in the final layout | no timing | no timing |', '',
         f'**Capacitance.** The SRAM\'s delay table ends at {loads[-1] * 1000:.0f} fF. The worst of these outputs drives {max(v for _, _, v in cap) * 1000:.0f} fF, so the tool extrapolates. '
         f'At the slope of the end of the table that is {over * slope:.2f} ns. The paths have {least("capacitance", "slow", 0):.1f} ns to spare.', '',
         f'**Slew.** The library describes edges of up to {slew[0][1]:.2f} ns. The slowest one here takes {max(v for _, _, v in slew):.2f} ns, and the delay behind it is extrapolated too. '
@@ -189,6 +220,9 @@ def main():
         f'**Magic overlaps.** The SRAM has two supply pins in each power column, `VDD!` and `VDDARRAY!`, with a gap between them. Its abstract view blocks Metal4 in that gap. Our stripes cross it on purpose, to feed both pins. '
         'LVS sees the SRAM as a black box, and a design rule check accepts metal that merges, so neither would notice a short to another signal there. So the script opens the SRAM\'s own layout. '
         f'{joined} stripes join `VDD!` to `VDDARRAY!`. No Metal4 of ours touches anything in the SRAM except its supply pins, never a supply and ground together, and no via of ours lands inside it.', '',
+        f'**Power grid.** The flow checks that every supply shape is connected, but it does so before the step that draws the stripes over their full length. That gives {early:,} warnings. '
+        f'The script runs the same check (OpenROAD, `check_power_grid`) on the final layout. Nothing is unconnected, on either net. The check still names {len(crossings)} shapes on VPWR. '
+        f'They are the {joined} stripes of the paragraph above, where they cross the gap between `VDD!` and `VDDARRAY!`.', '',
         '## Worse Wires', '',
         'The flow has one set of wire resistances and capacitances for this PDK, the nominal one. Real wires vary. Here every wire of the chip gets the same factor on both.', '',
         '| Corner | Wires | Setup slack | Hold slack | Highest clock |', '|---|---|---|---|---|']

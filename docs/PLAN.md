@@ -950,6 +950,9 @@ What Claude Code cannot do: test real silicon or physical boards, make the judgm
 - **The golden model had one more error (V-54),** a timed `wait flag consume` that times out in the clock of a host write. Two of eight new lockstep seeds showed it. The RTL was right, and no program uses the form.
 - **The breakpoint programs run in lockstep** on the RTL and the model, also every night.
 - **Proved:** `uart_break`, the lane on streams of any length, and the I2C breakpoints at every bus timing ([formal/proofs.md](../formal/proofs.md)). A session on another account wrote the proofs. This one tested them with random changes to the programs, closed six gaps in the serial proof, and merged them.
+- **The tests were tested too.** 161 random changes to `usb_break` found three faults that no chip test would have seen. Two new tests see them. The program was right.
+- **The layout was made a second time** and is the same, apart from date stamps ([netlist-checks.md](netlist-checks.md)). 104 of 104 tests pass on it with slow-corner delays.
+- **One layout warning had no explanation:** 12,859 power grid violations. The flow checks the grid before its stripes are finished. On the final layout nothing is unconnected ([layout-margin.md](layout-margin.md)).
 - **Open:** SETUP, IN and OUT requests in one run of the USB search. Any two of them are done (32 to 64 million states). All three need more than 15 GB of memory.
 
 **A skeptical review, 2026-12-24, late night.** No change to `hw/` or `src/`.
