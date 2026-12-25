@@ -1,0 +1,20 @@
+; Measures a PWM signal (public draw #59). Engine input 0. Reply for each
+; period: high time in bits 15:0, whole period in bits 31:16, in clocks of the
+; chip (1/60 us), up to 1.09 ms. The high time must be 10 ticks or more.
+; DIV 1.0. Config: IN_RIGHT 1, PUSH_BITS 32.
+.program pwm_in
+    wait 1 edge 0
+    mov x, cycles
+.wrap_target
+    wait 0 edge 0
+    mov y, cycles
+    wait 1 edge 0
+    mov osr, cycles
+    sub y, x
+    in y, 16
+    mov y, osr
+    sub y, x
+    in y, 16
+    push block
+    mov x, osr
+.wrap
