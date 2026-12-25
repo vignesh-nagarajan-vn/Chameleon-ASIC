@@ -10,6 +10,7 @@ from draw_links import onewire_device, talk, listen, crc16, DQ
 from draw_onewire import network, rom_code, value, wire, CHANNELS, RATE
 
 SIGROK_ID = 'ds243x'
+PROGRAM = 'onewire_link/onewire_controller.cham'     # network() of draw_onewire loads it
 FAMILY = 0x33
 
 

@@ -9,6 +9,7 @@ from test_mdio_chip import (PhyModel, Wire, start, run_station, watch_line, fram
                             check_station_timing, rises, ADDR45, WRITE45, INC45, READ45)
 
 SIGROK_ID = 'cfp'
+PROGRAM = 'mdio/mdio_sta.cham'     # start() of test_mdio_chip loads it
 PORT, DEVICE = 0, 1                            # a CFP module is MDIO device 1
 TABLES = ((0x8000, 'CFP NVR 1: Basic ID register'), (0x8080, 'CFP NVR 2: Extended ID register'),
           (0x8100, 'CFP NVR 3: Network lane specific register'), (0x8180, 'CFP NVR 4'),

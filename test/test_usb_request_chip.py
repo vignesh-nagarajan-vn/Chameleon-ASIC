@@ -87,8 +87,9 @@ async def open_host(b):
 
 def check(samples, want):
     """want: (kind of transfer, setup bytes or None, data bytes)."""
-    layers = [('usb_signalling', {'signalling': 'low-speed'}), ('usb_packet', {}), (SIGROK_ID, {})]
-    got = [t for _, t in named(SIGROK_ID, stack(layers, samples, RATE, {'dp': 0, 'dm': 1}))]
+    ann = stack([('usb_signalling', {'signalling': 'low-speed'}), ('usb_packet', {}),
+                 (SIGROK_ID, {})], samples, RATE, {'dp': 0, 'dm': 1})
+    got = [t for _, t in named(SIGROK_ID, ann)]
     lines = []
     for kind, setup, data in want:
         text = ''.join(' %02X' % v for v in data)
