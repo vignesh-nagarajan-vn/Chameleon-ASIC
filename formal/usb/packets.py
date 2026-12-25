@@ -1,6 +1,6 @@
 """usb_break on the golden model, between a computer and a device that work with packets.
 
-    python3 formal/usb/golden.py        # the trace of the fault that the search found
+    python3 formal/usb/packets.py        # the trace of the fault that the search found
 
 The computer asks when it is told to. The device answers every packet by itself. Both are
 written from USB 2.0, with the link layer of demos/usb, which shares no code with the chip.
@@ -271,6 +271,16 @@ def anything(rand, clocks, path=PROGRAM):
                 g.tell(link.data_packet(link.DATA0, data))
                 g.wait()
         g.run(rand.randrange(2 * BIT, rand.choice((3, 30, 300)) * BIT))
+    return g
+
+
+def hurry(silent, path=PROGRAM):
+    """A recorded run with one SETUP after the other, as fast as USB allows."""
+    g = Golden(Device(lambda what: None if silent else 'ACK', toggles=False), path, record=True)
+    for _ in range(12):
+        g.tell(link.token(link.SETUP, 0, 0))
+        g.tell(link.data_packet(link.DATA0, bytes((0x80, 6, 0, 1, 0, 0, 0x40, 0))))
+        assert g.wait() == [link.ACK]
     return g
 
 
