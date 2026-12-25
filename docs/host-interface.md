@@ -20,6 +20,7 @@ The host (the demo board's RP2040, or any SPI host) loads programs, configures e
 - **SCK high and low time:** each at least 3 clocks (50 ns).
 - **CS_N high time:** at least 4 clocks between frames.
 - **Abort:** raising CS_N ends a frame at any point. A partial 32-bit word is dropped.
+- **No filter, no checksum.** One spike of 17 ns on SCK or CS_N spoils a frame. On SCK it counts as a clock, and a READ (`0x02`) can become a WRITE (`0x01`) of zeros to program memory. In a test with a spike at every clock of a write and of a read, whatever else went wrong, the words of that frame were wrong too ([bad wires](bad-wires.md)). So: read a program back after loading it and before the engines start. If a word differs, load everything again. Keep the wires short.
 - **MISO when CS_N is high:** reads 0. Tiny Tapeout outputs are not tristated per design.
 
 ## 2. Frames

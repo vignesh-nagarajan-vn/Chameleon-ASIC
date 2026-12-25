@@ -68,6 +68,9 @@ its own clock.
 - With bytes waiting, the chip starts one every 10.0 to 10.4 bits, the slower
   the more the slots compare. A long stream at full rate needs the flow control
   even without a stop.
+- Set the glitch filter of the four pins to 8 clocks. A spike of 17 ns can
+  otherwise change a bit, as in any receiver that looks once a bit
+  ([bad wires](../../docs/bad-wires.md)).
 - A low pulse shorter than half a bit is noise and is ignored. If a start bit
   follows less than about 0.65 bit after the pulse began, that byte can come
   out wrong.

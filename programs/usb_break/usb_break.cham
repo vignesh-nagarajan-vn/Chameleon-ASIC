@@ -25,7 +25,10 @@
 ;   308 result of the OUT   309 endpoint of the token   30A its PID
 ;   30B slot being filled   30C 1 for OUT, 0 for SETUP   30D buffer being sent
 ;   30E how often the device did not take the SETUP
-;   310 answer of endpoint 0, 320 report, 340 and 350 packets from the computer:
+;   30F report endpoint to ask next, 0 for none
+;   36F endpoint of the parked report, 0 for none
+;   310 answer of endpoint 0, 320 report, 360 a report parked until its endpoint
+;   is asked, 340 and 350 packets from the computer:
 ;     +0 SYNC and PID (0: the device was silent), +1 length, +2 bytes, one a word
 
 ; ---- the device that the computer sees ----
@@ -92,22 +95,60 @@ endpoint_in:
     wait 1 lane 4
     wait 0 lane 4
     jmp flag 7, arm               ; that was a bus reset
-    nop [18]
+    nop [15]
     jmp !y, in0
+    ld x, [0x36F]
+    cmp x, y
+    jmp z, parked
     jmp !flag 1, ask
     ld x, [0x304]
     jmp !x, stale
     ld x, [0x303]
-    jmp x!=y, nak
+    jmp x!=y, other
     set y, 0x320
+    jmp reply
+parked:
+    set y, 0x360
     jmp reply
 stale:                            ; the host let a report go that a bus reset took
     evt clr 2
 ask:
-    jmp flag 5, nak
+    jmp flag 5, ask_next
     st y, [0x303]
     evt sig 0x20
     jmp nak
+ask_next:                         ; busy with another endpoint: this one is next.
+    ld x, [0x303]                 ; A computer asks for all in one frame, and the
+    cmp x, y                      ; last of them would never have its turn
+    jmp z, nak
+    st y, [0x30F]
+    jmp nak
+other:                            ; the report here is not for this endpoint, and
+    ld x, [0x36F]                 ; maybe nobody asks for it again: put it aside
+    jmp !x, aside
+    jmp nak
+aside:
+    st y, [0x30F]
+    set x, 0x5A80
+    call hs
+    wait 1 lane 0
+    lane rx arm
+    mov isr, null
+    set y, 0x320
+park:                             ; F1 is set, so the other engine leaves it alone
+    ld x, [y++]
+    st x, [y + 63]
+    cmp y, 0x32A
+    jmp !c, park
+    ld x, [0x303]
+    st x, [0x36F]
+    ld x, [0x30F]
+    st x, [0x303]
+    set x, 0
+    st x, [0x30F]
+    st x, [0x304]
+    evt clr 2                     ; F5 stays: fetch for this endpoint
+    jmp first
 in0:
     set y, 0x310
     jmp flag 0, reply
@@ -152,6 +193,8 @@ after_in:
     cmp x, 0xD2
     jmp !z, retry                 ; no ACK: keep the answer
     wait 1 lane 4
+    cmp y, 0x360
+    jmp c, unpark
     cmp y, 0x320
     jmp c, reported
     ld x, [0x302]
@@ -163,12 +206,18 @@ after_in:
 taken:
     evt clr 0x11
     jmp arm
+unpark:
+    set x, 0
+    st x, [0x36F]
+    jmp arm
 reported:
     set x, 0
     st x, [0x304]
     evt clr 0x22
     jmp arm
 once:                             ; STALL or silence: said once, then asked again
+    cmp y, 0x360
+    jmp c, once3
     cmp y, 0x320
     jmp c, once1
     evt clr 0x11
@@ -180,6 +229,10 @@ once1:
 once2:
     jmp !x, arm
     jmp handshake
+once3:
+    set y, 0
+    st y, [0x36F]
+    jmp once2
 
 ignore:
     wait 1 lane 4
@@ -339,6 +392,8 @@ again:
     st x, [0x300]                 ; finished a packet since the reset began
     st x, [0x302]
     st x, [0x304]
+    st x, [0x30F]
+    st x, [0x36F]
     evt clr 0xFF
 watch:
     wait 1 lane 4
@@ -369,7 +424,10 @@ no_in0:
     jmp !y, in1
 no_in1:
     jmp x--, look
-    call eop                      ; keep-alive, so the device does not sleep
+    mov osr, null                 ; keep-alive, so the device does not sleep. The
+    lane line idle                ; idle bit before it keeps the queue busy: with
+    out lane, 1                   ; an empty one SE0 can begin a bit too early
+    call eop
     wait 1 lane 0
     jmp main
 
@@ -425,6 +483,13 @@ not_yet:
     evt clr 0x10
     jmp main
 not_yet1:
+    ld y, [0x30F]
+    jmp !y, nobody
+    st y, [0x303]                 ; F5 stays: now the other endpoint
+    set y, 0
+    st y, [0x30F]
+    jmp main
+nobody:
     evt clr 0x20
     jmp main
 

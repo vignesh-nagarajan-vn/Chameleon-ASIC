@@ -78,6 +78,8 @@ class Line(Board):
         for engine, pin, words in zip((RX, TX), (0, 1), serialbreak.configs(p, BAUD)):
             self.write(host.xbar_in_addr(engine), [host.input_selects([host.in_pin_ui(pin)])])
             self.write(host.engine_addr(engine, host.CFG0), words)
+        # Spikes of up to 133 ns do not count (docs/bad-wires.md)
+        self.write(host.X_FILTER_UI, list(host.filter_words({host.in_pin_ui(k): 8 for k in range(4)})))
         self.write(host.global_addr(host.G_IRQ_MASK), [1 << TX])
         for engine in (RX, TX):
             self.write(host.engine_addr(engine, host.CONTROL), [host.CTRL_START])

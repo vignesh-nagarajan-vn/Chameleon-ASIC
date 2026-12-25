@@ -10,7 +10,7 @@ the computer asks again, for as long as it takes. So the chip answers NAK until
 the device's own answer is here, and a breakpoint is an answer that is held
 back.
 
-Three engines, both lanes, 497 words of the shared memory and about 60 more for its
+Three engines, both lanes, 551 words of the shared memory and about 60 more for its
 state. `tools/chameleon/usbbreak.py` is the host side.
 
 | Program | Engine | Does |
@@ -55,8 +55,9 @@ it sends.
 - Low speed only (1.5 Mbit/s). Full speed is too fast for the engines.
 - Breakpoints work on reports (interrupt IN). Control transfers pass and cannot
   be stopped.
-- One report is in the chip at a time. While it is held, a device's other
-  report endpoints wait too.
+- While a report is held at a breakpoint, a device's other report endpoints
+  wait too. Two are supported. A low-speed device may not have more (USB 2.0,
+  5.3.1.2).
 - Each answer takes one more poll than on a direct cable, because the first poll
   only starts the transfer. A keyboard polled every 8 ms is 8 ms later.
 - If a device misses the ACK to a report, it sends the report again, as USB
@@ -79,3 +80,9 @@ A second reader wrote
 opening the program: 19 tests now, with both clocks 1.5 % off, lost, damaged and
 cut packets, and resets at any moment. It found FV-37 to FV-42 in
 [firmware-verification.md](../../docs/firmware-verification.md), all fixed.
+
+A third session ran the random traffic without damage and found FV-55 to FV-57:
+a second report endpoint that was never served, one that blocked the first, and
+keep-alives that were a bit too long. `faults.py` now has both kinds of run, and
+one with spikes of 50 ns on the lines. `usbbreak.setup` sets the glitch filter
+of the four pins to 8 clocks. Without it, dense spikes stop the cable.

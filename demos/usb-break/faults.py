@@ -3,7 +3,8 @@
     python3 demos/usb-break/faults.py HARNESS [SEED ...]
 
 A device with two report endpoints and a computer talk through the chip while
-breakpoints come and go. Packets are damaged at random in all four directions.
+breakpoints come and go. Packets are damaged at random in all four directions,
+and each seed also runs without damage and with spikes on the lines.
 The run knows what every report must look like at the other end: what the
 device sent, with the edits of the breakpoints that match it. Control
 transfers with random data run in between, also while a report is held.
@@ -120,7 +121,7 @@ class Wire(Cable):
         return packet
 
 
-async def run(seed, harness, reports=40, rate=.03):
+async def run(seed, harness, reports=40, rate=.03, spikes=None):
     rand = random.Random(seed)
     gadget = Gadget(rand)
     wire = Wire(gadget, rand, rate, harness)
@@ -130,6 +131,8 @@ async def run(seed, harness, reports=40, rate=.03):
     try:
         for address, words in usbbreak.setup(programs):
             wire.poke(address, words)
+        if spikes:
+            wire.call('n', '%d,%g,%d' % (*spikes, seed))
         wire.longest_quiet()
         computer = hostctl.Host(wire, nak_limit=400, retries=60)
 
@@ -244,6 +247,48 @@ async def run(seed, harness, reports=40, rate=.03):
             pass
 
 
+async def stopped_endpoint(harness):
+    """The computer asks endpoint 2 once and never again. Its report must not
+    stand in the way of endpoint 1 (FV-57), and must still be there later."""
+    rand = random.Random(1)
+    gadget = Gadget(rand)
+    rand.random = lambda: 1.0                       # never busy
+    wire = Cable(gadget, harness)
+    try:
+        for address, words in usbbreak.setup(asm.assemble_file(
+                os.path.join(ROOT, 'programs', 'usb_break', 'usb_break.cham'))):
+            wire.poke(address, words)
+        computer = hostctl.Host(wire, nak_limit=100, retries=5)
+        await wire.reset()
+        await computer.control(0, hostctl.request(0, 5, ADDRESS, 0, 0))
+        await computer.control(ADDRESS, hostctl.request(0, 9, 1, 0, 0))
+        gadget.queues[2] += [b'one', b'two']
+        assert await computer.interrupt_in(ADDRESS, 2) is None
+        wire.idle(60000)
+        want = [bytes([k] * 8) for k in range(5)]
+        gadget.queues[1] += want
+        got = []
+        for _ in range(20):
+            got.append(await computer.interrupt_in(ADDRESS, 1))
+            wire.idle(6000)
+        assert [r for r in got if r is not None] == want, got
+        late = []
+        for _ in range(6):
+            late.append(await computer.interrupt_in(ADDRESS, 2))
+            wire.idle(6000)
+        assert [r for r in late if r is not None] == [b'one', b'two'], late
+        return 'an endpoint that the computer forgets: %d reports of the other one pass' % len(want)
+    finally:
+        wire.close()
+
+
 if __name__ == '__main__':
+    print(asyncio.run(stopped_endpoint(sys.argv[1])), flush=True)
     for number in map(int, sys.argv[2:] or ['1']):
         print(asyncio.run(run(number, sys.argv[1])), flush=True)
+        # And with no damage. It shakes the timing, and that can hide a wait
+        # that never ends (FV-55).
+        print(asyncio.run(run(number, sys.argv[1], reports=12, rate=0)), flush=True)
+        # And with a spike of 50 ns every 67 us on each line, at the chip.
+        print('spikes,', asyncio.run(run(number, sys.argv[1], reports=12, rate=0, spikes=(3, 4000))),
+              flush=True)

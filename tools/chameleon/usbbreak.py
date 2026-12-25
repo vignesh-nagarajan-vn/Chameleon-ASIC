@@ -45,6 +45,9 @@ def setup(programs, up=(0, 1), down=(2, 3)):
         oe = host.src_lane(lane)
         out.append((host.xbar_bidir_addr(dm), [host.route(oe, oe_src=oe)]))
         out.append((host.xbar_bidir_addr(dp), [host.route(host.src_lane(lane, n=True), oe_src=oe)]))
+    # Spikes of up to 133 ns do not count. This sets the filters of all pins.
+    out.append((host.X_FILTER_UI, list(host.filter_words(
+        {host.in_pin_uio(n): 8 for n in tuple(up) + tuple(down)}))))
     by_name = {p.name: p for p in programs}
     for name, engine in ENGINES.items():
         cfg = host.cfg_words(by_name[name].config(), 0x100, in_right=False)

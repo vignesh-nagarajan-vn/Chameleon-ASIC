@@ -136,7 +136,7 @@ Details: https://github.com/vignesh-nagarajan-vn/Chameleon-ASIC/blob/{TAG}/docs/
 The form adds: For example, formal verification, testbenches, hardware testing, etc.
 
 ```text
-AI agents wrote the RTL, tools and tests. I made the design decisions. No agent was trusted to check itself. One wrote the reference model without reading the RTL, and 53 disagreements became written rulings. Later sessions checked the finished firmware and found 54 faults in programs that had passed: 52 are fixed, 2 documented.
+AI agents wrote the RTL, tools and tests. I made the design decisions. No agent was trusted to check itself. One wrote the reference model without reading the RTL, and 53 disagreements became written rulings. Later sessions checked the finished firmware and found 57 faults in programs that had passed: 55 are fixed, 2 documented.
 
 No hardware testing: as a first-year student I could not pay for a lab bench. Software I did not write took its place. Linux, GDB, OpenOCD and sigrok judge the pins. Remaining risk: similar models can misread a sentence the same way.
 

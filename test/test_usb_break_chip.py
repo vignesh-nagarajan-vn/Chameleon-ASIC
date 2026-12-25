@@ -224,8 +224,8 @@ class Bench:
         return [p[1] for p in found if p[0] == 'PACKET']
 
 
-async def bench(dut, configure=True):
-    gadget = device.Keyboard()
+async def bench(dut, configure=True, gadget=None):
+    gadget = gadget or device.Keyboard()
     b = Bench(dut, await reset(dut), gadget)
     await b.start()
     if configure:
@@ -286,6 +286,55 @@ async def chip_usb_break_holds_a_key(dut):
     sent, got = data_of(b.sigrok(b.dev)), data_of(b.sigrok(b.pc))
     assert device.key_reports('2')[0] in sent and device.key_reports('9')[0] not in sent
     assert device.key_reports('9')[0] in got and device.key_reports('2')[0] not in got
+
+
+class MediaKeys(device.Keyboard):
+    """A keyboard whose media keys have a report endpoint of their own, 2."""
+
+    def reset(self):
+        super().reset()
+        self.media, self.media_toggle = [], 0
+
+    def _in(self, endp):
+        if endp != 2 or not self.configuration:
+            return super()._in(endp)
+        if not self.media:
+            return link.handshake(link.NAK)
+        self.last_in = 'media'
+        return link.data_packet(link.DATA1 if self.media_toggle else link.DATA0, self.media[0])
+
+    def _acked(self):
+        if self.last_in != 'media':
+            return super()._acked()
+        self.last_in = None
+        self.media.pop(0)
+        self.media_toggle ^= 1
+
+
+async def in_step(dut, order):
+    """A computer polls every report endpoint of a device in the same frame, one
+    right behind the other. None may wait for ever because another is first."""
+    b = await bench(dut, gadget=MediaKeys())
+    b.gadget.type_text('a')
+    b.gadget.media += [b'\xE9\0', b'\0\0']
+    got = {1: [], 2: []}
+    for _ in range(10):
+        for endp in order:
+            report = await b.computer.interrupt_in(9, endp)
+            if report is not None:
+                got[endp].append(report)
+        await Timer(round(120 * BIT), 'ps')     # a frame is longer, to no effect
+    assert got == {1: device.key_reports('a'), 2: [b'\xE9\0', b'\0\0']}, got
+
+
+@cocotb.test()
+async def chip_usb_break_endpoint_2_last(dut):
+    await in_step(dut, (1, 2))
+
+
+@cocotb.test()
+async def chip_usb_break_endpoint_1_last(dut):
+    await in_step(dut, (2, 1))
 
 
 @cocotb.test()

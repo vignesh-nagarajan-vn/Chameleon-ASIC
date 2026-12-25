@@ -185,8 +185,9 @@ def fetch():
                 'enter_checks': [len(re.findall(rf'^{w} ', text, re.M)) for w in ('ok  ', 'FAIL')],
                 'enter_kernel': re.search(r'^linux: Linux ([^\s,]+)', text, re.M)[1],
                 'enter_screen': re.findall(r'^linux: screen: # (rm .*)$', text, re.M)[-1],
-                'enter_faults': [sum(map(int, re.findall(rf'(\d+) {w}', faults)))
-                                 for w in ('reports', 'packets damaged')]})
+                # Only the runs with damage: each seed also runs without
+                'enter_faults': [sum(map(int, column)) for column in zip(*re.findall(
+                    r'^seed \d+: (\d+) reports.* ([1-9]\d*) packets damaged', faults, re.M))]})
         break
     lockstep = []
     for run in runs('lockstep.yaml'):
@@ -493,7 +494,7 @@ def rows(ci):
             f"{m['design__max_slew_violation__count']:.0f} slew, "
             f"{m['design__max_cap_violation__count']:.0f} capacitance and "
             f"{m['design__max_fanout_violation__count']:.0f} fanout warnings remain (the "
-            'worst corner). Static analysis, not silicon'))
+            'worst corner). Static analysis with nominal wires ([margin](layout-margin.md)), not silicon'))
         where, limits = link(g), 'Long tests marked RTL only are left out. '
         if 'gates' in ci:
             gl, limits = ci['gates'], 'One test that needs the demo board SDK is left out. '

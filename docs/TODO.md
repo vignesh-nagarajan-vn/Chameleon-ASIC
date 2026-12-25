@@ -71,6 +71,7 @@ One script that connects the chip's RTL to parts and software we did not write. 
 - [x] A second test of the USB keyboard firmware (2026-12-23). Five faults, FV-27 to FV-31, all fixed.
 - [x] Compare `cec`, `onewire_link`, `tdm_audio`, `sdcard_sd` and `dsi` with a document (2026-12-24). One fault, FV-51, fixed.
 - [x] Second judges for eight sealed protocols, eleven slow ones at their real rate, new seeds and mutation testing of the firmware (2026-12-24). Three faults, FV-52 to FV-54, fixed.
+- [x] The serial and USB breakpoints on bad wires, and spikes on the host's link (2026-12-24). Three faults of `usb_break` without any noise, FV-55 to FV-57, fixed.
 
 ## 4. Write-Up: Shorter, Stories First
 

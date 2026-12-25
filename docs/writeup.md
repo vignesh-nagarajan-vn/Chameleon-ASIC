@@ -32,7 +32,7 @@ I am a first-year college student, and I could not pay for a lab bench. There is
 A simulation with only my own tests would prove little, because my tests can be wrong in the same way as my chip. So I made two rules, and they shaped the project.
 
 1. **The bench is software I did not write.** Linux, GDB, OpenOCD, QEMU, sigrok, scapy and zlib sit at the other end of the wires and decide whether the pins are right.
-2. **Whoever builds a part does not get to approve it.** AI agents wrote the code. One wrote the RTL. Another, which never read it, wrote the model that the RTL is compared with on every clock. Later sessions went over firmware that had already passed and found 54 faults in it. 52 are fixed, and 2 are documented limits.
+2. **Whoever builds a part does not get to approve it.** AI agents wrote the code. One wrote the RTL. Another, which never read it, wrote the model that the RTL is compared with on every clock. Later sessions went over firmware that had already passed and found 57 faults in it. 55 are fixed, and 2 are documented limits.
 
 What this cannot show is in [the digital bench](bench.md) and in section 9.
 
@@ -195,7 +195,7 @@ The rest are in [protocols.md](protocols.md). Three came last and were never jud
 
 An earlier page in this repository said that the chip cannot receive 10BASE-T Ethernet. At 60 MHz it has three clocks for each half bit, and the lane's clock recovery needs four to follow a sender.
 
-A register setting got around it. After a set length of quiet, the next edge restarts a lane's bit timer. With the length at 0, every edge does. Manchester code has an edge in every bit, so the timer never has time to drift. The chip then received 800 of 800 full-length frames from a sender whose clock is 100 ppm off, with every edge moved by 8 ns ([margin report](eth10-rx-margin.md)). Those are samples, so I also asked for a proof. Seen by the chip's clock, the receiver has only 18 states it can reach. A small program visits them all, for any data, any frame length and any movement of the edges. At 100 ppm no bit is lost if every edge stays within 8.328 ns of its place, and 1.7 ps more is too much. The proof also found a mistake in the margin report. It listed settings that had received every frame, and most full-length frames fail there ([timing proofs](../formal/timing/README.md)). The chip does not use those settings.
+A register setting got around it. After a set length of quiet, the next edge restarts a lane's bit timer. With the length at 0, every edge does. Manchester code has an edge in every bit, so the timer never has time to drift. The chip then received 800 of 800 full-length frames from a sender whose clock is 100 ppm off, with every edge moved by 8 ns ([margin report](eth10-rx-margin.md)). Those are samples, so I also asked for a proof. Seen by the chip's clock, the receiver has only 18 states it can reach. A small program visits them all on the reference model, for any data and any frame length. At 100 ppm no bit is lost if every edge stays within 8.328 ns of its place, and 1.7 ps more is too much. The proof also found a mistake in the margin report. It listed settings that had received every frame, and most full-length frames fail there ([timing proofs](../formal/timing/README.md)). The chip does not use those settings.
 
 The standard asks for 13.5 ns, so this is a working receiver and not a compliant one.
 
@@ -305,7 +305,7 @@ Each subsystem has a plain-language [explainer](explainers/), which I used to ch
 
 - **No hardware.** I had no money for a bench, so nothing here has run on an FPGA or on silicon, or met a real device. A [self-test for the demo board](../bringup/README.md) is ready for the day the chip arrives.
 - **Functional, not compliant.** USB and Ethernet have had no electrical testing. 10BASE-T receive takes less jitter than the standard asks for.
-- **More faults are likely.** Second tests, second judges and data sheets found 54 in the firmware; 52 are fixed and 2 are kept as documented limits. Some of the last ones made USB fail when the two lines of the cable changed 15 to 30 ns apart. A real cable does that, and my simulations did not until a second reader asked.
+- **More faults are likely.** Second tests, second judges and data sheets found 57 in the firmware; 55 are fixed and 2 are kept as documented limits. Some of the last ones made USB fail when the two lines of the cable changed 15 to 30 ns apart. A real cable does that, and my simulations did not until a second reader asked.
 - **The same kind of model on both sides.** The agents are kept apart, but they can misread a sentence in the same way. That is why the outside judges matter.
 - **Bounded checks.** 24 of the 45 formal tasks say nothing past their depth.
 

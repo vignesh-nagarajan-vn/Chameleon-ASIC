@@ -23,7 +23,7 @@ GDB can also go back. When a value on the bus is wrong, `reverse-continue` [find
 
 ## No Lab, So I Built One
 
-I am a first-year college student, and I could not pay for a lab bench. So I built one from software I did not write. Linux, GDB, QEMU, OpenOCD and sigrok sit at the other end of the wires and decide whether the chip is right. AI agents wrote the code, so other agents checked it, and found 54 faults in programs that had already passed.
+I am a first-year college student, and I could not pay for a lab bench. So I built one from software I did not write. Linux, GDB, QEMU, OpenOCD and sigrok sit at the other end of the wires and decide whether the chip is right. AI agents wrote the code, so other agents checked it, and found 57 faults in programs that had already passed.
 
 **Nothing is fabricated yet, and nothing here has run on hardware, not even on an FPGA.** Everything is simulation, and [the digital bench](docs/bench.md) says what that can and cannot show.
 
@@ -52,7 +52,7 @@ python3 scripts/quickstart.py
    - Loads, stores and a second CRC setting were specified before the hash and built after it, and a bug was fixed. 19 of the 37 programs use loads or stores. The sessions that built them were not given the list.
    - Passing means that a sigrok decoder and the chip tests accept the pins. Only 6 of the 37 were written with the standard open ([standards](docs/standards.md)).
 3. **Outside judges.** Linux, GDB, OpenOCD, sigrok, scapy and zlib decide whether the pins are right. None of them was written for this project. Eight of the sealed protocols have a second judge besides sigrok: the Linux kernel's infrared decoders, pymodbus, python-dali, rtl_433 and multimon-ng ([second judges](docs/second-judges.md)).
-4. **Agents that check each other.** AI agents wrote the hardware. Another, which never read it, wrote the model it is compared with on every clock. Others tested the finished firmware again, most of them without opening it. Of the 54 faults, 52 are fixed and 2 are documented limits ([what they found](docs/firmware-verification.md)).
+4. **Agents that check each other.** AI agents wrote the hardware. Another, which never read it, wrote the model it is compared with on every clock. Others tested the finished firmware again, most of them without opening it. Of the 57 faults, 55 are fixed and 2 are documented limits ([what they found](docs/firmware-verification.md)).
 
 ## Eight Demos
 

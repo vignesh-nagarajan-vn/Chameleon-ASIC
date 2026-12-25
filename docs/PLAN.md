@@ -944,6 +944,15 @@ What Claude Code cannot do: test real silicon or physical boards, make the judgm
 
 ## 16. Status
 
+**A skeptical review, 2026-12-24, late night.** No change to `hw/` or `src/`.
+
+- **Program editor and 37 live replays** are merged and linked from the README, write-up and form.
+- **A timing proof** of the 10BASE-T receiver ([formal/timing](../formal/timing/README.md)). It corrected the margin page.
+- **Every layout warning is explained** ([layout-margin.md](layout-margin.md)). "60 MHz in all corners" now says that the wires are nominal.
+- **Bad wires for all three breakpoint programs and for the host's link** ([bad-wires.md](bad-wires.md)). The noise found nothing, the runs without noise found three faults of `usb_break`: FV-55 to FV-57, all fixed.
+- **For the owner to know:** the host's SPI has no filter and no checksum, and one spike on SCK can turn a read into a write of zeros. The chip does what its specification says, so this is a limit and not a bug. [host-interface.md](host-interface.md) has the rule for hosts.
+- **Open:** a session on another account works on more proofs, on the branch `cloud/timing-proofs`.
+
 **The opening is rewritten, 2026-12-24, night (D-51).** No change to `hw/` or `src/`.
 
 - **The write-up, README, form answers and video script** open with the monitor run, then going back to a write. The write-up has a short part on older work.

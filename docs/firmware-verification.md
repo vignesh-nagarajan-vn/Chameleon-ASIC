@@ -291,11 +291,23 @@ FV-54 was larger than it looked, and took many tries. The first fix passed the n
 
 The same session changed one instruction at a time in 66 program files and looked whether the tests notice ([mutation-firmware.md](mutation-firmware.md)). They noticed 247 of 330 changes. By one reader's verdict 64 of the others change nothing that matters. 18 showed holes in the tests, and new tests close them.
 
+## Three Faults on a Perfect Cable
+
+On 2026-12-24 a session put the breakpoint programs on bad wires. The serial line and the USB cable had never been there ([bad wires](bad-wires.md)). The noise found nothing. The run without noise, meant as the baseline, did not end.
+
+| # | Program | What happened | Against | Test | State |
+|---|---|---|---|---|---|
+| FV-55 | `usb_break` | A device with two report endpoints, asked for both in the same frame, never delivered the reports of the second. The chip was busy with the first and forgot the question | A direct cable. A keyboard with media keys can have two | `chip_usb_break_endpoint_2_last`, `chip_usb_break_endpoint_1_last`, `faults.py` | Fixed: it remembers the question and asks for that endpoint next |
+| FV-56 | `usb_break` | Some of the keep-alive signals to the device were 3 bits long. In one count, 15 of 533 end-of-packet signals were | USB 2.0: an end of packet of 2 bits | The harness of `demos/usb-break` stops on it, and so does the chip test | Fixed: a bit of idle goes into the queue before it, so the line state cannot act a bit early |
+| FV-57 | `usb_break` | The computer stopped asking for one endpoint while a report of it was in the chip. The other endpoint was then blocked for good. Linux stops asking when nobody has the input device open | A direct cable | `stopped_endpoint` in `faults.py` | Fixed: the report is put aside until its endpoint is asked again |
+
+All three hid behind a detail of the tests. The random traffic always came with damaged packets, and each damage shook the timing loose, so a wait that never ends did end. The simulated device answered on the chip's own clock grid, so the bad moment for a keep-alive never came. Now the traffic also runs without damage, and the device answers at any phase.
+
 ## What This Does Not Show
 
 - Both sessions are the same kind of model. They can still read a standard the same wrong way. FV-05 nearly was such a case.
 - RTL only. The new tests are skipped at gate level because of their length.
-- No jitter, noise or analog behavior beyond the pulses in FV-03, and no real devices.
+- Noise and spikes were tried on the breakpoint programs ([bad wires](bad-wires.md)), pulses in FV-03, and little beyond that. No real devices.
 - Every program in `programs/` from before the opening of the sealed list and all 37 sealed ones have a second test. So do the firmware of the USB demo and the three breakpoint programs. The session that wrote `uart_break` also gave that one and `i2c_break` a random test with a predictor. It passes with three seeds and fails on six programs damaged on purpose, one of them only in a directed test. That finds slips, but not a misread standard.
 
 ## Run It

@@ -99,7 +99,9 @@ the chip.
 `faults.py` leaves out Linux and GDB and sends random traffic for a device with
 two report endpoints. It damages packets in all four directions, changes the
 breakpoints, holds reports, edits them, and runs other requests meanwhile. It
-knows what each side must receive.
+knows what each side must receive. Each seed also runs without damage, and with
+spikes of 50 ns on the lines. The damage alone had hidden three faults
+([FV-55 to FV-57](../../docs/firmware-verification.md)).
 
 ```bash
 python3 demos/usb-break/faults.py demos/usb-break/build/obj/Vtt_um_vignesh_nagarajan_vn_chameleon 1 2 3
@@ -129,7 +131,7 @@ python3 demos/usb-break/faults.py demos/usb-break/build/obj/Vtt_um_vignesh_nagar
 | `qemukbd.py` | QEMU's keyboard on the end of one of them |
 | `session.gdb` | What GDB is told |
 | `judge.py` | The thirteen checks |
-| `faults.py` | Random traffic with damaged packets |
+| `faults.py` | Random traffic with damaged packets, without damage, and with spikes |
 | `run-local.sh` | `run.sh` with unpacked Ubuntu packages |
 | [`../breakpoints/gdbstub.py`](../breakpoints/gdbstub.py) | The GDB remote protocol, shared by the three breakpoint demos |
 | [`../usb/usbsim`](../usb) | The host port and usbredir, from the USB keyboard demo |

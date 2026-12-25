@@ -4,14 +4,17 @@
 // Commands, one a line: s HEX (SPI frame), t SYMBOLS (packet from the
 // computer), r CLOCKS (receive for the computer), i CLOCKS (wait), z MS (bus
 // reset), q (is the interrupt pin set), k (longest quiet time on the device's
-// cable since the last k). Each is answered with "= clocks result". A packet
+// cable since the last k), n WIDTH,GAP,SEED (from now on spikes of WIDTH clocks
+// reach the chip, on average GAP clocks apart on each line). Each is answered with "= clocks result". A packet
 // that reaches the device is printed as "d SYMBOLS" and a reset as "z"; the
 // caller answers a packet with one line: symbols, or "-". With a file name as
 // argument, every change of the two cables goes there: clock, lines (uio[3:0]).
 #include "Vtt_um_vignesh_nagarajan_vn_chameleon.h"
 #include <algorithm>
+#include <cstdio>
 #include <fstream>
 #include <iostream>
+#include <random>
 #include <string>
 
 constexpr int bit_clocks = 40, J = 1, released = -1;
@@ -19,6 +22,7 @@ constexpr int bit_clocks = 40, J = 1, released = -1;
 struct Device {
     std::string symbols, reply;
     int prev = J, phase = 0, se0 = 0, wait = 0;
+    int turn = 0;  // the device has its own clock: its answers begin at any phase
     size_t at = 0;
     bool reset_seen = false;
     uint64_t quiet = 0, longest = 0;
@@ -47,7 +51,7 @@ struct Device {
         }
         if (se0) {
             bool packet = !symbols.empty() && !reset_seen;
-            if (packet && (se0 < 60 || se0 > 100)) {
+            if (!reset_seen && (se0 < 60 || se0 > 100)) {  // also a keep-alive
                 std::cerr << "end of packet of " << se0 << " clocks" << std::endl;
                 std::exit(1);
             }
@@ -57,7 +61,7 @@ struct Device {
                 symbols.clear();
                 std::string line;
                 if (!(std::cin >> line)) std::exit(1);
-                if (line != "-") reply = line, at = 0, wait = 4 * bit_clocks;
+                if (line != "-") reply = line, at = 0, wait = 4 * bit_clocks + (turn = (turn + 7) % bit_clocks);
             }
             return;
         }
@@ -74,6 +78,9 @@ struct Bench {
     uint64_t clocks = 0;
     std::ofstream wave;
     int last = -1;
+    int width = 0, spike[4] = {0, 0, 0, 0};
+    double gap = 1;
+    std::mt19937_64 rng;
 
     explicit Bench(const char *file) {
         if (file) wave.open(file);
@@ -98,7 +105,13 @@ struct Bench {
     int tick(int drive = released) {
         const int up = cable(0, drive), down = cable(2, device.drive());
         const bool chip = dut.uio_oe >> 2 & 3;
-        dut.uio_in = up | down << 2;
+        int chip_sees = up | down << 2;
+        for (int k = 0; width && k < 4; ++k) {
+            if (spike[k]) --spike[k];
+            else if (std::uniform_real_distribution<>()(rng) * gap < 1) spike[k] = width;
+            if (spike[k]) chip_sees ^= 1 << k;
+        }
+        dut.uio_in = chip_sees;
         dut.clk = 0;
         dut.eval();
         dut.clk = 1;
@@ -183,6 +196,12 @@ int main(int argc, char **argv) {
             case 'z': b.run(std::stoll(arg) * 60000, 0); break;
             case 'q': result = b.dut.uo_out >> 6 & 1 ? "1" : "0"; break;
             case 'k': result = std::to_string(b.device.longest); b.device.longest = b.device.quiet = 0; break;
+            case 'n': {
+                unsigned long long seed;
+                if (std::sscanf(arg.c_str(), "%d,%lf,%llu", &b.width, &b.gap, &seed) != 3) return 2;
+                b.rng.seed(seed);
+                break;
+            }
             default: return 2;
         }
         std::cout << "= " << b.clocks << " " << result << std::endl;

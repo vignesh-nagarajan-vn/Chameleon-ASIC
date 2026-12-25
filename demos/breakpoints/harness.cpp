@@ -31,6 +31,13 @@
 //                      spikes of WIDTH clocks, on average GAP clocks apart on
 //                      each line. The controller holds SDA for HOLD clocks
 //                      after SCL falls. Without it every edge is ideal.
+//   n RISE NOISE WIDTH GAP SEED
+//                      the same for the four serial lines, at the chip's pins.
+//                      Their drivers push both ways, so both edges are slow
+//   h PIN CLOCK WIDTH  a spike on a pin of the host's SPI (5 MOSI, 6 SCK, 7 CS_N)
+//                      in the next frame, CLOCK clocks after CS_N falls
+//   p [HEX]            the whole program memory, 1024 words, read or set past the
+//                      chip's pins. Only for a test that asks what a spike did
 //   u SIDE HEX         give bytes to UART SIDE (0 = A, 1 = B)
 //   v                  "HEX HEX LEFT LEFT ERRORS": what A and B received since
 //                      the last v, what each has still to send, and the frames
@@ -56,6 +63,7 @@
 #include <unistd.h>
 
 #include "Vtt_um_vignesh_nagarajan_vn_chameleon.h"
+#include "Vtt_um_vignesh_nagarajan_vn_chameleon___024root.h"
 #include "verilated.h"
 
 static Vtt_um_vignesh_nagarajan_vn_chameleon *top;
@@ -341,6 +349,7 @@ struct Wires {
   int spike[4] = {0, 0, 0, 0};
   int seen = 15;                            // by the controller and the devices
   std::mt19937_64 rng;
+  bool push = false;                        // drivers for both edges, no pull-up
 
   void set(double rise, double n, int w, double g, uint64_t seed) {
     step = rise > 0 ? 1 - std::exp(-std::log(7 / 3.) / rise) : 1;
@@ -351,7 +360,8 @@ struct Wires {
     int chip = 0;
     for (int k = 0; k < 4; k++) {
       double &v = volt[k];
-      if (!(released >> k & 1)) v = 0;
+      if (push) v += ((released >> k & 1) - v) * step;
+      else if (!(released >> k & 1)) v = 0;
       else v += (1 - v) * step;
       if (v >= .7) seen |= 1 << k;
       if (v <= .3) seen &= ~(1 << k);
@@ -366,7 +376,9 @@ struct Wires {
     return chip;
   }
 };
-static Wires wires;
+static Wires wires, cable;
+static int host_pins = 1 << 7;              // ui[7:5], the host's SPI
+static int spike_pin = 0, spike_at = -1, spike_width = 0, spike_left = 0;
 
 static void tick() {
   int oe = top->uio_oe, bad = top->uio_out & oe & 15;
@@ -381,7 +393,10 @@ static void tick() {
   int chip = wires.clock(lines);
   int out = top->uo_out;
   int serial = uart[0].tx | uart[1].stop << 1 | uart[1].tx << 2 | uart[0].stop << 3;
-  top->ui_in = (top->ui_in & ~15) | serial;
+  int host = host_pins;
+  if (spike_at >= 0 && spike_at-- == 0) spike_left = spike_width;
+  if (spike_left) { spike_left--; host ^= 1 << spike_pin; }
+  top->ui_in = host | cable.clock(serial);
   lines = wires.seen | uart[0].tx << 4 | (out & 1) << 5 | uart[1].tx << 6 |
           (out >> 2 & 1) << 7 | (out >> 1 & 1) << 8 | (out >> 3 & 1) << 9;
   if (lines != last_lines) {
@@ -406,7 +421,7 @@ static void run(int n) { while (n--) tick(); }
 // Host SPI, 5 MHz (docs/host-interface.md).
 enum { MOSI = 5, SCK = 6, CS_N = 7, MISO = 7, IRQ = 6 };
 
-static void pin(int n, int v) { top->ui_in = (top->ui_in & ~(1 << n)) | v << n; }
+static void pin(int n, int v) { host_pins = (host_pins & ~(1 << n)) | v << n; }
 
 static uint8_t spi_byte(uint8_t out) {
   uint8_t in = 0;
@@ -439,7 +454,8 @@ int main(int argc, char **argv) {
   wave = fopen(argv[1], "w");
   top = new Vtt_um_vignesh_nagarajan_vn_chameleon;
   top->ena = 1;
-  top->ui_in = 1 << CS_N;
+  top->ui_in = host_pins;
+  cable.push = true;
   top->rst_n = 0;
   run(10);
   top->rst_n = 1;
@@ -501,6 +517,23 @@ int main(int argc, char **argv) {
       uint64_t seed;
       in >> rise >> noise >> width >> gap >> controller.hold >> seed;
       wires.set(rise, noise, width, gap, seed);
+    } else if (cmd == "n") {
+      double rise, noise, gap;
+      int width;
+      uint64_t seed;
+      in >> rise >> noise >> width >> gap >> seed;
+      cable.set(rise, noise, width, gap, seed);
+    } else if (cmd == "h") {
+      in >> spike_pin >> spike_at >> spike_width;
+    } else if (cmd == "p") {
+      char word[9];
+      in >> arg;
+      for (int k = 0; k < 1024; k++) {
+        auto &cell = top->rootp->tt_um_vignesh_nagarajan_vn_chameleon__DOT__sram__DOT__mem[k];
+        if (arg.size() == 8192) cell = std::stoul(arg.substr(8 * k, 8), nullptr, 16);
+        snprintf(word, 9, "%08x", (unsigned)cell);
+        answer += word;
+      }
     } else if (cmd == "u") {
       int side;
       in >> side >> arg;

@@ -17,15 +17,15 @@ the new byte, and nothing else changes.
 | 300 ns edges, no noise | 100 | 100 | 100 | 100 | 100 |
 | 1000 ns edges, no noise | 100 | 100 | 100 | 100 | 100 |
 | 300 ns edges, 1 % noise | 100 | 100 | 100 | 100 | 100 |
-| 1000 ns edges, 1 % noise | 87 | 82 | 100 | 100 | 100 |
-| 1000 ns edges, 3 % noise | 0 | 0 | 0 | 98 | 100 |
-| 1000 ns edges, 5 % noise | 0 | 0 | 0 | 60 | 100 |
+| 1000 ns edges, 1 % noise | 78 | 80 | 100 | 100 | 100 |
+| 1000 ns edges, 3 % noise | 0 | 0 | 2 | 96 | 100 |
+| 1000 ns edges, 5 % noise | 0 | 0 | 0 | 62 | 100 |
 | Spikes of 17 ns | 0 | 0 | 100 | 100 | 100 |
 | Spikes of 50 ns | 0 | 0 | 0 | 100 | 100 |
-| Spikes of 50 ns, SDA hold 0 | 0 | 0 | 0 | 99 | 88 |
+| Spikes of 50 ns, SDA hold 0 | 0 | 0 | 0 | 99 | 89 |
 | Spikes of 100 ns | 0 | 0 | 0 | 0 | 100 |
 | Spikes of 150 ns | 0 | 0 | 0 | 0 | 0 |
-| 1000 ns edges, 3 % noise, spikes of 50 ns | 0 | 0 | 0 | 91 | 100 |
+| 1000 ns edges, 3 % noise, spikes of 50 ns | 0 | 0 | 0 | 92 | 100 |
 
 **The wires.** An edge falls at once and rises like a resistor charging a
 capacitor. The times are from 30 to 70 % of the supply; I2C allows 1000 ns at
@@ -45,6 +45,61 @@ devices switch at 30 and 70 %, as I2C asks.
 - **The controller must hold SDA after SCL falls.** I2C asks a transmitter for
   300 ns. With no hold, a spike can delay the chip's view of SCL past the change
   of SDA, and that looks like a START or a STOP.
+
+## A serial line
+
+The same for [uart_break](../programs/uart_break/README.md) at 460,800 baud, 40
+trials each. 24 bytes go each way, with both clocks up to 1 % off. A breakpoint
+stops one byte and the host changes it. A trial passes if everything else
+arrives as it was sent. Here a driver pushes both edges, so both are slow.
+
+| Wires | Filter off | Filter 1 | Filter 2 | Filter 4 | Filter 8 |
+|---|---:|---:|---:|---:|---:|
+| Ideal wires | 40 | 40 | 40 | 40 | 40 |
+| 300 ns edges, 3 % noise | 40 | 40 | 40 | 40 | 40 |
+| 1000 ns edges, 5 % noise | 40 | 40 | 40 | 40 | 40 |
+| Spikes of 17 ns | 28 | 32 | 40 | 40 | 40 |
+| Spikes of 50 ns | 25 | 20 | 20 | 40 | 40 |
+| Spikes of 100 ns | 12 | 11 | 8 | 7 | 40 |
+| Spikes of 150 ns | 2 | 3 | 3 | 3 | 2 |
+| 1000 ns edges, 3 % noise, spikes of 50 ns | 18 | 16 | 15 | 40 | 40 |
+
+Slow and noisy edges do no harm, because the program looks at the middle of a
+bit. A spike at that moment is a wrong bit, with this chip as with any receiver
+that looks once. With the filter at 8 clocks, spikes of 100 ns do nothing.
+
+The [USB cable](../demos/usb-break/README.md) has a check of its own in
+`faults.py`, with spikes of 50 ns and the same filter.
+
+## The host's link
+
+The three pins of the host's SPI have no filter, and the frames carry no
+checksum. So what does one spike of one clock (17 ns) do? Each row is one frame
+of four words, with the spike at each of its clocks in turn.
+
+| Frame | Spike on | Places | No effect | Wrong words in the frame | Something else changed too | Changed without a sign |
+|---|---|---:|---:|---:|---:|---:|
+| Write | MOSI | 1836 | 1684 | 152 | 11 | 0 |
+| Write | SCK | 1836 | 629 | 1207 | 64 | 0 |
+| Write | CS_N | 1836 | 23 | 1813 | 12 | 0 |
+| Read | MOSI | 1932 | 1908 | 24 | 0 | 0 |
+| Read | SCK | 1932 | 667 | 1265 | 55 | 0 |
+| Read | CS_N | 1932 | 26 | 1906 | 12 | 0 |
+
+- **On SCK a spike is a clock.** The bits behind it move by one place, so the
+  words are wrong, or the address is.
+- **A read can become a write.** The commands are `0x02` and `0x01`, one place
+  apart. After an extra clock the chip can take a read for a write, and it
+  writes the zeros on MOSI to its program memory.
+- **It always shows.** Whenever a spike changed something it should not have,
+  the words of that same frame were wrong too.
+
+So a host should compare: read a program back after loading it, before the
+engines start, and load all of it again if a word differs. On a link with
+spikes, a wrong word while the engines run means the same.
+[host-interface.md](host-interface.md) has the rule.
+
+## Limits
 
 **What it does not prove.** This is a simulation of the RTL. The wires are a
 model, with no crosstalk, ground bounce or reflections, and nobody has measured

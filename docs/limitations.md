@@ -17,6 +17,7 @@ What Chameleon does not do, and what its checks do not show. The [write-up](writ
 | SWD | No overrun detection; a missing reply is reported, not retried. |
 | JTAG | The host builds every TAP sequence. |
 | Lanes | Lane configuration is write-only; the host keeps its own copy. |
+| Host link | No filter and no checksum on the host's SPI. One spike on SCK spoils a frame, and can turn a read into a write of zeros. The words of that frame are then wrong too, so a host that reads back what it loads notices ([bad wires](bad-wires.md)). |
 | FIFOs | 2 entries deep (D-20), so the host refills often at high rates. |
 | Known bug in the chip | Eight reserved host addresses read a status register, where the specification first said 0 (B-03). It is harmless, and the specification now says so. |
 | `usb_ls_rx` | A host cannot tell the status word at the end of a packet from a data word by itself (FV-11). The program's README says what to do. |
