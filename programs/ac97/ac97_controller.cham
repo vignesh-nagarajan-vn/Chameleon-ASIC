@@ -1,0 +1,61 @@
+; AC'97 link, controller side (public draw #42). The codec gives BIT_CLK.
+; Engine pins 0 SYNC, 1 SDATA_OUT. Inputs 0 BIT_CLK, 1 SDATA_IN.
+; A frame has 256 bits: a tag of 16 and 12 slots of 20. The program repeats the
+; frame in memory. `out`: 16 words of 16 pairs, the first pair in bits 1:0,
+; SYNC in the lower bit and SDATA_OUT in the higher. `in`: 16 words of 16 bits,
+; the first bit highest. One word to the host after each frame.
+; Config: OUT_RIGHT 1, IN_RIGHT 0, IN_BASE 1. DIV 1.0, 20 ticks a bit.
+.program ac97_controller
+    set pins, 3, 0
+    set pindirs, 3, 3
+.wrap_target
+    set y, 0
+next:
+    ld osr, [y + out]
+    set x, 15
+bit:
+    wait 1 pin 0
+    out pins, 2
+    wait 0 pin 0
+    in pins, 1
+    jmp x--, bit
+    st isr, [y++ + in]
+    mov isr, null
+    cmp y, 16
+    jmp !z, next
+    push noblock
+.wrap
+out:
+    .word 0
+    .word 0
+    .word 0
+    .word 0
+    .word 0
+    .word 0
+    .word 0
+    .word 0
+    .word 0
+    .word 0
+    .word 0
+    .word 0
+    .word 0
+    .word 0
+    .word 0
+    .word 0
+in:
+    .word 0
+    .word 0
+    .word 0
+    .word 0
+    .word 0
+    .word 0
+    .word 0
+    .word 0
+    .word 0
+    .word 0
+    .word 0
+    .word 0
+    .word 0
+    .word 0
+    .word 0
+    .word 0
