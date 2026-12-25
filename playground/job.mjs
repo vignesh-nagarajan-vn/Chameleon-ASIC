@@ -94,7 +94,7 @@ export function makeJob(state, programs, configWords) {
   if (twice !== undefined) throw Error(`Input pin ${twice} has two signals. Remove one.`);
   return {
     words: programs.flatMap(p => p.words), config: configWords(program, s), base: program.base,
-    lines: programs.flatMap(p => p.lines), size: program.words.length,
+    lines: programs.flatMap(p => p.srcLines), size: program.words.length,
     autopull: s.autopull, tx: parseWords(state.tx), inputs, pull: state.pull ? 1 : 0,
     clocks: Math.round(state.us * HZ / 1e6), writes: parseWrites(state.writes),
   };

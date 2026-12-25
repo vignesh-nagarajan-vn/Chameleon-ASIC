@@ -25,11 +25,15 @@ const ST_REGS = ['x', 'y', 'xy', 'osr', 'isr', 'pins', 'cycles'];
 const EVT_ACTIONS = ['sig', 'clr', 'irq'];
 export const PROGRAM_WORDS = 1024, MAX_DELAY = 31, MAX_SIDE_COUNT = 3;
 
-// `line` is the line to look at. `message` is what asm.py says, which names no
-// line when a program is empty or its wrap is reversed.
+// `message` is what asm.py says. `line` is the line it names, or null: it names
+// none when a program is empty or its wrap is reversed. `near` is the line to
+// look at, which is then the program's first.
 export class AsmError extends Error {
-  at(line) { this.line = line; this.message = `line ${line}: ${this.reason}`; return this; }
+  name = 'AsmError';
+  line = null;
+  near = null;
   constructor(reason) { super(reason); this.reason = reason; }
+  at(line) { this.line = this.near = line; this.message = `line ${line}: ${this.reason}`; return this; }
 }
 const fail = reason => { throw new AsmError(reason); };
 const expect = (ok, reason) => { if (!ok) fail(reason); };
@@ -287,8 +291,8 @@ function encodeLine(program, {body, side, delay}) {
 }
 
 // Programs are placed one after another from address `base`. Returns
-// [{name, base, words, lines, labels, sideCount, wrapBottom, wrapTop}], where
-// lines[k] is the source line of words[k].
+// [{name, base, words, srcLines, labels, sideCount, wrapBottom, wrapTop}]:
+// srcLines[k] is the source line of words[k], and labels is an object.
 export function assemble(source, base = 0) {
   const programs = [], pending = [];
   let cur = null, addr = base;
@@ -296,7 +300,7 @@ export function assemble(source, base = 0) {
     const reason = addr === cur.base ? `program ${repr(cur.name)} is empty`
       : (cur.wrapBottom ??= cur.base) > (cur.wrapTop ??= addr - 1)
         ? `program ${repr(cur.name)}: .wrap_target after .wrap` : null;
-    if (reason) throw Object.assign(new AsmError(reason), {line: cur.line});
+    if (reason) throw Object.assign(new AsmError(reason), {near: cur.line});
   };
   source.split('\n').forEach((raw, k) => {
     const number = k + 1;
@@ -316,7 +320,7 @@ export function assemble(source, base = 0) {
       if (head === '.program') {
         expect(t.length === 2 && isIdent(t[1]), '.program needs a name');
         if (cur) finish();
-        cur = {name: t[1], base: addr, line: number, words: [], lines: [], labels: new Map(),
+        cur = {name: t[1], base: addr, line: number, words: [], srcLines: [], labels: new Map(),
                sideCount: 0, wrapBottom: null, wrapTop: null};
         programs.push(cur);
         return;
@@ -347,12 +351,12 @@ export function assemble(source, base = 0) {
   for (const p of pending) {
     try {
       p.program.words.push(encodeLine(p.program, p));
-      p.program.lines.push(p.number);
+      p.program.srcLines.push(p.number);
     } catch (e) {
       throw e instanceof AsmError ? e.at(p.number) : e;
     }
   }
-  return programs;
+  return programs.map(({line, labels, ...program}) => ({...program, labels: Object.fromEntries(labels)}));
 }
 
 // CFG0 to CFG3 of one engine, as cfg_words in tools/chameleon/host.py.

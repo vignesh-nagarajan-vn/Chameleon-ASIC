@@ -12,6 +12,7 @@ notice every time.
 import json
 import os
 import random
+import re
 import subprocess
 import sys
 import tempfile
@@ -136,7 +137,8 @@ def edges():
              p + "wait 1 pin", p + "wait 1 pin 8", p + "wait 1 pin 1 timeout timeout", p + "wait 1 flag 1 consume consume",
              p + "wait 1 pin 1 consume", p + "wait ticks timeout", p + "pull", p + "push", p + "push  BLOCK ", p + "pull block noblock",
              p + "set", p + "set pins, 1", p + "set x, 1, 2", p + "set x, -32769", p + "set x, 65536", p + "out pins, 0", p + "out pins, 33",
-             p + "out pins, 32", p + "in crc, 32", p + "mov x, ~ y", p + "mov x, ~~y", p + "mov x, ~\ty", p + "lane", p + "lane crc",
+             p + "out pins, 32", p + "in crc, 32", p + "mov x, ~ y", p + "mov x, ~~y", p + "mov x, ~\ty", p + "mov x, :: y", p + "mov x, ::\ty", p + "mov x,\t::y", p + "mov x, : : y", p + "mov x, x y",
+             p + "[3] nop", p + ".side_set 1\nside 1", p + ".side_set 1\nnop\n  side 1 [3] ; x", p + "nop\n\n[3]", p + "a: [3]", p + "nop [ 3 ]", p + "nop[3]", p + "lane", p + "lane crc",
              p + "lane sel", p + "lane sel 2", p + "lane mode 0x8000", p + "lane crc reset", p + "lane crc reset 4 preset b",
              p + "lane crc reset rx preset c", p + "lane crc reset rx presets b", p + "lane crc emit 1", p + "lane line 4", p + "lane rx",
              p + "evt sig", p + "evt foo 1", p + "evt irq 256", p + "add z, 1", p + "add x", p + "add x, z", p + "jmp", p + "jmp ,", p + "jmp a, b, c",
@@ -164,11 +166,14 @@ def reference(case):
         found = asm.assemble(source, base)
     except asm.AsmError as e:
         return {"error": str(e)}
-    except IndexError:                      # a fault of asm.py, for example on a line with only "[3]"
-        return {"error": None}
+    except IndexError as e:                 # a fault of asm.py, for example on a line with only "[3]"
+        at = e.__traceback__
+        while at.tb_frame.f_code.co_name != "assemble":
+            at = at.tb_next
+        return {"error": None, "line": at.tb_frame.f_locals["ln"]}
     keywords = {NAMES.get(k, k): v for k, v in settings.items()}
-    return [{"name": p.name, "base": p.base, "words": p.words, "lines": p.src_lines, "labels": p.labels, "side": p.side_count,
-             "bottom": p.wrap_bottom, "top": p.wrap_top, "config": host.cfg_words(p.config(), **keywords)} for p in found]
+    return [{"name": p.name, "base": p.base, "words": p.words, "srcLines": p.src_lines, "labels": p.labels,
+             "sideCount": p.side_count, "wrapBottom": p.wrap_bottom, "wrapTop": p.wrap_top, "config": host.cfg_words(p.config(), **keywords)} for p in found]
 
 
 def same(want, got):
@@ -176,13 +181,14 @@ def same(want, got):
         return False
     if isinstance(want, list):
         return want == got
-    # Every refusal is one of the port's own errors, and points at a line.
-    if got["kind"] != "AsmError" or not isinstance(got["line"], int):
+    # A refusal is the port's own error, with the message of asm.py and the line
+    # in it, or null. Where asm.py crashes, the port names the line of the crash.
+    if got["kind"] != "AsmError":
         return False
     if want["error"] is None:
-        return got["error"].endswith("missing instruction")
-    return got["error"] == want["error"] and (not want["error"].startswith("line ")
-                                              or want["error"].startswith("line %d:" % got["line"]))
+        return (got["error"], got["line"]) == ("line %d: missing instruction" % want["line"], want["line"])
+    line = re.match(r"line (\d+):", want["error"])
+    return (got["error"], got["line"]) == (want["error"], int(line[1]) if line else None)
 
 
 def differences(port, cases_path, cases, wants):
@@ -219,15 +225,18 @@ BREAKS = [
     ("mask << 8 | num(ops[2]", "mask << 8 | num(ops[1]"),
     ("s.outRight | s.inRight << 1", "s.inRight | s.outRight << 1"),
     ("{32: 0, 8: 1, 16: 2}", "{32: 0, 8: 2, 16: 1}"),
-    ("p.program.lines.push(p.number)", "p.program.lines.push(p.number + 1)"),
+    ("p.program.srcLines.push(p.number)", "p.program.srcLines.push(p.number + 1)"),
     ("e.at(p.number)", "e.at(p.number + 1)"),
+    ("replaceAll(' ', '').toLowerCase()", "replace(GAPS, '').toLowerCase()"),
+    ("line = null;", "line = 0;"),
+    ("expect(body, 'missing instruction');", "if (!body) return 0;"),
 ]
 
 
 def main():
     seed = int(sys.argv[1]) if len(sys.argv) > 1 else 1
     rng = random.Random(seed)
-    files = [p for p in sorted(Path(".").rglob("*.cham")) if "dist" not in p.parts]
+    files = [p for p in sorted(Path(".").rglob("*.cham")) if not {"dist", ".build"} & set(p.parts)]
     texts = [p.read_text() for p in files]
     settings = lambda: rng.choice(SETTINGS)
     cases = [(t, base, s) for t in texts for base, s in ((0, SETTINGS[0]), (17, SETTINGS[1]))]
@@ -239,7 +248,7 @@ def main():
     wants = [reference(c) for c in cases]
     assert all(isinstance(w, list) for w in wants[:2 * len(files)])
     good = sum(isinstance(w, list) for w in wants[-MUTATED:])
-    crashes = sum(w == {"error": None} for w in wants)
+    crashes = sum(isinstance(w, dict) and w["error"] is None for w in wants)
     assert MUTATED * .2 < good < MUTATED * .8, "the random sources are nearly all right or all wrong"
 
     with tempfile.TemporaryDirectory() as temporary:

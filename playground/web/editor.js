@@ -180,7 +180,7 @@ export async function start(place) {
       if (!programs.length) problem = {message: 'There is no program yet. It starts with a line such as .program mine', line: null};
     } catch (e) {
       programs = [];
-      problem = {message: e.reason ? `Line ${e.line}: ${e.reason}` : e.message, line: e.line ?? null};
+      problem = {message: e.reason ? `Line ${e.near}: ${e.reason}` : e.message, line: e.near ?? null};
       $('count').textContent = '';
     }
     gutter.replaceChildren(...text.split('\n').map((line, k) => el('i', {

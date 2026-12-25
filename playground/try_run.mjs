@@ -33,6 +33,6 @@ for (const {start, edits = [], ...rest} of JSON.parse(readFileSync(0, 'utf8'))) 
     result = {...more, form: state, decoded, seconds, link: link.length, notes: explain(run, job), words: job.words,
               inputs: Buffer.from(Uint8Array.from(inputs.flatMap((u, k) => [u, uios[k]]))).toString('base64'),
               outputs: Buffer.from(Uint32Array.from(outputs).buffer).toString('base64')};
-  } catch (e) { result = {error: e.message, line: e.line ?? null, form: state}; }
+  } catch (e) { result = {error: e.message, line: e.near ?? e.line ?? null, form: state}; }
   process.stdout.write(JSON.stringify(result) + '\n');
 }
