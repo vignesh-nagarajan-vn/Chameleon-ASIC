@@ -1,4 +1,4 @@
-// The pins of a visitor's run on a canvas: edges in, one row a pin, with zoom.
+// The pins of a run on a canvas: edges in, one row a pin, with zoom.
 import {at} from './signals.mjs';
 
 const INK = '#15181c', GRAY = '#59616b', LIGHT = '#aeb4bc', HIT = '#c2410c', RED = '#b3261e';
@@ -20,7 +20,7 @@ export function waves(canvas, readout) {
     canvas.width = w * ratio;
     canvas.height = h * ratio;
     ctx.setTransform(ratio, 0, 0, ratio, 0, 0);
-    left = w < 520 ? 52 : 74;
+    left = Math.max(w < 520 ? 52 : 74, 14 + 8 * Math.max(...view.rows.map(r => r.name.length)));
     right = w - 10;
     const text = (value, a, b, color = GRAY, size = 12, align = 'center') => {
       ctx.font = `${size}px ui-monospace, "SF Mono", Consolas, monospace`;
@@ -96,8 +96,8 @@ export function waves(canvas, readout) {
       ctx.moveTo(x(cursor), TOP);
       ctx.lineTo(x(cursor), h - AXIS);
       ctx.stroke();
-      const tick = Math.floor(cursor / view.tick);
-      readout.textContent = `${time(cursor)} · tick ${tick.toLocaleString('en-US')} · `
+      const place = view.tick ? `tick ${Math.floor(cursor / view.tick).toLocaleString('en-US')}` : `clock ${cursor.toLocaleString('en-US')}`;
+      readout.textContent = `${time(cursor)} · ${place} · `
         + view.rows.map(r => `${r.name} ${at(r.edges, cursor) & 1}`).join(' · ');
     }
   }

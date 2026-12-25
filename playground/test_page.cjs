@@ -36,10 +36,10 @@ async function load(browser) {
   p.on('response', r => files.push(r.url()));
   await p.goto(URL);
   await p.waitForFunction(() => document.getElementById('status').className === 'done');
-  const early = files.filter(f => /editor|asm|starts|try\.mjs|waves/.test(f));
-  assert.deepEqual(early, [], 'the first load fetches the editor');
+  const early = files.filter(f => /editor|asm|starts|try\.mjs|waves|replay/.test(f));
+  assert.deepEqual(early, [], 'the first load fetches the editor or a recording');
   await context.close();
-  pass(`the first load fetches ${files.length} files and none of the editor`);
+  pass(`the first load fetches ${files.length} files and nothing of the editor or the recordings`);
 }
 
 async function everyStart(browser, name, options) {
@@ -199,6 +199,40 @@ async function keyboard(browser) {
   pass('keyboard only, with reduced motion: write, run, a setting, a signal, an edit, the waveform');
 }
 
+// The sealed protocols: every one of them, or a few and then with a line out.
+async function sealed(browser, name, options, some) {
+  const p = await page(browser, options), names = some ?? await p.$$eval('#names a', all => all.map(a => a.textContent));
+  const after = async action => {
+    await p.evaluate(() => { const s = document.getElementById('rp-state'); if (s) s.textContent = '-'; });
+    await action();
+    await p.waitForFunction(() => /recording on|did not|loads nothing/.test(document.getElementById('rp-state')?.textContent), null, {timeout: 60_000});
+    return p.textContent('#rp-state');
+  };
+  const times = [];
+  for (const id of names) {
+    const link = p.locator('#names').getByRole('link', {name: id, exact: true});
+    assert.match(await after(() => link.click()), /^All 24 output pins equal the recording on [\d,]+ clocks\.$/, id);
+    assert.equal(await link.getAttribute('aria-current'), 'true');
+    times.push([Number(/([\d.]+) s here/.exec(await p.textContent('#rp-note'))[1]), id]);
+    await p.fits();
+  }
+  if (some) {
+    await p.selectOption('#rp-line', {index: 3});
+    const said = await after(() => p.click('#rp-run'));
+    assert.match(said, /^Without line \d+ of \w+\.cham, the chip differs from the recording on [\d,]+ clocks?, first at/);
+    await p.click('#rp-first');
+    await p.fits();
+    await p.click('#rp-close');
+    assert.equal(await p.isVisible('#sealed'), false);
+    assert.equal(await p.evaluate(() => document.activeElement.textContent), names.at(-1));
+    await p.keyboard.press('Enter');
+    await p.waitForSelector('#sealed:not([hidden])');
+  }
+  await p.close2();
+  times.sort((a, b) => b[0] - a[0]);
+  pass(`${name}: ${names.length} recorded protocols equal their recordings${some ? ', a line taken out does not' : ''}; the slowest ran ${times[0][0]} s (${times[0][1]}), the middle one ${times[times.length >> 1][0]} s`);
+}
+
 // The sections that were there before.
 async function others(browser, name, options) {
   const p = await page(browser, options);
@@ -229,6 +263,8 @@ async function others(browser, name, options) {
   const all = {
     load: () => load(browser), desk: () => everyStart(browser, 'desktop', DESK), phone: () => everyStart(browser, 'phone', PHONE),
     mistakes: () => mistakes(browser), links: () => links(browser), keyboard: () => keyboard(browser),
+    sealed: () => sealed(browser, 'desktop', DESK),
+    sealedPhone: () => sealed(browser, 'phone, reduced motion', {...PHONE, reducedMotion: 'reduce'}, ['tlc5620', 'tdm_audio', 'i2s']),
     others: () => others(browser, 'desktop', DESK),
     othersPhone: () => others(browser, 'phone, reduced motion', {...PHONE, reducedMotion: 'reduce'}),
   };

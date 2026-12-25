@@ -61,6 +61,42 @@ how those passed. `site.py` writes the names, classes and order from
 `docs/prereg/list.txt` and the results from `docs/prereg.md` into the page. It
 stops if the hash is not the published one or if a protocol has not passed.
 
+A name runs the protocol's program on the chip in the page. The input pins come
+from a recording of one of its chip tests, which passed on the RTL. The page
+compares all 24 output pins (`uo_out`, `uio_out`, `uio_oe`) with the same
+recording on every clock, and draws the pins that move.
+
+**The inputs are a recording.** They play back the same whatever the chip does.
+The menu **Program** takes one instruction out: a `nop` goes to its address over
+the recorded SPI upload. The page then says at which clock the outputs first
+differ, or that this test does not need the line. The other side of the wire does
+not react to the change. So this shows that the comparison can fail, and not what
+a changed program would do on a real bus. For that there is
+[the editor](#write-your-own), where the visitor sets the inputs.
+
+[record.py](record.py) makes the recordings. It runs each test unchanged under
+Icarus, from a copy of `test/`, `src/`, `programs/` and `tools/`, with
+[record.v](record.v) as a second top module that writes every pin on every
+rising clock edge. A test that fails, or that resets the chip a second time,
+gives no recording. No negative control is used. For most protocols it is the
+first test in the file, so the other role of a protocol is not on the page.
+[recording.py](recording.py) describes the format. The 37 files hold 4,447,499
+clocks in 56 KB, and the page loads one only when its name is chosen, with the
+sources of its programs.
+
+```sh
+PYTHONPATH=tools python3 playground/record.py            # all, about 6 minutes on four cores
+PYTHONPATH=tools python3 playground/record.py --check i2s   # compare with the file
+```
+
+MISO is masked where Verilog calls it unknown, and only MISO. That happens on 30
+clocks, in `modbus` (12) and `usb_power_delivery` (18). The SPI port fetches one
+word ahead, so after the last bit of a memory read MISO shows the first bit of
+the next word, which nobody wrote. The host does not sample it.
+
+The build stops if a recording does not load the program that is in `programs/`
+today. Run `record.py` for that protocol again.
+
 ## Write your own
 
 The visitor edits or writes a `.cham` program, presses **Run**, and the chip in
@@ -192,7 +228,7 @@ from MISO, and live in [examples.mjs](examples.mjs):
 
 ## Measurement and regression
 
-`playground/test.sh` runs everything below at the same time, in about 45 seconds
+`playground/test.sh` runs everything below at the same time, in about a minute
 on four cores.
 
 | Test | Compares | With |
@@ -201,6 +237,7 @@ on four cores.
 | [test_chip.py](test_chip.py) | The chip under random code, settings and traffic on all 13 input pins, every output and clock | Cyclesim ([replay.ml](replay.ml)) |
 | [test_examples.py](test_examples.py) | The examples on the page | Cyclesim, the golden model, sigrok |
 | [test_trace.py](test_trace.py) | The UART example's pin | The golden model |
+| [test_replays.py](test_replays.py) | The 37 recorded chip tests: every output and clock, the SPI words, and that a bent bit or a missing instruction is noticed | The recordings of the Verilog under Icarus |
 | [test_hero.mjs](test_hero.mjs) | The recorded and the live breakpoint: the sensor's byte on one side, the new one on the other. The same for seven commands on the serial line | The bytes that were set |
 | [test_asm.py](test_asm.py) | The JavaScript assembler: words, settings and error messages | `asm.py` |
 | [test_try.py](test_try.py) | Programs of the editor through the page's own runner, every output and clock. The page's decoders and its explanations | Cyclesim, the golden model, sigrok, an independent receiver for Race |
@@ -237,13 +274,15 @@ words, labels, settings and the full text of every error:
 | Input | Cases |
 | --- | ---: |
 | Every `.cham` file in the repository | 109 files, 6,588 words |
-| Random changes to those files | 6,000 sources: 2,290 accepted, 3,710 refused |
-| Hand-written edge cases | 284 |
+| Random changes to those files | 6,000 sources: 2,289 accepted, 3,711 refused |
+| Hand-written edge cases | 308 |
 
-It then breaks the port in 25 ways, one at a time, and expects a difference each
-time. All 25 are caught, the least visible one by 2 cases. A source on which
-`asm.py` itself stops with a Python error counts as a refusal. Two such sources
-are a line with only `[3]` and a line with only `side 1`.
+It then breaks the port in 28 ways, one at a time, and expects a difference each
+time. All 28 are caught. The port keeps the odd habits of `asm.py`: `mov x, :: y`
+is accepted with a space after `::` and refused with a tab. In one case the two
+differ on purpose. On a line with only a delay or a side value, such as `[3]` or
+`side 1`, `asm.py` stops with a Python `IndexError`. The port refuses the line
+with a normal error that names it.
 `test_asm.py SEED` draws other random sources.
 
 [test_try.py](test_try.py) runs 21 programs through the page's runner: the
@@ -262,7 +301,17 @@ node playground/test_page.cjs http://127.0.0.1:8783/
 
 It covers the first load, all starting programs and edits at desktop and phone
 width, mistakes, the longest run, **Stop**, links, a pass by keyboard only with
-reduced motion, and the older sections of the page. No other browser was tested.
+reduced motion, all 37 recorded protocols, and the older sections of the page. No
+other browser was tested.
+
+### The recordings
+
+[test_replays.py](test_replays.py) gives the recorded inputs to the compiled chip
+through the page's own module. All 4,447,462 compared clocks agree on all outputs,
+but for the 30 masked ones. One output bit bent in the middle of a recording is
+one difference at its clock, in all 37. In all 37 one of the first instructions,
+taken out, shows on the pins. The slowest recording (`swim`, 390,236 clocks) takes
+3.6 s in Node. In Chromium the middle one takes 0.9 s and the slowest 2.8 s.
 
 ## Site and Pages workflow
 

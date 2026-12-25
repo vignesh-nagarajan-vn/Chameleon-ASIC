@@ -13,6 +13,12 @@ function start(list) {
     .map(text => ({text, out: items.filter(i => i.dataset.rule === text)}))
     .sort((a, b) => b.out.length - a.out.length);
   let run = 0;
+  const finish = () => {
+    run++;
+    items.forEach(i => { i.className = ''; });
+    [state.textContent, line.textContent] = end;
+    again.hidden = false;
+  };
 
   async function play() {
     const mine = ++run, over = () => mine !== run;
@@ -45,11 +51,19 @@ function start(list) {
       line.textContent = item.firstChild.title;
       await wait(k < 6 ? 420 : 170);
     }
-    if (over()) return;
-    [state.textContent, line.textContent] = end;
-    again.hidden = false;
+    if (!over()) finish();
   }
   again.onclick = play;
+  // A name runs its program in the page. With a key held, or in a browser that
+  // cannot do it, it is the link to the program.
+  list.addEventListener('click', event => {
+    const link = event.target.closest('a');
+    if (!link || event.ctrlKey || event.metaKey || event.shiftKey || event.altKey) return;
+    if (typeof Worker === 'undefined' || typeof DecompressionStream === 'undefined') return;
+    event.preventDefault();
+    finish();
+    import('./replays.js').then(m => m.open(link)).catch(() => { location.href = link.href; });
+  });
   if (matchMedia('(prefers-reduced-motion: reduce)').matches) return;
   new IntersectionObserver(([entry], watch) => {
     if (!entry.isIntersecting) return;
