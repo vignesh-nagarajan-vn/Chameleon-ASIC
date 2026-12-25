@@ -1,0 +1,19 @@
+; The console side of an NES gamepad (public draw #21). Engine pin 0 is LATCH,
+; pin 1 is CLK (idle high), input 2 is DATA. One tick = 1 us: DIV 15.0.
+; Any host word asks once. The reply has 8 bits, the A button highest, 0 =
+; pressed. Config: IN_BASE 2, IN_RIGHT 0.
+.program nes_console
+    set pins, 3, 2
+    set pindirs, 3, 3
+.wrap_target
+    pull block
+    set pins, 1, 1 [11]        ; latch: 12 us
+    set pins, 1, 0 [5]
+    set x, 7
+bit:
+    set pins, 2, 0             ; the console takes DATA while CLK is low
+    in pins, 1 [4]
+    set pins, 2, 2 [4]         ; the gamepad shifts at this edge
+    jmp x--, bit
+    push block
+.wrap

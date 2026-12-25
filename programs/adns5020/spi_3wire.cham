@@ -1,0 +1,35 @@
+; SPI controller with one data line for both directions (public draw #22),
+; mode 3, highest bit first. Engine pins: 0 SCK, 1 SDIO, 2 CS_N.
+; One tick = 1/4 bit. Host word: bits 31:24 written bits minus 1, 23:16 read
+; bits (0 for none), then up to 16 bits to write from bit 15 down.
+; Reply only if bits were read. The controller waits 32 ticks between write and
+; read, so that the device can turn the line around.
+; Config: OUT_RIGHT 0, PULL_BITS 32, OUT_BASE 1, IN_BASE 1, IN_RIGHT 0.
+.program spi_3wire
+    set pins, 7, 7
+    set pindirs, 7, 7
+.wrap_target
+    pull block
+    out x, 8
+    out y, 8
+    set pins, 4, 0 [1]
+write:
+    set pins, 1, 0
+    out pins, 1
+    set pins, 1, 1
+    jmp x--, write
+    jmp !y, done
+    set pindirs, 2, 0 [31]
+    sub y, 1
+    mov isr, null
+read:
+    set pins, 1, 0 [1]
+    set pins, 1, 1
+    in pins, 1
+    jmp y--, read
+    push block
+done:
+    nop [1]
+    set pins, 4, 4 [1]
+    set pindirs, 2, 2 [3]
+.wrap

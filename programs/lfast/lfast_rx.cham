@@ -1,0 +1,46 @@
+; LFAST receiver (NXP), public draw #17, 5 Mbit/s mode. Lane 1 finds the
+; sync pattern 0xA84B and the bit clock. The payload goes to `ring`, one byte
+; per word, 128 words. At the end of a frame the host gets one word:
+; bits 7:0 the header, bit 8 the sleep bit, 31:16 the next free ring word.
+; Config: IN_RIGHT 1. Lane 1: LDIV 12.0, sync pattern 0xA84B, IDLE_BITS 20.
+.program lfast_rx
+    lane sel 1
+    lane mode 0b100000010      ; rx_en, sync
+    set y, 0
+frame:
+    lane rx arm
+    in lane, 8                 ; waits for a frame
+    mov isr, ::isr             ; the first bit is the highest
+    st isr, [header]
+    mov x, isr
+    shr x, 5
+    ld x, [x + sizes]          ; bytes minus 1
+byte:
+    mov isr, null
+    in lane, 8
+    mov isr, ::isr
+    st isr, [y + ring]
+    add y, 1
+    and y, 127
+    jmp x--, byte
+    mov isr, null
+    ld x, [header]
+    in x, 8
+    in lane, 1                 ; the sleep bit
+    in null, 7
+    in y, 16
+    push block
+    jmp frame
+header:
+    .word 0
+sizes:
+    .word 0
+    .word 3
+    .word 7
+    .word 11
+    .word 15
+    .word 31
+    .word 63
+    .word 35
+ring:
+    .word 0
