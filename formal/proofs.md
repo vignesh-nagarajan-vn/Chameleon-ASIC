@@ -6,7 +6,7 @@ Every command runs from the repository root and ends with exit code 0 only if ev
 
 ## Every Proof
 
-All searches end when no new state is left. None has a depth limit.
+The searches end when no new state is left, and the lane proofs use induction. None has a depth limit.
 
 | Proof | Command | Time | Assumes |
 |---|---|---|---|
@@ -24,7 +24,7 @@ All searches end when no new state is left. None has a depth limit.
 | **`uart_break` sends every byte once**, in order, and the ring never overflows | `python3 formal/serial/ring.py` | 40 s | At most 16 bytes after "stop". The slot code comes from `serialbreak.py` |
 | The same, with 60 random runs of the golden model | `... ring.py --long` | 8 min | The same |
 | **`usb_break` loses no report**, and an endpoint gets its reports if both are asked in turn | `python3 formal/usb/endpoints.py` | 70 s | Whole packets, no bus reset, reports of one byte. [Full list](usb/README.md#what-is-proved). Only IN requests on endpoint 0 |
-| The same with SETUP or OUT requests | `... endpoints.py --long` | being measured, 13 GB | The same. Not SETUP and OUT together |
+| The same with SETUP or OUT requests | `... endpoints.py --long` | 25 min, 15 GB machine | The same. Not SETUP and OUT together |
 | **The lane:** round trip of NRZ, NRZI, both Manchester codes and stuffing, and the CRC against its definition, for streams of any length. 12 tasks | `cd formal/lane && sby -f stream.sby TASK` | 2 to 26 s each | One command a clock, settings written once, a queue that does not run empty. [Full list](lane/README.md) |
 
 The lane proofs need SymbiYosys and `formal/build/lane.v`, which `scripts/formal.sh` writes. That script and `scripts/check.sh` run them with the other formal tasks. All 37 tasks of the file took 7 minutes on 4 cores. The others need Python, `g++` and `z3-solver`. The [proofs](../.github/workflows/proofs.yaml) workflow runs them, and these tests:
@@ -61,7 +61,7 @@ The pages on the left now say what the proof says, and the GDB bridge refuses th
 
 ## Not Done
 
-- **The fault in `usb_break` is not fixed.** [candidate.patch](usb/candidate.patch) passes the proof and `faults.py`. The chip tests and the lockstep have not run with it.
+- **The fault in `usb_break` is not fixed.** [candidate.patch](usb/candidate.patch) passes the proof, `faults.py`, the chip tests of this program and its lockstep. The Linux demo has not run with it.
 - **`usb_break` with SETUP and OUT requests in one run** needs more than 15 GB. Damaged packets, bus resets, the data toggle and long reports are not in the model.
 - **`uart_break` at 115,200 baud with moving edges** needs more than 15 GB too.
 - **24 of the 45 older formal tasks are bounded as before.** For the 14 of them on the lane there is now a proof without a bound. The other 10 have none: 9 on the engine, and the exact MISO bits of the host SPI.
