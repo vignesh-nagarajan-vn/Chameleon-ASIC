@@ -7,7 +7,7 @@ python3 formal/timing/lane_rx.py        # USB low speed and CAN, about 15 s
 python3 formal/timing/uart_rx.py        # both UART receivers, about 25 s
 ```
 
-They need Python only. `--long` adds offsets and bit rates and takes several minutes.
+They need Python only. `--long` adds offsets and bit rates. It did not finish in 14 minutes, so nothing here rests on it.
 
 ## What Is Proved
 

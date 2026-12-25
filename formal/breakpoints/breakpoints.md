@@ -14,11 +14,11 @@ The searches have no depth limit. They end when no new state is left.
 
 | Command | Does | Time |
 |---|---|---|
-| `python3 formal/breakpoints/prove.py` | Result 1 in fast mode for two of the eight bits of a byte, the old faults, and the comparison with the golden model | 22 s |
-| `python3 formal/breakpoints/prove.py --long` | Result 1 for all eight bits, in fast mode and with standard-mode devices | still running |
-| `python3 formal/breakpoints/which_byte.py` | Result 2 for each kind of breakpoint | 29 s |
+| `python3 formal/breakpoints/prove.py` | Result 1 in fast mode for two of the eight bits of a byte, the old faults, and the comparison with the golden model | 25 s |
+| `python3 formal/breakpoints/prove.py --long` | Result 1 for all eight bits, in fast mode and with standard-mode devices | 15 min |
+| `python3 formal/breakpoints/which_byte.py` | Result 2 for each kind of breakpoint | 33 s |
 | `python3 formal/breakpoints/which_byte.py --long` | The same with four breakpoints at once, two of each kind | 2.5 min |
-| `python3 -m pytest tools/tests/test_timing_breakpoints.py` | The tests, with all seven old faults | 100 s |
+| `python3 -m pytest tools/tests/test_timing_breakpoints.py` | The tests, with all seven old faults | 90 s |
 
 Times are from a cloud machine with 4 cores. The programs need `g++` and `z3-solver`. The standard-mode searches need about 8 GB of memory and run one at a time.
 
