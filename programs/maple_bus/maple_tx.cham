@@ -34,7 +34,8 @@ words:
     ld osr, [y + frame]
     out null, 24
     call pairs
-    set pins, 1, 1 [3]         ; end: SDCKA twice low while SDCKB is low
+    set pins, 3, 3 [3]         ; end: one more fall of SDCKB, a 1 bit,
+    set pins, 2, 0 [3]         ; then SDCKA twice low while SDCKB is low
     set pins, 1, 0 [3]
     set pins, 1, 1 [3]
     set pins, 1, 0 [3]

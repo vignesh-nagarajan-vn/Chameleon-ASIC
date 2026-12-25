@@ -63,7 +63,10 @@ async def peripheral(b, data, phase=0.195):
         await b.wait(phase / 2)
         b.drive(A, 1)
         await b.wait(0.02)
-    for level in (1, 0, 1, 0, 1):              # high for a full phase, also after a 0
+    await put(A, 1)                            # high for a full phase, also after a 0
+    await put(B, 1)                            # end: a 1 bit on SDCKB's fall, then SDCKA twice low
+    await put(B, 0)
+    for level in (0, 1, 0, 1):
         await put(A, level)
     await put(B, 1)
     b.drive(A, None)
@@ -95,7 +98,7 @@ async def receive(b, rx, where):
     """The bytes of the next frame. `where` has the first ring word of each
     engine."""
     streams = []
-    for engine, head, tail in ((ODD, 1, 2), (EVEN, 4, 0)):
+    for engine, head, tail in ((ODD, 1, 2), (EVEN, 4, 1)):
         info = (await b.get(engine, 1))[0]
         end, free = info >> 5, (info & 31) + 1
         words = await b.spi.read(rx[engine].labels['ring'] + where[engine], end - where[engine])
