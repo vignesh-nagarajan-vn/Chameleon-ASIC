@@ -1,0 +1,10 @@
+; Parallel synchronous bus, 8 data lines (public draw #8). Engine pins 0 to 7
+; are D0 to D7. The clock comes from parallel_clock on another engine, after
+; flag 0. Host word: 4 bytes, the first in bits 7:0. One item = 8 ticks.
+; Config: OUT_RIGHT 1, PULL_BITS 32, AUTOPULL 1.
+.program parallel_tx
+    set pindirs, 0xFF, 0xFF
+.wrap_target
+    out pins, 8
+    evt sig 1 [6]
+.wrap

@@ -1,0 +1,80 @@
+; Maple bus sender (SEGA Dreamcast), public draw #6. 2 Mbit/s.
+; Engine pin 0 is SDCKA, engine pin 1 is SDCKB. The lines have pull-ups and
+; are driven only during a frame. DIV 1.0, 15 ticks per 2 bits.
+; This program must be loaded at address 0: OUT pc jumps with 2 data bits.
+; The entry point is `start`. The frame is in memory at `frame`: words sent
+; highest bit first, then one word with the check byte in bits 7:0.
+; Host word: number of words without the check byte, minus 1.
+; Config: OUT_RIGHT 0, PULL_BITS 16.
+.program maple_tx
+    jmp bits00
+    jmp bits01
+    jmp bits10
+    jmp bits11
+start:
+    set pins, 3, 3
+    pull block
+    out x, 16
+    set y, 0
+    set pindirs, 3, 3 [7]
+    set pins, 1, 0 [3]         ; start: SDCKA low, SDCKB four times low
+    set pins, 2, 0 [3]
+    set pins, 2, 2 [3]
+    set pins, 2, 0 [3]
+    set pins, 2, 2 [3]
+    set pins, 2, 0 [3]
+    set pins, 2, 2 [3]
+    set pins, 2, 0 [3]
+    set pins, 2, 2 [3]
+    set pins, 1, 1 [3]
+words:
+    ld osr, [y++ + frame]
+    call pairs
+    jmp x--, words
+    ld osr, [y + frame]
+    out null, 24
+    call pairs
+    set pins, 1, 1 [3]         ; end: SDCKA twice low while SDCKB is low
+    set pins, 1, 0 [3]
+    set pins, 1, 1 [3]
+    set pins, 1, 0 [3]
+    set pins, 1, 1 [3]
+    set pins, 2, 2 [3]
+    set pindirs, 3, 0
+    jmp start
+pairs:
+    out pc, 2                  ; the first bit is sent on SDCKB, the second on SDCKA
+bits00:
+    set pins, 3, 1 [1]
+    set pins, 1, 0 [2]         ; SDCKA falls: bit 0
+    set pins, 2, 2 [1]
+    set pins, 1, 0 [1]
+    set pins, 2, 0 [2]         ; SDCKB falls: bit 0
+    jmp !osre, pairs
+    ret
+bits01:
+    set pins, 3, 1 [1]
+    set pins, 1, 0 [2]         ; SDCKA falls: bit 0
+    set pins, 2, 2 [1]
+    set pins, 1, 1 [1]
+    set pins, 2, 0 [2]         ; SDCKB falls: bit 1
+    jmp !osre, pairs
+    ret
+bits10:
+    set pins, 3, 3 [1]
+    set pins, 1, 0 [2]         ; SDCKA falls: bit 1
+    set pins, 2, 2 [1]
+    set pins, 1, 0 [1]
+    set pins, 2, 0 [2]         ; SDCKB falls: bit 0
+    jmp !osre, pairs
+    ret
+bits11:
+    set pins, 3, 3 [1]
+    set pins, 1, 0 [2]         ; SDCKA falls: bit 1
+    set pins, 2, 2 [1]
+    set pins, 1, 1 [1]
+    set pins, 2, 0 [2]         ; SDCKB falls: bit 1
+    jmp !osre, pairs
+    ret
+frame:
+    .word 0

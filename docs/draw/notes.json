@@ -18,5 +18,25 @@
  "seven_segment": {
   "roles": "display driver, reader",
   "source": "no standard; common segment names"
+ },
+ "maple_bus": {
+  "roles": "controller, peripheral",
+  "source": "public notes by M. Comstedt, not opened"
+ },
+ "mcs48": {
+  "roles": "program memory, CPU",
+  "source": "Intel MCS-48 user's manual, not opened"
+ },
+ "parallel": {
+  "roles": "sender, receiver",
+  "source": "no standard"
+ },
+ "jtag_stm32": {
+  "roles": "debugger",
+  "source": "ARM IHI 0031 and ST RM0008, not opened"
+ },
+ "pan1321": {
+  "roles": "host, module",
+  "source": "PAN1321 AT command manual, not opened"
  }
 }
