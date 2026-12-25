@@ -68,7 +68,7 @@ async def chip_ds28ea00_model(dut):
 
 
 @cocotb.test(timeout_time=6, timeout_unit='ms')
-async def chip_ds28ea00_chip(dut):
+async def chip_ds28ea00_chip_and_negative(dut):
     """The chip is the thermometer too. Then the negative controls."""
     b, link = await wire(dut)
     r = rng('chip')

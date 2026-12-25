@@ -60,7 +60,7 @@ def check(samples, want):
 
 
 @cocotb.test(timeout_time=5, timeout_unit='ms')
-async def chip_avr_isp(dut):
+async def chip_avr_isp_and_negative(dut):
     """Programming enable, signature, fuses, erase, one page and read back."""
     b, r = DrawBench(dut, await reset(dut)), rng('avr')
     avr = Avr()

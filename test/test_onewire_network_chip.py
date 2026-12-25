@@ -78,7 +78,7 @@ async def chip_onewire_search_on(dut):
 
 
 @cocotb.test(timeout_time=6, timeout_unit='ms')
-async def chip_onewire_select(dut):
+async def chip_onewire_select_and_negative(dut):
     """Match ROM for each device and a read; the other one stays silent.
     Then a ROM code nobody has, and a wrong bit in the recording."""
     b, link = await wire(dut)

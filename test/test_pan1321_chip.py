@@ -1,6 +1,7 @@
 """AT commands of the Panasonic PAN1321 Bluetooth module through the chip
 pins (public draw #10): uart_tx and uart_rx, first as the host and then as
-the module."""
+the module.
+Both roles use UartLink: the programs uart_tx and uart_rx."""
 
 import cocotb
 
@@ -51,7 +52,7 @@ async def chip_pan1321_host(dut):
 
 
 @cocotb.test(timeout_time=8, timeout_unit='ms')
-async def chip_pan1321_module(dut):
+async def chip_pan1321_module_and_negative(dut):
     """The chip answers, with a data transfer and an error code. Then the
     negative controls."""
     b = DrawBench(dut, await reset(dut))

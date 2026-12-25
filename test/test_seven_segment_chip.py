@@ -26,7 +26,7 @@ def check(samples, rate, want):
 
 
 @cocotb.test(timeout_time=5, timeout_unit='ms')
-async def chip_seven_segment(dut):
+async def chip_seven_segment_and_negative(dut):
     """All 16 characters on 4 digits, 1 ms each, and the digit selects."""
     b, r = DrawBench(dut, await reset(dut), scale=12), rng('display')
     show = await b.load(1, 'seven_segment/seven_segment.cham', 1.0,

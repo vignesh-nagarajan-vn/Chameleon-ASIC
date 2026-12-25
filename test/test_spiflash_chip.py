@@ -85,7 +85,7 @@ def said(kind, address=0, data=()):
 
 
 @cocotb.test(timeout_time=5, timeout_unit='ms')
-async def chip_spiflash_controller(dut):
+async def chip_spiflash_controller_and_negative(dut):
     """Identification, erase, page program over the page end, status polling
     and read back, at 1 MHz."""
     b, r = DrawBench(dut, await reset(dut)), rng('controller')

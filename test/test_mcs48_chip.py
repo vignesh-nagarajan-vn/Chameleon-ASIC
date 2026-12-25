@@ -22,7 +22,7 @@ def check(samples, fetches):
 
 
 @cocotb.test(timeout_time=5, timeout_unit='ms')
-async def chip_mcs48_rom(dut):
+async def chip_mcs48_rom_and_negative(dut):
     """1 KB of the chip's memory as program memory."""
     b, r = DrawBench(dut, await reset(dut)), rng('rom')
     ale, psen, high = ui(0), ui(1), (ui(2), ui(3), ui(4))
@@ -77,7 +77,7 @@ async def chip_mcs48_rom(dut):
 
 
 @cocotb.test(timeout_time=5, timeout_unit='ms')
-async def chip_mcs48_cpu(dut):
+async def chip_mcs48_cpu_and_negative(dut):
     """The chip reads bytes of a bench memory with 500 ns of access time."""
     b, r = DrawBench(dut, await reset(dut)), rng('cpu')
     ale, psen, high = out(0), out(1), tuple(out(k) for k in range(2, 6))

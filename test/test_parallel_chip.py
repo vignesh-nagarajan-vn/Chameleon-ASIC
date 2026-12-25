@@ -23,7 +23,7 @@ def check(samples, data, endian='little'):
 
 
 @cocotb.test(timeout_time=5, timeout_unit='ms')
-async def chip_parallel_send(dut):
+async def chip_parallel_send_and_negative(dut):
     """Bursts of 4 items at 1.875 million items per second."""
     b, r = DrawBench(dut, await reset(dut)), rng('send')
     clk = out(0)

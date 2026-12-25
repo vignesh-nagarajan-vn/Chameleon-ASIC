@@ -69,7 +69,7 @@ def check(samples, want):
 
 
 @cocotb.test(timeout_time=5, timeout_unit='ms')
-async def chip_enc28j60(dut):
+async def chip_enc28j60_and_negative(dut):
     """Reset, buffer write and read back, bank switch with bit field commands
     and a MAC register."""
     b, r = DrawBench(dut, await reset(dut)), rng('enc28j60')

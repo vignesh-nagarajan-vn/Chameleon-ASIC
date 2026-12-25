@@ -97,7 +97,7 @@ def check(samples, want):
 
 
 @cocotb.test(timeout_time=5, timeout_unit='ms')
-async def chip_jtag_stm32(dut):
+async def chip_jtag_stm32_and_negative(dut):
     """IDCODE, power up the debug port, write two words to SRAM and read them
     back, as a debugger does."""
     b, r = DrawBench(dut, await reset(dut)), rng('stm32')

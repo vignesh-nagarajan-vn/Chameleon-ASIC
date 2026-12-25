@@ -19,7 +19,7 @@ def check(samples, colors):
 
 
 @cocotb.test(timeout_time=5, timeout_unit='ms')
-async def chip_rgb_led_string(dut):
+async def chip_rgb_led_string_and_negative(dut):
     """Two frames for three LEDs. The decoder sees both ends of the first."""
     b, r = DrawBench(dut, await reset(dut)), rng('string')
     link = await SpiLink(b).open(0.5)

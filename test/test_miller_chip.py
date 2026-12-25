@@ -73,7 +73,7 @@ async def receiver(b, pin):
 
 
 @cocotb.test(timeout_time=5, timeout_unit='ms')
-async def chip_miller_reader(dut):
+async def chip_miller_reader_and_negative(dut):
     b, r = DrawBench(dut, await reset(dut)), rng('reader')
     await b.load(1, 'miller/miller_tx.cham', BIT / 16, outs=(TX,), autopull=True)
     await b.start(1)

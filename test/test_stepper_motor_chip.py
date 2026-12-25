@@ -43,7 +43,7 @@ async def counter(b, step, direction):
 
 
 @cocotb.test(timeout_time=5, timeout_unit='ms')
-async def chip_stepper_drive(dut):
+async def chip_stepper_drive_and_negative(dut):
     b, r = DrawBench(dut, await reset(dut)), rng('drive')
     up, down = [60, 50, 42, 36, 32], [38, 47, 58]
     plan = [(1, r.randrange(1, 4), p) for p in up] + [(1, r.randrange(6, 12), 30)]
