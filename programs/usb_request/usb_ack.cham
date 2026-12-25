@@ -1,0 +1,22 @@
+; The ACK of a USB low-speed host (public draw #35). A device waits 16 bit times
+; (10.7 us) for it, and the host software needs longer. Flag 0 comes from
+; usb_host_rx after a data packet with a right CRC16.
+; Lane 0 has the mode that usb_ls_packets gave it (0xB5).
+; Host word: 0xD280 (SYNC and PID ACK) before each IN token.
+; Config: OUT_RIGHT 1. DIV 1.0.
+.program usb_ack
+    lane sel 0
+.wrap_target
+    pull block
+    evt clr 1                  ; from an older packet
+    wait 1 flag 0 consume
+    nop [31]                   ; the end of the packet: 2 bits of SE0, then at
+    nop [9]                    ; least 2 bits of J (one bit is 10 ticks)
+    out lane, 16
+    mov osr, null
+    lane line se0
+    out lane, 2
+    lane line idle
+    out lane, 1
+    lane line normal
+.wrap
