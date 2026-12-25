@@ -818,6 +818,20 @@ def test_r18_host_access_judged_at_start_of_clock():
     assert m.host_pop(0) == 7
 
 
+def test_v54_consume_writes_at_a_timeout():
+    # The wait times out while the host clears the flag: the set wins.
+    kept = 0
+    for clock in range(30):
+        m, eng = make('wait 0 flag 0 consume timeout\nhalt\n')
+        m.flags = 1
+        for _ in range(30):
+            if m.cycle == clock:
+                m.host_write_flags(0, 1)
+            m.step()
+        kept += eng.t and m.flags & 1
+    assert kept == 1
+
+
 def test_r19_consume_counts_as_engine_set():
     # `wait 0 flag 0 consume` completes in clock 4 and writes flag 0 to 1;
     # a host clear in the same clock loses.

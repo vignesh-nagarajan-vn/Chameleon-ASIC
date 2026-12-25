@@ -1563,6 +1563,32 @@ async def lockstep_wait_flag_consume(dut):
 
 
 @cocotb.test()
+async def lockstep_consume_at_timeout(dut):
+    '''A timed `wait flag consume` that times out, with a host write to the
+    flag in each clock around it (V-54): a set wins over a clear.'''
+    start_clock(dut)
+    h = Harness(dut, 'consume at a timeout')
+    await h.reset()
+    seen = set()
+    for pol in (0, 1):
+        p = asm.assemble_one('.program w\n    set x, 2\n    mov tmo, x\n'
+                             '    wait %d flag 0 consume timeout\n    halt\n' % pol)
+        await h.load(p.words, p.base)
+        cfg = model.EngineConfig()
+        cfg.apply_program(p)
+        await h.configure(0, cfg)
+        for at in range(32):
+            await h.cycle(hflags=(0, 1) if pol else (1, 0))
+            await h.cycle(cmds={0: 'start'})
+            for i in range(40):
+                write = (1, 0) if pol else (0, 1)
+                await h.cycle(hflags=write if i == at else None)
+            seen.add((pol, h.m.engines[0].t, h.m.flags & 1))
+    assert {(0, 1, 0), (0, 1, 1), (0, 0, 1)} <= seen, seen
+    dut._log.info('consume at a timeout: 64 cases clean')
+
+
+@cocotb.test()
 async def lockstep_nested_call(dut):
     '''Two nested CALLs with different return addresses, then two RETs:
     each RET returns after its own CALL (kills mutant 34). Every engine

@@ -230,7 +230,7 @@ Each demo has a bridge between the simulated pins and the outside program, and t
 
 ## 5. Agents That Check Each Other
 
-One agent wrote the RTL. A second wrote the assembler, the golden model and the comparison from the specification, without reading the RTL. When the two disagree, neither side is quietly patched. The disagreement becomes a numbered ruling in [ai-log.md](ai-log.md), and the losing side changes. There are 53. Most were gaps in the text, and there the model often took the behavior measured on the RTL, so the comparison proves less in those places. Twice the RTL was wrong and was fixed.
+One agent wrote the RTL. A second wrote the assembler, the golden model and the comparison from the specification, without reading the RTL. When the two disagree, neither side is quietly patched. The disagreement becomes a numbered ruling in [ai-log.md](ai-log.md), and the losing side changes. There are 54. Most were gaps in the text, and there the model often took the behavior measured on the RTL, so the comparison proves less in those places. Twice the RTL was wrong and was fixed.
 
 Each kind of check caught something that the others had let through.
 
@@ -299,7 +299,7 @@ I designed Chameleon and directed its construction. AI coding agents, mostly Cla
 
 Three things worked: writing the specification first, keeping the verification agent away from the RTL, and reducing every decision to one question with a recommendation.
 
-Two did not. The first schedule assumed that the layout would be quick, and it did not route. The random comparison ran too short for too long: the same test, run for longer, found four more errors in the model. A nightly job now runs it with new seeds.
+Two did not. The first schedule assumed that the layout would be quick, and it did not route. The random comparison ran too short for too long: the same test, run for longer, found four more errors in the model. A nightly job now runs it with new seeds. As late as December 25, two of eight new seeds found one more.
 
 Each subsystem has a plain-language [explainer](explainers/), which I used to check my own understanding.
 
