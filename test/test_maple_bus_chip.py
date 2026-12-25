@@ -63,7 +63,7 @@ async def peripheral(b, data, phase=0.195):
         await b.wait(phase / 2)
         b.drive(A, 1)
         await b.wait(0.02)
-    for level in (0, 1, 0, 1):
+    for level in (1, 0, 1, 0, 1):              # high for a full phase, also after a 0
         await put(A, level)
     await put(B, 1)
     b.drive(A, None)

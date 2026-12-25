@@ -23,8 +23,10 @@ def check(samples, data, preamble):
         [(SIGROK_ID, {'preamble': preamble})], samples, RATE, {'data': 0}), preamble))
     want = ''.join(map(str, data))
     # Its first pulse is not a bit with the 1010 preamble, and a last 0 has no
-    # edge that ends it.
-    assert len(got) >= len(want) - 2 and got.strip('E') in want and len(got) > 20, (got, want)
+    # edge that ends it. After a last 1, 0 it may print one bit of the pause.
+    got = got.strip('E')
+    whole = got in want or want.endswith(got[:-1])
+    assert len(got) >= len(want) - 2 and whole and len(got) > 20, (got, want)
 
 
 @cocotb.test(timeout_time=8, timeout_unit='ms')

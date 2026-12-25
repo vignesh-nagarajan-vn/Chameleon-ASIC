@@ -45,8 +45,11 @@ def expected(messages):
 
 
 def check(samples, messages):
-    ann = stack([('uart', uart_options(BAUD)), (SIGROK_ID, {})], samples, 4e6,
-                {'tx': 0, 'rx': 1})
+    try:
+        ann = stack([('uart', uart_options(BAUD)), (SIGROK_ID, {})], samples, 4e6,
+                    {'tx': 0, 'rx': 1})
+    except ValueError as error:                # the decoder stops at a character that is no digit
+        raise AssertionError(str(error)) from None
     got, word_echo = [], False
     assert not named(SIGROK_ID, ann, 'warning'), named(SIGROK_ID, ann, 'warning')
     for kind, text in named(SIGROK_ID, ann):
