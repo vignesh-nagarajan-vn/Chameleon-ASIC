@@ -8,7 +8,7 @@
 #include <string>
 #include "bits.hpp"
 
-struct Config { int side_count = 0, out_base = 3, in_base = 1; };
+struct Config { int side_count = 0, out_base = 3, in_base = 1; bool out_right = false; };
 
 // A program in memory. `slot_of` is the place of a data word in the state, or -1.
 struct Program {
@@ -21,6 +21,7 @@ struct Program {
   Config cfg;
   // For order.py: the symbol of each data instruction, and of the slots as a whole.
   uint8_t note[1024] = {}, slots_symbol = 0;
+  int ring_at = -1;                   // a buffer whose words are not followed: see formal/serial
   int slots_from = 0, slots_to = 0;   // where the code of the slots is, if it runs
   bool exact = false;                 // keep every bit: for the comparison with the model
   Program() { memset(slot_of, -1, sizeof slot_of); }
@@ -37,7 +38,8 @@ struct Engine {
   uint8_t before;                     // the pins at the last slot
   uint8_t flags;                      // event flags
   uint8_t irq;
-  uint8_t pad[2];
+  uint8_t place;                      // 1 + the place of the buffer that this slot reads
+  uint8_t pad;
 };
 
 struct Machine {
@@ -177,9 +179,9 @@ struct Machine {
         else (dst == 2 ? e.x : e.y) = word(w & 0xFFFF);
         break;
       }
-      case 6: {                                 // out, to the left
-        Word b = e.osr >> (32 - n);
-        e.osr = e.osr << n;
+      case 6: {                                 // out, to the left unless configured
+        Word b = p.cfg.out_right ? low(e.osr, n) : e.osr >> (32 - n);
+        e.osr = p.cfg.out_right ? e.osr >> n : e.osr << n;
         int dst = w >> 15 & 7;
         if (dst == 0) pins(e.out, p.cfg.out_base, b, n > 8 ? 8 : n, ch);
         else if (dst == 1) pins(e.oe, p.cfg.out_base, b, n > 8 ? 8 : n, ch);
@@ -226,6 +228,11 @@ struct Machine {
         int reg = w >> 15 & 7, base = w >> 13 & 3;
         if (!e.busy) {
           e.busy = 1;
+          if (base && op == 13 && addr == p.ring_at) {
+            e.place = uint8_t(number(base == 1 ? e.x : e.y) + 1);
+            e.loaded = unknown(0xFF);
+            return false;
+          }
           int a = (base == 0 ? addr : number(base == 1 ? e.x : e.y) + addr) & 1023;
           if (op == 13) e.loaded = fetch(e, a);
           else store(e, a, reg == 0 ? e.x : reg == 1 ? e.y : reg == 2 ? (e.y << 16) | e.x
