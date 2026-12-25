@@ -1,0 +1,14 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 800 450" font-family="Arial, sans-serif">
+<title>Chameleon on the wire and on the debug port</title>
+<rect width="800" height="450" fill="white"/>
+<text x="400" y="70" text-anchor="middle" fill="#172d46" font-size="30" font-weight="bold">A breakpoint on the wire</text>
+<path d="M230 220H570" stroke="#172d46" stroke-width="3" fill="none"/>
+<rect x="30" y="170" width="200" height="100" rx="6" fill="#eef3f8" stroke="#255aa1" stroke-width="2"/><text x="130.0" y="216.0" text-anchor="middle" fill="#255aa1" font-size="20" font-weight="bold">Thermostat</text><text x="130.0" y="242.0" text-anchor="middle" fill="#46596d" font-size="15" font-weight="normal">halted</text>
+<rect x="570" y="170" width="200" height="100" rx="6" fill="#eef3f8" stroke="#007666" stroke-width="2"/><text x="670.0" y="216.0" text-anchor="middle" fill="#007666" font-size="20" font-weight="bold">Memory chip</text><text x="670.0" y="242.0" text-anchor="middle" fill="#46596d" font-size="15" font-weight="normal">waiting</text>
+<rect x="300" y="170" width="200" height="100" rx="6" fill="white" stroke="#172d46" stroke-width="3"/>
+<text x="400" y="200" text-anchor="middle" fill="#172d46" font-size="20" font-weight="bold">Chameleon</text>
+<rect x="373" y="218" width="54" height="40" rx="5" fill="#a04b11"/><text x="400" y="246" text-anchor="middle" fill="white" font-size="23" font-weight="bold">21</text>
+<path d="M400 270V322H130V270" stroke="#46596d" stroke-width="2" fill="none"/>
+<text x="265" y="345" text-anchor="middle" fill="#46596d" font-size="16" font-weight="normal">debug port of the processor</text>
+<text x="400" y="410" text-anchor="middle" fill="#a04b11" font-size="24" font-weight="bold">The byte waits. The program cannot move on.</text>
+</svg>

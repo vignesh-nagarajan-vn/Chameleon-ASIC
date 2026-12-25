@@ -6,7 +6,7 @@ For an agent session that starts with no memory of this project. Written 2026-12
 
 **The sealed list is built and scored: 37 of 37 pass** at RTL and gate level ([prereg.md](prereg.md) section 6). None failed, none is unfinished. The parallel workers have stopped.
 
-**The demos to lead with** came after this page was first written: breakpoints on live wires, in [demos/breakpoints](../demos/breakpoints/README.md), [demos/serial-break](../demos/serial-break/README.md) and [demos/usb-break](../demos/usb-break/README.md) (D-44 to D-48), and since 2026-12-25 [demos/wire-to-code](../demos/wire-to-code/README.md), from a byte on the bus to the line of C that wrote it (D-52). The thermostat of `demos/wire-to-code` opens the README, write-up, website and form, and the run with QEMU's monitor follows as the first proof (D-53). The video script still opens with the monitor. [TODO.md](TODO.md) has the open work around them.
+**The demos to lead with** came after this page was first written: breakpoints on live wires, in [demos/breakpoints](../demos/breakpoints/README.md), [demos/serial-break](../demos/serial-break/README.md) and [demos/usb-break](../demos/usb-break/README.md) (D-44 to D-48), and since 2026-12-25 [demos/wire-to-code](../demos/wire-to-code/README.md), from a byte on the bus to the line of C that wrote it (D-52). The thermostat of `demos/wire-to-code` opens the README, write-up, website and form, and the run with QEMU's monitor follows as the first proof (D-53). The video script does the same. [TODO.md](TODO.md) has the open work around them.
 
 - **Hardware: finished and frozen.** Tag `rtl-freeze-2` on `4f2eff7`. `git diff rtl-freeze-2 -- hw src` must stay empty. Layout, timing, precheck, gate level, equivalence and IR drop are done ([evidence.md](evidence.md)).
 - **Firmware, model, proofs, demos, write-up, README, playground: done**, apart from what is listed below.
@@ -58,7 +58,7 @@ The breakpoint demo with the USB keyboard (`demos/usb-break`) can fail on a busy
 ### 4. The owner's part
 
 - Read the write-up.
-- Record the voice for the video ([SCRIPT.md](../demos/video/SCRIPT.md)). Section 6 has the count.
+- Record the voice for the video ([SCRIPT.md](../demos/video/SCRIPT.md)). Section 4 has the count.
 - Submit through the form, from [submission-form.md](submission-form.md).
 
 ### 5. Before submitting

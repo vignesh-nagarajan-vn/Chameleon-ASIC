@@ -1,0 +1,11 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 800 450" font-family="Arial, sans-serif">
+<title>A thermostat reads a limit of 21 instead of 80</title>
+<rect width="800" height="450" fill="white"/>
+<text x="400" y="70" text-anchor="middle" fill="#172d46" font-size="30" font-weight="bold">The alarm should go off at 80 degrees.</text>
+<path d="M250 220H550" stroke="#172d46" stroke-width="3" fill="none"/>
+<rect x="50" y="170" width="200" height="100" rx="6" fill="#eef3f8" stroke="#255aa1" stroke-width="2"/><text x="150.0" y="216.0" text-anchor="middle" fill="#255aa1" font-size="20" font-weight="bold">Thermostat</text><text x="150.0" y="242.0" text-anchor="middle" fill="#46596d" font-size="15" font-weight="normal">a program in C</text>
+<rect x="550" y="170" width="200" height="100" rx="6" fill="#eef3f8" stroke="#007666" stroke-width="2"/><text x="650.0" y="216.0" text-anchor="middle" fill="#007666" font-size="20" font-weight="bold">Memory chip</text><text x="650.0" y="242.0" text-anchor="middle" fill="#46596d" font-size="15" font-weight="normal">keeps the limit</text>
+<rect x="373" y="200" width="54" height="40" rx="5" fill="#a04b11"/><text x="400" y="228" text-anchor="middle" fill="white" font-size="23" font-weight="bold">21</text>
+<text x="400" y="268" text-anchor="middle" fill="#a04b11" font-size="16" font-weight="normal">the limit it reads</text>
+<text x="400" y="370" text-anchor="middle" fill="#a04b11" font-size="30" font-weight="bold">Which line of code wrote the 21?</text>
+</svg>
