@@ -57,7 +57,7 @@ Every protocol has a group in [pool.txt](pool.txt), fixed before the draw. The g
 
 ## 5. Scoring
 
-- The workflow `draw` runs the tests of a protocol at both levels. [draw_score.py](../../scripts/draw_score.py) reads the results from GitHub and writes the table. Nobody types a result. [notes.json](notes.json) holds only the roles, the reasons for a failure and the factor of a reduced rate.
+- The workflow `draw` runs the tests of a protocol at both levels. [draw_score.py](../../scripts/draw_score.py) reads the results from GitHub and writes the table. Nobody types a result. [notes.json](notes.json) holds only the roles, the documents, the reasons for a failure and the factor of a reduced rate.
 - **The first scored run is kept.** It is the first finished run of the workflow `draw` that has a result for the protocol at both levels. The table shows it next to the present result, also if the protocol is fixed later. Tests that the author runs before that, on their own machine, are not recorded.
 - A result counts only while the test, the program and the shared bench are the ones it ran on. After a change the protocol is unfinished until it has run again.
 - Protocols are attempted strictly in drawn order. One that takes more than about 20 minutes is recorded as unfinished and the next one is started.

@@ -53,10 +53,17 @@ COCOTB_TEST_MODULES = test,test_uart_rx_chip,test_spi_controller_chip,test_spi_t
 # at RTL with the others. At gate level they run in blind.yaml, one job per
 # module, because the gds workflow runs its tests in series and has 6 hours.
 BLIND_TEST_MODULES = test_sda2506_chip,test_cec_chip,test_qi_chip,test_rc_encode_chip,test_morse_chip,test_em4305_chip,test_microwire_chip,test_onewire_link_chip,test_tlc5620_chip,test_ir_nec_chip,test_i2s_chip,test_mdio_chip,test_dmx512_chip,test_cjtag_chip,test_tdm_audio_chip,test_sdcard_sd_chip,test_caliper_chip,test_modbus_chip,test_lin_chip,test_sdq_chip,test_ir_rc5_chip,test_wiegand_chip,test_am230x_chip,test_swim_chip,test_dcf77_chip,test_t55xx_chip,test_ir_sirc_chip,test_pjdl_chip,test_sle44xx_chip,test_sae_j1850_vpw_chip,test_dsi_chip,test_dali_chip,test_avr_pdi_chip,test_usb_power_delivery_chip,test_ir_rc6_chip,test_aud_chip,test_em4100_chip
+
+# Protocols of the public draw (docs/draw), in drawn order, same format. They
+# run at RTL with the others and at gate level in draw.yaml.
+DRAW_TEST_MODULES = 
 comma := ,
 ifneq ($(GATES),yes)
 ifneq ($(strip $(BLIND_TEST_MODULES)),)
 COCOTB_TEST_MODULES := $(COCOTB_TEST_MODULES)$(comma)$(strip $(BLIND_TEST_MODULES))
+endif
+ifneq ($(strip $(DRAW_TEST_MODULES)),)
+COCOTB_TEST_MODULES := $(COCOTB_TEST_MODULES)$(comma)$(strip $(DRAW_TEST_MODULES))
 endif
 else
 # The gds workflow runs its gate-level tests in series, records their waves and
