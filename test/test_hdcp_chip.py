@@ -43,6 +43,7 @@ async def chip_hdcp_source_and_negative(dut):
     status and the certificate message (cut to 6 bytes)."""
     b, r = DrawBench(dut, await reset(dut), od=I2C_PINS), rng('source')
     regs = [r.randrange(256) for _ in range(256)]
+    regs[0x40] = 0x90                                      # Bcaps: HDMI, 400 kHz allowed
     regs[0x41:0x43] = [0x00, 0x10]                         # Bstatus: HDMI mode, no repeater
     regs[0x50] = 0x04
     regs[0x70:0x72] = [6, 0]                               # RxStatus: 6 bytes are ready
@@ -86,6 +87,7 @@ async def chip_hdcp_sink(dut):
     b, r = DrawBench(dut, await reset(dut), od=I2C_PINS), rng('sink')
     link = await I2cTargetLink(b).open(SINK)
     regs = [r.randrange(256) for _ in range(256)]
+    regs[0x40] = 0x90                                      # Bcaps: HDMI, 400 kHz allowed
     sink = Sink(regs)
     sink.answer = [7] + [r.randrange(256) for _ in range(3)]
     message = list(sink.answer)

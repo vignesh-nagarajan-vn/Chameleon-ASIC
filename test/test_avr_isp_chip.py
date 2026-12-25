@@ -14,11 +14,13 @@ SIGNATURE = [0x1E, 0x94, 0x06]
 
 class Avr:
     """Serial programming of the ATmega168 data sheet. The part answers with
-    the byte it got before, and data in the fourth byte. RESET_N is CS_N."""
+    the byte it got before, and data in the fourth byte. RESET_N is CS_N. The
+    low fuse byte is that of a part on its 8 MHz oscillator: SCK must be low
+    and high for more than 2 CPU clocks each."""
 
     def __init__(self):
         self.flash, self.page = {}, {}
-        self.fuses = {(0x50, 0): 0x62, (0x58, 8): 0xDF, (0x50, 8): 0xF9, (0x58, 0): 0xFF}
+        self.fuses = {(0x50, 0): 0xE2, (0x58, 8): 0xDF, (0x50, 8): 0xF9, (0x58, 0): 0xFF}
         self.enabled = False
 
     def __call__(self, got):
@@ -74,7 +76,7 @@ async def chip_avr_isp_and_negative(dut):
     frame += [[0xAC, 0x80, 0, 0]]
     want = [('pe', 'Programming enable'), ('rsb0', 'Vendor code: 0x1e (Atmel)'),
             ('rsb1', 'Part family / memory size: 0x94'), ('rsb2', 'Part number: 0x06'),
-            ('dev', 'Device: Atmel ATmega168'), ('rfb', 'Read fuse bits: 0x62'),
+            ('dev', 'Device: Atmel ATmega168'), ('rfb', 'Read fuse bits: 0xe2'),
             ('rhfb', 'Read fuse high bits: 0xdf'), ('refb', 'Read extended fuse bits: 0xf9'),
             ('rlb', 'Read lock bits: 0xff'), ('ce', 'Chip erase')]
     for a, x, y in low:

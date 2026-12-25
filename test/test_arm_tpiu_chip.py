@@ -12,6 +12,12 @@ SIGROK_ID = 'arm_tpiu'
 SYNC = [0xFF, 0xFF, 0xFF, 0x7F]
 
 
+# The example in the CoreSight Architecture Specification (IHI 0029E), D4.2.
+assert formatter([(3, 0xAA), (3, 0xA6), (3, 0xA7), (3, 0xA8), (0x15, 0x55), (0x15, 0x52),
+                  (0x15, 0x53), (0x15, 0x54), (3, 0xCA), (3, 0xC6), (3, 0xC7), (3, 0xC8)]) == [
+    list(bytes.fromhex('07AAA6A72BA854525254 07CAC6C7C81C'))]
+
+
 def check(samples, items):
     for stream in {s for s, _ in items}:
         ann = named(SIGROK_ID, stack([('uart', uart_options(BAUD)),

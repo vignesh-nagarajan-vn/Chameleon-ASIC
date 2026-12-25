@@ -67,7 +67,7 @@ async def chip_cc1101_and_negative(dut):
         want.append(('status_reg', 'Status = %02X; STATE is %s, %d bytes free in TX FIFO' % (
             status, STATES[state], status & 15)))
         want.extend(lines)
-    freq = [r.randrange(256) for _ in range(3)]
+    freq = [r.randrange(v) for v in (64, 256, 256)]        # FREQ[23:22] are always 0
     packet = [r.randrange(256) for _ in range(r.randrange(50, 53))]
     hexes = ' '.join('%02X' % v for v in freq)
     assert await link.many([[SRES], [0x40 | FREQ2] + freq, [0x3E, 0xC6]]) == [

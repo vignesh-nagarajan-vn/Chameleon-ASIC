@@ -32,7 +32,7 @@ class Expander(I2cRegs):
     def send(self):
         if self.pointer == INPUT:
             level = self.outside & self.regs[DIRECTION] | self.regs[OUTPUT] & ~self.regs[DIRECTION]
-            return (level ^ self.regs[POLARITY]) & 255
+            return (level ^ self.regs[POLARITY] & self.regs[DIRECTION]) & 255
         return self.regs[self.pointer]
 
 
@@ -58,7 +58,7 @@ async def chip_tca6408a_host_and_negative(dut):
         assert all(ack for _, ack in got) and device.regs[register] == value
         want += said(register, value)
     level = (device.outside & values[DIRECTION] | values[OUTPUT] & ~values[DIRECTION]) & 255
-    level ^= values[POLARITY]
+    level ^= values[POLARITY] & values[DIRECTION]       # only inputs are inverted
     got = await link.run(link.write(address, [INPUT], stop=False) + link.read(address, 1))
     assert got[3][0] == level, got
     want += said(INPUT, level)

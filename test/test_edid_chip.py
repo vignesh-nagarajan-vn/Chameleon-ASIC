@@ -15,8 +15,9 @@ DDC = 0x50
 
 
 def block(r):
-    """128 bytes of EDID 1.3 with one mode, 1024 x 768 at 60 Hz, a name and two
-    unused descriptors. VESA E-EDID, section 3."""
+    """128 bytes of EDID 1.3 with one mode, 1024 x 768 at 60 Hz, a name, the
+    range limits (EDID 1.3 asks for both) and an unused descriptor. VESA E-EDID,
+    section 3."""
     maker = [r.randrange(1, 27) for _ in range(3)]
     letters = maker[0] << 10 | maker[1] << 5 | maker[2]
     product, serial = r.randrange(1 << 16), r.randrange(1 << 24)
@@ -31,7 +32,9 @@ def block(r):
     data += [0x64, 0x19, 0x00, 0x40, 0x41, 0x00, 0x26, 0x30, 0x18, 0x88, 0x36, 0x00, 0x2C, 0xE6,
              0x10, 0x00, 0x00, 0x18]
     data += [0, 0, 0, 0xFC, 0] + name
-    data += ([0, 0, 0, 0x10, 0] + [0] * 13) * 2 + [0]
+    # 50 to 75 Hz, 30 to 60 kHz, 80 MHz.
+    data += [0, 0, 0, 0xFD, 0, 50, 75, 30, 60, 8, 0, 10] + [32] * 6
+    data += [0, 0, 0, 0x10, 0] + [0] * 13 + [0]
     data.append(-sum(data) & 0xFF)
     assert len(data) == 128
     want = ['Header pattern', 'Product 0x%04x' % product, 'Serial %d' % serial,

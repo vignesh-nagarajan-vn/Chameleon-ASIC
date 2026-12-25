@@ -12,6 +12,8 @@ START, STOP, CLOCK, DATA = PROBES = ui(0), ui(1), ui(2), ui(3)
 PATTERN = bidir(0), bidir(1), bidir(2), bidir(3)
 CHANNELS = {'start': 0, 'stop': 1, 'clk': 2, 'data': 3}
 LETTERS = '0123456789ACFHPU'
+# The worked example of HP AN 222-2, page 4, figure 2.
+EXAMPLE, EXAMPLE_SIGNATURE = '11111100000111111111', 'H953'
 
 
 def letters(word):
@@ -54,7 +56,7 @@ async def chip_signature_analyser_and_negative(dut):
     await analyser(b, 1, PROBES)
     await b.start(1)
     gates = [[r.randrange(2) for _ in range(n)] for n in (20, 64, r.randrange(100, 180))]
-    gates.append([1] * 16)
+    gates += [[1] * 16, [int(c) for c in EXAMPLE]]
     reader = cocotb.start_soon(b.get(1, len(gates)))
     half = 0.5 / 0.9
 
@@ -72,6 +74,7 @@ async def chip_signature_analyser_and_negative(dut):
             await clock(k < 5, 0, v)
         await clock(0, 1, r.randrange(2))
     want = [signature(g) for g in gates]
+    assert want[-1] == EXAMPLE_SIGNATURE
     got = await reader
     assert [letters(w) for w in got] == want, (got, want)
     samples = b.samples(PROBES, RATE)

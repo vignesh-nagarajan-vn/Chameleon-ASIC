@@ -32,7 +32,8 @@ class Radio:
         if command < 0x40 and n > 1:
             register = command - WRITE
             if register == STATUS:
-                self.regs[STATUS] = [self.regs[STATUS][0] & ~(got[1] & 0x70)]
+                # The RX FIFO is empty now: pipe number 111 (section 9.1).
+                self.regs[STATUS] = [self.regs[STATUS][0] & ~(got[1] & 0x70) | 0x0E]
             else:
                 self.regs[register] = got[1:]
         elif command == R_WID:
@@ -75,15 +76,15 @@ async def chip_nrf24l01_and_negative(dut):
             'Reg STATUS = "40"', 'Payload width = %d' % len(word)]
     got = await link.many([[R_RX] + [NOP] * len(word), [WRITE | STATUS, 0x40], [W_TX] + payload,
                            [NOP]])
-    assert bytes(got[0][1:]) == bytes(word) and got[2][0] == 0 and got[3] == [0], got
+    assert bytes(got[0][1:]) == bytes(word) and got[2][0] == 0x0E and got[3] == [0x0E], got
     assert radio.sent == payload and radio.regs[RF_CH] == [channel]
     want += ['Cmd R_RX_PAYLOAD', 'Reg STATUS = "40"', 'RX payload = "%s"' % bytes(word).decode(),
              'Reg STATUS = "40"', 'Cmd W_REGISTER: STATUS = "40"', 'Cmd W_TX_PAYLOAD',
-             'Reg STATUS = "00"', 'TX payload = "%s"' % bytes(payload).decode(), 'Cmd NOP',
-             'Reg STATUS = "00"']
+             'Reg STATUS = "0E"', 'TX payload = "%s"' % bytes(payload).decode(), 'Cmd NOP',
+             'Reg STATUS = "0E"']
     samples = b.samples(SPI_PINS, RATE)
     check(samples, want)
-    dut._log.info(refused(check, samples, want[:-1] + ['Reg STATUS = "01"']))
+    dut._log.info(refused(check, samples, want[:-1] + ['Reg STATUS = "0F"']))
     ups = [t for t, v in b.edges(SPI_PINS[0], b.begin)[1:] if v]
     # The 4th data bit of the first frame, high in 0x0F after it: turn it over.
     at = ups[11]

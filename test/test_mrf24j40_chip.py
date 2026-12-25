@@ -37,7 +37,10 @@ class Radio:
             return None
         where = got[0] >> 1
         if not got[0] & 1:
-            return self.short[where]
+            value = self.short[where]
+            if where == INTSTAT and len(got) == 1:
+                self.short[INTSTAT] = 0             # a read clears it
+            return value
         if len(got) == 2:
             self.short[where] = got[1]
             if where == TXNCON and got[1] & 1:          # send: header length, length, data
@@ -83,8 +86,9 @@ async def chip_mrf24j40_and_negative(dut):
     got = await link.many([short(INTSTAT), short(TXSTAT)])
     assert [g[1] for g in got] == [1, 0], got
     want += [('sread', 'INTSTAT: 0x1'), ('sread', 'TXSTAT: 0x0')]
+    assert radio.short[INTSTAT] == 0
     heard = [r.randrange(256) for _ in range(r.randrange(5, 9))]
-    heard = [len(heard)] + heard
+    heard = [len(heard)] + heard + [r.randrange(256) for _ in range(2)]     # LQI and RSSI
     radio.long.update({RX_FIFO + k: v for k, v in enumerate(heard)})
     got = await link.many([far(RX_FIFO + k) for k in range(len(heard))] + [short(RXFLUSH, 1)])
     assert [g[2] for g in got[:-1]] == heard, got

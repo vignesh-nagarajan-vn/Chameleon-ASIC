@@ -18,7 +18,7 @@ def scratchpad(celsius, r):
     """Temperature in 1/16 degree, two alarm bytes, configuration (12 bit),
     three reserved bytes, CRC."""
     raw = round(celsius * 16) & 0xFFFF
-    data = [raw & 0xFF, raw >> 8, r.randrange(256), r.randrange(256), 0x7F, 0xFF, 0xFF, 0x10]
+    data = [raw & 0xFF, raw >> 8, r.randrange(256), r.randrange(256), 0x7F, 0xFF, 0x0C, 0x10]
     return data + [crc8(data)]
 
 
