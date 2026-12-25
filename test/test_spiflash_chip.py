@@ -130,7 +130,7 @@ async def chip_spiflash_controller_and_negative(dut):
 @cocotb.test(timeout_time=5, timeout_unit='ms')
 async def chip_spiflash_memory(dut):
     """The chip is the flash: identification, a page program without and with
-    write enable, and reads, at 500 kHz."""
+    write enable, and reads, at 400 kHz."""
     b, r = DrawBench(dut, await reset(dut)), rng('memory')
     sck, mosi, miso, cs = SPI_PINS
     pull_up(b, cs, miso)
@@ -145,10 +145,14 @@ async def chip_spiflash_memory(dut):
     want = []
 
     async def xfer(frame):
-        got = await spi_controller(b, frame, half=1.0, setup=1.0)
+        got = await spi_controller(b, frame, half=1.25, setup=1.25)
         await b.wait(2)
         return got
+    # A late first bit must show: the free line is low before an ID that begins
+    # with 1, and high before a status that begins with 0.
+    b.od.pop(miso)
     assert (await xfer([0x9F, 0, 0, 0]))[1:] == ID
+    pull_up(b, miso)
     want.append(said('rdid'))
     where = 0x12301 + r.randrange(200)
     new = [r.randrange(256) for _ in range(4)]

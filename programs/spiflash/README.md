@@ -14,6 +14,6 @@ chip's own memory.
 Source: Winbond W25Q80DV data sheet, known from general use. Not opened in this
 session.
 
-Limits of the flash role: SCK up to about 700 kHz, because the first data bit must be
+Limits of the flash role: SCK up to 400 kHz, because the first data bit must be
 ready half a clock after the last address bit. No erase, and a page program can also
 set bits. No busy time. Single data line only.

@@ -1,7 +1,7 @@
 ; A 25-series SPI flash of 256 bytes (public draw #13), SPI mode 0.
 ; Commands: 0x9F identification, 0x05 status, 0x06 write enable, 0x03 read,
 ; 0x02 page program. The address has 24 bits, the lowest 8 count.
-; Engine pins: 0 SCK, 1 MOSI, 2 MISO, 3 CS_N. DIV 1.0, SCK up to 700 kHz.
+; Engine pins: 0 SCK, 1 MOSI, 2 MISO, 3 CS_N. DIV 1.0, SCK up to 400 kHz.
 ; `mem` has one byte per word, in bits 7:0. `id` has the three ID bytes.
 ; Config: IN_BASE 1, IN_RIGHT 0, OUT_BASE 2, OUT_RIGHT 0.
 .program spiflash
@@ -12,14 +12,14 @@ idle:
     wait 0 pin 3
     call byte_in
     mov y, isr
-    cmp y, 0x03
-    jmp z, read
-    cmp y, 0x05
+    cmp y, 0x05                ; first the two that answer at once
     jmp z, status
-    cmp y, 0x02
-    jmp z, program
     cmp y, 0x9F
     jmp z, identify
+    cmp y, 0x03
+    jmp z, read
+    cmp y, 0x02
+    jmp z, program
     cmp y, 0x06
     jmp !z, idle
     set y, 2
@@ -46,13 +46,14 @@ status:
     jmp status
 
 identify:
-    set y, 0
-identify_next:
-    ld osr, [y++ + id]
+    ld osr, [id]
     call byte_out
     jmp pin 3, idle
-    cmp y, 3
-    jmp !z, identify_next
+    ld osr, [id1]
+    call byte_out
+    jmp pin 3, idle
+    ld osr, [id2]
+    call byte_out
     jmp idle
 
 program:
@@ -101,7 +102,9 @@ state:
     .word 0
 id:
     .word 0xEF
+id1:
     .word 0x40
+id2:
     .word 0x14
 mem:
     .word 0
