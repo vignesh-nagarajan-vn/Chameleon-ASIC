@@ -1987,6 +1987,15 @@
     0
    ]
   ],
+  "reverse_checks": [
+   8,
+   0
+  ],
+  "reverse_place": [
+   44,
+   58
+  ],
+  "reverse_sigrok": 44,
   "run": 51636955206,
   "serial_checks": [
    12,
@@ -2615,10 +2624,10 @@
  "test": {
   "date": "2026-12-25",
   "passed": 322,
-  "run": 51694881779,
-  "sha": "ced03eb",
+  "run": 51715198920,
+  "sha": "f33b42e",
   "skipped": 16,
   "tests": 322,
-  "url": "https://github.com/vignesh-nagarajan-vn/Chameleon-ASIC/actions/runs/51694881779"
+  "url": "https://github.com/vignesh-nagarajan-vn/Chameleon-ASIC/actions/runs/51715198920"
  }
 }

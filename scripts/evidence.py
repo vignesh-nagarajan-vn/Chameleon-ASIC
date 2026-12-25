@@ -152,6 +152,13 @@ def fetch():
             'wire_kernel': re.search(r'^linux: Linux ([^\s,]+)', h5, re.M)[1],
             'wire_temps': [int(t) // 1000 for t in re.findall(
                 r'temp1_input = (\d+)', h5)]}
+        if 'reverse.txt' in wires.namelist():
+            text = wires.read('reverse.txt').decode()
+            out['demos'].update({
+                'reverse_checks': [len(re.findall(rf'^{w} ', text, re.M)) for w in ('ok  ', 'FAIL')],
+                'reverse_place': [int(n) for n in re.search(
+                    r'^in the past, byte (\d+) of (\d+)', text, re.M).groups()],
+                'reverse_sigrok': int(re.search(r"^ +byte (\d+) writes '2' there", text, re.M)[1])})
         monitor = artifact(run['id'], 'demo-monitor')
         if monitor:
             text = monitor.read('monitor.txt').decode()
@@ -328,6 +335,17 @@ def rows(ci):
             'RTL in simulation, on ideal wires. This driver waits one second. After a longer stop '
             'it asks again: the change is lost and that read can be wrong, which a second run shows '
             f'({good} of {good + late} checks)'))
+    if demo and 'reverse_checks' in demo:
+        ok, bad = demo['reverse_checks']
+        at, last = demo['reverse_place']
+        judges.append((
+            'GDB goes back to the write that spoiled a value on the bus',
+            f'Linux reads a wrong limit from an EEPROM. `reverse-continue` stops at byte {at} of {last}, '
+            f"and sigrok finds the last write to that register at byte {demo['reverse_sigrok']}. "
+            f'{ok} of {ok + bad} checks pass',
+            seen + '[demos/breakpoints](../demos/breakpoints/README.md#who-wrote-this-value)',
+            'RTL in simulation. The bus controller and the EEPROM are models of this project. The bus '
+            'stands still while GDB walks through the bytes that passed; it does not run backwards'))
     if demo and 'serial_checks' in demo:
         ok, bad = demo['serial_checks']
         judges.append((
