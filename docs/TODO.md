@@ -31,6 +31,7 @@ Still to check:
 
 - [x] **Spike, passed on the RTL on 2026-12-22.** An I2C proxy on the RTL: upstream target, downstream controller, any address. The present target answers one fixed address and sends its ACK by itself; the proxy must hold SCL until the real device has answered. Pass: a write, a read and a repeated START go through unchanged, and one read is frozen, edited and continued.
 - [x] Search the source code of other entries, not only READMEs. On 2026-12-23 a code search over 286 public entries found breakpoints on a chip's own program counter in about ten of them, and GDB over JTAG in one. None stops a bus. The search covers default branches of public repositories only. On 2026-12-24 one entry did stop an I2C sensor read from GDB, with its chip as an end of the bus.
+- [x] Repeated on 2026-12-25 in the READMEs of 384 public entries. One stops its own I2C read from GDB, and several change bytes in flight. None shows the line of code behind a byte on a wire, which is why `demos/wire-to-code` exists (D-52).
 - [ ] Repeat the search just before submission.
 - [x] The limit is written down: SMBus allows a timeout after 25 ms, and some I2C controllers do not support stretching. Measured on Linux's bit-banging driver, which waits one second (`SCENE=patience`). Not measured on real controllers.
 

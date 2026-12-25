@@ -922,6 +922,7 @@ For any Claude Code session working in this repo.
 | D-49 | **The write-up describes the layout of LibreLane 3.1.0.** Tiny Tapeout moved its action from 3.1.0rc1 to 3.1.0, so that version makes the layout that gets submitted. The sources are the same. The old layout stays in [netlist-checks.md](netlist-checks.md) as history | Decided, accepted 2026-12-24 | 2026-12-24 | A judge who opens the submitted layout should find the numbers of the write-up in it. The two layouts differ by one cell and 0.007 ns |
 | D-50 | **The lane details of the spec are final** ([architecture.md](architecture.md) sections 3.1, 4.4 and 4.5, and the lane commands in [isa.md](isa.md)). The RTL agent chose them where the text left points open. They keep their wording and lose the mark "provisional, RTL day 3" | Decided | 2026-12-24 | Owner. The frozen hardware behaves this way, and lockstep and the chip tests run on it. No RTL change |
 | D-51 | **The monitor run opens everything, and the project is told as "a debugger for wires, and no lab to test it in".** The write-up, README, video and form open with `SCENE=monitor`, then `reverse-continue`, then the sealed list. This replaces "the 21-to-91 read stays the opening" in D-44 to D-48; that run is the second example. The reason for having no hardware is said once near the top: a first-year student who could not pay for a lab bench. No boards will be bought (D-33) | Decided | 2026-12-24 | Owner. The monitor run has no bus model of ours, so it is the strongest proof. Another public entry now stops an I2C sensor read from GDB, with its chip as one end of the bus, so the sensor run no longer sets this one apart. The write-up says so, and names older work that holds or changes a bus |
+| D-52 | **The search goes on from the wire into the program: `demos/wire-to-code`.** One Chameleon sits on the I2C bus and on the JTAG port of a microcontroller. It holds the clock line, so the program is still inside the call that moves the byte when the processor halts. GDB shows the line of C that reads a wrong byte and, after `reverse-continue`, the one that wrote it. The monitor run still opens everything (D-51); this is the second thing told, in place of the plain `reverse-continue` run in the form | Provisional | 2026-12-25 | Built because stopping a bus from GDB is no longer ours alone. Reuses `jtag` and `i2c_break` unchanged. Rejected: the same in front of QEMU's own GDB port, which needs no JTAG and would show less of the chip |
 
 ---
 
@@ -943,6 +944,13 @@ What Claude Code cannot do: test real silicon or physical boards, make the judgm
 ---
 
 ## 16. Status
+
+**From the wire to the code, 2026-12-25 (D-52, provisional).** No change to `hw/` or `src/`.
+
+- **New demo, [demos/wire-to-code](../demos/wire-to-code/README.md).** One chip on the I2C bus and on the JTAG port of a Hazard3 microcontroller. GDB goes from a wrong byte on the bus to the line of C that wrote it. Two controls: a repaired program, and a run in which the chip does not hold the bus.
+- **Shared parts.** The device models and the JTAG link of the older demos moved to `demos/breakpoints/devices.h` and `demos/jtag-gdb/link.h`, the RISC-V core to `demos/jtag-gdb/rtl/hazard3_soc.v`.
+- **Pin delays.** [pin-delay.md](pin-delay.md) says what a slow or lopsided input pin costs each receiver, what firmware can still change on the chip, and how to measure it. The search for 10BASE-T now takes a difference between rising and falling edges.
+- **For the owner:** confirm D-52, and the two answers of the form that name the demo.
 
 **A night of proofs and random runs, 2026-12-25.** No change to `hw/` or `src/`.
 

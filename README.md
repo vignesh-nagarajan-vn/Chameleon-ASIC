@@ -48,6 +48,7 @@ Each demo is one command, listed by `python3 scripts/bench.py`. All but the last
 |---|---|
 | [GDB stops an I2C bus](demos/breakpoints/README.md) | The run above. In a second one, a thermometer sends 21 degrees and Linux reads 91 |
 | [GDB runs the bus backwards](demos/breakpoints/README.md#who-wrote-this-value) | A value in an EEPROM is wrong. `reverse-continue` finds the write that did it |
+| [GDB finds the line of code](demos/wire-to-code/README.md) | A byte on the bus of a microcontroller is wrong. The chip holds the bus and halts the processor over JTAG, and GDB shows the line of C that wrote the byte |
 | [GDB stops a serial line](demos/serial-break/README.md) | A laptop types `rm -rf /data`. GDB changes three letters, and the server runs `ls -rl /data` |
 | [GDB stops the Enter key](demos/usb-break/README.md) | A USB keyboard types `rm -rf /data`. GDB turns Enter into Ctrl+C in the cable, and the files survive |
 | [Linux sees a USB keyboard](demos/usb/README.md) | The chip is the keyboard, and Linux reads the line it types |

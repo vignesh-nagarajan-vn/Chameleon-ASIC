@@ -21,7 +21,7 @@ The text is shortened. The session is a script, because this Linux driver gives 
 
 I wrote neither end of this bus. Linux makes every clock edge with its own driver, and the monitor belongs to QEMU's graphics card. GDB is the standard build, without a plugin. Between them sits Chameleon, a chip I designed for this competition, running a 230-word program. Nothing in the hardware was made for this.
 
-GDB can also go back. When a value on the bus is wrong, `reverse-continue` finds the write that did it.
+GDB can also go back. When a value on the bus is wrong, `reverse-continue` finds the write that did it. And when one Chameleon sits on both the bus and the debug port of the processor behind it, GDB goes on to the line of C that sent the byte ([section 1](#which-line-of-code-did-that)).
 
 Chameleon is a protocol emulator. Load a small program and its pins speak UART, I2C, USB, CAN or Ethernet. It is designed in Hardcaml for the Tiny Tapeout IHP SG13CMOS5L 130 nm shuttle, at the largest tile size (8x4) and 60 MHz. The hardware knows no protocol. Four engines run programs. Two lanes do CRC, bit stuffing, line coding and clock recovery from register settings.
 
@@ -92,6 +92,34 @@ in the past, byte 44 of 52: write 0x500020, 50
 
 The controller and the EEPROM are my models again. The bytes before that write are a log of temperatures, which ran one entry too far. Then I go forward again to the read that still waits on the wire and give Linux its 80. The bus itself does not run backwards. It stands still while GDB walks through the record.
 
+### Which line of code did that?
+
+GDB now knows the byte. The next question is which line of the program sent it, and the wire cannot say. But a chip with four engines can do two things at once. In this run one engine sits in the I2C bus of a small RISC-V microcontroller, and another drives the JTAG port of the same microcontroller. Its program makes the bus with two pins and a loop. While the chip holds the clock line, that loop waits. So the processor is still inside the call that moves the byte, however long it takes to halt it:
+
+```text
+(gdb) rwatch *(unsigned char *) 0xc0500020 if *(unsigned char *) 0xc0500020 != 80
+(gdb) continue
+Value = 21 '\025'
+(gdb) backtrace
+#3  i2c_read_register (device=80 'P', reg=32 ' ') at i2c.c:107
+#4  update_alarm () at thermostat.c:37
+#5  main () at thermostat.c:48
+(gdb) watch *(unsigned char *) 0xc0500020
+(gdb) reverse-continue
+Old value = 21 '\025'
+New value = 80 'P'
+(gdb) backtrace
+#3  i2c_write_register (device=80 'P', reg=32 ' ', value=21 '\025') at i2c.c:95
+#4  log_reading () at thermostat.c:30
+#5  main () at thermostat.c:46
+```
+
+(The inner frames and the addresses are left out here.)
+
+The first stack is the live one: the program is about to read a limit of 21. The second is from the past. The chip had stopped at every byte the program wrote, just long enough to copy its registers and its stack over JTAG. The log has room for two entries, and this is the third.
+
+As a control I let the chip release the byte before the halt. The call stack then names a later transfer. The processor core, GDB and OpenOCD are not mine. The program with the bug and the devices are ([demos/wire-to-code](../demos/wire-to-code/README.md)). It works because this program waits for the clock line. With an I2C block and DMA the processor would be elsewhere.
+
 ### On a serial line
 
 A serial line may rest between two bytes for as long as it likes, so a second program puts breakpoints there. A Linux laptop types `rm -rf /data` to a Linux server, and GDB stops the line before the first letter gets out of the chip:
@@ -126,9 +154,9 @@ The idea works where waiting is legal. It cannot stop CAN or Ethernet, which do 
 
 Most of the parts are old. TI's C2000 chips can hold SCL low when a debugger stops their own processor ([SPRU721C](https://www.ti.com/lit/ug/spru721c/spru721c.pdf), the FREE bit). [TPM Genie](https://github.com/nccgroup/TPMGenie) sits on an I2C bus and changes what passes. GDB has long run programs [backwards](https://sourceware.org/gdb/current/onlinedocs/gdb.html/Reverse-Execution.html). Another entry in this competition also stops a live I2C read from GDB. Its chip is one end of that bus.
 
-What Chameleon adds is where the debugger sits. The chip is neither end of the bus. It stops a conversation between two devices that it does not play, and an unmodified GDB can edit it and search its past. I have not found that elsewhere, which does not prove that nobody did it.
+What Chameleon adds is where the debugger sits. The chip is neither end of the bus. It stops a conversation between two devices that it does not play, and an unmodified GDB can edit it and search its past. And because the same chip also speaks JTAG, the search does not end at the wire: it ends at a line of C. Debuggers and logic analyzers have triggered each other for a long time. I have not found one that holds the bus to keep the program inside the right call, or another entry that gets from a byte to its line of code. That does not prove that nobody did it.
 
-All three programs were written after the hardware was frozen. The demos are in [demos/breakpoints](../demos/breakpoints/README.md), [demos/serial-break](../demos/serial-break/README.md) and [demos/usb-break](../demos/usb-break/README.md), [explainer 18](explainers/18-breakpoints-for-wires.md) tells how it works, and [bad wires](bad-wires.md) shows it on slow edges and noise.
+All three breakpoint programs were written after the hardware was frozen. The demos are in [demos/breakpoints](../demos/breakpoints/README.md), [demos/wire-to-code](../demos/wire-to-code/README.md), [demos/serial-break](../demos/serial-break/README.md) and [demos/usb-break](../demos/usb-break/README.md), [explainer 18](explainers/18-breakpoints-for-wires.md) tells how it works, and [bad wires](bad-wires.md) shows it on slow edges and noise.
 
 ## 2. The Architecture
 
@@ -196,6 +224,8 @@ The rest are in [protocols.md](protocols.md). Three came last and were never jud
 An earlier page in this repository said that the chip cannot receive 10BASE-T Ethernet. At 60 MHz it has three clocks for each half bit, and the lane's clock recovery needs four to follow a sender.
 
 A register setting got around it. After a set length of quiet, the next edge restarts a lane's bit timer. With the length at 0, every edge does. Manchester code has an edge in every bit, so the timer never has time to drift. The chip then received 800 of 800 full-length frames from a sender whose clock is 100 ppm off, with every edge moved by 8 ns ([margin report](eth10-rx-margin.md)). Those are samples, so I also asked for a proof. Seen by the chip's clock, the receiver has only 18 states it can reach. A small program visits them all on the reference model, for any data and any frame length. At 100 ppm no bit is lost if every edge stays within 8.328 ns of its place, and 1.7 ps more is too much. The proof also found a mistake in the margin report. It listed settings that had received every frame, and most full-length frames fail there ([timing proofs](../formal/timing/README.md)). The chip does not use those settings.
+
+That budget has to cover the real input pins too, and we know of no measured figure for them in this process. If they pass rising and falling edges 5 ns apart, 5.8 of the 8.3 ns are left, which the same search proves. [Pin delays](pin-delay.md) lists what each receiver can take, and which registers can still be tuned on the finished chip.
 
 The standard asks for 13.5 ns, so this is a working receiver and not a compliant one.
 
