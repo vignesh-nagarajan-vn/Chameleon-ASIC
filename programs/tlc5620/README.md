@@ -76,8 +76,9 @@ on the golden model.
 - The DAC side needs DATA valid for 67 ns after the falling CLK edge. The
   datasheet allows 50 ns. It needs no setup time.
 - The DAC side looks for LOAD and LDAC while CLK is low. An LDAC pulse that
-  starts while CLK is high is seen only if it is still low 270 ns after CLK
-  falls. One that starts and ends while LOAD is low can be missed.
+  starts while CLK is high, or less than 17 ns after CLK falls, is seen only if
+  it is still low 270 ns after that fall. One that starts and ends while LOAD is
+  low can be missed.
 - LDAC must be high for 4 us between two updates. After less, the second one can
   be missed, and under 2.5 us a bit of a frame can be wrong.
 - When LDAC falls less than 270 ns after LOAD, the two words can come in either

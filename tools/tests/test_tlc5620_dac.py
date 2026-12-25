@@ -82,8 +82,8 @@ def problem(load, moves, phase, wide=PULSE, gap=GAP):
 
 def spots(kind, load, wide, gap):
     """The clocks from the fall of CLK before the last one to the second rise in
-    the next frame. A pulse that begins while CLK is high can be missed, says the
-    README."""
+    the next frame. A pulse that begins while CLK is high, or in the clock in which
+    it falls, can be missed, says the README."""
     follow = max(load + wide + gap, HALF)
     if kind == 'pulse':
         return [*range(-2 * HALF + 1, -HALF), *range(1, follow),

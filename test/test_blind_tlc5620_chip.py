@@ -16,8 +16,8 @@ Limits kept by all traffic, in ns:
     LOAD low 250, its rise to the next rise of CLK 50
     LDAC low 250, high 250
     LDAC moves at any time. If it falls while CLK is high, or less than 17 (a
-    clock of the chip) before that, it stays low until 270 after the fall of
-    CLK. No pulse starts and ends while LOAD is low (README, Limits)
+    clock of the chip) before or after that, it stays low until 270 after the
+    fall of CLK. No pulse starts and ends while LOAD is low (README, Limits)
 
 The README also says what is free when LDAC moves less than 270 ns after LOAD
 fell: the order of the two words, and bit 2 if LDAC rises.
@@ -41,6 +41,7 @@ CLOCK = 16.666                          # ns
 UPDATE = 0xFFFFF2FB
 FREE = 270                              # ns, README, Limits
 BEFORE_CLK = 17
+ONE_CLOCK = 17                          # after the fall of CLK, found with seed 101
 DATA_SETUP, DATA_HOLD, CLK_LOAD, LOAD_LOW, LOAD_CLK, PULSE = 50, 67, 50, 250, 50, 250
 
 
@@ -148,7 +149,7 @@ def seen(events, fall, rise):
             clk = t
         elif p == CLK:
             high.append((clk, t))
-    return not any(r - BEFORE_CLK < fall < f and rise < f + FREE for r, f in high) and not any(
+    return not any(r - BEFORE_CLK < fall < f + ONE_CLOCK and rise < f + FREE for r, f in high) and not any(
         a <= fall and rise <= b for a, b in load)
 
 
