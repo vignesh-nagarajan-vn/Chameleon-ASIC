@@ -178,9 +178,9 @@ machines and a stock GDB do the same.
 project in a temporary directory. [to_js.ml](to_js.ml) calls the same
 [Chip.create](../hw/src/chip.ml) as [the generator](../hw/bin/generate.ml).
 It selects the existing [behavioral SRAM](../hw/src/prog_mem.ml) in place
-of the IHP macro. It applies the asynchronous Cyclesim reset, selects the
-design. Each call to `step` drives `ui_in` and `uio_in`, advances the whole chip by one clock and returns `uo_out`,
-`uio_out` and `uio_oe` in one number.
+of the IHP macro, resets the chip and selects the design. Each call to `step`
+drives `ui_in` and `uio_in`, advances the whole chip by one clock and returns
+`uo_out`, `uio_out` and `uio_oe` in one number.
 
 **The chip as JavaScript.** [js_backend.ml](js_backend.ml) is a small
 Hardcaml backend. It walks the circuit that Verilog generation starts from

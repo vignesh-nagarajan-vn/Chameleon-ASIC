@@ -20,8 +20,9 @@ hero() { node playground/test_hero.mjs; }
 assembler() { python3 playground/test_asm.py; }
 editor() { python3 playground/test_try.py; }
 replays() { python3 playground/test_replays.py; }
+exam() { python3 playground/asm_exam.py playground/dist/asm.mjs; }
 
-names=(fuzz chip trace examples hero assembler editor replays)
+names=(fuzz chip trace examples hero assembler editor replays exam)
 pids=()
 for name in "${names[@]}"; do
   bash -euo pipefail -c "$(declare -f "$name"); $name" > "playground/.build/test_$name.log" 2>&1 &

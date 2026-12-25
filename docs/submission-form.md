@@ -95,7 +95,8 @@ UART, SPI, I2C (both roles), low-speed USB, CAN, 10BASE-T (Linux pings it: 508 o
 
 Chip: bit timing, framing, CRC, handshakes. Host: loads programs, sets registers, moves data over SPI.
 
-New protocol, step by step: https://github.com/vignesh-nagarajan-vn/Chameleon-ASIC/blob/{TAG}/docs/adding-a-protocol.md
+New protocol: write one in the browser and see the pins: https://vigneshnagarajan.me/Chameleon-ASIC/#try
+Step by step: https://github.com/vignesh-nagarajan-vn/Chameleon-ASIC/blob/{TAG}/docs/adding-a-protocol.md
 
 To edit one, in a path without spaces: https://github.com/vignesh-nagarajan-vn/Chameleon-ASIC/blob/{TAG}/programs/uart_rx/uart_rx.cham
 Then this assembles it, loads it into the simulated chip and tests the pins:
@@ -253,7 +254,7 @@ Optional, one person per line: name, then email. **Owner:** decide, and type it 
 Optional.
 
 ```text
-Start in a browser, with the Hardcaml chip itself: https://vigneshnagarajan.me/Chameleon-ASIC/ (press "Stop it yourself" to freeze an I2C bus and change a byte)
+Start in a browser, with the Hardcaml chip itself: https://vigneshnagarajan.me/Chameleon-ASIC/ (press "Stop it yourself" to freeze an I2C bus and change a byte, or write your own program)
 Or in a minute, with Python 3 and nothing else: python3 scripts/quickstart.py
 
 The hardware was frozen on 2026-12-22 at tag rtl-freeze-2. To see that only firmware, tests, tools and documents came after it, this prints nothing: git diff rtl-freeze-2 {TAG} -- hw src

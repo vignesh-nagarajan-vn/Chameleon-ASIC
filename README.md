@@ -19,7 +19,7 @@ I wrote neither end of that bus. Linux makes every clock edge with its own drive
 
 GDB can also go back. When a value on the bus is wrong, `reverse-continue` [finds the write that did it](demos/breakpoints/README.md#who-wrote-this-value).
 
-**[Stop the bus yourself, in the browser](https://vigneshnagarajan.me/Chameleon-ASIC/)** · **[Read the write-up](docs/writeup.md)** · **[Check the claims](docs/evidence.md)**
+**[Stop the bus yourself, in the browser](https://vigneshnagarajan.me/Chameleon-ASIC/)** · **[Write a protocol for the chip there](https://vigneshnagarajan.me/Chameleon-ASIC/#try)** · **[Read the write-up](docs/writeup.md)** · **[Check the claims](docs/evidence.md)**
 
 ## No Lab, So I Built One
 
@@ -67,7 +67,7 @@ The first seven need Linux with QEMU, GDB or OpenOCD ([packages](#run-it)). Each
 | [Linux sees a USB keyboard](demos/usb/README.md) | The chip is the keyboard. Linux binds `usbhid` and reads the line it types |
 | [GDB debugs a RISC-V core](demos/jtag-gdb/README.md) | GDB loads, breaks and single-steps. One engine makes all of the about 577,000 JTAG clocks |
 | [Linux pings the chip](demos/ping/README.md) | Two programs answer ARP and ping over 10BASE-T: 508 of 508, 500 of them in a flood |
-| [The chip in a browser](https://vigneshnagarajan.me/Chameleon-ASIC/) | The same Hardcaml source, compiled to JavaScript |
+| [The chip in a browser](https://vigneshnagarajan.me/Chameleon-ASIC/) | The same Hardcaml source, compiled to JavaScript. [Write a program](https://vigneshnagarajan.me/Chameleon-ASIC/#try) and see the pins, or [run any of the 37 sealed protocols](https://vigneshnagarajan.me/Chameleon-ASIC/#exam) on recorded inputs |
 
 ## How It Works
 

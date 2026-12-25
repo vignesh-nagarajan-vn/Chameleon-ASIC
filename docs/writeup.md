@@ -309,5 +309,6 @@ Each subsystem has a plain-language [explainer](explainers/), which I used to ch
 
 - **In a minute:** `python3 scripts/quickstart.py` runs two protocol programs on the golden model, and zlib judges the Ethernet frame.
 - **In a browser:** the [playground](https://vigneshnagarajan.me/Chameleon-ASIC/) runs the Hardcaml chip itself, compiled to JavaScript by a small backend that is tested against Hardcaml's simulator on random circuits. Press **Stop it yourself** there to freeze an I2C bus and change the byte.
+- **Your own protocol, in the same page:** [the editor](https://vigneshnagarajan.me/Chameleon-ASIC/#try) assembles a program, loads it through the chip's host pins and shows what the pins do. Start from a UART, an SPI port or a protocol I made up. Each of [the 37 sealed programs](https://vigneshnagarajan.me/Chameleon-ASIC/#exam) runs there too, on input pins recorded from its test. The page compares all 24 output pins with the recording on every clock.
 - **The breakpoint demos:** `bash demos/breakpoints/run.sh`, `bash demos/serial-break/run.sh` and `bash demos/usb-break/run.sh`, on Linux with QEMU and GDB.
 - **In full:** `scripts/check.sh` runs every check. [adding-a-protocol.md](adding-a-protocol.md) walks through a new protocol.

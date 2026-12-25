@@ -45,7 +45,7 @@ const HTML = `
       <label class="ed-check"><input type="checkbox" id="ed-autopull"> Autopull</label>
       <label class="ed-check"><input type="checkbox" id="ed-autopush"> Autopush</label>
       <h3>Read the pins as</h3>
-      <label for="ed-kind">Decoder</label><select id="ed-kind"><option value="none">none</option><option value="uart">UART</option><option value="spi">SPI</option><option value="pulses">pulse lengths</option></select>
+      <label for="ed-kind">Decoder</label><select id="ed-kind"><option value="none">none</option><option value="uart">UART</option><option value="spi">SPI</option><option value="pulses">high pulse lengths</option></select>
       <div class="ed-dec" data-for="uart pulses"><label for="ed-pin">Line</label><select id="ed-pin">${pinOptions}</select></div>
       <div class="ed-dec" data-for="uart"><label for="ed-baud">Baud rate</label><input id="ed-baud" type="number" min="300" max="7500000" step="any" inputmode="decimal"></div>
       <div class="ed-dec" data-for="uart"><label for="ed-parity">Parity</label><select id="ed-parity"><option>none</option><option>even</option><option>odd</option></select></div>
@@ -370,7 +370,7 @@ export async function start(place) {
     const chips = (items, empty, make) => items.length
       ? [...items.slice(0, 64).map(make), ...(items.length > 64 ? [el('span', {textContent: `and ${(items.length - 64).toLocaleString('en-US')} more`})] : [])]
       : [el('small', {textContent: empty})];
-    $('dectitle').textContent = {none: 'Decoded', uart: `UART on pin ${d.pin}`, spi: `SPI on pin ${d.data}`, pulses: `Pulse lengths on pin ${d.pin}`}[d.kind];
+    $('dectitle').textContent = {none: 'Decoded', uart: `UART on pin ${d.pin}`, spi: `SPI on pin ${d.data}`, pulses: `High pulses on pin ${d.pin}, in steps`}[d.kind];
     $('decoded').replaceChildren(...chips(labels, d.kind === 'none' ? 'Choose a decoder under Settings.' : 'Nothing. Check the line and the rate of the decoder.', l => {
       const b = el('button', {type: 'button', textContent: l.text, className: l.bad ? 'bad' : '', title: 'Show it in the waveform'});
       b.onclick = () => picture.look(l.from, l.to);
