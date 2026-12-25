@@ -12,7 +12,8 @@ Source: [SD Physical Layer Simplified Specification
 6.4.1 and chapter 7. Opened and compared on 2026-12-25. The start-up was missing. The
 test now gives 80 clocks with CS_N high and stays below 400 kHz until the card is ready.
 
-Limits: host role only, 0.38 MHz for the start-up and 2.5 MHz after it. The host computes both CRCs. Blocks of 16 bytes,
-which only standard capacity cards allow (and for a write only if WRITE_BL_PARTIAL is 1), to keep the simulation short. One block at a time.
-After a write the decoder takes every later answer for a write, so the read has a
+Limits: host role only, 0.38 MHz for the start-up and 2.5 MHz after it. The host
+computes both CRCs. Blocks of 16 bytes, which only standard capacity cards allow (and
+for a write only if WRITE_BL_PARTIAL is 1), to keep the simulation short. One block at a
+time. After a write the decoder takes every later answer for a write, so the read has a
 recording of its own.
