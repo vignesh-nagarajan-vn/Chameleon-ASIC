@@ -93,7 +93,7 @@ AI agents wrote the code, so other agents checked it. One wrote the reference mo
 | Check | Result |
 |---|---|
 | Engine core against the model | 51.2 million random clocks, every output compared, no mismatch |
-| Chip tests through the pins | 322 of 322 on every push, 631 in the full check |
+| Chip tests through the pins | 324 of 324 on every push, 631 in the last full check |
 | Formal | 45 tasks: 16 unbounded proofs, 24 bounded checks, 5 covers |
 | Planted faults, [around the engines](docs/mutation-chip.md) | The chip tests catch 522 of 527, and a proof rejects all 527 |
 | Planted faults, [engine core](docs/mutation-core.md) | 148 of 150 sampled changes caught. The other 2 have no effect |
