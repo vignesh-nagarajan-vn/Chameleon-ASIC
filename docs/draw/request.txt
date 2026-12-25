@@ -1,2 +1,25 @@
 # The test modules of the next scored run, one per line (.github/workflows/draw.yaml).
-test_flexray_chip
+test_maple_bus_chip
+test_mcs48_chip
+test_adns5020_chip
+test_x2444m_chip
+test_avr_isp_chip
+test_cc1101_chip
+test_hdcp_chip
+test_ds28ea00_chip
+test_rfm12_chip
+test_signature_chip
+test_sipi_chip
+test_ade77xx_chip
+test_nrf24l01_chip
+test_arm_tpiu_chip
+test_edid_chip
+test_rtc8564_chip
+test_ltc242x_chip
+test_mxc6225xu_chip
+test_z80_chip
+test_tca6408a_chip
+test_mrf24j40_chip
+test_ad5626_chip
+test_ad79x0_chip
+test_sdcard_spi_chip
