@@ -30,7 +30,7 @@ Set the project clock to 60 MHz and reset. The host interface is SPI mode 0, at 
 
 Frames are `0x01, ADDR[15:8], ADDR[7:0], words...` to write and `0x02, ADDR[15:8], ADDR[7:0], 0x00, words...` to read, with 32-bit words MSB first.
 
-1. Read word address `0x1400`. It returns `0x43480001`.
+1. Read word address `0x1400`. It returns `0x43480002`.
 2. Write the `uart_tx` program (`programs/uart_tx`) to address 0, and engine 0's configuration to `0x1000-0x1003` (`tools/chameleon/host.py` computes the words). Use a divider of `60e6 / (8 x baud)` in 16.8 fixed point, and pin base 4 so TX lands on `uo_out[4]`.
 3. Write 1 to `0x1008` to start engine 0.
 4. Write bytes, one per word, to `0x1020` (engine 0's TX FIFO). Read `0x1022` first: bits 1:0 are the number of words waiting, at most 2.

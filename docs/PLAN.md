@@ -943,7 +943,7 @@ What Claude Code cannot do: test real silicon or physical boards, make the judgm
 
 ## 16. Status
 
-**The submission form is posted, and its answers are drafted, 2026-12-24, night.** [submission-form.md](submission-form.md) has every question with an answer to paste. No change to `hw/` or `src/`. Open: the owner's fields, and a tag `harden-submission` on the final commit, which starts the `gds` run that the form asks for.
+**The submission form is posted, and its answers are drafted, 2026-12-24, night.** [submission-form.md](submission-form.md) has every question with an answer to paste. No change to `hw/` or `src/`. Open: the owner's fields, and the version to judge. The page has placeholders for it until the work is done; a `harden-*` tag on the final commit then starts the `gds` run that the form asks for. The datasheet page now names the right chip ID, `0x43480002`.
 
 **Second judges for the sealed list, and three more faults fixed, 2026-12-24, evening.** No change to `hw/` or `src/`.
 

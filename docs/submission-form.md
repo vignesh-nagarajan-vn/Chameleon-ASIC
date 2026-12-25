@@ -6,15 +6,18 @@ The gray blocks are the answers, as plain text, because the form shows no Markdo
 
 ## Before Sending
 
-1. **Make the tag.** The form asks for one commit, and for the GitHub Actions run of that same version. A tag that starts with `harden-` starts the `gds` workflow on exactly that commit. So the last step is a tag on the final commit. It does not exist yet, and the links below do not work before it does.
+The project is still changing, so the version is left open. `{TAG}` stands for the tag to judge and `{RUN}` for the number of its `gds` run. Both get their values at the very end:
+
+1. **Refresh the numbers and the text.** From [evidence.md](evidence.md): 37 of 37, 51.2 million, 631, 45, 522 of 527, 207 of 207, 53, 54, 508 of 508. From section 6 of the [write-up](writeup.md): slack, maximum clock and open warnings. Check that the answers still describe the project.
+2. **Tag the final commit.** The form asks for one commit, and for the GitHub Actions run of that same version. A tag whose name starts with `harden-` starts the `gds` workflow on exactly that commit. Any such name works.
+3. **Wait for the run**, about 4 hours. The jobs `gds`, `precheck` and `gl_test` must be green.
+4. **Make a filled copy** and paste from it. Do not commit it: a new commit would come after the tag.
 
    ```bash
-   git tag harden-submission && git push origin harden-submission
+   sed -e 's/{TAG}/your-tag/g' -e 's/{RUN}/run-number/g' docs/submission-form.md > ../submission-filled.md
    ```
 
-2. **Wait for the run**, about 4 hours. The jobs `gds`, `precheck` and `gl_test` must be green. Put its link into the [answer below](#link-to-the-passing-github-actions-run-for-the-submitted-version).
-3. **Refresh the numbers** from [evidence.md](evidence.md): 37 of 37, 51.2 million, 631, 45, 522 of 527, 207 of 207, 53, 54, 508 of 508.
-4. **Fill in what is marked "Owner".** Contact details stay out of this public page.
+5. **Fill in what is marked "Owner".** Contact details stay out of this public page.
 
 ## Team Info
 
@@ -68,7 +71,7 @@ https://github.com/vignesh-nagarajan-vn/Chameleon-ASIC
 ### Which commit SHA or release tag should we judge?
 
 ```text
-harden-submission
+{TAG}
 ```
 
 The hardware is the one of tag `rtl-freeze-2` (`4f2eff7`). What came after it is firmware, tests, tools and documents.
@@ -88,13 +91,13 @@ Unique: breakpoints for wires. Inside an I2C bus, a serial line or a USB keyboar
 The form adds: What runs on the chip vs. the host? How can we try a new protocol without changing the RTL? Point us to an example program or config that we can edit, build and load.
 
 ```text
-UART, SPI, I2C (both roles), low-speed USB, CAN, 10BASE-T, JTAG, SWD, PS/2, WS2812, and 37 from a sealed list, such as LIN, DALI and USB Power Delivery: https://github.com/vignesh-nagarajan-vn/Chameleon-ASIC/blob/harden-submission/docs/protocols.md
+UART, SPI, I2C (both roles), low-speed USB, CAN, 10BASE-T, JTAG, SWD, PS/2, WS2812, and 37 from a sealed list, such as LIN, DALI and USB Power Delivery: https://github.com/vignesh-nagarajan-vn/Chameleon-ASIC/blob/{TAG}/docs/protocols.md
 
 Chip: bit timing, framing, CRC, handshakes. Host: loads programs, sets registers, moves data over SPI.
 
-New protocol, step by step: https://github.com/vignesh-nagarajan-vn/Chameleon-ASIC/blob/harden-submission/docs/adding-a-protocol.md
+New protocol, step by step: https://github.com/vignesh-nagarajan-vn/Chameleon-ASIC/blob/{TAG}/docs/adding-a-protocol.md
 
-To edit one, in a path without spaces: https://github.com/vignesh-nagarajan-vn/Chameleon-ASIC/blob/harden-submission/programs/uart_rx/uart_rx.cham
+To edit one, in a path without spaces: https://github.com/vignesh-nagarajan-vn/Chameleon-ASIC/blob/{TAG}/programs/uart_rx/uart_rx.cham
 Then this assembles it, loads it into the simulated chip and tests the pins:
 python3 scripts/check_jobs.py --no-ocaml --only uart_rx
 
@@ -106,12 +109,12 @@ All results are simulation.
 The form adds: For each, point us to a test or result at the submitted commit. Tell us what you tested, under what conditions and what's still untested.
 
 ```text
-1. Breakpoints for wires: GDB changes live I2C, serial and low-speed USB traffic, with Linux on the bus. https://github.com/vignesh-nagarajan-vn/Chameleon-ASIC/blob/harden-submission/demos/breakpoints/README.md
-2. Protocols it was not designed for: 37 of 37 from a sealed list pass at RTL and gate level. sigrok judges, which can be laxer than a standard. https://github.com/vignesh-nagarajan-vn/Chameleon-ASIC/blob/harden-submission/docs/prereg.md
-3. Linux pings it over 10BASE-T: 508 of 508 answered. https://github.com/vignesh-nagarajan-vn/Chameleon-ASIC/blob/harden-submission/demos/ping/README.md
+1. Breakpoints for wires: GDB changes live I2C, serial and low-speed USB traffic, with Linux on the bus. https://github.com/vignesh-nagarajan-vn/Chameleon-ASIC/blob/{TAG}/demos/breakpoints/README.md
+2. Protocols it was not designed for: 37 of 37 from a sealed list pass at RTL and gate level. sigrok judges, which can be laxer than a standard. https://github.com/vignesh-nagarajan-vn/Chameleon-ASIC/blob/{TAG}/docs/prereg.md
+3. Linux pings it over 10BASE-T: 508 of 508 answered. https://github.com/vignesh-nagarajan-vn/Chameleon-ASIC/blob/{TAG}/demos/ping/README.md
 
 Conditions: demos run the RTL in simulation, partly against my own bus models. Untested: silicon, FPGA, electrical behavior, compliance.
-Runs and gaps: https://github.com/vignesh-nagarajan-vn/Chameleon-ASIC/blob/harden-submission/docs/evidence.md
+Runs and gaps: https://github.com/vignesh-nagarajan-vn/Chameleon-ASIC/blob/{TAG}/docs/evidence.md
 ```
 
 ### How did you verify your design? (max 100 words)
@@ -123,8 +126,8 @@ RTL and an independent Python model agree on every output for 51.2 million rando
 
 Unusual: a script broke every operator outside the engine core, one at a time. The chip tests catch 522 of 527, a proof all 527.
 
-Rerun: scripts/check.sh, setup in https://github.com/vignesh-nagarajan-vn/Chameleon-ASIC/blob/harden-submission/README.md#run-it
-Details: https://github.com/vignesh-nagarajan-vn/Chameleon-ASIC/blob/harden-submission/docs/verification.md
+Rerun: scripts/check.sh, setup in https://github.com/vignesh-nagarajan-vn/Chameleon-ASIC/blob/{TAG}/README.md#run-it
+Details: https://github.com/vignesh-nagarajan-vn/Chameleon-ASIC/blob/{TAG}/docs/verification.md
 ```
 
 ### If you used AI tools, how did you convince yourself of the design's correctness and consistency with the spec? (max 100 words)
@@ -136,7 +139,7 @@ AI agents wrote the RTL, tools and tests. I made the design decisions. No agent 
 
 No hardware testing: no FPGA, no silicon. Remaining risk: similar models can misread a sentence the same way.
 
-Log: https://github.com/vignesh-nagarajan-vn/Chameleon-ASIC/blob/harden-submission/docs/ai-log.md
+Log: https://github.com/vignesh-nagarajan-vn/Chameleon-ASIC/blob/{TAG}/docs/ai-log.md
 ```
 
 ### Where can we read about your design?
@@ -144,12 +147,12 @@ Log: https://github.com/vignesh-nagarajan-vn/Chameleon-ASIC/blob/harden-submissi
 The form adds: Point us to docs on the architecture, instruction set or bitstream format, and any unusual design techniques.
 
 ```text
-Start here, the write-up: https://github.com/vignesh-nagarajan-vn/Chameleon-ASIC/blob/harden-submission/docs/writeup.md
-Architecture: https://github.com/vignesh-nagarajan-vn/Chameleon-ASIC/blob/harden-submission/docs/architecture.md
-Instruction set and assembler syntax: https://github.com/vignesh-nagarajan-vn/Chameleon-ASIC/blob/harden-submission/docs/isa.md
-Host interface and register map: https://github.com/vignesh-nagarajan-vn/Chameleon-ASIC/blob/harden-submission/docs/host-interface.md
-Unusual techniques, one plain-language note each: https://github.com/vignesh-nagarajan-vn/Chameleon-ASIC/tree/harden-submission/docs/explainers
-Known limits: https://github.com/vignesh-nagarajan-vn/Chameleon-ASIC/blob/harden-submission/docs/limitations.md
+Start here, the write-up: https://github.com/vignesh-nagarajan-vn/Chameleon-ASIC/blob/{TAG}/docs/writeup.md
+Architecture: https://github.com/vignesh-nagarajan-vn/Chameleon-ASIC/blob/{TAG}/docs/architecture.md
+Instruction set and assembler syntax: https://github.com/vignesh-nagarajan-vn/Chameleon-ASIC/blob/{TAG}/docs/isa.md
+Host interface and register map: https://github.com/vignesh-nagarajan-vn/Chameleon-ASIC/blob/{TAG}/docs/host-interface.md
+Unusual techniques, one plain-language note each: https://github.com/vignesh-nagarajan-vn/Chameleon-ASIC/tree/{TAG}/docs/explainers
+Known limits: https://github.com/vignesh-nagarajan-vn/Chameleon-ASIC/blob/{TAG}/docs/limitations.md
 The chip in a browser: https://vigneshnagarajan.me/Chameleon-ASIC/
 ```
 
@@ -167,10 +170,10 @@ True today for `rtl-freeze-2`: [run 51630964140](https://github.com/vignesh-naga
 
 ### Link to the passing GitHub Actions run for the submitted version.
 
-The form shows this question after the first choice above. **Not final:** replace the link with the run of `harden-submission`.
+The form shows this question after the first choice above. It is the run of `{TAG}`.
 
 ```text
-https://github.com/vignesh-nagarajan-vn/Chameleon-ASIC/actions/runs/51630964140
+https://github.com/vignesh-nagarajan-vn/Chameleon-ASIC/actions/runs/{RUN}
 ```
 
 The new run should give the same layout, because `src/` is the same. Two earlier runs from different commits gave the same netlist and no difference between the two GDS files ([netlist-checks.md](netlist-checks.md)). That holds as long as the `ttihp27a` tag brings the same LibreLane version, now 3.1.0. If the numbers change, update section 6 of the [write-up](writeup.md) first.
@@ -200,7 +203,7 @@ The form adds: Link to the license files in your repo. To go on the shuttle, bot
 
 ```text
 Apache License 2.0 for both the design and the documentation:
-https://github.com/vignesh-nagarajan-vn/Chameleon-ASIC/blob/harden-submission/LICENSE
+https://github.com/vignesh-nagarajan-vn/Chameleon-ASIC/blob/{TAG}/LICENSE
 ```
 
 The sigrok decoders are GPLv3. They are used only in tests, installed by `pip`, and not in the repository.
@@ -253,7 +256,7 @@ Optional.
 To judge it in a minute, with Python 3 and nothing else: python3 scripts/quickstart.py
 In a browser, the Hardcaml chip itself: https://vigneshnagarajan.me/Chameleon-ASIC/ (press "Stop it yourself" to freeze an I2C bus and change a byte)
 
-The hardware was frozen on 2026-12-22 at tag rtl-freeze-2. To see that only firmware, tests, tools and documents came after it, this prints nothing: git diff rtl-freeze-2 harden-submission -- hw src
+The hardware was frozen on 2026-12-22 at tag rtl-freeze-2. To see that only firmware, tests, tools and documents came after it, this prints nothing: git diff rtl-freeze-2 {TAG} -- hw src
 
 On the sealed list: loads, stores and a second CRC setting were specified before the list was hashed, and built after it. 19 of the 37 programs use loads or stores. The sessions that built them were not given the list. docs/prereg.md has the rules.
 
