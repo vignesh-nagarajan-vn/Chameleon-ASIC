@@ -8,12 +8,12 @@ Four receivers and the I2C breakpoint program. The SymbiYosys tasks on the RTL a
 |---|---|---|---|
 | USB low-speed and CAN receive on a lane | `python3 formal/timing/lane_rx.py` | 16 s | Clean edges, a clock off by at most d, each edge at most J from its place. CAN: the receiver follows one sender, no arbitration |
 | UART receive, on an engine and on a lane | `python3 formal/timing/uart_rx.py` | 20 s | The same. The host reads the FIFO in time |
-| `i2c_break` damages no bus | `python3 formal/breakpoints/prove.py` | 22 s | One legal controller, legal devices, lines that change at once, SDA changes once while SCL is low. The short run follows two bits of a byte |
-| The same for all eight bits and standard-mode devices | `python3 formal/breakpoints/prove.py --long` | still running | The same. About 8 GB of memory |
-| A breakpoint stops the right byte | `python3 formal/breakpoints/which_byte.py` | 29 s | One fixed bus timing. No breakpoint on a read of device 0 at register 0 |
+| `i2c_break` damages no bus | `python3 formal/breakpoints/prove.py` | 25 s | One legal controller, legal devices, lines that change at once, SDA changes once while SCL is low. The short run follows two bits of a byte |
+| The same for all eight bits and standard-mode devices | `python3 formal/breakpoints/prove.py --long` | 15 min | The same. About 8 GB of memory |
+| A breakpoint stops the right byte | `python3 formal/breakpoints/which_byte.py` | 33 s | One fixed bus timing. No breakpoint on a read of device 0 at register 0 |
 | Four breakpoints at once | `python3 formal/breakpoints/which_byte.py --long` | 2.5 min | The same |
 | Tests of part A | `python3 -m pytest tools/tests/test_timing_lane_rx.py tools/tests/test_timing_uart_rx.py` | 37 s | |
-| Tests of part B, with the seven old faults | `python3 -m pytest tools/tests/test_timing_breakpoints.py` | 100 s | |
+| Tests of part B, with the seven old faults | `python3 -m pytest tools/tests/test_timing_breakpoints.py` | 90 s | |
 
 Times are from a cloud machine with 4 cores. Part A needs Python only. Part B needs `g++` and `z3-solver`; its tests skip without them, so they count in the [proofs](../.github/workflows/proofs.yaml) workflow, which installs both. It runs every command of this table.
 
@@ -33,4 +33,4 @@ The pages on the left now say what the proof says, and the GDB bridge refuses th
 
 - **Not started:** the lane's receive path, one CRC step, and the round trip of stuffing and line codes. 24 of the 45 formal tasks are still bounded.
 - **Result 2 of the breakpoints holds for one bus timing.** Result 1 covers all timings but does not know the register. Together they are not one proof of "the right byte at any timing".
-- **`--long` of the two part A programs** has not finished in any run so far.
+- **`--long` of the two part A programs** was stopped after 14 minutes without a result. Their short runs pass, and no result depends on it.
