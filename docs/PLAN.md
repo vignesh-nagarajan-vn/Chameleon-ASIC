@@ -950,7 +950,8 @@ What Claude Code cannot do: test real silicon or physical boards, make the judgm
 - **New demo, [demos/wire-to-code](../demos/wire-to-code/README.md).** One chip on the I2C bus and on the JTAG port of a Hazard3 microcontroller. GDB goes from a wrong byte on the bus to the line of C that wrote it. Two controls: a repaired program, and a run in which the chip does not hold the bus.
 - **Shared parts.** The device models and the JTAG link of the older demos moved to `demos/breakpoints/devices.h` and `demos/jtag-gdb/link.h`, the RISC-V core to `demos/jtag-gdb/rtl/hazard3_soc.v`.
 - **Pin delays.** [pin-delay.md](pin-delay.md) says what a slow or lopsided input pin costs each receiver, what firmware can still change on the chip, and how to measure it. The search for 10BASE-T now takes a difference between rising and falling edges.
-- **For the owner:** confirm D-52, and the two answers of the form that name the demo.
+- **Figure and video.** The write-up shows the held clock and both call stacks (`docs/images/wire-to-code.svg`, drawn from a recorded run). In section 4 of the video script the new session takes the place of the plain JTAG session.
+- **For the owner:** confirm D-52, the two answers of the form that name the demo, and the changed text of section 4 before the voice is recorded.
 
 **A night of proofs and random runs, 2026-12-25.** No change to `hw/` or `src/`.
 
