@@ -61,7 +61,7 @@ The pages on the left now say what the proof says, and the GDB bridge refuses th
 
 ## Not Done
 
-- **`usb_break` with IN, SETUP and OUT requests in one run** needs more than 15 GB. Any two of the three are done. Damaged packets, bus resets, the data toggle and long reports are not in the model.
+- **`usb_break` with IN, SETUP and OUT requests in one run** needs more than 15 GB. Any two of the three are done. A control transfer that moves data uses all three. Damaged packets, bus resets, the data toggle and long reports are not in the model.
 - **`uart_break` at 115,200 baud with moving edges** needs more than 15 GB too.
 - **24 of the 45 older formal tasks are bounded as before.** For the 14 of them on the lane there is now a proof without a bound. The other 10 have none: 9 on the engine, and the exact MISO bits of the host SPI.
 - **The lane with a sender on another clock**, inverted lines and the mirrored `IN crc` are not in the new proofs.

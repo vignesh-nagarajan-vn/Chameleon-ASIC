@@ -25,6 +25,8 @@ With the two engines at every relative speed that the assumptions allow:
 | SETUP and OUT | 32 million | Both hold |
 | IN, SETUP and OUT | Stopped at 101 million | No report lost up to there. That is no proof. The whole search needs more than 15 GB of memory |
 
+The last row matters: a control transfer that moves data uses all three. So the proof covers transfers without data, and the pieces of the others in pairs, but not a whole transfer with data.
+
 **Assumed**, besides the five points of the statement:
 
 - Requests on endpoint 0 end at some time. If the computer repeats one for ever and the device always says NAK, it can keep the reports out. The search finds that run too.
