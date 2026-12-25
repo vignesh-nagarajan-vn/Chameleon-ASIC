@@ -63,3 +63,5 @@ Every combination of codec (Manchester, NRZ, NRZ, inverted), `IDLE_BITS` (0, 1, 
 | NRZ, inverted, `IDLE_BITS` 1 | none | none | none | none |
 | NRZ, inverted, `IDLE_BITS` 2 | none | none | none | none |
 | NRZ, inverted, `IDLE_BITS` 8 | none | none | none | none |
+
+The first column is too kind to `LDIV` 2.000 to 2.496. Four short frames for each offset came through, but the [proof](../formal/timing/README.md) shows that longer ones can lose a bit there. From 2.500 to 2.996 the proof agrees.

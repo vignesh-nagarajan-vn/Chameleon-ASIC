@@ -11,7 +11,7 @@ What Chameleon does not do, and what its checks do not show. The [write-up](writ
 | Silicon | Nothing here has run on real hardware yet. The evidence is RTL, gate-level and SDF simulation; the demo-board self-test is ready for the day the chip arrives. |
 | USB | Functional, not compliant: no analog behavior, suspend or remote wakeup. LED writes are accepted and discarded. |
 | CAN | No error flags and no error counters: after an error the node stays silent, as an error-passive node does. No CAN FD. Clocks up to 0.6% apart work in arbitration; crystals are far closer. A short glitch on the idle bus right before a frame can cost that frame (FV-03). |
-| 10BASE-T | Receive takes 8.3 ns of edge jitter; the standard asks for 13.5 ns. No address filter in the receiver. Not tried with a real transceiver. |
+| 10BASE-T | Receive takes 8.3 ns of edge jitter ([proved](../formal/timing/README.md) for the lane, without noise); the standard asks for 13.5 ns. No address filter in the receiver. Not tried with a real transceiver. |
 | Ping | Answers only: no fragments, no IP options, no ICMP errors. One answer waits at a time, so short requests right behind a long one can be lost. |
 | PS/2 | Device to host only; a host inhibit is checked only before a frame. |
 | SWD | No overrun detection; a missing reply is reported, not retried. |

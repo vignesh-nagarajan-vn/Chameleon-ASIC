@@ -38,7 +38,7 @@ src/           Tiny Tapeout flow input; chameleon.v is GENERATED, never hand-edi
 tools/         Python package chameleon/: isa, asm, model, sim, oracle, host (micropython/ planned)
 programs/      Protocol library, one folder per protocol (.cham programs)
 test/          cocotb tests of the TT top through its pins (RTL and gate level); sram_model/; lockstep/ engine block against the model
-formal/        SymbiYosys .sby files, one folder per proof
+formal/        SymbiYosys .sby files, one folder per proof; timing/ proves a receiver's timing in Python
 scripts/       setup, generation, checks, harden, area, lockstep, formal (table below)
 docs/          PLAN.md, isa.md, architecture.md, host-interface.md, writeup.md, protocols.md, verification.md, limitations.md, evidence.md (generated), ai-log.md, area/, explainers/
 info.yaml      Tiny Tapeout metadata: 8x4, 60 MHz, top module, pinout

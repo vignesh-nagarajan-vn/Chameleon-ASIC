@@ -195,7 +195,9 @@ The rest are in [protocols.md](protocols.md). Three came last and were never jud
 
 An earlier page in this repository said that the chip cannot receive 10BASE-T Ethernet. At 60 MHz it has three clocks for each half bit, and the lane's clock recovery needs four to follow a sender.
 
-A register setting got around it. After a set length of quiet, the next edge restarts a lane's bit timer. With the length at 0, every edge does. Manchester code has an edge in every bit, so the timer never has time to drift. The chip then received 800 of 800 full-length frames from a sender whose clock is 100 ppm off, with every edge moved by 8 ns ([margin report](eth10-rx-margin.md)). The standard asks for 13.5 ns, so this is a working receiver and not a compliant one.
+A register setting got around it. After a set length of quiet, the next edge restarts a lane's bit timer. With the length at 0, every edge does. Manchester code has an edge in every bit, so the timer never has time to drift. The chip then received 800 of 800 full-length frames from a sender whose clock is 100 ppm off, with every edge moved by 8 ns ([margin report](eth10-rx-margin.md)). Those are samples, so I also asked for a proof. Seen by the chip's clock, the receiver has only 18 states it can reach. A small program visits them all, for any data, any frame length and any movement of the edges. At 100 ppm no bit is lost if every edge stays within 8.328 ns of its place, and 1.7 ps more is too much. The proof also found a mistake in the margin report. It listed settings that had received every frame, and most full-length frames fail there ([timing proofs](../formal/timing/README.md)). The chip does not use those settings.
+
+The standard asks for 13.5 ns, so this is a working receiver and not a compliant one.
 
 ## 4. Judged by Software I Did Not Write
 

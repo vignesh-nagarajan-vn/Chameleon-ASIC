@@ -109,6 +109,8 @@ its pins. It takes about two minutes on 4 cores.
   +/-9 ns, 0 of 20 at each offset but 0 ppm.
 - Without jitter, 20 of 20 at sender offsets from -25% to +20%. So the clock
   offset is not the limit. Jitter is.
+- For frames of any length and content, up to 8.328 ns at +/-100 ppm is
+  [proved](../../formal/timing/README.md) on the golden lane model.
 - No other lane setting does better: of 1932 settings tried on the golden
   lane model, none receives at +/-9 ns.
 

@@ -281,7 +281,10 @@ def main():
                 row.append(ranges([d for d in LDIVS if scores[m, i, d] >= 2 * k + 2])
                            or 'none')
             rows.append(row)
-    text += [table(['Setting'] + ['+/-%g ns' % j for j in SEARCH_JITTER], rows), '']
+    text += [table(['Setting'] + ['+/-%g ns' % j for j in SEARCH_JITTER], rows), '',
+             'The first column is too kind to `LDIV` 2.000 to 2.496. Four short frames for each '
+             'offset came through, but the [proof](../formal/timing/README.md) shows that longer '
+             'ones can lose a bit there. From 2.500 to 2.996 the proof agrees.', '']
     with open(a.out, 'w') as out:
         out.write('\n'.join(text))
     print('\n'.join(text))
