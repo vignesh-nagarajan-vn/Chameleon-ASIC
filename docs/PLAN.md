@@ -105,7 +105,7 @@ Gate-level simulation is strongly recommended. AI tool use must be described in 
 
 ### 2.5 Dates and prize
 
-- Deadline: 2027-01-18, 11:59pm AoE. A final submission form will be posted near the deadline.
+- Deadline: 2027-01-18, 11:59pm AoE. The [submission form](https://docs.google.com/forms/d/e/1FAIpQLSedL7exSkltl9oOoXaoSXMcSUmv0WwTRk4mNAC9xCSn_HaEyQ/viewform) is posted (seen 2026-12-24); the answers are in [submission-form.md](submission-form.md).
 - Winners announced early February 2027.
 - About four designs taped out on the March 2027 CMOS5L shuttle. Winners receive a fabricated chip on a Tiny Tapeout demo board.
 - Sign-up form (updates only, not a commitment): <https://docs.google.com/forms/d/e/1FAIpQLSeF7fq756MegxZRQxotBwUJYZx-cL9MrGjxV0z4uD_J0sADxQ/viewform>
@@ -942,6 +942,8 @@ What Claude Code cannot do: test real silicon or physical boards, make the judgm
 ---
 
 ## 16. Status
+
+**The submission form is posted, and its answers are drafted, 2026-12-24, night.** [submission-form.md](submission-form.md) has every question with an answer to paste. No change to `hw/` or `src/`. Open: the owner's fields, and a tag `harden-submission` on the final commit, which starts the `gds` run that the form asks for.
 
 **Second judges for the sealed list, and three more faults fixed, 2026-12-24, evening.** No change to `hw/` or `src/`.
 

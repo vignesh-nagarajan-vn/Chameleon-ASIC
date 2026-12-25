@@ -1,0 +1,269 @@
+# Submission Form
+
+The questions of Jane Street's [submission form](https://docs.google.com/forms/d/e/1FAIpQLSedL7exSkltl9oOoXaoSXMcSUmv0WwTRk4mNAC9xCSn_HaEyQ/viewform) and the answers to paste. Read from the form on 2026-12-24. One entry per team, by 2027-01-18, 11:59 pm AoE. This project aims for 2027-01-16.
+
+The gray blocks are the answers, as plain text, because the form shows no Markdown. The form counts words by spaces, so a link is one word. Each answer with a limit is at most 100 words by that count.
+
+## Before Sending
+
+1. **Make the tag.** The form asks for one commit, and for the GitHub Actions run of that same version. A tag that starts with `harden-` starts the `gds` workflow on exactly that commit. So the last step is a tag on the final commit. It does not exist yet, and the links below do not work before it does.
+
+   ```bash
+   git tag harden-submission && git push origin harden-submission
+   ```
+
+2. **Wait for the run**, about 4 hours. The jobs `gds`, `precheck` and `gl_test` must be green. Put its link into the [answer below](#link-to-the-passing-github-actions-run-for-the-submitted-version).
+3. **Refresh the numbers** from [evidence.md](evidence.md): 37 of 37, 51.2 million, 631, 45, 522 of 527, 207 of 207, 53, 54, 508 of 508.
+4. **Fill in what is marked "Owner".** Contact details stay out of this public page.
+
+## Team Info
+
+### What's your team name?
+
+The form says that a person working alone can use their own name.
+
+```text
+Vignesh Nagarajan
+```
+
+### Who's the main contact for this entry?
+
+```text
+Vignesh Nagarajan
+```
+
+### What email address should we use to reach you?
+
+**Owner:** type it into the form.
+
+### Who's on your team?
+
+**Owner:** confirm. The affiliation and the website are from the public GitHub profile, the year is from the README.
+
+```text
+Vignesh Nagarajan
+Status: undergraduate, first year (Computer Science)
+Affiliation: Texas A&M University
+Website: https://vigneshnagarajan.me/
+```
+
+### If selected, which country will you want your demo board shipped to?
+
+**Owner:** type it into the form.
+
+## Tapeout Details
+
+### What's your project called?
+
+```text
+Chameleon
+```
+
+### What's the URL of your public GitHub repo?
+
+```text
+https://github.com/vignesh-nagarajan-vn/Chameleon-ASIC
+```
+
+### Which commit SHA or release tag should we judge?
+
+```text
+harden-submission
+```
+
+The hardware is the one of tag `rtl-freeze-2` (`4f2eff7`). What came after it is firmware, tests, tools and documents.
+
+## Your Chip
+
+### What does your chip do, and what makes it unique? (max 100 words)
+
+```text
+Chameleon is a protocol emulator. Load a program over SPI, and its pins speak UART, I2C, USB, CAN or Ethernet. Four cycle-exact engines share one pipeline and a 1,024-word SRAM. Two lanes do CRC, bit stuffing, line coding and clock recovery from register settings. No block is built for one protocol.
+
+Unique: breakpoints for wires. Inside an I2C bus, a serial line or a USB keyboard's cable, it holds the traffic in a way the protocol allows, and unmodified GDB inspects and changes a byte. The chip has no breakpoint hardware. This is firmware, written after the hardware was frozen.
+```
+
+### Which protocols have you demonstrated? (max 100 words)
+
+The form adds: What runs on the chip vs. the host? How can we try a new protocol without changing the RTL? Point us to an example program or config that we can edit, build and load.
+
+```text
+UART, SPI, I2C (both roles), low-speed USB, CAN, 10BASE-T, JTAG, SWD, PS/2, WS2812, and 37 from a sealed list, such as LIN, DALI and USB Power Delivery: https://github.com/vignesh-nagarajan-vn/Chameleon-ASIC/blob/harden-submission/docs/protocols.md
+
+Chip: bit timing, framing, CRC, handshakes. Host: loads programs, sets registers, moves data over SPI.
+
+New protocol, step by step: https://github.com/vignesh-nagarajan-vn/Chameleon-ASIC/blob/harden-submission/docs/adding-a-protocol.md
+
+To edit one, in a path without spaces: https://github.com/vignesh-nagarajan-vn/Chameleon-ASIC/blob/harden-submission/programs/uart_rx/uart_rx.cham
+Then this assembles it, loads it into the simulated chip and tests the pins:
+python3 scripts/check_jobs.py --no-ocaml --only uart_rx
+
+All results are simulation.
+```
+
+### Which 2-3 capabilities are you most proud of? (max 100 words)
+
+The form adds: For each, point us to a test or result at the submitted commit. Tell us what you tested, under what conditions and what's still untested.
+
+```text
+1. Breakpoints for wires: GDB changes live I2C, serial and low-speed USB traffic, with Linux on the bus. https://github.com/vignesh-nagarajan-vn/Chameleon-ASIC/blob/harden-submission/demos/breakpoints/README.md
+2. Protocols it was not designed for: 37 of 37 from a sealed list pass at RTL and gate level. sigrok judges, which can be laxer than a standard. https://github.com/vignesh-nagarajan-vn/Chameleon-ASIC/blob/harden-submission/docs/prereg.md
+3. Linux pings it over 10BASE-T: 508 of 508 answered. https://github.com/vignesh-nagarajan-vn/Chameleon-ASIC/blob/harden-submission/demos/ping/README.md
+
+Conditions: demos run the RTL in simulation, partly against my own bus models. Untested: silicon, FPGA, electrical behavior, compliance.
+Runs and gaps: https://github.com/vignesh-nagarajan-vn/Chameleon-ASIC/blob/harden-submission/docs/evidence.md
+```
+
+### How did you verify your design? (max 100 words)
+
+The form adds: Describe any unusual techniques and point us to instructions for rerunning your tests.
+
+```text
+RTL and an independent Python model agree on every output for 51.2 million random clocks. 631 tests drive the chip's pins, and sigrok decodes most of them. 45 formal tasks pass: 16 unbounded proofs, 24 bounded checks, 5 covers. The routed netlist is proved equivalent to the RTL and passes 207 of 207 chip tests.
+
+Unusual: a script broke every operator outside the engine core, one at a time. The chip tests catch 522 of 527, a proof all 527.
+
+Rerun: scripts/check.sh, setup in https://github.com/vignesh-nagarajan-vn/Chameleon-ASIC/blob/harden-submission/README.md#run-it
+Details: https://github.com/vignesh-nagarajan-vn/Chameleon-ASIC/blob/harden-submission/docs/verification.md
+```
+
+### If you used AI tools, how did you convince yourself of the design's correctness and consistency with the spec? (max 100 words)
+
+The form adds: For example, formal verification, testbenches, hardware testing, etc.
+
+```text
+AI agents wrote the RTL, tools and tests. I made the design decisions. No agent was trusted to check itself. One wrote the reference model from the spec without reading the RTL, and 53 disagreements became written rulings. Proofs compare everything outside the engine core with the spec. Linux, GDB, OpenOCD and sigrok judge the pins. Later sessions tested the firmware again, most without opening it. They found 54 faults: 52 are fixed, 2 documented.
+
+No hardware testing: no FPGA, no silicon. Remaining risk: similar models can misread a sentence the same way.
+
+Log: https://github.com/vignesh-nagarajan-vn/Chameleon-ASIC/blob/harden-submission/docs/ai-log.md
+```
+
+### Where can we read about your design?
+
+The form adds: Point us to docs on the architecture, instruction set or bitstream format, and any unusual design techniques.
+
+```text
+Start here, the write-up: https://github.com/vignesh-nagarajan-vn/Chameleon-ASIC/blob/harden-submission/docs/writeup.md
+Architecture: https://github.com/vignesh-nagarajan-vn/Chameleon-ASIC/blob/harden-submission/docs/architecture.md
+Instruction set and assembler syntax: https://github.com/vignesh-nagarajan-vn/Chameleon-ASIC/blob/harden-submission/docs/isa.md
+Host interface and register map: https://github.com/vignesh-nagarajan-vn/Chameleon-ASIC/blob/harden-submission/docs/host-interface.md
+Unusual techniques, one plain-language note each: https://github.com/vignesh-nagarajan-vn/Chameleon-ASIC/tree/harden-submission/docs/explainers
+Known limits: https://github.com/vignesh-nagarajan-vn/Chameleon-ASIC/blob/harden-submission/docs/limitations.md
+The chip in a browser: https://vigneshnagarajan.me/Chameleon-ASIC/
+```
+
+## Tiny Tapeout
+
+### Did the Tiny Tapeout flow and the hosted ttihp27a precheck pass on the exact GDS you're submitting?
+
+Choices: Yes, built on GitHub Actions / Yes, built locally / No.
+
+```text
+Yes, built on GitHub Actions
+```
+
+True today for `rtl-freeze-2`: [run 51630964140](https://github.com/vignesh-nagarajan-vn/Chameleon-ASIC/actions/runs/51630964140), with `gds`, `precheck` and `gl_test` green at the action tag `ttihp27a`. Choose it only after the run of the submitted tag is green too.
+
+### Link to the passing GitHub Actions run for the submitted version.
+
+The form shows this question after the first choice above. **Not final:** replace the link with the run of `harden-submission`.
+
+```text
+https://github.com/vignesh-nagarajan-vn/Chameleon-ASIC/actions/runs/51630964140
+```
+
+The new run should give the same layout, because `src/` is the same. Two earlier runs from different commits gave the same netlist and no difference between the two GDS files ([netlist-checks.md](netlist-checks.md)). That holds as long as the `ttihp27a` tag brings the same LibreLane version, now 3.1.0. If the numbers change, update section 6 of the [write-up](writeup.md) first.
+
+## Flow, Licenses and Shuttle
+
+### Did you change anything in the flow that we or Tiny Tapeout should know about?
+
+Optional. The form adds: For example, list any SRAM power fixes, custom timing constraints or pinned tool versions.
+
+```text
+The workflow uses the standard ttihp27a actions. All changes are in src/config.json, src/pdn_cfg.tcl and two Python files in the repo root, against the Verilog template:
+
+1. SRAM macro: RM_IHPSG13_1P_1024x32_c2_bm_bist from the PDK, placed at the lower left.
+2. SRAM power: a custom step, Project.ExtendPowerStripes, runs after OpenROAD.GeneratePDN and extends the Metal4 stripes over the macro (librelane_plugin_sram_pdn.py and odb_stripes.py, based on Tiny Tapeout's SRAM example and Ken Pettit's Apache-2.0 code). PDN pitch, spacing and offset match the macro's power columns.
+3. Checks relaxed because of the macro: ERROR_ON_PDN_VIOLATIONS 0, ERROR_ON_ILLEGAL_OVERLAPS 0, RUN_MAGIC_DRC 0, RUN_IRDROP_REPORT 0. The first three are set the same way in Tiny Tapeout's SRAM example. LVS is clean, and the precheck's KLayout DRC passes on the final GDS. The IR drop is my own static estimate (docs/ir-drop.md).
+4. Synthesis: SYNTH_STRATEGY AREA 0. The PDK default made the layout unroutable.
+5. Timing repair: 6 ns setup margin before routing, wire length limit 400 um, slew margin 50 %, capacitance margin 40 %.
+
+No custom SDC file. No pinned tool versions: LibreLane is the one the action brings, 3.1.0 in the run above.
+Open warnings: 32 slew, 7 capacitance, 5 fanout, 23 Magic overlaps at the SRAM.
+```
+
+### Which open-source licenses cover your design and documentation?
+
+The form adds: Link to the license files in your repo. To go on the shuttle, both must be compatible with Apache 2.0 under [Tiny Tapeout's terms](https://tinytapeout.com/terms/) (section 4.1).
+
+```text
+Apache License 2.0 for both the design and the documentation:
+https://github.com/vignesh-nagarajan-vn/Chameleon-ASIC/blob/harden-submission/LICENSE
+```
+
+The sigrok decoders are GPLv3. They are used only in tests, installed by `pip`, and not in the repository.
+
+### If selected, could you help with any small, non-functional fixes needed for the March 2027 shuttle?
+
+Choices: Yes / No / Not sure. **Owner:** confirm.
+
+```text
+Yes
+```
+
+### Any timing constraints we should know about?
+
+Optional.
+
+```text
+One clock, 60 MHz (16.667 ns), from the standard clk pin. No custom SDC, no extra clocks.
+Setup slack at 60 MHz is +0.890 ns in the slow corner, so 63.4 MHz is the maximum there. Hold slack is +0.091 ns in the fast corner. These are static timing results, not silicon.
+Host SPI: mode 0, SCK at most 5 MHz, high and low for at least 50 ns each. SCK is sampled by the 60 MHz clock and is not a clock in the design. Protocol inputs pass 2-flop synchronizers.
+```
+
+## Featuring Your Work
+
+### May Jane Street feature your project and link to your public repo on our blog, even if you don't win?
+
+Choices: Yes / No. **Owner:** confirm.
+
+```text
+Yes
+```
+
+### If yes, how should we credit you?
+
+Optional. **Owner:** confirm.
+
+```text
+Vignesh Nagarajan, https://vigneshnagarajan.me/
+```
+
+### Would anyone on your team like to hear about opportunities at Jane Street?
+
+Optional, one person per line: name, then email. **Owner:** decide, and type it into the form.
+
+### Comments: anything else we need to know?
+
+Optional.
+
+```text
+To judge it in a minute, with Python 3 and nothing else: python3 scripts/quickstart.py
+In a browser, the Hardcaml chip itself: https://vigneshnagarajan.me/Chameleon-ASIC/ (press "Stop it yourself" to freeze an I2C bus and change a byte)
+
+The hardware was frozen on 2026-12-22 at tag rtl-freeze-2. To see that only firmware, tests, tools and documents came after it, this prints nothing: git diff rtl-freeze-2 harden-submission -- hw src
+
+On the sealed list: loads, stores and a second CRC setting were specified before the list was hashed, and built after it. 19 of the 37 programs use loads or stores. The sessions that built them were not given the list. docs/prereg.md has the rules.
+
+On the board: the program memory is SRAM, so the host must load the programs again each time the design is selected. bringup/README.md has a self-test for the demo board, so far tested only in simulation.
+```
+
+Add the link to the video when it is published.
+
+### Do you agree to the Tiny Tapeout terms?
+
+The form's text: I've read and agree to the [Tiny Tapeout terms and conditions](https://tinytapeout.com/terms/). I understand that if my design is selected, I'll need to submit it to the March 2027 shuttle by Tiny Tapeout's deadline. That deadline won't be extended, and if I miss it, my design won't be manufactured.
+
+**Owner:** read the terms and tick "I agree". Nobody else can do this.

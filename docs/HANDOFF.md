@@ -10,7 +10,7 @@ For an agent session that starts with no memory of this project. Written 2026-12
 
 - **Hardware: finished and frozen.** Tag `rtl-freeze-2` on `4f2eff7`. `git diff rtl-freeze-2 -- hw src` must stay empty. Layout, timing, precheck, gate level, equivalence and IR drop are done ([evidence.md](evidence.md)).
 - **Firmware, model, proofs, demos, write-up, README, playground: done**, apart from what is listed below.
-- **Deadline.** Submission-ready by Dec 31. Submit when Jane Street posts the form, by 2027-01-16. The hard deadline is 2027-01-18 AoE.
+- **Deadline.** Submission-ready by Dec 31. The form is posted, and its answers are in [submission-form.md](submission-form.md). Submit by 2027-01-16. The hard deadline is 2027-01-18 AoE.
 
 ## Rules That Are Easy to Break
 
@@ -61,7 +61,7 @@ The breakpoint demo with the USB keyboard (`demos/usb-break`) can fail on a busy
 - Record the voice for the video ([SCRIPT.md](../demos/video/SCRIPT.md)). Section 6 has the count.
 - Decide on `claude/h1-usb-bridge`, an older version of the Linux USB demo. `main` has the newer one. Recommendation: delete it.
 - Delete the merged branches (below).
-- Submit through the form when it is posted.
+- Submit through the form, from [submission-form.md](submission-form.md).
 
 ### 5. Before submitting
 

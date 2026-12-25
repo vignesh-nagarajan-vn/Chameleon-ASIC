@@ -109,7 +109,8 @@ Covers the playground, the figures page and the blog post. The playground was re
 - [x] Rule on the provisional decisions: D-27, D-37, D-38, D-40 to D-49. All accepted on 2026-12-24.
 - [ ] Read the final write-up.
 - [ ] Decide on the branch `claude/h1-usb-bridge` (recommendation: delete), and delete the merged branches listed in [HANDOFF.md](HANDOFF.md).
-- [ ] Watch for the submission form, submit, and save the confirmation.
+- [x] Watch for the submission form. It is posted; the answers are in [submission-form.md](submission-form.md).
+- [ ] Fill in the owner's fields there, submit, and save the confirmation.
 
 ## 8. Before Submitting
 
