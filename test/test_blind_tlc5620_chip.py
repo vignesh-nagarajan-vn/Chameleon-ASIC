@@ -286,9 +286,9 @@ class Dac:
                 continue
             if sum(d > t for d in done) >= 2:
                 return False
-            busy = done and done[-1] > t
-            # 1 us more: the program reports an edge up to a few ticks late.
-            done.append(done[-1] + word if busy else t + 1.25 * word + 1000)
+            # At worst a read of an empty FIFO has just begun. 1 us more: the
+            # program reports an edge up to a few ticks late.
+            done.append(max(t + 1.25 * word + 1000, done[-1] + word if done else 0))
         return True
 
 
