@@ -174,6 +174,8 @@ The first scored runs were all green, and the attack still broke eight of the fi
 
 In the newest attack run of each protocol, 70 of 73 are green for all five seeds, and so are the seven back-to-back tests. The other three are `mcs48`, `lfast` and `pwm`, see below. 73 are the 75 of the pool without `ir_irmp` and `lpc`.
 
+After the fixes, 19 protocols ran once more with seeds 7, 8 and 9 on the author's machine: most of group (a), and `spiflash`, `sbus_futaba`, `ook_oregon` and `onewire_network`. All 57 runs passed. These runs have no CI record.
+
 **Faults in programs, fixed.** The first three came out after a green scored run.
 
 | Protocol | Fault | Fix |
