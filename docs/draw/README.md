@@ -1,0 +1,70 @@
+# Public Draw
+
+A second round of protocols on the frozen chip. A public random beacon draws the order, so nobody could choose or predict it.
+
+[Round one](../prereg.md) sealed its list by hash and passed 37 of 37. It has a known weakness: part of the hardware was built after the list was hashed, and the plaintext was on the owner's machine. This round has no such gap. The hardware has been frozen since 2026-12-22 (tag `rtl-freeze-2`), and the number that decides the order did not exist when these rules were pushed.
+
+Sections 1 to 5 were written before the draw. Section 6 on came after it.
+
+## 1. Pool
+
+The source is the same catalogue as in round one: the 130 decoders of `pysigrok-libsigrokdecode` 0.0.2, with the classes in [prereg/list.txt](../prereg/list.txt). The pool is what round one left out and what has no program yet: the classes `X-STACK` (59), `X-RATE` (7), `X-PINS` (3), `X-SAMEBITS` (1), `X-UMBRELLA` (1) and `X-NOPROTO` (13), 84 decoders in all.
+
+[pool.txt](pool.txt) lists each of them. **75 are in, 9 are out.** A decoder is out only if there is nothing to emulate, if it has a program already, or if the chip physically cannot do it. The limits for the last case are 19 protocol pins (5 inputs, 6 outputs, 8 both ways) and a 60 MHz clock. No decoder was left out for that last reason. The reason for each of the 9 is in the file: 8 are tools that measure, filter or display, and 1 has a program.
+
+These are in although they are doubtful, because the rule is to keep a doubtful one:
+
+- `z80` and `ieee488` have more lines in full than the chip has pins. All lines that their decoders need fit.
+- `ac97`, `lfast`, `sipi` and `lpc` have nominal rates near or above what an engine reaches.
+- `ir_irmp` needs a native library that is not in the Python package. It covers many protocols. If it comes up, the first one in the library's list that has no program in this repository is taken.
+
+## 2. Draw
+
+- **Beacon:** drand quicknet, chain `52db9ba70e0cc0f6eaf7803dd07447a1f5477735fd3f661792ba94600c84e971`. One round every 3 seconds, genesis at Unix time 1692803367 (source: `https://api.drand.sh/<chain>/info`, read on 2026-12-25).
+- **Round: 35139932**, due on 2026-12-25 at 18:26:00 UTC.
+- **Order:** ascending SHA-256 of the UTF-8 string `randomness + sigrok id`. The randomness is the 64 lower-case hex digits that the beacon prints.
+- [draw.py](draw.py) derives the order. `python docs/draw/draw.py --check` does it again from the saved round.
+- The workflow [public draw](../../.github/workflows/draw_beacon.yaml) starts with the push of these rules. It logs that the round does not exist, waits for it, reads it on GitHub's servers and prints the order.
+
+No program for any protocol of the pool is written before the draw. The time until then goes into the test bench and the scoring script.
+
+## 3. Pass Rules
+
+A protocol passes when all of these hold:
+
+1. **Program.** `programs/<sigrok id>/` has a README. It has a `.cham` program, or the README names the program of the library that is used, unchanged, and says which host words are new.
+2. **Chip test.** `test/test_<sigrok id>_chip.py` drives the chip only through its pins. Every test in it passes at RTL and at gate level on the netlist of the frozen commit. No test may be skipped.
+3. **Outside decoder.** The sigrok decoder with that id reads seeded random payloads back from the recorded pins, and the test compares the values.
+4. **Negative control.** A test whose name ends in `_negative` corrupts the data or the waveform, and the check must refuse it.
+5. **No hardware change.** `git diff rtl-freeze-2 -- hw src` is empty.
+
+**Rates.** Round one ran slow protocols faster than life, because a simulated millisecond costs seconds. That stays allowed and is stated. The other direction is new in this pool. If a document gives a lowest rate and the test runs below it, the protocol does not count as passed. It gets its own result, **reduced rate**, with the factor, and its own count.
+
+**Failed** needs a reason: a limit of the chip, or a decoder bug shown against the document. Lack of time is **unfinished**. Nothing leaves the list.
+
+## 4. Counting
+
+Every protocol has a group in [pool.txt](pool.txt), fixed before the draw. The group follows from the round-one class and from nothing else.
+
+| Group | Meaning | Classes | In the pool |
+|---|---|---|---|
+| a | New pin-level framing | `X-RATE`, `X-PINS`, `X-UMBRELLA`, `X-NOPROTO` | 19 |
+| b | A message format or a device command set on a link that has a program | `X-STACK`, `X-SAMEBITS` | 56 |
+
+- **The two groups are never added into one number without saying so.** Group b is mostly host words on a link program. It says that the chip is useful with real parts. It says little about new framing.
+- 8 of the 19 in group a are `X-NOPROTO`: a line code, a pulse or the state of parallel lines. The result line gives their number too.
+- Neither group is added to the 37 of round one.
+
+## 5. Scoring
+
+- The workflow `draw` runs the tests of a protocol at both levels. [draw_score.py](../../scripts/draw_score.py) reads the results from GitHub and writes the table. Nobody types a result. [notes.json](notes.json) holds only the roles, the reasons for a failure and the factor of a reduced rate.
+- **The first scored run is kept.** It is the first finished run of the workflow `draw` that has a result for the protocol at both levels. The table shows it next to the present result, also if the protocol is fixed later. Tests that the author runs before that, on their own machine, are not recorded.
+- A result counts only while the test, the program and the shared bench are the ones it ran on. After a change the protocol is unfinished until it has run again.
+- Protocols are attempted strictly in drawn order. One that takes more than about 20 minutes is recorded as unfinished and the next one is started.
+- After the build, every passed protocol is attacked: new seeds, two frames queued back to back, and a sender clock 1 % fast and slow where the protocol has a receiver. Every fault goes into this page, fixed or not.
+
+## 6. Results
+
+<!-- draw_score.py: begin -->
+Empty until the draw.
+<!-- draw_score.py: end -->

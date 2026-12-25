@@ -1,0 +1,30 @@
+name: public draw
+
+# Started by the push that fixes the rules of docs/draw. It shows that the
+# drand round named there does not exist yet, waits for it, reads it on
+# GitHub's servers and prints the order. The log is the proof of the sequence.
+on:
+  push:
+    branches: [cloud/public-draw]
+    paths:
+      - docs/draw/draw.py
+      - docs/draw/pool.txt
+      - .github/workflows/draw_beacon.yaml
+
+permissions:
+  contents: read
+
+jobs:
+  draw:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 120
+    steps:
+      - uses: actions/checkout@v7
+      - run: |
+          git log -1 --format='commit %H, committed %cI'
+          sha256sum docs/draw/README.md docs/draw/pool.txt docs/draw/draw.py
+      - run: python3 -u docs/draw/draw.py --wait | tee order.txt
+      - uses: actions/upload-artifact@v7
+        with:
+          name: draw
+          path: order.txt

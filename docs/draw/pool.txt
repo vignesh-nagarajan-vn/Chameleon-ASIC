@@ -1,0 +1,93 @@
+# Pool of the public draw. Fixed before the draw; rules in README.md.
+# One line per decoder of the sigrok catalogue that round one left out (84).
+# IN | sigrok id | group | round-one class | name
+# OUT | sigrok id | reason
+# Group a: new pin-level framing. Group b: a message format or a device
+# command set on a link. The group follows from the round-one class in
+# docs/prereg/list.txt: X-STACK and X-SAMEBITS are b, all others are a.
+
+IN | ac97 | a | X-RATE | Audio Codec '97
+IN | ad5626 | b | X-STACK | Analog Devices AD5626
+IN | ad79x0 | b | X-STACK | Analog Devices AD79x0
+IN | ade77xx | b | X-STACK | Analog Devices ADE77xx
+IN | adf435x | b | X-STACK | Analog Devices ADF4350/1
+IN | adns5020 | b | X-STACK | Avago ADNS-5020
+IN | adxl345 | b | X-STACK | Analog Devices ADXL345
+IN | amulet_ascii | b | X-STACK | Amulet LCD ASCII
+IN | arm_etmv3 | b | X-STACK | ARM Embedded Trace Macroblock v3
+IN | arm_itm | b | X-STACK | ARM Instrumentation Trace Macroblock
+IN | arm_tpiu | b | X-STACK | ARM Trace Port Interface Unit
+IN | atsha204a | b | X-STACK | Microchip ATSHA204A
+IN | avr_isp | b | X-STACK | AVR In-System Programming
+IN | cc1101 | b | X-STACK | Texas Instruments CC1101
+IN | cfp | b | X-STACK | 100 Gigabit C form-factor pluggable
+IN | ds1307 | b | X-STACK | Dallas DS1307
+IN | ds2408 | b | X-STACK | Maxim DS2408
+IN | ds243x | b | X-STACK | Maxim DS2432/3
+IN | ds28ea00 | b | X-STACK | Maxim DS28EA00 1-Wire digital thermometer
+IN | edid | b | X-STACK | Extended Display Identification Data
+IN | eeprom24xx | b | X-STACK | 24xx I²C EEPROM
+IN | eeprom93xx | b | X-STACK | 93xx Microwire EEPROM
+IN | enc28j60 | b | X-STACK | Microchip ENC28J60
+IN | flexray | a | X-RATE | FlexRay
+IN | graycode | a | X-NOPROTO | Gray code and rotary encoder
+IN | hdcp | b | X-STACK | HDCP over HDMI
+IN | ieee488 | a | X-PINS | IEEE-488 GPIB/HPIB/IEC
+IN | ir_irmp | a | X-UMBRELLA | IR IRMP
+IN | jtag_ejtag | b | X-STACK | Joint Test Action Group / EJTAG (MIPS)
+IN | jtag_stm32 | b | X-STACK | Joint Test Action Group / ST STM32
+IN | lfast | a | X-RATE | NXP LFAST interface
+IN | lm75 | b | X-STACK | National LM75
+IN | lpc | a | X-RATE | Low Pin Count
+IN | ltc242x | b | X-STACK | Linear Technology LTC242x
+IN | ltc26x7 | b | X-STACK | Linear Technology LTC26x7
+IN | maple_bus | a | X-RATE | SEGA Maple bus
+IN | max7219 | b | X-STACK | Maxim MAX7219/MAX7221
+IN | mcs48 | a | X-PINS | Intel MCS-48
+IN | midi | b | X-STACK | Musical Instrument Digital Interface
+IN | miller | a | X-NOPROTO | Miller encoding
+IN | mlx90614 | b | X-STACK | Melexis MLX90614
+IN | mrf24j40 | b | X-STACK | Microchip MRF24J40
+IN | mxc6225xu | b | X-STACK | MEMSIC MXC6225XU
+IN | nes_gamepad | b | X-STACK | Nintendo Entertainment System gamepad
+IN | nrf24l01 | b | X-STACK | Nordic Semiconductor nRF24L01(+)
+IN | nrf905 | b | X-STACK | Nordic Semiconductor nRF905
+IN | nunchuk | b | X-STACK | Nintendo Wii Nunchuk
+IN | onewire_network | b | X-STACK | 1-Wire serial communication bus (network layer)
+IN | ook | a | X-NOPROTO | On-off keying
+IN | ook_oregon | b | X-STACK | Oregon Scientific
+IN | pan1321 | b | X-STACK | Panasonic PAN1321
+IN | parallel | a | X-NOPROTO | Parallel sync bus
+IN | pca9571 | b | X-STACK | NXP PCA9571
+IN | pjon | b | X-STACK | PJON
+IN | pwm | a | X-NOPROTO | Pulse-width modulation
+IN | rfm12 | b | X-STACK | HopeRF RFM12
+IN | rgb_led_spi | b | X-STACK | RGB LED string decoder (SPI)
+IN | rtc8564 | b | X-STACK | Epson RTC-8564 JE/NB
+IN | sbus_futaba | b | X-STACK | Futaba SBUS (Serial bus)
+IN | sdcard_spi | b | X-STACK | Secure Digital card (SPI mode)
+IN | seven_segment | a | X-NOPROTO | 7-segment display
+IN | signature | a | X-NOPROTO | Signature analysis
+IN | sipi | b | X-STACK | NXP SIPI interface
+IN | spdif | a | X-RATE | Sony/Philips Digital Interface Format
+IN | spiflash | b | X-STACK | SPI flash/EEPROM chips
+IN | ssi32 | b | X-STACK | Synchronous Serial Interface (32bit)
+IN | st25r39xx_spi | b | X-STACK | STMicroelectronics ST25R39xx
+IN | st7735 | b | X-SAMEBITS | Sitronix ST7735
+IN | stepper_motor | a | X-NOPROTO | Stepper motor position / speed
+IN | tca6408a | b | X-STACK | Texas Instruments TCA6408A
+IN | usb_request | b | X-STACK | Universal Serial Bus (LS/FS) transaction/request
+IN | x2444m | b | X-STACK | Xicor X2444M/P
+IN | xfp | b | X-STACK | 10 Gigabit Small Form Factor Pluggable Module (XFP)
+IN | xy2_100 | a | X-RATE | XY2-100(E) and XY-200(E) galvanometer protocol
+IN | z80 | a | X-PINS | Zilog Z80 CPU
+
+OUT | counter | a measuring tool: it counts edges on a line. No document defines a signal
+OUT | guess_bitrate | a measuring tool: it estimates a bit rate. No document defines a signal
+OUT | i2cdemux | splits the output of the i2c decoder by address. Nothing of its own is on the wire
+OUT | i2cfilter | a filter for the output of the i2c decoder. Nothing of its own is on the wire
+OUT | jitter | a measuring tool: jitter between two lines. No document defines a signal
+OUT | numbers_and_state | a display tool: it prints parallel lines as a number. No document defines a signal
+OUT | ook_vis | a display of the output of the ook decoder. Nothing of its own is on the wire
+OUT | timing | a measuring tool: time between edges. No document defines a signal
+OUT | usb_packet | has a program already: programs/usb_ls sends and receives these packets, and test/test_usb_chip.py reads them with this decoder
