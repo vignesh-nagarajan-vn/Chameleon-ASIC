@@ -43,7 +43,7 @@ SPLIT = ('test_crossbar_sweep_chip', 'test_eth10_chip', 'test_eth10_rx_chip',
          'test_can_rx_chip', 'test_can_node_chip', 'test_ping_chip',
          'test_i2c_break_chip', 'test_uart_break_chip', 'test_usb_break_chip',
          'test_cross_usb_keyboard_chip', 'test_cross_usb_break_chip',
-         'test_blind_uart_break_chip')
+         'test_blind_uart_break_chip', 'test_blind_tlc5620_chip')
 
 
 INSTALL = 'The install lines are in docs/adding-a-protocol.md.'
