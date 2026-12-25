@@ -90,5 +90,102 @@
  "cc1101": {
   "roles": "controller",
   "source": "TI CC1101 data sheet, not opened"
+ },
+ "sbus_futaba": {
+  "roles": "sender, receiver",
+  "source": "no public document"
+ },
+ "ook": {
+  "roles": "sender, receiver",
+  "source": "no standard"
+ },
+ "mlx90614": {
+  "roles": "controller",
+  "source": "SMBus 2.0 and Melexis MLX90614 data sheet, not opened",
+  "failed": "The decoder shows nothing for a correct SMBus read word: after the repeated start it waits for the address with the write bit. The second test shows it."
+ },
+ "ook_oregon": {
+  "roles": "sensor, station",
+  "source": "no public document; amateur notes"
+ },
+ "mxc6225xu": {
+  "roles": "controller",
+  "source": "MEMSIC MXC6225XU data sheet, not opened"
+ },
+ "rfm12": {
+  "roles": "controller",
+  "source": "HopeRF RFM12B data sheet, not opened"
+ },
+ "signature": {
+  "roles": "analyser, source",
+  "source": "HP Application Note 222, not opened"
+ },
+ "st25r39xx_spi": {
+  "roles": "controller",
+  "source": "ST ST25R3916 data sheet, not opened"
+ },
+ "spdif": {
+  "roles": "sender, receiver",
+  "source": "IEC 60958-1, not open"
+ },
+ "cfp": {
+  "roles": "station",
+  "source": "CFP MSA Management Interface Specification, not opened"
+ },
+ "arm_tpiu": {
+  "roles": "target, probe",
+  "source": "ARM IHI 0029, not opened"
+ },
+ "usb_request": {
+  "roles": "host",
+  "source": "USB 2.0 specification, not opened"
+ },
+ "flexray": {
+  "roles": "sender, receiver",
+  "source": "FlexRay 3.0.1 and ISO 17458-2, not opened"
+ },
+ "ds243x": {
+  "roles": "host",
+  "source": "DS2432 data sheet, not opened"
+ },
+ "nrf24l01": {
+  "roles": "host",
+  "source": "nRF24L01+ product specification, not opened"
+ },
+ "ieee488": {
+  "roles": "controller, talker, listener",
+  "source": "IEEE 488.1, not opened"
+ },
+ "ds2408": {
+  "roles": "host",
+  "source": "DS2408 data sheet, not opened"
+ },
+ "ac97": {
+  "roles": "controller, codec",
+  "source": "AC'97 2.3, not opened",
+  "reduced": "reduced"
+ },
+ "ltc26x7": {
+  "roles": "host, DAC",
+  "source": "LTC2607 data sheet, not opened"
+ },
+ "arm_etmv3": {
+  "roles": "target, probe",
+  "source": "ARM IHI 0014, not opened"
+ },
+ "xy2_100": {
+  "roles": "controller, scanner",
+  "source": "no public standard"
+ },
+ "ir_irmp": {
+  "open": "the decoder needs the native IRMP library, which is not in the Python package"
+ },
+ "ade77xx": {
+  "roles": "host",
+  "source": "ADE7758 data sheet, not opened"
+ },
+ "ssi32": {
+  "roles": "controller",
+  "source": "no public standard"
  }
 }
