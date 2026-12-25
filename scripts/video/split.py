@@ -3,8 +3,10 @@
     python scripts/video/split.py out.json [run.sh or run-local.sh]
 
 Both columns come from one real run, on one clock that starts when the guest
-is ready. SCENE=reverse takes that scene. Lines that are not part of the session (firmware, warnings) are
-left out. The run must pass its own checks. Run it from the repository root.
+is ready. SCENE=reverse or SCENE=monitor takes that scene. Lines that are not
+part of the session (firmware, warnings, the raw bytes of the monitor) are left
+out, and so is GDB's `0x00500071 in ?? ()` after each stop of that scene. The run must
+pass its own checks. Run it from the repository root.
 """
 import json
 import os
@@ -53,9 +55,9 @@ def main():
     text = run.stdout.read()
     if run.returncode:
         sys.exit(text + f'run failed: {run.returncode}')
-    linux = [(t, s) for t, s in tails['guest'].lines if s.startswith('linux:')]
+    linux = [(t, s) for t, s in tails['guest'].lines if s.startswith('linux:') and not s.startswith('linux: edid')]
     first = next(i for i, (_, s) in enumerate(tails['gdb'].lines) if s.startswith('(gdb)'))
-    gdb = tails['gdb'].lines[first:]
+    gdb = [(t, s) for t, s in tails['gdb'].lines[first:] if scene != 'monitor' or ' in ?? ()' not in s]
     start = next(t for t, s in linux if s == 'linux: ready')
     panes = {n: [[round(max(t - start, 0), 2), s] for t, s in lines]
              for n, lines in (('linux', linux), ('gdb', gdb))}

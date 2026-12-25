@@ -1,6 +1,6 @@
 <h1 align="center"><img src="docs/logo.svg" height="40" alt=""> Chameleon ASIC</h1>
 
-<p align="center"><b>A chip that learns protocols after it is made, and lets GDB set a breakpoint on a live bus.</b></p>
+<p align="center"><b>A debugger for wires. GDB stops a live bus, changes a byte, and goes back to the write that caused a bug.</b></p>
 
 <p align="center">
   <a href="https://github.com/vignesh-nagarajan-vn/Chameleon-ASIC/actions/workflows/test.yaml"><img src="https://github.com/vignesh-nagarajan-vn/Chameleon-ASIC/actions/workflows/test.yaml/badge.svg"></a>
@@ -10,20 +10,28 @@
 </p>
 
 <p align="center">
-  <img src="docs/images/breakpoint.gif" width="900" alt="One I2C read, recorded on both sides of the chip. The sensor sends 21. GDB stops the bus for 3.5 ms and sets the byte to 91. Linux receives 91 and prints 91000.">
+  <img src="docs/images/monitor.gif" width="900" alt="A recorded run. Linux on the left asks a monitor for its name. GDB on the right stops the bus at each of twelve letters, changes them and the checksum, and Linux reads GDB was here.">
 </p>
 
-Linux asks a temperature sensor for a reading. I2C lets a slow device hold the clock line low, so when a GDB watchpoint matches, the chip in the middle holds the clocks and the bus waits. I change 21 to 91, and Linux reports 91 degrees and no error. The stop lasted a few milliseconds of bus time, because the simulation runs slowly while I type. On a real chip it would last seconds, and a controller with a time limit gives up. GDB and the Linux driver are standard copies. The sensor and the circuit that drives the bus for Linux are my simulation models; a [second run](#eight-demos) has neither. Between them sits Chameleon, running a program of 230 words ([how it works](demos/breakpoints/README.md)). Other programs do the same on a [serial line](demos/serial-break/README.md) and in a [USB keyboard's cable](demos/usb-break/README.md). The chip has no breakpoint hardware.
+Linux asks a monitor for its name over I2C. In the middle of the answer the bus stops. GDB changes twelve letters, one stop each, and corrects the checksum. Linux reads `GDB was here`.
 
-Chameleon is a solo entry by a first-year college student in the [Jane Street protocol emulator ASIC competition](https://blog.janestreet.com/protocol-emulator-asic-competition/). It is written in Hardcaml and laid out for Tiny Tapeout on IHP's 130 nm process at 60 MHz. The RTL went from first commit to final freeze in about a week (14 to 22 December 2026).
+I wrote neither end of that bus. Linux makes every clock edge with its own driver, the monitor belongs to QEMU, and GDB is a standard copy without a plugin. Between them sits Chameleon, a chip that runs a program of 230 words ([how it works](demos/breakpoints/README.md#nothing-of-ours-on-the-bus)). I2C lets a slow device hold the clock line, so the chip holds it, and both sides wait. The chip has no breakpoint hardware and knows no protocol. Other programs do the same on a [serial line](demos/serial-break/README.md) and in a [USB keyboard's cable](demos/usb-break/README.md).
 
-**Nothing is fabricated yet.** I used no physical hardware such as an FPGA board, because of cost. Everything was tested in simulation instead, and [the digital bench](docs/bench.md) says what that can and cannot show.
+GDB can also go back. When a value on the bus is wrong, `reverse-continue` [finds the write that did it](demos/breakpoints/README.md#who-wrote-this-value).
+
+**[Stop the bus yourself, in the browser](https://vigneshnagarajan.me/Chameleon-ASIC/)** · **[Read the write-up](docs/writeup.md)** · **[Check the claims](docs/evidence.md)**
+
+## No Lab, So I Built One
+
+I am a first-year college student, and I could not pay for a lab bench. So I built one from software I did not write. Linux, GDB, QEMU, OpenOCD and sigrok sit at the other end of the wires and decide whether the chip is right. AI agents wrote the code, so other agents checked it, and found 54 faults in programs that had already passed.
+
+**Nothing is fabricated yet, and nothing here has run on hardware, not even on an FPGA.** Everything is simulation, and [the digital bench](docs/bench.md) says what that can and cannot show.
+
+Chameleon is my solo entry in the [Jane Street protocol emulator ASIC competition](https://blog.janestreet.com/protocol-emulator-asic-competition/). It is written in Hardcaml and laid out for Tiny Tapeout on IHP's 130 nm process at 60 MHz. The RTL went from first commit to final freeze in about a week (14 to 22 December 2026).
 
 | 37 of 37 | 51.2 million | 522 of 527 | 63.4 MHz |
 |:---:|:---:|:---:|:---:|
 | protocols from a sealed list pass, in firmware only | random clocks match a model written without reading the RTL | faults planted in the RTL around the engines are caught by the chip tests | maximum clock in the slow corner; the target is 60 |
-
-**[Stop the bus yourself, in the browser](https://vigneshnagarajan.me/Chameleon-ASIC/)** · **[Read the write-up](docs/writeup.md)** · **[Check the claims](docs/evidence.md)**
 
 ## Judge It in 60 Seconds
 
@@ -44,7 +52,7 @@ python3 scripts/quickstart.py
    - Loads, stores and a second CRC setting were specified before the hash and built after it, and a bug was fixed. 19 of the 37 programs use loads or stores. The sessions that built them were not given the list.
    - Passing means that a sigrok decoder and the chip tests accept the pins. Only 6 of the 37 were written with the standard open ([standards](docs/standards.md)).
 3. **Outside judges.** Linux, GDB, OpenOCD, sigrok, scapy and zlib decide whether the pins are right. None of them was written for this project. Eight of the sealed protocols have a second judge besides sigrok: the Linux kernel's infrared decoders, pymodbus, python-dali, rtl_433 and multimon-ng ([second judges](docs/second-judges.md)).
-4. **Agents that check each other.** AI agents wrote the hardware. Another, which never read it, wrote the model it is compared with on every clock. Others tested the finished firmware again, most of them without opening it, and found 54 faults in programs that had passed their tests. 52 are fixed, 2 are documented limits ([what they found](docs/firmware-verification.md)).
+4. **Agents that check each other.** AI agents wrote the hardware. Another, which never read it, wrote the model it is compared with on every clock. Others tested the finished firmware again, most of them without opening it. Of the 54 faults, 52 are fixed and 2 are documented limits ([what they found](docs/firmware-verification.md)).
 
 ## Eight Demos
 
@@ -52,7 +60,7 @@ The first seven need Linux with QEMU, GDB or OpenOCD ([packages](#run-it)). Each
 
 | Demo | What happens |
 |---|---|
-| [GDB stops a live I2C bus](demos/breakpoints/README.md) | The run above. In a second one, neither end of the bus is a model from this project: Linux makes the edges, and QEMU's monitor sends its name, which Linux reads as `GDB was here` |
+| [GDB stops a live I2C bus](demos/breakpoints/README.md) | The run above, `bench.py monitor`. In a second one, `sensor`, a thermometer sends 21 degrees and Linux reads 91 |
 | [GDB runs the bus backwards](demos/breakpoints/README.md#who-wrote-this-value) | A limit in an EEPROM is wrong and nobody saw it happen. `reverse-continue` finds the write that did it, in the bytes that passed |
 | [GDB stops a serial line](demos/serial-break/README.md) | A Linux laptop types `rm -rf /data`. GDB changes three letters on the wire, and the server runs `ls -rl /data` |
 | [GDB stops the Enter key](demos/usb-break/README.md) | QEMU's own USB keyboard types `rm -rf /data` at a Linux shell. GDB turns Enter into Ctrl+C in the cable, and the files survive |

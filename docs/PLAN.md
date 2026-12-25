@@ -921,6 +921,7 @@ For any Claude Code session working in this repo.
 | D-48 | **GDB runs a bus backwards.** The chip reports every byte that passes and makes the bus wait instead of losing one; the host keeps the last 65,536, and `gdbstub.py` answers GDB's `reverse-continue` and `reverse-stepi` from them. The live bus stays held. `SCENE=reverse` of `demos/breakpoints` finds the write that spoiled a value. Part of H5. The 21-to-91 read stays the opening | Decided, accepted 2026-12-24 | 2026-12-23 | It answers a question that a breakpoint alone cannot, with GDB's own commands, in firmware and host code only |
 | D-49 | **The write-up describes the layout of LibreLane 3.1.0.** Tiny Tapeout moved its action from 3.1.0rc1 to 3.1.0, so that version makes the layout that gets submitted. The sources are the same. The old layout stays in [netlist-checks.md](netlist-checks.md) as history | Decided, accepted 2026-12-24 | 2026-12-24 | A judge who opens the submitted layout should find the numbers of the write-up in it. The two layouts differ by one cell and 0.007 ns |
 | D-50 | **The lane details of the spec are final** ([architecture.md](architecture.md) sections 3.1, 4.4 and 4.5, and the lane commands in [isa.md](isa.md)). The RTL agent chose them where the text left points open. They keep their wording and lose the mark "provisional, RTL day 3" | Decided | 2026-12-24 | Owner. The frozen hardware behaves this way, and lockstep and the chip tests run on it. No RTL change |
+| D-51 | **The monitor run opens everything, and the project is told as "a debugger for wires, and no lab to test it in".** The write-up, README, video and form open with `SCENE=monitor`, then `reverse-continue`, then the sealed list. This replaces "the 21-to-91 read stays the opening" in D-44 to D-48; that run is the second example. The reason for having no hardware is said once near the top: a first-year student who could not pay for a lab bench. No boards will be bought (D-33) | Decided | 2026-12-24 | Owner. The monitor run has no bus model of ours, so it is the strongest proof. Another public entry now stops an I2C sensor read from GDB, with its chip as one end of the bus, so the sensor run no longer sets this one apart. The write-up says so, and names older work that holds or changes a bus |
 
 ---
 
@@ -942,6 +943,13 @@ What Claude Code cannot do: test real silicon or physical boards, make the judgm
 ---
 
 ## 16. Status
+
+**The opening is rewritten, 2026-12-24, night (D-51).** No change to `hw/` or `src/`.
+
+- **The write-up, README, form answers and video script** open with the monitor run, then going back to a write. The write-up has a short part on older work.
+- **A recording of the monitor run** is at the top of the README (`scripts/video/render.sh h5 readme`). It passed its 8 checks while it was recorded.
+- **The evidence page has a row for `reverse-continue`.** CI ran that scene before, but the page did not show it.
+- **Open:** the voice for the video, from the new script. The post on the owner's site has to be built again from the write-up.
 
 **The submission form is posted, and its answers are drafted, 2026-12-24, night.** [submission-form.md](submission-form.md) has every question with an answer to paste. No change to `hw/` or `src/`. Open: the owner's fields, and the version to judge. The page has placeholders for it until the work is done; a `harden-*` tag on the final commit then starts the `gds` run that the form asks for. The datasheet page now names the right chip ID, `0x43480002`.
 

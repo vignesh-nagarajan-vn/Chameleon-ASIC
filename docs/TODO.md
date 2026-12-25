@@ -12,7 +12,9 @@ Put Chameleon in the middle of a live bus between two devices. Set a breakpoint 
 
 The freeze is legal, because some buses have their own way to say "wait": I2C has clock stretching, SWD has WAIT, USB has NAK. Chameleon uses the protocol's own pause.
 
-**Headline demo:** Linux reads a temperature sensor through the chip. GDB stops the read on the wire, changes 21 to 91, and continues. Linux reports 91. This is the `temp=21` to `temp=91` demo of `test/test_sniff_chip.py`, made much stronger.
+**Headline demo since 2026-12-24 (D-51):** Linux asks QEMU's monitor for its name, GDB changes it on the wire to `GDB was here`, and neither end of the bus is a model of ours.
+
+**The first demo:** Linux reads a temperature sensor through the chip. GDB stops the read on the wire, changes 21 to 91, and continues. Linux reports 91. This is the `temp=21` to `temp=91` demo of `test/test_sniff_chip.py`, made much stronger.
 
 Why this one:
 
@@ -28,7 +30,7 @@ Known so far:
 Still to check:
 
 - [x] **Spike, passed on the RTL on 2026-12-22.** An I2C proxy on the RTL: upstream target, downstream controller, any address. The present target answers one fixed address and sends its ACK by itself; the proxy must hold SCL until the real device has answered. Pass: a write, a read and a repeated START go through unchanged, and one read is frozen, edited and continued.
-- [x] Search the source code of other entries, not only READMEs. On 2026-12-23 a code search over 286 public entries found breakpoints on a chip's own program counter in about ten of them, and GDB over JTAG in one. None stops a bus. The search covers default branches of public repositories only.
+- [x] Search the source code of other entries, not only READMEs. On 2026-12-23 a code search over 286 public entries found breakpoints on a chip's own program counter in about ten of them, and GDB over JTAG in one. None stops a bus. The search covers default branches of public repositories only. On 2026-12-24 one entry did stop an I2C sensor read from GDB, with its chip as an end of the bus.
 - [ ] Repeat the search just before submission.
 - [x] The limit is written down: SMBus allows a timeout after 25 ms, and some I2C controllers do not support stretching. Measured on Linux's bit-banging driver, which waits one second (`SCENE=patience`). Not measured on real controllers.
 
