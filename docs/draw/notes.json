@@ -6,5 +6,17 @@
  "eeprom24xx": {
   "roles": "memory, controller",
   "source": "Microchip 24AA02 and 24LC64 data sheets, open"
+ },
+ "stepper_motor": {
+  "roles": "controller, driver side",
+  "source": "TI DRV8825 data sheet (open), Allegro A4988 (not opened)"
+ },
+ "onewire_network": {
+  "roles": "controller, device",
+  "source": "Maxim application notes 126 and 187, not opened"
+ },
+ "seven_segment": {
+  "roles": "display driver, reader",
+  "source": "no standard; common segment names"
  }
 }
