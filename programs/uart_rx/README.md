@@ -28,6 +28,12 @@ or slow. At 500 kbaud (a divider of 7.5) senders
 from 2.5% slow to 2.5% fast worked at 160 phases of the start edge, with the
 host reading in time. Other rates were not swept.
 
+**Between whole dividers below 2 it takes less.** The ticks are whole slots, so
+some are twice as long as others. At a divider of 1.086 a sender may be only
+0.24% off, and from 2 to 4 at least 1.46%. That is
+[proved](../../formal/timing/receivers.md) for any data, and the tests had
+missed it: they used dividers where the limit is above 2%.
+
 **Changed on 2026-12-21.** Before, the program did not check the stop bit:
 a bad frame read back as an ordinary byte, and a break as one or more
 `0x00` words. Now bit 8 flags a framing error and a break gives one `0x100`

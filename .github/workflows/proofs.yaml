@@ -1,0 +1,53 @@
+name: proofs
+
+# The proofs that need no RTL tools: the timing of the receivers, and the I2C
+# breakpoint program (formal/proofs.md). One job each. The long search of the
+# breakpoint program needs about 8 GB of memory.
+on:
+  workflow_dispatch:
+  push:
+    branches: [main]
+    paths:
+      - 'formal/timing/**'
+      - 'formal/breakpoints/**'
+      - 'programs/i2c_break/**'
+      - 'programs/uart_rx/**'
+      - 'programs/lane_uart/**'
+      - 'tools/chameleon/**'
+      - 'tools/tests/test_timing_*'
+      - '.github/workflows/proofs.yaml'
+
+permissions:
+  contents: read
+
+defaults:
+  run:
+    shell: bash  # with pipefail, so a failure in front of tee counts
+
+jobs:
+  proof:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 300
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - {name: eth10, run: python3 formal/timing/eth10_rx.py}
+          - {name: lane, run: python3 formal/timing/lane_rx.py}
+          - {name: uart, run: python3 formal/timing/uart_rx.py}
+          - {name: bus, run: python3 formal/breakpoints/prove.py --long}
+          - {name: byte, run: python3 formal/breakpoints/which_byte.py --long}
+          - {name: tests, run: python3 -m pytest -q -rs tools/tests -k timing}
+    name: ${{ matrix.name }}
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-python@v7
+        with:
+          python-version: '3.12'
+      - run: pip install -q pytest hypothesis z3-solver
+      - run: ${{ matrix.run }} | tee result.txt
+      - if: always()
+        uses: actions/upload-artifact@v7
+        with:
+          name: proof-${{ matrix.name }}
+          path: result.txt

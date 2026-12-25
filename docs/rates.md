@@ -150,7 +150,9 @@ The second table changes the rate and leaves the time axis alone. It shows the
 rates that still meet the limits in the test. For the USB receiver the
 sender's rate moves and the chip stays at its nominal setting. The PS/2 test
 allows 1 us around a 30 us low time, so its range is the test's, not the
-standard's. The frame buffer test also needs a 280 us reset gap.
+standard's. The frame buffer test also needs a 280 us reset gap. The CAN rows
+come from the two frames of the test. For any frame, the
+[proved](../formal/timing/receivers.md) limits are -4.76% and +4.90%.
 
 | Program | Standard rate | Chip runs at | Rates that pass, RTL only | Rates that pass, derated for pads |
 | --- | --- | --- | --- | --- |

@@ -25,7 +25,10 @@ and costs no hardware. The program compares three things: the address byte,
 the register pointer (the first byte after a write address) and the index of
 the byte after that pointer. The index starts again at 0 after every START.
 A pointer belongs to the device it was sent to. When another device is read
-before it got a pointer of its own, no register breakpoint stops there.
+before it got a pointer of its own, no register breakpoint stops there. The
+one exception is a breakpoint on a read of device 0 at register 0: the program
+uses that address for "no device". I2C has no device there, and the GDB bridge
+refuses it.
 
 | `wirebreak` call | Stops on |
 |---|---|

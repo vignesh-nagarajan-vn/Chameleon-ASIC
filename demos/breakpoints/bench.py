@@ -47,9 +47,13 @@ class Byte:
         return '%s 0x%06x' % ('read' if self.read else 'write', self.address)
 
 
-def exists(address):
-    """A 7-bit device, and no register where the device counts its pointer up."""
-    return address >> 16 <= 0x7F and not (address >> 16 in LINEAR and address >> 8 & 0xFF)
+def exists(address, read=False):
+    """A 7-bit device, and no register where the device counts its pointer up.
+    Nobody answers a read of device 0 on I2C, and the program uses that address
+    for "no device" (formal/breakpoints/breakpoints.md, Address Byte 1)."""
+    device = address >> 16
+    return (device <= 0x7F and not (device in LINEAR and address >> 8 & 0xFF)
+            and not (read and device == 0))
 
 
 def place(device, register, index):
@@ -113,7 +117,7 @@ class Bus(Board):
         self.arm(STEP_SLOT, wirebreak.every_byte(self.program, STEP_SLOT) if on else None)
 
     def set_watches(self, wanted):
-        if len(wanted) > STEP_SLOT or not all(exists(address) for address, _ in wanted):
+        if len(wanted) > STEP_SLOT or not all(exists(*w) for w in wanted):
             return False
         for key in [k for k in self.watches if k not in wanted]:
             self.arm(self.watches.pop(key))

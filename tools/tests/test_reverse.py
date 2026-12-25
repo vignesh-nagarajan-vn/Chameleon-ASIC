@@ -609,6 +609,13 @@ def test_a_read_without_a_pointer_shows_its_own_register():
         assert not i2c.exists(chip.pending.address)
 
 
+def test_no_breakpoint_on_a_read_of_device_0():
+    """The program would stop other devices there. Found by formal/breakpoints."""
+    chip = Chip()
+    assert not chip.set_watches([(0x000000, True)]) and not chip.watches
+    assert chip.set_watches([(0x000000, False)])    # the general call is a write
+
+
 def test_a_long_transfer_does_not_reach_into_the_next_register():
     chip = Chip()
     chip.passes(0x91, 0, 255, 1, 0x91FF)

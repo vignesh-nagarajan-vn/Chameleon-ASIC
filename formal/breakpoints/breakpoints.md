@@ -55,7 +55,7 @@ S 91 55* P        a read of device 0x48; the star is the stop
 
 The README says: "When another device is read before it got a pointer of its own, no register breakpoint stops there." So no stop is right. The golden model shows the stop as well, for both kinds of breakpoint. It was not run on the RTL. The bus itself is not harmed: result 1 covers a stop at any byte.
 
-I2C has no device to put such a breakpoint on. 0x01 is the START byte, and no device may acknowledge it (UM10204, 3.1.12 and 3.1.15). With every other breakpoint the proof closes, also for device 0 at registers 1 to 255. A fix belongs in the host module: `wirebreak.breakpoint` could refuse device 0 for reads. `tools/chameleon/wirebreak.py` and the program were left as they are.
+I2C has no device to put such a breakpoint on. 0x01 is the START byte, and no device may acknowledge it (UM10204, 3.1.12 and 3.1.15). With every other breakpoint the proof closes, also for device 0 at registers 1 to 255. The GDB bridge (`exists` in `demos/breakpoints/bench.py`) refuses a breakpoint on a read of device 0. `tools/chameleon/wirebreak.py` and the program were left as they are.
 
 ## The Proofs Can Fail
 

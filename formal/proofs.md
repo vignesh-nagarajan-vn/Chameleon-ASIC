@@ -1,6 +1,6 @@
-# The Proofs of Branch cloud/timing-proofs
+# Proofs Without RTL Tools
 
-For the session that reviews and merges. Every command runs from the repository root, needs no RTL tools, and ends with exit code 0 only if every check passes.
+Four receivers and the I2C breakpoint program. The SymbiYosys tasks on the RTL are in the other folders here. Every command runs from the repository root, needs no RTL tools, and ends with exit code 0 only if every check passes.
 
 ## Commands, Times, Assumptions
 
@@ -15,11 +15,13 @@ For the session that reviews and merges. Every command runs from the repository 
 | Tests of part A | `python3 -m pytest tools/tests/test_timing_lane_rx.py tools/tests/test_timing_uart_rx.py` | 37 s | |
 | Tests of part B, with the seven old faults | `python3 -m pytest tools/tests/test_timing_breakpoints.py` | 100 s | |
 
-Times are from a cloud machine with 4 cores. Part A needs Python only. Part B needs `g++` and `z3-solver`; its tests skip without them, so CI has to install `z3-solver` for them to count.
+Times are from a cloud machine with 4 cores. Part A needs Python only. Part B needs `g++` and `z3-solver`; its tests skip without them, so they count in the [proofs](../.github/workflows/proofs.yaml) workflow, which installs both. It runs every command of this table.
 
 Details: [timing/receivers.md](timing/receivers.md) and [breakpoints/breakpoints.md](breakpoints/breakpoints.md).
 
-## Where a Proof and the Repository Disagree
+## What the Proofs Corrected
+
+The pages on the left now say what the proof says, and the GDB bridge refuses the breakpoint in the last row.
 
 | Claim in the repository | What the proof says | Which is right |
 |---|---|---|
@@ -29,30 +31,6 @@ Details: [timing/receivers.md](timing/receivers.md) and [breakpoints/breakpoints
 
 ## Not Done
 
-- **Part C was not started:** the lane's receive path, one CRC step, and the round trip of stuffing and line codes. 24 of the 45 formal tasks are still bounded.
-- **The explainer** `docs/explainers/21-*.md` is not written.
+- **Not started:** the lane's receive path, one CRC step, and the round trip of stuffing and line codes. 24 of the 45 formal tasks are still bounded.
 - **Result 2 of the breakpoints holds for one bus timing.** Result 1 covers all timings but does not know the register. Together they are not one proof of "the right byte at any timing".
 - **`--long` of the two part A programs** has not finished in any run so far.
-- `scripts/check.sh` was not run. The branch changes no file that it builds from.
-
-## Proposed Sentences
-
-For `docs/writeup.md`:
-
-> The breakpoint program is also proved. A search went through every state that the program can reach between a legal controller and a legal device, about 90 million of them for the slowest devices, with no limit on the length of a transfer. No byte is lost, added or changed, and no clock stops for good. I took the search back to four older versions of the program. It fails on all of them, and with a second proof it finds all seven faults that tests had found there.
-
-> For four receivers, a program computes the exact limit: how far the sender's clock and its edges may be off before a bit is lost, for any data. At USB low speed an edge may move 146.7 ns with a clock 0.5% off. One step more fails, and the failing signal is replayed on the model.
-
-For `docs/limitations.md`:
-
-> **Breakpoint proofs:** they assume clean lines and one controller. That a breakpoint picks the right byte is proved for every value but for one bus timing. A breakpoint on a read of device 0 at register 0 also stops other devices; I2C reserves that address.
-
-> **`uart_rx` near its top rate:** with a divider just above 1 it takes less clock error. At DIV 1.086 a sender may be 0.24% fast. From DIV 2 to 4 the weakest divider takes 1.46%.
-
-For `docs/verification.md`:
-
-> [formal/breakpoints](../formal/breakpoints/breakpoints.md) searches all states of `i2c_break` between two I2C buses and proves which byte a breakpoint stops. Both proofs fail on the versions before FV-32 to FV-34, FV-36 and FV-47 to FV-49.
-
-> [formal/timing](../formal/timing/receivers.md) gives the exact timing limits of the USB low-speed, CAN and UART receivers.
-
-For `programs/uart_rx/README.md` and `docs/rates.md`, if the owner agrees: the 1% claim needs the dividers it holds for, and the -4.8% of `can_rx` should become -4.7%.
