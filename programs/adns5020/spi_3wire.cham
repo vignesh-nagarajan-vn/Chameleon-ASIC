@@ -3,7 +3,8 @@
 ; One tick = 1/4 bit. Host word: bits 31:24 written bits minus 1, 23:16 read
 ; bits (0 for none), then up to 16 bits to write from bit 15 down.
 ; Reply only if bits were read. The controller waits 32 ticks between write and
-; read, so that the device can turn the line around.
+; read, so that the device can turn the line around. After a write alone CS_N
+; stays low for 88 ticks.
 ; Config: OUT_RIGHT 0, PULL_BITS 32, OUT_BASE 1, IN_BASE 1, IN_RIGHT 0.
 .program spi_3wire
     set pins, 7, 7
@@ -18,7 +19,7 @@ write:
     out pins, 1
     set pins, 1, 1
     jmp x--, write
-    jmp !y, done
+    jmp !y, hold
     set pindirs, 2, 0 [31]
     sub y, 1
     mov isr, null
@@ -28,8 +29,13 @@ read:
     in pins, 1
     jmp y--, read
     push block
+    jmp done
+hold:                          ; the sensor wants CS_N low for 20 us after a write
+    nop [31]
+    nop [31]
+    nop [23]
 done:
-    nop [1]
-    set pins, 4, 4 [1]
+    nop
+    set pins, 4, 4 [3]
     set pindirs, 2, 2 [3]
 .wrap

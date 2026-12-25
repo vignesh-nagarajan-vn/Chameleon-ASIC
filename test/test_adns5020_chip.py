@@ -25,8 +25,12 @@ def check(samples, want):
 
 
 async def sensor(b, regs):
-    """Takes bits at the rising edge, changes SDIO 0.05 us after the falling
-    one. The read data comes at least 4 us (tSRAD) after the address."""
+    """Takes bits at the rising edge, changes SDIO 120 ns (tDLY) after the
+    falling one and lets go of it 500 ns after CS_N. It wants 4 us (tSRAD)
+    between address and read data, CS_N low for 20 us after a write
+    (tSCLK-NCS), and 20 us (tSWR) or 30 us (tSWW) after a write to the last
+    address or data bit of the next command."""
+    written = -99
     while True:
         await b.until(CS, 0)
         got, end = [], None
@@ -35,17 +39,24 @@ async def sensor(b, regs):
             if len(got) == 8:
                 assert b.us() - end >= 4, 'read too early'
             if len(got) >= 8 and not got[0]:
-                await b.wait(0.05)
+                await b.wait(0.12)
                 b.drive(SDIO, bits(regs[number(got[1:8])], 8)[len(got) - 8])
             await b.until(SCK, 1)
             got.append(b.pin(SDIO))
+            if len(got) == 8 + 8 * got[0]:
+                assert b.us() - written >= (30 if got[0] else 20), 'too early after a write'
             if len(got) == 8 and not got[0]:
                 end = b.us()
             elif len(got) == 8:
                 end = b.us() - 4
         if got[0]:
             regs[number(got[1:8])] = number(got[8:])
+            written = b.us()
         await b.until(CS, 1)
+        if got[0]:
+            assert b.us() - written >= 20, 'CS_N rose too early after a write'
+        else:
+            await b.wait(0.5)
         b.drive(SDIO, None)
 
 
@@ -73,7 +84,7 @@ async def chip_adns5020_and_negative(dut):
                                 read(0x03), read(0x04), read(0x0D)]))
     got = await b.get(1, 5)
     assert got == [regs[k] for k in (0x00, 0x02, 0x03, 0x04, 0x0D)] and got[-1] == control, got
-    assert regs[0x3A] == 0x5A
+    assert regs[0x3A] == 0x5A and b.fights == 0
     await b.wait(3)
     want = [('write', 0x3A, 0x5A), ('read', 0x00, 0x12), ('write', 0x0D, control),
             ('read', 0x02, 0x80), ('read', 0x03, regs[3]), ('read', 0x04, regs[4]),
