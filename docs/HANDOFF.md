@@ -74,7 +74,6 @@ Work through PLAN section 17. On the final commit: `test`, `check` and the `gds`
 | Branch | State |
 |---|---|
 | `main` | Everything |
-| `cloud/more-proofs` | The proofs of 2026-12-25 from a session on another account. Done, and all of it is in `main` (`8cb19ee`) |
 | `fresh-check`, `fresh-demos`, `gdb-user` | Reports by sessions that saw the project for the first time, and a random tester for the GDB prompt. Not merged. The owner decides |
 
 The finished branches were deleted on 2026-12-25. The commits of `claude/h1-usb-bridge` are still in [pull request 1](https://github.com/vignesh-nagarajan-vn/Chameleon-ASIC/pull/1).
