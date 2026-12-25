@@ -12,6 +12,8 @@ name: demos
 #       two Linux machines (demos/serial-break), and in the cable of a USB
 #       keyboard (demos/usb-break). And on a bus where neither side is a model
 #       of this project (demos/breakpoints, SCENE=monitor).
+#   And both halves at once: from a byte on the bus to the line of C that sent
+#       it, on a RISC-V microcontroller (demos/wire-to-code).
 # Each job runs the demo's own launcher, which fails unless the outside
 # program saw the exact result, and keeps the transcript.
 on:
@@ -30,6 +32,7 @@ on:
       - demos/breakpoints/**
       - demos/serial-break/**
       - demos/usb-break/**
+      - demos/wire-to-code/**
       - programs/i2c_break/**
       - programs/uart_break/**
       - programs/usb_break/**
@@ -257,3 +260,31 @@ jobs:
             faults.txt
             demos/usb-break/build/*/*.log
             demos/usb-break/build/*/*.txt
+
+  code:
+    name: GDB goes from a byte on the bus to the line of C behind it
+    runs-on: ubuntu-26.04
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v7
+      - name: Install OpenOCD, GDB, the RISC-V compiler, Verilator and sigrok's decoders
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y --no-install-recommends \
+            openocd gdb-multiarch gcc-riscv64-unknown-elf verilator g++ make python3-venv
+          python3 -m venv "$HOME/venv"
+          "$HOME/venv/bin/pip" install -q $(grep -o '^pysigrok[^ ]*' test/requirements.txt)
+      - name: Run the demo and its controls
+        run: PYTHON="$HOME/venv/bin/python" bash demos/wire-to-code/run.sh | tee code.txt
+      - name: Show the transcript
+        if: always()
+        run: |
+          { echo '```text'; grep -v '^build:' code.txt; echo '```'; } >> "$GITHUB_STEP_SUMMARY"
+      - uses: actions/upload-artifact@v7
+        if: always()
+        with:
+          name: demo-code
+          path: |
+            code.txt
+            demos/wire-to-code/build/*/*.log
+            demos/wire-to-code/build/*/*.txt

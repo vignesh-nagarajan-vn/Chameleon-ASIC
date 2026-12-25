@@ -1,0 +1,60 @@
+"""The bench of demos/wire-to-code: the chip's host, which serves two debuggers.
+
+    GDB --> debugger.py --+--> OpenOCD --> harness.cpp --> engine 0 --> JTAG
+                          +--> I2C breakpoints ----------> engine 1 --> bus
+
+    python3 bench.py HARNESS WAVEFILE JTAG_PORT OPENOCD_GDB_PORT GDB_PORT
+"""
+
+import asyncio
+import os
+import signal
+import sys
+
+sys.path.insert(0, os.path.join(os.path.dirname(os.path.abspath(__file__)), '..', 'breakpoints'))
+
+import bench                                # noqa: E402  demos/breakpoints/bench.py
+from board import ROOT, log                 # noqa: E402
+from chameleon import asm, host             # noqa: E402
+from debugger import Debugger               # noqa: E402
+
+JTAG = 0                                    # engine
+
+
+class Bus(bench.Bus):
+    engine, base = 1, 3                     # programs/jtag has the first three words
+
+    def __init__(self, harness, wave, jtag_port, gdb_port):
+        super().__init__(harness, wave, jtag_port)
+        self.stub = Debugger(self, int(gdb_port), log)
+        jtag = asm.assemble_file(os.path.join(ROOT, 'programs', 'jtag', 'jtag.cham'))[0]
+        assert len(jtag.words) <= self.base
+        self.write(jtag.base, jtag.words)
+        self.write(host.engine_addr(JTAG, host.CFG0), host.cfg_words(   # its README
+            jtag.config(), 0x100, autopull=True, autopush=True, pull_bits=32, push_bits=16,
+            side_base=0, out_base=1, in_base=3))
+        self.write(host.engine_addr(JTAG, host.CONTROL), [host.CTRL_START])
+        log('programs/jtag: %d words, on the JTAG port' % len(jtag.words))
+
+    async def run(self):
+        while True:
+            self.call('i 4000' if self.pending else 'j 4000')
+            if not self.pending:
+                self.drain()
+                self.check()
+            await asyncio.sleep(0)
+
+
+async def main(harness, wave, jtag_port, openocd_port, port):
+    bus = Bus(harness, wave, jtag_port, openocd_port)
+    await asyncio.start_server(bus.stub.serve, '127.0.0.1', int(port))
+    log('ready: JTAG for OpenOCD on port %s, GDB on port %s' % (jtag_port, port))
+    try:
+        await bus.run()
+    finally:
+        log('JTAG clocks: ' + bus.call('c'))
+
+
+if __name__ == '__main__':
+    signal.signal(signal.SIGTERM, lambda *_: sys.exit())    # run.sh is done
+    asyncio.run(main(*sys.argv[1:]))

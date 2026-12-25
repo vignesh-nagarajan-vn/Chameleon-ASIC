@@ -92,6 +92,15 @@ SETUPS = {
         logs=['demos/jtag-gdb/build/*.log'],
         parts=[('uo[2:0], ui[3]', 'Hazard3, a RISC-V core with its own debug module', OUTSIDE), SPI],
         judge='OpenOCD, GDB'),
+    'code': dict(
+        does='A byte on the bus is wrong. GDB shows the line of C that is reading it, and the one that wrote it',
+        run='demos/wire-to-code/run.sh',
+        needs=['openocd', 'gdb-multiarch', 'riscv64-unknown-elf-gcc', 'verilator', 'git'],
+        logs=['demos/wire-to-code/build/*/*.log', 'demos/wire-to-code/build/*/*.txt'],
+        parts=[('uio[1:0], uo[2:0], ui[3]', 'Hazard3, a RISC-V core with its own debug module, in a small '
+                'microcontroller of ours', OUTSIDE),
+               ('uio[3:2]', 'LM75 sensor and 24C02 EEPROM', OURS), SPI],
+        judge='GDB, sigrok'),
     'wires': dict(
         does='The sensor setup without Linux and GDB, on slow, noisy and spiky wires',
         run='demos/breakpoints/wires.py', args=['--check', HARNESS], needs=['verilator'], logs=[],

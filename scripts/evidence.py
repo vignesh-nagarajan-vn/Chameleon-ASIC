@@ -169,6 +169,14 @@ def fetch():
                 'monitor_kernel': re.search(r'^linux: Linux ([^\s,]+)', text, re.M)[1],
                 'monitor_names': re.findall(r"the monitor is '(.*?)'", text),
                 'patience_checks': [len(re.findall(rf'^{w} ', waits, re.M)) for w in ('ok  ', 'FAIL')]})
+        code = artifact(run['id'], 'demo-code')
+        if code:
+            text = code.read('code.txt').decode()
+            stops = re.findall(r'^#\d+ .* in (\w+) \(.*\) at (thermostat\.c:\d+)$', text, re.M)
+            out['demos'].update({
+                'code_checks': [len(re.findall(rf'^{w} ', text, re.M)) for w in ('ok  ', 'FAIL')],
+                'code_lines': [next(place for name, place in stops if name == wanted)
+                               for wanted in ('update_alarm', 'log_reading')]})
         serial = artifact(run['id'], 'demo-serial')
         if serial:
             text = serial.read('serial.txt').decode()
@@ -350,6 +358,19 @@ def rows(ci):
             seen + '[demos/breakpoints](../demos/breakpoints/README.md#who-wrote-this-value)',
             'RTL in simulation. The bus controller and the EEPROM are models of this project. The bus '
             'stands still while GDB walks through the bytes that passed; it does not run backwards'))
+    if demo and 'code_checks' in demo:
+        ok, bad = demo['code_checks']
+        reads, writes = demo['code_lines']
+        judges.append((
+            'GDB goes from a wrong byte on the bus to the line of C that wrote it',
+            f'One chip holds the I2C bus of a RISC-V microcontroller and halts its core over JTAG. The call '
+            f'stack shows who reads the byte ({reads}) and, after `reverse-continue`, who wrote it '
+            f'({writes}). When the chip does not hold the bus, the call stack is wrong. '
+            f'{ok} of {ok + bad} checks pass, sigrok on both sides of the chip',
+            seen + '[demos/wire-to-code](../demos/wire-to-code/README.md)',
+            'RTL in simulation. The core, GDB and OpenOCD are not from this project; the program with the '
+            'bug, the sensor and the EEPROM are. It needs a program that waits for the clock line, so '
+            'not one that leaves the bus to an I2C block or to DMA'))
     if demo and 'serial_checks' in demo:
         ok, bad = demo['serial_checks']
         judges.append((
