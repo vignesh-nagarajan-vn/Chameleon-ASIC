@@ -1,0 +1,12 @@
+# Maxim DS2408 1-Wire switch
+
+Public draw #41, group (b). No new program words, the controller is
+`programs/onewire_link/onewire_controller.cham`.
+
+The host words are Match ROM and then Channel Access Write (0x5A), Reset Activity Latches
+(0xC3) and Read PIO Registers (0xF0) with the inverted CRC16.
+
+Source: Maxim DS2408 data sheet, known from general use. Not opened in this session.
+
+Limits: controller role only. Channel Access Read and the conditional search are not
+tested. Runs 15 times faster than life.

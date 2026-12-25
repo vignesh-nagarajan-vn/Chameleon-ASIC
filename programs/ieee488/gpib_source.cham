@@ -1,0 +1,32 @@
+; The source handshake of an IEEE-488 (GPIB) bus (public draw #40): DAV and the
+; lines EOI and ATN. gpib_dio on another engine has the data lines.
+; Engine pins 0 DAV, 1 EOI, 2 ATN. Inputs 0 NRFD, 1 NDAC. All lines are true
+; when low. Host word: bit 0 EOI, bit 1 ATN, as levels on the bus.
+; Config: OUT_RIGHT 1. DIV 1.0: 1 tick = 1/15 us.
+.program gpib_source
+    set pins, 7, 7
+    set pindirs, 7, 7
+.wrap_target
+    pull block
+    out x, 1                   ; EOI
+    out y, 1                   ; ATN
+    jmp !x, eoi_low
+    set pins, 2, 2
+    jmp atn
+eoi_low:
+    set pins, 2, 0
+atn:
+    jmp !y, atn_low
+    set pins, 4, 4
+    jmp data
+atn_low:
+    set pins, 4, 0
+data:
+    evt sig 2                  ; gpib_dio puts the byte on the lines
+    wait 1 flag 0 consume
+    nop [31]                   ; the data settle for 2 us (T1)
+    wait 1 pin 0               ; NRFD: every listener is ready
+    set pins, 1, 0             ; DAV
+    wait 1 pin 1               ; NDAC: every listener has the byte
+    set pins, 1, 1
+.wrap
