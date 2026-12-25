@@ -244,7 +244,7 @@ Each kind of check caught something that the others had let through.
 
 **The breakpoints, proved.** A program that sits inside a live bus must not harm it. So a search went through every state that the breakpoint program can reach between a legal controller and a legal device, up to 90 million of them, with no limit on the length of a transfer. No byte is lost, added or changed unless the host asks for it, and no clock stops for good. More proofs show that the right byte stops, for every address, register and value, at every legal timing. Tests had found seven faults in earlier versions of this program, and the proofs fail on all seven. They assume clean wires and one controller ([explainer 21](explainers/21-proving-the-breakpoints.md)).
 
-The serial program is proved too: every byte comes out once and in order, if the sender stops within 16 bytes ([proof](../formal/serial/README.md)). For the USB program the search covers the reports, not the control transfers ([proof](../formal/usb/README.md)). It found a fault that all tests had missed: a mouse that is polled twice as often as the keyboard beside it could shut the keyboard out for good. That is fixed, and the search now closes.
+The serial program is proved too: every byte comes out once and in order, if the sender stops within 16 bytes ([proof](../formal/serial/README.md)). For the USB program, no report is lost and no report endpoint is shut out, also with control transfers in between ([proof](../formal/usb/README.md)). That search went through 64 million states. It found a fault that all tests had missed: a mouse that is polled twice as often as the keyboard beside it could shut the keyboard out for good. That is fixed.
 
 The proofs were tested as well. Hundreds of random one-bit changes went into the programs. Some that did harm passed the first serial proof, which showed six gaps in it. They are closed.
 
@@ -313,7 +313,7 @@ Each subsystem has a plain-language [explainer](explainers/), which I used to ch
 - **Functional, not compliant.** USB and Ethernet have had no electrical testing. 10BASE-T receive takes less jitter than the standard asks for.
 - **More faults are likely.** Second tests, second judges and data sheets found 59 in the firmware; 57 are fixed and 2 are kept as documented limits. Some of the last ones made USB fail when the two lines of the cable changed 15 to 30 ns apart. A real cable does that, and my simulations did not until a second reader asked.
 - **The same kind of model on both sides.** The agents are kept apart, but they can misread a sentence in the same way. That is why the outside judges matter.
-- **Bounded checks.** 24 formal tasks say nothing past their depth. The breakpoint proofs assume clean wires, and the USB one leaves out control transfers and damaged packets.
+- **Bounded checks.** 24 formal tasks say nothing past their depth. The breakpoint proofs assume clean wires, and the USB one follows reports only and leaves out damaged packets and bus resets.
 
 [limitations.md](limitations.md) lists them by protocol and block.
 

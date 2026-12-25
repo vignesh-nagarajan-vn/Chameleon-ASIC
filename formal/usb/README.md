@@ -34,7 +34,7 @@ With the two engines at every relative speed that the assumptions allow:
 - The down engine reads each word of a packet buffer before the up engine writes that word again. This is measured, not proved: at least 67 bits lie between the two in 60 random runs of the golden model, with SETUPs 2 bits apart and data that needs the most stuffing.
 - The code in the breakpoint slots takes at most 16 ticks and then hits or not.
 
-**Not covered:** the data toggle, bus resets, damaged packets such as in FV-58, and the bytes of long reports.
+**Not covered:** the data toggle, bus resets, damaged packets such as in FV-58, the bytes of long reports, the CRC and the levels on the lines. The search also does not ask that the chip answers with NAK or STALL. If it said nothing instead, both results would still hold. The chip tests cover these.
 
 ## How It Works
 

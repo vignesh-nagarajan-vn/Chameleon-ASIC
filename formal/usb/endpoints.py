@@ -178,7 +178,7 @@ def compare(cable, seed, clocks=400_000):
 
 def holds(result, kinds=KINDS):
     return (result['complete'] and result['lost'] is None
-            and not any(result['starved'].get((e, k)) for e in (1, 2) for k in kinds))
+            and not any(result['starved'][e, k] for e in (1, 2) for k in kinds))
 
 
 def main():

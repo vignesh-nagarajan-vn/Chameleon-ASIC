@@ -106,6 +106,8 @@ The rules of the bus changed after `a21ab93` in these points. A START that follo
 
 **Random damage.** The session that merged these proofs changed one random bit of the program, 48 times. The short runs of the two proofs reject 23 of the 48, and standard-mode devices reject one more. The other 24 pass. Read one by one, 23 of them change a field that the instruction ignores, a delay of a few clocks, or a condition that always holds at that place. The last one drops a clock pulse before a repeated START inside a byte; it was tried with fast-mode devices only.
 
+The same was done again with 160 changes. The bus proof rejects 59 and `which_byte.py` another 12. Two jump out of the program, and there the search did not end. Of the 86 others, 85 change nothing that matters. One skips a half-bit delay before a repeated START. It passes with fast-mode devices, and with standard-mode devices the search broke no rule in 40 million states but did not finish.
+
 More guards against a proof that says nothing:
 
 - A search that never sent a START, a STOP, a refused byte, a read, a write or a stop, or never ran some instruction of the program, counts as a failure. This caught a real mistake during the work: a controller that never got to its first clock.
