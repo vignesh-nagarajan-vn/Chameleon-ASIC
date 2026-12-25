@@ -1,0 +1,137 @@
+; Breakpoints on a serial line. The chip sits in the wire from a sender to a
+; receiver, 8N1 with hardware flow control. One engine puts received bytes in
+; a ring in the shared memory. A second engine takes them out, compares each
+; with the breakpoints and sends it on. When a byte matches, that engine
+; raises the host interrupt and waits. The sender may go on until the ring is
+; nearly full. Then its flow control line stops it. Whatever waits in the ring
+; can still be read and changed by the host.
+;
+; Both engines run this program, from the labels `rx` and `tx`.
+;   rx   in 0: the line from the sender. 8 ticks a bit.
+;   tx   in 0: the receiver's flow control, low = go. Read low if not wired.
+;        out 0: the line to the receiver. out 1: flow control to the sender,
+;        low = go. 32 ticks a bit.
+; DIV = 60e6 / (4 * ticks * baud) slots. Both: IN_BASE = 0, IN_RIGHT = 1,
+; OUT_BASE = 0, OUT_RIGHT = 1.
+.program uart_break
+rx:
+    set y, 0
+    wait 1 pin 0
+rxbyte:
+    wait 0 pin 0 [3]          ; start bit at tick t
+    jmp pin 0, rxbyte         ; high again at t + 4, half a bit later: noise
+    set x, 6 [6]
+rxbit:
+    in pins, 1 [6]            ; bits 0 to 6 at t + 12, 20, ... 60
+    jmp x--, rxbit
+    in pins, 1                ; bit 7 at t + 68
+    in null, 24
+    st isr, [y++ + ring]
+    and y, 63
+    st y, [head]              ; the byte counts from here on
+    wait 1 pin 0              ; t + 75: the stop bit, or the end of a break
+    jmp rxbyte
+
+tx:
+    set pins, 3, 1            ; line idle, sender may go
+    set pindirs, 3, 3
+next:
+    ld x, [head]
+    ld y, [tail]
+    cmp x, y
+    jmp z, idle
+    ld x, [y + ring]          ; X = byte before << 8 | byte
+    ld y, [prev]
+    or x, y
+    st x, [key]
+slot0:                        ; four breakpoints of four instructions that the
+    jmp slot1                 ; host writes (chameleon.serialbreak)
+    nop
+    nop
+    nop
+slot1:
+    jmp slot2
+    nop
+    nop
+    nop
+slot2:
+    jmp slot3
+    nop
+    nop
+    nop
+slot3:
+    jmp ready
+    nop
+    nop
+    nop
+ready:
+    ld y, [tail]
+    ld osr, [y + ring]        ; read again: the host may have changed it
+    ld x, [y + ring]
+    shl x, 8
+    st x, [prev]
+    jmp pin 0, busy
+start:
+    set pins, 1, 0            ; the start bit, 32 ticks
+    ld y, [tail]
+    add y, 1
+    and y, 63
+    st y, [tail] [25]
+    out pins, 1               ; 1 + 31 ticks a bit
+    call flow
+    out pins, 1
+    call flow
+    out pins, 1
+    call flow
+    out pins, 1
+    call flow
+    out pins, 1
+    call flow
+    out pins, 1
+    call flow
+    out pins, 1
+    call flow
+    out pins, 1
+    call flow
+    set pins, 1, 1 [3]        ; the stop bit: 32 ticks to the next start if
+    jmp next                  ; a byte is waiting and all slots are empty
+
+idle:
+    call flow
+    jmp next
+busy:                         ; the receiver is not ready
+    call flow
+    jmp pin 0, busy
+    jmp start
+
+hit:
+    set x, 1
+    st x, [hold]
+    evt irq 1
+held:                         ; the host writes 0 to `hold` to go on
+    call flow
+    ld x, [hold]
+    jmp !x, ready
+    jmp held
+
+flow:                         ; 31 ticks with the call. The sender may go while
+    ld x, [tail]              ; 20 places are free: up to 2 bytes are on their
+    ld y, [head]              ; way, and a sender with a FIFO may send 16 more.
+    sub x, y
+    sub x, 1
+    and x, 63
+    cmp x, 20
+    jmp c, room
+    set pins, 2, 2
+    jmp flowed
+room:
+    set pins, 2, 0 [1]
+flowed:
+    ret [18]
+
+head:    .word 0              ; next free place, written by rx
+tail:    .word 0              ; the byte at the stop, written by tx
+prev:    .word 0x0A00         ; the first byte counts as the start of a line
+key:     .word 0
+hold:    .word 0
+ring:    .word 0              ; 64 words from here, one byte each

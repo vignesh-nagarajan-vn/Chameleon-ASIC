@@ -250,10 +250,10 @@ def noise_cells(rx, pulse, gap):
     return ways
 
 
-def noise():
+def noise(source=None):
     """The longest low pulse that is ignored, and how soon after its start the next
     falling edge may come. At 468,750 baud, with exact clocks."""
-    rx = SerialRx(468_750)
+    rx = SerialRx(468_750, source=source)
     bit = lengths(rx.units, 0, 0)[0]
 
     def holds(pulse, gap):
