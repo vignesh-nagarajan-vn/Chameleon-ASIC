@@ -41,7 +41,8 @@ half1:
     mov tmo, x
     wait 0 edge 0 timeout
     jmp t, two
-    in null, 2                 ; 1.5: two 0
+    in null, 1                 ; 1.5: two 0, one at a time: a push takes 16 bits
+    in null, 1
     add y, 2
     jmp after0
 two:
@@ -49,8 +50,9 @@ two:
     mov tmo, x
     wait 0 edge 0 timeout
     jmp t, end
-    set x, 1                   ; 2: a 0 and a 1
-    in x, 2
+    in null, 1                 ; 2: a 0 and a 1
+    set x, 1
+    in x, 1
     add y, 2
     jmp after1
 end:
