@@ -15,6 +15,13 @@ def test_bound_is_proved_and_tight(ppm):
     assert not proof.prove(proof.bound(ppm) + 1, ppm)[0]
 
 
+@pytest.mark.parametrize('skew', [0, 1200, 6000, -3000])
+def test_a_pin_that_is_slower_one_way_takes_half_the_difference(skew):
+    left = proof.bound(100) - abs(skew) // 2
+    assert proof.prove(left, 100, skew=skew)[0]
+    assert not proof.prove(left + 1, 100, skew=skew)[0]
+
+
 def received(ldiv, ppm, bits, phase):
     """A frame without jitter through the same receiver, clock by clock."""
     receiver = proof.Receiver(ldiv)

@@ -66,13 +66,18 @@ class Receiver:
         return self.known[key]
 
 
-def prove(jitter, ppm, ldiv=LDIV):
-    """(holds, states). Is every bit received, once and in order?"""
-    assert 0 <= jitter < GRID
+def prove(jitter, ppm, ldiv=LDIV, skew=0):
+    """(holds, states). Is every bit received, once and in order?
+
+    With a skew, a pin passes rising edges that much later than falling ones."""
+    assert 0 <= jitter + skew / 2 < GRID and skew % 2 == 0
     receiver, d = Receiver(ldiv), drift(ppm)
     periods = range(HALF_BIT - d, HALF_BIT + d + 1)
     everywhere = span(0, GRID)
-    late, early = span(0, jitter), span(GRID - jitter, GRID)
+    moved = {new: [(0, span(max(0, by - jitter), GRID + min(0, by + jitter))),
+                   (1, span(0, max(0, by + jitter))),
+                   (-1, span(GRID + min(0, by - jitter), GRID))]
+             for new, by in ((1, skew // 2), (0, -skew // 2))}
 
     def after(state, where, strict, next_bits):
         """Every (state, positions) after the next half bit, None for a wrong bit.
@@ -86,10 +91,9 @@ def prove(jitter, ppm, ldiv=LDIV):
         for value in next_bits(bit) if second else (bit,):
             new = 1 - value if second else value
             sent = waiting + (value,) if second else waiting
-            moves = [(0, where)]
-            if new != level:
-                moves += [(1, where & late), (-1, where & early)]
-            for move, positions in moves:
+            moves = moved[new] if new != level else [(0, everywhere)]
+            for move, possible in moves:
+                positions = where & possible
                 for clocks in range(HALF_BIT // GRID - 1, HALF_BIT // GRID + 2):
                     reached = 0
                     for p in periods:
@@ -137,6 +141,17 @@ def prove(jitter, ppm, ldiv=LDIV):
     return True, len(seen)
 
 
+def skews():
+    """What is left for the sender when the pin is slower one way."""
+    print('\npin skew   at 100 ppm every edge may still move by')
+    for ns in (0, 1, 3, 5, 10, 16):
+        skew = round(ns / CLOCK_NS * GRID / 2) * 2
+        j = bound(100) - skew // 2
+        if not prove(j, 100, skew=skew)[0] or prove(j + 1, 100, skew=skew)[0]:
+            sys.exit('the search and the bound found by hand disagree')
+        print(f'{ns:5} ns   +/-{j / GRID * CLOCK_NS:.1f} ns: proved, and one step more fails')
+
+
 def main():
     print('ppm   every edge may move by   one step more')
     for ppm in (0, 50, 100, 200):
@@ -146,6 +161,7 @@ def main():
               f'{"proved" if yes else "NOT PROVED"} ({states} states)   {"also holds" if more else "a bit can be lost"}')
         if not yes or more:
             sys.exit('the search and the bound found by hand disagree')
+    skews()
 
 
 if __name__ == '__main__':

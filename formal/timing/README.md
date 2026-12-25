@@ -19,6 +19,17 @@ It needs Python only and takes a few seconds.
 | 100 ppm | 8.328 ns |
 | 200 ppm | 8.323 ns |
 
+**A pin that is slower one way.** Input pins may pass a rising edge later than a falling one. Half of that difference comes off the margin. The same search proves it, here at 100 ppm:
+
+| Rising and falling edges differ by | Every edge may still move by |
+|---|---|
+| 1 ns | 7.8 ns |
+| 3 ns | 6.8 ns |
+| 5 ns | 5.8 ns |
+| 10 ns | 3.3 ns |
+
+A delay that is the same for all edges costs nothing. [Pin delays](../../docs/pin-delay.md) has the other protocols and what firmware can change on the real chip.
+
 **How it works.** Take the receiver's registers, the sender's place in the bit, and the position of the sender's edge between two clocks of the chip. That is the whole state. The program starts from a preamble with any phase, applies every data bit, every move of an edge and every drift inside the limits, and collects the states it reaches. There are 18, each with a set of positions. Nothing new appears after them, so they cover frames of any length. In each one the received bits are the sent ones.
 
 The receiver in the program is the golden model's own code. The RTL is compared with that model on every clock by lockstep.
