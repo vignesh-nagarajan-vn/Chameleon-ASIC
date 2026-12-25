@@ -1,2 +1,6 @@
 # The test modules of the next scored run, one per line (.github/workflows/draw.yaml).
-test_draw_links_chip
+test_amulet_ascii_chip
+test_eeprom24xx_chip
+test_stepper_motor_chip
+test_onewire_network_chip
+test_seven_segment_chip

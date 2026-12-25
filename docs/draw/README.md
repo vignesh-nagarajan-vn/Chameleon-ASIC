@@ -66,13 +66,21 @@ Every protocol has a group in [pool.txt](pool.txt), fixed before the draw. The g
 ## 6. Results
 
 <!-- draw_score.py: begin -->
-- **Group a, new pin-level framing:** 0 passed, 0 at a reduced rate, 0 failed, 0 unfinished, 19 not started, of 19 in the pool. In their first scored run 0 of 0 had all tests green. Of the 0 passed, 0 are `X-NOPROTO` (a line code, a pulse or the state of parallel lines).
-- **Group b, message formats and device commands:** 0 passed, 0 at a reduced rate, 0 failed, 0 unfinished, 56 not started, of 56 in the pool. In their first scored run 0 of 0 had all tests green.
+- **Group a, new pin-level framing:** 0 passed, 0 at a reduced rate, 0 failed, 5 unfinished, 14 not started, of 19 in the pool. In their first scored run 0 of 0 had all tests green. Of the 0 passed, 0 are `X-NOPROTO` (a line code, a pulse or the state of parallel lines).
+- **Group b, message formats and device commands:** 0 passed, 0 at a reduced rate, 0 failed, 3 unfinished, 53 not started, of 56 in the pool. In their first scored run 0 of 0 had all tests green.
 
 Written by [draw_score.py](../../scripts/draw_score.py) from the runs of the workflow `draw`. RTL and gates: tests passed in the newest scored run.
 
 | # | Protocol | Group | Roles built | Document | First scored run | RTL | Gates | Result |
 |---|---|---|---|---|---|---|---|---|
+| 1 | [amulet_ascii](../../programs/amulet_ascii), Amulet LCD ASCII | b | host processor, display | not open |  |  |  | unfinished, missing: scored run of this version, all tests passed, negative control |
+| 2 | [eeprom24xx](../../programs/eeprom24xx), 24xx I²C EEPROM | b | memory, controller | Microchip 24AA02 and 24LC64 data sheets, open |  |  |  | unfinished, missing: scored run of this version, all tests passed, negative control |
+| 3 | [stepper_motor](../../programs/stepper_motor), Stepper motor position / speed | a | controller, driver side | TI DRV8825 data sheet (open), Allegro A4988 (not opened) |  |  |  | unfinished, missing: scored run of this version, all tests passed, negative control |
+| 4 | [onewire_network](../../programs/onewire_network), 1-Wire serial communication bus (network layer) | b | controller, device | Maxim application notes 126 and 187, not opened |  |  |  | unfinished, missing: scored run of this version, all tests passed, negative control |
+| 5 | [seven_segment](../../programs/seven_segment), 7-segment display | a | display driver, reader | no standard; common segment names |  |  |  | unfinished, missing: scored run of this version, all tests passed, negative control |
+| 6 | [maple_bus](../../programs/maple_bus), SEGA Maple bus | a |  |  |  |  |  | unfinished, missing: chip test, scored run of this version, all tests passed, negative control |
+| 7 | [mcs48](../../programs/mcs48), Intel MCS-48 | a |  |  |  |  |  | unfinished, missing: chip test, scored run of this version, all tests passed, negative control |
+| 8 | [parallel](../../programs/parallel), Parallel sync bus | a |  |  |  |  |  | unfinished, missing: chip test, scored run of this version, all tests passed, negative control |
 
-75 protocols were not started. The full order is in [order.txt](order.txt).
+67 protocols were not started. The full order is in [order.txt](order.txt).
 <!-- draw_score.py: end -->
