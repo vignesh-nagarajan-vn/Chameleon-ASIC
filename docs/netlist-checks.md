@@ -42,9 +42,17 @@ an antenna diode, 109 against 108.
 83f88d8b8680fec399ff0a8c79a67b425a5471d91dbd7894878ec440b8d5ce22  final/nl/tt_um_vignesh_nagarajan_vn_chameleon.nl.v
 ```
 
+**The layout can be made again.** The `gds` workflow ran twice on the frozen
+hardware, on `4f2eff7`
+([run 51630964140](https://github.com/vignesh-nagarajan-vn/Chameleon-ASIC/actions/runs/51630964140))
+and on `683d401`
+([run 51751824255](https://github.com/vignesh-nagarajan-vn/Chameleon-ASIC/actions/runs/51751824255)).
+The netlists are the same file. The GDS and the parasitics differ only in their
+date stamps.
+
 **EQY: equivalent.** All 4,414 state bits match, and all six partitions pass
-in 43 s in CI
-[run 51645965885](https://github.com/vignesh-nagarajan-vn/Chameleon-ASIC/actions/runs/51645965885).
+in CI, on a layout made again on 2026-12-24
+[run 51786139690](https://github.com/vignesh-nagarajan-vn/Chameleon-ASIC/actions/runs/51786139690).
 
 **Gate level, without delays: 207 of 207 chip tests pass** in CI
 [run 51645960153](https://github.com/vignesh-nagarajan-vn/Chameleon-ASIC/actions/runs/51645960153), one job per
@@ -52,14 +60,16 @@ test ([gates.yaml](../.github/workflows/gates.yaml)). This includes the tests
 of the firmware written after the layout, such as CAN, ping and the
 breakpoints, and the long tests that the `gds` workflow leaves out. The
 sealed list has its own gate-level run ([blind.yaml](../.github/workflows/blind.yaml)).
+The 11 tests of the USB breakpoint program ran again after its repair (FV-59) and pass
+([run 51779194647](https://github.com/vignesh-nagarajan-vn/Chameleon-ASIC/actions/runs/51779194647)).
 The later second tests (`test_cross_*`, `test_blind_*`) run on the RTL only.
 The `gds` workflow runs 80 of the tests
 that existed at the freeze, one after another, and all pass.
 
-**SDF slow corner: 99 of 99 chip tests pass**, at `nom_slow_1p08V_125C` and the
-tests' 60 MHz clock, in the same run.
+**SDF slow corner: 104 of 104 chip tests pass**, at `nom_slow_1p08V_125C` and the
+tests' 60 MHz clock, in the same run as EQY.
 The breakpoint programs, the CAN node and two of the ping tests are among
-them. The other 108 of the 207 did not run here. 26 are the demo-board and
+them. Of the 207 tests above, 108 did not run here. 26 are the demo-board and
 lookup-table modules, which are 275 ms of line time. 82 are marked RTL only.
 An earlier run on the 3.1.0rc1 layout passed 73 of 73
 ([run 51035116771](https://github.com/vignesh-nagarajan-vn/Chameleon-ASIC/actions/runs/51035116771)), with this report:

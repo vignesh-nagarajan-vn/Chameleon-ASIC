@@ -27,7 +27,7 @@ I am a first-year college student and could not pay for a lab bench, so I built 
 
 **Everything here is simulation.** Nothing is fabricated yet, and nothing has run on an FPGA. [The digital bench](docs/bench.md) says what that can and cannot show.
 
-| 37 of 37 | 51.2 million | 522 of 527 | 63.4 MHz |
+| 37 of 37 | 81.9 million | 522 of 527 | 63.4 MHz |
 |:---:|:---:|:---:|:---:|
 | protocols from a sealed list pass, in firmware only | random clocks match a model written without reading the RTL | faults planted around the engines are caught by the chip tests | maximum clock in the slow corner with nominal wires; the target is 60 |
 
@@ -92,14 +92,14 @@ AI agents wrote the code, so other agents checked it. One wrote the reference mo
 
 | Check | Result |
 |---|---|
-| Engine core against the model | 51.2 million random clocks, every output compared, no mismatch |
-| Chip tests through the pins | 324 of 324 on every push, 631 in the last full check |
+| Engine core against the model | 81.9 million random clocks, every output compared, no mismatch |
+| Chip tests through the pins | 327 of 327 on every push, 636 in the last full check |
 | Formal | 28 unbounded proofs, 24 bounded checks, 17 covers |
 | Firmware [proofs](formal/proofs.md) | On clean wires, the I2C breakpoints hang no legal bus and stop the right byte, the serial ones pass on every byte once, and the USB ones lose no report. Four receivers have exact timing limits |
 | Planted faults, [around the engines](docs/mutation-chip.md) | The chip tests catch 522 of 527, and a proof rejects all 527 |
 | Planted faults, [engine core](docs/mutation-core.md) | 148 of 150 sampled changes caught. The other 2 have no effect |
 | Planted faults, [firmware](docs/mutation-firmware.md) | 247 of 330 sampled changes caught. 18 of the rest were holes in the tests, now closed |
-| Routed netlist | Proved equal to the RTL. Passes 207 of 207 chip tests, and 99 of 99 with slow-corner delays, without the longest ones |
+| Routed netlist | Proved equal to the RTL. Passes 207 of 207 chip tests, and 104 of 104 with slow-corner delays, without the longest ones |
 | Layout | Meets 60 MHz with nominal wires, setup slack +0.890 ns. 0 routing DRC, LVS and antenna errors. The Tiny Tapeout precheck passes. Every open warning is [explained](docs/layout-margin.md) |
 
 [Claims and evidence](docs/evidence.md) gives the source of each number and what its check does not cover. [Limitations](docs/limitations.md) lists the known faults. USB and Ethernet are not compliance tested.

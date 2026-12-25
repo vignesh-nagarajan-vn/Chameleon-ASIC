@@ -250,11 +250,11 @@ The proofs were tested as well. Hundreds of random one-bit changes went into the
 
 | Check | Size |
 |---|---|
-| RTL against the model, every output on every clock | 51.2 million clocks in 80 runs (40 seeds, two levels), no mismatch; new seeds every night |
+| RTL against the model, every output on every clock | 81.9 million clocks in 128 runs (64 seeds, two levels), no mismatch; new seeds every night |
 | Formal | 28 proofs for all time, 24 bounded checks, 17 covers, 13 planted bugs found |
-| Chip tests through the pins | 631, reaching every line of the RTL. Second readers wrote about half of them |
+| Chip tests through the pins | 636, reaching every line of the RTL. Second readers wrote about half of them |
 | Would the tests notice a fault? | All 527 operators outside the engine core changed: 497 caught by the tests of that day, 522 with four new ones, and all 527 by the proof |
-| Routed netlist | Proved equal to the RTL; 207 of 207 chip tests, and 99 of 99 with slow-corner delays, without the longest tests |
+| Routed netlist | Proved equal to the RTL; 207 of 207 chip tests, and 104 of 104 with slow-corner delays, without the longest tests |
 
 [verification.md](verification.md) has the layers one by one, the faults each one found, and what is not independent.
 
