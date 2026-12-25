@@ -1,0 +1,45 @@
+# The lane on streams of any length, by induction (stream_props.sv, stream_help.sv).
+# Each is proved with no bound. The cover tasks show that the engine really sends, and
+# the bug tasks prove a lane with a planted bug and have to fail (stream_bugs.py).
+[tasks]
+nrz    trip c0
+nrzi   trip c1
+ieee   trip c2 man
+thomas trip c3 man
+ones   trip c1 stuffed k0
+zeros  trip c0 stuffed k1
+both   trip c0 stuffed k2
+crc    trip c0 crc
+rxcrc  
+
+[options]
+mode prove
+depth 3
+
+[engines]
+smtbmc bitwuzla
+
+[script]
+exec -- env -u PYTHONHOME -u PYTHONPATH -u PYTHONEXECUTABLE python3 open_lane.py lane.v lane_open.v
+c0: verilog_defines -DCODEC=0
+c1: verilog_defines -DCODEC=1
+c2: verilog_defines -DCODEC=2
+c3: verilog_defines -DCODEC=3
+man: verilog_defines -DMANCHESTER
+stuffed: verilog_defines -DSTUFFED
+k0: verilog_defines -DKIND=0
+k1: verilog_defines -DKIND=1
+k2: verilog_defines -DKIND=2
+crc: verilog_defines -DCRC
+rxcrc: verilog_defines -DRXCRC
+verilog_defines -DLDIV=512 -DHELP
+read -formal lane_open.v
+read -formal -sv stream_props.sv
+prep -top stream_props
+async2sync
+
+[files]
+../build/lane.v
+open_lane.py
+stream_props.sv
+stream_help.sv

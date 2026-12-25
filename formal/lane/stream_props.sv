@@ -59,11 +59,11 @@ module stream_props (
   // The preamble, first bit in bit 0, and the pattern that ends it (newest in bit 0).
 `ifdef MANCHESTER
   localparam [31:0] SYNCW = (32'hFF << 16) | 32'hAB;
-  localparam integer NPRE = 16;
+  localparam integer NPRE = 16, TAIL = 4;
   localparam [15:0] PRE = 16'b1101_0101_0101_0101;
 `else
   localparam [31:0] SYNCW = (32'h3 << 16) | 32'h2;
-  localparam integer NPRE = 1;
+  localparam integer NPRE = 1, TAIL = 2;
   localparam [15:0] PRE = 16'h0;
 `endif
 
@@ -74,6 +74,13 @@ module stream_props (
   (* anyconst *) reg PRESET;
   wire [5:0] w = WIDTH == 0 ? 6'd32 : {1'b0, WIDTH};
   wire [31:0] used = 32'hFFFF_FFFF << (6'd32 - w);
+`ifdef STUFFED
+  wire [1:0] KINDBITS = `KIND;
+  wire [2:0] STUFFBITS = SN;
+`else
+  wire [1:0] KINDBITS = 2'd0;
+  wire [2:0] STUFFBITS = 3'd0;
+`endif
   always @(*) begin
     assume ((POLY & ~used) == 0 && (INIT & ~used) == 0 && (XOROUT & ~used) == 0);
     assume (SN != 3'd0);
@@ -86,9 +93,9 @@ module stream_props (
   reg init = 1'b1;
   always @(posedge clock) init <= 1'b0;
   always @(*) clear = init;
-  reg [3:0] t = 0;                          // clocks since reset, up to 9
-  always @(posedge clock) if (!init && t != 4'd9) t <= t + 1'b1;
-  wire run = !init && t == 4'd9;
+  reg [3:0] t = 0;                          // clocks since reset, up to 10
+  always @(posedge clock) if (!init && t != 4'd10) t <= t + 1'b1;
+  wire run = !init && t == 4'd10;
 
   reg begun = 0, ended = 0;                 // the first push; no push may follow
   wire dry = begun && st_tx_room == 6'd32;
@@ -106,16 +113,15 @@ module stream_props (
     cfg_we = 0; cfg_addr = 0; cfg_data = 0;
     if (!init) case (t)
       4'd0: begin cfg_we = 1; cfg_addr = 0; cfg_data = `LDIV; end
-      4'd1: begin
-        cfg_we = 1; cfg_addr = PRESET ? 4'd12 : 4'd5; cfg_data = WIDTH;
-      end
-      4'd2: begin cfg_we = 1; cfg_addr = 6; cfg_data = SYNCW; end
-      4'd3: begin cfg_we = 1; cfg_addr = PRESET ? 4'd8 : 4'd1; cfg_data = POLY; end
-      4'd4: begin cfg_we = 1; cfg_addr = PRESET ? 4'd9 : 4'd2; cfg_data = INIT; end
-      4'd5: begin cfg_we = 1; cfg_addr = PRESET ? 4'd10 : 4'd3; cfg_data = XOROUT; end
-      4'd6: cmd_mode_we = 1;
-      4'd7: cmd_crc_reset = {PRESET, 2'b11};
-      4'd8: cmd_rx_arm = 1;
+      4'd1: begin cfg_we = 1; cfg_addr = 5; cfg_data = {18'd0, KINDBITS, 1'b0, STUFFBITS, 3'd0, WIDTH}; end
+      4'd2: begin cfg_we = 1; cfg_addr = 12; cfg_data = WIDTH; end
+      4'd3: begin cfg_we = 1; cfg_addr = 6; cfg_data = SYNCW; end
+      4'd4: begin cfg_we = 1; cfg_addr = PRESET ? 4'd8 : 4'd1; cfg_data = POLY; end
+      4'd5: begin cfg_we = 1; cfg_addr = PRESET ? 4'd9 : 4'd2; cfg_data = INIT; end
+      4'd6: begin cfg_we = 1; cfg_addr = PRESET ? 4'd10 : 4'd3; cfg_data = XOROUT; end
+      4'd7: cmd_mode_we = 1;
+      4'd8: cmd_crc_reset = {PRESET, 2'b11};
+      4'd9: cmd_rx_arm = 1;
       default: begin
         cmd_tx_push = f_push; cmd_rx_take = f_take; cmd_crc_emit = f_emit;
       end
@@ -144,7 +150,39 @@ module stream_props (
   end
 
   // ------------------------------------------------------------ the lane
+`ifdef HELP
+  wire [14:0] R_mode;
+  wire [1:0] R_line;
+  wire [23:0] R_ldiv, R_ctrl, R_acc, R_ph;
+  wire [5:0] R_ctrl_b, R_qcnt, R_emit_pos, R_bcnt;
+  wire [31:0] R_sync, R_poly_a, R_poly_b, R_init_a, R_init_b, R_xorout_a, R_xorout_b, R_q,
+      R_ql0, R_ql1, R_qs, R_qf, R_qfp, R_crc_tx, R_crc_rx, R_buf;
+  wire R_half, R_sec_p, R_stuff_pend, R_run_last, R_nrzi, R_feed_on, R_emit_pend,
+      R_emit_stuff, R_emitting, R_rst_next, R_rst_preset, R_tx_sel, R_out_p, R_prev,
+      R_nrzi_prev, R_mh_have, R_mh_first, R_armed, R_synced, R_dlast, R_stuff_err,
+      R_rx_sel;
+  wire [3:0] R_run_cnt, R_dcnt;
+  wire [4:0] R_emit_left, R_emit_idx;
+  wire [15:0] R_sr, R_sr_valid;
+`endif
   chameleon_lane dut (
+`ifdef HELP
+      .R_mode(R_mode), .R_line(R_line), .R_ldiv(R_ldiv), .R_ctrl(R_ctrl),
+      .R_ctrl_b(R_ctrl_b), .R_sync(R_sync), .R_poly_a(R_poly_a), .R_poly_b(R_poly_b),
+      .R_init_a(R_init_a), .R_init_b(R_init_b), .R_xorout_a(R_xorout_a),
+      .R_xorout_b(R_xorout_b), .R_q(R_q), .R_ql0(R_ql0), .R_ql1(R_ql1), .R_qs(R_qs),
+      .R_qf(R_qf), .R_qfp(R_qfp), .R_qcnt(R_qcnt), .R_acc(R_acc), .R_half(R_half),
+      .R_sec_p(R_sec_p), .R_stuff_pend(R_stuff_pend), .R_run_last(R_run_last),
+      .R_run_cnt(R_run_cnt), .R_nrzi(R_nrzi), .R_crc_tx(R_crc_tx), .R_feed_on(R_feed_on),
+      .R_emit_pend(R_emit_pend), .R_emit_pos(R_emit_pos), .R_emit_stuff(R_emit_stuff),
+      .R_emitting(R_emitting), .R_emit_left(R_emit_left), .R_emit_idx(R_emit_idx),
+      .R_rst_next(R_rst_next), .R_rst_preset(R_rst_preset), .R_tx_sel(R_tx_sel),
+      .R_out_p(R_out_p), .R_prev(R_prev), .R_ph(R_ph), .R_nrzi_prev(R_nrzi_prev),
+      .R_mh_have(R_mh_have), .R_mh_first(R_mh_first), .R_sr(R_sr), .R_sr_valid(R_sr_valid),
+      .R_armed(R_armed), .R_synced(R_synced), .R_dlast(R_dlast), .R_dcnt(R_dcnt),
+      .R_stuff_err(R_stuff_err), .R_crc_rx(R_crc_rx), .R_rx_sel(R_rx_sel), .R_buf(R_buf),
+      .R_bcnt(R_bcnt),
+`endif
       .clock(clock), .clear(clear), .cmd_lane(1'b0),
       .cmd_tx_push(cmd_tx_push), .cmd_tx_n(cmd_tx_n), .cmd_tx_data(cmd_tx_data),
       .cmd_rx_take(cmd_rx_take), .cmd_rx_n(cmd_rx_n),
@@ -180,7 +218,7 @@ module stream_props (
 `ifdef RXCRC
   reg [31:0] r;                             // after every bit but the newest
   wire [31:0] now = arrived ? step(r, bit_in) : r;
-  always @(posedge clock) r <= init || t <= 4'd7 ? first : now;
+  always @(posedge clock) r <= init || t <= 4'd8 ? first : now;
   always @(*) if (run) assert (st_crc == (now ^ last));    // IN crc: right-aligned
 `else
   // The data bits that have not arrived, the oldest in bit 0.
@@ -204,10 +242,10 @@ module stream_props (
     if (n != 0) assert (!st_status[6]);
     if (!begun) assert (!arrived);
   end
-  // The last bits arrive: 8 symbols, each with a stuff bit, after the queue is empty.
+  // The last bit arrives one bit period and one clock after the queue is empty.
   reg [9:0] since = 0;
   always @(posedge clock) if (init || !dry) since <= 0; else if (since != 10'h3FF) since <= since + 1'b1;
-  always @(*) if (run && since > `TAIL) assert (n == 0);
+  always @(*) if (run && since > TAIL) assert (n == 0);
 
 `ifdef CRC
   // The CRC of the data that arrived, preamble first, and then of its own bits.
@@ -222,7 +260,7 @@ module stream_props (
     for (i = 0; i < NPRE; i = i + 1) start = step(start, PRE[i]);
   end
   always @(posedge clock) begin
-    if (init || t <= 4'd7) begin
+    if (init || t <= 4'd8) begin
       r <= start; k <= 0; emitted <= 0;
     end else begin
       if (arrived && n != 0) r <= step(r, bit_in);
@@ -233,5 +271,23 @@ module stream_props (
   wire [31:0] v = r ^ last;
   always @(*) if (run && arrived && of_crc) assert (bit_in == v[w - 6'd1 - k]);
 `endif
+`endif
+
+  // Something has to happen: a proof about an engine that never sends says nothing.
+  reg [6:0] total = 0;                      // bits that arrived
+  always @(posedge clock) if (!init && arrived && total != 7'h7F) total <= total + 1'b1;
+  always @(posedge clock) if (run) begin
+    cover (total == 7'd40);                 // more than the buffer and the queue hold
+`ifndef RXCRC
+    cover (begun && dry && n == 0 && total >= 7'd3);
+`endif
+`ifdef CRC
+    cover (k == w && w == 6'd5);
+    cover (k == w && w == 6'd16 && PRESET);
+`endif
+  end
+
+`ifdef HELP
+`include "stream_help.sv"
 `endif
 endmodule
