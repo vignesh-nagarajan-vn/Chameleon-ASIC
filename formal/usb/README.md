@@ -5,7 +5,7 @@
 | Command | Time | Shows |
 |---|---|---|
 | `python3 formal/usb/endpoints.py` | 1 min | The results below, for the program of today and two old ones |
-| `python3 formal/usb/endpoints.py --long` | 11 min | The same with SETUP and OUT requests on endpoint 0. About 9 GB of memory |
+| `python3 formal/usb/endpoints.py --long` | 12 min | The same with SETUP and OUT requests on endpoint 0. About 9 GB of memory |
 | `python3 formal/usb/usb_golden.py` | 20 s | FV-59 on the golden model, before and after the repair |
 | `python3 -m pytest tools/tests/test_timing_usb.py` | 90 s | The search finds old and planted faults |
 
@@ -22,7 +22,10 @@ With the two engines at every relative speed that the assumptions allow:
 | IN | 2.0 million | Both hold |
 | IN and SETUP | 47 million | Both hold |
 | IN and OUT | 64 million | Both hold |
-| IN, SETUP and OUT | Not finished | More than 15 GB of memory |
+| SETUP and OUT | 32 million | Both hold |
+| IN, SETUP and OUT | Stopped at 101 million | No report lost up to there. That is no proof. The whole search needs more than 15 GB of memory |
+
+The last row matters: a control transfer that moves data uses all three. So the proof covers transfers without data, and the pieces of the others in pairs, but not a whole transfer with data.
 
 **Assumed**, besides the five points of the statement:
 

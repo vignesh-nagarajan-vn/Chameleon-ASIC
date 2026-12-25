@@ -32,9 +32,9 @@ KINDS = {'other_forgotten': 'the computer stops asking for the other endpoint',
          'no_errors': 'the computer asks as it likes, no packet is lost and nothing is held',
          'at_all': 'the computer asks as it likes'}
 # What the computer sends on endpoint 0 besides, for cable.cpp.
-NOTHING, READS, READS_AND_SETUP, READS_AND_OUT = 0, 1, 3, 5
+NOTHING, READS, READS_AND_SETUP, READS_AND_OUT, SETUP_AND_OUT = 0, 1, 3, 5, 6
 NAMES = {NOTHING: 'nothing on endpoint 0', READS: 'IN on endpoint 0', READS_AND_SETUP: 'IN and SETUP on endpoint 0',
-         READS_AND_OUT: 'IN and OUT on endpoint 0'}
+         READS_AND_OUT: 'IN and OUT on endpoint 0', SETUP_AND_OUT: 'SETUP and OUT on endpoint 0'}
 # The shortest time from one packet to the next, in clocks, less the 5 ticks of a loop that
 # looks for it: after the PID of an ACK its end of 3 bits, a gap of 2, then SYNC and PID.
 PACKET = (3 + 2 + 16) * golden.BIT - 5 * 4
@@ -195,7 +195,7 @@ def main():
     with tempfile.TemporaryDirectory() as folder:
         cable = build(folder)
         reached = set()
-        for control in (NOTHING, READS) + (READS_AND_SETUP, READS_AND_OUT) * args.long:
+        for control in (NOTHING, READS) + (READS_AND_SETUP, READS_AND_OUT, SETUP_AND_OUT) * args.long:
             now = current.run(cable, control, turns=False)
             reached |= current.code - set(now['not_reached'])
             print('With %s, %d states:' % (NAMES[control], now['states']))
