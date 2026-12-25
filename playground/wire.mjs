@@ -2,8 +2,8 @@
 // a bus controller and a temperature sensor. Both are models written from the
 // I2C specification; in demos/breakpoints the controller's side is Linux.
 //
-// The page has no uio_in, so the crossbar routes the engine's four inputs to
-// ui_in[3:0], and the bus model returns the resolved lines there. The chip
+// The crossbar routes the engine's four inputs to ui_in[3:0] here, and the bus
+// model returns the resolved lines there. The chip
 // pulls the lines low with the output enables of uio[3:0].
 import {Bench} from './host.mjs';
 import {I2cTarget} from './examples.mjs';
