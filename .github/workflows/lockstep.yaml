@@ -90,6 +90,17 @@ jobs:
           grep -oE 'lockstep random: seed [0-9]+, [0-9]+ scenarios x [0-9]+ clocks clean' run.log \
             | sed "s/^/${{ matrix.top }} /" > clean.txt
           test -s clean.txt
+      - name: The breakpoint programs, with new traffic
+        env:
+          LOCKSTEP_TOP: ${{ matrix.top }}
+          LOCKSTEP_SEED: ${{ matrix.seed }}
+          LOCKSTEP_BREAK: 2
+          COCOTB_TEST_FILTER: _break
+        run: |
+          cd test/lockstep
+          make -s FST=-none COCOTB_RESULTS_FILE=results_break.xml > run_break.log 2>&1 || true
+          grep -E '_break.*clean|reproduce|Mismatch' run_break.log || tail -40 run_break.log
+          python -m cocotb_tools.check_results results_break.xml
       - uses: actions/upload-artifact@v7
         with:
           name: clean-${{ matrix.top }}-${{ matrix.seed }}

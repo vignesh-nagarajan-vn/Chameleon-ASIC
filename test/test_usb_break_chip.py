@@ -414,6 +414,35 @@ async def chip_usb_break_lost_packets(dut):
 
 
 @cocotb.test()
+async def chip_usb_break_damaged_report(dut):
+    """FV-58. One bit of a report arrives turned, in SYNC, in the packet ID or in
+    the data, while the computer already waits for a descriptor. The chip lets
+    the packet end before it sends (`Port.see` stops the test if both ends
+    drive), asks again, and both answers come once."""
+    b = await bench(dut)
+    for bit in (6, 15, 40):
+        report = bytes([0, 0, bit, 0xFF, 0xFF, 0, 0, 1])
+        await b.send(link.token(link.SETUP, 9, 0))
+        await b.send(link.data_packet(link.DATA0, hostctl.request(0x80, 6, 0x100, 0, 8)))
+        assert await b.receive() == [link.ACK]
+        await Timer(round(400 * BIT), 'ps')     # the device has the request
+        turn = [bit]
+        b.spoil_reply = lambda reply: turn.pop() if turn and len(reply) == 11 else None
+        b.gadget.reports.append(report)
+        got = {1: [], 0: []}
+        for _ in range(8):
+            for endp in (1, 0):
+                if got[endp]:
+                    continue
+                await b.send(link.token(link.IN, 9, endp))
+                answer = await b.receive()
+                if answer and answer[0] in link.DATA:
+                    got[endp].append(bytes(link.payload(answer)))
+                    await b.send(link.handshake(link.ACK))
+        assert got == {1: [report], 0: [device.DEVICE_DESCRIPTOR[:8]]} and not turn, (bit, got)
+
+
+@cocotb.test()
 async def chip_usb_break_reset_while_held(dut):
     """The computer resets the bus at a stop. The report is gone, as it would
     be on a cable, and the device is found again."""

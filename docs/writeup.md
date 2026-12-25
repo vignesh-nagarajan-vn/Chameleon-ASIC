@@ -32,7 +32,7 @@ I am a first-year college student, and I could not pay for a lab bench. There is
 A simulation with only my own tests would prove little, because my tests can be wrong in the same way as my chip. So I made two rules, and they shaped the project.
 
 1. **The bench is software I did not write.** Linux, GDB, OpenOCD, QEMU, sigrok, scapy and zlib sit at the other end of the wires and decide whether the pins are right.
-2. **Whoever builds a part does not get to approve it.** AI agents wrote the code. One wrote the RTL. Another, which never read it, wrote the model that the RTL is compared with on every clock. Later sessions went over firmware that had already passed and found 57 faults in it. 55 are fixed, and 2 are documented limits.
+2. **Whoever builds a part does not get to approve it.** AI agents wrote the code. One wrote the RTL. Another, which never read it, wrote the model that the RTL is compared with on every clock. Later sessions went over firmware that had already passed and found 58 faults in it. 56 are fixed, and 2 are documented limits.
 
 What this cannot show is in [the digital bench](bench.md) and in section 9.
 
@@ -307,7 +307,7 @@ Each subsystem has a plain-language [explainer](explainers/), which I used to ch
 
 - **No hardware.** I had no money for a bench, so nothing here has run on an FPGA or on silicon, or met a real device. A [self-test for the demo board](../bringup/README.md) is ready for the day the chip arrives.
 - **Functional, not compliant.** USB and Ethernet have had no electrical testing. 10BASE-T receive takes less jitter than the standard asks for.
-- **More faults are likely.** Second tests, second judges and data sheets found 57 in the firmware; 55 are fixed and 2 are kept as documented limits. Some of the last ones made USB fail when the two lines of the cable changed 15 to 30 ns apart. A real cable does that, and my simulations did not until a second reader asked.
+- **More faults are likely.** Second tests, second judges and data sheets found 58 in the firmware; 56 are fixed and 2 are kept as documented limits. Some of the last ones made USB fail when the two lines of the cable changed 15 to 30 ns apart. A real cable does that, and my simulations did not until a second reader asked.
 - **The same kind of model on both sides.** The agents are kept apart, but they can misread a sentence in the same way. That is why the outside judges matter.
 - **Bounded checks.** 24 of the 45 formal tasks say nothing past their depth. The breakpoint proofs cover I2C only, not the serial and USB programs.
 

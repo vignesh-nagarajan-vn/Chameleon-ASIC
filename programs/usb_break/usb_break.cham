@@ -508,11 +508,11 @@ next:
     ld x, [0x30B]
     sub y, x
     sub y, 4
-    jmp !c, broken
+    jmp !c, ended
     st y, [x + 1]
     mov x, osr
     and x, 0x80
-    jmp z, broken
+    jmp z, ended
     nop [15]
     set x, 0xD280
     call hs
@@ -527,6 +527,8 @@ next:
     jmp full0
 broken:                           ; no ACK: the device will repeat it
     call over
+ended:
+    nop [19]
     ld y, [0x30B]
     jmp silent
 take:
@@ -619,9 +621,11 @@ receive:                          ; X = PID, or 0 when nothing came
     mov isr, null
     set x, 280                    ; 18 bits, and 8 of SYNC
     mov tmo, x
-    set x, 0
     wait 1 lane 3 timeout
-    ret t
+    set x, 1300                   ; from here a wait is for the end of the packet.
+    mov tmo, x                    ; At most 95 bits come after the PID
+    set x, 0
+    jmp t, over                   ; silence, or a packet with a damaged SYNC
     in lane, 8
     lane crc reset rx
     mov x, isr
@@ -632,7 +636,11 @@ receive:                          ; X = PID, or 0 when nothing came
     ret z
 over:                             ; to the end of the packet, and 2 bits more
     wait 1 lane 4 timeout
+    jmp t, free                   ; quiet for 130 bits
+    nop [3]
+    jmp !lane 4, over             ; the two lines crossed, see first
     wait 0 lane 4
+free:
     nop [19]
     ret
 

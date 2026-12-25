@@ -10,7 +10,7 @@ the computer asks again, for as long as it takes. So the chip answers NAK until
 the device's own answer is here, and a breakpoint is an answer that is held
 back.
 
-Three engines, both lanes, 551 words of the shared memory and about 60 more for its
+Three engines, both lanes, 557 words of the shared memory and about 60 more for its
 state. `tools/chameleon/usbbreak.py` is the host side.
 
 | Program | Engine | Does |
@@ -86,3 +86,8 @@ a second report endpoint that was never served, one that blocked the first, and
 keep-alives that were a bit too long. `faults.py` now has both kinds of run, and
 one with spikes of 50 ns on the lines. `usbbreak.setup` sets the glitch filter
 of the four pins to 8 clocks. Without it, dense spikes stop the cable.
+
+The program also runs on the RTL and on the golden model together, every register
+compared on every clock (`lockstep_usb_break` in
+[test_lockstep.py](../../test/lockstep/test_lockstep.py)). That traffic found FV-58:
+after a damaged report the chip could start to send too early.

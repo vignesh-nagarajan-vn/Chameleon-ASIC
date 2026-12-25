@@ -242,7 +242,7 @@ jobs:
       - name: Random traffic with damaged packets
         run: |
           python3 demos/usb-break/faults.py \
-            demos/usb-break/build/obj/Vtt_um_vignesh_nagarajan_vn_chameleon 1 2 3 4 5 6 | tee faults.txt
+            demos/usb-break/build/obj/Vtt_um_vignesh_nagarajan_vn_chameleon 1 2 3 4 5 6 12 | tee faults.txt
           cat faults.txt >> "$GITHUB_STEP_SUMMARY"
       - name: Show the transcript
         if: always()

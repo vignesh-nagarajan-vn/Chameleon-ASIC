@@ -366,9 +366,12 @@ class Harness:
                        rd(getattr(d, 'rx_data%d' % pop)), popped)
         ack = rd(d.pm_ack) if pm else 0
         if pm:
-            # Only written while every engine is stopped: always accepted.
-            self.check('pm_ack', None, ack, 1)
-            m.mem[pm[0]] = pm[1]
+            # The port is free unless the engine whose fetch clock this is
+            # runs (architecture.md, host program memory access).
+            free = m.engines[(c + 2) & 3].status != model.RUNNING
+            self.check('pm_ack', None, ack, int(free))
+            if free:
+                m.mem[pm[0]] = pm[1]
 
         # Combinational trace: what happens in clock c.
         m.step()
@@ -2280,3 +2283,318 @@ async def lockstep_lane_self(dut, codec, stuffed):
     dut._log.info('lane self codec %d stuffed %d: %d clocks clean, clocks with '
                   'a CRC or a stuff bit due %s', codec, stuffed, h.m.cycle,
                   [dict(c) for c in sent])
+
+
+# The breakpoint programs --------------------------------------------------
+# formal/breakpoints proves i2c_break on the golden model. These runs tie the
+# words of that program, and of uart_break, to the RTL: live traffic, stops
+# and edits, every output and every register on every clock. LOCKSTEP_SEED
+# changes the traffic, LOCKSTEP_BREAK multiplies the length.
+
+SEED = int(os.environ.get('LOCKSTEP_SEED', '1'))
+BREAK = int(os.environ.get('LOCKSTEP_BREAK', '1'))
+
+def _stop(hh, engine, at, address, word, done):
+    """The host at a stop: writes `word` to `address`, then does `done`."""
+    if hh.m.engines[engine].pc not in at:
+        return {}
+    if hh.m.mem[address] != word:
+        return {'pm': (address, word)}
+    return done
+
+
+def _i2c_controller(rng, junk):
+    """Endless legal transfers as (scl low, sda low), one per yield; receives
+    the lines. With `junk` it also breaks off anywhere and makes glitches."""
+    lines = yield (0, 0)
+
+    def hold(scl, sda, clocks):
+        nonlocal lines
+        for _ in range(clocks):
+            lines = yield (scl, sda)
+
+    def bit(low):
+        nonlocal lines
+        yield from hold(1, low, rng.randrange(80, 200))
+        lines = yield (0, low)
+        while not lines[0]:                 # the chip holds SCL at a stop
+            lines = yield (0, low)
+        yield from hold(0, low, rng.randrange(40, 120))
+        seen = lines[1]
+        yield from hold(1, low, 2)
+        return seen
+
+    while True:
+        yield from hold(0, 0, rng.randrange(80, 400))
+        for _ in range(rng.randrange(1, 4)):            # START or repeated START
+            yield from hold(1, 0, 90)
+            yield from hold(0, 0, 90)
+            while not (lines[0] and lines[1]):
+                lines = yield (0, 0)
+            yield from hold(0, 1, 60)
+            read = rng.random() < 0.5
+            sent = [0x90 | read] if rng.random() < 0.8 else [rng.randrange(256)]
+            sent += [] if read else [rng.choice([0, 1, 255]) for _ in range(rng.randrange(1, 4))]
+            nack = 0
+            for byte in sent:
+                for k in range(7, -1, -1):
+                    yield from bit(not byte >> k & 1)
+                    if junk and rng.random() < 0.02:
+                        yield from hold(rng.randrange(2), rng.randrange(2), rng.randrange(1, 90))
+                nack = yield from bit(0)
+                if nack:
+                    break
+            count = rng.randrange(1, 4) if read and not nack else 0
+            for n in range(count):
+                for _ in range(8):
+                    yield from bit(0)
+                yield from bit(n < count - 1)
+        yield from hold(1, 1, 90)                       # STOP
+        yield from hold(0, 1, 90)
+
+
+@cocotb.test()
+async def lockstep_i2c_break(dut):
+    """i2c_break between a random controller and a target that stretches, with
+    a register breakpoint, single steps and edits. First legal traffic, then
+    traffic that breaks off anywhere."""
+    from chameleon import wirebreak
+    bus = _i2c_bus()
+    start_clock(dut)
+    clocks = 45000 * BREAK
+    for seed, junk in ((2 * SEED, False), (2 * SEED + 1, True)):
+        rng = random.Random(seed)
+        h = Harness(dut, 'i2c_break %d' % seed)
+        await h.reset()
+        (p,) = asm.assemble(read_program('i2c_break/i2c_break.cham'))
+        words = list(p.words)
+        words[p.labels['halfbit'] - p.base] = 20
+        for base, part in (wirebreak.breakpoint(p, 0, 0x48, 0, True),
+                           wirebreak.breakpoint(p, 1, 0x48, 1, False, linear=True)):
+            words[base - p.base:base - p.base + len(part)] = part
+        await h.load(words, p.base)
+        cfg = model.EngineConfig(div=0x100, in_base=1, in_right=0, out_base=3, out_right=0)
+        cfg.apply_program(p)
+        await h.configure(0, cfg)
+        await h.cycle(cmds={0: 'start'}, pads=[15, 0, 0, 0])
+        target = bus.Target(0x48, [(7 * k + 3) & 0xFF for k in range(256)], stretch=300)
+        controller = _i2c_controller(rng, junk)
+        next(controller)
+        st = {'up': (0, 0), 'down': (False, False), 'edit': None, 'stops': 0, 'words': 0}
+        step = wirebreak.writes(*wirebreak.every_byte(p, 2))
+        steps = [(a + k, w) for a, part in step for k, w in enumerate(part)]
+
+        def traffic(hh, i):
+            oe = hh.m.pad_out(0)[1]
+            up = [int(not (st['up'][k] or oe >> k & 1)) for k in range(2)]
+            down = [int(not (st['down'][k] or oe >> 2 + k & 1)) for k in range(2)]
+            st['up'] = controller.send(up)
+            st['down'] = target.step(tuple(down))
+            kw = {'pads': [up[0] | up[1] << 1 | down[0] << 2 | down[1] << 3, 0, 0, 0]}
+            e = hh.m.engines[0]
+            if e.pc == p.labels['hit'] + 1:
+                if st['edit'] is None:
+                    st['edit'], st['stops'] = rng.randrange(256), st['stops'] + 1
+                kw.update(_stop(hh, 0, (e.pc,), p.labels['byte'], st['edit'], {'hflags': (1, 0)}))
+            else:
+                st['edit'] = None
+                if i > clocks // 2 and steps:                 # single steps from here on
+                    a, w = steps[0]
+                    if hh.m.mem[a] == w:
+                        steps.pop(0)
+                    else:
+                        kw['pm'] = (a, w)
+            if e.rx and rng.random() < 0.01:
+                kw['pop'], st['words'] = 0, st['words'] + 1
+            return kw
+
+        await h.run(clocks, traffic)
+        assert st['stops'] and st['words'] and target.starts > 2, (st, target.starts)
+        dut._log.info('lockstep i2c_break %d: %d clocks clean, %d stops, %d starts', seed,
+                      h.m.cycle, st['stops'], target.starts)
+
+
+@cocotb.test()
+async def lockstep_uart_break(dut):
+    """uart_break on engines 1 and 2 at 460,800 baud: random bytes with idle
+    times, a sender 1 % fast that obeys flow control, stops with edits, and a
+    receiver that holds the line now and then."""
+    from chameleon import serialbreak
+    start_clock(dut)
+    rng = random.Random(SEED)
+    h = Harness(dut, 'uart_break')
+    await h.reset()
+    (p,) = asm.assemble(read_program('uart_break/uart_break.cham'))
+    words = list(p.words)
+    base, part = serialbreak.value(p, 0, 0x55)
+    words[base - p.base:base - p.base + 4] = part
+    await h.load(words, p.base)
+    baud = 460800
+    for e, label, ticks in ((1, 'rx', 8), (2, 'tx', 32)):
+        cfg = model.EngineConfig(div=round(60e6 / (4 * ticks * baud) * 256), in_right=1, out_right=1)
+        cfg.apply_program(p)
+        cfg.entry = p.labels[label]
+        await h.configure(e, cfg)
+    await h.cycle(cmds={1: 'start', 2: 'start'}, pads=[0, 1, 0, 0])
+    bit = 60e6 / baud * 0.99
+    st = {'t': 200.0, 'byte': None, 'sent': 0, 'stops': 0, 'busy': 0, 'wait': 0, 'edit': None}
+
+    def traffic(hh, i):
+        cts = hh.m.pad_out(2)[0] >> 1 & 1
+        if st['byte'] is None and i >= st['t'] and not cts:
+            st['byte'], st['t0'] = rng.choice([0x55, rng.randrange(256)]), i
+            st['sent'] += 1
+        line = 1
+        if st['byte'] is not None:
+            n = int((i - st['t0']) / bit)
+            if n >= 10:
+                st['byte'], st['t'] = None, i + rng.choice([0, 0, rng.randrange(2000)])
+            else:
+                line = (st['byte'] << 1 | 0x200) >> n & 1
+        if rng.random() < 0.0002:
+            st['busy'] ^= 1
+        kw = {'pads': [0, line, st['busy'], 0]}
+        if hh.m.mem[p.labels['hold']]:
+            st['wait'] += 1
+            if st['wait'] == 1:
+                st['stops'] += 1
+            elif st['wait'] > 3000:
+                kw['pm'] = (p.labels['hold'], 0)
+        else:
+            st['wait'] = 0
+        return kw
+
+    await h.run(80000 * BREAK, traffic)
+    assert st['sent'] > 20 and st['stops'] > 2, st
+    dut._log.info('lockstep uart_break: %d clocks clean, %d bytes, %d stops', h.m.cycle,
+                  st['sent'], st['stops'])
+
+
+class _Cable:
+    """The far end of a USB cable, one level per clock: J, K or SE0 as
+    (D- high, D+ high). `heard` is each packet that the chip has sent."""
+    J = (1, 0)
+
+    def __init__(self, lane, link):
+        self.lane, self.link = lane, link
+        self.line, self.runs, self.heard = [], [], []
+        self.level, self.quiet = self.J, 0
+
+    def send(self, packet, rng):
+        for d_plus, d_minus in self.link.encode(packet):
+            self.line += [(d_minus, d_plus)] * 40
+        if rng.random() < 0.05:                     # a bit that arrives turned
+            k = rng.randrange(len(self.line) // 40 - 3) * 40
+            self.line[k:k + 40] = [v[::-1] for v in self.line[k:k + 40]]
+
+    def clock(self, m):
+        lane = m.lanes[self.lane]
+        if lane.tx_oe:
+            assert not self.line, 'both ends drive cable %d' % self.lane
+            level = (lane.tx_p, lane.tx_n)
+            if self.runs and self.runs[-1][0] == level:
+                self.runs[-1][1] += 1
+            elif self.runs or level != self.J:
+                if self.runs and self.runs[-1][0] == (0, 0):
+                    self.end()
+                else:
+                    self.runs.append([level, 1])
+        else:
+            level = self.line.pop(0) if self.line else self.J
+            assert not self.runs, 'a packet without an end'
+        self.quiet = 0 if lane.tx_oe or self.line else self.quiet + 1
+        return level
+
+    def end(self):
+        symbols = [(p, n) for (n, p), c in self.runs for _ in range(round(c / 40))]
+        self.runs = []
+        if len(symbols) > 8:                        # else a keep-alive
+            self.heard.append(self.link.decode(symbols + [self.link.J])[0])
+
+
+@cocotb.test(skip=not CORE)
+async def lockstep_usb_break(dut):
+    """usb_break on three engines and both lanes, between a computer that asks
+    for endpoints 0 to 2 in random order and a device with reports for 1 and 2.
+    Some bits arrive wrong, and reports are held and edited. The lanes, the
+    engines and the memory are compared on every clock."""
+    import sys
+    sys.path.insert(0, os.path.join(ROOT, 'demos', 'usb'))
+    from usbsim import link
+    from chameleon import host, usbbreak
+    start_clock(dut)
+    rng = random.Random(SEED)
+    h = Harness(dut, 'usb_break')
+    await h.reset()
+    programs = asm.assemble(read_program('usb_break/usb_break.cham'))
+    down = next(p for p in programs if p.name == 'usb_break_down')
+    for lane in (0, 1):
+        await h.lane_configure(lane, {a - host.lane_addr(lane, 0): v
+                                      for a, v in usbbreak.lane_regs(lane)})
+    for p in programs:
+        words = list(p.words)
+        if p is down:
+            base, part = usbbreak.every_report(down, 0)
+            words[base - p.base:base - p.base + 4] = part
+        await h.load(words, p.base)
+        cfg = model.EngineConfig(in_right=0)
+        cfg.apply_program(p)
+        await h.configure(usbbreak.ENGINES[p.name], cfg)
+    h.lane_rx = [(1, 0), (1, 0)]
+    for engine in (1, 0, 2):
+        await h.cycle(cmds={engine: 'start'})
+    pc, dev = _Cable(0, link), _Cable(1, link)
+    st = {'reports': 0, 'stops': 0, 'token': None, 'toggle': 0, 'wait': 0, 'data': None, 'asked': None}
+
+    def computer():
+        if pc.heard:
+            got = pc.heard.pop(0)
+            if got and got[0] in link.DATA and link.check_packet(got) is None:
+                st['reports'] += st['asked'] in (1, 2)
+                pc.send(link.handshake(link.ACK), rng)
+            st['token'] = None
+        elif st['data'] and pc.quiet > 100:
+            pc.send(st['data'], rng)
+            st['data'], st['token'] = None, 'reply'
+        elif st['token'] is None and pc.quiet > 300 or pc.quiet > 2500:
+            kind = rng.choice([link.IN] * 6 + [link.SETUP, link.OUT])
+            st['asked'] = rng.choice([1, 1, 2, 0]) if kind == link.IN else 0
+            pc.send(link.token(kind, 0, st['asked']), rng)
+            st['token'] = 'reply'
+            if kind != link.IN:
+                payload = [0x80, 6, 0, 1, 0, 0, 18, 0] if kind == link.SETUP else [rng.randrange(256)]
+                st['data'] = link.data_packet(link.DATA0, payload)
+
+    def device():
+        got = None
+        if dev.heard and dev.quiet > 100:           # a token and its data: the data
+            got, dev.heard = dev.heard[-1], []
+        if got and link.check_packet(got) is None:
+            if got[0] == link.IN:
+                st['toggle'] ^= 1
+                dev.send(rng.choice([link.handshake(link.NAK), link.data_packet(
+                    link.DATA1 if st['toggle'] else link.DATA0,
+                    [rng.choice([0, 255, 0x28]) for _ in range(rng.choice([2, 8]))])]), rng)
+            elif got[0] in link.DATA:
+                dev.send(link.handshake(link.ACK), rng)
+
+    def traffic(hh, i):
+        kw = {'lane_rx': [pc.clock(hh.m), dev.clock(hh.m)]}
+        if not pc.line and not hh.m.lanes[0].tx_oe:
+            computer()
+        if not dev.line and not hh.m.lanes[1].tx_oe:
+            device()
+        held = hh.m.mem[0x304] == 1                     # the word that `hit` sets
+        st['wait'] = st['wait'] + 1 if held else 0
+        if st['wait'] == 1:
+            st['stops'] += 1
+        elif 6000 <= st['wait'] < 6004:          # one of these clocks is free
+            kw['pm'] = (usbbreak.REPORT + 4, st['stops'] * 37 & 0xFF)
+        elif st['wait'] == 6100:
+            kw['hflags'] = (usbbreak.RESUME_FLAG, 0)
+        return kw
+
+    await h.run(120000 * BREAK, traffic)
+    assert st['stops'] and st['reports'], st
+    dut._log.info('lockstep usb_break: %d clocks clean, %d reports, %d stops', h.m.cycle,
+                  st['reports'], st['stops'])
