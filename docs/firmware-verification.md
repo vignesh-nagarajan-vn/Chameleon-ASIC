@@ -313,6 +313,16 @@ On 2026-12-25 the three breakpoint programs ran on the RTL and on the golden mod
 
 The earlier tests damage packets too, and two of them stop when both ends drive the cable. But three things have to meet: the damage must hit one of the first 16 bits, the packet must be long, and another request must wait. The first fix only covered the packet ID. Two of 30 new seeds showed that a damaged SYNC does the same.
 
+## A Fault That a Search Found
+
+On 2026-12-25 a session on another account ran every state of `usb_break` between a computer and a device with two report endpoints ([formal/usb](../formal/usb/README.md)). It had written down first what must hold.
+
+| # | Program | What happened | Against | Test | State |
+|---|---|---|---|---|---|
+| FV-59 | `usb_break` | A device with two report endpoints that are polled at different rates, such as a mouse and a keyboard in one. While the busier one always had a report, the other one was never asked. When the computer took a report, the chip forgot that it owed the other endpoint a turn | A direct cable | `chip_usb_break_endpoint_1_seldom`, `chip_usb_break_endpoint_2_seldom`, [endpoints.py](../formal/usb/endpoints.py) | Fixed: the other endpoint is next also when a report was taken. The search now closes with no assumption about the other endpoint |
+
+The tests for FV-55 asked both endpoints equally often. That is why they passed.
+
 ## What This Does Not Show
 
 - Both sessions are the same kind of model. They can still read a standard the same wrong way. FV-05 nearly was such a case.

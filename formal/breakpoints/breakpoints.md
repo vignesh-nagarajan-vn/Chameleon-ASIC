@@ -1,12 +1,16 @@
 # Proofs for the I2C Breakpoints
 
-`programs/i2c_break` sits in the middle of an I2C bus. These two programs prove that it does not damage the bus and that a breakpoint stops the right byte. Both run the assembled words of the program.
+`programs/i2c_break` sits in the middle of an I2C bus. These programs prove that it does not damage the bus and that a breakpoint stops the right byte, at any timing. All run the assembled words of the program.
 
 ## Results
 
 **1. The bus is safe** ([prove.py](prove.py)). *Whatever a legal controller and a legal device do, and whenever breakpoints stop the bus, both sides get the same bytes and answers in the same order, none is lost or added, the chip's own timing keeps the limits of I2C, and the chip never gets stuck.* While a breakpoint holds, both clocks stay low until the host lets go, and only the stopped byte can change.
 
 **2. The right byte stops** ([which_byte.py](which_byte.py)). *A breakpoint stops exactly the byte that the README describes, for every address, pointer, register, index and data byte.* There is one exception: [address byte 1](#address-byte-1).
+
+**3. Timing does not matter for result 2** ([order.py](order.py)). *The order in which the program reads, writes and tests its data words depends only on what happens on the buses and on the values, never on how long anything took.* [How this joins the two](#the-right-byte-at-any-timing).
+
+**Together:** for every legal controller and device, at every timing in the list below, the bus is safe and a breakpoint stops exactly the byte that the README describes.
 
 The searches have no depth limit. They end when no new state is left.
 
@@ -18,7 +22,10 @@ The searches have no depth limit. They end when no new state is left.
 | `python3 formal/breakpoints/prove.py --long` | Result 1 for all eight bits, in fast mode and with standard-mode devices | 15 min |
 | `python3 formal/breakpoints/which_byte.py` | Result 2 for each kind of breakpoint | 33 s |
 | `python3 formal/breakpoints/which_byte.py --long` | The same with four breakpoints at once, two of each kind | 2.5 min |
-| `python3 -m pytest tools/tests/test_timing_breakpoints.py` | The tests, with all seven old faults | 90 s |
+| `python3 formal/breakpoints/order.py` | Result 3 in fast mode for two of the eight bits, and random runs of the golden model | 35 s |
+| `python3 formal/breakpoints/order.py --long` | Result 3 for all eight bits, in fast mode and with standard-mode devices | 15 min |
+| `python3 -m pytest tools/tests/test_timing_breakpoints.py` | The tests, with all seven old faults | 65 s |
+| `python3 -m pytest tools/tests/test_timing_order.py` | Faults that only some timings show | 50 s |
 
 Times are from a cloud machine with 4 cores. The programs need `g++` and `z3-solver`. The standard-mode searches need about 8 GB of memory and run one at a time.
 
@@ -36,12 +43,30 @@ One bit of each byte is followed with its value. The others are unknown as soon 
 
 ## What Result 2 Assumes
 
-- **One fixed timing of the bus.** Result 1 covers the other timings, but there the program's idea of the register is unknown. That the choice of the byte does not depend on timing is therefore not proved. This is the gap between the two results.
+- **One fixed timing of the bus.** Result 3 carries it over to every timing of result 1.
 - **The limits in the program's README:** one pointer, the last one sent to any device; a refused byte counts; 256 registers.
 - **The index counts to 65,535 and starts again**, in the program and in the statement.
 - **No breakpoint on a read of device 0 at register 0**, see below.
 
 It is an induction over bytes. From each of the places between two bytes, with any values that fit an invariant, every next event runs once on formulas.
+
+## The Right Byte at Any Timing
+
+Result 1 runs every timing but does not know the register. Result 2 knows the register but runs one timing. The link is that timing cannot change what the program does with its data.
+
+1. **The data instructions.** `order.py` finds them in the assembled words. They are every store to a data word, every branch on a position word, and every instruction whose result one of these uses, back to a load, a constant or the pins. There are 56, and the breakpoint slots count as one more.
+2. **The order.** `which_byte.py` writes down which of them complete after each event: START, STOP, address byte, byte, ACK or NACK. That gives an automaton with 113 states. In each state one instruction comes next, or an event, or a branch on a data word decides. Both kinds of breakpoint give the same automaton.
+3. **Every timing.** The search of `prove.py` runs next to the automaton. After every slot the program has to be where the automaton says. The search also checks that the bytes stored as address and pointer are the bytes that the controller sent.
+
+It closes for all eight bits, in fast mode and with standard-mode devices, with up to 89.8 million states. All 113 states are reached. So for the same events and values the same instructions run on the same operands, and the program picks the byte that result 2 proves.
+
+**One exception, and why it is sound.** The search does not know the data, so after a branch on a data word it also tries ways that no value allows. Where `which_byte.py` rules out such a way for every value, the search drops it. Up to that branch the program did the same with the same values, so it goes the same way. This is used after one branch only, `jmp !c, counted`, which asks whether the pointer belongs to the device. In 200,000 random slots with real values it was never needed.
+
+**What it assumes** is what results 1 and 2 assume, but for the fixed timing. A breakpoint that the host changes in the middle of a transfer is not covered.
+
+**It can fail.** Two faults were planted that only a quick START shows. Both pass `which_byte.py` and fail here, and so does the old version with FV-49.
+
+**It found a gap in result 2.** Until this step `which_byte.py` never broke off a read with a START or STOP after a byte that the controller had acknowledged. Its controller held SDA low there. The two orders did not agree, and that showed it. The case is in now, and the proof still closes.
 
 ## Address Byte 1
 

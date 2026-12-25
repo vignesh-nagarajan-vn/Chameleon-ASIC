@@ -337,6 +337,40 @@ async def chip_usb_break_endpoint_1_last(dut):
     await in_step(dut, (2, 1))
 
 
+async def uneven(dut, often, seldom):
+    """A mouse and a keyboard in one device: `often` always has a report, and the
+    computer asks for it twice as often and first. The other one must get its turn."""
+    b = await bench(dut, gadget=MediaKeys())
+    count = 12
+    if often == 2:
+        b.gadget.media += [bytes([n, 0]) for n in range(1, count + 1)]
+        b.gadget.type_text('a')
+        want = device.key_reports('a')
+    else:
+        b.gadget.reports += [bytes([n]) + bytes(7) for n in range(1, count + 1)]
+        want = [b'\xE9\0', b'\0\0']
+        b.gadget.media += want
+    got = {1: [], 2: []}
+    for frame in range(count):
+        for endp in (often, seldom) if frame % 2 == 0 else (often,):
+            report = await b.computer.interrupt_in(9, endp)
+            if report is not None:
+                got[endp].append(report)
+        await Timer(round(120 * BIT), 'ps')
+    assert got[seldom] == want, got
+    assert [r[0] for r in got[often]] == list(range(1, len(got[often]) + 1)) and len(got[often]) > 2, got
+
+
+@cocotb.test()
+async def chip_usb_break_endpoint_1_seldom(dut):
+    await uneven(dut, 2, 1)
+
+
+@cocotb.test()
+async def chip_usb_break_endpoint_2_seldom(dut):
+    await uneven(dut, 1, 2)
+
+
 @cocotb.test()
 async def chip_usb_break_short_report(dut):
     """Bytes that a report does not have read as 0, not as its CRC or as what

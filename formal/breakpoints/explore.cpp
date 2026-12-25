@@ -8,6 +8,7 @@
 // shortest one), or at `states` (no result). A visited state is kept as a 128-bit
 // fingerprint: with 10^8 states, two that differ share one with probability 10^-23.
 #include <algorithm>
+#include <array>
 #include <cstdio>
 #include <cstdlib>
 #include <fstream>
@@ -16,6 +17,7 @@
 #include <sstream>
 #include "bus.hpp"
 #include "engine.hpp"
+#include "seen.hpp"
 
 struct State {
   Engine e;
@@ -24,46 +26,9 @@ struct State {
   uint8_t pads[2], data[2];           // the lines in the last two slots
   uint8_t seen, seen_data;            // the lines behind the glitch filter
   uint8_t stopped;                    // the chip has raised its interrupt
-};
-
-struct Print { uint64_t a, b; };
-inline bool operator==(Print x, Print y) { return x.a == y.a && x.b == y.b; }
-
-static Print print_of(const State &s) {
-  static_assert(sizeof(State) % 4 == 0, "whole words");
-  uint32_t w[sizeof(State) / 4];
-  memcpy(w, &s, sizeof s);
-  uint64_t a = 0x9E3779B97F4A7C15, b = 0xC2B2AE3D27D4EB4F;
-  for (uint32_t x : w) {
-    unsigned __int128 p = (unsigned __int128)(a ^ x) * 0xD6E8FEB86659FD93ull;
-    a = uint64_t(p) ^ uint64_t(p >> 64);
-    unsigned __int128 q = (unsigned __int128)(b + x + 0x632BE59BD9B4E019ull) * 0xA0761D6478BD642Full;
-    b = uint64_t(q) ^ uint64_t(q >> 64) ^ (b << 7);
-  }
-  return {a, b | 1};                  // never the empty entry
-}
-
-struct Seen {                         // fingerprint -> number of the state
-  std::vector<Print> keys;
-  std::vector<uint32_t> value;
-  size_t mask, used = 0;
-  explicit Seen(size_t n) : keys(n, Print{0, 0}), value(n), mask(n - 1) {}
-  void grow() {
-    Seen big(keys.size() * 2);
-    for (size_t i = 0; i < keys.size(); i++) if (keys[i].b) big.add(keys[i], value[i]);
-    *this = std::move(big);
-  }
-  // The number of the state, new or old.
-  uint32_t add(Print p, uint32_t number) {
-    if (used * 10 > keys.size() * 7) grow();
-    size_t i = p.a & mask;
-    while (keys[i].b) {
-      if (keys[i] == p) return value[i];
-      i = (i + 1) & mask;
-    }
-    keys[i] = p, value[i] = number, used++;
-    return number;
-  }
+  uint8_t queue[6];                   // for order.py: events that the automaton has not taken yet
+  uint16_t node;                      // and its state
+  uint16_t decided;                   // the branch on a data word that was its last step, or 0
 };
 
 struct System {
@@ -71,6 +36,50 @@ struct System {
   Judge judge;
   int filter = 1;                     // the glitch filter at 8 clocks, as the README asks
   int byte_slot = -1;
+  // The automaton of order.py: go[node][symbol] is the next node + 1. Symbols up to
+  // E_LAST are events, the others are data instructions of the program.
+  std::vector<std::array<uint16_t, 256>> go;
+  std::vector<bool> branch = std::vector<bool>(256);    // symbols of branches on a data word
+  // Set when a state cannot happen: such a branch went a way that which_byte.py
+  // rules out with the values, which are unknown here.
+  mutable int impossible = 0;
+  std::vector<bool> copies = std::vector<bool>(1024);   // stores of a byte of the controller
+
+  // Takes the events for which the automaton waits.
+  const char *take(State &s) const {
+    while (s.queue[0]) {
+      const auto &ways = go[s.node];
+      if (!ways[s.queue[0]]) {
+        for (int e = 1; e <= E_LAST; e++) if (ways[e]) return "an event comes that the automaton does not have here";
+        return nullptr;               // the program has instructions left for the event before
+      }
+      s.node = uint16_t(ways[s.queue[0]] - 1), s.decided = 0;
+      memmove(s.queue, s.queue + 1, sizeof s.queue - 1);
+      s.queue[sizeof s.queue - 1] = 0;
+    }
+    return nullptr;
+  }
+  const char *order(State &s, uint8_t completed) const {
+    for (uint8_t &e : s.b.events) {
+      if (!e) break;
+      size_t i = 0;
+      while (i < sizeof s.queue && s.queue[i]) i++;
+      if (i == sizeof s.queue) return "the program falls behind the events";
+      s.queue[i] = e;
+      if (judge.log) *judge.log += std::string(" #") + "?SPWRBknDax"[e];
+      e = 0;
+    }
+    if (const char *bad = take(s)) return bad;
+    if (!completed) return nullptr;
+    uint16_t next = go[s.node][completed];
+    if (!next && s.decided) {
+      impossible = s.decided;
+      return nullptr;
+    }
+    if (!next) return "a data instruction runs out of order";
+    s.node = uint16_t(next - 1), s.decided = branch[completed] ? completed : 0;
+    return take(s);
+  }
 
   // One slot of everything. Returns what went wrong, or null.
   const char *step(State &s, Choices &ch) const {
@@ -91,7 +100,20 @@ struct System {
     s.pads[1] = s.pads[0], s.data[1] = s.data[0];
     s.pads[0] = pads, s.data[0] = data;
     if (s.stopped && (b.level[USCL] || b.level[DSCL])) return "a clock goes on while the bus is stopped";
-    machine.slot(s.e, in, in_data, ch);
+    uint16_t at = s.e.pc;
+    Word stored = s.e.x;
+    uint8_t completed = machine.slot(s.e, in, in_data, ch);
+    auto inside = [&](int pc) { return pc >= program.slots_from && pc < program.slots_to; };
+    if (inside(at)) completed = inside(s.e.pc) ? 0 : program.slots_symbol;
+    if (!go.empty()) {
+      if (judge.log && completed) *judge.log += completed == program.slots_symbol ? " #slots" : at_text(at);
+      if (completed && copies[at]) {
+        uint32_t bit = 1u << (7 - judge.rules.follow);
+        // R/W is followed whatever the bit.
+        if (stored.u & bit || !!(stored.v & bit) != b.written) return "the program keeps another byte than the controller sent";
+      }
+      if (const char *wrong = order(s, completed)) return wrong;
+    } else memset(b.events, 0, sizeof b.events);
     if (s.e.out & 15) return "the chip drives a line high";
     s.pulls[1] = s.pulls[0], s.pulls[0] = s.e.oe & 15;
     if (s.e.irq) {
@@ -102,6 +124,12 @@ struct System {
       if (b.level[USCL] || b.level[DSCL]) return "a clock is high at the stop";
     }
     return nullptr;
+  }
+
+  static std::string at_text(int at) {
+    char text[16];
+    snprintf(text, sizeof text, " @%x", at);
+    return text;
   }
 
   // The host may write another byte, then it lets the bus go on.
@@ -166,6 +194,7 @@ static int walk(System sys, State s, long slots, uint32_t seed) {
     State t = s;
     bool stopped = s.stopped;
     const char *bad = sys.step(t, ch);
+    if (!bad && sys.impossible) bad = "a branch goes a way that which_byte.py rules out";
     if (bad) { printf("why %s\n", bad); return 1; }
     int edit = stopped && !t.stopped ? 1 : 0;
     if (edit) loose.mem[sys.byte_slot] = t.e.mem[sys.byte_slot], loose.flags |= 1;
@@ -201,6 +230,15 @@ int main(int argc, char **argv) {
     else if (what == "byte") sys.byte_slot = sys.program.slot_of[a];
     else if (what == "slots") sys.program.slots_at = int(a), sys.program.miss = int(b);
     else if (what == "hit") sys.program.hit = int(a);
+    else if (what == "note") sys.program.note[a] = uint8_t(b);
+    else if (what == "slots_symbol") sys.program.slots_symbol = uint8_t(a);
+    else if (what == "range") sys.program.slots_from = int(a), sys.program.slots_to = int(b);
+    else if (what == "branch") sys.branch[size_t(a)] = true;
+    else if (what == "copy") sys.copies[a] = true;
+    else if (what == "go") {
+      if (sys.go.size() <= size_t(std::max(a >> 8, b))) sys.go.resize(size_t(std::max(a >> 8, b)) + 1);
+      sys.go[a >> 8][a & 255] = uint16_t(b + 1);
+    }
     else if (what == "entry") sys.program.entry = int(a);
   }
   if (sys.program.slots > 12) { std::cerr << "too many data words\n"; return 2; }
@@ -246,7 +284,8 @@ int main(int argc, char **argv) {
   std::vector<uint8_t> owing;
   std::vector<State> now = {first}, later;
   std::vector<uint32_t> now_at = {0}, later_at;
-  std::vector<bool> ran(1024);
+  std::vector<uint64_t> dropped(256);
+  std::vector<bool> ran(1024), nodes(sys.go.size());
   seen.add(print_of(first), 0);
   owing.push_back(sys.judge.owes(first.b));
   uint64_t steps = 0;
@@ -267,8 +306,10 @@ int main(int argc, char **argv) {
         try { bad = sys.step(s, ch); }
         catch (const std::exception &x) { static std::string text; text = x.what(); bad = text.c_str(); }
         steps++;
+        if (sys.impossible) { dropped[sys.impossible]++, sys.impossible = 0; continue; }
         if (bad) { bad_at = now_at[i], bad_choice = ch.taken; break; }
         ran[s.e.pc] = true;
+        if (!nodes.empty()) nodes[s.node] = true;
         stops += s.stopped && !now[i].stopped;
         edits += now[i].stopped && !s.stopped && ch.taken.size() > 1 && ch.taken[1];
         if (was.phase == HIGH && s.b.phase == START_HOLD) starts++, broken += was.k != 0 || was.kind == READ;
@@ -316,6 +357,10 @@ int main(int argc, char **argv) {
   printf("starts %llu\nstops %llu\nbroken_off %llu\nrefused %llu\nreads %llu\nwrites %llu\nbreaks %llu\nedits %llu\n",
          (unsigned long long)starts, (unsigned long long)ends, (unsigned long long)broken, (unsigned long long)refused,
          (unsigned long long)reads, (unsigned long long)writes, (unsigned long long)stops, (unsigned long long)edits);
+  printf("nodes %ld\n", long(std::count(nodes.begin(), nodes.end(), true)));
+  printf("dropped");
+  for (int a = 0; a < 1024; a++) if (sys.program.note[a] && dropped[sys.program.note[a]]) printf(" %x", a);
+  printf("\n");
   printf("ran");
   for (int i = 0; i < 1024; i++) if (ran[i]) printf(" %x", i);
   printf("\n");

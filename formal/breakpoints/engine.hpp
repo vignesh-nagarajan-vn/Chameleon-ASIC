@@ -8,7 +8,7 @@
 #include <string>
 #include "bits.hpp"
 
-struct Config { int side_count = 0, out_base = 3, in_base = 1; };
+struct Config { int side_count = 0, out_base = 3, in_base = 1; bool out_right = false; };
 
 // A program in memory. `slot_of` is the place of a data word in the state, or -1.
 struct Program {
@@ -19,6 +19,10 @@ struct Program {
   int slots = 0, entry = 0;
   int slots_at = -1, miss = 0, hit = 0;   // if set, the breakpoint slots can do anything: see slot()
   Config cfg;
+  // For order.py: the symbol of each data instruction, and of the slots as a whole.
+  uint8_t note[1024] = {}, slots_symbol = 0;
+  int ring_at = -1;                   // a buffer whose words are not followed: see formal/serial
+  int slots_from = 0, slots_to = 0;   // where the code of the slots is, if it runs
   bool exact = false;                 // keep every bit: for the comparison with the model
   Program() { memset(slot_of, -1, sizeof slot_of); }
 };
@@ -34,7 +38,8 @@ struct Engine {
   uint8_t before;                     // the pins at the last slot
   uint8_t flags;                      // event flags
   uint8_t irq;
-  uint8_t pad[2];
+  uint8_t place;                      // 1 + the place of the buffer that this slot reads
+  uint8_t pad;
 };
 
 struct Machine {
@@ -55,25 +60,29 @@ struct Machine {
   }
 
   // One slot with the pins as `in`; `data` marks pins with data that is not followed.
-  void slot(Engine &e, uint8_t in, uint8_t data, Choices &ch) const {
+  // Returns the symbol of the data instruction that completed, or 0.
+  uint8_t slot(Engine &e, uint8_t in, uint8_t data, Choices &ch) const {
+    uint8_t completed = 0;
     if (e.pc == p.slots_at && !e.delay) {
       // The code in the slots belongs to the host. Whatever it is, it takes some
       // time, leaves the pins, X and Y alone, and ends at `miss` or at `hit`.
-      if (ch.eager || !ch.act()) e.pc = uint16_t(ch.pick(2) ? p.hit : p.miss);
+      if (ch.eager || !ch.act()) e.pc = uint16_t(ch.pick(2) ? p.hit : p.miss), completed = p.slots_symbol;
     } else if (e.delay) e.delay--;
     else {
       uint32_t w = p.words[e.pc];
+      uint8_t symbol = p.note[e.pc];
       if (p.slot_of[e.pc] >= 0) throw std::runtime_error("the program runs into its data");
       bool issue = !e.stalled;
-      if (run(e, w, issue, in, data, ch)) e.stalled = 0, e.delay = uint8_t(w >> 22 & 31);
+      if (run(e, w, issue, in, data, ch)) e.stalled = 0, e.delay = uint8_t(w >> 22 & 31), completed = symbol;
       else e.stalled = 1;
       if (w >> 21 & 1 && p.cfg.side_count) throw std::runtime_error("side-set is not modeled");
     }
     e.before = in;
     // What the proof does not follow becomes unknown once it is stored.
-    if (p.exact) return;
+    if (p.exact) return completed;
     e.isr = forget(e.isr), e.osr = forget(e.osr);
     if (!e.stalled) trim(e);
+    return completed;
   }
 
  private:
@@ -170,9 +179,9 @@ struct Machine {
         else (dst == 2 ? e.x : e.y) = word(w & 0xFFFF);
         break;
       }
-      case 6: {                                 // out, to the left
-        Word b = e.osr >> (32 - n);
-        e.osr = e.osr << n;
+      case 6: {                                 // out, to the left unless configured
+        Word b = p.cfg.out_right ? low(e.osr, n) : e.osr >> (32 - n);
+        e.osr = p.cfg.out_right ? e.osr >> n : e.osr << n;
         int dst = w >> 15 & 7;
         if (dst == 0) pins(e.out, p.cfg.out_base, b, n > 8 ? 8 : n, ch);
         else if (dst == 1) pins(e.oe, p.cfg.out_base, b, n > 8 ? 8 : n, ch);
@@ -219,6 +228,11 @@ struct Machine {
         int reg = w >> 15 & 7, base = w >> 13 & 3;
         if (!e.busy) {
           e.busy = 1;
+          if (base && op == 13 && addr == p.ring_at) {
+            e.place = uint8_t(number(base == 1 ? e.x : e.y) + 1);
+            e.loaded = unknown(0xFF);
+            return false;
+          }
           int a = (base == 0 ? addr : number(base == 1 ? e.x : e.y) + addr) & 1023;
           if (op == 13) e.loaded = fetch(e, a);
           else store(e, a, reg == 0 ? e.x : reg == 1 ? e.y : reg == 2 ? (e.y << 16) | e.x
