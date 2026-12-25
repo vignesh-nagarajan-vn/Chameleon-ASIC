@@ -11,6 +11,7 @@
 <script type="module" src="serial.js"></script>
 <script type="module" src="exam.js"></script>
 <script type="module" src="app.js"></script>
+<script type="module" src="try.js"></script>
 </head>
 <body>
 <header><div class="wrap bar">
@@ -23,6 +24,7 @@
     Chameleon
   </div>
   <nav class="links">
+    <a href="#try">Write a program</a>
     <a href="#chip">Run the chip</a>
     <a href="#exam">37 protocols</a>
     <a href="https://github.com/vignesh-nagarajan-vn/Chameleon-ASIC/blob/main/docs/writeup.md">Write-up</a>
@@ -76,7 +78,13 @@
       <p id="examline" class="examline"><!-- exam: line --></p>
       <ul id="names" class="names"><!-- exam: names --></ul>
     </div>
-    <p class="note">“Passed” means: a test through the pins of the RTL and of the routed netlist, both in simulation, with a sigrok decoder as the judge and a damaged signal that it must reject. A decoder can be more tolerant than a standard, and many slow protocols ran faster than their real rate. <a href="https://github.com/vignesh-nagarajan-vn/Chameleon-ASIC/blob/main/docs/prereg.md">Rules, hash and results</a></p>
+    <p class="note">“Passed” means: a test through the pins of the RTL and of the routed netlist, both in simulation, with a sigrok decoder as the judge and a damaged signal that it must reject. A decoder can be more tolerant than a standard, and many slow protocols ran faster than their real rate. A name runs its program on the chip in this page, a simulation too, with the input pins recorded from its RTL test. <a href="https://github.com/vignesh-nagarajan-vn/Chameleon-ASIC/blob/main/docs/prereg.md">Rules, hash and results</a></p>
+  </section>
+  <section id="try">
+    <h2 class="big">Now write your own</h2>
+    <p>A protocol on this chip is a short text. Change one of these, or start from nothing, and press Run. The page assembles the text, loads it into the Hardcaml chip through the chip's own host pins, and shows what the pins do. There is nothing to install.</p>
+    <div id="editor" class="stage"><p class="examline">Loading the editor</p></div>
+    <p class="note">A simulation of the hardware description at 60 MHz, clock by clock. Your program runs on engine 0, and its eight pins are the pads uio[0] to uio[7]. A run lasts at most 5 ms of the chip's time. The program stays in your browser, or in the link if you share it. <a href="https://github.com/vignesh-nagarajan-vn/Chameleon-ASIC/blob/main/docs/isa.md">The instructions</a>, <a href="https://github.com/vignesh-nagarajan-vn/Chameleon-ASIC/tree/main/programs">more programs</a>, <a href="https://github.com/vignesh-nagarajan-vn/Chameleon-ASIC/tree/main/playground#write-your-own">how this is tested</a></p>
   </section>
   <div class="intro" id="chip">
     <div><span class="over">Live, in this browser</span><h2 id="title">UART transmitter</h2>
@@ -151,6 +159,7 @@
   </section>
   <section class="panel source">
     <div class="toolbar"><h2><svg class="icon" viewBox="0 0 24 24"><path d="m8 6-6 6 6 6m8-12 6 6-6 6M14 3l-4 18"/></svg> <span id="file">uart_tx.cham</span></h2><span id="engines">Engine 0</span><span>60 MHz</span>
+      <a href="#try">Edit a program</a>
       <button id="toggle" aria-controls="listing" aria-expanded="true">Hide source</button>
     </div>
     <pre id="listing"></pre>

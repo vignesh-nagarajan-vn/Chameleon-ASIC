@@ -1,19 +1,20 @@
 // Host SPI driver and pin recorder for the examples. It drives only the pins:
 // ui_in[7:5] are CS_N, SCK and MOSI (mode 0, six clocks per half-period,
-// 5 MHz at 60 MHz), uo_out[7] is MISO. The chip interface is step(ui_in),
-// which returns uo_out | uio_out << 8 | uio_oe << 16.
+// 5 MHz at 60 MHz), uo_out[7] is MISO. The chip interface is
+// step(ui_in, uio_in), which returns uo_out | uio_out << 8 | uio_oe << 16.
 import {createChip} from './chip.js';
 
 const CS = 128, SCK = 64, MOSI_BIT = 5;
 
 export class Bench {
-  // bus(out, clock) returns ui_in[4:0] for the next clock, from the outputs
-  // of this one. A bus model (I2C target, UART source) lives there.
+  // bus(out, clock) returns ui_in[4:0] | uio_in << 8 for the next clock, from
+  // the outputs of this one. A bus model (I2C target, UART source) lives there.
   constructor(progress = () => {}, bus = () => 0) {
     this.step = createChip().step;
     this.bus = bus;
-    this.pins = 0;
+    this.pins = this.uio = 0;
     this.inputs = [];
+    this.uios = null;                     // an array here records uio_in too
     this.outputs = [];
     this.progress = progress;
     this.stage = '';
@@ -22,10 +23,13 @@ export class Bench {
   hold(host, n) {
     for (let c = 0; c < n; c++) {
       const ui = host | this.pins;
-      const out = this.step(ui);
+      const out = this.step(ui, this.uio);
       this.inputs.push(ui);
+      this.uios?.push(this.uio);
       this.outputs.push(out);
-      this.pins = this.bus(out, this.inputs.length - 1) & 31;
+      const next = this.bus(out, this.inputs.length - 1);
+      this.pins = next & 31;
+      this.uio = next >> 8 & 255;
       if (this.inputs.length % 2000 === 0) this.progress(this.stage, this.clock);
     }
     return this.outputs[this.outputs.length - 1];

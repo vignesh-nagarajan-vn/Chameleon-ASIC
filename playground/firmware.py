@@ -1,8 +1,13 @@
 """Assemble the actual firmware and encode the static SPI transactions."""
+import ast
 import json
+import re
+import shutil
 from pathlib import Path
 
+import recording
 from chameleon import asm, host, serialbreak, wirebreak
+from record import TESTS
 
 SOURCE = Path("programs/uart_tx/uart_tx.cham")
 HEX = Path("playground/examples/hex_uart.cham")
@@ -156,8 +161,47 @@ def serial(baud=460_800):
     }
 
 
+def programs(name, entries):
+    """The files of programs/<name>/ that the host loads in a recording, with
+    their addresses: every frame that begins with the words of a file."""
+    out = []
+    for path in sorted(Path("programs", name).glob("*.cham")):
+        for base in sorted({a for a, _ in recording.written(entries) if a < 1024}):
+            try:
+                assembled = asm.assemble_file(path, base)
+            except asm.AsmError:                # it does not fit there
+                continue
+            names = [p.name for p in assembled if (p.base, p.words) in recording.written(entries)]
+            if names:
+                out.append({"file": str(path), "base": base, "names": names, "source": path.read_text()})
+    return out
+
+
+def replays(out):
+    """Every recording, with the test it is from and the programs it loads."""
+    shutil.rmtree(out, ignore_errors=True)
+    out.mkdir()
+    for path in sorted(recording.FOLDER.glob("*.rec")):
+        name, test = path.stem, TESTS[path.stem]
+        tree = ast.parse(Path(f"test/test_{name}_chip.py").read_text())
+        text, = [ast.get_docstring(f) for f in tree.body if getattr(f, "name", "") == test]
+        found = programs(name, recording.unpack(path.read_bytes())[0])
+        if not found:
+            raise SystemExit(f"firmware.py: {path} does not load the program of today. Run record.py {name}")
+        shutil.copy(path, out)
+        about = re.sub(r"\s+", " ", text)
+        (out / f"{name}.json").write_text(json.dumps(
+            {"test": test, "about": about, "programs": found}, ensure_ascii=False) + "\n")
+
+
 if __name__ == "__main__":
     data = image()
     data["examples"] = {"hex": hex_uart(), "i2c": i2c(), "capture": capture_replay(), "wire": wire(),
                         "serial": serial()}
     Path("playground/dist/program.json").write_text(json.dumps(data) + "\n")
+    # The programs that the editor starts from, with their sources.
+    starts = json.loads(Path("playground/starts.json").read_text())
+    for start in starts:
+        start["source"] = Path(start["file"]).read_text()
+    Path("playground/dist/starts.json").write_text(json.dumps(starts, ensure_ascii=False) + "\n")
+    replays(Path("playground/dist/replays"))

@@ -1,12 +1,36 @@
 #!/usr/bin/env bash
+# Every check of the playground, after playground/build.sh. The checks do not
+# depend on each other, so they run at the same time. Each writes a log to
+# playground/.build, and the logs are printed in order.
 set -euo pipefail
 cd "$(dirname "$0")/.."
 if ! command -v node >/dev/null && [[ -x "$HOME/asic/g5/bin/node" ]]; then
   export PATH="$HOME/asic/g5/bin:$PATH"
 fi
-playground/.build/fuzz 1 500 > playground/.build/fuzz.mjs
-node playground/.build/fuzz.mjs
-PYTHONPATH=tools python3 playground/test_chip.py playground/.build/replay
-PYTHONPATH=tools python3 playground/test_trace.py
-PYTHONPATH=tools:playground python3 playground/test_examples.py
-node playground/test_hero.mjs
+export PYTHONPATH=tools:playground
+
+fuzz() {
+  playground/.build/fuzz 1 500 > playground/.build/fuzz.mjs
+  node playground/.build/fuzz.mjs
+}
+chip() { python3 playground/test_chip.py playground/.build/replay; }
+trace() { python3 playground/test_trace.py; }
+examples() { python3 playground/test_examples.py; }
+hero() { node playground/test_hero.mjs; }
+assembler() { python3 playground/test_asm.py; }
+editor() { python3 playground/test_try.py; }
+replays() { python3 playground/test_replays.py; }
+
+names=(fuzz chip trace examples hero assembler editor replays)
+pids=()
+for name in "${names[@]}"; do
+  bash -euo pipefail -c "$(declare -f "$name"); $name" > "playground/.build/test_$name.log" 2>&1 &
+  pids+=($!)
+done
+failed=()
+for k in "${!names[@]}"; do
+  wait "${pids[$k]}" || failed+=("${names[$k]}")
+  echo "== ${names[$k]}"
+  cat "playground/.build/test_${names[$k]}.log"
+done
+if (( ${#failed[@]} )); then echo "FAILED: ${failed[*]}"; exit 1; fi

@@ -138,7 +138,7 @@ def exam(page):
         "<!-- exam: names -->": "".join(names),
         "<!-- exam: state -->": f"{len(passed)} of {len(order)} passed",
         "<!-- exam: line -->": f"{len(classes)} decoders, {len(order)} protocols after the rules, {len(passed)} programs. "
-                               "Not one gate was changed for them. Choose a name to see its program.",
+                               "Not one gate was changed for them. Choose a name to run its program here.",
     }.items():
         if page.count(mark) != 1:
             sys.exit(f"site.py: {mark} is not in index.html once")

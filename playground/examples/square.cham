@@ -1,0 +1,7 @@
+; The smallest useful program: a square wave on pin 0.
+.program square
+    set pindirs, 1, 1       ; pin 0 is an output
+.wrap_target                ; from here to .wrap, for ever
+    set pins, 1, 1 [4]      ; high for 1 + 4 ticks
+    set pins, 1, 0 [4]      ; low for 1 + 4 ticks
+.wrap

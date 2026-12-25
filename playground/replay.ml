@@ -1,5 +1,5 @@
 (* The reference for chip.js: Hardcaml's own simulator on the same inputs.
-   Reads one byte per clock (ui_in) and writes three (uo_out, uio_out, uio_oe). *)
+   Reads two bytes per clock (ui_in, uio_in) and writes three (uo_out, uio_out, uio_oe). *)
 
 open Hardcaml
 open Chameleon_hw
@@ -23,6 +23,7 @@ let () =
   try
     while true do
       i.ui_in := levels.(input_byte stdin);
+      i.uio_in := levels.(input_byte stdin);
       Cyclesim.cycle sim;
       List.iter (fun b -> output_byte stdout (Bits.to_int !b)) [ o.uo_out; o.uio_out; o.uio_oe ]
     done
