@@ -62,7 +62,7 @@ This cuts `demos/video/out/chameleon.mp4` and its captions (`chameleon.srt`). Th
 
 ## 4. No lab, so I built one (1:56 to 2:32)
 
-> I am a first-year student, and I could not pay for a lab bench. There is no board on my desk. So I built the bench from software that I did not write. It has never heard of my chip, so it does not know what I expect. Linux finds a USB keyboard and reads what it types. It is the chip. Linux pings it over Ethernet, and the chip answers by itself. And here the chip sits on two cables of one RISC-V processor: its bus, and its debug port. A wrong byte comes in. The chip holds the bus and stops the processor. Now GDB shows me the line of C that is reading it. I go back, and there is the line that wrote it.
+> I am a first-year student, and I could not pay for a lab bench. There is no board on my desk. So I built the bench from software that I did not write. Linux finds a USB keyboard and reads what it types. It is the chip. Linux pings it over Ethernet, and the chip answers by itself. And here it sits on the bus of a processor, and on its debug port. A wrong byte comes in. The chip holds it. GDB shows me the line of C that reads it. I go back, and there is the line that wrote it.
 
 | Shot | Asset | Seconds |
 |---|---|---|
