@@ -1,11 +1,2 @@
 # The test modules of the next scored run, one per line (.github/workflows/draw.yaml).
-test_amulet_ascii_chip
-test_spiflash_chip
-test_maple_bus_chip
-test_miller_chip
-test_ook_chip
-test_pjon_chip
-test_xfp_chip
-test_sdcard_spi_chip
-test_lpc_chip
-test_mrf24j40_chip
+test_flexray_chip
