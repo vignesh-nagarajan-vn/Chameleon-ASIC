@@ -43,6 +43,13 @@ def test_a_low_pulse_is_ignored():
     assert good and '0.500 bit is ignored' in text and '0.625 bit' in text
 
 
+def test_noise_keeps_the_place():
+    old, new = '    jmp pin 0, rxbyte ', '    jmp pin 0, rx '
+    assert receiver.places(468_750)[0]
+    rx = receiver.SerialRx(468_750, source=changed(old, new))
+    assert receiver.in_order(rx, 0) and not receiver.in_order(rx, 0, True)
+
+
 def test_the_version_before_fv35():
     with open(ring.OLD['135dcd7'], encoding='utf-8') as f:
         assert not receiver.noise(f.read())[0]
@@ -84,6 +91,11 @@ PLANTED = {
     'the engine reads the byte again after its start bit':
         ('    st y, [tail] [25]\n', '    nop\n    nop [25]\n'),
     'a byte starts though the receiver is not ready': ('    jmp pin 0, busy\n', '    nop\n'),
+    'the engine does not look at `head` for too long': ('    call flow\n    ld x, [hold]\n', '    nop [31]\n    ld x, [hold]\n'),
+    'a byte starts though the chip does not drive its pins': ('    set pindirs, 3, 3\n', '    nop\n'),
+    'the line changes in the middle of a bit':
+        ('    set pins, 3, 1            ; line idle, sender may go\n', '    nop\n'),
+    '"go" does not come though there is room': ('    set pins, 2, 0 [1]\n', '    nop [1]\n'),
     'a byte starts while the host holds the line': ('    jmp held\n', '    jmp go\n'),
 }
 
@@ -102,6 +114,26 @@ def test_all_places_of_the_ring_are_alike(tmp_path):
     old = '    ld y, [tail]\n    add y, 1\n    and y, 63\n'
     path.write_text(changed(old, old.replace('63', '31')), encoding='utf-8')
     assert ring.rotation(str(path))
+
+
+def test_one_stop_at_all_places(tmp_path):
+    # `y` is `head` here, and 0 at one place of 64.
+    path = tmp_path / 'planted.cham'
+    path.write_text(changed('    jmp pin 0, busy\n    jmp go\n', '    jmp pin 0, busy\n    jmp y--, go\n'), encoding='utf-8')
+    assert 'stops at one byte' in ring.rotation(str(path))
+    path.write_text(changed('    st x, [key]\n', '    st y, [key]\n'), encoding='utf-8')
+    assert '`key`' in ring.rotation(str(path))
+
+
+@pytest.mark.parametrize('old, new', [
+    # Two random bit flips that the proof once let through.
+    ('    ld x, [y + ring]\n    shl x, 8\n', '    ld x, [y + hold]\n    shl x, 8\n'),
+    ('    st x, [prev]\n', '    st y, [prev]\n'),
+])
+def test_the_byte_before_is_kept(tmp_path, old, new):
+    path = tmp_path / 'planted.cham'
+    path.write_text(changed(old, new), encoding='utf-8')
+    assert 'the byte before' in ring.rotation(str(path))
 
 
 @GXX

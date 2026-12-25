@@ -32,7 +32,7 @@ I am a first-year college student, and I could not pay for a lab bench. There is
 A simulation with only my own tests would prove little, because my tests can be wrong in the same way as my chip. So I made two rules, and they shaped the project.
 
 1. **The bench is software I did not write.** Linux, GDB, OpenOCD, QEMU, sigrok, scapy and zlib sit at the other end of the wires and decide whether the pins are right.
-2. **Whoever builds a part does not get to approve it.** AI agents wrote the code. One wrote the RTL. Another, which never read it, wrote the model that the RTL is compared with on every clock. Later sessions went over firmware that had already passed and found 58 faults in it. 56 are fixed, and 2 are documented limits.
+2. **Whoever builds a part does not get to approve it.** AI agents wrote the code. One wrote the RTL. Another, which never read it, wrote the model that the RTL is compared with on every clock. Later sessions went over firmware that had already passed and found 59 faults in it. 57 are fixed, and 2 are documented limits.
 
 What this cannot show is in [the digital bench](bench.md) and in section 9.
 
@@ -242,12 +242,16 @@ Each kind of check caught something that the others had let through.
 
 **FV-05, found by a second reader.** Another session got the READMEs, but not the firmware or its tests. It wrote 69 tests and found 11 faults in firmware that had passed everything. One had passed a real Linux kernel. The chip sent its ARP answer to the Ethernet address the request came from. The standard says to use the address written inside the request. On an ordinary host the two are the same, so ping worked ([explainer 17](explainers/17-the-second-reader.md)). The USB keyboard, which Linux had also accepted, had five more.
 
-**The I2C breakpoints, proved.** A program that sits inside a live bus must not harm it. So a search went through every state that the breakpoint program can reach between a legal controller and a legal device, up to 90 million of them, with no limit on the length of a transfer. No byte is lost, added or changed unless the host asks for it, and no clock stops for good. A second proof shows that the right byte stops, for every address, register and value, at one bus timing. Tests had found seven faults in earlier versions of this program, and the two proofs fail on all seven. They assume clean wires and one controller ([explainer 21](explainers/21-proving-the-breakpoints.md)).
+**The breakpoints, proved.** A program that sits inside a live bus must not harm it. So a search went through every state that the breakpoint program can reach between a legal controller and a legal device, up to 90 million of them, with no limit on the length of a transfer. No byte is lost, added or changed unless the host asks for it, and no clock stops for good. More proofs show that the right byte stops, for every address, register and value, at every legal timing. Tests had found seven faults in earlier versions of this program, and the proofs fail on all seven. They assume clean wires and one controller ([explainer 21](explainers/21-proving-the-breakpoints.md)).
+
+The serial program is proved too: every byte comes out once and in order, if the sender stops within 16 bytes ([proof](../formal/serial/README.md)). For the USB program the search covers the reports, not the control transfers ([proof](../formal/usb/README.md)). It found a fault that all tests had missed: a mouse that is polled twice as often as the keyboard beside it could shut the keyboard out for good. That is fixed, and the search now closes.
+
+The proofs were tested as well. Hundreds of random one-bit changes went into the programs. Some that did harm passed the first serial proof, which showed six gaps in it. They are closed.
 
 | Check | Size |
 |---|---|
 | RTL against the model, every output on every clock | 51.2 million clocks in 80 runs (40 seeds, two levels), no mismatch; new seeds every night |
-| Formal | 45 tasks: 16 proofs for all time, 24 bounded checks, 5 covers |
+| Formal | 28 proofs for all time, 24 bounded checks, 17 covers, 13 planted bugs found |
 | Chip tests through the pins | 631, reaching every line of the RTL. Second readers wrote about half of them |
 | Would the tests notice a fault? | All 527 operators outside the engine core changed: 497 caught by the tests of that day, 522 with four new ones, and all 527 by the proof |
 | Routed netlist | Proved equal to the RTL; 207 of 207 chip tests, and 99 of 99 with slow-corner delays, without the longest tests |
@@ -307,9 +311,9 @@ Each subsystem has a plain-language [explainer](explainers/), which I used to ch
 
 - **No hardware.** I had no money for a bench, so nothing here has run on an FPGA or on silicon, or met a real device. A [self-test for the demo board](../bringup/README.md) is ready for the day the chip arrives.
 - **Functional, not compliant.** USB and Ethernet have had no electrical testing. 10BASE-T receive takes less jitter than the standard asks for.
-- **More faults are likely.** Second tests, second judges and data sheets found 58 in the firmware; 56 are fixed and 2 are kept as documented limits. Some of the last ones made USB fail when the two lines of the cable changed 15 to 30 ns apart. A real cable does that, and my simulations did not until a second reader asked.
+- **More faults are likely.** Second tests, second judges and data sheets found 59 in the firmware; 57 are fixed and 2 are kept as documented limits. Some of the last ones made USB fail when the two lines of the cable changed 15 to 30 ns apart. A real cable does that, and my simulations did not until a second reader asked.
 - **The same kind of model on both sides.** The agents are kept apart, but they can misread a sentence in the same way. That is why the outside judges matter.
-- **Bounded checks.** 24 of the 45 formal tasks say nothing past their depth. The breakpoint proofs cover I2C only, not the serial and USB programs.
+- **Bounded checks.** 24 formal tasks say nothing past their depth. The breakpoint proofs assume clean wires, and the USB one leaves out control transfers and damaged packets.
 
 [limitations.md](limitations.md) lists them by protocol and block.
 

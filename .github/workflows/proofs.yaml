@@ -2,7 +2,7 @@ name: proofs
 
 # The proofs that need no RTL tools: the timing of the receivers, and the I2C, serial
 # and USB breakpoint programs (formal/proofs.md). One job each. The long searches need
-# up to 15 GB of memory. The proofs of the lane run with the other SymbiYosys tasks in
+# up to 9 GB of memory. The proofs of the lane run with the other SymbiYosys tasks in
 # check.yaml.
 on:
   workflow_dispatch:

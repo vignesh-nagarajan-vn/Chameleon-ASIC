@@ -193,16 +193,19 @@ def simulate(rx, wave, offset, acc=None):
     return out
 
 
-def in_order(rx, slow):
+def in_order(rx, slow, noise=False):
     """All 256 bytes back to back, from a sender with this clock error in ppm: each
-    one is in the next place."""
+    one is in the next place. With `noise` there is a pause after each byte, and in it a
+    low pulse of a quarter bit."""
     num, den = rx.units
     bit = rx.unit_clocks * num / den * (1 + slow / 1e6)
-    line = [level for b in range(256) for level in [0] + [b >> i & 1 for i in range(8)] + [1]]
+    line = [level for b in range(256)
+            for level in [0] + [b >> i & 1 for i in range(8)] + [1] + [None, 1] * noise]
 
     def wave(t):
         k = int(t // bit)
-        return line[k] if 0 <= k < len(line) else 1
+        level = line[k] if 0 <= k < len(line) else 1
+        return int(t / bit - k >= 0.25) if level is None else level
     wave.end = len(line) * bit
     return simulate(rx, wave, int(8 * bit)) == [(b % 64, b) for b in range(256)]
 
@@ -300,8 +303,8 @@ def clock(baud, slow):
 
 def places(baud):
     rx = SerialRx(baud)
-    good = stored_after(rx) == STORED and all(in_order(rx, d) for d in (0, 20_000, -20_000))
-    return good, ('%s %s: 256 bytes back to back go to the ring in order, `head` counts each %d ticks after its start bit'
+    good = stored_after(rx) == STORED and all(in_order(rx, d) for d in (0, 20_000, -20_000)) and in_order(rx, 0, True)
+    return good, ('%s %s: 256 bytes go to the ring in order, back to back and with noise between them, `head` counts each %d ticks after its start bit'
                   % ('checked   ' if good else 'WRONG     ', name_of(rx, baud), STORED))
 
 

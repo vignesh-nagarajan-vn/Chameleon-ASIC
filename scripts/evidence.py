@@ -11,6 +11,7 @@ report in the repository, and the script stops if a source is missing.
 import argparse
 import csv
 import io
+import glob
 import json
 import os
 import re
@@ -230,23 +231,25 @@ def find(path, pattern):
 
 
 def formal_tasks():
-    """(unbounded, bounded, cover) default tasks of formal/*/*.sby."""
-    kinds = dict(prove=0, bmc=0, cover=0)
-    for folder in sorted(os.listdir(os.path.join(ROOT, 'formal'))):
-        path = f'formal/{folder}/{folder}.sby'
-        if not os.path.exists(os.path.join(ROOT, path)):
-            continue
-        text = read(path)
+    """(unbounded, bounded, cover, planted bug) default tasks of formal/*/*.sby."""
+    kinds = dict(prove=0, bmc=0, cover=0, planted=0)
+    for path in sorted(glob.glob(os.path.join(ROOT, 'formal', '*', '*.sby'))):
+        text = read(os.path.relpath(path, ROOT))
         lines = re.search(r'\[tasks\]\n(.*?)\n\[', text, re.S)[1].splitlines()
         tasks = [l.split(':')[0].strip() for l in lines if l.strip()]
         if any('default' in l for l in lines):
             tasks = [l.split(':')[0].strip() for l in lines if 'default' in l]
         for t in tasks:
-            m = re.search(rf'^{t}: mode (\w+)', text, re.M)
+            # A task may have groups behind its name: `usb proof trip`.
+            name = '(?:%s)' % '|'.join(t.split())
+            if re.search(rf'^{name}: expect fail', text, re.M):
+                kinds['planted'] += 1       # a planted bug that has to be found
+                continue
+            m = re.search(rf'^{name}: mode (\w+)', text, re.M)
             if not m:
                 m = re.search(r'^(?:~\w+: )?mode (\w+)', text, re.M)
             kinds[m[1]] += 1
-    return kinds['prove'], kinds['bmc'], kinds['cover']
+    return tuple(kinds.values())
 
 
 def protocol_names():
@@ -424,7 +427,7 @@ def rows(ci):
             'proved instead (next row but one). '
             'Where the spec was silent the model took the behavior measured on the RTL; '
             'each case is a V row in [ai-log.md](ai-log.md)'))
-    prove, bmc, cover = formal_tasks()
+    prove, bmc, cover, planted = formal_tasks()
     where = '[formal/](../formal)'
     note = ''
     if 'check' in ci:
@@ -433,7 +436,7 @@ def rows(ci):
         where = link(ci['check']) + ', ' + where
     trust.append((
         'Key blocks are proved from the spec',
-        f'{prove} unbounded proofs, {bmc} bounded checks, {cover} covers{note}', where,
+        f'{prove} unbounded proofs, {bmc} bounded checks, {cover} covers, {planted} planted bugs found{note}', where,
         'The bounded checks say nothing past their depth (24 to 450 clocks). There is no '
         'proof of a whole protocol'))
     trust.append((

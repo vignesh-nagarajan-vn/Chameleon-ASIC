@@ -59,6 +59,9 @@ struct System {
   void note(Most kind, uint32_t value) const { most[kind] = std::max(most[kind], value); }
   uint32_t &at(Engine &e, int address) const { return e.mem[p.slot_of[address]].v; }
 
+  // The line to the receiver. A pull-up holds it high until the chip drives it.
+  static uint8_t line(const Engine &e) { return e.oe & 1 ? e.out & 1 : 1; }
+
   const char *step(State &s, Choices &ch) const {
     Engine &e = s.e;
     // The host.
@@ -71,7 +74,7 @@ struct System {
     bool issue = !e.delay && !e.stalled;
     uint32_t w = p.words[pc];
     int op = w >> 27;
-    if (s.apart < FREE) s.apart++;
+    if (++s.apart == FREE) return "the engine does not look at `head` for too long";
     if (issue && op == 13 && int(w & 1023) == head && !(w >> 13 & 3)) {
       note(M_APART, s.apart);
       if (s.on_wire && ch.act()) {
@@ -96,10 +99,11 @@ struct System {
     if (waiting + s.on_wire > 63) return "the ring overflows";
     note(M_WAITING, waiting + s.on_wire);
     // The engine.
-    uint8_t was = e.out;
+    uint8_t was = e.out, line_was = line(e);
     bool issue_or_stall = !e.delay;
     uint8_t in = 0;
     e.place = 0;
+    if (op == 4 || op == 7 || op == 8) return "an instruction that may read the pins is not modeled here";
     if (issue && op == 1 && (w >> 13 & 31) == 6) {
       in = uint8_t(ch.pick(2));
       s.ready = in ? FREE : 0;
@@ -150,6 +154,7 @@ struct System {
         s.bits++;
       } else if (writes && !(w & 1)) {
         if (s.bits != 9 || s.since < FRAME) return "a start bit before the end of the stop bit";
+        if ((e.oe & 3) != 3) return "a byte starts though the chip does not drive its pins";
         if (!s.loaded) return "a start bit without the byte at `tail`";
         if (s.held) return "a byte starts while the host holds the line";
         if (s.ready == FREE) return "a byte starts though the receiver is not ready";
@@ -161,8 +166,8 @@ struct System {
       } else if (writes) {
         if (s.bits < 8 || (s.bits == 8 && s.since != TICKS * 9)) return "the stop bit does not come after 8 bits";
         s.bits = 9;
-      } else if ((was ^ e.out) & 1) return "the line changes in the middle of a bit";
-      if (s.bits == 9 && !(e.out & 1)) return "the line does not rest high";
+      } else if (line_was != line(e)) return "the line changes in the middle of a bit";
+      if (s.bits == 9 && !line(e)) return "the line does not rest high";
     }
     if (s.ready < FREE - 1) s.ready++;
     // The flow control to the sender.
@@ -177,6 +182,7 @@ struct System {
     waiting = (at(e, head) - at(e, tail)) & 63;
     s.high = uint8_t(e.out & 2 && waiting <= ROOM ? std::min(s.high + 1, 254) : 0);
     note(M_NO_GO, s.high);
+    if (s.high > 3 * TICKS) return "\"go\" does not come though there is room";
     // Is there a reason not to send? The receiver counts as one until it is asked again.
     bool reason = !waiting || s.held || s.since < FRAME || (issue && in);
     s.idle = uint16_t(reason ? 0 : s.idle + 1);
@@ -258,7 +264,6 @@ int main(int argc, char **argv) {
   State first;
   memset(&first, 0, sizeof first);
   Machine(sys.p).start(first.e);
-  first.e.out = 1;                    // before the start the pull-up of the line counts
   first.since = FRAME, first.credit = FREE, first.bits = 9;
   first.ready = first.compared = FREE;
   if (!trace.empty()) return follow(sys, first, trace.c_str(), 0);

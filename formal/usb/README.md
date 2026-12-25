@@ -1,46 +1,28 @@
 # Two Report Endpoints on the USB Breakpoint Program
 
-**A fault is open.** `usb_break` can leave one report endpoint out for good. The [statement](statement.md) says that this must not happen. It holds only with one more assumption, and the golden model and the RTL confirm the fault.
+`usb_break` passes the reports of a device with two report endpoints, such as a keyboard and a mouse in one. The [statement](statement.md) says that no report is lost and that neither endpoint is left out. It was written before the search. The search found a fault, FV-59. The program is repaired, and the statement now holds.
 
 | Command | Time | Shows |
 |---|---|---|
-| `python3 formal/usb/endpoints.py` | 70 s | The results below, for the program of today, the one before `a4a4e3a` and the repaired one |
-| `python3 formal/usb/endpoints.py --long` | 25 min | The same with SETUP and OUT requests on endpoint 0. It ran on a machine with 15 GB of memory, with little left over |
-| `python3 formal/usb/packets.py` | 20 s | The trace of the open fault on the golden model |
-| `python3 -m pytest tools/tests/test_timing_usb.py` | 45 s | The search finds old and planted faults |
-
-## The Fault
-
-The computer asks for endpoint 2 twice as often as for endpoint 1, and first for 2 when it asks for both. The device always has a report on 2. Then the computer never gets a report of 1.
-
-| Frame | The computer asks for | What happens |
-|---|---|---|
-| 1 | 2 | NAK. The chip starts to fetch from 2 |
-| 1 | 1 | NAK. The chip is busy, so it writes the question down in word `30F` |
-| 2 | 2 | The computer gets the report of 2. The chip forgets that it owes 1 a turn |
-| 3 | 2, then 1 | As frame 1 |
-
-- **Golden model:** in 8 frames, 4 reports of endpoint 2 and none of 1. The chip never asks the device for 1.
-- **RTL** (the simulator of `demos/usb-break`), polls 8 ms and 16 ms apart, 100 frames: 50 reports of 2, none of 1. With both polled every 8 ms it is 50 and 49.
-- **Where it hurts:** a keyboard and a mouse in one device, when the mouse is polled more often. While the mouse moves, keys may not arrive. The usual keyboard has one endpoint and is not affected.
-- **Why:** the word `30F` is read when the device says NAK, and when a report is put aside. It is not read when the computer takes a report, or takes a STALL or a silence (`reported` and `once1`).
-
-The program is unchanged. [candidate.patch](candidate.patch) reads the word in these two places too. With it the statement is proved with no assumption about the other endpoint. On the RTL endpoint 1 then gets 25 reports of 50 polls, as many as the chip can give, since each takes two polls. With the patch `faults.py` passes on four seeds, and so do all chip tests of this program, its lockstep and its Python tests. The Linux demo was not run with it.
+| `python3 formal/usb/endpoints.py` | 1 min | The results below, for the program of today and two old ones |
+| `python3 formal/usb/endpoints.py --long` | 11 min | The same with SETUP and OUT requests on endpoint 0. About 9 GB of memory |
+| `python3 formal/usb/usb_golden.py` | 20 s | FV-59 on the golden model, before and after the repair |
+| `python3 -m pytest tools/tests/test_timing_usb.py` | 90 s | The search finds old and planted faults |
 
 ## What Is Proved
 
-For the program of today, with the two engines at every relative speed that the assumptions allow:
+With the two engines at every relative speed that the assumptions allow:
 
 1. **No report is lost or mixed up.** Each report that the chip has acknowledged to the device reaches the computer, on its own endpoint, before any later one.
-2. **An endpoint that the computer asks for again and again gets its reports, if** the computer never asks twice for the other endpoint before it asks for this one. Equal polling intervals do that. The other endpoint may also be forgotten for good.
+2. **No endpoint is left out.** An endpoint that the computer asks for again and again gets its reports. Nothing is assumed about the other endpoint.
 
-| Requests on endpoint 0 | States | Program of today | With the repair |
-|---|---|---|---|
-| None | 0.3 million | 1 and 2 hold | Both hold, and 2 with no assumption about the other endpoint |
-| IN | 2.3 million | The same | The same |
-| IN and SETUP | 57 million | The same | The same |
-| IN and OUT | 79 million | The same | The same |
-| IN, SETUP and OUT | Not finished | More than 15 GB of memory | Not tried |
+| Requests on endpoint 0 | States | Result |
+|---|---|---|
+| None | 0.3 million | Both hold |
+| IN | 2.0 million | Both hold |
+| IN and SETUP | 47 million | Both hold |
+| IN and OUT | 64 million | Both hold |
+| IN, SETUP and OUT | Not finished | More than 15 GB of memory |
 
 **Assumed**, besides the five points of the statement:
 
@@ -59,10 +41,26 @@ For the program of today, with the two engines at every relative speed that the 
 
 An endless run in which an endpoint starves is a circle in this graph. In it the computer asks for the endpoint and gets nothing new, although the device, the ACKs and the host do their part again and again. The search looks for such a circle in every part of the graph.
 
+## The Fault: FV-59
+
+The computer asks for endpoint 2 twice as often as for endpoint 1, and first for 2 when it asks for both. The device always has a report on 2. Then the computer never got a report of 1.
+
+| Frame | The computer asks for | What happened |
+|---|---|---|
+| 1 | 2 | NAK. The chip starts to fetch from 2 |
+| 1 | 1 | NAK. The chip is busy, so it writes the question down in word `30F` |
+| 2 | 2 | The computer gets the report of 2. The chip forgot that it owed 1 a turn |
+| 3 | 2, then 1 | As frame 1 |
+
+- **On the golden model:** in 12 frames, 6 reports of endpoint 2 and none of 1. After the repair 6 and 3. Endpoint 1 was asked for 6 times, and each report takes two questions.
+- **Where it hurt:** a mouse beside a keyboard in one device, if the mouse is polled more often. While the mouse moved, keys did not arrive. A keyboard with one endpoint was not affected.
+- **Why:** the word `30F` was read when the device said NAK and when a report was put aside, but not when the computer took a report, a STALL or a silence. Now it is (`gone` in the program).
+
 ## The Search Can Fail
 
 - **FV-55 and FV-57:** with the program at `e004d80` the search finds both. The golden model gives no report in 6 frames with either.
+- **FV-59:** the search finds it in the program before the repair, see above.
 - **Planted:** five faults. One gives a report as the wrong endpoint, one needs no ACK, one forgets a report put aside, one leaves its bytes behind, and one never lets a report go.
 - **The model is right:** in random runs of the golden model every instruction, flag and stored word is a step of the search. The runs have requests on endpoint 0, lost ACKs, STALL, silence and stops. One more run sends SETUPs as fast as USB allows.
 - **What the comparison corrected:** SE0 that is over before the second look, a chip that hears itself, the packet behind a token, and two rules about the speed that were too strict.
-- **Nothing important is left out:** the command lists every instruction that never runs. With `--long`, 473 of 527 run. The others serve damaged packets, bus resets and errors.
+- **Nothing important is left out:** the command lists every instruction that never runs. With `--long`, 477 of 531 run. The others serve damaged packets, bus resets and errors.

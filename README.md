@@ -88,14 +88,14 @@ A protocol is a program and a few register values. To transmit CAN takes a CRC p
 
 ## Verification
 
-AI agents wrote the code, so other agents checked it. One wrote the reference model without reading the RTL. Others tested the finished firmware again and found 58 faults: 56 are fixed and 2 are documented limits ([what they found](docs/firmware-verification.md)).
+AI agents wrote the code, so other agents checked it. One wrote the reference model without reading the RTL. Others tested the finished firmware again and found 59 faults: 57 are fixed and 2 are documented limits ([what they found](docs/firmware-verification.md)).
 
 | Check | Result |
 |---|---|
 | Engine core against the model | 51.2 million random clocks, every output compared, no mismatch |
 | Chip tests through the pins | 324 of 324 on every push, 631 in the last full check |
-| Formal | 45 tasks: 16 unbounded proofs, 24 bounded checks, 5 covers |
-| Firmware [proofs](formal/proofs.md) | The I2C breakpoints lose no byte and hang no legal bus, on clean wires with one controller. Four receivers have exact timing limits |
+| Formal | 28 unbounded proofs, 24 bounded checks, 17 covers |
+| Firmware [proofs](formal/proofs.md) | On clean wires, the I2C breakpoints hang no legal bus and stop the right byte, the serial ones pass on every byte once, and the USB ones lose no report. Four receivers have exact timing limits |
 | Planted faults, [around the engines](docs/mutation-chip.md) | The chip tests catch 522 of 527, and a proof rejects all 527 |
 | Planted faults, [engine core](docs/mutation-core.md) | 148 of 150 sampled changes caught. The other 2 have no effect |
 | Planted faults, [firmware](docs/mutation-firmware.md) | 247 of 330 sampled changes caught. 18 of the rest were holes in the tests, now closed |
