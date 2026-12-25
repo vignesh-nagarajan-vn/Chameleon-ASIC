@@ -78,6 +78,8 @@ on the golden model.
 - The DAC side looks for LOAD and LDAC while CLK is low. An LDAC pulse that
   starts while CLK is high is seen only if it is still low 270 ns after CLK
   falls. One that starts and ends while LOAD is low can be missed.
+- LDAC must be high for 4 us between two updates. After less, the second one can
+  be missed, and under 2.5 us a bit of a frame can be wrong.
 - When LDAC falls less than 270 ns after LOAD, the two words can come in either
   order. The registers and the outputs end the same.
 - When LDAC rises less than 270 ns after LOAD fell, bit 2 can already be 1.

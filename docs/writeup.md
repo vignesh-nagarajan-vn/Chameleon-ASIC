@@ -145,7 +145,7 @@ So "passed" means what the rules say and no more. The judge is a sigrok decoder,
 
 So eight of them got a second judge ([second judges](second-judges.md)). The Linux kernel read the infrared remotes, pymodbus talked to the Modbus programs, and python-dali gave addresses to lamps through the chip. They showed two faults that the tests with sigrok had missed: a Modbus answer that could come too early, and two lamps that could pass for one. Both are fixed.
 
-The list runs from infrared remotes and RFID tags to LIN, DALI, the SD card command line, HDMI-CEC and USB Power Delivery. Together their programs take 4,081 instruction words. The largest protocol takes 313 of the 1,024 words, the smallest 37. 35 of the 37 run on the engines alone.
+The list runs from infrared remotes and RFID tags to LIN, DALI, the SD card command line, HDMI-CEC and USB Power Delivery. Together their programs take 4,086 instruction words. The largest protocol takes 313 of the 1,024 words, the smallest 37. 35 of the 37 run on the engines alone.
 
 ### The others
 

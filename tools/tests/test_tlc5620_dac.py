@@ -19,13 +19,14 @@ SURE = 16                           # the README: 270 ns after LOAD fell
 FILTER = 4                          # clocks, on DATA
 
 
-def run(load, moves, phase, first=0b101, second=0b011):
+def run(load, moves, phase, wide=PULSE, gap=GAP, first=0b101, second=0b011):
     """Two frames of 3 bits. Times count from the last fall of CLK in the first
-    one, where LOAD falls at `load`. `moves` are the (time, level) of LDAC, and
+    one. There LOAD falls at `load` for `wide` clocks, and CLK rises no sooner than
+    `gap` clocks after it. `moves` are the (time, level) of LDAC, and
     it starts at the other level. Returns [(time, word)]."""
     m = model.Model()
     m.load_program(0, PROGRAM, start=True, div=0x100, in_right=0, in_base=1)
-    follow = max(load + PULSE + GAP, HALF)          # the next rise of CLK
+    follow = max(load + wide + gap, HALF)           # the next rise of CLK
     events = [(t, LDAC, v) for t, v in moves]
     for begin, value in ((-5 * HALF, first), (follow, second)):
         for k in range(3):
@@ -36,7 +37,7 @@ def run(load, moves, phase, first=0b101, second=0b011):
             events += [(t + FILTER, DATA, 1 - bit), (t + HALF - GAP + FILTER, DATA, bit),
                        (t + HALF + 4 + FILTER, DATA, 1 - bit)]
     last = follow + 5 * HALF + HALF
-    events += [(load, LOAD, 0), (load + PULSE, LOAD, 1), (last, LOAD, 0), (last + PULSE, LOAD, 1)]
+    events += [(load, LOAD, 0), (load + wide, LOAD, 1), (last, LOAD, 0), (last + PULSE, LOAD, 1)]
     at = {}
     for t, pin, v in events:
         at.setdefault(t, []).append((pin, v))
@@ -53,9 +54,9 @@ def run(load, moves, phase, first=0b101, second=0b011):
     return words
 
 
-def problem(load, moves, phase):
+def problem(load, moves, phase, wide=PULSE, gap=GAP):
     """What is wrong with the words, or None."""
-    words = [w for _, w in run(load, moves, phase)]
+    words = [w for _, w in run(load, moves, phase, wide, gap)]
     if not moves[0][1]:
         falls = 1
     else:                           # it starts low, which is an update too
@@ -79,12 +80,15 @@ def problem(load, moves, phase):
     return None
 
 
-def spots(kind, load):
-    """The clocks from the fall of CLK before the last one to the next rise. A
-    pulse that begins while CLK is high can be missed, says the README."""
-    if kind == "pulse":
-        return [*range(-2 * HALF + 1, -HALF), *range(1, max(load + PULSE + GAP, HALF))]
-    return [*range(-2 * HALF + 1, 0), *range(0, max(load + PULSE + GAP, HALF))]
+def spots(kind, load, wide, gap):
+    """The clocks from the fall of CLK before the last one to the second rise in
+    the next frame. A pulse that begins while CLK is high can be missed, says the
+    README."""
+    follow = max(load + wide + gap, HALF)
+    if kind == 'pulse':
+        return [*range(-2 * HALF + 1, -HALF), *range(1, follow),
+                *range(follow + HALF + 1, follow + 2 * HALF)]
+    return range(-2 * HALF + 1, follow + 2 * HALF)
 
 
 KINDS = {'falls': lambda t: [(t, 0)], 'rises': lambda t: [(t, 1)],
@@ -92,10 +96,12 @@ KINDS = {'falls': lambda t: [(t, 0)], 'rises': lambda t: [(t, 1)],
 
 
 @pytest.mark.parametrize('kind', KINDS)
-@pytest.mark.parametrize('load', [3, 6, 11, 15, 26, 48])
-def test_ldac_near_load(kind, load):
-    wrong = [(t, phase, *bad) for t in spots(kind, load) for phase in range(4)
-             if (bad := problem(load, KINDS[kind](t), phase))]
+@pytest.mark.parametrize('load, wide, gap', [
+    (3, PULSE, GAP), (6, PULSE, GAP), (11, PULSE, GAP), (15, PULSE, GAP), (26, PULSE, GAP),
+    (48, PULSE, GAP), (6, 20, 7), (6, 20, 10), (6, 35, GAP), (6, 35, 12)])
+def test_ldac_near_load(kind, load, wide, gap):
+    wrong = [(t, phase, *bad) for t in spots(kind, load, wide, gap) for phase in range(4)
+             if (bad := problem(load, KINDS[kind](t), phase, wide, gap))]
     assert not wrong, (len(wrong), wrong[:5])
 
 
@@ -105,6 +111,6 @@ def test_a_lost_edge_is_seen(phase):
     global PULSE
     keep, PULSE = PULSE, 3
     try:
-        assert any(problem(load, [(-40, 0)], phase) for load in range(3, 12))
+        assert any(problem(load, [(-40, 0)], phase, PULSE) for load in range(3, 12))
     finally:
         PULSE = keep
