@@ -1,26 +1,75 @@
-# The lane on streams of any length, by induction (stream_props.sv, stream_help.sv).
-# Each is proved with no bound. The cover tasks show that the engine really sends, and
-# the bug tasks prove a lane with a planted bug and have to fail (stream_bugs.py).
+# The lane on streams of any length and at any bit rate: stream_props.sv says what is
+# proved, and what is assumed. Three kinds of task for each setting:
+#
+#   nrz ...        the proof, by induction. No bound: any number of bits, any LDIV
+#   cover_nrz ...  the engine really can send, and all of it comes back
+#   bug_nrz ...    the same statement on a lane with a planted bug (open_lane.py) fails
 [tasks]
-nrz    trip c0
-nrzi   trip c1
-ieee   trip c2 man
-thomas trip c3 man
-ones   trip c1 stuffed k0
-zeros  trip c0 stuffed k1
-both   trip c0 stuffed k2
-crc    trip c0 crc
-rxcrc  
+nrz           proof trip c0
+nrzi          proof trip c1
+ieee          proof trip c2 man
+thomas        proof trip c3 man
+ones          proof trip c1 stuffed k0
+zeros         proof trip c0 stuffed k1
+both          proof trip c0 stuffed k2
+crc           proof trip c0 crc
+usb           proof trip c1 stuffed k0 crc
+can           proof trip c0 stuffed k2 crc
+ether         proof trip c3 man crc mark
+rxcrc         proof alone
+cover_nrz     look cover trip c0 shortlook
+cover_nrzi    look cover trip c1 shortlook
+cover_ieee    look cover trip c2 man manlook
+cover_thomas  look cover trip c3 man manlook
+cover_ones    look cover trip c1 stuffed k0 shortlook
+cover_zeros   look cover trip c0 stuffed k1 shortlook
+cover_both    look cover trip c0 stuffed k2 shortlook
+cover_crc     look cover trip c0 crc shortlook
+cover_usb     look cover trip c1 stuffed k0 crc shortlook
+cover_can     look cover trip c0 stuffed k2 crc shortlook
+cover_ether   look cover trip c3 man crc mark manlook
+cover_rxcrc   look cover alone shortlook
+bug_nrz       look bug trip c0 b_fraction shortlook
+bug_nrzi      look bug trip c1 b_level shortlook
+bug_ieee      look bug trip c2 man b_half manlook
+bug_thomas    look bug trip c3 man b_half manlook
+bug_ones      look bug trip c1 stuffed k0 b_stuff_level shortlook
+bug_zeros     look bug trip c0 stuffed k1 b_stuff_last shortlook
+bug_both      look bug trip c0 stuffed k2 b_stuff_count shortlook
+bug_crc       look bug trip c0 crc b_crc_length shortlook
+bug_twice     look bug trip c0 crc b_crc_twice shortlook
+bug_usb       look bug trip c1 stuffed k0 crc b_stuff_end shortlook
+bug_can       look bug trip c0 stuffed k2 crc b_stuff_end shortlook
+bug_ether     look bug trip c3 man crc mark b_reset_mark manlook
+bug_rxcrc     look bug alone b_crc_32 shortlook
 
 [options]
-mode prove
-depth 3
+proof: mode prove
+proof: depth 3
+cover: mode cover
+bug: mode bmc
+bug: expect fail
+shortlook: depth 60
+manlook: depth 130
 
 [engines]
-smtbmc bitwuzla
+proof: smtbmc bitwuzla
+look: smtbmc bitwuzla
 
 [script]
-exec -- env -u PYTHONHOME -u PYTHONPATH -u PYTHONEXECUTABLE python3 open_lane.py lane.v lane_open.v
+proof: exec -- env -u PYTHONHOME -u PYTHONPATH -u PYTHONEXECUTABLE python3 open_lane.py lane.v lane_open.v
+cover: exec -- env -u PYTHONHOME -u PYTHONPATH -u PYTHONEXECUTABLE python3 open_lane.py lane.v lane_open.v
+b_fraction: exec -- env -u PYTHONHOME -u PYTHONPATH -u PYTHONEXECUTABLE python3 open_lane.py lane.v lane_open.v fraction
+b_level: exec -- env -u PYTHONHOME -u PYTHONPATH -u PYTHONEXECUTABLE python3 open_lane.py lane.v lane_open.v level
+b_half: exec -- env -u PYTHONHOME -u PYTHONPATH -u PYTHONEXECUTABLE python3 open_lane.py lane.v lane_open.v half
+b_stuff_level: exec -- env -u PYTHONHOME -u PYTHONPATH -u PYTHONEXECUTABLE python3 open_lane.py lane.v lane_open.v stuff_level
+b_stuff_last: exec -- env -u PYTHONHOME -u PYTHONPATH -u PYTHONEXECUTABLE python3 open_lane.py lane.v lane_open.v stuff_last
+b_stuff_count: exec -- env -u PYTHONHOME -u PYTHONPATH -u PYTHONEXECUTABLE python3 open_lane.py lane.v lane_open.v stuff_count
+b_crc_length: exec -- env -u PYTHONHOME -u PYTHONPATH -u PYTHONEXECUTABLE python3 open_lane.py lane.v lane_open.v crc_length
+b_crc_twice: exec -- env -u PYTHONHOME -u PYTHONPATH -u PYTHONEXECUTABLE python3 open_lane.py lane.v lane_open.v crc_twice
+b_stuff_end: exec -- env -u PYTHONHOME -u PYTHONPATH -u PYTHONEXECUTABLE python3 open_lane.py lane.v lane_open.v stuff_end
+b_reset_mark: exec -- env -u PYTHONHOME -u PYTHONPATH -u PYTHONEXECUTABLE python3 open_lane.py lane.v lane_open.v reset_mark
+b_crc_32: exec -- env -u PYTHONHOME -u PYTHONPATH -u PYTHONEXECUTABLE python3 open_lane.py lane.v lane_open.v crc_32
 c0: verilog_defines -DCODEC=0
 c1: verilog_defines -DCODEC=1
 c2: verilog_defines -DCODEC=2
@@ -31,8 +80,12 @@ k0: verilog_defines -DKIND=0
 k1: verilog_defines -DKIND=1
 k2: verilog_defines -DKIND=2
 crc: verilog_defines -DCRC
-rxcrc: verilog_defines -DRXCRC
-verilog_defines -DLDIV=512 -DHELP
+mark: verilog_defines -DMARK
+alone: verilog_defines -DRXCRC
+proof: verilog_defines -DHELP
+look: verilog_defines -DFIXED=512 -DFIXED_W=5
+b_fraction: verilog_defines -DFIXED=1020
+b_crc_32: verilog_defines -DFIXED_W=0
 read -formal lane_open.v
 read -formal -sv stream_props.sv
 prep -top stream_props

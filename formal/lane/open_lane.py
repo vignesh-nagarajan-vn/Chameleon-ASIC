@@ -1,6 +1,6 @@
 """Adds outputs to the generated lane that show its registers, for stream_help.sv.
 
-    python3 open_lane.py lane.v lane_open.v
+    python3 open_lane.py lane.v lane_open.v [BUG]
 
 The generated Verilog names its registers by number. The table says which one is which.
 A wrong entry cannot make a false proof: the helpers are proved with the rest, so they
@@ -26,7 +26,35 @@ REGISTERS = {
 }
 
 
-def main(source, target):
+# Planted bugs, for the tasks that have to fail: a register and what it takes in place of
+# `D`, its right next value. Each could be a real slip, and some need a certain setting.
+BUGS = {
+    # The receiver's bit clock drops the fraction of LDIV, so it drifts from the sender.
+    'fraction': ('ph', "D & 24'hFFFF00"),
+    # The NRZI decoder keeps the line level only once it is synced: the first bit is wrong.
+    'level': ('nrzi_prev', 'synced ? D : nrzi_prev'),
+    # The Manchester decoder forgets the first half when its half-bit period ends.
+    'half': ('mh_have', "D && !(mh_have && ph[23:8] == 16'd0)"),
+    # The NRZI coder does not keep the level that a stuff bit left on the line.
+    'stuff_level': ('nrzi', 'stuff_pend ? nrzi : D'),
+    # The destuffer forgets that a stuff bit ends the run.
+    'stuff_last': ('dlast', "dcnt == ctrl[11:8] && !dlast ? 1'b0 : D"),
+    # The destuffer does not count a stuff bit as the first of the next run.
+    'stuff_count': ('dcnt', "dcnt == ctrl[11:8] && D == 4'd1 ? 4'd0 : D"),
+    # No stuff bit after the last bit of the queue, also when a CRC follows.
+    'stuff_end': ('stuff_pend', "D && qcnt > 6'd1"),
+    # One CRC bit too many.
+    'crc_length': ('emit_left', 'emitting ? D : D + 5\'d1'),
+    # The CRC register is gone after an emit, as before fix B-02. The next emit is wrong.
+    'crc_twice': ('crc_tx', "!feed_on && !emitting && !emit_pend ? 32'd0 : D"),
+    # The CRC drops the lowest bit of the polynomial: wrong for width 32 only.
+    'crc_32': ('crc_rx', "D & ~32'd1"),
+    # `crc reset` works only when the queue is empty.
+    'reset_mark': ('qf', "D & 32'd1"),
+}
+
+
+def main(source, target, bug=None):
     with open(source, encoding='utf-8') as f:
         text = f.read()
     ports, lines = [], []
@@ -36,6 +64,11 @@ def main(source, target):
             sys.exit('no register _%d in %s: the lane has changed' % (number, source))
         ports.append('R_' + name)
         lines.append('    output %sR_%s;\n    assign R_%s = _%d;' % (width.group(1) or '', name, name, number))
+    if bug:
+        name, value = BUGS[bug]
+        value = re.sub(r"\b[a-z][a-z_]+\b", lambda m: '_%d' % REGISTERS[m.group()], value)
+        _, old = re.finditer(r'(?<=_%d <= )_\d+(?=;)' % REGISTERS[name], text)    # reset, next
+        text = text[:old.start()] + value.replace('D', old.group()) + text[old.end():]
     head, body = text.split(');\n', 1)
     with open(target, 'w', encoding='utf-8') as f:
         f.write(head.rstrip() + ',\n    ' + ',\n    '.join(ports) + '\n);\n' + '\n'.join(lines) + '\n' + body)
