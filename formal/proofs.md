@@ -20,11 +20,11 @@ The searches end when no new state is left, and the lane proofs use induction. N
 | **Timing does not change which byte stops** | `python3 formal/breakpoints/order.py` | 35 s | As the first `i2c_break` proof. Two bits of a byte |
 | The same for all eight bits and standard mode | `... order.py --long` | 15 min, 8 GB | The same. With this, the right byte stops at any timing |
 | **`uart_break` receives every byte** into its ring | `python3 formal/serial/receiver.py` | 90 s | 8N1, clean edges, the clock limits in the table there |
-| The same at 115,200 baud | `... receiver.py --long` | 14 min | The same, without moving edges |
+| The same at 115,200 baud | `... receiver.py --long` | 16 min | The same, without moving edges |
 | **`uart_break` sends every byte once**, in order, and the ring never overflows | `python3 formal/serial/ring.py` | 45 s | At most 16 bytes after "stop". The slot code comes from `serialbreak.py` |
-| The same, with 60 random runs of the golden model | `... ring.py --long` | 8 min | The same |
+| The same, with 60 random runs of the golden model | `... ring.py --long` | 5 min | The same |
 | **`usb_break` loses no report and leaves no report endpoint out** | `python3 formal/usb/endpoints.py` | 1 min | Whole packets, no bus reset, reports of one byte. [Full list](usb/README.md#what-is-proved). Only IN requests on endpoint 0 |
-| The same with SETUP or OUT requests | `... endpoints.py --long` | 11 min, 9 GB | The same. Not SETUP and OUT together |
+| The same with SETUP or OUT requests | `... endpoints.py --long` | 12 min, 9 GB | The same, with any two of IN, SETUP and OUT in one run. Not all three |
 | **The lane:** round trip of NRZ, NRZI, both Manchester codes and stuffing, and the CRC against its definition, for streams of any length. 12 tasks | `cd formal/lane && sby -f stream.sby TASK` | 2 to 26 s each | One command a clock, settings written once, a queue that does not run empty. [Full list](lane/README.md) |
 
 The lane proofs need SymbiYosys and `formal/build/lane.v`, which `scripts/formal.sh` writes. That script and `scripts/check.sh` run them with the other formal tasks. The 37 tasks of this file and the 16 older ones of the lane took 7 minutes on 4 cores. The others need Python, `g++` and `z3-solver`. The [proofs](../.github/workflows/proofs.yaml) workflow runs them, and these tests:
@@ -61,7 +61,7 @@ The pages on the left now say what the proof says, and the GDB bridge refuses th
 
 ## Not Done
 
-- **`usb_break` with SETUP and OUT requests in one run** needs more than 15 GB. Damaged packets, bus resets, the data toggle and long reports are not in the model.
+- **`usb_break` with IN, SETUP and OUT requests in one run** needs more than 15 GB. Any two of the three are done. Damaged packets, bus resets, the data toggle and long reports are not in the model.
 - **`uart_break` at 115,200 baud with moving edges** needs more than 15 GB too.
 - **24 of the 45 older formal tasks are bounded as before.** For the 14 of them on the lane there is now a proof without a bound. The other 10 have none: 9 on the engine, and the exact MISO bits of the host SPI.
 - **The lane with a sender on another clock**, inverted lines and the mirrored `IN crc` are not in the new proofs.
