@@ -59,8 +59,6 @@ The breakpoint demo with the USB keyboard (`demos/usb-break`) can fail on a busy
 
 - Read the write-up.
 - Record the voice for the video ([SCRIPT.md](../demos/video/SCRIPT.md)). Section 6 has the count.
-- Decide on `claude/h1-usb-bridge`, an older version of the Linux USB demo. `main` has the newer one. Recommendation: delete it.
-- Delete the merged branches (below).
 - Submit through the form, from [submission-form.md](submission-form.md).
 
 ### 5. Before submitting
@@ -76,13 +74,10 @@ Work through PLAN section 17. On the final commit: `test`, `check` and the `gds`
 | Branch | State |
 |---|---|
 | `main` | Everything |
-| `ws-sealed-1` to `ws-sealed-8`, `ws-sealed-docs` | Sealed-list workers. All programs and cross tests are on `main`, taken as files, so git may call the tips unmerged. Safe to delete |
-| `ws-firmware-verif`, `ws-eth-rx`, `ws-board`, `ws-coverage`, `verif-xbar-spi` | Content is on `main`. Safe to delete. Never merge the tip of `ws-coverage`: it has a commit with the wrong author |
-| `claude/epic-ramanujan-i0uvej`, `claude/gallant-bell-f74qaw` | Layout experiments. The result is in D-38. Safe to delete |
-| `claude/distracted-nobel-4fdec7` | One line in PLAN about an older layout run. Safe to delete |
-| `claude/h1-usb-bridge` | Not merged. The owner decides |
+| `cloud/timing-proofs` | A session on another account works on more proofs there. To review and merge |
+| `fresh-check`, `fresh-demos`, `gdb-user` | Reports by sessions that saw the project for the first time, and a random tester for the GDB prompt. Not merged. The owner decides |
 
-Cloud sessions cannot push tags or delete branches here. Those are the owner's steps.
+The finished branches were deleted on 2026-12-25. The commits of `claude/h1-usb-bridge` are still in [pull request 1](https://github.com/vignesh-nagarajan-vn/Chameleon-ASIC/pull/1).
 
 ## Practical Notes
 

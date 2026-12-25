@@ -952,6 +952,7 @@ What Claude Code cannot do: test real silicon or physical boards, make the judgm
 - **Bad wires for all three breakpoint programs and for the host's link** ([bad-wires.md](bad-wires.md)). The noise found nothing, the runs without noise found three faults of `usb_break`: FV-55 to FV-57, all fixed.
 - **For the owner to know:** the host's SPI has no filter and no checksum, and one spike on SCK can turn a read into a write of zeros. The chip does what its specification says, so this is a limit and not a bug. [host-interface.md](host-interface.md) has the rule for hosts.
 - **Open:** a session on another account works on more proofs, on the branch `cloud/timing-proofs`.
+- **Cleaned up:** the README is rewritten and about a quarter shorter, and 24 finished branches are deleted ([HANDOFF.md](HANDOFF.md) lists what is left).
 
 **The opening is rewritten, 2026-12-24, night (D-51).** No change to `hw/` or `src/`.
 
@@ -1104,7 +1105,7 @@ What Claude Code cannot do: test real silicon or physical boards, make the judgm
 - **H2, done.** `demos/jtag-gdb/run.sh`: GDB loads a C program into Hazard3, stops twice at a breakpoint (value 0, then 1), prints a backtrace, steps with `next` and `stepi`, continues and detaches. Every JTAG clock goes through engine 0 running `programs/jtag`, loaded and fed over the host SPI pins. On v1.4: 75 s wall, 578,368 JTAG clocks, 36,148 words, no TX drop, both FIFOs empty at the end ([README](../demos/jtag-gdb/README.md), [explainer 11](explainers/11-gdb-through-jtag.md)). Hazard3's DTM idle hint is raised to 7, a parameter. Reviewed by the session that wrote it; OpenOCD, GDB and Hazard3's debug module are the outside judges.
 - **H3, ready for Pages.** The playground runs the v1.4 chip (`ID` `0x43480002`) and has four examples: UART TX, a hex printer with an `LD` digit table and an `ST` counter, an I2C register read with repeated START and clock stretching against a target model, and capture then replay. Each loads its programs over host SPI and checks the pads; `playground/test.sh` judges them with the golden model and sigrok. Runs take 4 to 16 s in Chromium (about 1,700 clocks/s). `playground/site.py` builds the playground and `docs/images` into one site. The `playground` workflow now runs on pushes to `main` and deploys only when Pages is on with GitHub Actions as its source, so it stays green until then.
 - **Toolchain note.** Ubuntu's boolector 1.5 rejects the SMT2 `set-option` that `yosys-smtbmc` sends, so four v1.4 formal tasks errored in the cloud container until boolector 3.2.3 was built from source. The owner's OSS CAD Suite is not affected.
-- **Not merged:** `claude/h1-usb-bridge`, an earlier H1 session (cocotb with an interrupt-driven Python MCU, a sigrok wire check, an IN-transaction SVG and a USB explainer numbered 10). It conflicts with the Codex rewrite in `demos/usb/` and with explainer 10 on `main`. Owner to decide whether to salvage parts.
+- **Not merged, and deleted on 2026-12-25:** `claude/h1-usb-bridge`, an earlier H1 session (cocotb with an interrupt-driven Python MCU, a sigrok wire check, an IN-transaction SVG and a USB explainer numbered 10). It conflicts with the Codex rewrite in `demos/usb/` and with explainer 10 on `main`. Owner to decide whether to salvage parts.
 - **CI `gds` run 50853495624** on `609ec97` (harden, precheck, v1.4 gate level): passed, gate level 34 of 34 (see the entry above).
 - **Netlist checks on the v1.4 harden:** not rerun yet. `coverage.sh` needs only the RTL; `eqy.sh` and `sdf_sim.sh` need the harden's `final/` directory and the PDK; run them locally in WSL or from the RTL agent's harden.
 
@@ -1142,7 +1143,6 @@ What Claude Code cannot do: test real silicon or physical boards, make the judgm
 
 - **Now (G6 met Dec 22):** send `list.txt` and `make_list.py`, so the sealed list can be opened.
 - **By Dec 28:** turn on GitHub Pages (repo Settings, Pages, Source: GitHub Actions). The `playground` workflow then deploys the playground and figures on the next push to `main` (or a manual run). The `viewer` job in `gds.yaml` deploys to the same Pages site, so re-enabling it as is would overwrite the playground. Decide which one owns the site root, or move the viewer under a subpath.
-- **Any time:** whether to salvage parts of `claude/h1-usb-bridge` (not merged).
 - **Dec 30:** review the full write-up draft.
 
 **Next, in order**

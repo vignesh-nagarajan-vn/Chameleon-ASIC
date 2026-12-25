@@ -4,7 +4,7 @@ The B-01 build passes all eight short tests on RTL and zero-delay gates.
 The tag passes the same four on RTL, zero-delay gates and slow-corner gates.
 No failure is unique to the gates.
 
-The USB tests come from `claude/h1-usb-bridge` at `f1a5305`.
+The USB tests come from commit [`f1a5305`](https://github.com/vignesh-nagarajan-vn/Chameleon-ASIC/commit/f1a5305) of a branch that was not merged.
 The [wrapper](../scripts/gl_usb.sh) runs the original cocotb tests through the pins.
 The host tests use the two programs in `programs/usb_ls`.
 The device tests use `demos/usb/firmware/usb_dev.cham`.
