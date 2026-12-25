@@ -1,0 +1,87 @@
+# Proofs for the I2C Breakpoints
+
+`programs/i2c_break` sits in the middle of an I2C bus. These two programs prove that it does not damage the bus and that a breakpoint stops the right byte. Both run the assembled words of the program.
+
+## Results
+
+**1. The bus is safe** ([prove.py](prove.py)). *Whatever a legal controller and a legal device do, and whenever breakpoints stop the bus, both sides get the same bytes and answers in the same order, none is lost or added, the chip's own timing keeps the limits of I2C, and the chip never gets stuck.* While a breakpoint holds, both clocks stay low until the host lets go, and only the stopped byte can change.
+
+**2. The right byte stops** ([which_byte.py](which_byte.py)). *A breakpoint stops exactly the byte that the README describes, for every address, pointer, register, index and data byte.* There is one exception: [address byte 1](#address-byte-1).
+
+The searches have no depth limit. They end when no new state is left.
+
+## Run Them
+
+| Command | Does | Time |
+|---|---|---|
+| `python3 formal/breakpoints/prove.py` | Result 1 in fast mode for two of the eight bits of a byte, the old faults, and the comparison with the golden model | 22 s |
+| `python3 formal/breakpoints/prove.py --long` | Result 1 for all eight bits, in fast mode and with standard-mode devices | still running |
+| `python3 formal/breakpoints/which_byte.py` | Result 2 for each kind of breakpoint | 29 s |
+| `python3 formal/breakpoints/which_byte.py --long` | The same with four breakpoints at once, two of each kind | 2.5 min |
+| `python3 -m pytest tools/tests/test_timing_breakpoints.py` | The tests, with all seven old faults | 100 s |
+
+Times are from a cloud machine with 4 cores. The programs need `g++` and `z3-solver`. The standard-mode searches need about 8 GB of memory and run one at a time.
+
+## What Result 1 Assumes
+
+- **One controller.** START, address, data and STOP as in [NXP UM10204](https://www.pololu.com/file/0J435/UM10204.pdf) rev. 7. It may break off with a START or a STOP in any clock, also in the middle of a byte. Every wait has the minimum of fast mode and no maximum, which includes every slower controller.
+- **One device at a time answers.** It acknowledges or not, sends any data, changes SDA at any time up to tVD;DAT, and may hold SCL for any time.
+- **Each side changes SDA at most once while SCL is low.**
+- **Lines change at once.** There are no slow edges and no noise. Time goes in steps of 66.7 ns, the rate at which the engine looks at its pins.
+- **Two settings:** `halfbit` 20 with fast-mode devices, and `halfbit` 75 with standard-mode devices. The glitch filter is at 8 clocks. Fast mode was also searched without the filter.
+- **The code in the breakpoint slots** may take any time and may pick any byte. It must leave the pins alone and end at the next slot or at `hit`, as the README asks. A slot that the host has written only in part is not covered.
+- **The host** changes the byte only during a stop, and reads the trace in time or loses words.
+
+One bit of each byte is followed with its value. The others are unknown as soon as they are stored, and a branch on an unknown bit goes both ways. So each of the eight searches holds for all data, and the eight together cover a byte.
+
+## What Result 2 Assumes
+
+- **One fixed timing of the bus.** Result 1 covers the other timings, but there the program's idea of the register is unknown. That the choice of the byte does not depend on timing is therefore not proved. This is the gap between the two results.
+- **The limits in the program's README:** one pointer, the last one sent to any device; a refused byte counts; 256 registers.
+- **The index counts to 65,535 and starts again**, in the program and in the statement.
+- **No breakpoint on a read of device 0 at register 0**, see below.
+
+It is an induction over bytes. From each of the places between two bytes, with any values that fit an invariant, every next event runs once on formulas.
+
+## Address Byte 1
+
+**This is a real fault of the program with its host module, and it has no effect on a legal use.** It is not a limit of the proof, and nothing about it is unfinished.
+
+The program writes address byte 1 for "this device has no pointer of its own", and uses register 0 with it. The comment in the program says that this matches no breakpoint. It does match one: `breakpoint(program, 0, device=0, register=0, read=True)`. With that breakpoint armed, the shortest trace is the first transfer after the start:
+
+```text
+S 91 55* P        a read of device 0x48; the star is the stop
+```
+
+The README says: "When another device is read before it got a pointer of its own, no register breakpoint stops there." So no stop is right. The golden model shows the stop as well, for both kinds of breakpoint. It was not run on the RTL. The bus itself is not harmed: result 1 covers a stop at any byte.
+
+I2C has no device to put such a breakpoint on. 0x01 is the START byte, and no device may acknowledge it (UM10204, 3.1.12 and 3.1.15). With every other breakpoint the proof closes, also for device 0 at registers 1 to 255. A fix belongs in the host module: `wirebreak.breakpoint` could refuse device 0 for reads. `tools/chameleon/wirebreak.py` and the program were left as they are.
+
+## The Proofs Can Fail
+
+Tests had found seven faults in this program (FV-32 to FV-34, FV-36 and FV-47 to FV-49 in [firmware-verification.md](../../docs/firmware-verification.md)). [old/](old) has the program as it was before each fix. **The proofs fail on all seven.** Each failure gives a trace, and the golden model shows the same wrong behavior. A star is a stop, S and P are START and STOP.
+
+| Fault | Program before | What the proof finds |
+|---|---|---|
+| FV-32 | `75a9e49` | `S 02 00 00 P S 03 00 P`: register 1 of device 1 is read and does not stop |
+| FV-33 | `75a9e49` | `S 00 00 P S ff 00* P`: the pointer of device 0 counts for device 127 |
+| FV-34 | `75a9e49` | `S 80 ff 00 P S 81 00 P`: the device goes on from 0xFF to 0, and register 0 does not stop |
+| FV-36 | `75a9e49` | `S 40 ff P S 41 00 00* P`: a read of device 32 stops at a breakpoint for a write to 33 |
+| FV-47 | `5479b8b` | `S 4a ff 00 P S 45 00* P`: the pointer 0xFF is taken for an address byte |
+| FV-48 | `30d0827` | Address with ACK, then a STOP instead of the first byte: the chip holds SDA low and the STOP is lost |
+| FV-49 | `89e6339` | Address with NACK, then a START in the ninth clock: the program misses it and sends a clock too many |
+
+How much of this was found without help:
+
+- **All seven were known to the author of the proofs.** The rules of the bus were committed (`a21ab93`) before the program was opened. The statement about the right byte was written after the list of faults had been read.
+- **FV-49 hides FV-48** in the first search, because it comes earlier. `break_ninth=0` leaves its trigger out, and then FV-48 appears. `which_byte.py` also finds FV-48 by itself, as "loses the bus".
+- **The five others** came out of `which_byte.py` without a hint, in runs of 5 to 8 seconds.
+
+The rules of the bus changed after `a21ab93` in these points. A START that follows another START with no byte between them may be merged. A repeated START may be left out if a STOP follows it before any address. A set-up time was counted one step too long. The device got its own timing. Each side now changes SDA once in a low phase.
+
+More guards against a proof that says nothing:
+
+- A search that never sent a START, a STOP, a refused byte, a read, a write or a stop, or never ran some instruction of the program, counts as a failure. This caught a real mistake during the work: a controller that never got to its first clock.
+- The search engine in C++ and the formulas in Python are compared with the golden model, register by register, on random buses.
+- Dead registers become unknown and not zero, so a mistake in [liveness.py](liveness.py) can add behavior but cannot hide any.
+- A visited state is kept as a 128-bit fingerprint. The chance that two of 10^8 states share one is about 10^-23.
