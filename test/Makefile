@@ -56,7 +56,7 @@ BLIND_TEST_MODULES = test_sda2506_chip,test_cec_chip,test_qi_chip,test_rc_encode
 
 # Protocols of the public draw (docs/draw), in drawn order, same format. They
 # run at RTL with the others and at gate level in draw.yaml.
-DRAW_TEST_MODULES = 
+DRAW_TEST_MODULES = test_draw_links_chip
 comma := ,
 ifneq ($(GATES),yes)
 ifneq ($(strip $(BLIND_TEST_MODULES)),)

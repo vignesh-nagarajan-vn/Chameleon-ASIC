@@ -1,1 +1,2 @@
 # The test modules of the next scored run, one per line (.github/workflows/draw.yaml).
+test_draw_links_chip
