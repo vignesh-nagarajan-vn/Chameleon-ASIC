@@ -287,7 +287,8 @@ class Dac:
             if sum(d > t for d in done) >= 2:
                 return False
             busy = done and done[-1] > t
-            done.append(done[-1] + word if busy else t + 1.25 * word)
+            # 1 us more: the program reports an edge up to a few ticks late.
+            done.append(done[-1] + word if busy else t + 1.25 * word + 1000)
         return True
 
 
