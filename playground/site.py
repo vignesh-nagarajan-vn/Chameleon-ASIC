@@ -17,8 +17,8 @@ SOURCES = "https://github.com/vignesh-nagarajan-vn/Chameleon-ASIC/tree/main/docs
 SECTIONS = [
     ("On the wire", "wire",
      "Recorded from the chip's pins in simulation. The labels are what the sigrok decoders read "
-     "from them, except in the first three figures, where they are decoded from the edges.",
-     ["breakpoint", "serial", "usb", "trace-uart", "trace-spi", "trace-i2c", "trace-usb", "trace-can", "trace-replay"]),
+     "from them, except in the first four figures: there they are decoded from the edges or printed by GDB.",
+     ["breakpoint", "serial", "usb", "wire-to-code", "trace-uart", "trace-spi", "trace-i2c", "trace-usb", "trace-can", "trace-replay"]),
     ("Inside the chip", "chip",
      "Four engines share one pipeline and one program memory. Two lanes do the work that happens "
      "on every bit. A crossbar puts any of them on any pin.",
