@@ -242,6 +242,8 @@ Each kind of check caught something that the others had let through.
 
 **FV-05, found by a second reader.** Another session got the READMEs, but not the firmware or its tests. It wrote 69 tests and found 11 faults in firmware that had passed everything. One had passed a real Linux kernel. The chip sent its ARP answer to the Ethernet address the request came from. The standard says to use the address written inside the request. On an ordinary host the two are the same, so ping worked ([explainer 17](explainers/17-the-second-reader.md)). The USB keyboard, which Linux had also accepted, had five more.
 
+**The I2C breakpoints, proved.** A program that sits inside a live bus must not harm it. So a search went through every state that the breakpoint program can reach between a legal controller and a legal device, up to 90 million of them, with no limit on the length of a transfer. No byte is lost, added or changed unless the host asks for it, and no clock stops for good. A second proof shows that the right byte stops, for every address, register and value, at one bus timing. Tests had found seven faults in earlier versions of this program, and the two proofs fail on all seven. They assume clean wires and one controller ([explainer 21](explainers/21-proving-the-breakpoints.md)).
+
 | Check | Size |
 |---|---|
 | RTL against the model, every output on every clock | 51.2 million clocks in 80 runs (40 seeds, two levels), no mismatch; new seeds every night |
@@ -307,7 +309,7 @@ Each subsystem has a plain-language [explainer](explainers/), which I used to ch
 - **Functional, not compliant.** USB and Ethernet have had no electrical testing. 10BASE-T receive takes less jitter than the standard asks for.
 - **More faults are likely.** Second tests, second judges and data sheets found 57 in the firmware; 55 are fixed and 2 are kept as documented limits. Some of the last ones made USB fail when the two lines of the cable changed 15 to 30 ns apart. A real cable does that, and my simulations did not until a second reader asked.
 - **The same kind of model on both sides.** The agents are kept apart, but they can misread a sentence in the same way. That is why the outside judges matter.
-- **Bounded checks.** 24 of the 45 formal tasks say nothing past their depth.
+- **Bounded checks.** 24 of the 45 formal tasks say nothing past their depth. The breakpoint proofs cover I2C only, not the serial and USB programs.
 
 [limitations.md](limitations.md) lists them by protocol and block.
 

@@ -79,6 +79,8 @@ How much of this was found without help:
 
 The rules of the bus changed after `a21ab93` in these points. A START that follows another START with no byte between them may be merged. A repeated START may be left out if a STOP follows it before any address. A set-up time was counted one step too long. The device got its own timing. Each side now changes SDA once in a low phase.
 
+**Random damage.** The session that merged these proofs changed one random bit of the program, 48 times. The short runs of the two proofs reject 23 of the 48, and standard-mode devices reject one more. The other 24 pass. Read one by one, 23 of them change a field that the instruction ignores, a delay of a few clocks, or a condition that always holds at that place. The last one drops a clock pulse before a repeated START inside a byte; it was tried with fast-mode devices only.
+
 More guards against a proof that says nothing:
 
 - A search that never sent a START, a STOP, a refused byte, a read, a write or a stop, or never ran some instruction of the program, counts as a failure. This caught a real mistake during the work: a controller that never got to its first clock.

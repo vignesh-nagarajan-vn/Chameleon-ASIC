@@ -951,7 +951,8 @@ What Claude Code cannot do: test real silicon or physical boards, make the judgm
 - **Every layout warning is explained** ([layout-margin.md](layout-margin.md)). "60 MHz in all corners" now says that the wires are nominal.
 - **Bad wires for all three breakpoint programs and for the host's link** ([bad-wires.md](bad-wires.md)). The noise found nothing, the runs without noise found three faults of `usb_break`: FV-55 to FV-57, all fixed.
 - **For the owner to know:** the host's SPI has no filter and no checksum, and one spike on SCK can turn a read into a write of zeros. The chip does what its specification says, so this is a limit and not a bug. [host-interface.md](host-interface.md) has the rule for hosts.
-- **Open:** a session on another account works on more proofs, on the branch `cloud/timing-proofs`.
+- **The I2C breakpoint program is proved** harmless to a legal bus on clean wires, and USB, CAN and UART receive have exact timing limits ([formal/proofs.md](../formal/proofs.md), [explainer 21](explainers/21-proving-the-breakpoints.md)). A session on another account wrote the proofs; this one reviewed them with random damage to the program and merged them.
+- **Open:** the next proofs, on the branch `cloud/more-proofs`.
 - **Cleaned up:** the README is rewritten and about a quarter shorter, and 24 finished branches are deleted ([HANDOFF.md](HANDOFF.md) lists what is left).
 
 **The opening is rewritten, 2026-12-24, night (D-51).** No change to `hw/` or `src/`.
