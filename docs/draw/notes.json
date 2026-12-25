@@ -163,7 +163,7 @@
  "ac97": {
   "roles": "controller, codec",
   "source": "AC'97 2.3, not opened",
-  "reduced": "reduced"
+  "reduced": "750 kHz, the document has 12.288 MHz"
  },
  "ltc26x7": {
   "roles": "host, DAC",
@@ -187,5 +187,113 @@
  "ssi32": {
   "roles": "controller",
   "source": "no public standard"
+ },
+ "eeprom93xx": {
+  "roles": "controller, memory",
+  "source": "93C46 data sheet, not opened"
+ },
+ "ad79x0": {
+  "roles": "host",
+  "source": "AD7910/AD7920 data sheet, not opened"
+ },
+ "arm_itm": {
+  "roles": "target, probe",
+  "source": "ARMv7-M Architecture Reference Manual, not opened"
+ },
+ "ad5626": {
+  "roles": "host",
+  "source": "AD5626 data sheet, not opened"
+ },
+ "edid": {
+  "roles": "display, source",
+  "source": "VESA E-EDID, not opened"
+ },
+ "ds1307": {
+  "roles": "host, clock",
+  "source": "DS1307 data sheet, not opened"
+ },
+ "rtc8564": {
+  "roles": "host, clock",
+  "source": "RTC-8564 application manual, not opened"
+ },
+ "atsha204a": {
+  "roles": "host",
+  "source": "ATSHA204A data sheet, not opened"
+ },
+ "z80": {
+  "roles": "bus master",
+  "source": "Zilog Z80 CPU user manual, not opened"
+ },
+ "nunchuk": {
+  "roles": "console, Nunchuk",
+  "source": "no public standard"
+ },
+ "jtag_ejtag": {
+  "roles": "probe",
+  "source": "MIPS EJTAG specification, not opened"
+ },
+ "pwm": {
+  "roles": "generator, meter",
+  "source": "no standard"
+ },
+ "nrf905": {
+  "roles": "host",
+  "source": "nRF905 data sheet, not opened"
+ },
+ "pca9571": {
+  "roles": "host, expander",
+  "source": "PCA9571 data sheet, not opened"
+ },
+ "pjon": {
+  "roles": "sender, receiver",
+  "source": "PJON 13 protocol specification, not opened"
+ },
+ "st7735": {
+  "roles": "host",
+  "source": "ST7735 data sheet, not opened"
+ },
+ "max7219": {
+  "roles": "host",
+  "source": "MAX7219 data sheet, not opened"
+ },
+ "adf435x": {
+  "roles": "host",
+  "source": "ADF4351 data sheet, not opened"
+ },
+ "xfp": {
+  "roles": "module, host",
+  "source": "INF-8077i, not opened"
+ },
+ "ltc242x": {
+  "roles": "host",
+  "source": "LTC2421/LTC2422 data sheet, not opened"
+ },
+ "midi": {
+  "roles": "out, in",
+  "source": "MIDI 1.0 specification, not opened"
+ },
+ "adxl345": {
+  "roles": "host",
+  "source": "ADXL345 data sheet, not opened"
+ },
+ "sdcard_spi": {
+  "roles": "host",
+  "source": "SD Physical Layer Simplified Specification, not opened"
+ },
+ "graycode": {
+  "roles": "encoder, reader",
+  "source": "no standard"
+ },
+ "lm75": {
+  "roles": "host, sensor",
+  "source": "LM75 data sheet, not opened"
+ },
+ "mrf24j40": {
+  "roles": "host",
+  "source": "MRF24J40 data sheet, not opened"
+ },
+ "tca6408a": {
+  "roles": "host, expander",
+  "source": "TCA6408A data sheet, not opened"
  }
 }
