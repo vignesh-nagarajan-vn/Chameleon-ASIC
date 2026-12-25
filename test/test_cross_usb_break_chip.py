@@ -70,6 +70,21 @@ def damaged(line_bits, rand):
             return bad
 
 
+def without_stuffing(line_bits):
+    """The line states of a packet whose sender forgets the bit after six ones."""
+    level, out = 1, []
+    for b in [0] * 7 + [1] + list(line_bits):
+        level ^= b == 0
+        out.append('J' if level else 'K')
+    assert out + ['0', '0', 'J'] != states(line_bits), 'nothing to forget'
+    return out + ['0', '0', 'J']
+
+
+def without_pid(line_bits):
+    """The line states of a packet with one wrong bit in its PID."""
+    return states([line_bits[0] ^ 1] + list(line_bits[1:]))
+
+
 def trace(cable, who, pid, body, note=''):
     if TRACE:
         body = body.hex() if isinstance(body, bytes) else body or ''
@@ -79,7 +94,7 @@ def trace(cable, who, pid, body, note=''):
 
 class Faults:
     """What goes wrong next. `plan` has lists of actions by name, one for each
-    occasion. With `rate`, faults come at random, two in a row at most."""
+    occasion: 'lose', 'damage', or a function that gives the line states. With `rate`, faults come at random, two in a row at most."""
 
     def __init__(self, rand):
         self.rand, self.plan, self.rate = rand, defaultdict(deque), 0
@@ -257,10 +272,10 @@ class Partner:
         self.skew = 0
         self.faults = Faults(rand)
 
-    async def send(self, packet, gap=None):
+    async def send(self, packet, gap=None, line=None):
         gap = self.rand.uniform(*self.gap) if gap is None else gap
         await until(self.cable.quiet + gap * BIT)
-        await self.cable.play(states(packet), BIT / self.rate, self.rand.uniform(*self.eop),
+        await self.cable.play(line or states(packet), BIT / self.rate, self.rand.uniform(*self.eop),
                               self.skew)
 
     async def lose(self, packet):
@@ -282,7 +297,7 @@ class Partner:
             trace(self.cable.name, 'instead', '', ''.join(map(str, bad)))
             await self.send(bad, gap)
         else:
-            await self.send(packet, gap)
+            await self.send(packet, gap, what and what(packet))
         return not what
 
 
@@ -1038,6 +1053,71 @@ async def cross_usb_break_device_errors(dut):
         dev.faults.plan.clear()
     await one_transfer(b)
     b.check(dev.faults.count)
+
+
+@cocotb.test()
+async def cross_usb_break_bad_reports(dut):
+    """Two errors that random damage seldom makes, in reports of 8 bytes. After
+    a bit that was not stuffed (7.1.9) the device keeps its address and sends
+    the report again. After a wrong PID (8.3.1) the chip waits for the end of
+    the packet, also when it has another question for the device."""
+    b = await plug_in(dut, 'bad reports', 38)
+    pc, dev, rand = b.pc, b.dev, b.rand
+    pc.gap, sent = (2, 2.2), []
+    for bad in (without_stuffing, without_pid):
+        for plan in ([bad], [bad, bad], [None, bad]):
+            new = [bytes(rand.randrange(1, 128) for _ in range(3)) + b'\xff' * 4
+                   + bytes([rand.randrange(128)]) for _ in range(2)]
+            dev.faults.plan['say data'] += plan
+            dev.reports[1] += new
+            sent += new
+            await pc.collect(len(sent), wait=(0, 1))
+            assert pc.reports[1] == sent, (bad.__name__, plan)
+            assert not dev.faults.plan['say data']
+        # Now the chip has a question for the device while the bad report comes.
+        for _ in range(3):
+            req = read_request(rand, 24, 24)
+            await pc.setup(req)
+            await bits(200)
+            sent.append(bytes([rand.randrange(1, 128)]) + b'\xff' * 7)
+            dev.faults.plan['say data'].append(bad)
+            dev.reports[1].append(sent[-1])
+            await pc.report(gap=2.1)
+            assert (await pc.poll(pc.addr, 0, 2.1)).pid == NAK
+            p = await pc.repeat(pc.poll, pc.addr, 0)
+            assert p.body == expected(req)[:8], bad.__name__
+            await pc.collect(len(sent))
+            assert pc.reports[1] == sent, bad.__name__
+        await one_transfer(b)
+    b.check(dev.faults.count)
+
+
+@cocotb.test()
+async def cross_usb_break_setup_at_nak(dut):
+    """A SETUP that the chip takes while the device answers NAK to a question of
+    the transfer before. It has to reach the device. A long report goes first on
+    the device's cable, so that the two meet."""
+    b = await plug_in(dut, 'setup at NAK', 39)
+    pc, dev, rand = b.pc, b.dev, b.rand
+    pc.rate, dev.rate, dev.gap = 1.014, 0.986, (6, 7)
+    sent = []
+    for k in range(8):
+        dev.naks = (9, 9)
+        await pc.setup(read_request(rand, 24, 24))
+        await bits(200)
+        sent.append(b'\xff' * 8)
+        dev.reports[1].append(sent[-1])
+        await pc.report(gap=2.1)
+        assert (await pc.poll(pc.addr, 0, 2.1)).pid == NAK
+        dev.naks = (0, 0)
+        req = read_request(rand, 24, 24)
+        await pc.setup(req, 2.1 + k)
+        p = await pc.repeat(pc.poll, pc.addr, 0)
+        assert p.body == expected(req)[:8], 'the answer to the request before'
+        await pc.collect(len(sent))
+    await one_transfer(b)
+    assert pc.reports[1] == sent
+    b.check()
 
 
 @cocotb.test()

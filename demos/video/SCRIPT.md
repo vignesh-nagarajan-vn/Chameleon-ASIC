@@ -72,7 +72,7 @@ This cuts `demos/video/out/chameleon.mp4` and its captions (`chameleon.srt`). Th
 
 ## 5. Agents that check each other (2:32 to 3:12)
 
-> AI agents wrote the code. That is allowed, and it is also a problem: who checks the AI? I split them. One agent wrote the hardware. A second agent wrote a model of the same chip from the specification, and it was never allowed to read the hardware. Then we compare the two on every clock, for millions of clocks **(n)**. When they disagree, someone is wrong, and it goes in a log. It has happened about fifty times **(n)**. Once, the hardware sent a broken checksum, and the model caught it. Then a third agent, which had not seen the programs, tested them again. It found eleven mistakes **(n)**, one of them in a program that Linux had been happy with. All of it is in the repository.
+> AI agents wrote the code. That is allowed, and it is also a problem: who checks the AI? I split them. One agent wrote the hardware. A second agent wrote a model of the same chip from the specification, and it was never allowed to read the hardware. Then we compare the two on every clock, for millions of clocks **(n)**. When they disagree, someone is wrong, and it goes in a log. It has happened about fifty times **(n)**. Once, the hardware sent a broken checksum, and the model caught it. Then other agents tested the finished programs again. They found fifty-nine mistakes **(n)**, one of them in a program that Linux had been happy with. All of it is in the repository.
 
 | Shot | Asset | Seconds |
 |---|---|---|
