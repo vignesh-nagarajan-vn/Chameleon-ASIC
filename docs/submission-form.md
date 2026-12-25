@@ -81,9 +81,9 @@ The hardware is the one of tag `rtl-freeze-2` (`4f2eff7`). What came after it is
 ### What does your chip do, and what makes it unique? (max 100 words)
 
 ```text
-Chameleon is a protocol emulator. Load a program over SPI, and its pins speak UART, I2C, USB, CAN or Ethernet. Four cycle-exact engines share one pipeline and a 1,024-word SRAM. Two lanes do CRC, bit stuffing, line coding and clock recovery from register settings. No block is built for one protocol.
+A debugger for wires. Chameleon sits between two devices, such as Linux and a monitor, and unmodified GDB stops the bus, changes a byte, lets it go, or steps back through earlier traffic to the write that caused a bug. It works on I2C, serial lines and low-speed USB.
 
-Unique: breakpoints for wires. Inside an I2C bus, a serial line or a USB keyboard's cable, it holds the traffic in a way the protocol allows, and unmodified GDB inspects and changes a byte. The chip has no breakpoint hardware. This is firmware, written after the hardware was frozen.
+None of that is in the hardware. The chip knows no protocol: four cycle-exact engines run programs from one SRAM, and two lanes do CRC, bit stuffing, line coding and clock recovery from register settings. The breakpoints are firmware, written after the hardware was frozen.
 ```
 
 ### Which protocols have you demonstrated? (max 100 words)
@@ -91,7 +91,7 @@ Unique: breakpoints for wires. Inside an I2C bus, a serial line or a USB keyboar
 The form adds: What runs on the chip vs. the host? How can we try a new protocol without changing the RTL? Point us to an example program or config that we can edit, build and load.
 
 ```text
-UART, SPI, I2C (both roles), low-speed USB, CAN, 10BASE-T, JTAG, SWD, PS/2, WS2812, and 37 from a sealed list, such as LIN, DALI and USB Power Delivery: https://github.com/vignesh-nagarajan-vn/Chameleon-ASIC/blob/{TAG}/docs/protocols.md
+UART, SPI, I2C (both roles), low-speed USB, CAN, 10BASE-T (Linux pings it: 508 of 508 answered), JTAG, SWD, PS/2, WS2812, and 37 from a sealed list, such as LIN, DALI and USB Power Delivery: https://github.com/vignesh-nagarajan-vn/Chameleon-ASIC/blob/{TAG}/docs/protocols.md
 
 Chip: bit timing, framing, CRC, handshakes. Host: loads programs, sets registers, moves data over SPI.
 
@@ -109,11 +109,11 @@ All results are simulation.
 The form adds: For each, point us to a test or result at the submitted commit. Tell us what you tested, under what conditions and what's still untested.
 
 ```text
-1. Breakpoints for wires: GDB changes live I2C, serial and low-speed USB traffic, with Linux on the bus. https://github.com/vignesh-nagarajan-vn/Chameleon-ASIC/blob/{TAG}/demos/breakpoints/README.md
-2. Protocols it was not designed for: 37 of 37 from a sealed list pass at RTL and gate level. sigrok judges, which can be laxer than a standard. https://github.com/vignesh-nagarajan-vn/Chameleon-ASIC/blob/{TAG}/docs/prereg.md
-3. Linux pings it over 10BASE-T: 508 of 508 answered. https://github.com/vignesh-nagarajan-vn/Chameleon-ASIC/blob/{TAG}/demos/ping/README.md
+1. GDB edits a live I2C bus whose ends I did not write: Linux drives it, and QEMU's monitor answers. https://github.com/vignesh-nagarajan-vn/Chameleon-ASIC/blob/{TAG}/demos/breakpoints/README.md#nothing-of-ours-on-the-bus
+2. GDB goes back to the write that spoiled a value, and sigrok confirms the byte. https://github.com/vignesh-nagarajan-vn/Chameleon-ASIC/blob/{TAG}/demos/breakpoints/README.md#who-wrote-this-value
+3. 37 of 37 protocols from a sealed list pass at RTL and gate level. sigrok judges, which can be laxer than a standard. https://github.com/vignesh-nagarajan-vn/Chameleon-ASIC/blob/{TAG}/docs/prereg.md
 
-Conditions: demos run the RTL in simulation, partly against my own bus models. Untested: silicon, FPGA, electrical behavior, compliance.
+Conditions: RTL in simulation, ideal wires. In 2, the bus controller and EEPROM are my models. Untested: silicon, FPGA, electrical behavior, compliance.
 Runs and gaps: https://github.com/vignesh-nagarajan-vn/Chameleon-ASIC/blob/{TAG}/docs/evidence.md
 ```
 
@@ -135,9 +135,9 @@ Details: https://github.com/vignesh-nagarajan-vn/Chameleon-ASIC/blob/{TAG}/docs/
 The form adds: For example, formal verification, testbenches, hardware testing, etc.
 
 ```text
-AI agents wrote the RTL, tools and tests. I made the design decisions. No agent was trusted to check itself. One wrote the reference model from the spec without reading the RTL, and 53 disagreements became written rulings. Proofs compare everything outside the engine core with the spec. Linux, GDB, OpenOCD and sigrok judge the pins. Later sessions tested the firmware again, most without opening it. They found 54 faults: 52 are fixed, 2 documented.
+AI agents wrote the RTL, tools and tests. I made the design decisions. No agent was trusted to check itself. One wrote the reference model without reading the RTL, and 53 disagreements became written rulings. Later sessions checked the finished firmware and found 54 faults in programs that had passed: 52 are fixed, 2 documented.
 
-No hardware testing: no FPGA, no silicon. Remaining risk: similar models can misread a sentence the same way.
+No hardware testing: as a first-year student I could not pay for a lab bench. Software I did not write took its place. Linux, GDB, OpenOCD and sigrok judge the pins. Remaining risk: similar models can misread a sentence the same way.
 
 Log: https://github.com/vignesh-nagarajan-vn/Chameleon-ASIC/blob/{TAG}/docs/ai-log.md
 ```
@@ -253,8 +253,8 @@ Optional, one person per line: name, then email. **Owner:** decide, and type it 
 Optional.
 
 ```text
-To judge it in a minute, with Python 3 and nothing else: python3 scripts/quickstart.py
-In a browser, the Hardcaml chip itself: https://vigneshnagarajan.me/Chameleon-ASIC/ (press "Stop it yourself" to freeze an I2C bus and change a byte)
+Start in a browser, with the Hardcaml chip itself: https://vigneshnagarajan.me/Chameleon-ASIC/ (press "Stop it yourself" to freeze an I2C bus and change a byte)
+Or in a minute, with Python 3 and nothing else: python3 scripts/quickstart.py
 
 The hardware was frozen on 2026-12-22 at tag rtl-freeze-2. To see that only firmware, tests, tools and documents came after it, this prints nothing: git diff rtl-freeze-2 {TAG} -- hw src
 

@@ -1,25 +1,40 @@
-# Chameleon: A Breakpoint on a Wire
+# Chameleon: A Debugger for Wires
 
-Linux reads a temperature sensor, and the sensor sends 21 degrees. In the middle of the transfer the bus stops. GDB shows me the byte, I change it to 91 and type `stepi`. Linux reports 91 degrees and logs no error.
+Linux asks a monitor for its name. The answer comes back over I2C, one byte at a time. In the middle of it the bus stops, and GDB shows me the letter on the wire. I change it and let the bus go on to the next one:
 
 ```text
-(gdb) rwatch *(unsigned char *) 0x480000
+(gdb) rwatch *(unsigned char *) 0x500071
 (gdb) continue
-Hardware read watchpoint 1: *(unsigned char *) 0x480000
-Value = 21 '\025'
-(gdb) set var *(unsigned char *) 0x480000 = 91
-(gdb) stepi
+Value = 81 'Q'
+0x500071: 'Q' -> 'G'
+0x500072: 'E' -> 'D'
+0x500073: 'M' -> 'B'
+...
+the checksum: 59 -> 127
+
+linux: the monitor is 'GDB was here'
 ```
 
-![The edited read on both sides of the chip: the sensor sends 21, both clocks stay low for 3.5 ms, and Linux receives 91](images/breakpoint.svg)
+![Linux on the left, GDB on the right. The bus stops at each of twelve letters, GDB changes them and the checksum, and Linux reads GDB was here](images/monitor.gif)
 
-GDB is the standard build, and it has no plugin. The kernel and its sensor driver are Ubuntu's own. Between the kernel and the sensor sits Chameleon, a chip I designed for this competition, running a 230-word program. Nothing in the hardware was made for this. Everything in this document is simulation: the chip's RTL, or its routed netlist. There is no silicon yet.
+The text is shortened. The session is a script, because this Linux driver gives up on a held clock after one second.
 
-Chameleon is a protocol emulator. Load a small program and its pins speak UART, I2C, USB, CAN or Ethernet. It is designed in Hardcaml for the Tiny Tapeout IHP SG13CMOS5L 130 nm shuttle, at the largest tile size (8x4) and 60 MHz. Three ideas hold it together.
+I wrote neither end of this bus. Linux makes every clock edge with its own driver, and the monitor belongs to QEMU's graphics card. GDB is the standard build, without a plugin. Between them sits Chameleon, a chip I designed for this competition, running a 230-word program. Nothing in the hardware was made for this.
 
-1. **The hardware knows no protocol.** Four engines run programs. Two lanes do CRC, bit stuffing, line coding and clock recovery from register settings. Nothing in them is named after a protocol.
-2. **The judges are programs I did not write.** Linux, GDB, OpenOCD, sigrok, scapy and zlib decide whether the pins are right.
-3. **The agents check each other.** AI agents wrote the code. One wrote the RTL. Another, which never read it, wrote the model that the RTL is compared with on every clock.
+GDB can also go back. When a value on the bus is wrong, `reverse-continue` finds the write that did it.
+
+Chameleon is a protocol emulator. Load a small program and its pins speak UART, I2C, USB, CAN or Ethernet. It is designed in Hardcaml for the Tiny Tapeout IHP SG13CMOS5L 130 nm shuttle, at the largest tile size (8x4) and 60 MHz. The hardware knows no protocol. Four engines run programs. Two lanes do CRC, bit stuffing, line coding and clock recovery from register settings.
+
+## No Lab, So I Built One
+
+I am a first-year college student, and I could not pay for a lab bench. There is no FPGA board behind this document, and no silicon yet. Everything in it is simulation: the chip's RTL, or its routed netlist.
+
+A simulation with only my own tests would prove little, because my tests can be wrong in the same way as my chip. So I made two rules, and they shaped the project.
+
+1. **The bench is software I did not write.** Linux, GDB, OpenOCD, QEMU, sigrok, scapy and zlib sit at the other end of the wires and decide whether the pins are right.
+2. **Whoever builds a part does not get to approve it.** AI agents wrote the code. One wrote the RTL. Another, which never read it, wrote the model that the RTL is compared with on every clock. Later sessions went over firmware that had already passed and found 54 faults in it. 52 are fixed, and 2 are documented limits.
+
+What this cannot show is in [the digital bench](bench.md) and in section 9.
 
 To try it in a minute, with nothing but Python:
 
@@ -42,17 +57,23 @@ python3 scripts/quickstart.py
 
 A logic analyzer shows what happened on a bus, but it cannot stop the bus or change anything. A software debugger can do both, but only to software. I wanted that kind of tool for wires.
 
-I2C makes it possible. A device that needs time may hold the clock line low, and the controller has to wait. So the chip goes between the two sides and passes every byte on. When a byte matches a breakpoint, it holds both clocks low. To the controller it looks like a slow device, and to the device like a slow controller. Neither side reports an error, as long as the stop is shorter than the controller's own timeout. The stop above lasted 3.5 ms on the bus. Simulated time runs slower than real time while GDB waits, so on silicon the same pause at the keyboard would take seconds. Plain I2C sets no limit.
+I2C makes it possible. A device that needs time may hold the clock line low, and the controller has to wait. So the chip goes between the two sides and passes every byte on. When a byte matches a breakpoint, it holds both clocks low. To the controller it looks like a slow device, and to the device like a slow controller. Neither side reports an error, as long as the stop is shorter than the controller's own timeout.
 
 The chip has no breakpoint hardware. The program has four slots of four instructions each, and to set a breakpoint the host writes those instructions into the program memory while the bus runs.
 
-GDB sees the bus as memory, so it needs no plugin. Address `0x480000` is device `0x48`, register 0, byte 0. A small server translates GDB's remote protocol to the chip's host port. The commands keep their meaning. `rwatch` stops on a read, `watch` on a write, `set var` changes the byte on the wire, and `stepi` runs the bus for one byte. Conditions work too, because GDB evaluates them.
+### What GDB sees
+
+GDB sees the bus as memory, so it needs no plugin. In a second run Linux reads a temperature sensor, and address `0x480000` is device `0x48`, register 0, byte 0. A small server translates GDB's remote protocol to the chip's host port. The commands keep their meaning. `rwatch` stops on a read, `watch` on a write, `set var` changes the byte on the wire, and `stepi` runs the bus for one byte. Conditions work too, because GDB evaluates them.
+
+![The edited read on both sides of the chip: the sensor sends 21, both clocks stay low for 3.5 ms, and Linux receives 91](images/breakpoint.svg)
+
+The sensor sends 21 degrees, and Linux reports 91. The stop lasted 3.5 ms on the bus. Simulated time runs slower than real time while GDB waits, so on silicon the same pause at the keyboard would take seconds. Plain I2C sets no limit.
 
 It also works in the other direction. In the same session Linux writes `temp=21` to an EEPROM. GDB turns the 2 into a 9 on the way, and Linux reads back `temp=91`. sigrok decodes the wires on each side of the chip, and the two decodings differ in exactly the edited bytes. Without the two edits the same script fails, as it should.
 
-### With no model of mine on the bus
+### Why the first run uses a monitor
 
-The sensor and the bus controller above are models from this project, so a mistake in them could hide one in the chip. In a second run Linux toggles both lines itself, through its parallel port driver, and the device is a monitor on QEMU's graphics card. Linux asks the monitor for its name. GDB changes twelve letters and corrects the checksum, and Linux reads `GDB was here`.
+The sensor, the EEPROM and the bus controller of that second run are models from this project. A mistake in them could hide one in the chip. The monitor run has none of them. Linux toggles both lines itself, through its parallel port driver, and the device is code that shipped with QEMU. The description of a monitor ends in a checksum, so GDB corrects that byte too, and sigrok finds every checksum right on both sides of the chip. What is still mine is the wire between the programs.
 
 ### Who wrote this value?
 
@@ -69,7 +90,7 @@ New value = 56 '8'
 in the past, byte 44 of 52: write 0x500020, 50
 ```
 
-The bytes before that write are a log of temperatures, which ran one entry too far. Then I go forward again to the read that still waits on the wire and give Linux its 80. The bus itself does not run backwards. It stands still while GDB walks through the record.
+The controller and the EEPROM are my models again. The bytes before that write are a log of temperatures, which ran one entry too far. Then I go forward again to the read that still waits on the wire and give Linux its 80. The bus itself does not run backwards. It stands still while GDB walks through the record.
 
 ### On a serial line
 
@@ -99,7 +120,13 @@ I make it Ctrl and C. Linux's screen shows `# rm -rf /data^C`, and the files are
 
 ### Where it ends
 
-The idea works where waiting is legal. It cannot stop CAN or Ethernet, which do not wait, and USB only at low speed. An I2C controller with its own timeout can give up at a breakpoint. SMBus allows that after 25 ms. The Linux driver of the second run waits one second. When I held the bus for longer, Linux gave up and asked again. Mostly it got the old byte, once my new one, and in some runs a wrong one, 3.5 degrees. It reported no error. A serial line needs flow control for a long stop.
+The idea works where waiting is legal. It cannot stop CAN or Ethernet, which do not wait, and USB only at low speed. An I2C controller with its own timeout can give up at a breakpoint. SMBus allows that after 25 ms. The Linux driver of the monitor run waits one second. When I held the bus for longer, Linux gave up and asked again. Mostly it got the old byte, once my new one, and in some runs a wrong one, 3.5 degrees. It reported no error. A serial line needs flow control for a long stop.
+
+### What is old and what is new
+
+Most of the parts are old. TI's C2000 chips can hold SCL low when a debugger stops their own processor ([SPRU721C](https://www.ti.com/lit/ug/spru721c/spru721c.pdf), the FREE bit). [TPM Genie](https://github.com/nccgroup/TPMGenie) sits on an I2C bus and changes what passes. GDB has long run programs [backwards](https://sourceware.org/gdb/current/onlinedocs/gdb.html/Reverse-Execution.html). Another entry in this competition also stops a live I2C read from GDB. Its chip is one end of that bus.
+
+What Chameleon adds is where the debugger sits. The chip is neither end of the bus. It stops a conversation between two devices that it does not play, and an unmodified GDB can edit it and search its past. I have not found that elsewhere, which does not prove that nobody did it.
 
 All three programs were written after the hardware was frozen. The demos are in [demos/breakpoints](../demos/breakpoints/README.md), [demos/serial-break](../demos/serial-break/README.md) and [demos/usb-break](../demos/usb-break/README.md), [explainer 18](explainers/18-breakpoints-for-wires.md) tells how it works, and [bad wires](bad-wires.md) shows it on slow edges and noise.
 
@@ -270,7 +297,7 @@ Each subsystem has a plain-language [explainer](explainers/), which I used to ch
 
 ## 9. Limits
 
-- **No silicon.** Nothing here has run on real hardware or met a real device. A [self-test for the demo board](../bringup/README.md) is ready for the day the chip arrives.
+- **No hardware.** I had no money for a bench, so nothing here has run on an FPGA or on silicon, or met a real device. A [self-test for the demo board](../bringup/README.md) is ready for the day the chip arrives.
 - **Functional, not compliant.** USB and Ethernet have had no electrical testing. 10BASE-T receive takes less jitter than the standard asks for.
 - **More faults are likely.** Second tests, second judges and data sheets found 54 in the firmware; 52 are fixed and 2 are kept as documented limits. Some of the last ones made USB fail when the two lines of the cable changed 15 to 30 ns apart. A real cable does that, and my simulations did not until a second reader asked.
 - **The same kind of model on both sides.** The agents are kept apart, but they can misread a sentence in the same way. That is why the outside judges matter.
