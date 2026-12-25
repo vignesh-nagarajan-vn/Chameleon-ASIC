@@ -6,7 +6,7 @@
 |---|---|---|
 | `python3 formal/usb/endpoints.py` | 100 s | The results below, for the program of today and two old ones |
 | `python3 formal/usb/endpoints.py --long` | 4 min | The same, compared with 60 random runs of the golden model |
-| `python3 formal/usb/golden.py` | 20 s | FV-59 on the golden model, before and after the repair |
+| `python3 formal/usb/usb_golden.py` | 20 s | FV-59 on the golden model, before and after the repair |
 | `python3 -m pytest tools/tests/test_timing_usb.py` | 90 s | The search finds old and planted faults |
 
 ## What Is Proved

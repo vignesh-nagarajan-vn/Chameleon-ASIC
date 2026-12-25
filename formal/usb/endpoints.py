@@ -4,7 +4,7 @@ computer get the reports of one, whatever the other does?
     python3 formal/usb/endpoints.py            # half a minute
     python3 formal/usb/endpoints.py --long     # with 60 random runs of the golden model
 
-statement.md says what is claimed, cable.cpp has the search, and golden.py puts the
+statement.md says what is claimed, cable.cpp has the search, and usb_golden.py puts the
 program on the golden model between a computer and a device.
 """
 
@@ -20,7 +20,7 @@ HERE = os.path.dirname(os.path.abspath(__file__))
 ROOT = os.path.join(HERE, '..', '..')
 sys.path[:0] = [HERE, os.path.join(ROOT, 'tools'), os.path.join(ROOT, 'formal', 'breakpoints')]
 
-import golden  # noqa: E402
+import usb_golden as golden  # noqa: E402
 import liveness  # noqa: E402
 from chameleon import asm, isa  # noqa: E402
 

@@ -944,6 +944,14 @@ What Claude Code cannot do: test real silicon or physical boards, make the judgm
 
 ## 16. Status
 
+**A night of proofs and random runs, 2026-12-25.** No change to `hw/` or `src/`.
+
+- **Two faults of `usb_break` fixed.** FV-58: a packet sent too early after a damaged report. FV-59: with two report endpoints polled at different rates, one was never served. A search over all states found the second one, and it now closes. 561 words.
+- **The golden model had one more error (V-54),** a timed `wait flag consume` that times out in the clock of a host write. Two of eight new lockstep seeds showed it. The RTL was right, and no program uses the form.
+- **The breakpoint programs run in lockstep** on the RTL and the model, also every night.
+- **Proved:** `uart_break`, the lane on streams of any length, and the I2C breakpoints at every bus timing ([formal/proofs.md](../formal/proofs.md)). A session on another account wrote the proofs. This one tested them with random changes to the programs, closed six gaps in the serial proof, and merged them.
+- **Open:** USB control transfers in the search. It did not finish.
+
 **A skeptical review, 2026-12-24, late night.** No change to `hw/` or `src/`.
 
 - **Program editor and 37 live replays** are merged and linked from the README, write-up and form.
@@ -952,7 +960,6 @@ What Claude Code cannot do: test real silicon or physical boards, make the judgm
 - **Bad wires for all three breakpoint programs and for the host's link** ([bad-wires.md](bad-wires.md)). The noise found nothing, the runs without noise found three faults of `usb_break`: FV-55 to FV-57, all fixed.
 - **For the owner to know:** the host's SPI has no filter and no checksum, and one spike on SCK can turn a read into a write of zeros. The chip does what its specification says, so this is a limit and not a bug. [host-interface.md](host-interface.md) has the rule for hosts.
 - **The I2C breakpoint program is proved** harmless to a legal bus on clean wires, and USB, CAN and UART receive have exact timing limits ([formal/proofs.md](../formal/proofs.md), [explainer 21](explainers/21-proving-the-breakpoints.md)). A session on another account wrote the proofs; this one reviewed them with random damage to the program and merged them.
-- **Open:** the next proofs, on the branch `cloud/more-proofs`.
 - **Cleaned up:** the README is rewritten and about a quarter shorter, and 24 finished branches are deleted ([HANDOFF.md](HANDOFF.md) lists what is left).
 
 **The opening is rewritten, 2026-12-24, night (D-51).** No change to `hw/` or `src/`.

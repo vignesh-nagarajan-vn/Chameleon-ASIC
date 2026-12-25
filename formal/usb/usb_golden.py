@@ -1,6 +1,6 @@
 """usb_break on the golden model, between a computer and a device that work with packets.
 
-    python3 formal/usb/golden.py        # the trace of FV-59, before and after the repair
+    python3 formal/usb/usb_golden.py        # the trace of FV-59, before and after the repair
 
 The computer asks when it is told to. The device answers every packet by itself. Both are
 written from USB 2.0, with the link layer of demos/usb, which shares no code with the chip.

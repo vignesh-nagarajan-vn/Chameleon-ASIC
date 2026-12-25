@@ -12,7 +12,7 @@ ROOT = os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__)
 sys.path.insert(0, os.path.join(ROOT, 'formal', 'usb'))
 
 import endpoints  # noqa: E402
-import golden  # noqa: E402
+import usb_golden as golden  # noqa: E402
 
 pytestmark = pytest.mark.skipif(not shutil.which('g++'), reason='needs g++')
 SOURCE = endpoints.read(endpoints.CURRENT)
