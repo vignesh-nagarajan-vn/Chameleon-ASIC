@@ -1,0 +1,16 @@
+; LPC bus host (public draw #75). Engine pins 0 to 3 are LAD0 to LAD3, 4 is
+; LFRAME_N, 5 is LCLK. Host word: two clocks of 16 bits, the first in 15:0. Bits
+; 3:0 LAD, 4 LFRAME_N, 11:6 the pins that the host drives (always with bits 10
+; and 11). Reply: LAD at each rising clock, 4 bits each, the first in the
+; highest place. The clock stops low between words; one clock = 16 ticks.
+; Config: OUT_RIGHT 1, PULL_BITS 32, AUTOPULL 1, IN_RIGHT 0, AUTOPUSH 1, PUSH_BITS 8.
+.program lpc_host
+    set pins, 0x3F, 0x1F
+    set pindirs, 0x3F, 0x3F
+.wrap_target
+    out pins, 6                ; LCLK falls and the lines change
+    out pindirs, 6
+    out null, 4 [5]
+    in pins, 4                 ; just before the edge
+    set pins, 0x20, 0x20 [6]   ; LCLK rises
+.wrap
