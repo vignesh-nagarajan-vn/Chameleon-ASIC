@@ -1,0 +1,53 @@
+; Modified Miller code, ISO/IEC 14443-2 type A, reader to card (public draw
+; #15). Each bit takes 16 ticks. A 1 has a pause in the middle, a 0 a pause
+; at the start, but none after a 1. The pause is 5 ticks, 2.95 us at
+; 106 kbit/s. One tick = 1/1.695 us: DIV 8.85.
+; Engine pin 0 is high for carrier on and low in a pause.
+; Host words: number of bits minus 1, then the bits, lowest first, in words of
+; 32. The program adds the start (one 0) and the end (one 0, one bit idle).
+; Config: SIDE_BASE 0, OUT_RIGHT 1, PULL_BITS 32, AUTOPULL 1.
+.program miller_tx
+.side_set 1
+    set pins, 1, 1
+    set pindirs, 1, 1
+frame:
+    set x, 31
+    wait ticks                 ; at least two bit times idle between frames
+    mov osr, null
+    out null, 32
+    out y, 32
+    set pins, 1, 0 [4]         ; start of communication: a 0
+    set pins, 1, 1 [8]
+after0:
+    out x, 1
+    jmp !x, zero
+one:
+    nop [7]
+    set pins, 1, 0 [4]
+    jmp y--, after1 side 1
+    nop [2]                    ; end: a 0 after a 1 has no pause
+    jmp frame [12]
+zero:
+    set pins, 1, 0 [4]
+    set pins, 1, 1 [7]
+    jmp y--, after0
+    nop [1]
+    set pins, 1, 0 [4]         ; end: a 0 after a 0
+    set pins, 1, 1 [7]
+    jmp frame
+after1:
+    out x, 1
+    jmp !x, silent
+    jmp one_late
+silent:
+    nop [12]
+    jmp y--, after0
+    nop [1]
+    set pins, 1, 0 [4]
+    set pins, 1, 1 [7]
+    jmp frame
+one_late:
+    nop [6]
+    set pins, 1, 0 [4]
+    jmp y--, after1 side 1
+    jmp frame [15]

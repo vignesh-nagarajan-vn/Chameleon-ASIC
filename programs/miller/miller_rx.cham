@@ -1,0 +1,60 @@
+; Receiver for modified Miller code (public draw #15). It measures from one
+; pause to the next: 1, 1.5 or 2 bit times. So each pause sets the time anew.
+; Engine input 0: low in a pause. One tick = 1/32 bit: DIV 4.4219 at
+; 106 kbit/s. Host words: 16 bits each, first bit highest. At the end of a
+; frame the rest, and then NOT(number of bits) in 32 bits. The number has the
+; start bit and, if the last bit was a 1, not the 0 of the end.
+; Config: IN_RIGHT 0, AUTOPUSH 1, PUSH_BITS 16.
+.program miller_rx
+frame:
+    mov isr, null
+    set y, 1
+    wait 0 edge 0              ; the start bit
+    in null, 1
+after0:                        ; the last pause was at the start of a bit
+    set x, 33
+    mov tmo, x
+    wait 0 edge 0 timeout
+    jmp t, half
+    in null, 1                 ; 1 bit time: a 0
+    add y, 1
+    jmp after0
+half:
+    set x, 12
+    mov tmo, x
+    wait 0 edge 0 timeout
+    jmp t, end
+    set x, 1                   ; 1.5: a 1
+    in x, 1
+    add y, 1
+after1:                        ; the last pause was in the middle of a bit
+    set x, 33
+    mov tmo, x
+    wait 0 edge 0 timeout
+    jmp t, half1
+    set x, 1                   ; 1 bit time: a 1
+    in x, 1
+    add y, 1
+    jmp after1
+half1:
+    set x, 12
+    mov tmo, x
+    wait 0 edge 0 timeout
+    jmp t, two
+    in null, 2                 ; 1.5: two 0
+    add y, 2
+    jmp after0
+two:
+    set x, 12
+    mov tmo, x
+    wait 0 edge 0 timeout
+    jmp t, end
+    set x, 1                   ; 2: a 0 and a 1
+    in x, 2
+    add y, 2
+    jmp after1
+end:
+    push block
+    mov isr, ~y
+    push block
+    jmp frame

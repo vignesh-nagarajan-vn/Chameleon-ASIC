@@ -38,5 +38,29 @@
  "pan1321": {
   "roles": "host, module",
   "source": "PAN1321 AT command manual, not opened"
+ },
+ "ds28ea00": {
+  "roles": "controller, thermometer",
+  "source": "Maxim DS28EA00 data sheet, not opened"
+ },
+ "rgb_led_spi": {
+  "roles": "controller, LED driver",
+  "source": "Worldsemi WS2801 data sheet, not opened"
+ },
+ "spiflash": {
+  "roles": "controller, flash",
+  "source": "Winbond W25Q80DV data sheet, not opened"
+ },
+ "enc28j60": {
+  "roles": "host",
+  "source": "Microchip DS39662, not opened"
+ },
+ "avr_isp": {
+  "roles": "programmer",
+  "source": "Atmel ATmega168 data sheet, not opened"
+ },
+ "miller": {
+  "roles": "reader, card",
+  "source": "ISO/IEC 14443-2, not open"
  }
 }

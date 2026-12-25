@@ -1,0 +1,107 @@
+; A 25-series SPI flash of 256 bytes (public draw #13), SPI mode 0.
+; Commands: 0x9F identification, 0x05 status, 0x06 write enable, 0x03 read,
+; 0x02 page program. The address has 24 bits, the lowest 8 count.
+; Engine pins: 0 SCK, 1 MOSI, 2 MISO, 3 CS_N. DIV 1.0, SCK up to 700 kHz.
+; `mem` has one byte per word, in bits 7:0. `id` has the three ID bytes.
+; Config: IN_BASE 1, IN_RIGHT 0, OUT_BASE 2, OUT_RIGHT 0.
+.program spiflash
+idle:
+    wait 1 pin 3
+    set pindirs, 4, 0
+    set x, 0x0900              ; SCK low and CS_N low, for WAIT pattern
+    wait 0 pin 3
+    call byte_in
+    mov y, isr
+    cmp y, 0x03
+    jmp z, read
+    cmp y, 0x05
+    jmp z, status
+    cmp y, 0x02
+    jmp z, program
+    cmp y, 0x9F
+    jmp z, identify
+    cmp y, 0x06
+    jmp !z, idle
+    set y, 2
+    st y, [state]
+    jmp idle
+
+read:
+    call byte_in
+    call byte_in
+    call byte_in
+    mov y, isr
+read_next:
+    ld osr, [y + mem]
+    call byte_out
+    jmp pin 3, idle
+    add y, 1
+    and y, 0xFF
+    jmp read_next
+
+status:
+    ld osr, [state]
+    call byte_out
+    jmp pin 3, idle
+    jmp status
+
+identify:
+    set y, 0
+identify_next:
+    ld osr, [y++ + id]
+    call byte_out
+    jmp pin 3, idle
+    cmp y, 3
+    jmp !z, identify_next
+    jmp idle
+
+program:
+    call byte_in
+    call byte_in
+    call byte_in
+    ld y, [state]
+    jmp !y, idle               ; no write enable: ignored
+    mov y, isr
+program_next:
+    call byte_in
+    jmp pin 3, program_end
+    st isr, [y + mem]
+    add y, 1
+    and y, 0xFF
+    jmp program_next
+program_end:
+    set y, 0
+    st y, [state]
+    jmp idle
+
+byte_in:                       ; returns early when CS_N rises
+    mov isr, null
+    mov osr, null
+    out null, 24
+bit_in:
+    wait 0 pattern
+    jmp pin 3, bit_end
+    in pins, 1
+    wait 0 pin 0
+    out null, 1
+    jmp !osre, bit_in
+    ret
+byte_out:
+    out null, 24
+    set pindirs, 4, 4
+bit_out:
+    out pins, 1
+    wait 0 pattern
+    jmp pin 3, bit_end
+    wait 0 pin 0
+    jmp !osre, bit_out
+bit_end:
+    ret
+state:
+    .word 0
+id:
+    .word 0xEF
+    .word 0x40
+    .word 0x14
+mem:
+    .word 0
