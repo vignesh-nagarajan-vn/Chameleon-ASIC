@@ -2,7 +2,7 @@
 ; of clocks without a gap. Engine pins 0 SCLK, 3 CS_N. Input 2 SDATA.
 ; SDATA is taken when SCLK rises. Host word: the number of clocks minus 1, 15
 ; for a conversion, 7 to switch the converter off. Reply: the bits, right
-; aligned. Config: OUT_RIGHT 1, IN_RIGHT 0, IN_BASE 2. 3 ticks per clock.
+; aligned. Config: OUT_RIGHT 1, IN_RIGHT 0, IN_BASE 2. 4 ticks per clock, high for 2.
 .program ad79x0_adc
 .side_set 1
     set pins, 8, 8        side 0
@@ -13,7 +13,7 @@
     set pins, 8, 0        side 0
 bit:
     nop                   side 0
-    in pins, 1            side 1
+    in pins, 1            side 1 [1]
     jmp x--, bit          side 0
     nop                   side 0 [1]
     set pins, 8, 8        side 0

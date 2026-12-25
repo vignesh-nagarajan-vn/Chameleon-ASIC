@@ -18,12 +18,14 @@ def check(samples, want):
 
 
 async def dac(b, outputs):
-    """Shifts at SCLK rising with CS_N low, loads at LDAC_N low."""
+    """Shifts when SCLK or CS_N rises while the other one is low (data sheet,
+    table 5): a CS_N that rises with SCLK low is one clock too many. Loads at
+    LDAC_N low."""
     shift, old = 0, [1] * 4
     while True:
         await b.changed.wait()
         now = [b.pin(p) for p in PINS]
-        if now[0] and not old[0] and not now[2]:
+        if (now[0] or now[2]) and not (old[0] or old[2]):
             shift = (shift << 1 | now[1]) & 0xFFF
         if old[3] and not now[3]:
             assert now[2], 'LDAC_N while CS_N is low'
