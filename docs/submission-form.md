@@ -125,7 +125,7 @@ The form adds: Describe any unusual techniques and point us to instructions for 
 ```text
 RTL and an independent Python model agree on every output for 51.2 million random clocks. 631 tests drive the chip's pins, and sigrok decodes most of them. 45 formal tasks pass: 16 unbounded proofs, 24 bounded checks, 5 covers. The routed netlist is proved equivalent to the RTL and passes 207 of 207 chip tests.
 
-Unusual: a script broke every operator outside the engine core, one at a time. The chip tests catch 522 of 527, a proof all 527.
+Unusual: a script broke every operator outside the engine core, one at a time. The chip tests catch 522 of 527, a proof all 527. The I2C breakpoints are proved harmless on clean wires with one controller.
 
 Rerun: scripts/check.sh, setup in https://github.com/vignesh-nagarajan-vn/Chameleon-ASIC/blob/{TAG}/README.md#run-it
 Details: https://github.com/vignesh-nagarajan-vn/Chameleon-ASIC/blob/{TAG}/docs/verification.md
