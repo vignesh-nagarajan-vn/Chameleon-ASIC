@@ -21,6 +21,8 @@ search goes both ways. It is done once for each of the eight bits.
 address, register, index. This proof does not try values. It runs the program on
 formulas and asks a solver whether any number could make the stop come at a wrong
 byte. It goes from one byte to the next, so the transfer can have any length.
+That proof uses one bus speed. A third one shows that the speed does not change
+which byte the program looks at, so the right byte stops at every speed.
 
 **Why believe a proof.** A proof that cannot fail says nothing. Tests had found
 seven faults in this program over time. The old versions are kept, and the proofs
@@ -36,11 +38,23 @@ hurt. The GDB bridge now refuses that breakpoint.
 
 - It assumes clean wires that change at once. Noise is measured, not proved
   ([bad wires](../bad-wires.md)).
-- The right byte is proved for one bus speed. The other proof covers all speeds,
-  but it does not know the register. Together they are nearly the full
-  statement, and not quite.
 - It is about the program on the reference model. That the RTL does the same is
   checked by lockstep on random programs.
+
+**The serial program** has two halves, and each has a proof. The receiving half
+gets every byte if the sender's clock is close enough. The sending half gives
+every byte out once and in order, and its buffer never overflows if the sender
+stops within 16 bytes. We flipped 924 random bits of the program to test that proof.
+Twelve harmful changes got through at first. They showed six gaps in the proof,
+and all six are closed.
+
+**The USB program** has a different question: a device can have two report
+endpoints, such as a keyboard and a mouse in one. Can one of them be shut out for
+ever? The search looks for a circle, a run that comes back to the same situation
+while one endpoint keeps waiting. It found one. If the mouse was asked twice as
+often as the keyboard, and always had news, no key arrived. Every test had missed
+it. The program is repaired (FV-59), and now no such circle exists. Damaged
+packets and bus resets are not in this search. Tests cover those.
 
 **The other three receivers.** The same kind of search gives the exact limit for
 USB low speed, CAN and the UARTs: how far may the sender's clock and its edges be
@@ -49,5 +63,6 @@ off before a bit is lost? It corrected two of our pages. `uart_rx` takes only a
 `can_rx` can lose a bit at a rate that had passed its test.
 
 Files: [formal/proofs.md](../../formal/proofs.md) has every command. The details
-are in [breakpoints.md](../../formal/breakpoints/breakpoints.md) and
+are in [breakpoints.md](../../formal/breakpoints/breakpoints.md),
+[serial](../../formal/serial/README.md), [usb](../../formal/usb/README.md) and
 [receivers.md](../../formal/timing/receivers.md).

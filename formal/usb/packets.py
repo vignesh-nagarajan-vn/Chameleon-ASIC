@@ -1,6 +1,6 @@
 """usb_break on the golden model, between a computer and a device that work with packets.
 
-    python3 formal/usb/usb_golden.py        # the trace of FV-59, before and after the repair
+    python3 formal/usb/packets.py        # the trace of FV-59, before and after the repair
 
 The computer asks when it is told to. The device answers every packet by itself. Both are
 written from USB 2.0, with the link layer of demos/usb, which shares no code with the chip.
@@ -274,12 +274,21 @@ def anything(rand, clocks, path=PROGRAM):
     return g
 
 
+def hurry(silent, path=PROGRAM):
+    """A recorded run with one SETUP after the other, as fast as USB allows."""
+    g = Golden(Device(lambda what: None if silent else 'ACK', toggles=False), path, record=True)
+    for _ in range(12):
+        g.tell(link.token(link.SETUP, 0, 0))
+        g.tell(link.data_packet(link.DATA0, bytes((0x80, 6, 0, 1, 0, 0, 0x40, 0))))
+        assert g.wait() == [link.ACK]
+    return g
+
+
 def main():
     for name, path in (('before FV-59', os.path.join(HERE, 'old', 'before_fv59.cham')), ('of today', PROGRAM)):
-        order = TWICE_AS_OFTEN
-        g = frames(order * 6, path=path)
-        print('The program ' + name + '. The device always has a report on both endpoints. The computer asks for %s in one frame and for %s in '
-              'the next:' % tuple(' and '.join(map(str, asked)) for asked in order))
+        g = frames(TWICE_AS_OFTEN * 6, path=path)
+        print('The program %s. The device always has a report on both endpoints. The computer asks for %s in one '
+              'frame and for %s in the next:' % (name, *(' and '.join(map(str, asked)) for asked in TWICE_AS_OFTEN)))
         for clock, who, text in g.log[:18]:
             print('  %7.3f ms  %-17s %s' % (clock / 60_000, who, text))
         print('  ... in 12 frames the computer got %d reports of endpoint 1 and %d of 2. The chip asked the device '

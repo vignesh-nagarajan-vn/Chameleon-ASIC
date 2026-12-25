@@ -4,31 +4,42 @@
 
 | Command | Time | Shows |
 |---|---|---|
-| `python3 formal/usb/endpoints.py` | 100 s | The results below, for the program of today and two old ones |
-| `python3 formal/usb/endpoints.py --long` | 4 min | The same, compared with 60 random runs of the golden model |
-| `python3 formal/usb/usb_golden.py` | 20 s | FV-59 on the golden model, before and after the repair |
-| `python3 -m pytest tools/tests/test_timing_usb.py` | 90 s | The search finds old and planted faults |
+| `python3 formal/usb/endpoints.py` | 70 s | The results below, for the program of today and two old ones |
+| `python3 formal/usb/endpoints.py --long` | 8 min | The same with SETUP and with OUT requests on endpoint 0. Up to 13 GB of memory |
+| `python3 formal/usb/packets.py` | 20 s | FV-59 on the golden model, before and after the repair |
+| `python3 -m pytest tools/tests/test_timing_usb.py` | 45 s | The search finds old and planted faults |
 
 ## What Is Proved
 
-With every relative speed of the two engines:
+For the program of today, with the two engines at every relative speed that the assumptions allow:
 
 1. **No report is lost or mixed up.** Each report that the chip has acknowledged to the device reaches the computer, on its own endpoint, before any later one.
 2. **No endpoint is left out.** An endpoint that the computer asks for again and again gets its reports. Nothing is assumed about the other endpoint.
 
+| Requests on endpoint 0 | States | Result |
+|---|---|---|
+| None | 0.3 million | Both hold |
+| IN | 2.0 million | Both hold |
+| IN and SETUP | 47 million | Both hold |
+| IN and OUT | 64 million | Both hold |
+| IN, SETUP and OUT | Not finished | The program before the repair needed more than 15 GB of memory. Not tried again |
+
 **Assumed**, besides the five points of the statement:
 
-- No request on endpoint 0 is under way, and the bus is not reset. With such requests the search did not finish: 93 million states without a lost report, which is no proof.
+- Requests on endpoint 0 end at some time. If the computer repeats one for ever and the device always says NAK, it can keep the reports out. The search finds that run too.
 - A packet arrives whole or not at all. A damaged one counts as one that did not arrive.
-- Reports of one byte, and addresses 0 on both sides.
-- An engine that does not wait for its lane makes at least 6 steps between two packets. The command checks that: a step takes at most 22 ticks, and the shortest time between two packets is 205.
+- Reports of one byte, addresses 0 on both sides, and always the same data in a SETUP and an OUT.
+- An engine that does not wait for its lane makes at least 2 steps between two packets. A step takes at most 26 ticks, and two packets are at least 205 ticks apart. So the engines may be almost four times slower than they are.
+- The down engine reads each word of a packet buffer before the up engine writes that word again. This is measured, not proved: at least 67 bits lie between the two in 60 random runs of the golden model, with SETUPs 2 bits apart and data that needs the most stuffing.
 - The code in the breakpoint slots takes at most 16 ticks and then hits or not.
+
+**Not covered:** the data toggle, bus resets, damaged packets such as in FV-58, the bytes of long reports, the CRC and the levels on the lines. The search also does not ask that the chip answers with NAK or STALL. If it said nothing instead, both results would still hold. The chip tests cover these.
 
 ## How It Works
 
-[cable.cpp](cable.cpp) runs the words of the two engines, one instruction at a time, between a computer, a device and a host that do anything. It keeps the graph of all states: 5.6 million. A report is its endpoint and the number of reports before it, so a count that never ends has few states.
+[cable.cpp](cable.cpp) runs the words of the two engines, one instruction at a time, between a computer, a device and a host that do anything. It keeps the graph of all states. A report is its endpoint and the number of reports before it, so a count that never ends has few states.
 
-An endless run in which an endpoint starves is a circle in this graph. In it the computer asks for the endpoint and gets nothing new, although the device, the ACKs and the host do their part again and again. The search looks for such a circle in every part of the graph. There is one, or there is none.
+An endless run in which an endpoint starves is a circle in this graph. In it the computer asks for the endpoint and gets nothing new, although the device, the ACKs and the host do their part again and again. The search looks for such a circle in every part of the graph.
 
 ## The Fault: FV-59
 
@@ -47,8 +58,9 @@ The computer asks for endpoint 2 twice as often as for endpoint 1, and first for
 
 ## The Search Can Fail
 
-- **FV-55 and FV-57:** with the program at `e004d80` the search finds both, and the golden model repeats both traces.
+- **FV-55 and FV-57:** with the program at `e004d80` the search finds both. The golden model gives no report in 6 frames with either.
 - **FV-59:** the search finds it in the program before the repair, see above.
-- **Planted:** four faults. One gives a report as the wrong endpoint, one needs no ACK, one leaves the bytes behind, and one never lets a report go.
-- **The model is right:** in random runs of the golden model every instruction, flag and stored word is a step of the search. This includes requests on endpoint 0 and lost ACKs. The comparison corrected the search five times: SE0 that is over before the second look, the chip that hears itself, two rules about the speed, and the packet behind a token.
-- **Nothing important is left out:** 302 of the 531 instructions run. The command lists the others. They serve endpoint 0, damaged packets and the bus reset.
+- **Planted:** five faults. One gives a report as the wrong endpoint, one needs no ACK, one forgets a report put aside, one leaves its bytes behind, and one never lets a report go.
+- **The model is right:** in random runs of the golden model every instruction, flag and stored word is a step of the search. The runs have requests on endpoint 0, lost ACKs, STALL, silence and stops. One more run sends SETUPs as fast as USB allows.
+- **What the comparison corrected:** SE0 that is over before the second look, a chip that hears itself, the packet behind a token, and two rules about the speed that were too strict.
+- **Nothing important is left out:** the command lists every instruction that never runs. They serve damaged packets and the bus reset.

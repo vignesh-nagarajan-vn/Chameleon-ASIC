@@ -1,16 +1,17 @@
 // The two busy engines of usb_break, the computer, the device and the host: every state
-// that they can reach. endpoints.py prepares the input and has the
-// statement in words.
+// that they can reach. endpoints.py prepares the input and prints the result.
 //
 // The words of the program run as they are, one instruction at a time, and either engine
 // may be next. Instructions that only their own engine can notice run together with the
-// one before them, which loses no behavior.
+// one before them, which loses no behavior. The words that only one engine uses are among
+// them, and so are the buffers: a flag or word 305 says whose turn it is, and `run` stops
+// where an engine uses one out of turn.
 //
-// So an engine may be much slower than the other, but not without end: a packet lasts at
-// least PACKET ticks, and an engine that does not wait for its own lane runs on meanwhile.
-// So a packet is there only after the other engine has made STEPS steps since the last
-// one came or went, or has waited for its lane meanwhile. `longest` measures how many ticks a step can take,
-// and endpoints.py checks that STEPS of them fit into a packet.
+// So an engine may be much slower than the other, but not without end: a packet lasts a
+// known time, and an engine that does not wait for its own lane runs on meanwhile. So a
+// packet is there only after the other engine has made STEPS steps since the last one came
+// or went, or has waited for its lane meanwhile. `longest` is the longest step in ticks, and
+// endpoints.py checks that STEPS of them fit between two packets.
 //
 // The lanes are modeled by packets: a packet arrives when the engine looks for it, whole
 // and undamaged, or not at all. The free choices are what the computer asks next, what the
@@ -20,6 +21,10 @@
 // A report is one byte: its endpoint, and how many reports of that endpoint the computer
 // still has to get before it. When the computer takes a report, all these numbers move
 // down by one, wherever a report is. So a count that never ends has few states.
+//
+// Three more things keep the number of states low. Registers and words that are not read
+// again are 0. A buffer that has been used holds POISON, and `run` stops where anything
+// depends on that. And the two packet buffers are alike, so they may change places.
 #include <algorithm>
 #include <cstdio>
 #include <cstdlib>
@@ -29,11 +34,13 @@
 #include <sstream>
 #include <stdexcept>
 #include <string>
+#include <unordered_map>
 #include "../breakpoints/seen.hpp"
 
 typedef uint8_t u8;
 typedef uint16_t u16;
 typedef uint32_t u32;
+typedef uint64_t u64;
 
 enum Pid { ACK = 0xD2, NAK = 0x5A, STALL = 0x1E, DATA0 = 0xC3, IN = 0x69, OUT = 0xE1, SETUP = 0x2D };
 enum Line { NORMAL, SE0, IDLE };
@@ -81,7 +88,8 @@ static int place_of(int a) {
   throw std::runtime_error(text);
 }
 
-enum { OLD = -1, MOST = 3, STEPS = 6 };
+enum { OLD = -1, MOST = 3, STEPS = 2 };
+
 static u8 report(int endpoint, int number) { return u8(0x80 + endpoint * 8 + number + 1); }
 static bool is_report(u32 v) { return (v >= 0x88 && v < 0x88 + MOST + 2) || (v >= 0x90 && v < 0x90 + MOST + 2); }
 static int endpoint_of(u32 v) { return int(v - 0x80) / 8; }
@@ -105,9 +113,17 @@ struct Choices {                      // all outcomes of one step, one after the
 
 struct System {
   u32 words[1024] = {};
-  u8 dead[1024] = {}, code[1024] = {};
-  int entry[2] = {}, slot0 = 0, pass = 0, hit = 0, look = 0;
-  int control = 0;                    // on endpoint 0 the computer sends: 1 IN, 2 also SETUP, 3 also OUT
+  u8 code[1024] = {};
+  // What is not read again, by the pc and the return addresses: registers, and the words
+  // that only one engine uses.
+  struct Dead { u8 registers = 0; std::vector<u8> words; };
+  std::unordered_map<u64, Dead> dead;
+  static u64 key(int pc, int depth, int first, int second) {
+    return u64(depth) << 32 | u64(second) << 20 | u64(first) << 10 | u64(pc);
+  }
+  int entry[2] = {}, slot0 = 0, pass = 0, hit = 0, look = 0, send = 0, sent = 0;
+  bool turns = true;                  // remember which report endpoint the computer asked for last
+  int control = 0;                    // what the computer sends on endpoint 0, a sum: 1 IN, 2 SETUP, 4 OUT
   mutable u8 used_by[1024] = {}, reached[1024] = {};
   mutable int longest = 0, longest_at = 0;
   mutable std::string story;
@@ -118,6 +134,7 @@ struct System {
     memset(&s, 0, sizeof s);
     s.e[0].pc = u16(entry[0]), s.e[1].pc = u16(entry[1]);
     s.mem[place_of(0x305)] = 0x340;   // the third engine does this before anything else
+    poison(s, 0x310, 6), poison(s, 0x320, 10), poison(s, 0x360, 10), poison(s, 0x340, 12), poison(s, 0x350, 12);
     return s;
   }
   State start() const {
@@ -137,16 +154,20 @@ struct System {
       story += " | the computer sends its ACK";
       return arrive(p, ACK, 1);
     }
+    bool setup = p.out_endpoint;
+    p.out_endpoint = 0;
     if (p.turn == COMPUTER_DATA && ch.pick(2)) {
       p.turn = CHIP_ANSWER;
-      return arrive(p, DATA0, p.out_endpoint == 1 ? 11 : 4);
+      return arrive(p, DATA0, setup ? 11 : 4);
     }
-    int what = ch.pick(2 + control);
+    int kinds[5] = {0, 1}, n = 2;
+    for (int i = 0; i < 3; i++) if (control >> i & 1) kinds[n++] = 2 + i;
+    int what = kinds[ch.pick(n)];
     if (what < 2) {
       story += what ? " | the computer asks for endpoint 2" : " | the computer asks for endpoint 1";
       label |= ASKED << what, p.turn = CHIP_ANSWER;
       if (s.asked == what + 1) label |= AGAIN << what;
-      s.asked = u8(what + 1);
+      if (turns) s.asked = u8(what + 1);
       return arrive(p, IN, 3, what + 1);
     }
     label |= CONTROL;
@@ -251,8 +272,15 @@ struct System {
   }
 
   // ------------------------------------------------------------ the engines
+  static const u16 POISON = 0xDEAD;
+  static void poison(State &s, int from, int n) {
+    for (int i = 0; i < n; i++) s.mem[place_of(from + i)] = POISON;
+  }
+  // Each buffer belongs to one engine at a time: a flag, or word 305, says to which. `run`
+  // stops where that is not so. Then nobody can notice when exactly it is used.
+  static bool buffer(int a) { return (a >= 0x310 && a < 0x330) || (a >= 0x340 && a < 0x360); }
   static bool shared(int a) {         // not: words that only one engine uses, checked by used_by
-    return !(a == 0x300 || a == 0x301 || a == 0x305 || a == 0x309 || a == 0x30A || a == 0x30B || a == 0x30C ||
+    return !(a == 0x300 || a == 0x301 || a == 0x305 || buffer(a) || a == 0x309 || a == 0x30A || a == 0x30B || a == 0x30C ||
              a == 0x30D || a == 0x30E || a == 0x30F + 0x60 || (a >= 0x360 && a < 0x36A));
   }
   int address(const Engine &e, u32 w) const {
@@ -320,10 +348,14 @@ struct System {
     if (label) throw std::runtime_error("a hidden instruction had an effect");
     if (for_lane(s, who)) s.slow[who] = 1;
     if (!s.slow[who] && cost > longest) longest = cost, longest_at = s.e[who].pc;
-    trim(s.e[who]);
+    trim(s, who);
   }
-  void trim(Engine &e) const {
-    u8 d = dead[e.pc];
+  void trim(State &s, int who) const {
+    Engine &e = s.e[who];
+    auto found = dead.find(key(e.pc, e.depth, e.stack[0], e.stack[1]));
+    if (found == dead.end()) throw std::runtime_error("a place that the control flow does not know");
+    for (u8 at : found->second.words) s.mem[at] = 0;
+    u8 d = found->second.registers;
     if (d & 1) e.x = 0;
     if (d & 2) e.y = 0;
     if (d & 4) e.isr = 0;
@@ -346,6 +378,14 @@ struct System {
     if (wrong.empty()) quick(s, who, cost);
     if (s.slow[who]) s.ran[who] = STEPS;
     tidy(s.port[who]);
+    if (s.mem[place_of(0x305)] == 0x350) swap_buffers(s);
+  }
+  // The two packet buffers are alike, so the one that is filled next is always 340.
+  static void swap_buffers(State &s) {
+    auto other = [](u16 &v) { if (v >= 0x340 && v < 0x360) v ^= 0x10; };
+    for (Engine &e : s.e) other(e.x), other(e.y);
+    for (int a : {0x305, 0x306, 0x30D}) other(s.mem[place_of(a)]);
+    for (int i = 0; i < 16; i++) std::swap(s.mem[place_of(0x340 + i)], s.mem[place_of(0x350 + i)]);
   }
 
   // Forgets what nobody can ask for any more, so that equal states look equal.
@@ -383,6 +423,14 @@ struct System {
     u32 w = words[e.pc];
     int op = w >> 27, cond = w >> 13 & 31, idx = w >> 10 & 7, addr = w & 1023;
     int n = w & 31 ? w & 31 : 32, next = e.pc + 1;
+    // A copy of a free buffer is harmless, but nothing may depend on it.
+    int base = op == 13 || op == 14 ? w >> 13 & 3 : 0;
+    bool sum = op >= 16, jump = op >= 1 && op <= 3;
+    bool on_x = (jump && (cond == 1 || cond == 2 || cond == 5)) || base == 1 ||
+                (sum && (!(w >> 17 & 1) || ((w >> 16 & 1) && !(w & 1))));
+    bool on_y = (jump && cond >= 3 && cond <= 5) || base == 2 || (sum && ((w >> 17 & 1) || ((w >> 16 & 1) && (w & 1))));
+    if ((on_x && e.x == POISON) || (on_y && e.y == POISON) || (op == 6 && (e.osr & 0xFFFF) == POISON))
+      throw std::runtime_error("the program uses a buffer that nobody has filled");
     switch (op) {
       case 0: break;
       case 1: case 2: case 3: {
@@ -492,7 +540,13 @@ struct System {
       case 12: {
         int action = w >> 16 & 3;
         if (action == 0) s.flags |= u8(w);
-        else if (action == 1) s.flags &= u8(~w);
+        else if (action == 1) {
+          // The buffer behind a flag is free now. Nobody may read it before it is written.
+          u8 gone = s.flags & u8(w);
+          if (gone & 1) poison(s, 0x310, 6);
+          if (gone & 2) poison(s, 0x320, 10);
+          s.flags &= u8(~w);
+        }
         else {
           s.irq = 1, label |= HIT;
           story += " | a breakpoint holds the report";
@@ -500,11 +554,33 @@ struct System {
         break;
       }
       case 13: case 14: {
-        int reg = w >> 15 & 7, base = w >> 13 & 3, a = address(e, w);
+        int reg = w >> 15 & 7, a = address(e, w);
         used_by[a] |= u8(1 << who);
-        if (used_by[a] == 3 && !shared(a)) throw std::runtime_error("two engines use a word that the model gave to one");
+        if (base && a < 0x310) throw std::runtime_error("an address in a register points into the state");
+        if (used_by[a] == 3 && !shared(a) && !buffer(a)) throw std::runtime_error("two engines use a word that the model gave to one");
+        if (a >= 0x310 && a < 0x330) {
+          bool full = s.flags & (a < 0x320 ? 1 : 2);
+          if (full != (who == 0)) {
+            char text[100];
+            snprintf(text, sizeof text, "both engines use the same report buffer: engine %d at %x, word %x, flags %x", who, e.pc, a, s.flags);
+            throw std::runtime_error(text);
+          }
+        }
+        if (who == 0 && a >= 0x340 && a < 0x360) {
+          if ((a & 0x3F0) != s.mem[place_of(0x305)]) throw std::runtime_error("the up engine uses the wrong packet buffer");
+          // In the search a packet goes into its buffer, and out of it, in one step. That is
+          // right if each word is read before it is written again, and it is: the down engine
+          // reads a word as it sends it, and one more packet has to begin before the up engine
+          // writes there. The golden model has at least 67 bits between the two. The comparison
+          // with it stops here if the up engine comes before the down engine is through.
+          const Engine &down = s.e[1];
+          if (op == 14 && down.pc > send && down.pc < sent && (down.y & 0x3F0) == (a & 0x3F0))
+            throw std::runtime_error("both engines use the same packet buffer");
+        }
         u16 &m = s.mem[place_of(a)];
         u16 old = m;
+        if (op == 14 && a == 0x36F && !(reg == 0 ? e.x : e.y)) poison(s, 0x360, 10);
+        if (op == 14 && who == 0 && (a == 0x340 || a == 0x350)) poison(s, a, 12);
         if (op == 14) m = u16(reg == 0 ? e.x : reg == 1 ? e.y : throw std::runtime_error("this st is not modeled"));
         if (base && w >> 12 & 1) (base == 1 ? e.x : e.y)++;
         if (op == 13) {
@@ -564,6 +640,7 @@ struct Follower {
   const System &sys;
   mutable bool too_early = false;     // a packet came before the other engine made STEPS steps
   static bool same(u32 golden, u32 mine) {
+    if (mine == System::POISON) return true;      // a copy that nobody uses
     return is_report(mine) ? int(golden >> 6) == endpoint_of(mine) : golden == mine;
   }
   void instruction(const State &from, int who, int pc, int next, u32 flags, int address, u32 value,
@@ -596,21 +673,15 @@ struct Follower {
           sys.quick(ahead, who), t.slow[who] = ahead.slow[who];
           if (t.slow[who]) t.ran[who] = STEPS;
         }
-      } catch (const std::runtime_error &e) {
-        if (getenv("DEBUG")) printf("  not at %x: %s\n", pc, e.what());
-        continue;
-      }
+      } catch (const std::runtime_error &) { continue; }
       bool good = sys.wrong.empty() && t.e[who].pc == next && t.flags == flags;
       sys.wrong.clear();
       if (!good) continue;
-      sys.tidy(t.port[who]), sys.trim(t.e[who]);
+      sys.tidy(t.port[who]), sys.trim(t, who);
       if (address >= 0 && (address < 0x310 || address == 0x36F || (address & 15) < 3) &&
           !same(value, t.mem[place_of(address)])) continue;
       found = true;
-      if (sys.too_early(s, who)) {
-        too_early = true;
-        if (getenv("DEBUG")) printf("  early: engine %d at %x, the other at %x, ran %d slow %d\n", who, pc, s.e[!who].pc, s.ran[!who], s.slow[!who]);
-      }
+      if (sys.too_early(s, who)) too_early = true;
       else out.push_back(t);
     } while (ch.again());
     if (!found && sys.for_lane(s, who)) out.push_back(s);
@@ -655,13 +726,24 @@ struct Follower {
 struct Graph {
   const System &sys;
   size_t limit;
-  std::vector<uint64_t> from;         // where the edges of a state begin
-  std::vector<u32> to, label, parent;
+  std::vector<u32> from, to, parent;  // from: where the edges of a state begin
+  std::vector<u8> label_of;           // the number of an edge's label in `labels`
+  std::vector<u32> labels;
   std::vector<State> now, later;
   Seen seen{1 << 20};
   std::string wrong;
   u32 wrong_at = 0;
-  Graph(const System &system, size_t most) : sys(system), limit(most) {}
+  Graph(const System &system, size_t most) : sys(system), limit(most) {
+    from.reserve(most), parent.reserve(most), to.reserve(3 * most), label_of.reserve(3 * most);   // no copies later
+  }
+  u32 label(size_t edge) const { return labels[label_of[edge]]; }
+  u8 number_of_label(u32 l) {
+    size_t i = 0;
+    while (i < labels.size() && labels[i] != l) i++;
+    if (i == labels.size()) labels.push_back(l);
+    if (i > 255) throw std::runtime_error("too many labels");
+    return u8(i);
+  }
 
   bool build() {
     State first = sys.start();
@@ -670,7 +752,7 @@ struct Graph {
     u32 number = 0, count = 1;
     while (!now.empty()) {
       for (const State &s : now) {
-        from.push_back(to.size());
+        from.push_back(u32(to.size()));
         sys.each(s, [&](const State &t, u32 l) {
           if (!sys.wrong.empty()) {
             if (wrong.empty()) wrong = sys.wrong, wrong_at = number;
@@ -679,14 +761,14 @@ struct Graph {
           }
           u32 k = seen.add(print_of(t), count);
           if (k == count) count++, parent.push_back(number), later.push_back(t);
-          to.push_back(k), label.push_back(l);
+          to.push_back(k), label_of.push_back(number_of_label(l));
         });
         number++;
       }
-      if (count > limit) return false;
+      if (count > limit || !wrong.empty()) return false;
       now.clear(), now.swap(later);
     }
-    from.push_back(to.size());
+    from.push_back(u32(to.size()));
     return true;
   }
   size_t states() const { return from.size() - 1; }
@@ -709,7 +791,7 @@ struct Graph {
         if (i < from[v + 1]) {
           uint64_t k = i++;
           u32 t = to[k];
-          if (!keep(label[k]) || comp[t] != mine) continue;
+          if (!keep(label(k)) || comp[t] != mine) continue;
           if (!index[t]) {
             index[t] = low[t] = ++clock, stack.push_back(t);
             calls.push_back({t, from[t]});
@@ -752,7 +834,7 @@ struct Graph {
         u32 has = 0, c = comp[g[0]];
         for (u32 v : g)
           for (uint64_t k = from[v]; k < from[v + 1]; k++)
-            if (!(label[k] & off) && comp[to[k]] == c) has |= label[k];
+            if (!(label(k) & off) && comp[to[k]] == c) has |= label(k);
         if (!(has & ASKED << bit) || !(has & DOWN) || !(has & FREE)) continue;
         u32 more = 0;
         for (auto &pair : pairs)
@@ -783,7 +865,7 @@ struct Graph {
     u32 want = ASKED << bit | DOWN | FREE, off = last_off;
     for (u32 v : group)
       for (uint64_t k = from[v]; k < from[v + 1]; k++)
-        if (in[to[k]] && !(label[k] & off)) want |= label[k] & (REPORT | TAKEN | HEARD) << bit;
+        if (in[to[k]] && !(label(k) & off)) want |= label(k) & (REPORT | TAKEN | HEARD) << bit;
     u32 begin = at;
     while (want || at != begin) {     // the shortest way to an edge that is still wanted
       std::map<u32, std::pair<u32, u32>> came;
@@ -793,9 +875,9 @@ struct Graph {
       for (size_t i = 0; i < line.size() && end == ~0u; i++)
         for (uint64_t k = from[line[i]]; k < from[line[i] + 1]; k++) {
           u32 t = to[k];
-          if (!in[t] || label[k] & off) continue;
-          if (want ? label[k] & want : t == begin) { end = t, end_label = label[k], end_from = line[i]; break; }
-          if (!came.count(t)) came[t] = {line[i], label[k]}, line.push_back(t);
+          if (!in[t] || label(k) & off) continue;
+          if (want ? label(k) & want : t == begin) { end = t, end_label = label(k), end_from = line[i]; break; }
+          if (!came.count(t)) came[t] = {line[i], label(k)}, line.push_back(t);
         }
       if (end == ~0u) throw std::runtime_error("no way around");
       std::vector<std::pair<u32, u32>> steps = {{end, end_label}};
@@ -812,9 +894,6 @@ struct Graph {
       if (!sys.wrong.empty()) { sys.wrong.clear(); return; }
       if (done || (with != ~0u && l != with) || const_cast<Seen &>(numbers).add(print_of(t), ~0u) != to_state) return;
       done = true, result = t;
-      if (getenv("STEPS"))
-        printf("      up %03x down %03x flags %02x 303:%x 304:%x 30F:%x 36F:%x ran %d %d slow %d %d label %x\n", t.e[0].pc, t.e[1].pc, t.flags,
-               t.mem[3], t.mem[4], t.mem[15], t.mem[place_of(0x36F)], t.ran[0], t.ran[1], t.slow[0], t.slow[1], l);
       if (!sys.story.empty()) printf("    %s\n", sys.story.c_str() + 3);
     });
     if (!done) throw std::runtime_error("the way back is lost");
@@ -839,12 +918,20 @@ static System load(const char *path) {
     std::istringstream in(line);
     in >> key >> std::hex >> a;
     if (key == "word") in >> b, s.words[a] = b;
-    else if (key == "dead") in >> b, s.dead[a] = u8(b), s.code[a] = 1;
+    else if (key == "dead") {         // pc, depth, two return addresses, registers, words
+      u32 depth, one, two;
+      in >> depth >> one >> two >> b;
+      System::Dead &d = s.dead[System::key(int(a), int(depth), int(one), int(two))];
+      d.registers = u8(b), s.code[a] = 1;
+      while (in >> b) d.words.push_back(u8(place_of(int(b))));
+    }
     else if (key == "up") s.entry[0] = int(a);
     else if (key == "down") s.entry[1] = int(a);
     else if (key == "slot0") s.slot0 = int(a);
     else if (key == "pass") s.pass = int(a);
     else if (key == "hit") s.hit = int(a);
+    else if (key == "send") s.send = int(a);
+    else if (key == "sent") s.sent = int(a);
     else if (key == "look") s.look = int(a);
     else throw std::runtime_error("unknown line: " + line);
   }
@@ -858,7 +945,8 @@ int main(int argc, char **argv) {
     for (int i = 2; i < argc; i++) {
       std::string a = argv[i];
       if (a == "control") sys.control = atoi(argv[++i]);
-      else if (a == "follow") return sys.control = 3, Follower{sys}.follow(argv[i + 1]);
+      else if (a == "any_turn") sys.turns = false;
+      else if (a == "follow") return sys.control = 7, Follower{sys}.follow(argv[i + 1]);
       else limit = strtoull(argv[i], nullptr, 10);
     }
     Graph g(sys, limit);
@@ -880,8 +968,10 @@ int main(int argc, char **argv) {
         {"asked_in_turn", CONTROL | AGAIN * other},
         {"no_errors", CONTROL | LOST | HIT | ODD | ODD << 1},
         {"at_all", CONTROL},
+        {"requests_for_ever", 0},
       };
       for (auto &kind : kinds) {
+        if ((!sys.turns && kind.gone & AGAIN * other) || (!sys.control && !kind.gone)) continue;
         auto group = g.starved(bit, kind.gone);
         printf("starved %d %s %zu\n", bit + 1, kind.name, group.size());
         if (!group.empty()) g.tell(group, bit);
