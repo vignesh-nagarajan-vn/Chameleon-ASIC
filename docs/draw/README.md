@@ -151,3 +151,71 @@ Written by [draw_score.py](../../scripts/draw_score.py) from the runs of the wor
 
 0 protocols were not started. The full order is in [order.txt](order.txt).
 <!-- draw_score.py: end -->
+
+## 7. Proof of order
+
+| What | Where | Time (UTC, 2026-12-25) |
+|---|---|---|
+| Hardware frozen | tag `rtl-freeze-2`, 2026-12-22. `git diff rtl-freeze-2 -- hw src` is empty | three days before |
+| Rules and pool pushed | commit `6273586678c7021685c9070af2cfaea4d99ea910` | 17:44:33 |
+| GitHub logs that the round does not exist, then waits | [run 51823921252](https://github.com/vignesh-nagarajan-vn/Chameleon-ASIC/actions/runs/51823921252) | from 17:44:34 |
+| Scoring script, workflows and bench pushed | commits from `1215d47` on | 17:50 to 18:06 |
+| Round 35139932 is published | drand quicknet, saved in [beacon.json](beacon.json) | 18:26:00 |
+
+The randomness is `10e15847ae1f4ca9d308d9c01ed6d0ecdf05c997805471a31538cd983463099b`. Three relays gave the same value and its BLS signature is valid ([verify.py](verify.py)). Anyone can derive the order again with `python docs/draw/draw.py --check`.
+
+What this does not prove: the pool was known before the draw, because it is the public list of decoders. The order was not. The rule against early work rests on the commit times and on the word of the author.
+
+## 8. Attack
+
+The workflow `draw attack` runs each protocol again with seeds 2 to 4, then seed 5 with a partner 1 % slow and seed 6 with one 1 % fast. [attack.md](attack.md) has the result of each protocol and every failure, written by [draw_attack.py](../../scripts/draw_attack.py). [attack_pairs.py](../../test/attack_pairs.py) sends two frames with the shortest pause to seven receivers: UART, I2C target, Miller, LFAST, Maple bus, FlexRay and on-off keying. The senders of several scored tests queue their frames back to back already.
+
+The first scored runs were all green, and the attack still broke eight of the first 46 protocols. A green run with one seed says less than it seems to.
+
+**Faults in programs, fixed.** The first three came out after a green scored run.
+
+| Protocol | Fault | Fix |
+|---|---|---|
+| miller | The card receiver shifted two bits at once. When they crossed a 16-bit word, all later bits moved by one. 3 of 5 attack seeds showed it | One bit at a time |
+| spiflash | The first bit of the status came too late at 500 kHz, with 4 of 5 attack seeds. The pull-up hid the same fault for the ID, which starts with a 1. The program claimed 700 kHz | Shorter path, limit now 400 kHz, and the test lets the free line show a late bit |
+| flexray | The receiver lost the bit clock with a partner 0.5 % fast. With 6 clocks per bit the edge window of the DPLL is one clock, as the architecture says. FlexRay allows 0.15 % (from general knowledge), and that worked before | `IDLE_BITS` 0: every edge sets the clock. 1 % fast and slow both work |
+| sbus_futaba | The receiver missed a byte that followed without a pause. Found while building | Fixed before its scored run |
+
+**Faults in tests, fixed.** The chip was right.
+
+- `maple_bus`: the bench peripheral made a 20 ns pulse before the end pattern when the last bit was 0.
+- `ook`: the decoder prints one bit of the pause after a last 1, 0. The check did not allow it.
+- `amulet_ascii`: the decoder stops with a ValueError at a character that is no hex digit. The negative control took that for a crash.
+
+**Open.** These are not fixed.
+
+- `mcs48`: the chip lets go of the data bus up to 200 ns after PSEN_N rises. The test allows 200 ns, so a CPU 1 % fast fails, with seeds 2 and 6. An engine cannot react faster. The chip can serve a 6 MHz part only without margin.
+- `lfast`: with a partner 1 % fast the chip reads every frame right, and the sigrok decoder loses data. One other seed does it at 0.15 %.
+- `pwm`: the meter shows the period of the partner, which is 1 % off. The test expects the nominal one. This is what a meter should do.
+
+## 9. Faults of the decoders and of this round
+
+**Decoders.** Found by comparing them with the document or with the chip's own reading. Where the result could still be compared, the test says what it leaves out.
+
+- `mlx90614` expects written data where SMBus has a read. It prints nothing on a correct bus. Recorded as failed.
+- `lpc` reads START one clock late and looks for the data of a write after SYNC. Recorded as failed.
+- `amulet_ascii` reads the digits A to F of a word reply wrong.
+- `xy2_100` reads 18-bit positions wrong.
+- `rfm12`, `nrf905`, `xfp` and `avr_isp` stop with a Python error on some valid data: a frequency setting, a short channel command, AUX limits other than 0, a vendor it does not know.
+- `lfast` loses bytes in a long run without an edge.
+- `ltc26x7` and `ad79x0` divide by the highest code, not by the number of codes.
+- `usb_request` calls an interrupt transfer a bulk transfer. `cc1101` labels a single read as the TX FIFO.
+- `atsha204a` shows an answer only after a command. `jtag_ejtag` shows a data scan only at the next one.
+- `lm75` does not follow the register pointer. `sdcard_spi` takes answers after a write for writes. `ltc242x` prints a voltage for a busy chip.
+- `z80` and `signature` need a small change in how the test starts them under `pysigrok`. The decoder files are unchanged.
+
+**This round.**
+
+- **Most documents were not opened.** Only the documents marked open in section 6 were read here. The rest is general knowledge of the parts. The bench model and the program have the same author, so a shared mistake about a part stays hidden unless the decoder sees it.
+- "First scored run" is not "first try". Tests were run locally until they passed, and only then in CI. Section 5 says so.
+- Three tests had negative controls in tests without the ending `_negative`. The scorer refused them. The tests were renamed and run again; the rule was not changed.
+- Four tests (`cfp`, `ds243x`, `ds2408`, `usb_request`) passed but did not name the program or the decoder where the scorer looks. They got a small edit each, with no change to what they test, and ran again.
+- The first run of the workflow `draw`, [51824690699](https://github.com/vignesh-nagarajan-vn/Chameleon-ASIC/actions/runs/51824690699), failed because its request was empty. It has no protocol in it.
+- `ir_irmp` is unfinished. Its decoder needs the native IRMP library, which is not in the Python package.
+- `ac97` runs at 750 kHz. The document has 12.288 MHz. It is not counted as passed.
+- No fault points to a hardware bug that the specification does not describe.
