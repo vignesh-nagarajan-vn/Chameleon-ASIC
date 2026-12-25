@@ -1,1 +1,10 @@
-{}
+{
+ "amulet_ascii": {
+  "roles": "host processor, display",
+  "source": "not open"
+ },
+ "eeprom24xx": {
+  "roles": "memory, controller",
+  "source": "Microchip 24AA02 and 24LC64 data sheets, open"
+ }
+}

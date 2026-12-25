@@ -1,0 +1,115 @@
+; A 24xx02 I2C EEPROM: 256 bytes, pages of 8 bytes (public draw #2).
+; From the Microchip 24AA02 and 24AA64 data sheets. It needs no host.
+; Engine pin 0 is SCL, engine pin 1 is SDA, open drain, up to 400 kHz.
+; Word `own` is the I2C address << 1. Word `busy` is the write time in ticks
+; of 1/15 us: during it the device does not answer, as in the data sheet.
+; `mem` holds one byte per word, in bits 31:24.
+; Event flag 7: the next byte is the word address. Flag 6: data was written.
+; Config: OUT_RIGHT 0, IN_RIGHT 0, OUT_BASE 1, IN_BASE 1, DIV 1.0.
+.program eeprom24xx
+    set pins, 3, 0
+    set pindirs, 3, 0
+stopped:
+    jmp !flag 6, watch
+    evt clr 0x40
+    ld x, [busy]
+    wait ticks                 ; the write cycle
+watch:                         ; look for a START
+    wait 1 pin 0
+    mov x, pins
+    and x, 3
+    or x, 0x0300
+    wait 0 pattern             ; until SCL falls or SDA changes
+    jmp !pin 0, watch
+    jmp pin 1, watch
+address:
+    mov isr, null
+    set y, 7
+    wait 0 pin 0
+addr_bit:
+    wait 1 pin 0
+    in pins, 1
+    wait 0 pin 0
+    jmp y--, addr_bit
+    mov x, isr
+    ld y, [own]
+    cmp x, y
+    jmp z, write_ack
+    add y, 1
+    cmp x, y
+    jmp !z, watch              ; for another device
+
+    set pindirs, 2, 2          ; a read: acknowledge
+    wait 1 pin 0
+    wait 0 pin 0
+read_byte:
+    ld y, [ptr]
+    ld osr, [y + mem]
+    mov osr, ~osr              ; a 1 pulls low
+    out pindirs, 1             ; bit 7, about 0.5 us after SCL fell
+    add y, 1
+    and y, 0xFF                ; a read goes on through the whole memory
+    st y, [ptr]
+    set y, 6
+read_bit:
+    wait 1 pin 0
+    wait 0 pin 0
+    out pindirs, 1
+    jmp y--, read_bit
+    wait 1 pin 0
+    wait 0 pin 0
+    set pindirs, 2, 0          ; the controller's turn to acknowledge
+    wait 1 pin 0
+    jmp pin 1, watch           ; it did not: the read is over
+    wait 0 pin 0
+    jmp read_byte
+
+write_ack:
+    evt sig 0x80
+    set pindirs, 2, 2
+ack_clock:
+    wait 1 pin 0
+    wait 0 pin 0
+    set pindirs, 2, 0
+    mov isr, null
+    wait 1 pin 0               ; the first bit can be a STOP or a START
+    mov x, pins
+    and x, 3
+    or x, 0x0300
+    wait 0 pattern
+    jmp !pin 0, bit7
+    jmp pin 1, stopped
+    jmp address
+bit7:
+    shr x, 1
+    in x, 1
+    set y, 6
+write_bit:
+    wait 1 pin 0
+    in pins, 1
+    wait 0 pin 0
+    jmp y--, write_bit
+    set pindirs, 2, 2          ; acknowledge, then store during that clock
+    mov x, isr
+    jmp flag 7, pointer
+    in null, 24
+    ld y, [ptr]
+    st isr, [y + mem]
+    evt sig 0x40
+    mov x, y                   ; only the low 3 bits count up in a page
+    add x, 1
+    and x, 7
+    and y, 0xF8
+    or x, y
+pointer:
+    evt clr 0x80
+    st x, [ptr]
+    jmp ack_clock
+own:
+    .word 0xA0
+busy:
+    .word 1500
+ptr:
+    .word 0
+mem:
+    .word 0

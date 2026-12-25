@@ -73,6 +73,14 @@ def texts(ann, *kinds):
     return [d[1][0] for _, _, d in ann if not kinds or d[0] in kinds]
 
 
+def named(ident, ann, *names):
+    """[(class name, longest text)] of a decoder's annotations, all classes or
+    the named ones."""
+    title = [a[0] for a in oracle.get_decoder(ident).annotations]
+    found = [(title[d[0]], d[1][0]) for _, _, d in ann]
+    return [f for f in found if not names or f[0] in names]
+
+
 def refused(check, *args, **kwargs):
     """The negative control: `check` must raise AssertionError. Returns the
     message, for the log."""
@@ -319,6 +327,7 @@ class UartLink:
                           autopush=True)
         self.b.drive(rx, 1)
         await self.b.start(0, 2)
+        await self.b.wait(5 * self.bit)        # a decoder needs an idle line first
         return self
 
     async def send(self, data):
