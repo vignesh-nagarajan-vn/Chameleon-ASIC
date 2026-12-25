@@ -17,7 +17,7 @@ if [ "${KERNEL:-}" != none ]; then
   PYTHON=~/chameleon-venv/bin/python bash $0"
 fi
 HARNESS="${HARNESS:-$ROOT/demos/breakpoints/harness.cpp}"
-if [ ! -x "$B/obj/V$TOP" ] || [ -n "$(find "$HARNESS" "$ROOT/src/chameleon.v" -newer "$B/obj/V$TOP")" ]; then
+if [ ! -x "$B/obj/V$TOP" ] || [ -n "$(find "$HARNESS" "$ROOT/demos/breakpoints/devices.h" "$ROOT/src/chameleon.v" -newer "$B/obj/V$TOP")" ]; then
   echo "build: verilating the chip"
   verilator --cc --exe --build -j "$(nproc)" -O3 --x-assign fast --x-initial fast \
     -Wno-fatal -Wno-lint -Wno-style -Wno-TIMESCALEMOD -Wno-MULTIDRIVEN \

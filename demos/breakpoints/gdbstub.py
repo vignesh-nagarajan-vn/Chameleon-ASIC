@@ -74,14 +74,7 @@ class Stub:
             while True:
                 c = await reader.readexactly(1)
                 if c == b'\x03':
-                    if self.running:
-                        self.halt()         # frozen() answers if a byte comes
-                        self.interrupted = asyncio.get_running_loop().call_later(
-                            PATIENCE, self.interrupt)
-                        if self.bus.pending:
-                            self.interrupt()
-                    elif not self.interrupted:
-                        self.asked = True
+                    self.ctrl_c()
                 elif c == b'+':
                     last = None
                 elif c == b'$':
@@ -93,6 +86,8 @@ class Stub:
                     writer.write(b'+')
                     try:
                         answer = self.packet(body.decode('latin1'))
+                        if asyncio.iscoroutine(answer):     # demos/wire-to-code
+                            answer = await answer
                     except (ValueError, IndexError):
                         answer = 'E01'              # not a packet GDB would send
                     if answer is not None:
@@ -177,6 +172,16 @@ class Stub:
         """Nothing passes from here on: the next byte will wait on the wire."""
         self.running = False
         self.bus.step(True)
+
+    def ctrl_c(self):
+        if self.running:
+            self.halt()                 # frozen() answers if a byte comes
+            self.interrupted = asyncio.get_running_loop().call_later(
+                PATIENCE, self.interrupt)
+            if self.bus.pending:
+                self.interrupt()
+        elif not self.interrupted:
+            self.asked = True
 
     def interrupt(self):
         """Answer a Ctrl-C. A watchpoint on the byte that waits is named when GDB

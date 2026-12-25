@@ -21,13 +21,14 @@ HZ_FILES=$(sed -n 's/^file //p' "$H/hazard3.f" | sed "s|^|$H/|")
 DBG_FILES="$H/debug/dm/hazard3_dm.v $H/debug/dtm/hazard3_jtag_dtm.v $H/debug/dtm/hazard3_jtag_dtm_core.v
   $H/debug/cdc/hazard3_apb_async_bridge.v $H/debug/cdc/hazard3_reset_sync.v $H/debug/cdc/hazard3_sync_1bit.v"
 
-if [ ! -x "$B/obj/Vh2_top" ] || [ -n "$(find "$HERE/harness.cpp" "$HERE/rtl" "$ROOT/src/chameleon.v" -newer "$B/obj/Vh2_top" 2>/dev/null)" ]; then
+if [ ! -x "$B/obj/Vh2_top" ] || [ -n "$(find "$HERE/harness.cpp" "$HERE/link.h" "$HERE/rtl" "$ROOT/src/chameleon.v" -newer "$B/obj/Vh2_top" 2>/dev/null)" ]; then
   echo "build: verilating h2_top (Chameleon + Hazard3)"
   verilator --cc --exe --build -j "$(nproc)" -O3 --x-assign fast --x-initial fast \
     -Wno-fatal -Wno-lint -Wno-style -Wno-TIMESCALEMOD -Wno-MULTIDRIVEN \
     --top-module h2_top -Mdir "$B/obj" -I"$H" \
     -CFLAGS "-O2" \
-    "$ROOT/src/chameleon.v" "$HERE/rtl/sram_macro.v" "$HERE/rtl/ahb_ram.v" "$HERE/rtl/h2_top.v" \
+    "$ROOT/src/chameleon.v" "$HERE/rtl/sram_macro.v" "$HERE/rtl/ahb_ram.v" \
+    "$HERE/rtl/hazard3_soc.v" "$HERE/rtl/h2_top.v" \
     $HZ_FILES $DBG_FILES "$HERE/harness.cpp" > "$B/verilator.log" 2>&1 \
     || { tail -40 "$B/verilator.log"; exit 1; }
 fi

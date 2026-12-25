@@ -23,7 +23,6 @@ from history import Gap, History             # noqa: E402
 from parport import Card                    # noqa: E402
 from vhost_i2c import Adapter               # noqa: E402
 
-ENGINE = 0
 STEP_SLOT = wirebreak.SLOTS - 1         # the last slot halts and steps
 LINEAR = {0x50}                         # devices that count their pointer up
 ACCESS = 300                            # clocks between two port accesses, 5 us
@@ -76,9 +75,10 @@ def register(device, pointer, position):
 
 class Bus(Board):
     """The chip as its host sees it, plus the queue of Linux transfers."""
+    engine, base = 0, 0                 # where the program runs, and its first word
 
-    def __init__(self, harness, wave):
-        super().__init__(harness, wave)
+    def __init__(self, harness, wave, *arguments):
+        super().__init__(harness, wave, *arguments)
         self.queue, self.active = [], None
         self.pending, self.history = None, History()
         self.words, self.changed = [], None     # of the trace; the byte GDB let go
@@ -87,7 +87,7 @@ class Bus(Board):
         self.accesses = 0
         self.stub = Stub(self, log)
         self.program = asm.assemble_file(
-            os.path.join(ROOT, 'programs', 'i2c_break', 'i2c_break.cham'))[0]
+            os.path.join(ROOT, 'programs', 'i2c_break', 'i2c_break.cham'), self.base)[0]
         self.load()
 
     def load(self):
@@ -96,16 +96,16 @@ class Bus(Board):
         for address, words in wirebreak.full_trace(p, p.base + len(p.words)):
             self.write(address, words)
         for k in range(4):
-            src = host.src_engine(ENGINE, k)
+            src = host.src_engine(self.engine, k)
             self.write(host.xbar_bidir_addr(k), [host.route(src, oe_src=src)])
-        self.write(host.xbar_in_addr(ENGINE),
+        self.write(host.xbar_in_addr(self.engine),
                    [host.input_selects([host.in_pin_uio(k) for k in range(4)])])
         self.write(host.X_FILTER_UI,    # see docs/bad-wires.md
                    list(host.filter_words({host.in_pin_uio(k): 8 for k in range(4)})))
-        self.write(host.engine_addr(ENGINE, host.CFG0), host.cfg_words(
+        self.write(host.engine_addr(self.engine, host.CFG0), host.cfg_words(
             p.config(), 0x100, in_base=1, in_right=False, out_base=3, out_right=False))
-        self.write(host.global_addr(host.G_IRQ_MASK), [1 << ENGINE])
-        self.write(host.engine_addr(ENGINE, host.CONTROL), [host.CTRL_START])
+        self.write(host.global_addr(host.G_IRQ_MASK), [1 << self.engine])
+        self.write(host.engine_addr(self.engine, host.CONTROL), [host.CTRL_START])
         log('%d words loaded, the chip is between the two buses' % len(p.words))
 
     # What the stub needs ----------------------------------------------------
@@ -153,7 +153,7 @@ class Bus(Board):
         if not p:
             return
         self.changed = p
-        self.write(host.engine_addr(ENGINE, host.CONTROL), [host.CTRL_STICKY_CLEAR])
+        self.write(host.engine_addr(self.engine, host.CONTROL), [host.CTRL_STICKY_CLEAR])
         self.write(host.global_addr(host.G_FLAGS_SET), [wirebreak.RESUME_FLAG])
         if p.shown:
             log('%s: held for %.1f ms of bus time, %s' % (
@@ -179,8 +179,8 @@ class Bus(Board):
 
     def drain(self):
         """Move the trace of the bytes that passed into the history."""
-        while level := self.read(host.engine_addr(ENGINE, host.FIFO_STATUS))[0] >> 2 & 3:
-            self.words += self.read(host.engine_addr(ENGINE, host.RX_FIFO), level)
+        while level := self.read(host.engine_addr(self.engine, host.FIFO_STATUS))[0] >> 2 & 3:
+            self.words += self.read(host.engine_addr(self.engine, host.RX_FIFO), level)
         while len(self.words) >= 2:
             device, read, pointer, index, value, position = wirebreak.full_event(*self.words[:2])
             del self.words[:2]
@@ -194,7 +194,7 @@ class Bus(Board):
     def check(self):
         if self.irq and not self.pending:
             self.drain()                # everything before this byte
-            if self.read(host.global_addr(host.G_IRQ_STATUS))[0] >> 8 + ENGINE & 1:
+            if self.read(host.global_addr(host.G_IRQ_STATUS))[0] >> 8 + self.engine & 1:
                 self.words.clear()      # cannot happen while the trace blocks
                 self.history.lost_since(self.sure)
             self.sure = self.history.end

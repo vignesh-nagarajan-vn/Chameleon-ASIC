@@ -16,9 +16,9 @@ def log(text):
 
 
 class Board:
-    def __init__(self, harness, wave):
+    def __init__(self, harness, wave, *arguments):
         # In a session of its own, so that Ctrl-C reaches GDB only (play.py)
-        self.sim = subprocess.Popen([harness, wave], stdin=subprocess.PIPE,
+        self.sim = subprocess.Popen([harness, wave, *arguments], stdin=subprocess.PIPE,
                                     stdout=subprocess.PIPE, text=True, start_new_session=True)
         self.clock = self.irq = self.busy = 0
         assert self.read(host.global_addr(host.G_ID)) == [host.ID]
