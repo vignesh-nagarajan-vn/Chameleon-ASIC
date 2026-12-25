@@ -10,7 +10,7 @@ import pytest
 ROOT = os.path.join(os.path.dirname(os.path.abspath(__file__)), '..', '..')
 sys.path.insert(0, os.path.join(ROOT, 'demos', 'wire-to-code'))
 import debugger  # noqa: E402
-from test_reverse import A, Bus, byte  # noqa: E402
+from test_reverse import A, B, Bus, byte  # noqa: E402
 
 LIMIT = 'c0500020'
 STACK, DATA = 0x3F80, 0x240
@@ -188,6 +188,8 @@ def test_the_past_has_its_own_registers_and_memory():
         await gdb.ask('Z3,%s,1' % LIMIT)
         gdb.tell('c')
         for pc, value in ((0x200, 80), (0x300, 21)):            # two writes, only recorded
+            await gdb.arrive(byte(B, 7, read=True))             # not a write: passes
+            assert not gdb.bus.pending
             gdb.cpu.pc, gdb.cpu.memory[DATA], gdb.cpu.memory[STACK] = pc, value, value + 1
             await gdb.arrive(byte(A, value))
             await asyncio.sleep(.1)
@@ -206,6 +208,10 @@ def test_the_past_has_its_own_registers_and_memory():
         assert await gdb.ask('m1000,4') == 'E01'                # never recorded
         assert await gdb.ask('m100,4') == '00000000'            # code, which does not change
         assert (await gdb.ask('M240,1:00')).startswith('E.')
+        assert await gdb.ask('bs') == 'T05'                     # a read, not recorded
+        assert await gdb.ask('p20') == '000048c0' and await gdb.ask('p2') == 'xxxxxxxx'
+        assert await gdb.ask('m240,1') == 'E01'
+        assert await gdb.ask('bc') == 'T05watch:%s;' % LIMIT
         assert (await gdb.ask('P20=00000000')).startswith('E.')
         assert gdb.bus.pending                                  # and the live byte still waits
     session(run)

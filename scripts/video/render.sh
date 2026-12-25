@@ -1,10 +1,10 @@
 #!/usr/bin/env bash
 # Render the visual assets for the video into demos/video/out/ (ignored by
 # git). Each part can run alone:
-#   scripts/video/render.sh quickstart|h1|h2|h4|h5|playground|readme|pages|die|figures
+#   scripts/video/render.sh quickstart|h1|h2|h4|h5|code|playground|readme|pages|die|figures
 # No argument runs them all, one after the other. The demos run for real and
 # are recorded; the terminal clips show their speed-up in the corner.
-# Run h1, h2 and h4 once before, so that the clip does not show the build.
+# Run h1, h2, h4 and code once before, so that the clip does not show the build.
 # pages films the pages on GitHub, so push first. assemble.py makes the video.
 # die needs GDS=<path to a .gds> and the KLayout Python module.
 set -euo pipefail
@@ -25,6 +25,7 @@ part() {
     h1) record h1 9 'Linux enumerates the chip as a USB keyboard' bash demos/usb/qemu/run.sh ;;
     h2) record h2 12 'GDB debugs a RISC-V core through the chip' bash demos/jtag-gdb/run.sh ;;
     h4) record h4 8 'Linux pings the chip over 10BASE-T' bash demos/ping/run.sh ;;
+    code) record code 12 'From a byte on the wire to the line of C' bash demos/wire-to-code/run.sh session ;;
     h5)
       python3 scripts/video/split.py "$out/h5.json"
       node scripts/video/split.cjs "$out/h5.json" "$out/h5.webm"
@@ -52,7 +53,7 @@ scale=1100:-1:flags=lanczos,split[a][b];[a]palettegen=max_colors=32[p];[b][p]pal
   esac
 }
 
-for p in "${@:-quickstart h1 h2 h4 h5 playground readme pages die figures}"; do
+for p in "${@:-quickstart h1 h2 h4 h5 code playground readme pages die figures}"; do
   for q in $p; do part "$q"; done
 done
 ls -l "$out"

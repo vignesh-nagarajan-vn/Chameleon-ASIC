@@ -1,0 +1,35 @@
+<svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" viewBox="0 0 800 392" font-family="Arial, sans-serif" fill="#172d46">
+<title>From a byte on the wire to the line of C</title><rect width="800" height="392" fill="white"/>
+<text x="24" y="34" text-anchor="start" fill="#172d46" font-size="22" font-weight="bold">From a byte on the wire to the line of C</text>
+<text x="24" y="58" text-anchor="start" fill="#46596d" font-size="15" font-weight="normal">Recorded in demos/wire-to-code   ·   RTL in simulation   ·   one chip on the bus and on the debug port</text>
+<rect x="470" y="78" width="306" height="104" fill="#fbeee4"/>
+<text x="24" y="108" text-anchor="start" fill="#255aa1" font-size="15" font-weight="bold">Clock, program side</text>
+<path d="M176 114H204.2V92H206.9V114H210.1V92H212.8V114H215.8V92H218.6V114H221.6V92H224.4V114H227.3V92H230.1V114H233.1V92H235.8V114H238.8V92H241.6V114H244.6V92H247.3V114H250.3V92H253.1V114H305.1V92H307.8V114H310.8V92H316.2V114H319.3V92H322.1V114H325.1V92H327.8V114H330.8V92H333.6V114H336.6V92H339.3V114H342.3V92H345.1V114H348.1V92H350.8V114H353.8V92H356.6V114H359.6V92H362.4V114H422.4V92H425.1V114H776" stroke="#172d46" stroke-width="1.2" fill="none"/>
+<text x="24" y="160" text-anchor="start" fill="#007666" font-size="15" font-weight="bold">Clock, EEPROM side</text>
+<path d="M176 166H178.0V144H180.8V166H183.6V144H186.5V166H189.3V144H192.1V166H194.9V144H197.7V166H200.5V144H203.3V166H256.8V144H259.6V166H262.4V144H265.2V166H268.1V144H270.9V166H273.7V144H276.5V166H279.3V144H282.1V166H284.9V144H287.7V166H290.5V144H293.3V166H296.1V144H299.0V166H301.8V144H304.6V166H365.4V144H370.9V166H374.0V144H376.8V166H379.6V144H382.5V166H385.3V144H388.1V166H390.9V144H393.7V166H396.5V144H399.3V166H402.1V144H404.9V166H407.7V144H410.5V166H413.4V144H416.2V166H419.0V144H421.8V166H428.1V144H430.9V166H433.7V144H436.5V166H439.3V144H442.1V166H444.8V144H447.7V166H450.4V144H453.2V166H456.0V144H458.8V166H461.6V144H464.4V166H467.2V144H470.0V166H776" stroke="#172d46" stroke-width="1.2" fill="none"/>
+<text x="623.0" y="102" text-anchor="middle" fill="#a04b11" font-size="14" font-weight="bold">The chip holds both clocks low for 342 ms.</text>
+<text x="623.0" y="134" text-anchor="middle" fill="#a04b11" font-size="14" font-weight="normal">Meanwhile it halts the processor over JTAG</text>
+<text x="623.0" y="154" text-anchor="middle" fill="#a04b11" font-size="14" font-weight="normal">and reads its registers and its stack.</text>
+<text x="412" y="222" text-anchor="start" fill="#255aa1" font-size="15" font-weight="bold">Now, byte 9: who reads the wrong limit?</text>
+<rect x="412" y="232" width="364" height="112" fill="#eef3f8"/>
+<text x="426" y="256" text-anchor="start" fill="#172d46" font-size="15" font-weight="normal">main</text>
+<text x="762" y="256" text-anchor="end" fill="#46596d" font-size="15" font-weight="normal">thermostat.c:48</text>
+<text x="442" y="281" text-anchor="start" fill="#a04b11" font-size="15" font-weight="bold">update_alarm</text>
+<text x="762" y="281" text-anchor="end" fill="#a04b11" font-size="15" font-weight="bold">thermostat.c:37</text>
+<text x="458" y="306" text-anchor="start" fill="#172d46" font-size="15" font-weight="normal">i2c_read_register</text>
+<text x="762" y="306" text-anchor="end" fill="#46596d" font-size="15" font-weight="normal">i2c.c:107</text>
+<text x="474" y="331" text-anchor="start" fill="#172d46" font-size="15" font-weight="normal">receive</text>
+<text x="762" y="331" text-anchor="end" fill="#46596d" font-size="15" font-weight="normal">i2c.c:76</text>
+<text x="24" y="222" text-anchor="start" fill="#007666" font-size="15" font-weight="bold">The past, byte 7: who wrote it?</text>
+<rect x="24" y="232" width="364" height="112" fill="#eef3f8"/>
+<text x="38" y="256" text-anchor="start" fill="#172d46" font-size="15" font-weight="normal">main</text>
+<text x="374" y="256" text-anchor="end" fill="#46596d" font-size="15" font-weight="normal">thermostat.c:46</text>
+<text x="54" y="281" text-anchor="start" fill="#a04b11" font-size="15" font-weight="bold">log_reading</text>
+<text x="374" y="281" text-anchor="end" fill="#a04b11" font-size="15" font-weight="bold">thermostat.c:30</text>
+<text x="70" y="306" text-anchor="start" fill="#172d46" font-size="15" font-weight="normal">i2c_write_register</text>
+<text x="374" y="306" text-anchor="end" fill="#46596d" font-size="15" font-weight="normal">i2c.c:95</text>
+<text x="86" y="331" text-anchor="start" fill="#172d46" font-size="15" font-weight="normal">send</text>
+<text x="374" y="331" text-anchor="end" fill="#46596d" font-size="15" font-weight="normal">i2c.c:69</text>
+<path d="M406 288H394M400 282L394 288L400 294" stroke="#172d46" stroke-width="1.6" fill="none"/>
+<text x="24" y="372" text-anchor="start" fill="#46596d" font-size="13" font-weight="normal">The program waits for the clock, so it cannot leave the call that moves the byte. GDB gets to the past with reverse-continue.</text>
+</svg>

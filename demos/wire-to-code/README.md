@@ -9,6 +9,8 @@ bash demos/wire-to-code/run.sh          # four scenes, judged
 bash demos/wire-to-code/run.sh play     # a GDB prompt of your own
 ```
 
+![The held clock, and the two call stacks behind the byte](../../docs/images/wire-to-code.svg)
+
 ## The Bug
 
 [thermostat.c](fw/thermostat.c) runs on a small RISC-V microcontroller. It stores a limit of 80 degrees in an EEPROM, logs a few readings of a sensor in the same EEPROM, and then keeps the alarm at the limit. After a while the limit is 21.
@@ -97,7 +99,7 @@ The first stop is a byte on the wire that waits. The second is in the past: `rev
 | `fixed` | A control: the repaired program. The watchpoint must not stop it, and the limit stays 80 |
 | `letgo` | A control: the same halt, but the chip lets the byte go first. The call stack then shows a later transfer. So it is the held wire that makes the answer right |
 
-On 2026-12-25 all 16 checks passed. A recorded byte held the bus for 42 ms of chip time, most of it for reading the registers and the stack over JTAG. A byte itself takes 0.1 ms. The four scenes took 3 minutes side by side on a laptop.
+On 2026-12-25 all 16 checks passed. A recorded byte held the bus for 42 ms of chip time, most of it for reading the registers and the stack over JTAG. A byte itself takes 0.1 ms. The four scenes took 96 s side by side on GitHub's machine ([run](https://github.com/vignesh-nagarajan-vn/Chameleon-ASIC/actions/runs/51826927619)) and 3 minutes on a laptop.
 
 ## Limits
 
@@ -105,6 +107,7 @@ On 2026-12-25 all 16 checks passed. A recorded byte held the bus for 42 ms of ch
 - It works because this program drives the two pins itself and waits for the clock line. A processor with an I2C block, an interrupt or DMA has moved on by the time the byte is on the wire. There the call stack shows what runs meanwhile.
 - The halt is slow. While it lasts, the rest of the program does not run and the bus waits. A program with a deadline would miss it.
 - GDB can watch three bus addresses at a time.
+- `reverse-stepi` also stops at bytes that the program read. They are not recorded with `record writes`, so GDB has only the address on the wire there. `record all` keeps them too, and is slower.
 - Memory of the past is what was recorded: `.data`, `.bss` and the stack in use. GDB gets an error for anything else, not today's value.
 - After a stop on the bus, `continue` lets the byte go. `stepi` does too, and then moves the processor by one instruction.
 

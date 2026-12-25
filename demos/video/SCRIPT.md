@@ -11,7 +11,7 @@ scripts/video/render.sh quickstart playground pages figures
 ```
 
 ```bash
-scripts/video/render.sh h1 h2 h4 h5
+scripts/video/render.sh h1 h2 h4 h5 code
 ```
 
 ```bash
@@ -62,13 +62,13 @@ This cuts `demos/video/out/chameleon.mp4` and its captions (`chameleon.srt`). Th
 
 ## 4. No lab, so I built one (1:56 to 2:32)
 
-> I am a first-year student, and I could not pay for a lab bench. There is no board on my desk. So I built the bench from software that I did not write. It has never heard of my chip, so it does not know what I expect. Linux finds a USB keyboard and reads what it types. It is the chip. Linux pings it over Ethernet, and the chip answers by itself. And GDB debugs a RISC-V processor through it. Every clock on that debug cable, more than half a million of them, comes out of Chameleon.
+> I am a first-year student, and I could not pay for a lab bench. There is no board on my desk. So I built the bench from software that I did not write. It has never heard of my chip, so it does not know what I expect. Linux finds a USB keyboard and reads what it types. It is the chip. Linux pings it over Ethernet, and the chip answers by itself. And here the chip sits on two cables of one RISC-V processor: its bus, and its debug port. A wrong byte comes in. The chip holds the bus and stops the processor. Now GDB shows me the line of C that is reading it. I go back, and there is the line that wrote it.
 
 | Shot | Asset | Seconds |
 |---|---|---|
 | Linux log, stop on `RESULT typed 'chameleon typed this'` | `h1.webm` | 13 |
 | Linux pings the chip, stop on `500 received, 0% packet loss` | `h4.webm` | 9 |
-| GDB session, stop on the breakpoint and the backtrace | `h2.webm` | 14 |
+| GDB on the bus and the processor, stop on the second backtrace: `log_reading`, `thermostat.c:30` | `code.webm` | 14 |
 
 ## 5. Agents that check each other (2:32 to 3:12)
 
@@ -115,4 +115,5 @@ The count comes from `docs/prereg.md` section 6 and the faults from `docs/firmwa
 - Not "two Linux machines" over the clip of the page: there the laptop and the server are models. They are Linux in [demos/serial-break](../serial-break/README.md).
 - Not "nothing here is mine": the chip and the wires between the programs are. In sections 1 and 3 the thermometer, the memory chip and the controller that asks them are my models too.
 - Not "typed by hand" over the monitor: a script gives the commands, because that Linux driver waits one second for a held clock.
+- Not "any processor" over the line of C: this program makes the bus itself and waits for the clock. With DMA it would not work. The program with the bug and the memory chip are mine, the processor core is not.
 - Not "the first" or "the only": we have not seen it elsewhere, and that is all we know.

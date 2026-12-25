@@ -23,6 +23,7 @@ JTAG = 0                                    # engine
 
 class Bus(bench.Bus):
     engine, base = 1, 3                     # programs/jtag has the first three words
+    ended = False
 
     def __init__(self, harness, wave, jtag_port, gdb_port):
         super().__init__(harness, wave, jtag_port)
@@ -36,8 +37,12 @@ class Bus(bench.Bus):
         self.write(host.engine_addr(JTAG, host.CONTROL), [host.CTRL_START])
         log('programs/jtag: %d words, on the JTAG port' % len(jtag.words))
 
+    def end(self):
+        self.ended = True
+
     async def run(self):
-        while True:
+        asyncio.get_running_loop().add_signal_handler(signal.SIGTERM, self.end)     # run.sh is done
+        while not self.ended:
             self.call('i 4000' if self.pending else 'j 4000')
             if not self.pending:
                 self.drain()
@@ -49,12 +54,9 @@ async def main(harness, wave, jtag_port, openocd_port, port):
     bus = Bus(harness, wave, jtag_port, openocd_port)
     await asyncio.start_server(bus.stub.serve, '127.0.0.1', int(port))
     log('ready: JTAG for OpenOCD on port %s, GDB on port %s' % (jtag_port, port))
-    try:
-        await bus.run()
-    finally:
-        log('JTAG clocks: ' + bus.call('c'))
+    await bus.run()
+    log('JTAG clocks: ' + bus.call('c'))
 
 
 if __name__ == '__main__':
-    signal.signal(signal.SIGTERM, lambda *_: sys.exit())    # run.sh is done
     asyncio.run(main(*sys.argv[1:]))

@@ -336,7 +336,11 @@ class Debugger(Stub):
         if p[0] in 'GP':
             return PAST
         shot = self.snapshots.get(self.at[0])
-        registers = shot.registers if shot else 'x' * 33 * 8
+        if shot:
+            registers = shot.registers
+        else:                               # GDB needs a place. The wire has one
+            place = WINDOW + (self.here().address or 0)
+            registers = 'x' * 32 * 8 + place.to_bytes(4, 'little').hex()
         if p[0] == 'g':
             return registers
         n = int(p[1:], 16)

@@ -53,7 +53,11 @@ scene() {   # NAME PORT
   local run=("$GDB" -nx -q -ex "directory $HERE/fw" -ex 'set architecture riscv:rv32'
     -ex 'set tcp connect-timeout 30' -ex "target extended-remote 127.0.0.1:$(($2 + 2))"
     "${arguments[@]}" "$B/$program.elf")
-  if [ "$1" = play ]; then "${run[@]}"; else timeout "${LIMIT:-600}" "${run[@]}" > "$out/gdb.txt" 2>&1; fi
+  case "$SCENES" in
+    play) "${run[@]}" ;;
+    "$1") timeout "${LIMIT:-600}" "${run[@]}" 2>&1 | tee "$out/gdb.txt" ;;     # alone: watch it live
+    *) timeout "${LIMIT:-600}" "${run[@]}" > "$out/gdb.txt" 2>&1 ;;
+  esac
 }
 
 began=$SECONDS port=$PORT jobs=()
@@ -70,7 +74,7 @@ for name in $SCENES; do
   port=$((port + 3))
 done
 for job in "${jobs[@]}"; do wait "$job" || true; done
-for name in $SCENES; do
+[ ${#jobs[@]} = 1 ] || for name in $SCENES; do
   echo; echo "== $name"
   grep -v '^$' "$B/$name/gdb.txt" || true
 done

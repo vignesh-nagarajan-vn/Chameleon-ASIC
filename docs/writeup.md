@@ -97,26 +97,17 @@ The controller and the EEPROM are my models again. The bytes before that write a
 GDB now knows the byte. The next question is which line of the program sent it, and the wire cannot say. But a chip with four engines can do two things at once. In this run one engine sits in the I2C bus of a small RISC-V microcontroller, and another drives the JTAG port of the same microcontroller. Its program makes the bus with two pins and a loop. While the chip holds the clock line, that loop waits. So the processor is still inside the call that moves the byte, however long it takes to halt it:
 
 ```text
-(gdb) rwatch *(unsigned char *) 0xc0500020 if *(unsigned char *) 0xc0500020 != 80
+(gdb) rwatch *(char *) 0xc0500020 if *(char *) 0xc0500020 != 80
 (gdb) continue
-Value = 21 '\025'
 (gdb) backtrace
-#3  i2c_read_register (device=80 'P', reg=32 ' ') at i2c.c:107
-#4  update_alarm () at thermostat.c:37
-#5  main () at thermostat.c:48
-(gdb) watch *(unsigned char *) 0xc0500020
+(gdb) watch *(char *) 0xc0500020
 (gdb) reverse-continue
-Old value = 21 '\025'
-New value = 80 'P'
 (gdb) backtrace
-#3  i2c_write_register (device=80 'P', reg=32 ' ', value=21 '\025') at i2c.c:95
-#4  log_reading () at thermostat.c:30
-#5  main () at thermostat.c:46
 ```
 
-(The inner frames and the addresses are left out here.)
+![The chip holds the clock of both sides low for 342 ms. Below it the two call stacks that GDB shows: now, update_alarm at thermostat.c line 37 reads the wrong limit; in the past, log_reading at line 30 wrote it](images/wire-to-code.svg)
 
-The first stack is the live one: the program is about to read a limit of 21. The second is from the past. The chip had stopped at every byte the program wrote, just long enough to copy its registers and its stack over JTAG. The log has room for two entries, and this is the third.
+The program is about to read a limit of 21, and it should be 80. The other stack is from the past. The chip had stopped at every byte the program wrote, just long enough to copy its registers and its stack over JTAG. The log has room for two entries, and this is the third.
 
 As a control I let the chip release the byte before the halt. The call stack then names a later transfer. The processor core, GDB and OpenOCD are not mine. The program with the bug and the devices are ([demos/wire-to-code](../demos/wire-to-code/README.md)). It works because this program waits for the clock line. With an I2C block and DMA the processor would be elsewhere.
 
