@@ -306,12 +306,13 @@ def places(baud):
 
 
 def main():
-    rates = (468_750, 460_800) + (115_200,) * ('--long' in sys.argv)
-    jobs = [(clock, baud, slow) for baud in rates for slow in (True, False)]
-    jobs += [(jitter, baud, ppm) for baud in rates for ppm in (0, 20_000)]
-    jobs += [(places, baud) for baud in rates]
-    jobs += [(noise,)]
-    good = run_all(jobs)
+    def at(baud, *more):
+        return [(clock, baud, True), (clock, baud, False), (places, baud), *more]
+    good = run_all([job for baud in (468_750, 460_800)
+                    for job in at(baud, (jitter, baud, 0), (jitter, baud, 20_000))] + [(noise,)])
+    if '--long' in sys.argv:
+        # Gigabytes each, so one at a time. Moving edges at this rate do not fit into 15 GB.
+        good &= run_all(at(115_200), 1)
     print('by hand, the same formula at other rates (bits longer, bits shorter): '
           + ', '.join('%d baud %.2f%%, %.2f%%' % ((b,) + tuple(d // 100 / 100 for d in limits(SerialRx(b)))) for b in RATES))
     if not good:

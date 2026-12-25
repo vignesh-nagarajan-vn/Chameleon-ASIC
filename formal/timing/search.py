@@ -196,11 +196,13 @@ def lengths(bit, slow, fast):
             -(-num * GRID * (1_000_000 + slow) // (den * 1_000_000)))
 
 
-def run_all(jobs):
-    """Run (function, arguments...) on all cores. Each returns (good, text)."""
-    with ProcessPoolExecutor() as pool:
+def run_all(jobs, workers=None):
+    """Run (function, arguments...) on all cores, or on `workers` of them when a search
+    needs much memory. Each returns (good, text)."""
+    with ProcessPoolExecutor(workers, max_tasks_per_child=None if workers is None else 1) as pool:
         good = True
-        for ok, text in [f.result() for f in [pool.submit(*job) for job in jobs]]:
-            print(text)
+        for future in [pool.submit(*job) for job in jobs]:
+            ok, text = future.result()
+            print(text, flush=True)
             good &= ok
     return good
