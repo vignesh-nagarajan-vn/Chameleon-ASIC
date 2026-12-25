@@ -13,6 +13,10 @@ adds the start sequences of frame and byte, the 11-bit header CRC and the 24-bit
 CRC, and checks them on the way back. The receiver starts at the end of the transmission
 start sequence.
 
+The receive lane has `IDLE_BITS` 0, so every edge sets its bit clock. With 6 clocks per bit the
+edge window of the DPLL is one clock (docs/architecture.md, DPLL), and a partner that is 0.5 %
+fast fell out of it. Now 1 % fast and 1 % slow both work.
+
 Source: ISO 17458-2 and FlexRay Protocol Specification 3.0.1, known from general use. Not
 opened in this session.
 

@@ -58,7 +58,8 @@ def check(samples, want, channel='A'):
 
 
 async def lane(b, number_, sync):
-    for offset, word in ((host.L_DIV, 6 << 8), (host.L_CTRL, host.lane_ctrl(idle_bits=11)),
+    # IDLE_BITS 0: every edge sets the bit clock. The edge window is one clock at 6 per bit.
+    for offset, word in ((host.L_DIV, 6 << 8), (host.L_CTRL, host.lane_ctrl(idle_bits=0)),
                          (host.L_SYNC, sync)):
         await b.spi.write(host.lane_addr(number_, offset), [word])
 
