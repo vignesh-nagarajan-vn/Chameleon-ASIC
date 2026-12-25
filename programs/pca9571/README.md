@@ -10,7 +10,9 @@ Public draw #61, group (b), I2C. No new program words.
 As the expander the chip acknowledges, takes each written byte and answers a read with the
 last one. The host software keeps the byte.
 
-Source: NXP PCA9571 data sheet, known from general use. Not opened in this session.
+Source: [NXP PCA9571 data sheet](https://datasheet.chipsmall.com/PCA9571GUX/580493.pdf),
+sections 7 and 8. Opened and compared on 2026-12-25. The program and the test agree with
+it.
 
 Limits: the eight outputs are not on pins of our chip in the test. They could be, with one
 more engine or host writes. Output changes would lag the bus by the time of the host.

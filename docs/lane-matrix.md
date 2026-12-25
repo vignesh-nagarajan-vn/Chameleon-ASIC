@@ -6,7 +6,7 @@ Each row is one program in [programs/](../programs/). The instructions come from
 assembled words. The register values come from the host writes of its chip tests.
 An empty row is a program that uses no lane: the engine does all the work.
 
-22 of 155 programs use a lane.
+22 of 156 programs use a lane.
 
 ![Lane features used by each program that has a lane](images/lane-matrix.svg)
 
@@ -18,6 +18,7 @@ An empty row is a program that uses no lane: the engine does all the work.
 | [ac97](../programs/ac97/) | `ac97_controller` |  |  |  |  |  |  |  |  |  |  |  |  |
 | [ad5626](../programs/ad5626/) | `ad5626_dac` |  |  |  |  |  |  |  |  |  |  |  |  |
 | [ad79x0](../programs/ad79x0/) | `ad79x0_adc` |  |  |  |  |  |  |  |  |  |  |  |  |
+| [ade77xx](../programs/ade77xx/) | `ade77xx_spi` |  |  |  |  |  |  |  |  |  |  |  |  |
 | [adns5020](../programs/adns5020/) | `spi_3wire` |  |  |  |  |  |  |  |  |  |  |  |  |
 | [am230x](../programs/am230x/) | `am230x_host` |  |  |  |  |  |  |  |  |  |  |  |  |
 | [am230x](../programs/am230x/) | `am230x_sensor` |  |  |  |  |  |  |  |  |  |  |  |  |

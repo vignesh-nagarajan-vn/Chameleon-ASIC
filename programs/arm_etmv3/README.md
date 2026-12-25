@@ -11,8 +11,10 @@ The host builds the packets: A-sync, I-sync, both P-header formats, branches of 
 bytes in the alternative encoding, with and without an exception, and exception exit. The
 test follows the program counter through all of them.
 
-Source: ARM Embedded Trace Macrocell architecture specification (IHI 0014), known from
-general use. Not opened in this session.
+Source: [ARM IHI
+0014Q](https://documentation-service.arm.com/static/5f90158b4966cd7c95fd5b5e), 7.3,
+7.10, tables 7-2, 7-9 and 7-11. Opened and compared on 2026-12-25. The program and the
+test agree with it.
 
 Limits: 250 kbaud, because host software feeds every byte. No data trace, no cycle counts
 and only Thumb state.

@@ -12,7 +12,10 @@ A half cell is 177 ns, less than 3 engine ticks, so a lane keeps the clock. The 
 makes the half cells (biphase mark and preambles) and turns them back into bits. The
 receiver finds a block by its preamble B with the lane's sync matcher.
 
-Source: IEC 60958-1, not open. Known from general use.
+Source: [EBU Tech 3250](https://tech.ebu.ch/docs/tech/tech3250.pdf), 2.2 to 2.4. Opened
+and compared on 2026-12-25. Could not be opened: IEC 60958-1 (not free). Preambles,
+coding and parity agree with it. Its limit for jitter of a sender is 0.025 UI. Our edges
+are up to 20 ns off, more than that. A receiver has to accept 0.25 UI.
 
 Limits: the sound is a block in memory, not a stream. A stereo frame needs 4 words of
 half cells every 22.7 us, and the host SPI brings about one word in 12 us. So a stream

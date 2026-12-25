@@ -12,7 +12,9 @@ The chip reads both temperatures right, the PEC agrees, and the sigrok I2C decod
 the same bytes. The test `chip_mlx90614_decoder_fault` turns only the direction in the
 list of bus events: then the drawn decoder prints the right temperatures.
 
-Source: SMBus 2.0, section 5.5.5 (read word), and the Melexis MLX90614 data sheet, known
-from general use. Not opened in this session.
+Source: [Melexis MLX90614 data
+sheet](https://www.sparkfun.com/datasheets/Sensors/Temperature/SEN-09570-datasheet-3901090614M005.pdf),
+SMBus protocol. Opened and compared on 2026-12-25. The read word agrees with it and with
+[SMBus 2.0](http://smbus.org/specs/smbus20.pdf), section 5.5.5. The decoder does not.
 
 Limits: controller role only. The pulse-width output of the part is not used.

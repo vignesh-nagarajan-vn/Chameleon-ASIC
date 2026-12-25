@@ -6,7 +6,9 @@ Public draw #60, group (b), on SPI mode 0. No new program words, the host is
 The test writes and reads the ten configuration bytes and the address, sends a payload,
 changes the channel with the short command and reads a received payload.
 
-Source: Nordic nRF905 data sheet, known from general use. Not opened in this session.
+Source: [Nordic nRF905 data sheet
+1.1](https://www.sparkfun.com/datasheets/IC/nRF905_rev1_1.pdf), tables 8 and 9, figures
+7 and 8. Opened and compared on 2026-12-25. The program and the test agree with it.
 
 Limits: host role only, 1.5 MHz. The pins PWR_UP, TRX_CE, TX_EN, CD, AM and DR are not in
 the test. There is no radio.

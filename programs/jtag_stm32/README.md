@@ -8,8 +8,11 @@ ones to put the boundary scan TAP in BYPASS. Each 35-bit access carries one more
 for it. The test reads IDCODE, powers up the debug port, writes two words to the SRAM
 of a model and reads them back, at 2.5 MHz.
 
-Sources: ARM IHI 0031 (ADIv5) for DPACC, APACC and the registers, and ST RM0008
-section 31.6 for the chain. Both known from general use, not opened in this session.
+Source: [ARM IHI
+0031G](https://documentation-service.arm.com/static/622222b2e6f58973271ebc21), B2.2, B3
+and C2. Opened and compared on 2026-12-25. The registers agree with it, and the chain
+agrees with [ST RM0008](https://www.st.com/resource/en/reference_manual/cd00171190.pdf),
+section 31.5.
 
 Limits: debugger role only. The chip as the STM32 side was not built. ABORT and WAIT
 answers are not tested.

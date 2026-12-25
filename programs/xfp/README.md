@@ -10,8 +10,12 @@ Public draw #66, group (b), I2C at address 0x50. No new program words.
 As the module the chip answers without its host: identity, alarm limits, readings, and
 serial number table 01.
 
-Source: XFP specification INF-8077i, chapter 5, known from general use. Not opened in this
-session.
+Source: [INF-8077i 4.5](https://members.snia.org/document/dl/26514), chapter 5, tables
+32, 35, 41, 42 and 46 to 53. Opened and compared on 2026-12-25. The program and the test
+agree with it.
+
+sigrok prints the bias current ten times too small: 0.2 uA per step, section 5.6 has 2 uA.
+The test expects what sigrok prints.
 
 Limits: one table only, a write to byte 127 does not change it. At 830 kHz
 the module answers a read too late for a controller that samples as SCL rises, so the

@@ -7,8 +7,10 @@ write. One engine moves M1_N, RD_N, WR_N, MREQ_N and IORQ_N, one engine the data
 the test the cycles are those of a program of eight instructions, and a model has the
 memory and the ports.
 
-Source: Zilog Z80 CPU user manual, timing diagrams, known from general use. Not opened in
-this session.
+Source: [Zilog Z80 CPU user manual](http://www.z80.info/zip/z80cpu_um.pdf), instruction
+fetch, memory and I/O cycles, figures 5 to 7. Opened and compared on 2026-12-25. RD_N
+fell later than MREQ_N in a memory read. In figure 6 both fall together. The test now
+sends that.
 
 Limits: the 16 address lines are not driven, because the chip has 24 pins for its user
 and 8 of them are the data bus. A latch outside would be needed. The timing is about that

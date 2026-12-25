@@ -7,7 +7,11 @@ converter off, and the next frame wakes it up. `spi_stream` makes a pause betwee
 and releases CS late. The decoder does not accept that as a complete conversion, so this
 program sends all clocks in one run.
 
-Source: AD7910/AD7920 data sheet, known from general use. Not opened in this session.
+Source: [AD7910/AD7920 data sheet, revision
+B](https://www.ele.uva.es/~lourdes/docencia/Sensores/Tema2/ADC/SpecsAD7910.pdf), timing
+specifications, modes of operation, serial interface. Opened and compared on 2026-12-25.
+SCLK was high for a third of its period. The data sheet asks for 0.4 (t6). The program
+now makes a half.
 
-Limits: 2.5 MHz in the test, the data sheet allows 20 MHz. SCLK rests low, in the data
+Limits: 1.9 MHz in the test, the data sheet allows 5 MHz. SCLK rests low, in the data
 sheet it rests high. Host role only.

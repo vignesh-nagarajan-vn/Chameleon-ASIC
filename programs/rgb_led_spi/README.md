@@ -11,8 +11,10 @@ Three bytes per LED, red first, highest bit first, data valid at the rising cloc
 A driver keeps the first three bytes and passes the rest on. A pause of 500 us shows
 the colors and starts the next frame.
 
-Source: the Worldsemi WS2801 data sheet, known from general use. Not opened in this
-session.
+Source: [Worldsemi WS2801 data
+sheet](https://cdn-shop.adafruit.com/datasheets/WS2801.pdf), gray scale data word format
+and timing, figure 10. Opened and compared on 2026-12-25. The program and the test agree
+with it.
 
 Limits: the LED role follows clocks up to about 1 MHz. It gives the color to the host.
 PWM of the LED pins is not part of it.

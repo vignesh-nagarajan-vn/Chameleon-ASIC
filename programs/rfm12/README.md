@@ -7,7 +7,10 @@ The host words are the commands: configuration, power, frequency, data rate, rec
 data filter, FIFO, AFC, transmitter, PLL, transmit register, wake-up timer, FIFO read
 and status read.
 
-Source: HopeRF RFM12B data sheet, known from general use. Not opened in this session.
+Source: [HopeRF RF12B programming
+guide](https://www.argentdata.com/files/RF12B_code.pdf), commands 1 to 18. Opened and
+compared on 2026-12-25. The commands agree with it. The deviation is 15 kHz x (M + 1),
+so 90 kHz for 0x9850. The decoder prints 75 kHz, and the test leaves that line out.
 
 Limits: controller role only, no radio. Two commands are not in the decoder test, because
 the decoder stops there with a Python error: the frequency setting (0xA, it reads a third

@@ -1,7 +1,7 @@
 {
  "amulet_ascii": {
   "roles": "host processor, display",
-  "source": "not open"
+  "source": "[Amulet user's guide](https://www.amulettechnologies.com/wp-content/uploads/2021/10/Users_Guide.pdf), ASCII Protocol"
  },
  "eeprom24xx": {
   "roles": "memory, controller",
@@ -9,11 +9,11 @@
  },
  "stepper_motor": {
   "roles": "controller, driver side",
-  "source": "TI DRV8825 data sheet (open), Allegro A4988 (not opened)"
+  "source": "[Allegro A4988 data sheet](https://www.pololu.com/file/0J450/A4988.pdf), timing requirements, figure 1"
  },
  "onewire_network": {
   "roles": "controller, device",
-  "source": "Maxim application notes 126 and 187, not opened"
+  "source": "[Maxim application note 126](https://rose-hulman.edu/class/ee/hoover/ece331/old%20stuff/LCD%20and%201-Wire%20Temp%20Sensor%20Data/1-wire%20Temp%20Sensor/app126.pdf), table 2 (slots). Could not be opened: application note 187 (the copies that answered are behind a bot check, analog.com resets automated requests)"
  },
  "seven_segment": {
   "roles": "display driver, reader",
@@ -21,11 +21,11 @@
  },
  "maple_bus": {
   "roles": "controller, peripheral",
-  "source": "public notes by M. Comstedt, not opened"
+  "source": "[Notes on the Maple bus by M. Comstedt](http://mc.pp.se/dc/maplewire.html), start and end sequence"
  },
  "mcs48": {
   "roles": "program memory, CPU",
-  "source": "Intel MCS-48 user's manual, not opened"
+  "source": "[Intel MCS-48 user's manual 9800270D](https://ftp.mirrorservice.org/sites/www.bitsavers.org/components/intel/8048/9800270D_MCS-48_Family_Users_Manual_Jul78.pdf), A.C. characteristics of the 8048 and 8035-8"
  },
  "parallel": {
   "roles": "sender, receiver",
@@ -33,51 +33,51 @@
  },
  "jtag_stm32": {
   "roles": "debugger",
-  "source": "ARM IHI 0031 and ST RM0008, not opened"
+  "source": "[ARM IHI 0031G](https://documentation-service.arm.com/static/622222b2e6f58973271ebc21), B2.2, B3 and C2"
  },
  "pan1321": {
   "roles": "host, module",
-  "source": "PAN1321 AT command manual, not opened"
+  "source": "Could not be opened: PAN1321 AT command manual (the only copy found is behind a bot check)"
  },
  "ds28ea00": {
   "roles": "controller, thermometer",
-  "source": "Maxim DS28EA00 data sheet, not opened"
+  "source": "[Maxim DS28EA00 data sheet](https://www.farnell.com/datasheets/2079266.pdf), memory map, Read Scratchpad, chain function"
  },
  "rgb_led_spi": {
   "roles": "controller, LED driver",
-  "source": "Worldsemi WS2801 data sheet, not opened"
+  "source": "[Worldsemi WS2801 data sheet](https://cdn-shop.adafruit.com/datasheets/WS2801.pdf), gray scale data word format and timing, figure 10"
  },
  "spiflash": {
   "roles": "controller, flash",
-  "source": "Winbond W25Q80DV data sheet, not opened"
+  "source": "[Winbond W25Q80DV data sheet, revision H](https://www.winbond.com/resource-files/w25q80dv%20dl_revh_10022015.pdf), sections 7.1 and 8.2"
  },
  "enc28j60": {
   "roles": "host",
-  "source": "Microchip DS39662, not opened"
+  "source": "[Microchip DS39662E](https://ww1.microchip.com/downloads/en/DeviceDoc/39662e.pdf), section 4 and the SPI timing table"
  },
  "avr_isp": {
   "roles": "programmer",
-  "source": "Atmel ATmega168 data sheet, not opened"
+  "source": "[Atmel ATmega48/88/168 data sheet 2545](https://ww1.microchip.com/downloads/en/DeviceDoc/Atmel-2545-8-bit-AVR-Microcontroller-ATmega48-88-168_Datasheet.pdf), section 32.8, table 32-18"
  },
  "miller": {
   "roles": "reader, card",
-  "source": "ISO/IEC 14443-2, not open"
+  "source": "[ECMA-340, 2nd edition](https://www.ecma-international.org/wp-content/uploads/ECMA-340_2nd_edition_december_2004.pdf), 9.2.1 with table 2, 11.2.1.5. Could not be opened: ISO/IEC 14443-2 (not free)"
  },
  "lfast": {
   "roles": "sender, receiver",
-  "source": "NXP and Infineon manuals (LFAST, HSCT), not opened"
+  "source": "[Infineon TC3xx user's manual, part 2](https://www.infineon.com/assets/row/public/documents/10/44/infineon-aurix-tc3xx-part2-usermanual-en.pdf), 35.7 (HSCT), tables 316 to 318"
  },
  "x2444m": {
   "roles": "controller",
-  "source": "Xicor X2444 data sheet, not opened"
+  "source": "[Xicor data book 1985](https://bitsavers.mirrorservice.org/components/xicor/1985_Xicor_Data_Book.pdf), X2444 and X2444M"
  },
  "hdcp": {
   "roles": "source, sink",
-  "source": "HDCP 1.4 and 2.2 specifications, not opened"
+  "source": "[HDCP 1.4 specification](https://www.digital-cp.com/sites/default/files/specifications/HDCP%20Specification%20Rev1_4_Secure.pdf), section 2.6"
  },
  "sipi": {
   "roles": "both ends",
-  "source": "Infineon TC27x manual (HSSL), not opened"
+  "source": "[Infineon TC3xx user's manual, part 2](https://www.infineon.com/assets/row/public/documents/10/44/infineon-aurix-tc3xx-part2-usermanual-en.pdf), 35.3.1.2, figures 358 to 361, tables 306 and 307"
  },
  "nes_gamepad": {
   "roles": "console, gamepad",
@@ -85,11 +85,11 @@
  },
  "adns5020": {
   "roles": "controller",
-  "source": "Avago ADNS-5020-EN data sheet, not opened"
+  "source": "[Avago ADNS-5020-EN data sheet](https://kontest.ru/ajax/getdoc/?id=1108879), AC specifications, synchronous serial port"
  },
  "cc1101": {
   "roles": "controller",
-  "source": "TI CC1101 data sheet, not opened"
+  "source": "[TI CC1101 data sheet SWRS061](https://www.ti.com/lit/ds/symlink/cc1101.pdf), section 10 and register 0x0D"
  },
  "sbus_futaba": {
   "roles": "sender, receiver",
@@ -101,7 +101,7 @@
  },
  "mlx90614": {
   "roles": "controller",
-  "source": "SMBus 2.0 and Melexis MLX90614 data sheet, not opened",
+  "source": "[Melexis MLX90614 data sheet](https://www.sparkfun.com/datasheets/Sensors/Temperature/SEN-09570-datasheet-3901090614M005.pdf), SMBus protocol",
   "failed": "The decoder shows nothing for a correct SMBus read word: after the repeated start it waits for the address with the write bit. The second test shows it."
  },
  "ook_oregon": {
@@ -110,68 +110,68 @@
  },
  "mxc6225xu": {
   "roles": "controller",
-  "source": "MEMSIC MXC6225XU data sheet, not opened"
+  "source": "[MEMSIC MXC6225XU data sheet](https://hands.com/~lkcl/eoma/kde_tablet/MXC6225XU.pdf), user register summary"
  },
  "rfm12": {
   "roles": "controller",
-  "source": "HopeRF RFM12B data sheet, not opened"
+  "source": "[HopeRF RF12B programming guide](https://www.argentdata.com/files/RF12B_code.pdf), commands 1 to 18"
  },
  "signature": {
   "roles": "analyser, source",
-  "source": "HP Application Note 222, not opened"
+  "source": "[HP Application Note 222-2](https://www.hpmemoryproject.org/an/pdf/an_222.pdf), pages 4, 5, 7 and 15"
  },
  "st25r39xx_spi": {
   "roles": "controller",
-  "source": "ST ST25R3916 data sheet, not opened"
+  "source": "[ST DS12484, revision 8](https://www.st.com/resource/en/datasheet/st25r3916.pdf), section 4.3, tables 11 and 117"
  },
  "spdif": {
   "roles": "sender, receiver",
-  "source": "IEC 60958-1, not open"
+  "source": "[EBU Tech 3250](https://tech.ebu.ch/docs/tech/tech3250.pdf), 2.2 to 2.4. Could not be opened: IEC 60958-1 (not free)"
  },
  "cfp": {
   "roles": "station",
-  "source": "CFP MSA Management Interface Specification, not opened"
+  "source": "[CFP MSA Management Interface Specification 2.6](https://approvednetworks.com/content/msa/CFP_MSA_MIS.pdf), section 2.4 and table 2"
  },
  "arm_tpiu": {
   "roles": "target, probe",
-  "source": "ARM IHI 0029, not opened"
+  "source": "[ARM IHI 0029E](https://documentation-service.arm.com/static/5f900a19f86e16515cdc041e), D4.2"
  },
  "usb_request": {
   "roles": "host",
-  "source": "USB 2.0 specification, not opened"
+  "source": "[USB 2.0 specification](https://www.pjrc.com/teensy/beta/usb20.pdf), 7.1.18.1, 8.3.1 and 9.4"
  },
  "flexray": {
   "roles": "sender, receiver",
-  "source": "FlexRay 3.0.1 and ISO 17458-2, not opened"
+  "source": "[FlexRay Protocol Specification 2.1 A](https://www.plus.ac.at/wp-content/uploads/2021/02/FlexRayCommunicationSystem.pdf), 3.2, 4.2 to 4.5, appendix A. Could not be opened: version 3.0.1 and ISO 17458-2 (not free)"
  },
  "ds243x": {
   "roles": "host",
-  "source": "DS2432 data sheet, not opened"
+  "source": "[Maxim DS2432 data sheet, abridged](https://www.fpga.agh.edu.pl/russek/sprzetowa/XS3E1600/DS2432.pdf), address registers and transfer status, writing with verification. Could not be opened: the full DS2432 data sheet (no reachable copy found)"
  },
  "nrf24l01": {
   "roles": "host",
-  "source": "nRF24L01+ product specification, not opened"
+  "source": "[nRF24L01+ product specification 1.0](https://cdn.sparkfun.com/assets/3/d/8/5/1/nRF24L01P_Product_Specification_1_0.pdf), 8.3 and 9.1"
  },
  "ieee488": {
   "roles": "controller, talker, listener",
-  "source": "IEEE 488.1, not opened"
+  "source": "[GPIB notes of the University of Toronto](https://faraday.physics.utoronto.ca/PVB/Drummond/Micro/ln_par.pdf), three-wire handshake. Could not be opened: IEEE 488.1 (not free)"
  },
  "ds2408": {
   "roles": "host",
-  "source": "DS2408 data sheet, not opened"
+  "source": "[Maxim DS2408 data sheet](http://www.sal.wisc.edu/st5000/datasheets/maxim/DS2408.pdf), register access, Read PIO Registers, Channel-Access Write, Reset Activity Latches"
  },
  "ac97": {
   "roles": "controller, codec",
-  "source": "AC'97 2.3, not opened",
+  "source": "[National LM4550 data sheet](https://courses.csail.mit.edu/6.111/f2008/handouts/labs/LM4550.pdf), AC Link serial interface. Could not be opened: the AC'97 2.3 specification of Intel (no reachable copy found)",
   "reduced": "750 kHz, the document has 12.288 MHz"
  },
  "ltc26x7": {
   "roles": "host, DAC",
-  "source": "LTC2607 data sheet, not opened"
+  "source": "[LTC2607 data sheet](https://static.chipdip.ru/lib/218/DOC027218947.pdf), tables 1 and 2"
  },
  "arm_etmv3": {
   "roles": "target, probe",
-  "source": "ARM IHI 0014, not opened"
+  "source": "[ARM IHI 0014Q](https://documentation-service.arm.com/static/5f90158b4966cd7c95fd5b5e), 7.3, 7.10, tables 7-2, 7-9 and 7-11"
  },
  "xy2_100": {
   "roles": "controller, scanner",
@@ -182,7 +182,7 @@
  },
  "ade77xx": {
   "roles": "host",
-  "source": "ADE7758 data sheet, not opened"
+  "source": "[ADE7758 data sheet, revision E](https://www.piekarz.pl/pdf/17136), table 2, serial interface and register tables"
  },
  "ssi32": {
   "roles": "controller",
@@ -190,39 +190,39 @@
  },
  "eeprom93xx": {
   "roles": "controller, memory",
-  "source": "93C46 data sheet, not opened"
+  "source": "[Microchip 93XX46 data sheet DS20001749K](https://ww1.microchip.com/downloads/en/DeviceDoc/20001749K.pdf), table 1-2 and section 2"
  },
  "ad79x0": {
   "roles": "host",
-  "source": "AD7910/AD7920 data sheet, not opened"
+  "source": "[AD7910/AD7920 data sheet, revision B](https://www.ele.uva.es/~lourdes/docencia/Sensores/Tema2/ADC/SpecsAD7910.pdf), timing specifications, modes of operation, serial interface"
  },
  "arm_itm": {
   "roles": "target, probe",
-  "source": "ARMv7-M Architecture Reference Manual, not opened"
+  "source": "[ARMv7-M Architecture Reference Manual, DDI 0403E.e](https://documentation-service.arm.com/static/606dc36485368c4c2b1bf62f), D4.2 and D4.3"
  },
  "ad5626": {
   "roles": "host",
-  "source": "AD5626 data sheet, not opened"
+  "source": "[AD5626 data sheet, revision 0](https://www.farnell.com/datasheets/48092.pdf), table 2 and table 5"
  },
  "edid": {
   "roles": "display, source",
-  "source": "VESA E-EDID, not opened"
+  "source": "[VESA E-EDID, release A revision 2](https://glenwing.github.io/docs/VESA-EEDID-A2.pdf), 3.4 to 3.11, table 3.26"
  },
  "ds1307": {
   "roles": "host, clock",
-  "source": "DS1307 data sheet, not opened"
+  "source": "[Maxim DS1307 data sheet](https://cdn-shop.adafruit.com/datasheets/DS1307.pdf), tables 2 and 3, 2-wire serial data bus"
  },
  "rtc8564": {
   "roles": "host, clock",
-  "source": "RTC-8564 application manual, not opened"
+  "source": "[Epson RTC-8564 data sheet](https://static.datasheets.com/doc/10026738-seiko-rtc-8564nb-ds.pdf), register table and AC characteristics"
  },
  "atsha204a": {
   "roles": "host",
-  "source": "ATSHA204A data sheet, not opened"
+  "source": "[Microchip ATSHA204A data sheet DS40002025A](https://ww1.microchip.com/downloads/en/DeviceDoc/ATSHA204A-Data-Sheet-40002025A.pdf), 6.1, 8.5.1 and the MAC command"
  },
  "z80": {
   "roles": "bus master",
-  "source": "Zilog Z80 CPU user manual, not opened"
+  "source": "[Zilog Z80 CPU user manual](http://www.z80.info/zip/z80cpu_um.pdf), instruction fetch, memory and I/O cycles, figures 5 to 7"
  },
  "nunchuk": {
   "roles": "console, Nunchuk",
@@ -230,7 +230,7 @@
  },
  "jtag_ejtag": {
   "roles": "probe",
-  "source": "MIPS EJTAG specification, not opened"
+  "source": "[MIPS 74K user's manual MD00519](https://people.freebsd.org/~adrian/mips/MD00519-2B-74K-SUM-01.05.pdf), 11.3 and 11.4, tables 11.22 and 11.25. Could not be opened: the EJTAG specification MD00047 (no reachable copy found)"
  },
  "pwm": {
   "roles": "generator, meter",
@@ -238,47 +238,47 @@
  },
  "nrf905": {
   "roles": "host",
-  "source": "nRF905 data sheet, not opened"
+  "source": "[Nordic nRF905 data sheet 1.1](https://www.sparkfun.com/datasheets/IC/nRF905_rev1_1.pdf), tables 8 and 9, figures 7 and 8"
  },
  "pca9571": {
   "roles": "host, expander",
-  "source": "PCA9571 data sheet, not opened"
+  "source": "[NXP PCA9571 data sheet](https://datasheet.chipsmall.com/PCA9571GUX/580493.pdf), sections 7 and 8"
  },
  "pjon": {
   "roles": "sender, receiver",
-  "source": "PJON 13 protocol specification, not opened"
+  "source": "[PJON protocol specification 4.0](https://raw.githubusercontent.com/gioblu/PJON/master/specification/PJON-protocol-specification-v4.0.md), header, CRC, packet transmission"
  },
  "st7735": {
   "roles": "host",
-  "source": "ST7735 data sheet, not opened"
+  "source": "[Sitronix ST7735R data sheet 0.2](https://cdn-shop.adafruit.com/datasheets/ST7735R_V0.2.pdf), 8.4 (serial timing), 9.4 and 10.1"
  },
  "max7219": {
   "roles": "host",
-  "source": "MAX7219 data sheet, not opened"
+  "source": "[Maxim MAX7219/MAX7221 data sheet](https://www.sparkfun.com/datasheets/Components/General/COM-09622-MAX7219-MAX7221.pdf), timing characteristics, tables 1 to 10"
  },
  "adf435x": {
   "roles": "host",
-  "source": "ADF4351 data sheet, not opened"
+  "source": "[ADF4351 data sheet, revision A](https://datasheet.chipsmall.com/ADF4351BCPZ/394751.pdf), timing characteristics, figures 24 to 29"
  },
  "xfp": {
   "roles": "module, host",
-  "source": "INF-8077i, not opened"
+  "source": "[INF-8077i 4.5](https://members.snia.org/document/dl/26514), chapter 5, tables 32, 35, 41, 42 and 46 to 53"
  },
  "ltc242x": {
   "roles": "host",
-  "source": "LTC2421/LTC2422 data sheet, not opened"
+  "source": "[LTC2421/LTC2422 data sheet](https://cdn.eicom.ru/media/PDF/2512660.pdf), timing characteristics, output data format"
  },
  "midi": {
   "roles": "out, in",
-  "source": "MIDI 1.0 specification, not opened"
+  "source": "[MIDI 1.0 detailed specification](https://midi.org/wp-content/uploads/wpforo/default_attachments/1756766571-MIDI-Specs.pdf), hardware, data format, channel and system messages"
  },
  "adxl345": {
   "roles": "host",
-  "source": "ADXL345 data sheet, not opened"
+  "source": "[ADXL345 data sheet](https://www.sparkfun.com/datasheets/Sensors/Accelerometer/ADXL345.pdf), SPI timing table and register definitions"
  },
  "sdcard_spi": {
   "roles": "host",
-  "source": "SD Physical Layer Simplified Specification, not opened"
+  "source": "[SD Physical Layer Simplified Specification 3.01](https://www.cs.utexas.edu/~simon/378/resources/Part_1_Physical_Layer_Simplified_Specification_Ver_3.01_Final_100518.pdf), 6.4.1 and chapter 7"
  },
  "graycode": {
   "roles": "encoder, reader",
@@ -286,15 +286,15 @@
  },
  "lm75": {
   "roles": "host, sensor",
-  "source": "LM75 data sheet, not opened"
+  "source": "[TI LM75B data sheet](https://www.ti.com/lit/ds/symlink/lm75b.pdf), register structure and I2C interface"
  },
  "mrf24j40": {
   "roles": "host",
-  "source": "MRF24J40 data sheet, not opened"
+  "source": "[Microchip MRF24J40 data sheet DS39776C](https://ww1.microchip.com/downloads/en/DeviceDoc/39776C.pdf), 2.13, 2.14, 3.11, 3.12 and table 5-5"
  },
  "tca6408a": {
   "roles": "host, expander",
-  "source": "TCA6408A data sheet, not opened"
+  "source": "[TI TCA6408A data sheet](https://www.ti.com/lit/ds/symlink/tca6408a.pdf), 8.5 and 8.6"
  },
  "lpc": {
   "roles": "host",

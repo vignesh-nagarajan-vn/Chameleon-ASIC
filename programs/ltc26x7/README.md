@@ -10,8 +10,8 @@ Public draw #43, group (b), I2C. No new program words.
 Each frame has the address, command and DAC number, and two bytes of data. The test
 writes, updates and switches off, at the pin address and at the global address.
 
-Source: LTC2607/LTC2617/LTC2627 data sheet, known from general use. Not opened in this
-session.
+Source: [LTC2607 data sheet](https://static.chipdip.ru/lib/218/DOC027218947.pdf), tables
+1 and 2. Opened and compared on 2026-12-25. The program and the test agree with it.
 
 Limits: in the DAC role the chip answers one address, not also the global one, and it has
 no analog output: the host gets the codes.

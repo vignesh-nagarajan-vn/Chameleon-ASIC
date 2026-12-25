@@ -20,4 +20,7 @@ Messages of the Amulet LCD controllers in their ASCII protocol. Public draw numb
 - The reads (`0xD0` to `0xD4`) are not tested. The sigrok decoder ends such a command after its first byte, and it stops with an error at a reply `0xE0` or `0xE1`, because it calls a function that does not exist (`emit_add_bytes`).
 - The decoder reads the digits A to F of a word reply wrong. The test compares those bytes itself.
 
-**Document:** not open. The maker's page on the ASCII protocol was not reachable. Only a line in its forum confirms `0xD5` with an address in ASCII. The rest is general knowledge of the protocol, and the codes agree with the decoder's table.
+Source: [Amulet user's
+guide](https://www.amulettechnologies.com/wp-content/uploads/2021/10/Users_Guide.pdf),
+ASCII Protocol. Opened and compared on 2026-12-25. The program and the test agree with
+it.

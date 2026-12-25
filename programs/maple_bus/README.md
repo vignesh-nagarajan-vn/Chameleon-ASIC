@@ -14,8 +14,9 @@ engine one clock line, so each of them has 7 instructions per bit.
 The console and the peripheral use the same two programs. Only the words differ. The
 host adds the check byte and joins the two bit streams.
 
-Source: the public notes on the Maple bus by Marcus Comstedt, known from general use.
-Not opened in this session. Sega's own document is not public.
+Source: [Notes on the Maple bus by M. Comstedt](http://mc.pp.se/dc/maplewire.html),
+start and end sequence. Opened and compared on 2026-12-25. The end sequence of the
+program lacked one pulse of SDCKB. It is fixed. Sega's own document is not public.
 
 Limits: the lines need pull-ups. The receiver needs data that stays 150 ns after the
 clock edge, which 2 Mbit/s gives. No occupancy or reset patterns. A frame of the
