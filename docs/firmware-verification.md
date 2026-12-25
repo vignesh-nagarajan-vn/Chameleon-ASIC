@@ -323,7 +323,9 @@ On 2026-12-25 a session on another account ran every state of `usb_break` betwee
 
 The tests for FV-55 asked both endpoints equally often. That is why they passed.
 
-**Random changes to the program.** 161 random one-bit changes went into `usb_break`. The search rejects 77. Most of the others change nothing. 12 do harm in a way that the search does not claim to see, such as silence instead of a NAK. The tests caught 9 of these 12. The other three needed a bit that the sender forgot to stuff, a wrong PID on a long report, and a SETUP that comes while the device says NAK. `cross_usb_break_bad_reports` and `cross_usb_break_setup_at_nak` now catch them. The program was right in all three.
+**Random changes to the program.** 161 random one-bit changes went into `usb_break`. The search rejects 45. It stops on 32 more, because its model does not know the changed instruction. 84 pass, and the chip tests reject 16 of these. Those do harm that the search does not claim to see, such as silence instead of a NAK. Of the last 68, 33 change a field that the instruction ignores. The other 35, most of them short delays, were read or tested, and no harm was found.
+
+Three of the 16 passed every older test. They needed a bit that the sender forgot to stuff, a wrong PID on a long report, and a SETUP that comes while the device says NAK. `cross_usb_break_bad_reports` and `cross_usb_break_setup_at_nak` now catch them. The program was right in all three.
 
 ## What This Does Not Show
 
