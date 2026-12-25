@@ -5,9 +5,9 @@
 | Command | Time | Shows |
 |---|---|---|
 | `python3 formal/serial/receiver.py` | 70 s | Every byte that comes in goes to the next place of the ring |
-| `python3 formal/serial/receiver.py --long` | LONG_RX | The same at the 115,200 baud of the demo |
+| `python3 formal/serial/receiver.py --long` | 14 min | The same at the 115,200 baud of the demo |
 | `python3 formal/serial/ring.py` | 40 s | Every byte in the ring goes out once, and the ring never overflows |
-| `python3 formal/serial/ring.py --long` | LONG_RING | The same, compared with 60 random runs of the golden model |
+| `python3 formal/serial/ring.py --long` | 8 min | The same, compared with 60 random runs of the golden model |
 | `python3 -m pytest tools/tests/test_timing_serial.py` | 25 s | The proofs fail on two old faults and on ten planted ones |
 
 ## The Theorem
@@ -34,7 +34,7 @@ A sender sends 8N1 bytes, any bytes, with any pauses. Its clock is off by no mor
 |---|---|---|---|
 | 468,750 | 6.25% | 3.75% | Proved, and 0.01% more fails on the golden model |
 | 460,800 | 5.98% | 3.71% | The same |
-| 115,200 | 6.17% | 3.74% | LONG_115 |
+| 115,200 | 6.17% | 3.74% | Proved with `--long`, and 0.01% more fails on the golden model |
 | 9,600 to 230,400 | 6.17% or more | 3.74% or more | By hand, with the formula that the search confirms above |
 
 A sender that is a little too fast fails late: at 468,750 baud and 3.76% it takes 38 bytes back to back. A test with a few bytes does not see it.
@@ -45,6 +45,7 @@ A sender that is a little too fast fails late: at 468,750 baud and 3.76% it take
 | 468,750 | 2% | 208.0 ns |
 | 460,800 | 0 | 373.6 ns |
 | 460,800 | 2% | 203.6 ns |
+| 115,200 | any | Not done. The search needs more than 15 GB |
 
 | Question | Answer |
 |---|---|

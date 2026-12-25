@@ -1,8 +1,9 @@
 name: proofs
 
-# The proofs that need no RTL tools: the timing of the receivers, and the I2C
-# breakpoint program (formal/proofs.md). One job each. The long search of the
-# breakpoint program needs about 8 GB of memory.
+# The proofs that need no RTL tools: the timing of the receivers, and the I2C, serial
+# and USB breakpoint programs (formal/proofs.md). One job each. The long searches need
+# up to 8 GB of memory. The proofs of the lane run with the other SymbiYosys tasks in
+# check.yaml.
 on:
   workflow_dispatch:
   push:
@@ -10,7 +11,12 @@ on:
     paths:
       - 'formal/timing/**'
       - 'formal/breakpoints/**'
+      - 'formal/serial/**'
+      - 'formal/usb/**'
       - 'programs/i2c_break/**'
+      - 'programs/uart_break/**'
+      - 'programs/usb_break/**'
+      - 'demos/usb/usbsim/**'
       - 'programs/uart_rx/**'
       - 'programs/lane_uart/**'
       - 'tools/chameleon/**'
@@ -37,6 +43,10 @@ jobs:
           - {name: uart, run: python3 formal/timing/uart_rx.py}
           - {name: bus, run: python3 formal/breakpoints/prove.py --long}
           - {name: byte, run: python3 formal/breakpoints/which_byte.py --long}
+          - {name: order, run: python3 formal/breakpoints/order.py --long}
+          - {name: serial-in, run: python3 formal/serial/receiver.py --long}
+          - {name: serial-out, run: python3 formal/serial/ring.py --long}
+          - {name: usb, run: python3 formal/usb/endpoints.py --long}
           - {name: tests, run: python3 -m pytest -q -rs tools/tests -k timing}
     name: ${{ matrix.name }}
     steps:

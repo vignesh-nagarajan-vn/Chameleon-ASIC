@@ -1,0 +1,35 @@
+--- a/programs/usb_break/usb_break.cham
++++ b/programs/usb_break/usb_break.cham
+@@ -212,9 +212,19 @@
+     jmp arm
+ reported:
+     set x, 0
+-    st x, [0x304]
++gone:                             ; the report is out. X = the answer still to say, or 0
++    ld y, [0x30F]
++    jmp !y, no_other
++    st y, [0x303]                 ; meanwhile the computer asked for the other endpoint:
++    set y, 0                      ; F5 stays, now for that one
++    st y, [0x30F]
++    st y, [0x304]
++    evt clr 2
++    jmp once2
++no_other:
++    st y, [0x304]
+     evt clr 0x22
+-    jmp arm
++    jmp once2
+ once:                             ; STALL or silence: said once, then asked again
+     cmp y, 0x360
+     jmp c, once3
+@@ -223,9 +233,7 @@
+     evt clr 0x11
+     jmp once2
+ once1:
+-    set y, 0
+-    st y, [0x304]
+-    evt clr 0x22
++    jmp gone
+ once2:
+     jmp !x, arm
+     jmp handshake
