@@ -64,6 +64,7 @@ The computer asks for endpoint 2 twice as often as for endpoint 1, and first for
 - **FV-55 and FV-57:** with the program at `e004d80` the search finds both. The golden model gives no report in 6 frames with either.
 - **FV-59:** the search finds it in the program before the repair, see above.
 - **Planted:** five faults. One gives a report as the wrong endpoint, one needs no ACK, one forgets a report put aside, one leaves its bytes behind, and one never lets a report go.
+- **Random:** 161 random one-bit changes. The search rejects 77. Of the others, 12 do harm outside the two results, and the chip tests catch all 12.
 - **The model is right:** in random runs of the golden model every instruction, flag and stored word is a step of the search. The runs have requests on endpoint 0, lost ACKs, STALL, silence and stops. One more run sends SETUPs as fast as USB allows.
 - **What the comparison corrected:** SE0 that is over before the second look, a chip that hears itself, the packet behind a token, and two rules about the speed that were too strict.
 - **Nothing important is left out:** the command lists every instruction that never runs. With `--long`, 477 of 531 run. The others serve damaged packets, bus resets and errors.

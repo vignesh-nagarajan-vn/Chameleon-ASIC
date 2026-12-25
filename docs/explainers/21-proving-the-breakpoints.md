@@ -54,7 +54,8 @@ ever? The search looks for a circle, a run that comes back to the same situation
 while one endpoint keeps waiting. It found one. If the mouse was asked twice as
 often as the keyboard, and always had news, no key arrived. Every test had missed
 it. The program is repaired (FV-59), and now no such circle exists. Damaged
-packets and bus resets are not in this search. Tests cover those.
+packets, bus resets and whole control transfers with data are not in this search.
+Tests cover those.
 
 **The other three receivers.** The same kind of search gives the exact limit for
 USB low speed, CAN and the UARTs: how far may the sender's clock and its edges be

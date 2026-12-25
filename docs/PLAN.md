@@ -950,7 +950,7 @@ What Claude Code cannot do: test real silicon or physical boards, make the judgm
 - **The golden model had one more error (V-54),** a timed `wait flag consume` that times out in the clock of a host write. Two of eight new lockstep seeds showed it. The RTL was right, and no program uses the form.
 - **The breakpoint programs run in lockstep** on the RTL and the model, also every night.
 - **Proved:** `uart_break`, the lane on streams of any length, and the I2C breakpoints at every bus timing ([formal/proofs.md](../formal/proofs.md)). A session on another account wrote the proofs. This one tested them with random changes to the programs, closed six gaps in the serial proof, and merged them.
-- **Open:** SETUP and OUT requests together in the USB search. Each alone is done (47 and 64 million states), both together need more than 15 GB of memory.
+- **Open:** SETUP, IN and OUT requests in one run of the USB search. Any two of them are done (32 to 64 million states). All three need more than 15 GB of memory.
 
 **A skeptical review, 2026-12-24, late night.** No change to `hw/` or `src/`.
 
