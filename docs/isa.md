@@ -212,7 +212,7 @@ With `AUTOPUSH = 1`, after an `IN` that leaves `isr_bits >= PUSH_BITS`, the engi
 
 The condition is first checked at the issue tick. A `WAIT` whose condition already holds completes at issue.
 
-**Timeouts.** With `tmo_en = 1`: at issue, `T = 0` and an internal counter is loaded from `TMO`. On every tick the condition does not hold, the counter decrements; when it would go below zero, the wait completes and `T = 1`. A timed wait with `TMO = 0` checks once and times out at once if the condition is false. `T` is only changed by timed waits.
+**Timeouts.** With `tmo_en = 1`: at issue, `T = 0` and an internal counter is loaded from `TMO`. On every tick the condition does not hold, the counter decrements; when it would go below zero, the wait completes and `T = 1`. A timed wait with `TMO = 0` checks once and times out at once if the condition is false. `T` is only changed by timed waits. A timeout completes the wait like the condition does, so `consume` writes the flag then too. The flag has that value already, so this shows only if the host clears it in the same clock: the set wins (R19, V-54).
 
 ### 4.4 ALU
 

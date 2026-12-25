@@ -303,6 +303,16 @@ On 2026-12-24 a session put the breakpoint programs on bad wires. The serial lin
 
 All three hid behind a detail of the tests. The random traffic always came with damaged packets, and each damage shook the timing loose, so a wait that never ends did end. The simulated device answered on the chip's own clock grid, so the bad moment for a keep-alive never came. Now the traffic also runs without damage, and the device answers at any phase.
 
+## The Chip and the Model on the Breakpoint Programs
+
+On 2026-12-25 the three breakpoint programs ran on the RTL and on the golden model side by side, with live traffic, stops and edits, and every output and register compared on every clock (`lockstep_i2c_break`, `lockstep_uart_break`, `lockstep_usb_break` in [test_lockstep.py](../test/lockstep/test_lockstep.py)). The two never differed. The traffic itself found one more fault.
+
+| # | Program | What happened | Against | Test | State |
+|---|---|---|---|---|---|
+| FV-58 | `usb_break` | A report arrives with a damaged SYNC or packet ID while the computer already waits for something else from the device. The chip looked 28 bits for the end of the packet, and a report of 8 bytes is about 100 bits long. Then it sent the next packet while the device was still sending | 7.1.18.1: a packet starts at least 2 bit times after the end of the one before | `chip_usb_break_damaged_report`, `lockstep_usb_break` | Fixed: it waits for the end of the packet, or for 130 quiet bits |
+
+The earlier tests damage packets too, and two of them stop when both ends drive the cable. But three things have to meet: the damage must hit one of the first 16 bits, the packet must be long, and another request must wait. The first fix only covered the packet ID. Two of 30 new seeds showed that a damaged SYNC does the same.
+
 ## What This Does Not Show
 
 - Both sessions are the same kind of model. They can still read a standard the same wrong way. FV-05 nearly was such a case.

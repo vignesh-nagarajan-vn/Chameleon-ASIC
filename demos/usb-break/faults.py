@@ -97,7 +97,7 @@ class Wire(Cable):
         if self.rand.random() >= self.rate or len(line) < 12:
             return line
         self.damaged += 1
-        at = self.rand.randrange(8, len(line) - 3)
+        at = self.rand.randrange(len(line) - 3)          # SYNC and packet ID too
         return line[:at] + ('1' if line[at] == '2' else '2') + line[at + 1:]
 
     def _device(self, raw):

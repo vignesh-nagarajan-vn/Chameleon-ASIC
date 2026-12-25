@@ -88,7 +88,7 @@ A protocol is a program and a few register values. To transmit CAN takes a CRC p
 
 ## Verification
 
-AI agents wrote the code, so other agents checked it. One wrote the reference model without reading the RTL. Others tested the finished firmware again and found 57 faults: 55 are fixed and 2 are documented limits ([what they found](docs/firmware-verification.md)).
+AI agents wrote the code, so other agents checked it. One wrote the reference model without reading the RTL. Others tested the finished firmware again and found 58 faults: 56 are fixed and 2 are documented limits ([what they found](docs/firmware-verification.md)).
 
 | Check | Result |
 |---|---|

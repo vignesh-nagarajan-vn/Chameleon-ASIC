@@ -536,21 +536,21 @@ class Engine:
             else:
                 self.wait_cnt -= 1
                 hold = False
-        if hold:
-            if src == 3 and (arg >> 3) & 1:
-                if pol:
-                    self.m.engine_flag_write(0, 1 << idx)
-                else:
-                    self.m.engine_flag_write(1 << idx, 0)
-            self._advance()
-            return True
-        if d['tmo_en']:
-            if self.wait_tmo == 0:
-                self.t = 1
-                self._advance()
-                return True
-            self.wait_tmo -= 1
-        return False
+        if not hold:
+            if not d['tmo_en']:
+                return False
+            if self.wait_tmo:
+                self.wait_tmo -= 1
+                return False
+            self.t = 1
+        # A timeout completes the wait too (V-54), so consume writes the flag.
+        if src == 3 and (arg >> 3) & 1:
+            if pol:
+                self.m.engine_flag_write(0, 1 << idx)
+            else:
+                self.m.engine_flag_write(1 << idx, 0)
+        self._advance()
+        return True
 
     def _out(self, d):
         n = d['n'] or 32
