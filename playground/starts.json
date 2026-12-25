@@ -1,0 +1,192 @@
+[
+ {
+  "id": "uart",
+  "name": "UART",
+  "file": "programs/uart_tx/uart_tx.cham",
+  "about": "Sends bytes on pin 0, 8N1. Every TX word is one byte.",
+  "tx": "'Hi!'",
+  "us": 160,
+  "settings": {
+   "div": 7680,
+   "pullBits": 8
+  },
+  "decode": {
+   "kind": "uart",
+   "pin": 0,
+   "baud": 250000
+  },
+  "edits": [
+   {
+    "id": "parity",
+    "name": "Add a parity bit",
+    "about": "Y counts the ones of the byte, and one more bit goes out before the stop bit.",
+    "swap": [
+     [
+      "    set x, 7        side 0 [1] ; start bit: 2 ticks",
+      "    set y, 0        side 0 [2] ; start bit: 4 ticks with the out"
+     ],
+     [
+      "    out pins, 1                ; data bit: out + jmp = 2 ticks\n    jmp x--, bitloop\n",
+      "    out x, 1                   ; data bit: 4 ticks\n    mov pins, x\n    xor y, x                   ; Y is 1 after an odd number of ones\n    jmp !osre, bitloop\n    nop\n    mov pins, y     [3]        ; even parity bit\n"
+     ],
+     [
+      "    nop             side 1     ; stop bit: this tick plus the next pull",
+      "    nop             side 1 [2] ; stop bit: 3 ticks plus the next pull"
+     ]
+    ],
+    "set": {
+     "settings": {
+      "div": 3840
+     },
+     "decode": {
+      "parity": "even"
+     }
+    },
+    "unset": {
+     "settings": {
+      "div": 7680
+     },
+     "decode": {
+      "parity": "none"
+     }
+    }
+   },
+   {
+    "id": "msb",
+    "name": "Send the highest bit first",
+    "about": "Only the shift direction changes. The UART decoder still expects the lowest bit first, so it reads every byte mirrored.",
+    "swap": [],
+    "set": {
+     "settings": {
+      "outRight": false
+     }
+    },
+    "unset": {
+     "settings": {
+      "outRight": true
+     }
+    }
+   },
+   {
+    "id": "cts",
+    "name": "Wait for a ready line",
+    "about": "One more instruction holds each byte back until pin 1 is low.",
+    "swap": [
+     [
+      "    pull block      side 1     ; idle high until a byte arrives",
+      "    pull block      side 1     ; idle high until a byte arrives\n    wait 0 pin 1    side 1     ; and until pin 1 is low"
+     ]
+    ],
+    "set": {
+     "us": 240,
+     "inputs": [
+      {
+       "pin": 1,
+       "kind": "bits",
+       "value": "1 0 1 1 0 0 1 1 0 0",
+       "rate": 20,
+       "repeat": false
+      }
+     ]
+    },
+    "unset": {
+     "us": 160,
+     "inputs": []
+    }
+   }
+  ]
+ },
+ {
+  "id": "spi",
+  "name": "SPI",
+  "file": "programs/spi_controller/spi_controller.cham",
+  "about": "One byte for each chip select, mode 0. A wire from pin 1 to pin 2 returns what it sends, so the RX words are the TX words.",
+  "tx": "0x9F 0x12 0x34",
+  "us": 100,
+  "settings": {
+   "div": 2560,
+   "outRight": false,
+   "inRight": false,
+   "autopush": true,
+   "pullBits": 8,
+   "pushBits": 8,
+   "outBase": 1,
+   "inBase": 2
+  },
+  "inputs": [
+   {
+    "pin": 2,
+    "kind": "wire",
+    "value": "1",
+    "rate": 1,
+    "repeat": false
+   }
+  ],
+  "decode": {
+   "kind": "spi",
+   "sck": 0,
+   "data": 1,
+   "cs": 3,
+   "mode": 0,
+   "msb": true
+  }
+ },
+ {
+  "id": "receive",
+  "name": "UART receiver",
+  "file": "programs/uart_rx/uart_rx.cham",
+  "about": "Listens on pin 0. The signal under Input pins is what it hears, and every RX word is one byte.",
+  "us": 240,
+  "settings": {
+   "div": 3840,
+   "autopush": true
+  },
+  "inputs": [
+   {
+    "pin": 0,
+    "kind": "uart",
+    "value": "'Hello'",
+    "rate": 250000,
+    "repeat": false
+   }
+  ],
+  "decode": {
+   "kind": "uart",
+   "pin": 0,
+   "baud": 250000
+  }
+ },
+ {
+  "id": "race",
+  "name": "Race, made up",
+  "file": "playground/examples/race.cham",
+  "about": "No standard describes this one. A digit is a race between two wires: pin 0 falls after n + 1 steps, pin 1 after 16 - n. The pulse lengths below are pin 0's, so 13 steps are the digit C.",
+  "tx": "0xCAFE 0x2026",
+  "us": 220,
+  "settings": {
+   "div": 1920,
+   "outRight": false,
+   "pullBits": 16
+  },
+  "decode": {
+   "kind": "pulses",
+   "pin": 0,
+   "unit": 2
+  }
+ },
+ {
+  "id": "square",
+  "name": "Square wave",
+  "file": "playground/examples/square.cham",
+  "about": "The smallest one. Change the numbers in brackets and watch the pulse lengths.",
+  "us": 40,
+  "settings": {
+   "div": 3840
+  },
+  "decode": {
+   "kind": "pulses",
+   "pin": 0,
+   "unit": 1
+  }
+ }
+]

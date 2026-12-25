@@ -161,3 +161,8 @@ if __name__ == "__main__":
     data["examples"] = {"hex": hex_uart(), "i2c": i2c(), "capture": capture_replay(), "wire": wire(),
                         "serial": serial()}
     Path("playground/dist/program.json").write_text(json.dumps(data) + "\n")
+    # The programs that the editor starts from, with their sources.
+    starts = json.loads(Path("playground/starts.json").read_text())
+    for start in starts:
+        start["source"] = Path(start["file"]).read_text()
+    Path("playground/dist/starts.json").write_text(json.dumps(starts, ensure_ascii=False) + "\n")

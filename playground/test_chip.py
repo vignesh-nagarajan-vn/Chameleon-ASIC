@@ -4,8 +4,8 @@
 
 REPLAY is the program that playground/build.sh makes from replay.ml. Each seed
 loads random code (the generator of the lockstep tests), gives the lanes and
-the crossbar random settings, starts all four engines, and keeps the pins and
-the host busy. All three output bytes must match on every clock.
+the crossbar random settings, starts all four engines, and keeps the 13 input
+pins and the host busy. All three output bytes must match on every clock.
 """
 import os
 import random
@@ -24,13 +24,17 @@ SIZE = 48
 
 class Stream:
     def __init__(self, rng):
-        self.rng, self.ui, self.pins = rng, bytearray(), 0
+        self.rng, self.ui, self.pins, self.uio = rng, bytearray(), 0, 0
 
     def hold(self, level, clocks):
         for _ in range(clocks):
             if self.rng.random() < 0.08:
-                self.pins ^= 1 << self.rng.randrange(5)
-            self.ui.append(level | self.pins)
+                pin = self.rng.randrange(13)
+                if pin < 5:
+                    self.pins ^= 1 << pin
+                else:
+                    self.uio ^= 1 << pin - 5
+            self.ui += bytes([level | self.pins, self.uio])
 
     def frame(self, data):
         self.hold(0, 6)
@@ -75,6 +79,11 @@ def scenario(seed):
     for pin in range(8):
         s.frame(host.write_frame(host.xbar_bidir_addr(pin), [
             host.route(source(), source(), rng.random() < .3, rng.random() < .3)]))
+    # Any of the 13 pins on any input of the engines and lanes, some through a filter.
+    selects = lambda count: host.input_selects([rng.choice([rng.randrange(13), None]) for _ in range(count)])
+    s.frame(host.write_frame(host.xbar_in_addr(0), [selects(8) for _ in range(4)] + [selects(4) & 0xFFFF]))
+    s.frame(host.write_frame(host.X_FILTER_UI, host.filter_words(
+        {pin: rng.choice([0, 0, 0, 1, 2, 4, 8]) for pin in range(13)})))
     for engine in range(4):
         s.frame(host.write_frame(host.engine_addr(engine, host.CFG0), configs[engine]))
         s.frame(host.write_frame(host.engine_addr(engine, host.TX_FIFO), [word(), word()]))
@@ -96,14 +105,14 @@ def scenario(seed):
 def compare(name, ui, replay):
     js = subprocess.run(['node', 'playground/run_chip.mjs'], input=ui, capture_output=True, check=True)
     reference = subprocess.run([replay], input=ui, capture_output=True, check=True).stdout
-    assert len(js.stdout) == len(reference) == 3 * len(ui)
+    assert len(js.stdout) == len(reference) == 3 * (len(ui) // 2)
     if js.stdout != reference:
         at = next(i for i, (a, b) in enumerate(zip(js.stdout, reference)) if a != b)
         sys.exit(f'FAIL {name}: clock {at // 3}, output byte {at % 3}: '
                  f'chip.js {js.stdout[at]:#x}, Hardcaml {reference[at]:#x}')
     pads = [reference[k::3] for k in range(3)]
     changes = sum(a != b for a, b in zip(reference[3:], reference))
-    return len(ui), int(js.stderr), changes, tuple(len(set(p)) for p in pads)
+    return len(ui) // 2, int(js.stderr), changes, tuple(len(set(p)) for p in pads)
 
 
 def main():

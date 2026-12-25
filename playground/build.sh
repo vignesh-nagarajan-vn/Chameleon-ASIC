@@ -11,6 +11,7 @@ mkdir -p playground/dist playground/.build
 install -m 755 "$build/_build/default/replay.exe" playground/.build/replay
 install -m 755 "$build/_build/default/fuzz.exe" playground/.build/fuzz
 PYTHONPATH=tools python3 playground/firmware.py
-cp playground/simulate.mjs playground/host.mjs playground/decode.mjs playground/examples.mjs playground/wire.mjs playground/serial.mjs playground/web/* playground/dist/
+cp playground/simulate.mjs playground/host.mjs playground/decode.mjs playground/examples.mjs playground/wire.mjs playground/serial.mjs \
+  playground/{asm,job,edits,signals,try}.mjs playground/web/* playground/dist/
 cp docs/logo.svg playground/dist/logo.svg
 cp scripts/figures/breakpoint.json playground/dist/run.json

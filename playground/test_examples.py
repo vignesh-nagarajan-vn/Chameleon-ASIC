@@ -17,7 +17,7 @@ def node(name, settings):
         ["node", "playground/example.mjs", name, json.dumps(settings)], text=True))
     # The same inputs through Hardcaml's own simulator (replay.ml).
     ui, pads = base64.b64decode(out["inputs"]), base64.b64decode(out["outputs"])
-    want = subprocess.run(["playground/.build/replay"], input=ui, stdout=subprocess.PIPE, check=True).stdout
+    want = subprocess.run(["playground/.build/replay"], input=bytes(b for level in ui for b in (level, 0)), stdout=subprocess.PIPE, check=True).stdout
     assert bytes(b for k, b in enumerate(pads) if k % 4 < 3) == want, "chip.js differs from Hardcaml"
     return out
 

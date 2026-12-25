@@ -1,0 +1,41 @@
+; "Race", a made-up protocol: no standard describes it.
+; Two wires rise together. Pin 0 falls after n + 1 steps, pin 1 after 16 - n
+; steps. So every pulse pair carries one hex digit n, and the two lengths
+; always add up to 17, which lets a receiver refuse a damaged digit.
+; The chip draws each digit from the table below, two bits a step: pin 1, then
+; pin 0. Change a row and the wires change with it.
+; Config: OUT_RIGHT = 0, PULL_BITS = 16, OUT_BASE = 0. A step is 2 ticks.
+.program race
+    set pindirs, 3, 3
+.wrap_target
+    pull block                  ; four hex digits, the first in bits 15:12
+    mov isr, osr                ; ISR keeps the digits that are left
+    set y, 3
+digit:
+    mov osr, isr
+    out x, 4                    ; X = the digit
+    mov isr, osr
+    ld osr, [x + shapes]        ; its drawing, 16 steps
+step:
+    out pins, 2
+    jmp !osre, step
+    set pins, 3, 0 [3]          ; both wires rest between two digits
+    jmp y--, digit
+.wrap
+shapes:
+    .word 0b11_10_10_10_10_10_10_10_10_10_10_10_10_10_10_10   ; 0
+    .word 0b11_11_10_10_10_10_10_10_10_10_10_10_10_10_10_00   ; 1
+    .word 0b11_11_11_10_10_10_10_10_10_10_10_10_10_10_00_00   ; 2
+    .word 0b11_11_11_11_10_10_10_10_10_10_10_10_10_00_00_00   ; 3
+    .word 0b11_11_11_11_11_10_10_10_10_10_10_10_00_00_00_00   ; 4
+    .word 0b11_11_11_11_11_11_10_10_10_10_10_00_00_00_00_00   ; 5
+    .word 0b11_11_11_11_11_11_11_10_10_10_00_00_00_00_00_00   ; 6
+    .word 0b11_11_11_11_11_11_11_11_10_00_00_00_00_00_00_00   ; 7
+    .word 0b11_11_11_11_11_11_11_11_01_00_00_00_00_00_00_00   ; 8
+    .word 0b11_11_11_11_11_11_11_01_01_01_00_00_00_00_00_00   ; 9
+    .word 0b11_11_11_11_11_11_01_01_01_01_01_00_00_00_00_00   ; A
+    .word 0b11_11_11_11_11_01_01_01_01_01_01_01_00_00_00_00   ; B
+    .word 0b11_11_11_11_01_01_01_01_01_01_01_01_01_00_00_00   ; C
+    .word 0b11_11_11_01_01_01_01_01_01_01_01_01_01_01_00_00   ; D
+    .word 0b11_11_01_01_01_01_01_01_01_01_01_01_01_01_01_00   ; E
+    .word 0b11_01_01_01_01_01_01_01_01_01_01_01_01_01_01_01   ; F
