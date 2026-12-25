@@ -66,8 +66,8 @@ Every protocol has a group in [pool.txt](pool.txt), fixed before the draw. The g
 ## 6. Results
 
 <!-- draw_score.py: begin -->
-- **Group a, new pin-level framing:** 0 passed, 0 at a reduced rate, 0 failed, 8 unfinished, 11 not started, of 19 in the pool. In their first scored run 0 of 0 had all tests green. Of the 0 passed, 0 are `X-NOPROTO` (a line code, a pulse or the state of parallel lines).
-- **Group b, message formats and device commands:** 0 passed, 0 at a reduced rate, 0 failed, 21 unfinished, 35 not started, of 56 in the pool. In their first scored run 0 of 0 had all tests green.
+- **Group a, new pin-level framing:** 0 passed, 0 at a reduced rate, 0 failed, 15 unfinished, 4 not started, of 19 in the pool. In their first scored run 0 of 0 had all tests green. Of the 0 passed, 0 are `X-NOPROTO` (a line code, a pulse or the state of parallel lines).
+- **Group b, message formats and device commands:** 0 passed, 0 at a reduced rate, 1 failed, 31 unfinished, 24 not started, of 56 in the pool. In their first scored run 0 of 0 had all tests green.
 
 Written by [draw_score.py](../../scripts/draw_score.py) from the runs of the workflow `draw`. RTL and gates: tests passed in the newest scored run.
 
@@ -92,16 +92,34 @@ Written by [draw_score.py](../../scripts/draw_score.py) from the runs of the wor
 | 17 | [lfast](../../programs/lfast), NXP LFAST interface | a | sender, receiver | NXP and Infineon manuals (LFAST, HSCT), not opened |  |  |  | unfinished, missing: scored run of this version, all tests passed, negative control |
 | 18 | [x2444m](../../programs/x2444m), Xicor X2444M/P | b | controller | Xicor X2444 data sheet, not opened |  |  |  | unfinished, missing: scored run of this version, all tests passed, negative control |
 | 19 | [hdcp](../../programs/hdcp), HDCP over HDMI | b | source, sink | HDCP 1.4 and 2.2 specifications, not opened |  |  |  | unfinished, missing: scored run of this version, all tests passed, negative control |
-| 20 | [sbus_futaba](../../programs/sbus_futaba), Futaba SBUS (Serial bus) | b |  |  |  |  |  | unfinished, missing: chip test, scored run of this version, all tests passed, negative control |
+| 20 | [sbus_futaba](../../programs/sbus_futaba), Futaba SBUS (Serial bus) | b | sender, receiver | no public document |  |  |  | unfinished, missing: scored run of this version, all tests passed, negative control |
 | 21 | [nes_gamepad](../../programs/nes_gamepad), Nintendo Entertainment System gamepad | b | console, gamepad | no public document |  |  |  | unfinished, missing: scored run of this version, all tests passed, negative control |
 | 22 | [adns5020](../../programs/adns5020), Avago ADNS-5020 | b | controller | Avago ADNS-5020-EN data sheet, not opened |  |  |  | unfinished, missing: scored run of this version, all tests passed, negative control |
 | 23 | [cc1101](../../programs/cc1101), Texas Instruments CC1101 | b | controller | TI CC1101 data sheet, not opened |  |  |  | unfinished, missing: scored run of this version, all tests passed, negative control |
 | 24 | [sipi](../../programs/sipi), NXP SIPI interface | b | both ends | Infineon TC27x manual (HSSL), not opened |  |  |  | unfinished, missing: scored run of this version, all tests passed, negative control |
-| 25 | [ook](../../programs/ook), On-off keying | a |  |  |  |  |  | unfinished, missing: chip test, scored run of this version, all tests passed, negative control |
-| 26 | [mlx90614](../../programs/mlx90614), Melexis MLX90614 | b |  |  |  |  |  | unfinished, missing: chip test, scored run of this version, all tests passed, negative control |
-| 27 | [ook_oregon](../../programs/ook_oregon), Oregon Scientific | b |  |  |  |  |  | unfinished, missing: chip test, scored run of this version, all tests passed, negative control |
-| 28 | [mxc6225xu](../../programs/mxc6225xu), MEMSIC MXC6225XU | b |  |  |  |  |  | unfinished, missing: chip test, scored run of this version, all tests passed, negative control |
-| 29 | [rfm12](../../programs/rfm12), HopeRF RFM12 | b |  |  |  |  |  | unfinished, missing: chip test, scored run of this version, all tests passed, negative control |
+| 25 | [ook](../../programs/ook), On-off keying | a | sender, receiver | no standard |  |  |  | unfinished, missing: scored run of this version, all tests passed, negative control |
+| 26 | [mlx90614](../../programs/mlx90614), Melexis MLX90614 | b | controller | SMBus 2.0 and Melexis MLX90614 data sheet, not opened |  |  |  | failed: The decoder shows nothing for a correct SMBus read word: after the repeated start it waits for the address with the write bit. The second test shows it. |
+| 27 | [ook_oregon](../../programs/ook_oregon), Oregon Scientific | b | sensor, station | no public document; amateur notes |  |  |  | unfinished, missing: scored run of this version, all tests passed, negative control |
+| 28 | [mxc6225xu](../../programs/mxc6225xu), MEMSIC MXC6225XU | b | controller | MEMSIC MXC6225XU data sheet, not opened |  |  |  | unfinished, missing: scored run of this version, all tests passed, negative control |
+| 29 | [rfm12](../../programs/rfm12), HopeRF RFM12 | b | controller | HopeRF RFM12B data sheet, not opened |  |  |  | unfinished, missing: scored run of this version, all tests passed, negative control |
+| 30 | [signature](../../programs/signature), Signature analysis | a | analyser, source | HP Application Note 222, not opened |  |  |  | unfinished, missing: scored run of this version, all tests passed, negative control |
+| 31 | [st25r39xx_spi](../../programs/st25r39xx_spi), STMicroelectronics ST25R39xx | b | controller | ST ST25R3916 data sheet, not opened |  |  |  | unfinished, missing: scored run of this version, all tests passed, negative control |
+| 32 | [spdif](../../programs/spdif), Sony/Philips Digital Interface Format | a | sender, receiver | IEC 60958-1, not open |  |  |  | unfinished, missing: scored run of this version, all tests passed, negative control |
+| 33 | [cfp](../../programs/cfp), 100 Gigabit C form-factor pluggable | b | station | CFP MSA Management Interface Specification, not opened |  |  |  | unfinished, missing: program, scored run of this version, all tests passed, negative control |
+| 34 | [arm_tpiu](../../programs/arm_tpiu), ARM Trace Port Interface Unit | b | target, probe | ARM IHI 0029, not opened |  |  |  | unfinished, missing: scored run of this version, all tests passed, negative control |
+| 35 | [usb_request](../../programs/usb_request), Universal Serial Bus (LS/FS) transaction/request | b | host | USB 2.0 specification, not opened |  |  |  | unfinished, missing: drawn decoder, scored run of this version, all tests passed, negative control |
+| 36 | [ds243x](../../programs/ds243x), Maxim DS2432/3 | b | host | DS2432 data sheet, not opened |  |  |  | unfinished, missing: program, scored run of this version, all tests passed, negative control |
+| 37 | [ir_irmp](../../programs/ir_irmp), IR IRMP | a |  |  |  |  |  | unfinished, missing: program, chip test, drawn decoder, scored run of this version, all tests passed, negative control (the decoder needs the native IRMP library, which is not in the Python package) |
+| 38 | [flexray](../../programs/flexray), FlexRay | a | sender, receiver | FlexRay 3.0.1 and ISO 17458-2, not opened |  |  |  | unfinished, missing: scored run of this version, all tests passed, negative control |
+| 39 | [nrf24l01](../../programs/nrf24l01), Nordic Semiconductor nRF24L01(+) | b | host | nRF24L01+ product specification, not opened |  |  |  | unfinished, missing: scored run of this version, all tests passed, negative control |
+| 40 | [ieee488](../../programs/ieee488), IEEE-488 GPIB/HPIB/IEC | a | controller, talker, listener | IEEE 488.1, not opened |  |  |  | unfinished, missing: scored run of this version, all tests passed, negative control |
+| 41 | [ds2408](../../programs/ds2408), Maxim DS2408 | b | host | DS2408 data sheet, not opened |  |  |  | unfinished, missing: program, scored run of this version, all tests passed, negative control |
+| 42 | [ac97](../../programs/ac97), Audio Codec '97 | a | controller, codec | AC'97 2.3, not opened |  |  |  | unfinished, missing: scored run of this version, all tests passed, negative control |
+| 43 | [ltc26x7](../../programs/ltc26x7), Linear Technology LTC26x7 | b | host, DAC | LTC2607 data sheet, not opened |  |  |  | unfinished, missing: scored run of this version, all tests passed, negative control |
+| 44 | [arm_etmv3](../../programs/arm_etmv3), ARM Embedded Trace Macroblock v3 | b | target, probe | ARM IHI 0014, not opened |  |  |  | unfinished, missing: scored run of this version, all tests passed, negative control |
+| 45 | [xy2_100](../../programs/xy2_100), XY2-100(E) and XY-200(E) galvanometer protocol | a | controller, scanner | no public standard |  |  |  | unfinished, missing: scored run of this version, all tests passed, negative control |
+| 46 | [ade77xx](../../programs/ade77xx), Analog Devices ADE77xx | b | host | ADE7758 data sheet, not opened |  |  |  | unfinished, missing: scored run of this version, all tests passed, negative control |
+| 47 | [ssi32](../../programs/ssi32), Synchronous Serial Interface (32bit) | b | controller | no public standard |  |  |  | unfinished, missing: scored run of this version, all tests passed, negative control |
 
-46 protocols were not started. The full order is in [order.txt](order.txt).
+28 protocols were not started. The full order is in [order.txt](order.txt).
 <!-- draw_score.py: end -->
