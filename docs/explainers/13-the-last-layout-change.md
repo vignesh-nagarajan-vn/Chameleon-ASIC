@@ -37,7 +37,7 @@ The numbers are from CI `gds` runs 50853495624 and 50956439588. The layout to su
 
 ## Why stop here
 
-The 32 slew warnings left are in the slow corner only, and setup and hold are met there. Every new layout has to be checked again from the start, and the next fix would gain less than this one did.
+The 32 slew warnings left are in the slow corner only, and setup and hold are met there. The paths through them have at least 1.17 ns to spare ([layout margin](../layout-margin.md)). Every new layout has to be checked again from the start, and the next fix would gain less than this one did.
 
 ## How we know it is still the same chip
 

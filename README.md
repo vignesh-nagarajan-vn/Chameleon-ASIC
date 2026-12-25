@@ -31,7 +31,7 @@ Chameleon is my solo entry in the [Jane Street protocol emulator ASIC competitio
 
 | 37 of 37 | 51.2 million | 522 of 527 | 63.4 MHz |
 |:---:|:---:|:---:|:---:|
-| protocols from a sealed list pass, in firmware only | random clocks match a model written without reading the RTL | faults planted in the RTL around the engines are caught by the chip tests | maximum clock in the slow corner; the target is 60 |
+| protocols from a sealed list pass, in firmware only | random clocks match a model written without reading the RTL | faults planted in the RTL around the engines are caught by the chip tests | maximum clock in the slow corner with nominal wires; the target is 60 |
 
 ## Judge It in 60 Seconds
 
@@ -97,7 +97,7 @@ UART, SPI and I2C in both roles, low-speed USB, CAN at up to 1 Mbit/s, 10BASE-T 
 
 | Check | Result |
 |---|---|
-| Timing at 60 MHz | Met in all corners: setup slack +0.890 ns, hold slack +0.091 ns ([CI run](https://github.com/vignesh-nagarajan-vn/Chameleon-ASIC/actions/runs/51630964140)) |
+| Timing at 60 MHz | Met in all corners with nominal wires: setup slack +0.890 ns, hold slack +0.091 ns ([CI run](https://github.com/vignesh-nagarajan-vn/Chameleon-ASIC/actions/runs/51630964140)). In the slow corner the wires may be 9% worse, in the typical one more than 40% ([margin](docs/layout-margin.md)) |
 | Layout | 0 routing DRC, LVS and antenna errors. Tiny Tapeout precheck passes. Open warnings: 32 slew, 7 capacitance, 5 fanout, 23 Magic overlaps at the SRAM, where the precheck's KLayout rules find nothing |
 | Routed netlist | Proved equivalent to the RTL. Passes 207 of 207 chip tests, and 99 of 99 with slow-corner delays, without the longest ones ([netlist checks](docs/netlist-checks.md)) |
 | Chip tests | 322 of 322 through the pins on every push, 631 in the full check. They reach every line of the RTL |

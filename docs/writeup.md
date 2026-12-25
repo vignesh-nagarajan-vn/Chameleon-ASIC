@@ -267,13 +267,17 @@ The first full layout did not route. It ended with 13,764 overflows on one metal
 | Item | Layout to submit (CI run [51630964140](https://github.com/vignesh-nagarajan-vn/Chameleon-ASIC/actions/runs/51630964140), tag `rtl-freeze-2`) |
 |---|---|
 | Size | 39,530 standard cells after routing, at 56.1% utilization, plus the SRAM macro |
-| Setup slack at 60 MHz | +0.890 ns in the slow corner; 63.4 MHz maximum there |
+| Setup slack at 60 MHz | +0.890 ns in the slow corner with nominal wires; 63.4 MHz maximum there |
 | Hold slack | +0.091 ns in the fast corner |
 | The same sources on the LibreLane version before | One antenna diode more, +0.897 ns and +0.092 ns ([netlist-checks.md](netlist-checks.md)) |
 | Routing DRC, LVS, antenna | 0 errors, 0 errors, no violating nets |
 | Tiny Tapeout precheck | Passed |
 | Open warnings | 32 slew (slow corner only), 7 capacitance, 5 fanout, 23 Magic overlaps at the SRAM (the KLayout rule checks in the precheck find none) |
 | Static IR drop | 5.7 mV, or 20.3 mV if the power stripes are fed at one end only ([ir-drop.md](ir-drop.md)); the slow corner allows 120 mV |
+
+**The warnings.** I did not want to leave them as a count, so a script looks at each one ([layout margin](layout-margin.md)). The 7 capacitance warnings are all on data outputs of the SRAM, on paths with at least 5.6 ns to spare. The slew warnings have at least 1.17 ns. The 23 overlaps are where the power stripes cross a blocked gap between the two supply pins of the SRAM. No check of the flow looks inside the SRAM, so a short there would go unseen. The script opens the SRAM's layout: the stripes touch its supply pins and nothing else.
+
+**The margin.** The flow knows only nominal wires. With all wires 9% worse, the slow corner just makes 60 MHz, and at 20% it would run at 57 MHz. At 1.2 V and room temperature 4.4 ns are left with wires 40% worse.
 
 ## 7. The Decisions
 

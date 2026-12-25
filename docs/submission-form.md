@@ -195,7 +195,7 @@ The workflow uses the standard ttihp27a actions. All changes are in src/config.j
 5. Timing repair: 6 ns setup margin before routing, wire length limit 400 um, slew margin 50 %, capacitance margin 40 %.
 
 No custom SDC file. No pinned tool versions: LibreLane is the one the action brings, 3.1.0 in the run above.
-Open warnings: 32 slew, 7 capacitance, 5 fanout, 23 Magic overlaps at the SRAM.
+Open warnings: 32 slew, 7 capacitance, 5 fanout, 23 Magic overlaps at the SRAM. Each one is explained, with its slack, in docs/layout-margin.md.
 ```
 
 ### Which open-source licenses cover your design and documentation?
@@ -223,7 +223,7 @@ Optional.
 
 ```text
 One clock, 60 MHz (16.667 ns), from the standard clk pin. No custom SDC, no extra clocks.
-Setup slack at 60 MHz is +0.890 ns in the slow corner, so 63.4 MHz is the maximum there. Hold slack is +0.091 ns in the fast corner. These are static timing results, not silicon.
+Setup slack at 60 MHz is +0.890 ns in the slow corner, so 63.4 MHz is the maximum there. Hold slack is +0.091 ns in the fast corner. Wires are nominal, the only set the flow has; in the slow corner they may be 9% worse (docs/layout-margin.md). These are static timing results, not silicon.
 Host SPI: mode 0, SCK at most 5 MHz, high and low for at least 50 ns each. SCK is sampled by the 60 MHz clock and is not a clock in the design. Protocol inputs pass 2-flop synchronizers.
 ```
 
