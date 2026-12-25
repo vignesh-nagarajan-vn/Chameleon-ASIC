@@ -172,6 +172,8 @@ The workflow `draw attack` runs each protocol again with seeds 2 to 4, then seed
 
 The first scored runs were all green, and the attack still broke eight of the first 46 protocols. A green run with one seed says less than it seems to.
 
+In the newest attack run of each protocol, 70 of 73 are green for all five seeds, and so are the seven back-to-back tests. The other three are `mcs48`, `lfast` and `pwm`, see below. 73 are the 75 of the pool without `ir_irmp` and `lpc`.
+
 **Faults in programs, fixed.** The first three came out after a green scored run.
 
 | Protocol | Fault | Fix |
