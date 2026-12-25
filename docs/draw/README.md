@@ -66,5 +66,13 @@ Every protocol has a group in [pool.txt](pool.txt), fixed before the draw. The g
 ## 6. Results
 
 <!-- draw_score.py: begin -->
-Empty until the draw.
+- **Group a, new pin-level framing:** 0 passed, 0 at a reduced rate, 0 failed, 0 unfinished, 19 not started, of 19 in the pool. In their first scored run 0 of 0 had all tests green. Of the 0 passed, 0 are `X-NOPROTO` (a line code, a pulse or the state of parallel lines).
+- **Group b, message formats and device commands:** 0 passed, 0 at a reduced rate, 0 failed, 0 unfinished, 56 not started, of 56 in the pool. In their first scored run 0 of 0 had all tests green.
+
+Written by [draw_score.py](../../scripts/draw_score.py) from the runs of the workflow `draw`. RTL and gates: tests passed in the newest scored run.
+
+| # | Protocol | Group | Roles built | Document | First scored run | RTL | Gates | Result |
+|---|---|---|---|---|---|---|---|---|
+
+75 protocols were not started. The full order is in [order.txt](order.txt).
 <!-- draw_score.py: end -->
