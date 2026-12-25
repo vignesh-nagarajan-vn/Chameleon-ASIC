@@ -98,7 +98,11 @@ def cut(shot, seconds, path):
         start = max(length(src) - seconds, 0) if shot.get('end') else shot.get('from', 0)
         source = ['-ss', f'{start:.3f}', '-i', src]
         fit += f',tpad=stop_mode=clone:stop_duration={seconds:.3f}'
-    run(*source, '-t', f'{seconds:.3f}', '-vf', f'{fit},fps={FPS},format=yuv420p', '-an',
+    # Pictures and clips arrive with different color matrices. The parts are
+    # joined without encoding again, so all must leave here with the same one.
+    color = ('scale=out_color_matrix=bt709:out_range=tv,format=yuv420p,'
+             'setparams=colorspace=bt709:color_primaries=bt709:color_trc=bt709:range=tv')
+    run(*source, '-t', f'{seconds:.3f}', '-vf', f'{fit},fps={FPS},{color}', '-an',
         '-c:v', 'libx264', '-preset', 'veryfast', '-crf', 18, path)
 
 
