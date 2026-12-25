@@ -62,5 +62,33 @@
  "miller": {
   "roles": "reader, card",
   "source": "ISO/IEC 14443-2, not open"
+ },
+ "lfast": {
+  "roles": "sender, receiver",
+  "source": "NXP and Infineon manuals (LFAST, HSCT), not opened"
+ },
+ "x2444m": {
+  "roles": "controller",
+  "source": "Xicor X2444 data sheet, not opened"
+ },
+ "hdcp": {
+  "roles": "source, sink",
+  "source": "HDCP 1.4 and 2.2 specifications, not opened"
+ },
+ "sipi": {
+  "roles": "both ends",
+  "source": "Infineon TC27x manual (HSSL), not opened"
+ },
+ "nes_gamepad": {
+  "roles": "console, gamepad",
+  "source": "no public document"
+ },
+ "adns5020": {
+  "roles": "controller",
+  "source": "Avago ADNS-5020-EN data sheet, not opened"
+ },
+ "cc1101": {
+  "roles": "controller",
+  "source": "TI CC1101 data sheet, not opened"
  }
 }

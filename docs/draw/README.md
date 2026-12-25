@@ -66,8 +66,8 @@ Every protocol has a group in [pool.txt](pool.txt), fixed before the draw. The g
 ## 6. Results
 
 <!-- draw_score.py: begin -->
-- **Group a, new pin-level framing:** 0 passed, 0 at a reduced rate, 0 failed, 5 unfinished, 14 not started, of 19 in the pool. In their first scored run 0 of 0 had all tests green. Of the 0 passed, 0 are `X-NOPROTO` (a line code, a pulse or the state of parallel lines).
-- **Group b, message formats and device commands:** 0 passed, 0 at a reduced rate, 0 failed, 3 unfinished, 53 not started, of 56 in the pool. In their first scored run 0 of 0 had all tests green.
+- **Group a, new pin-level framing:** 0 passed, 0 at a reduced rate, 0 failed, 8 unfinished, 11 not started, of 19 in the pool. In their first scored run 0 of 0 had all tests green. Of the 0 passed, 0 are `X-NOPROTO` (a line code, a pulse or the state of parallel lines).
+- **Group b, message formats and device commands:** 0 passed, 0 at a reduced rate, 0 failed, 21 unfinished, 35 not started, of 56 in the pool. In their first scored run 0 of 0 had all tests green.
 
 Written by [draw_score.py](../../scripts/draw_score.py) from the runs of the workflow `draw`. RTL and gates: tests passed in the newest scored run.
 
@@ -78,9 +78,30 @@ Written by [draw_score.py](../../scripts/draw_score.py) from the runs of the wor
 | 3 | [stepper_motor](../../programs/stepper_motor), Stepper motor position / speed | a | controller, driver side | TI DRV8825 data sheet (open), Allegro A4988 (not opened) |  |  |  | unfinished, missing: scored run of this version, all tests passed, negative control |
 | 4 | [onewire_network](../../programs/onewire_network), 1-Wire serial communication bus (network layer) | b | controller, device | Maxim application notes 126 and 187, not opened |  |  |  | unfinished, missing: scored run of this version, all tests passed, negative control |
 | 5 | [seven_segment](../../programs/seven_segment), 7-segment display | a | display driver, reader | no standard; common segment names |  |  |  | unfinished, missing: scored run of this version, all tests passed, negative control |
-| 6 | [maple_bus](../../programs/maple_bus), SEGA Maple bus | a |  |  |  |  |  | unfinished, missing: chip test, scored run of this version, all tests passed, negative control |
-| 7 | [mcs48](../../programs/mcs48), Intel MCS-48 | a |  |  |  |  |  | unfinished, missing: chip test, scored run of this version, all tests passed, negative control |
-| 8 | [parallel](../../programs/parallel), Parallel sync bus | a |  |  |  |  |  | unfinished, missing: chip test, scored run of this version, all tests passed, negative control |
+| 6 | [maple_bus](../../programs/maple_bus), SEGA Maple bus | a | controller, peripheral | public notes by M. Comstedt, not opened |  |  |  | unfinished, missing: scored run of this version, all tests passed, negative control |
+| 7 | [mcs48](../../programs/mcs48), Intel MCS-48 | a | program memory, CPU | Intel MCS-48 user's manual, not opened |  |  |  | unfinished, missing: scored run of this version, all tests passed, negative control |
+| 8 | [parallel](../../programs/parallel), Parallel sync bus | a | sender, receiver | no standard |  |  |  | unfinished, missing: scored run of this version, all tests passed, negative control |
+| 9 | [jtag_stm32](../../programs/jtag_stm32), Joint Test Action Group / ST STM32 | b | debugger | ARM IHI 0031 and ST RM0008, not opened |  |  |  | unfinished, missing: scored run of this version, all tests passed, negative control |
+| 10 | [pan1321](../../programs/pan1321), Panasonic PAN1321 | b | host, module | PAN1321 AT command manual, not opened |  |  |  | unfinished, missing: scored run of this version, all tests passed, negative control |
+| 11 | [ds28ea00](../../programs/ds28ea00), Maxim DS28EA00 1-Wire digital thermometer | b | controller, thermometer | Maxim DS28EA00 data sheet, not opened |  |  |  | unfinished, missing: scored run of this version, all tests passed, negative control |
+| 12 | [rgb_led_spi](../../programs/rgb_led_spi), RGB LED string decoder (SPI) | b | controller, LED driver | Worldsemi WS2801 data sheet, not opened |  |  |  | unfinished, missing: scored run of this version, all tests passed, negative control |
+| 13 | [spiflash](../../programs/spiflash), SPI flash/EEPROM chips | b | controller, flash | Winbond W25Q80DV data sheet, not opened |  |  |  | unfinished, missing: scored run of this version, all tests passed, negative control |
+| 14 | [enc28j60](../../programs/enc28j60), Microchip ENC28J60 | b | host | Microchip DS39662, not opened |  |  |  | unfinished, missing: scored run of this version, all tests passed, negative control |
+| 15 | [miller](../../programs/miller), Miller encoding | a | reader, card | ISO/IEC 14443-2, not open |  |  |  | unfinished, missing: scored run of this version, all tests passed, negative control |
+| 16 | [avr_isp](../../programs/avr_isp), AVR In-System Programming | b | programmer | Atmel ATmega168 data sheet, not opened |  |  |  | unfinished, missing: scored run of this version, all tests passed, negative control |
+| 17 | [lfast](../../programs/lfast), NXP LFAST interface | a | sender, receiver | NXP and Infineon manuals (LFAST, HSCT), not opened |  |  |  | unfinished, missing: scored run of this version, all tests passed, negative control |
+| 18 | [x2444m](../../programs/x2444m), Xicor X2444M/P | b | controller | Xicor X2444 data sheet, not opened |  |  |  | unfinished, missing: scored run of this version, all tests passed, negative control |
+| 19 | [hdcp](../../programs/hdcp), HDCP over HDMI | b | source, sink | HDCP 1.4 and 2.2 specifications, not opened |  |  |  | unfinished, missing: scored run of this version, all tests passed, negative control |
+| 20 | [sbus_futaba](../../programs/sbus_futaba), Futaba SBUS (Serial bus) | b |  |  |  |  |  | unfinished, missing: chip test, scored run of this version, all tests passed, negative control |
+| 21 | [nes_gamepad](../../programs/nes_gamepad), Nintendo Entertainment System gamepad | b | console, gamepad | no public document |  |  |  | unfinished, missing: scored run of this version, all tests passed, negative control |
+| 22 | [adns5020](../../programs/adns5020), Avago ADNS-5020 | b | controller | Avago ADNS-5020-EN data sheet, not opened |  |  |  | unfinished, missing: scored run of this version, all tests passed, negative control |
+| 23 | [cc1101](../../programs/cc1101), Texas Instruments CC1101 | b | controller | TI CC1101 data sheet, not opened |  |  |  | unfinished, missing: scored run of this version, all tests passed, negative control |
+| 24 | [sipi](../../programs/sipi), NXP SIPI interface | b | both ends | Infineon TC27x manual (HSSL), not opened |  |  |  | unfinished, missing: scored run of this version, all tests passed, negative control |
+| 25 | [ook](../../programs/ook), On-off keying | a |  |  |  |  |  | unfinished, missing: chip test, scored run of this version, all tests passed, negative control |
+| 26 | [mlx90614](../../programs/mlx90614), Melexis MLX90614 | b |  |  |  |  |  | unfinished, missing: chip test, scored run of this version, all tests passed, negative control |
+| 27 | [ook_oregon](../../programs/ook_oregon), Oregon Scientific | b |  |  |  |  |  | unfinished, missing: chip test, scored run of this version, all tests passed, negative control |
+| 28 | [mxc6225xu](../../programs/mxc6225xu), MEMSIC MXC6225XU | b |  |  |  |  |  | unfinished, missing: chip test, scored run of this version, all tests passed, negative control |
+| 29 | [rfm12](../../programs/rfm12), HopeRF RFM12 | b |  |  |  |  |  | unfinished, missing: chip test, scored run of this version, all tests passed, negative control |
 
-67 protocols were not started. The full order is in [order.txt](order.txt).
+46 protocols were not started. The full order is in [order.txt](order.txt).
 <!-- draw_score.py: end -->
