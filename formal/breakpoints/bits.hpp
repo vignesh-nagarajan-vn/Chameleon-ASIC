@@ -1,45 +1,65 @@
-// One bit of a register, a memory word or a line, for the proofs in this folder.
+// Values for the proofs in this folder: words of bits that are 0, 1 or unknown.
 //
-// A bit is 0, 1, ANY (could be either), or a tag: "bit k of the byte that the
-// controller is sending", of the byte that the device is sending, or of a byte
-// that the host put in its place. A tag can also know its level. Level and tag
-// are kept apart on purpose: the lines need levels, and the theorem is about
-// where a bit comes from, so one run stands for every value of the data.
+// The program is the same for all data as long as it only copies the data. So one
+// freely chosen bit of every byte is followed with its value, and all other data
+// bits become unknown as soon as they are in a register. A branch on an unknown bit
+// goes both ways. Nothing is assumed about which instructions look at the data: if
+// one does, both outcomes are explored.
 #pragma once
+#include <cstddef>
 #include <cstdint>
-#include <cstdio>
-#include <cstdlib>
-#include <string>
+#include <functional>
 #include <vector>
 
-typedef uint8_t Bit;
-enum : Bit { ZERO = 0, ONE = 1, ANY = 2 };
-enum Source { CONTROLLER = 0, DEVICE = 1, HOST = 2 };
-
-// 1 vv ss kkk: level (0 unknown, 1 low, 2 high), source, index. 128 to 255.
-inline Bit tag(int source, int k, int level = -1) {
-  return Bit(0x80 | (level + 1) << 5 | source << 3 | k);
+struct Word {                         // v: levels, u: unknown, d: data that is not followed
+  uint32_t v, u, d;
+};
+inline Word word(uint32_t v) { return {v, 0, 0}; }
+inline Word unknown(uint32_t mask) { return {0, mask, 0}; }
+inline Word tidy(Word w) { w.v &= ~w.u; w.d &= ~w.u; return w; }
+inline Word operator&(Word a, Word b) {
+  uint32_t zero = (~a.v & ~a.u) | (~b.v & ~b.u);
+  return tidy({a.v & b.v, (a.u | b.u) & ~zero, (a.d | b.d) & ~zero});
 }
-inline bool is_tag(Bit b) { return b & 0x80; }
-inline int level_of(Bit b) { return is_tag(b) ? ((b >> 5) & 3) - 1 : b == ANY ? -1 : b; }
-inline Bit without_level(Bit b) { return is_tag(b) ? Bit(b & 0x9F) : b; }
-inline bool same_tag(Bit b, int source, int k) {
-  return is_tag(b) && without_level(b) == tag(source, k);
+inline Word operator|(Word a, Word b) {
+  uint32_t one = a.v | b.v;
+  return tidy({one, (a.u | b.u) & ~one, a.d | b.d});
 }
-inline int source_of(Bit b) { return (b >> 3) & 3; }
+inline Word operator^(Word a, Word b) { return tidy({a.v ^ b.v, a.u | b.u, a.d | b.d}); }
+inline Word operator~(Word a) { return tidy({~a.v, a.u, a.d}); }
+inline Word operator<<(Word a, int n) { return n > 31 ? word(0) : Word{a.v << n, a.u << n, a.d << n}; }
+inline Word operator>>(Word a, int n) { return n > 31 ? word(0) : Word{a.v >> n, a.u >> n, a.d >> n}; }
+inline Word low(Word a, int bits) {
+  uint32_t m = bits > 31 ? ~0u : (1u << bits) - 1;
+  return {a.v & m, a.u & m, a.d & m};
+}
+// Data that is not followed loses its value.
+inline Word forget(Word a) { return {a.v & ~a.d, a.u | a.d, 0}; }
+// 1, 0 or 2 for "cannot tell".
+inline uint8_t is_zero(Word a) { return a.v ? 0 : a.u ? 2 : 1; }
+inline uint8_t equal(Word a, Word b) { return is_zero(a ^ b); }
 
 // The choices of one step. Every combination is tried: `next` moves on to the
-// next one. A `wait` choice of 0 means that this party does nothing yet.
+// next one. `act` asks whether a party outside the chip does something now, and a
+// step in which none does is passive.
 struct Choices {
   std::vector<uint8_t> taken, sizes;
   size_t at = 0;
-  bool passive = true;                // nobody outside the chip acted
-  int pick(int n) {
+  bool passive = true;
+  std::function<int(int, bool)> coin;  // for a random walk: takes one way instead of all
+  int pick(int n, bool acts = false) {
+    if (coin) return coin(n, acts);
     if (at == taken.size()) taken.push_back(0), sizes.push_back(uint8_t(n));
     return taken[at++];
   }
+  // The same as pick, but a random walk mostly takes the first way.
+  int mostly(int n) { return coin && coin(16, false) ? 0 : pick(n); }
+  // One plain example instead of all: everybody acts at once and sends 0101...
+  bool eager = false;
+  int bit(int k) { return eager ? k & 1 : pick(2); }
   bool act() {
-    bool yes = pick(2);
+    if (eager) { passive = false; return true; }
+    bool yes = pick(2, true);
     if (yes) passive = false;
     return yes;
   }
@@ -47,7 +67,7 @@ struct Choices {
     while (!taken.empty() && taken.back() + 1 == sizes.back()) taken.pop_back(), sizes.pop_back();
     if (taken.empty()) return false;
     taken.back()++;
+    at = 0, passive = true;
     return true;
   }
-  void restart() { at = 0, passive = true; }
 };
