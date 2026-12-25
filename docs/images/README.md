@@ -40,6 +40,8 @@ F2 and F4 illustrate the accepted ISA v1.4 specification. The layout and traces 
 
 ## Breakpoint demo
 
+[The run with the monitor](monitor.gif) is a recording of `SCENE=monitor`, with waits cut to 2.5 seconds. [split.py](../../scripts/video/split.py) runs the demo and [split.cjs](../../scripts/video/split.cjs) draws it. `scripts/video/render.sh h5 readme` makes it again.
+
 [Both sides of the edited read](breakpoint.svg) comes from the pins recorded in [demos/breakpoints](../../demos/breakpoints/README.md). [breakpoint.py](../../scripts/figures/breakpoint.py) decodes the bytes from the edges. `python scripts/figures/breakpoint.py demos/breakpoints/build/lines.txt` takes a new recording; without an argument it redraws from the committed `breakpoint.json`.
 
 [One key before and after the chip](usb.svg) comes from the two cables recorded in [demos/usb-break](../../demos/usb-break/README.md). [usb.py](../../scripts/figures/usb.py) decodes the packets from the edges. `python scripts/figures/usb.py demos/usb-break/build/gdb/lines.txt` takes a new recording.

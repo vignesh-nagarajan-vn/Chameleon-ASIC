@@ -29,9 +29,13 @@ part() {
       python3 scripts/video/split.py "$out/h5.json"
       node scripts/video/split.cjs "$out/h5.json" "$out/h5.webm"
       SCENE=reverse python3 scripts/video/split.py "$out/reverse.json"
-      node scripts/video/split.cjs "$out/reverse.json" "$out/reverse.webm" ;;
+      node scripts/video/split.cjs "$out/reverse.json" "$out/reverse.webm"
+      SCENE=monitor python3 scripts/video/split.py "$out/monitor.json"
+      node scripts/video/split.cjs "$out/monitor.json" "$out/monitor.webm" 'Linux asks the monitor for its name' 2.5 ;;
     playground) node scripts/video/playground.cjs "$out" ${PLAYGROUND_URL:-} ;;
-    readme)     # the animation at the top of README.md, from wire.webm of the playground part
+    readme)     # the animations of README.md (monitor.webm, part h5) and of the demo's page (wire.webm, part playground)
+      ffmpeg -y -loglevel error -i "$out/monitor.webm" -loop 0 -vf "fps=8,scale=1200:-1:flags=lanczos,\
+split[a][b];[a]palettegen=max_colors=32[p];[b][p]paletteuse=dither=none" docs/images/monitor.gif
       ffmpeg -y -loglevel error -ss 1.2 -i "$out/wire.webm" -loop 0 -vf "crop=1800:1020:60:60,fps=12,\
 scale=1100:-1:flags=lanczos,split[a][b];[a]palettegen=max_colors=32[p];[b][p]paletteuse=dither=none" \
         docs/images/breakpoint.gif ;;

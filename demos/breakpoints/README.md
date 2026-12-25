@@ -55,6 +55,8 @@ bash demos/breakpoints/play.sh
 
 ## A run
 
+![One I2C read, recorded on both sides of the chip. The sensor sends 21. GDB stops the bus for 3.5 ms and sets the byte to 91. Linux receives 91 and prints 91000.](../../docs/images/breakpoint.gif)
+
 On 2026-12-22, shortened. The left side of the story, from GDB:
 
 ```text
