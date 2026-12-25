@@ -1,6 +1,9 @@
 """MCS-48 program memory cycles through the chip pins (public draw #7). The
 chip is the program memory of a bench CPU, and the CPU that reads out a bench
-memory. Bus times are those of a 6 MHz 8048."""
+memory. Bus times are the limits of the AC table in the MCS-48 user's manual
+(Intel 9800270D, page 6-5): a 6 MHz 8048 for the CPU role, and the 8035-8 with a
+3.6 MHz crystal for the memory role, which is too slow for the 950 ns of the
+faster part."""
 
 import cocotb
 
@@ -43,7 +46,7 @@ async def chip_mcs48_rom_and_negative(dut):
         b.drive(ale, 1)
         for pin in DATA:
             b.drive(pin, r.randrange(2))
-        await b.wait(0.25)
+        await b.wait(0.45)                        # with the setup time tLL = 0.6
         for k in range(3):
             b.drive(high[k], address >> 8 + k & 1)
         for k in range(8):
@@ -53,13 +56,14 @@ async def chip_mcs48_rom_and_negative(dut):
         await b.wait(0.08)                        # address hold
         for pin in DATA:
             b.drive(pin, None)
-        await b.wait(0.45)
+        await b.wait(0.47)                        # tAD - tRD - tAL - tLA = 0.47
         if fetch:
             b.drive(psen, 0)
-            await b.wait(0.7)
+            await b.wait(0.75)                    # tRD, and 1.45 after the address: tAD
             fetches.append((address, sum(b.pin(p) << k for k, p in enumerate(DATA))))
-            b.drive(psen, 1)
-            await b.wait(0.2)
+            await b.wait(0.75)
+            b.drive(psen, 1)                      # tCC = 1.5
+            await b.wait(0.2)                     # tDR
             assert not b.value >> 8 & 0xFF, 'the bus is not free after PSEN_N'
         await b.wait(0.4)
     start = r.randrange(900)

@@ -11,8 +11,8 @@ SIGROK_ID = 'z80'
 RATE = 15e6
 DATA = tuple(bidir(k) for k in range(8))
 M1, RD, WR, MREQ, IORQ = CONTROL = tuple(out(k) for k in range(1, 6))
-# The two phases of each cycle: which of M1, RD, WR, MREQ, IORQ are low.
-CYCLES = {'fetch': (0b00001, 0b01011), 'memrd': (0b01000, 0b01010), 'memwr': (0b01000, 0b01100),
+# The two phases of each cycle, from figures 5 to 7 of the user manual: which of M1, RD, WR, MREQ, IORQ are low.
+CYCLES = {'fetch': (0b00001, 0b01011), 'memrd': (0, 0b01010), 'memwr': (0b01000, 0b01100),
           'iord': (0, 0b10010), 'iowr': (0, 0b10100)}
 
 

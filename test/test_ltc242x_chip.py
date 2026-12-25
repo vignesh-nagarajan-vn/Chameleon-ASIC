@@ -51,7 +51,7 @@ async def chip_ltc242x_and_negative(dut):
     codes = [r.randrange(1 << 20) for _ in range(4)]
     adc = Adc(b, codes)
     cocotb.start_soon(spi_device(b, adc))
-    link = await SpiLink(b).open(1.5)
+    link = await SpiLink(b).open(1)      # SCK high for 333 ns: tHESCK is 250 ns
     results, want, busy = [], [], 0
     while len(results) < 4:
         word = int.from_bytes(bytes(await link.xfer([0, 0, 0])), 'big')

@@ -1,4 +1,4 @@
-"""The RTC-8564 clock through the chip pins (public draw #54), I2C at 400 kHz:
+"""The RTC-8564 clock through the chip pins (public draw #54), I2C at 100 kHz:
 the chip as the controller, then as the clock with its registers in host
 software."""
 
@@ -45,13 +45,18 @@ async def chip_rtc8564_host_and_negative(dut):
     b, r = DrawBench(dut, await reset(dut), od=I2C_PINS), rng('host')
     clock, when = I2cRegs(CLOCK, [0] * 16, wrap=16), moment(r)
     cocotb.start_soon(i2c_device(b, clock))
-    link = await I2cLink(b).open(400)
+    link = await I2cLink(b).open(100)
     got = await link.run(link.write(CLOCK, [2] + registers(when)))
     assert all(ack for _, ack in got) and clock.regs[2:9] == registers(when)
     later = when[:6] + ((when[6] + 1) % 60,)
     clock.regs[2] = bcd(later[6])
     got = await link.run(link.write(CLOCK, [2], stop=False) + link.read(CLOCK, 7))
     assert [v for v, _ in got[3:]] == registers(later), got
+    # Data sheet, AC characteristics: SCL is high for 4 us before a STOP.
+    scl, sda = (b.edges(p) for p in I2C_PINS)
+    before = [(t, max(e for e in scl if e[0] < t)) for t, v in sda[1:] if v]
+    setup = [t - at for t, (at, level) in before if level]
+    assert len(setup) == 2 and min(setup) >= 4, setup
     want = said('Write', when) + said('Read', later)
     samples = b.samples(I2C_PINS, RATE)
     check(samples, want)

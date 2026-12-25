@@ -4,6 +4,7 @@ block written and read back, against a model that checks both CRCs."""
 import cocotb
 
 from test import reset
+from chameleon import host
 from draw_bench import (DrawBench, SpiLink, spi_device, SPI_PINS, SPI_CHANNELS, bits, rng, stack,
                         named, refused)
 
@@ -86,12 +87,23 @@ async def chip_sdcard_spi_and_negative(dut):
     b, r = DrawBench(dut, await reset(dut)), rng('sdcard')
     card = Card()
     cocotb.start_soon(spi_device(b, card))
-    link = await SpiLink(b).open(2.5)
+    # Start as the specification asks (6.4.1): 74 clocks or more with CS_N high,
+    # and at most 400 kHz until the card is ready.
+    link, cs = await SpiLink(b).open(0.38), SPI_PINS[3]
+    chip_select = host.src_engine(link.engine, 3)
+    await b.spi.write(host.xbar_bidir_addr(3), [host.route(host.SRC_CONST1)])
+    await link.xfer([0xFF] * 10)
+    assert b.pin(cs) == 1 and not card.log
+    await b.spi.write(host.xbar_bidir_addr(3), [host.route(chip_select, chip_select)])
+    clocks = [t for t, v in b.edges(SPI_PINS[0]) if v]
+    assert len(clocks) >= 74 and min(q - p for p, q in zip(clocks, clocks[1:])) >= 2.5
+    begin = b.us()
     address = 512 * r.randrange(1 << 12)
     data, wait = [r.randrange(256) for _ in range(BLOCK)], [0xFF] * 3
     got = await link.many([token(0) + wait, token(8, 0x1AA) + wait * 2]
                           + [token(55) + wait, token(41) + wait] * 2 + [token(16, BLOCK) + wait])
     assert [g[7] for g in got] == [1, 1, 1, 1, 1, 0, 0] and got[1][8:12] == [0, 0, 1, 0xAA], got
+    link = await SpiLink(b).open(2.5)
     got = await link.many([token(24, address) + wait + [0xFE] + data + crc16(data) + wait * 2])
     sent = got[0][6 + 3 + 1 + BLOCK + 2:]
     assert sent[0] & 0x1F == 0x05 and sent[1:4] == [0] * 3 and sent[-1] == 0xFF, sent
@@ -116,7 +128,7 @@ async def chip_sdcard_spi_and_negative(dut):
                           0)
     want += [('cmd24', t) for t in ('Start Block', 'Block data: %s' % data, 'Data Response',
                                     'Card is busy')]
-    check(b.samples(SPI_PINS, RATE, end=middle), want)
+    check(b.samples(SPI_PINS, RATE, start=begin, end=middle), want)
     # A new decoder for the read: it takes all answers after a write for writes.
     want = length + said('cmd17', 'CMD17 (READ_SINGLE_BLOCK): Read a block from address 0x%04x'
                          % address, 0)

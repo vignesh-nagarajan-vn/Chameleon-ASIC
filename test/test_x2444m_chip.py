@@ -13,9 +13,12 @@ RATE = 16e6
 
 
 class Novram:
-    """16 words of RAM with an EEPROM behind it, and the write enable latch."""
+    """16 words of RAM with an EEPROM behind it, and the write enable latch.
+    A store takes 50 us here and up to 10 ms in the part, and it stops all
+    other functions."""
 
-    def __init__(self, eeprom):
+    def __init__(self, b, eeprom):
+        self.b, self.ready = b, 0
         self.eeprom, self.ram = list(eeprom), [0xDEAD] * 16
         self.enabled = self.recalled = False
 
@@ -26,6 +29,7 @@ class Novram:
             return None
         self.last = got
         if not got:
+            assert self.b.us() >= self.ready, 'a command during a store'
             return None
         op, word = got[0] & 7, got[0] >> 3 & 15
         if len(got) == 1:
@@ -37,6 +41,7 @@ class Novram:
                 self.enabled = False
             elif op == 1 and self.enabled:
                 self.eeprom, self.enabled = list(self.ram), False
+                self.ready = self.b.us() + 50
         if op & 6 == 6 and len(got) < 3:
             return self.ram[word] >> 8 * (2 - len(got)) & 0xFF
         return None
@@ -54,11 +59,11 @@ async def chip_x2444m_and_negative(dut):
     """Recall, read, write enable, write, store, and a write that the device
     refuses."""
     b, r = DrawBench(dut, await reset(dut)), rng('x2444m')
-    memory = Novram(r.randrange(1 << 16) for _ in range(16))
+    memory = Novram(b, (r.randrange(1 << 16) for _ in range(16)))
     cocotb.start_soon(spi_device(b, memory, active=1))
     link = SpiLink(b)
     source = host.src_engine(link.engine, 3)
-    await link.open(1.0)
+    await link.open(0.8)                         # SK high for 0.4 us (tSKH)
     b.od.pop(CS)                                 # a pull-down: not selected is low
     await b.spi.write(host.xbar_bidir_addr(CS - 8), [host.route(source, source, invert=True)])
     await b.wait(5)
@@ -72,7 +77,9 @@ async def chip_x2444m_and_negative(dut):
     def write(word, value):
         return [0x83 | word << 3, value >> 8, value & 0xFF]
     got = await link.many([[0x85], read(where), write(where, new), [0x84], write(where, new),
-                           read(where), [0x81], write(other, new), read(other), [0x82]])
+                           read(where), [0x81]])
+    await b.wait(55)
+    got += await link.many([write(other, new), read(other), [0x82]])
     values = [g[1] << 8 | g[2] for g in got if len(g) == 3]
     assert values[0] == old and values[3] == new and values[5] == memory.eeprom[other]
     assert memory.eeprom[where] == new and memory.eeprom[other] != new
