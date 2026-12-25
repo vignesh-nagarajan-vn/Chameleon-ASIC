@@ -1,0 +1,237 @@
+// The editor in a real browser. Not part of test.sh, because CI has no browser.
+//   python3 -m http.server 8783 --bind 127.0.0.1 --directory playground/dist &
+//   node playground/test_page.cjs [URL]        needs playwright
+const {chromium} = require('playwright');
+const assert = require('node:assert');
+const URL = process.argv[2] ?? 'http://127.0.0.1:8783/';
+const DESK = {viewport: {width: 1280, height: 900}}, PHONE = {viewport: {width: 390, height: 844}, hasTouch: true, isMobile: true};
+const pass = text => console.log('PASS ' + text);
+
+async function page(browser, options, hash = '') {
+  const context = await browser.newContext(options);
+  const p = await context.newPage();
+  p.faults = [];
+  p.on('pageerror', e => p.faults.push(e.message));
+  p.on('console', m => { if (m.type() === 'error' && !/404/.test(m.text())) p.faults.push(m.text()); });
+  await p.goto(URL + hash);
+  p.close2 = async () => { assert.deepEqual(p.faults, []); await context.close(); };
+  p.state = () => p.textContent('#ed-state');
+  p.done = () => p.waitForFunction(() => /^(Done|Not run|Stopped|This link)/.test(document.getElementById('ed-state')?.textContent ?? ''), null, {timeout: 40_000});
+  // The run that an action starts, and not the one before it.
+  p.after = async action => {
+    await p.evaluate(() => { document.getElementById('ed-state').textContent = '-'; });
+    await action();
+    await p.done();
+    return p.state();
+  };
+  p.read = () => p.$$eval('#ed-decoded button', all => all.map(b => b.textContent));
+  p.notes = () => p.textContent('#ed-notes');
+  p.fits = async () => assert.equal(await p.evaluate(() => document.documentElement.scrollWidth - innerWidth), 0, 'the page scrolls sideways');
+  return p;
+}
+const button = (p, name) => p.locator('#editor').getByRole('button', {name, exact: true});
+
+async function load(browser) {
+  const context = await browser.newContext(DESK), p = await context.newPage(), files = [];
+  p.on('response', r => files.push(r.url()));
+  await p.goto(URL);
+  await p.waitForFunction(() => document.getElementById('status').className === 'done');
+  const early = files.filter(f => /editor|asm|starts|try\.mjs|waves/.test(f));
+  assert.deepEqual(early, [], 'the first load fetches the editor');
+  await context.close();
+  pass(`the first load fetches ${files.length} files and none of the editor`);
+}
+
+async function everyStart(browser, name, options) {
+  const p = await page(browser, options, '#try');
+  await p.done();
+  const want = {UART: "'H' 0x48,'i' 0x69,'!' 0x21", SPI: '0x9F,0x12,\'4\' 0x34', 'UART receiver': "'H' 0x48,'e' 0x65,'l' 0x6C,'l' 0x6C,'o' 0x6F",
+                'Race, made up': '13,11,16,15,3,1,3,7', 'Square wave': '5,5,5,5'};
+  for (const [start, read] of Object.entries(want)) {
+    const said = await p.after(() => button(p, start).click());
+    assert.match(said, /^Done/);
+    assert.equal((await p.read()).join(), read, start);
+    await p.fits();
+  }
+  await p.after(() => button(p, 'UART').click());
+  const plain = await p.inputValue('#ed-source');
+  await p.after(() => button(p, 'Add a parity bit').click());
+  assert.match(await p.inputValue('#ed-source'), /even parity bit/);
+  assert.equal(await p.inputValue('#ed-parity'), 'even');
+  assert.equal((await p.read()).join(), want.UART);
+  await p.after(() => button(p, 'Send the highest bit first').click());
+  assert.equal((await p.read()).join(), '0x12,0x96,0x84');
+  await p.after(() => button(p, 'Wait for a ready line').click());
+  assert.equal((await p.$$('.ed-signal')).length, 1);
+  for (const edit of ['Add a parity bit', 'Send the highest bit first', 'Wait for a ready line']) await p.after(() => button(p, edit).click());
+  assert.equal(await p.inputValue('#ed-source'), plain, 'taking the edits back restores the source');
+  await p.fits();
+  await p.close2();
+  pass(`${name}: 5 starts and 3 edits, made and taken back`);
+}
+
+async function mistakes(browser) {
+  const p = await page(browser, DESK, '#try');
+  await p.done();
+  const source = async text => { await p.fill('#ed-source', text); await p.waitForTimeout(260); };
+  await source('.program p\n    set pindirs, 1, 1\n    sett x, 3\n');
+  assert.equal(await p.textContent('#ed-problem'), "Line 3: unknown instruction 'sett'");
+  assert.equal(await p.getAttribute('#ed-source', 'aria-invalid'), 'true');
+  await p.click('#ed-goto');
+  assert.equal(await p.evaluate(() => { const s = document.getElementById('ed-source'); return s.value.slice(s.selectionStart, s.selectionEnd); }), '    sett x, 3');
+  assert.match(await p.after(() => p.click('#ed-run')), /^Not run. Line 3/);
+  const big = '.program p\n' + 'nop\n'.repeat(1025);
+  await source(big);
+  assert.match(await p.after(() => p.click('#ed-run')), /Line 1026: program memory full \(1024 words\)/);
+  await source('.program p\n    set pindirs, 1, 1\nloop:\n    jmp loop\n');
+  await p.after(() => p.click('#ed-run'));
+  assert.match(await p.notes(), /endless loop/);
+  await source('.program p\n    set pindirs, 1, 1\n    pull block\n');
+  await p.fill('#ed-tx', '');
+  await p.after(() => p.click('#ed-run'));
+  assert.match(await p.notes(), /waits for a TX word at line 3, and there are none/);
+  await p.fill('#ed-us', '9999999');
+  assert.match(await p.after(() => p.click('#ed-run')), /^Not run. The run time is from 1 to 5,000/);
+  await source('');
+  assert.match(await p.after(() => p.click('#ed-run')), /There is no program yet/);
+  assert.equal(await p.evaluate(() => document.querySelector('#ed-notes').children.length), 0);
+  await p.after(() => button(p, 'Start over').click());
+  assert.deepEqual(await p.read(), ["'H' 0x48", "'i' 0x69", "'!' 0x21"]);
+  assert.match(await p.after(() => button(p, 'Bring my version back').click()), /^Not run/);
+  assert.equal(await p.inputValue('#ed-source'), '');
+  // The longest run: the page has to answer meanwhile, and Stop has to work.
+  await source('.program p\n    set pindirs, 1, 1\nl:  set pins, 1, 1\n    set pins, 1, 0\n    jmp l\n' + '    .word 0\n'.repeat(1019));
+  await p.fill('#ed-us', '5000');
+  await p.fill('#ed-div', '1');
+  await p.evaluate(() => {
+    window.late = 0;
+    let last = performance.now();
+    window.beat = setInterval(() => { const now = performance.now(); window.late = Math.max(window.late, now - last - 10); last = now; }, 10);
+  });
+  const said = await p.after(() => p.click('#ed-run'));
+  const late = await p.evaluate(() => { clearInterval(window.beat); return Math.round(window.late); });
+  assert.match(said, /^Done. 5,000 µs/);
+  assert.ok(late < 400, `the page froze for ${late} ms`);
+  await p.click('#ed-run');
+  await p.waitForTimeout(150);
+  await p.click('#ed-stop');
+  assert.match(await p.state(), /^Stopped/);
+  assert.ok(await p.isVisible('#ed-run'));
+  assert.match(await p.after(() => button(p, 'Square wave').click()), /^Done/);
+  await p.close2();
+  pass(`mistakes are named, the longest run (${said}) blocked the page for ${late} ms at most, Stop works`);
+}
+
+async function links(browser) {
+  const p = await page(browser, {...DESK, permissions: ['clipboard-read', 'clipboard-write']}, '#try');
+  await p.done();
+  await p.after(() => button(p, 'Race, made up').click());
+  await p.fill('#ed-source', (await p.inputValue('#ed-source')).replace('.program race', '.program <img src=x onerror=alert(1)>'));
+  await p.fill('#ed-source', (await p.inputValue('#ed-source')).replace('.program <img src=x onerror=alert(1)>', '; <img src=x onerror=alert(1)> é\n.program race'));
+  await p.fill('#ed-tx', '0x1234');
+  await p.click('#ed-link');
+  await p.waitForFunction(() => document.getElementById('ed-link').textContent === 'Link copied');
+  const link = await p.evaluate(() => navigator.clipboard.readText()), source = await p.inputValue('#ed-source');
+  const q = await page(browser, PHONE, new globalThis.URL(link).hash);
+  await q.waitForSelector('#ed-state', {state: 'attached'});
+  await q.done();
+  assert.equal(await q.inputValue('#ed-source'), source);
+  assert.equal((await q.read()).join(), '2,3,4,5');
+  assert.equal(await button(q, 'From the link').getAttribute('aria-pressed'), 'true');
+  assert.ok(await q.evaluate(() => Math.abs(document.getElementById('try').getBoundingClientRect().top) < 80), 'the link does not lead to the editor');
+  // A damaged link, pasted into an open page, says so and changes nothing.
+  await q.evaluate(() => { document.getElementById('ed-state').textContent = '-'; location.hash = location.hash.slice(0, -9); });
+  await q.done();
+  assert.match(await q.state(), /^This link is damaged/);
+  assert.equal(await q.inputValue('#ed-source'), source);
+  await q.close2();
+  const r = await page(browser, DESK, '#try=1.AAAA');
+  await r.waitForSelector('#ed-state');
+  await r.done();
+  assert.match(await r.state(), /^This link/);
+  assert.match(await r.inputValue('#ed-source'), /uart_tx/);
+  await r.close2();
+  await p.close2();
+  pass(`a link of ${link.length} characters opens the same program, a damaged one is refused`);
+}
+
+// From the top of the page, with nothing but the keyboard.
+async function keyboard(browser) {
+  const p = await page(browser, {...DESK, reducedMotion: 'reduce'});
+  const tab = async (id, most) => {
+    for (let k = 0; k < most; k++) {
+      if (await p.evaluate(want => document.activeElement?.id === want || document.activeElement?.textContent === want, id)) return;
+      await p.keyboard.press('Tab');
+    }
+    throw Error(`Tab does not reach ${id}`);
+  };
+  await tab('Write a program', 6);
+  await p.keyboard.press('Enter');
+  await p.done();
+  await tab('ed-source', 200);
+  await p.keyboard.press('Control+End');
+  await p.keyboard.type('nonsense');
+  await p.waitForTimeout(260);
+  assert.match(await p.textContent('#ed-problem'), /unknown instruction 'nonsense'/);
+  for (let k = 0; k < 8; k++) await p.keyboard.press('Backspace');
+  await p.after(() => p.keyboard.press('Control+Enter'));
+  await tab('ed-run', 3);
+  await p.after(() => p.keyboard.press('Enter'));
+  assert.ok(['ed-run', 'ed-stop'].includes(await p.evaluate(() => document.activeElement.id)), 'the focus is lost after a run');
+  await tab('ed-tx', 8);
+  await p.keyboard.press('Control+A');
+  await p.keyboard.type("'Ok'");
+  await tab('Add a signal', 3);
+  await p.keyboard.press('Enter');
+  assert.equal(await p.evaluate(() => document.activeElement.className), 'pin');
+  await tab('Add a parity bit', 60);
+  await p.after(() => p.keyboard.press('Space'));
+  assert.deepEqual(await p.read(), ["'O' 0x4F", "'k' 0x6B"]);
+  await tab('ed-waves', 12);
+  const outline = await p.$eval('#ed-waves', c => getComputedStyle(c).outlineStyle);
+  assert.equal(outline, 'solid', 'the waveform shows no focus');
+  const before = await p.textContent('#ed-cursor');
+  await p.keyboard.press('+');
+  await p.keyboard.press('ArrowRight');
+  assert.match(await p.textContent('#ed-cursor'), /tick \d+ · pin 0 [01]/);
+  assert.notEqual(await p.textContent('#ed-cursor'), before);
+  await p.close2();
+  pass('keyboard only, with reduced motion: write, run, a setting, a signal, an edit, the waveform');
+}
+
+// The sections that were there before.
+async function others(browser, name, options) {
+  const p = await page(browser, options);
+  await p.waitForFunction(() => document.getElementById('status').className === 'done');
+  for (const example of ['hex', 'i2c', 'capture', 'uart']) {
+    await p.click(`#tabs [data-example=${example}]`);
+    await p.waitForFunction(() => document.getElementById('status').className === 'done');
+  }
+  await p.locator('#mine').click();
+  await p.waitForSelector('#edit:not([hidden])', {timeout: 40_000});
+  await p.fill('#value', '77');
+  await p.click('#edit button:not(#step)');
+  await p.waitForFunction(() => document.getElementById('answer').textContent.startsWith('77'), null, {timeout: 40_000});
+  await p.locator('#type').scrollIntoViewIfNeeded();
+  await p.waitForSelector('#change:not([hidden])', {timeout: 40_000});
+  await p.fill('#changed', 'ls -rl /data');
+  await p.click('#change button');
+  await p.waitForFunction(() => document.getElementById('got').textContent === 'ls -rl /data', null, {timeout: 40_000});
+  await p.locator('#key img').scrollIntoViewIfNeeded();
+  await p.waitForFunction(() => document.querySelector('#key img').naturalWidth > 0 || document.querySelector('#key img').complete);
+  await p.fits();
+  await p.close2();
+  pass(`${name}: the breakpoint, the serial line, the USB section and the four examples still work`);
+}
+
+(async () => {
+  const browser = await chromium.launch(), only = process.argv[3];
+  const all = {
+    load: () => load(browser), desk: () => everyStart(browser, 'desktop', DESK), phone: () => everyStart(browser, 'phone', PHONE),
+    mistakes: () => mistakes(browser), links: () => links(browser), keyboard: () => keyboard(browser),
+    others: () => others(browser, 'desktop', DESK),
+    othersPhone: () => others(browser, 'phone, reduced motion', {...PHONE, reducedMotion: 'reduce'}),
+  };
+  for (const [name, test] of Object.entries(all)) if (!only || only === name) await test();
+  await browser.close();
+})().catch(e => { console.error('FAIL', e); process.exit(1); });
