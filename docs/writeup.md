@@ -244,15 +244,15 @@ Each kind of check caught something that the others had let through.
 
 **The breakpoints, proved.** A program that sits inside a live bus must not harm it. So a search went through every state that the breakpoint program can reach between a legal controller and a legal device, up to 90 million of them, with no limit on the length of a transfer. No byte is lost, added or changed unless the host asks for it, and no clock stops for good. More proofs show that the right byte stops, for every address, register and value, at every legal timing. Tests had found seven faults in earlier versions of this program, and the proofs fail on all seven. They assume clean wires and one controller ([explainer 21](explainers/21-proving-the-breakpoints.md)).
 
-The serial program is proved too: every byte comes out once and in order, if the sender stops within 16 bytes ([proof](../formal/serial/README.md)). For the USB program, no report is lost and no report endpoint is shut out ([proof](../formal/usb/README.md)). That search went through 64 million states. It found a fault that all tests had missed: a mouse that is polled twice as often as the keyboard beside it could shut the keyboard out for good. That is fixed.
+The serial program is proved too: every byte comes out once and in order, if the sender stops within 16 bytes ([proof](../formal/serial/README.md)). For the USB program, no report is lost and no report endpoint is shut out, with any two of the three kinds of control request in between ([proof](../formal/usb/README.md)). That search went through 64 million states. It found a fault that all tests had missed: a mouse that is polled twice as often as the keyboard beside it could shut the keyboard out for good. That is fixed.
 
-The proofs were tested as well. Hundreds of random one-bit changes went into the programs. Some that did harm passed the first serial proof, which showed six gaps in it. They are closed.
+The proofs were tested as well. Hundreds of random one-bit changes went into the programs. Some that did harm passed the first serial proof, which showed six gaps in it. They are closed. The lane hardware has a proof for streams of any length, and it finds all 13 bugs planted in it ([proof](../formal/lane/README.md)).
 
 | Check | Size |
 |---|---|
 | RTL against the model, every output on every clock | 81.9 million clocks in 128 runs (64 seeds, two levels), no mismatch; new seeds every night |
 | Formal | 28 proofs for all time, 24 bounded checks, 17 covers, 13 planted bugs found |
-| Chip tests through the pins | 636, reaching every line of the RTL. Second readers wrote about half of them |
+| Chip tests through the pins | 638, reaching every line of the RTL. Second readers wrote about half of them |
 | Would the tests notice a fault? | All 527 operators outside the engine core changed: 497 caught by the tests of that day, 522 with four new ones, and all 527 by the proof |
 | Routed netlist | Proved equal to the RTL; 207 of 207 chip tests, and 104 of 104 with slow-corner delays, without the longest tests |
 

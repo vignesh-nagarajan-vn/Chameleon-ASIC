@@ -93,7 +93,7 @@ AI agents wrote the code, so other agents checked it. One wrote the reference mo
 | Check | Result |
 |---|---|
 | Engine core against the model | 81.9 million random clocks, every output compared, no mismatch |
-| Chip tests through the pins | 327 of 327 on every push, 636 in the last full check |
+| Chip tests through the pins | 327 of 327 on every push, 638 in the last full check |
 | Formal | 28 unbounded proofs, 24 bounded checks, 17 covers |
 | Firmware [proofs](formal/proofs.md) | On clean wires, the I2C breakpoints hang no legal bus and stop the right byte, the serial ones pass on every byte once, and the USB ones lose no report. Four receivers have exact timing limits |
 | Planted faults, [around the engines](docs/mutation-chip.md) | The chip tests catch 522 of 527, and a proof rejects all 527 |
