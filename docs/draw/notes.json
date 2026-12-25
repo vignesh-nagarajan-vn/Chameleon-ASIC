@@ -295,5 +295,10 @@
  "tca6408a": {
   "roles": "host, expander",
   "source": "TCA6408A data sheet, not opened"
+ },
+ "lpc": {
+  "roles": "host",
+  "source": "Intel LPC Interface Specification 1.1, opened",
+  "failed": "The decoder takes the clock after START for START, and looks for the data of a write after SYNC (LPC 1.1, 4.2.1.12 and table 7). The second test shows it."
  }
 }
