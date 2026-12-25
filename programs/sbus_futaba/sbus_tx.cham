@@ -1,0 +1,18 @@
+; UART sender for any frame of up to 32 bits (Futaba SBUS, public draw #20).
+; Host word: the whole frame, start bit in bit 0, FRAME bits. The word FRAME
+; in memory is the number of bits minus 1: 11 for start, 8 data, parity and 2
+; stop bits. One tick = half a bit. The inverted line of SBUS is made in the
+; route of the pin. Config: OUT_RIGHT 1, PULL_BITS 32.
+.program sbus_tx
+    set pins, 1, 1
+    set pindirs, 1, 1
+    ld y, [frame]
+.wrap_target
+    pull block
+    mov x, y
+bit:
+    out pins, 1
+    jmp x--, bit
+.wrap
+frame:
+    .word 11
