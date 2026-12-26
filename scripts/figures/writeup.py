@@ -62,7 +62,7 @@ PROGRAMS = [
 
 def programs():
     rows = sorted(((name, words(path)) for name, path in PROGRAMS), key=lambda r: -r[1])
-    top = 460
+    top = rows[0][1]
     fig = Figure("Program size per protocol   /   words",
                  "tools/chameleon/asm.py on the committed programs   ·   data words included   ·   "
                  "program memory holds 1,024", 96 + 30 * len(rows))

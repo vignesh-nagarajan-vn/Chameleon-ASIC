@@ -62,7 +62,7 @@ This cuts `demos/video/out/chameleon.mp4` and its captions (`chameleon.srt`). Th
 
 > But maybe I picked easy protocols. So I did not pick. From a catalogue of a hundred and thirty, fixed rules left thirty-seven. I published only the fingerprint of that list, and the hardware was frozen. Then the list was opened, and the programs were written. All thirty-seven pass **(n)**. Then I tried the rest of the catalogue, in an order set by a public random number. Of nineteen new signal formats, sixteen pass **(n)**. Of fifty-six command sets for real parts, fifty-five **(n)**. And a pass was not the end. Later checks found more faults, even in programs that had passed. They are fixed, and they are all on record.
 
-The counts come from `docs/prereg.md` section 6 and `docs/draw/README.md` section 6. The later faults are in `docs/firmware-verification.md` (FV-12 to FV-26) and in sections 8 and 9 of the draw page. Say the two groups apart, never as one number.
+The counts come from `docs/prereg.md` section 6 and `docs/draw/README.md` section 6. The later faults are in `docs/firmware-verification.md` (FV-12 to FV-26, FV-60) and in sections 8 and 9 of the draw page. Say the two groups apart, never as one number.
 
 | Shot | Asset | Seconds |
 |---|---|---|
@@ -81,7 +81,7 @@ The counts come from `docs/prereg.md` section 6 and `docs/draw/README.md` sectio
 
 ## 6. Agents that check each other (3:02 to 3:42)
 
-> AI agents wrote the code. That is allowed, and it is also a problem: who checks the AI? I split them. One agent wrote the hardware. A second agent wrote a model of the same chip from the specification, and it was never allowed to read the hardware. Then we compare the two on every clock, for millions of clocks **(n)**. When they disagree, someone is wrong, and it goes in a log. It has happened about fifty times **(n)**. Once, the hardware sent a broken checksum, and the model caught it. Then other agents tested the finished programs again. They found fifty-nine mistakes **(n)**, one of them in a program that Linux had been happy with. All of it is in the repository.
+> AI agents wrote the code. That is allowed, and it is also a problem: who checks the AI? I split them. One agent wrote the hardware. A second agent wrote a model of the same chip from the specification, and it was never allowed to read the hardware. Then we compare the two on every clock, for millions of clocks **(n)**. When they disagree, someone is wrong, and it goes in a log. It has happened about fifty times **(n)**. Once, the hardware sent a broken checksum, and the model caught it. Then other agents tested the finished programs again. They found sixty-one mistakes **(n)**, one of them in a program that Linux had been happy with. All of it is in the repository.
 
 | Shot | Asset | Seconds |
 |---|---|---|

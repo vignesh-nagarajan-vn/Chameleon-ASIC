@@ -951,7 +951,7 @@ What Claude Code cannot do: test real silicon or physical boards, make the judgm
 
 - **Result:** 16 of 19 new signal formats, 55 of 56 command sets ([draw/README.md](draw/README.md)).
 - **Faults:** attack runs broke three programs and the data sheets five more. All fixed and scored again. No hardware bug.
-- **Open:** the MCS-48 memory role has no margin at the end of a read. Ten older programs still say that their document was not opened.
+- **Open:** the MCS-48 memory role has no margin at the end of a read. Ten older programs were then compared with documents too (2026-12-26): two faults, in USB Power Delivery (FV-60) and POCSAG (FV-61), both fixed. The second tests of the two run at RTL only. For I2S no document could be opened.
 
 **A simpler opening, 2026-12-25, night (D-53).** No change to `hw/` or `src/`. README, write-up, website and form open with the thermostat, then three claims. The README shows three demos and folds the other six. The video script follows the same order, with two drawn cards for the problem.
 

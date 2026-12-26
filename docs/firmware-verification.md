@@ -329,7 +329,7 @@ Three of the 16 passed every older test. They needed a bit that the sender forgo
 
 ## Ten Older Programs Against Their Documents
 
-On 2026-12-26 a session on another account opened a public document for ten programs whose READMEs said that none had been opened: `ax25`, `dali`, `i2s`, `mdio`, `modbus`, `morse`, `pocsag`, `sae_j1850_vpw`, `sdcard_sd` and `usb_power_delivery`. It read each program and its tests next to the document. For `i2s` no document could be opened. The links and sections are in the READMEs and in [standards.md](standards.md).
+On 2026-12-26 a session in the cloud opened a public document for ten programs whose READMEs said that none had been opened: `ax25`, `dali`, `i2s`, `mdio`, `modbus`, `morse`, `pocsag`, `sae_j1850_vpw`, `sdcard_sd` and `usb_power_delivery`. It read each program and its tests next to the document. For `i2s` no document could be opened. The links and sections are in the READMEs and in [standards.md](standards.md).
 
 | # | Program | What happened | Against | Test | State |
 |---|---|---|---|---|---|

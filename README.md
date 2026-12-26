@@ -105,7 +105,7 @@ A protocol is a program and a few register values. To transmit CAN takes a CRC p
 
 [Protocols](docs/protocols.md) lists the roles, program sizes and judges, and [rates](docs/rates.md) the fastest speed each one passes.
 
-**The sealed list.** I did not pick the 37. Written rules cut sigrok's 130 decoders down to them. I published the hash of the list, froze the hardware, and then opened it. All 37 pass, each in at most 313 words ([rules and results](docs/prereg.md)). Two limits:
+**The sealed list.** I did not pick the 37. Written rules cut sigrok's 130 decoders down to them. I published the hash of the list, froze the hardware, and then opened it. All 37 pass, each in at most 314 words ([rules and results](docs/prereg.md)). Two limits:
 
 - Some hardware was built between the hash and the freeze. 19 of the 37 programs use its loads and stores. The sessions that built it were not given the list.
 - Passing means that a sigrok decoder and the chip tests accept the pins. Only 6 programs were written with the standard open ([standards](docs/standards.md)). Eight protocols have a [second judge](docs/second-judges.md), such as the Linux kernel.
@@ -119,7 +119,7 @@ A pass was not the end. New random data and a partner with a clock 1 % off showe
 
 ## Verification
 
-AI agents wrote the code, so other agents checked it. One wrote the reference model without reading the RTL. Others tested the finished firmware again and found 59 faults: 57 are fixed and 2 are documented limits ([what they found](docs/firmware-verification.md)).
+AI agents wrote the code, so other agents checked it. One wrote the reference model without reading the RTL. Others tested the finished firmware again and found 61 faults: 59 are fixed and 2 are documented limits ([what they found](docs/firmware-verification.md)).
 
 | Check | Result |
 |---|---|

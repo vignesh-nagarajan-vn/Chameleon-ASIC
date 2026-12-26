@@ -4,114 +4,114 @@
 <text x="24" y="58" text-anchor="start" fill="#46596d" font-size="15" font-weight="normal">tools/chameleon/asm.py on the committed programs   ·   data words included   ·   program memory holds 1,024</text>
 <text x="24" y="99" text-anchor="start" fill="#172d46" font-size="14" font-weight="normal">Breakpoints in a USB cable (H5)</text>
 <rect x="290" y="86" width="420" height="16" fill="#eff3f7"/>
-<rect x="290" y="86" width="453.783" height="16" fill="#255aa1"/>
-<text x="776" y="99" text-anchor="end" fill="#172d46" font-size="14" font-weight="bold">497</text>
+<rect x="290" y="86" width="420" height="16" fill="#255aa1"/>
+<text x="776" y="99" text-anchor="end" fill="#172d46" font-size="14" font-weight="bold">561</text>
 <text x="24" y="129" text-anchor="start" fill="#172d46" font-size="14" font-weight="normal">USB HID keyboard device (H1)</text>
 <rect x="290" y="116" width="420" height="16" fill="#eff3f7"/>
-<rect x="290" y="116" width="362.478" height="16" fill="#255aa1"/>
+<rect x="290" y="116" width="297.219" height="16" fill="#255aa1"/>
 <text x="776" y="129" text-anchor="end" fill="#172d46" font-size="14" font-weight="bold">397</text>
 <text x="24" y="159" text-anchor="start" fill="#172d46" font-size="14" font-weight="normal">Breakpoints on an I2C bus (H5)</text>
 <rect x="290" y="146" width="420" height="16" fill="#eff3f7"/>
-<rect x="290" y="146" width="210" height="16" fill="#255aa1"/>
+<rect x="290" y="146" width="172.193" height="16" fill="#255aa1"/>
 <text x="776" y="159" text-anchor="end" fill="#172d46" font-size="14" font-weight="bold">230</text>
 <text x="24" y="189" text-anchor="start" fill="#172d46" font-size="14" font-weight="normal">ARP and ping, receive and answer</text>
 <rect x="290" y="176" width="420" height="16" fill="#eff3f7"/>
-<rect x="290" y="176" width="150.652" height="16" fill="#255aa1"/>
+<rect x="290" y="176" width="123.529" height="16" fill="#255aa1"/>
 <text x="776" y="189" text-anchor="end" fill="#172d46" font-size="14" font-weight="bold">165</text>
 <text x="24" y="219" text-anchor="start" fill="#172d46" font-size="14" font-weight="normal">Breakpoints on a serial line (H5)</text>
 <rect x="290" y="206" width="420" height="16" fill="#eff3f7"/>
-<rect x="290" y="206" width="89.4783" height="16" fill="#255aa1"/>
+<rect x="290" y="206" width="73.369" height="16" fill="#255aa1"/>
 <text x="776" y="219" text-anchor="end" fill="#172d46" font-size="14" font-weight="bold">98</text>
 <text x="24" y="249" text-anchor="start" fill="#172d46" font-size="14" font-weight="normal">SWD controller</text>
 <rect x="290" y="236" width="420" height="16" fill="#eff3f7"/>
-<rect x="290" y="236" width="84" height="16" fill="#255aa1"/>
+<rect x="290" y="236" width="68.877" height="16" fill="#255aa1"/>
 <text x="776" y="249" text-anchor="end" fill="#172d46" font-size="14" font-weight="bold">92</text>
 <text x="24" y="279" text-anchor="start" fill="#172d46" font-size="14" font-weight="normal">CAN receive with ACK</text>
 <rect x="290" y="266" width="420" height="16" fill="#eff3f7"/>
-<rect x="290" y="266" width="80.3478" height="16" fill="#255aa1"/>
+<rect x="290" y="266" width="65.8824" height="16" fill="#255aa1"/>
 <text x="776" y="279" text-anchor="end" fill="#172d46" font-size="14" font-weight="bold">88</text>
 <text x="24" y="309" text-anchor="start" fill="#172d46" font-size="14" font-weight="normal">I2C target</text>
 <rect x="290" y="296" width="420" height="16" fill="#eff3f7"/>
-<rect x="290" y="296" width="77.6087" height="16" fill="#255aa1"/>
+<rect x="290" y="296" width="63.6364" height="16" fill="#255aa1"/>
 <text x="776" y="309" text-anchor="end" fill="#172d46" font-size="14" font-weight="bold">85</text>
 <text x="24" y="339" text-anchor="start" fill="#172d46" font-size="14" font-weight="normal">CAN transmit on a shared bus</text>
 <rect x="290" y="326" width="420" height="16" fill="#eff3f7"/>
-<rect x="290" y="326" width="64.8261" height="16" fill="#255aa1"/>
+<rect x="290" y="326" width="53.1551" height="16" fill="#255aa1"/>
 <text x="776" y="339" text-anchor="end" fill="#172d46" font-size="14" font-weight="bold">71</text>
 <text x="24" y="369" text-anchor="start" fill="#172d46" font-size="14" font-weight="normal">10BASE-T receive</text>
 <rect x="290" y="356" width="420" height="16" fill="#eff3f7"/>
-<rect x="290" y="356" width="63" height="16" fill="#255aa1"/>
+<rect x="290" y="356" width="51.6578" height="16" fill="#255aa1"/>
 <text x="776" y="369" text-anchor="end" fill="#172d46" font-size="14" font-weight="bold">69</text>
 <text x="24" y="399" text-anchor="start" fill="#172d46" font-size="14" font-weight="normal">10BASE-T transmit, with a frame</text>
 <rect x="290" y="386" width="420" height="16" fill="#eff3f7"/>
-<rect x="290" y="386" width="52.0435" height="16" fill="#255aa1"/>
+<rect x="290" y="386" width="42.6738" height="16" fill="#255aa1"/>
 <text x="776" y="399" text-anchor="end" fill="#172d46" font-size="14" font-weight="bold">57</text>
 <text x="24" y="429" text-anchor="start" fill="#172d46" font-size="14" font-weight="normal">ARP and ping, send</text>
 <rect x="290" y="416" width="420" height="16" fill="#eff3f7"/>
-<rect x="290" y="416" width="47.4783" height="16" fill="#255aa1"/>
+<rect x="290" y="416" width="38.9305" height="16" fill="#255aa1"/>
 <text x="776" y="429" text-anchor="end" fill="#172d46" font-size="14" font-weight="bold">52</text>
 <text x="24" y="459" text-anchor="start" fill="#172d46" font-size="14" font-weight="normal">PS/2 device</text>
 <rect x="290" y="446" width="420" height="16" fill="#eff3f7"/>
-<rect x="290" y="446" width="33.7826" height="16" fill="#255aa1"/>
+<rect x="290" y="446" width="27.7005" height="16" fill="#255aa1"/>
 <text x="776" y="459" text-anchor="end" fill="#172d46" font-size="14" font-weight="bold">37</text>
 <text x="24" y="489" text-anchor="start" fill="#172d46" font-size="14" font-weight="normal">I2C controller, any transfer</text>
 <rect x="290" y="476" width="420" height="16" fill="#eff3f7"/>
-<rect x="290" y="476" width="25.5652" height="16" fill="#255aa1"/>
+<rect x="290" y="476" width="20.9626" height="16" fill="#255aa1"/>
 <text x="776" y="489" text-anchor="end" fill="#172d46" font-size="14" font-weight="bold">28</text>
 <text x="24" y="519" text-anchor="start" fill="#172d46" font-size="14" font-weight="normal">USB LS tokens and data</text>
 <rect x="290" y="506" width="420" height="16" fill="#eff3f7"/>
-<rect x="290" y="506" width="22.8261" height="16" fill="#255aa1"/>
+<rect x="290" y="506" width="18.7166" height="16" fill="#255aa1"/>
 <text x="776" y="519" text-anchor="end" fill="#172d46" font-size="14" font-weight="bold">25</text>
 <text x="24" y="549" text-anchor="start" fill="#172d46" font-size="14" font-weight="normal">USB LS receive</text>
 <rect x="290" y="536" width="420" height="16" fill="#eff3f7"/>
-<rect x="290" y="536" width="21.913" height="16" fill="#255aa1"/>
+<rect x="290" y="536" width="17.9679" height="16" fill="#255aa1"/>
 <text x="776" y="549" text-anchor="end" fill="#172d46" font-size="14" font-weight="bold">24</text>
 <text x="24" y="579" text-anchor="start" fill="#172d46" font-size="14" font-weight="normal">SPI target</text>
 <rect x="290" y="566" width="420" height="16" fill="#eff3f7"/>
-<rect x="290" y="566" width="20.087" height="16" fill="#255aa1"/>
+<rect x="290" y="566" width="16.4706" height="16" fill="#255aa1"/>
 <text x="776" y="579" text-anchor="end" fill="#172d46" font-size="14" font-weight="bold">22</text>
 <text x="24" y="609" text-anchor="start" fill="#172d46" font-size="14" font-weight="normal">WS2812 frame buffer (LD)</text>
 <rect x="290" y="596" width="420" height="16" fill="#eff3f7"/>
-<rect x="290" y="596" width="16.4348" height="16" fill="#255aa1"/>
+<rect x="290" y="596" width="13.4759" height="16" fill="#255aa1"/>
 <text x="776" y="609" text-anchor="end" fill="#172d46" font-size="14" font-weight="bold">18</text>
 <text x="24" y="639" text-anchor="start" fill="#172d46" font-size="14" font-weight="normal">USB LS transmit</text>
 <rect x="290" y="626" width="420" height="16" fill="#eff3f7"/>
-<rect x="290" y="626" width="16.4348" height="16" fill="#255aa1"/>
+<rect x="290" y="626" width="13.4759" height="16" fill="#255aa1"/>
 <text x="776" y="639" text-anchor="end" fill="#172d46" font-size="14" font-weight="bold">18</text>
 <text x="24" y="669" text-anchor="start" fill="#172d46" font-size="14" font-weight="normal">Replay</text>
 <rect x="290" y="656" width="420" height="16" fill="#eff3f7"/>
-<rect x="290" y="656" width="12.7826" height="16" fill="#255aa1"/>
+<rect x="290" y="656" width="10.4813" height="16" fill="#255aa1"/>
 <text x="776" y="669" text-anchor="end" fill="#172d46" font-size="14" font-weight="bold">14</text>
 <text x="24" y="699" text-anchor="start" fill="#172d46" font-size="14" font-weight="normal">CAN transmit, no other sender</text>
 <rect x="290" y="686" width="420" height="16" fill="#eff3f7"/>
-<rect x="290" y="686" width="11.8696" height="16" fill="#255aa1"/>
+<rect x="290" y="686" width="9.73262" height="16" fill="#255aa1"/>
 <text x="776" y="699" text-anchor="end" fill="#172d46" font-size="14" font-weight="bold">13</text>
 <text x="24" y="729" text-anchor="start" fill="#172d46" font-size="14" font-weight="normal">Capture (ST)</text>
 <rect x="290" y="716" width="420" height="16" fill="#eff3f7"/>
-<rect x="290" y="716" width="10.9565" height="16" fill="#255aa1"/>
+<rect x="290" y="716" width="8.98396" height="16" fill="#255aa1"/>
 <text x="776" y="729" text-anchor="end" fill="#172d46" font-size="14" font-weight="bold">12</text>
 <text x="24" y="759" text-anchor="start" fill="#172d46" font-size="14" font-weight="normal">SPI controller, streaming</text>
 <rect x="290" y="746" width="420" height="16" fill="#eff3f7"/>
-<rect x="290" y="746" width="10.9565" height="16" fill="#255aa1"/>
+<rect x="290" y="746" width="8.98396" height="16" fill="#255aa1"/>
 <text x="776" y="759" text-anchor="end" fill="#172d46" font-size="14" font-weight="bold">12</text>
 <text x="24" y="789" text-anchor="start" fill="#172d46" font-size="14" font-weight="normal">UART receive</text>
 <rect x="290" y="776" width="420" height="16" fill="#eff3f7"/>
-<rect x="290" y="776" width="10.0435" height="16" fill="#255aa1"/>
+<rect x="290" y="776" width="8.23529" height="16" fill="#255aa1"/>
 <text x="776" y="789" text-anchor="end" fill="#172d46" font-size="14" font-weight="bold">11</text>
 <text x="24" y="819" text-anchor="start" fill="#172d46" font-size="14" font-weight="normal">UART transmit</text>
 <rect x="290" y="806" width="420" height="16" fill="#eff3f7"/>
-<rect x="290" y="806" width="5.47826" height="16" fill="#255aa1"/>
+<rect x="290" y="806" width="4.49198" height="16" fill="#255aa1"/>
 <text x="776" y="819" text-anchor="end" fill="#172d46" font-size="14" font-weight="bold">6</text>
 <text x="24" y="849" text-anchor="start" fill="#172d46" font-size="14" font-weight="normal">WS2812</text>
 <rect x="290" y="836" width="420" height="16" fill="#eff3f7"/>
-<rect x="290" y="836" width="4.56522" height="16" fill="#255aa1"/>
+<rect x="290" y="836" width="3.74332" height="16" fill="#255aa1"/>
 <text x="776" y="849" text-anchor="end" fill="#172d46" font-size="14" font-weight="bold">5</text>
 <text x="24" y="879" text-anchor="start" fill="#172d46" font-size="14" font-weight="normal">UART through a lane</text>
 <rect x="290" y="866" width="420" height="16" fill="#eff3f7"/>
-<rect x="290" y="866" width="3.65217" height="16" fill="#255aa1"/>
+<rect x="290" y="866" width="2.99465" height="16" fill="#255aa1"/>
 <text x="776" y="879" text-anchor="end" fill="#172d46" font-size="14" font-weight="bold">4</text>
 <text x="24" y="909" text-anchor="start" fill="#172d46" font-size="14" font-weight="normal">JTAG controller</text>
 <rect x="290" y="896" width="420" height="16" fill="#eff3f7"/>
-<rect x="290" y="896" width="2.73913" height="16" fill="#255aa1"/>
+<rect x="290" y="896" width="2.24599" height="16" fill="#255aa1"/>
 <text x="776" y="909" text-anchor="end" fill="#172d46" font-size="14" font-weight="bold">3</text>
 </svg>

@@ -27,7 +27,7 @@ I am a first-year college student, and I could not pay for a lab bench. There is
 A simulation with only my own tests would prove little, because my tests can be wrong in the same way as my chip. So I made two rules, and they shaped the project.
 
 1. **The bench is software I did not write.** Linux, GDB, OpenOCD, QEMU, sigrok, scapy and zlib sit at the other end of the wires and decide whether the pins are right.
-2. **Whoever builds a part does not get to approve it.** AI agents wrote the code. One wrote the RTL. Another, which never read it, wrote the model that the RTL is compared with on every clock. Later sessions went over firmware that had already passed and found 59 faults in it. 57 are fixed, and 2 are documented limits.
+2. **Whoever builds a part does not get to approve it.** AI agents wrote the code. One wrote the RTL. Another, which never read it, wrote the model that the RTL is compared with on every clock. Later sessions went over firmware that had already passed and found 61 faults in it. 59 are fixed, and 2 are documented limits.
 
 What this cannot show is in [the digital bench](bench.md) and in section 9.
 
@@ -191,13 +191,13 @@ The hardware did change between the hash and the freeze. Loads, stores and the s
 
 <!-- interactive: sealed-list -->
 
-All 37 passed, and then a second reader found 15 faults in them. To pass, a protocol needs a program, a chip test at RTL and at gate level, a sigrok decode of the chip's pins, and a check that must fail. A script applies these rules and writes the table in [prereg.md](prereg.md). Later, other sessions tested all 37 again without opening the firmware. Their 143 tests found 15 faults that the pass rules had missed ([firmware-verification.md](firmware-verification.md), FV-12 to FV-26). In one, the receiver lost every frame longer than two bytes when the sender's clock was 1.8 % fast. The first test had only sent two. All 15 are fixed, and the changed programs were scored again.
+All 37 passed, and then a second reader found 15 faults in them. To pass, a protocol needs a program, a chip test at RTL and at gate level, a sigrok decode of the chip's pins, and a check that must fail. A script applies these rules and writes the table in [prereg.md](prereg.md). Later, other sessions tested all 37 again without opening the firmware. Their 143 tests found 15 faults that the pass rules had missed ([firmware-verification.md](firmware-verification.md), FV-12 to FV-26). In one, the receiver lost every frame longer than two bytes when the sender's clock was 1.8 % fast. The first test had only sent two. All 15 are fixed, and the changed programs were scored again. A last comparison with documents found one more, at the end of some USB Power Delivery packets. Both of its test files had made the same mistake (FV-60).
 
-So "passed" means what the rules say and no more. The judge is a sigrok decoder, and a decoder can be more tolerant than a standard. Only 6 of the 37 were written with the standard or the maker's document open. For 30 a document was opened afterwards, and for most of these only the README was compared with it. For 13 of the 30 it was not the standard or the maker's own document. 1 was never compared, because no document exists that I know of ([standards](standards.md)). Many slow protocols were tested faster than their real rate.
+So "passed" means what the rules say and no more. The judge is a sigrok decoder, and a decoder can be more tolerant than a standard. Only 6 of the 37 were written with the standard or the maker's document open. For 30 a document was opened afterwards, and for many of these only the README was compared with it. For 12 of the 30 it was not the standard or the maker's own document. 1 was never compared, because no document exists that I know of ([standards](standards.md)). Many slow protocols were tested faster than their real rate.
 
 So eight of them got a second judge ([second judges](second-judges.md)). The Linux kernel read the infrared remotes, pymodbus talked to the Modbus programs, and python-dali gave addresses to lamps through the chip. They showed two faults that the tests with sigrok had missed: a Modbus answer that could come too early, and two lamps that could pass for one. Both are fixed.
 
-The list runs from infrared remotes and RFID tags to LIN, DALI, the SD card command line, HDMI-CEC and USB Power Delivery. Together their programs take 4,086 instruction words. The largest protocol takes 313 of the 1,024 words, the smallest 37. 35 of the 37 run on the engines alone.
+The list runs from infrared remotes and RFID tags to LIN, DALI, the SD card command line, HDMI-CEC and USB Power Delivery. Together their programs take 4,087 instruction words. The largest protocol takes 314 of the 1,024 words, the smallest 37. 35 of the 37 run on the engines alone.
 
 ### The rest of the catalogue
 
@@ -355,7 +355,7 @@ Each subsystem has a plain-language [explainer](explainers/), which I used to ch
 
 - **No hardware.** I had no money for a bench, so nothing here has run on an FPGA or on silicon, or met a real device. A [self-test for the demo board](../bringup/README.md) is ready for the day the chip arrives.
 - **Functional, not compliant.** USB and Ethernet have had no electrical testing. 10BASE-T receive takes less jitter than the standard asks for.
-- **More faults are likely.** Second tests, second judges and data sheets found 59 in the firmware; 57 are fixed and 2 are kept as documented limits. Some of the last ones made USB fail when the two lines of the cable changed 15 to 30 ns apart. A real cable does that, and my simulations did not until a second reader asked.
+- **More faults are likely.** Second tests, second judges and data sheets found 61 in the firmware; 59 are fixed and 2 are kept as documented limits. Some of the last ones made USB fail when the two lines of the cable changed 15 to 30 ns apart. A real cable does that, and my simulations did not until a second reader asked.
 - **The same kind of model on both sides.** The agents are kept apart, but they can misread a sentence in the same way. That is why the outside judges matter.
 - **Bounded checks.** 24 formal tasks say nothing past their depth. The breakpoint proofs assume clean wires, and the USB one follows reports only. It leaves out damaged packets, bus resets and whole control transfers with data.
 
