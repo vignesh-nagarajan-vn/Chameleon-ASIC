@@ -42,6 +42,7 @@ if [ "$NO_OCAML" != 1 ]; then
   done
   cp formal/build/engine_block.v formal/build/engine_core.v test/lockstep/gen/
   python3 scripts/formal_shell.py formal/build
+  python3 formal/isa/open_block.py formal/build/engine_block.v formal/build/engine_open.v
 fi
 
 # COMBDLY is off in the lint: Hardcaml emits '<=' inside its 'always @*' case

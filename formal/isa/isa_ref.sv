@@ -9,6 +9,12 @@
 //   want_fetch   the port must read the program word at pm_a
 //   want_write   the port must write pm_d at pm_a
 // In other clocks the port may do anything except write.
+//
+// One corner has no value in the specification. A stalled instruction is
+// fetched again (V-44). If its word was replaced by a WAIT meanwhile, that
+// WAIT has not issued (R21), so its counters were never loaded. The counters
+// then come from the inputs any_wt and any_wx, which the proof leaves to the
+// hardware. The reference does not say what they are.
 module isa_ref (
   input         clock, clear,
   input         cfg_we,
@@ -28,6 +34,7 @@ module isa_ref (
   input  [5:0]  l0_room, l1_room, l0_count, l1_count,
   input  [31:0] l0_rx, l1_rx, l0_crc, l1_crc,
   input         l0_emit_ok, l1_emit_ok,
+  input  [15:0] any_wt, any_wx,
   // Registered state, for comparison
   output reg [1:0]   slot,
   output reg [31:0]  cycles,
@@ -38,6 +45,7 @@ module isa_ref (
   output     [127:0] q_osr, q_isr, q_hold, q_mword,
   output     [23:0]  q_osr_bits, q_isr_bits,
   output     [3:0]   q_z, q_c, q_t, q_lsel, q_stalled, q_busy,
+  output     [3:0]   q_wt_ok, q_wx_ok,  // the counter was loaded
   output     [7:0]   q_depth,
   output     [39:0]  q_stk0, q_stk1,
   output     [31:0]  q_pins, q_oes, q_prev,
@@ -56,9 +64,16 @@ module isa_ref (
   output     [9:0]   pm_a,
   output     [31:0]  pm_d,
   output     [1:0]   pm_engine,      // the engine whose slot is in 2 clocks
+  // Data accesses under way
+  output reg         due1, due2, due1_we, due2_we,
+  output reg [9:0]   due1_a, due2_a,
+  output reg [31:0]  due1_d, due2_d,
+  output reg         load,           // an LD's word is on pmem_dout now
+  output reg [1:0]   load_e,
+  output reg [31:0]  word,           // the memory word of the last clock
   // Effects of the slot in this clock
   output     [31:0]  ins,
-  output             eval, tr_tick, tr_issue, tr_retire,
+  output             evald, tr_tick, tr_issue, tr_retire,
   output             fx_lane, fx_l_send, fx_l_take,
   output     [5:0]   fx_l_n,
   output     [31:0]  fx_l_data,
@@ -83,13 +98,7 @@ module isa_ref (
   reg [23:0] shift [0:3];
   reg [1:0]  txn [0:3], rxn [0:3];
   reg [31:0] tx0 [0:3], tx1 [0:3], rx0 [0:3], rx1 [0:3];
-  reg [31:0] word;                   // the memory word of the last clock
-  // The access that an LD or ST booked in its slot, due two clocks later
-  reg        due1, due2, due1_we, due2_we;
-  reg [9:0]  due1_a, due2_a;
-  reg [31:0] due1_d, due2_d;
-  reg        load;                   // an LD's word is on pmem_dout now
-  reg [1:0]  load_e;
+  reg [3:0]  wt_ok, wx_ok;
 
   // ---- the slot ----------------------------------------------------------
   wire [2:0]  n_run;
@@ -124,7 +133,8 @@ module isa_ref (
     .tmo(tmo[slot]), .lsel(lsel[slot]),
     .pins(pins[slot]), .oes(oes[slot]), .prev(prev[slot]),
     .acc(acc[slot]), .left(left[slot]), .stalled(stalled[slot]),
-    .wt(wt[slot]), .wx(wx[slot]),
+    .wt(wt_ok[slot] ? wt[slot] : any_wt),
+    .wx(wx_ok[slot] ? wx[slot] : any_wx),
     .busy(busy[slot]), .hold(hold[slot]), .mword(mword[slot]),
     .word(word), .in(pins_in[8 * slot +: 8]), .cycles(cycles), .flags(flags),
     .tx_empty(txn[slot] == 2'd0), .tx_word(tx0[slot]),
@@ -155,7 +165,7 @@ module isa_ref (
     .fx_l_preset(fx_l_preset), .fx_l_emit(fx_l_emit),
     .fx_l_line(fx_l_line), .fx_l_arm(fx_l_arm), .fx_l_arg(fx_l_arg),
     .tr_tick(tr_tick), .tr_issue(tr_issue), .tr_retire(tr_retire),
-    .eval(eval), .ins(ins));
+    .evald(evald), .ins(ins));
 
   // ---- the memory port (architecture.md 2 and 3.1, RTL-01) ---------------
   // One access a clock, for the engine whose slot is two clocks later.
@@ -180,6 +190,7 @@ module isa_ref (
       due1_we <= 0; due2_we <= 0; due1_a <= 0; due2_a <= 0;
       due1_d <= 0; due2_d <= 0;
       z <= 0; c <= 0; t <= 0; lsel <= 0; stalled <= 0; busy <= 0;
+      wt_ok <= 0; wx_ok <= 0;
       irq <= 0; ovf <= 0; cstart <= 0; cstop <= 0; cresume <= 0;
       for (e = 0; e < 4; e = e + 1) begin
         run[e] <= 0; pc[e] <= 0; x[e] <= 0; y[e] <= 0; tmo[e] <= 0;
@@ -209,6 +220,14 @@ module isa_ref (
       acc[slot] <= n_acc; left[slot] <= n_left;
       stalled[slot] <= n_stalled; wt[slot] <= n_wt; wx[slot] <= n_wx;
       busy[slot] <= n_busy; hold[slot] <= n_hold;
+      // A counter is loaded while the stall that loaded it lasts. An LD or
+      // ST in its place starts anew.
+      if (!n_stalled || n_busy) begin
+        wt_ok[slot] <= 0; wx_ok[slot] <= 0;
+      end else if (evald && n_run == 3'd1 && ins[31:27] == 5'd4) begin
+        if (ins[17]) wt_ok[slot] <= 1;
+        if (ins[15:12] == 4'd5) wx_ok[slot] <= 1;
+      end
 
       // Flags: a set from either side wins over a clear (R12, R19)
       flags <= (flags & ~(host_flag_clr | fx_clr)) | host_flag_set | fx_set;
@@ -274,6 +293,7 @@ module isa_ref (
   // ---- flat views --------------------------------------------------------
   assign q_z = z; assign q_c = c; assign q_t = t; assign q_lsel = lsel;
   assign q_stalled = stalled; assign q_busy = busy;
+  assign q_wt_ok = wt_ok; assign q_wx_ok = wx_ok;
   assign q_irq = irq; assign q_ovf = ovf;
   assign q_cstart = cstart; assign q_cstop = cstop; assign q_cresume = cresume;
   genvar g;

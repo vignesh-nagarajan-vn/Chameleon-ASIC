@@ -10,6 +10,7 @@ for target in engine_fifo engine_block lane crossbar host_spi; do
     > "formal/build/$target.v"
 done
 python3 scripts/formal_shell.py formal/build
+python3 formal/isa/open_block.py formal/build/engine_block.v formal/build/engine_open.v
 
 fail=0
 for sby in formal/*/*.sby; do
