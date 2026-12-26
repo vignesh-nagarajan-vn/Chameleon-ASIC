@@ -13,7 +13,7 @@ It can do this because it is a **protocol emulator**. Load a small program, and 
 This document makes three claims:
 
 1. **It pauses a conversation between other devices.** Below, Linux asks a monitor for its name. GDB pauses the answer and changes it letter by letter, and Linux reads `GDB was here`. I wrote neither end ([section 1](#1-breakpoints-for-wires)).
-2. **It learns protocols it was not designed for.** I froze the hardware and then opened a sealed list of 37 protocols. All 37 pass, with new programs and no change to the chip ([section 3](#3-protocols-it-was-not-designed-for)).
+2. **It learns protocols it was not designed for.** I froze the hardware and then opened a sealed list of 37 protocols. All 37 pass, with new programs and no change to the chip. Then I tried the rest of the same catalogue: 16 of 19 new signal formats and 55 of 56 command sets pass ([section 3](#3-protocols-it-was-not-designed-for)).
 3. **Software I did not write is the judge.** Linux, GDB, OpenOCD and sigrok decide whether the pins are right ([section 4](#4-judged-by-software-i-did-not-write)).
 
 ![Linux on the left, GDB on the right. The bus stops at each of twelve letters, GDB changes them and the checksum, and Linux reads GDB was here](images/monitor.gif)
@@ -198,6 +198,23 @@ So "passed" means what the rules say and no more. The judge is a sigrok decoder,
 So eight of them got a second judge ([second judges](second-judges.md)). The Linux kernel read the infrared remotes, pymodbus talked to the Modbus programs, and python-dali gave addresses to lamps through the chip. They showed two faults that the tests with sigrok had missed: a Modbus answer that could come too early, and two lamps that could pass for one. Both are fixed.
 
 The list runs from infrared remotes and RFID tags to LIN, DALI, the SD card command line, HDMI-CEC and USB Power Delivery. Together their programs take 4,086 instruction words. The largest protocol takes 313 of the 1,024 words, the smallest 37. 35 of the 37 run on the engines alone.
+
+### The rest of the catalogue
+
+The sealed list has two weak points: some hardware was built after the hash, and its rules left out 84 decoders, some of them because they looked too fast or needed too many pins. So on 2026-12-25 there was a second round, on hardware that had been frozen for three days.
+
+Nine of the 84 stayed out. Eight only measure, filter or display, and one already had a program. That left 75. I pushed the rules and the pool, together with the number of a future round of [drand](https://drand.love), a public random beacon. 41 minutes later that round came out and set the order. Anyone can derive it again ([proof](draw/README.md#7-proof-of-order)).
+
+I count two groups apart, because the second is easier:
+
+| Group | Passed | The rest |
+|---|---|---|
+| New signal formats, such as FlexRay, S/PDIF or the Z80 bus | 16 of 19 | AC'97 runs at 750 kHz and not at its 12.288 MHz. For LPC the decoder misreads the standard. IRMP needs a library that the Python package does not have |
+| Command sets and message formats on a link that had a program, such as an SD card or a temperature sensor | 55 of 56 | For the MLX90614 the decoder expects a write where the sensor has a read |
+
+Eight of the 16 are simple: a line code, a pulse or the state of parallel lines. Most of the 55 are new host data for a program that existed. They show that the chip is useful with real parts, not that it learned a new format.
+
+Every protocol that ran was green in its first scored run in CI, after local runs until it passed. That was not enough. New random data and a partner with a clock 1 % off broke eight of the first 46, and three of those were faults in the programs. Then each protocol was compared with a public document where one could be found, and five more programs were wrong. The program for the AD5626, a converter, sent one clock too many, so a real part would have taken every value shifted by one bit. The sigrok decoder and my own model had both accepted it. All eight programs are fixed and scored again. The [results page](draw/README.md) lists each fault, and what is still open: as a program memory for an MCS-48 processor, the chip lets go of the bus with no margin.
 
 ### The others
 

@@ -26,7 +26,7 @@ It can do this because it is a **protocol emulator**: a chip that learns a proto
 | Claim | Proof |
 |---|---|
 | **It pauses a conversation between other devices** | Linux asks a monitor for its name. GDB pauses the answer and changes it, and Linux reads `GDB was here`. I wrote neither end: Linux uses its own driver, and the monitor is part of QEMU ([how it works](demos/breakpoints/README.md#nothing-of-ours-on-the-bus)) |
-| **It learns protocols it was not designed for** | I froze the hardware and then opened a sealed list of 37 protocols. All 37 pass, with new programs and no change to the chip ([rules and results](docs/prereg.md)) |
+| **It learns protocols it was not designed for** | I froze the hardware and then opened a sealed list of 37 protocols. All 37 pass, with new programs and no change to the chip ([rules and results](docs/prereg.md)). Then I tried the rest of the same catalogue: 16 of 19 new signal formats and 55 of 56 command sets pass ([public draw](docs/draw/README.md)) |
 | **Software I did not write is the judge** | Linux, GDB, OpenOCD and sigrok decide whether the pins are right ([claims and evidence](docs/evidence.md)) |
 
 **Everything here is simulation.** Nothing is fabricated yet, and nothing has run on an FPGA. The thermostat's program and its memory chip are mine. The processor core is not.
@@ -100,6 +100,7 @@ A protocol is a program and a few register values. To transmit CAN takes a CRC p
 
 - **Built first:** UART, SPI and I2C in both roles, low-speed USB, CAN, 10BASE-T Ethernet with ping, JTAG, SWD, PS/2 and WS2812.
 - **From the sealed list:** 37 more, from infrared remotes to LIN and USB Power Delivery.
+- **From the public draw:** the rest of sigrok's catalogue, from S/PDIF and FlexRay to SD cards and temperature sensors.
 - **Added last:** a pager transmitter, packet radio and weather sensors.
 
 [Protocols](docs/protocols.md) lists the roles, program sizes and judges, and [rates](docs/rates.md) the fastest speed each one passes.
@@ -108,6 +109,13 @@ A protocol is a program and a few register values. To transmit CAN takes a CRC p
 
 - Some hardware was built between the hash and the freeze. 19 of the 37 programs use its loads and stores. The sessions that built it were not given the list.
 - Passing means that a sigrok decoder and the chip tests accept the pins. Only 6 programs were written with the standard open ([standards](docs/standards.md)). Eight protocols have a [second judge](docs/second-judges.md), such as the Linux kernel.
+
+**The public draw.** The sealed list left out 84 decoders. Nine have nothing to emulate or had a program already, so 75 remained. The hardware had been frozen for three days, and a public random number set their order ([rules, proof and results](docs/draw/README.md)). I count two groups apart:
+
+- **New signal formats: 16 of 19 pass.** 8 of the 16 are simple, such as a line code or a pulse. The other three: one runs below its real rate, one decoder misreads the standard, and one needs a missing library.
+- **Command sets and message formats on a link that already had a program: 55 of 56 pass.** Most of them are new host data, not new programs.
+
+A pass was not the end. New random data and a partner with a clock 1 % off showed faults in three programs, and the data sheets showed faults in five more. All eight programs are fixed.
 
 ## Verification
 

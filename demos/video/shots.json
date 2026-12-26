@@ -4,7 +4,7 @@
     [{"file": "problem.png", "seconds": 10}, {"file": "pause.png", "seconds": 8}, {"file": "code.webm", "seconds": 9, "from": 3}, {"file": "wire-to-code.png", "seconds": 11}],
     [{"file": "chameleon-block.png", "seconds": 20}, {"file": "lane.png", "seconds": 13}],
     [{"file": "monitor.webm", "seconds": 25}, {"file": "line.webm", "seconds": 11, "end": true}, {"file": "usb.png", "seconds": 6}],
-    [{"file": "trace-can.png", "seconds": 6}, {"file": "exam.webm", "seconds": 25}],
+    [{"file": "exam.webm", "seconds": 25}, {"file": "draw.png", "seconds": 13}],
     [{"file": "h1.webm", "seconds": 11, "end": true}, {"file": "h4.webm", "seconds": 9, "end": true}, {"file": "h2.webm", "seconds": 11, "end": true}],
     [{"file": "verification.png", "seconds": 20}, {"file": "page-ailog.webm", "seconds": 20, "end": true}],
     [{"file": "die.png", "seconds": 20, "zoom": [0.0, 1.0]}],

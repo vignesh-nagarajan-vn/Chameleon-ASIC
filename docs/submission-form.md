@@ -8,7 +8,7 @@ The gray blocks are the answers, as plain text, because the form shows no Markdo
 
 The project is still changing, so the version is left open. `{TAG}` stands for the tag to judge and `{RUN}` for the number of its `gds` run. Both get their values at the very end:
 
-1. **Refresh the numbers and the text.** From [evidence.md](evidence.md): 37 of 37, 81.9 million, 638, 28 and 24 formal, 522 of 527, 207 of 207, 54, 59, 508 of 508. From section 6 of the [write-up](writeup.md): slack, maximum clock and open warnings. Check that the answers still describe the project.
+1. **Refresh the numbers and the text.** From [evidence.md](evidence.md): 37 of 37, 16 of 19, 55 of 56, 81.9 million, 638, 28 and 24 formal, 522 of 527, 207 of 207, 54, 59, 508 of 508. From section 6 of the [write-up](writeup.md): slack, maximum clock and open warnings. Check that the answers still describe the project.
 2. **Tag the final commit.** The form asks for one commit, and for the GitHub Actions run of that same version. A tag whose name starts with `harden-` starts the `gds` workflow on exactly that commit. Any such name works.
 3. **Wait for the run**, about 4 hours. The jobs `gds`, `precheck` and `gl_test` must be green.
 4. **Make a filled copy** and paste from it. Do not commit it: a new commit would come after the tag.
@@ -95,7 +95,7 @@ None of that is in the hardware. Four cycle-exact engines run programs from one 
 The form adds: What runs on the chip vs. the host? How can we try a new protocol without changing the RTL? Point us to an example program or config that we can edit, build and load.
 
 ```text
-UART, SPI, I2C (both roles), low-speed USB, CAN, 10BASE-T (Linux pings it: 508 of 508 answered), JTAG, SWD, PS/2, WS2812, and 37 from a sealed list, such as LIN, DALI and USB Power Delivery: https://github.com/vignesh-nagarajan-vn/Chameleon-ASIC/blob/{TAG}/docs/protocols.md
+UART, SPI, I2C (both roles), low-speed USB, CAN, 10BASE-T (Linux pings it), JTAG, SWD, PS/2, WS2812, 37 from a sealed list (LIN, DALI, USB Power Delivery) and the rest of sigrok's catalogue (S/PDIF, FlexRay, SD cards): https://github.com/vignesh-nagarajan-vn/Chameleon-ASIC/blob/{TAG}/docs/protocols.md
 
 Chip: bit timing, framing, CRC, handshakes. Host: loads programs, sets registers, moves data over SPI.
 
@@ -116,9 +116,9 @@ The form adds: For each, point us to a test or result at the submitted commit. T
 ```text
 1. GDB goes from a wrong byte on a bus back to the line of C that wrote it, and sigrok confirms the byte. https://github.com/vignesh-nagarajan-vn/Chameleon-ASIC/blob/{TAG}/demos/wire-to-code/README.md
 2. GDB edits a live I2C bus whose ends I did not write: Linux drives it, and QEMU's monitor answers. https://github.com/vignesh-nagarajan-vn/Chameleon-ASIC/blob/{TAG}/demos/breakpoints/README.md#nothing-of-ours-on-the-bus
-3. 37 of 37 protocols from a sealed list pass at RTL and gate level. sigrok judges, which can be laxer than a standard. https://github.com/vignesh-nagarajan-vn/Chameleon-ASIC/blob/{TAG}/docs/prereg.md
+3. All 37 protocols from a sealed list pass at RTL and gate level. From the catalogue's rest, 16 of 19 signal formats and 55 of 56 command sets pass. sigrok judges. https://github.com/vignesh-nagarajan-vn/Chameleon-ASIC/blob/{TAG}/docs/draw/README.md
 
-Conditions: RTL in simulation, ideal wires. In 1, the program and the EEPROM are mine, the RISC-V core is not. Untested: silicon, FPGA, electrical behavior.
+Conditions: simulation, ideal wires. In 1, program and EEPROM are mine. Untested: silicon, FPGA, electrical behavior.
 Runs and gaps: https://github.com/vignesh-nagarajan-vn/Chameleon-ASIC/blob/{TAG}/docs/evidence.md
 ```
 
@@ -263,7 +263,7 @@ Or in a minute, with Python 3 and nothing else: python3 scripts/quickstart.py
 
 The hardware was frozen on 2026-12-22 at tag rtl-freeze-2. To see that only firmware, tests, tools and documents came after it, this prints nothing: git diff rtl-freeze-2 {TAG} -- hw src
 
-On the sealed list: loads, stores and a second CRC setting were specified before the list was hashed, and built after it. 19 of the 37 programs use loads or stores. The sessions that built them were not given the list. docs/prereg.md has the rules.
+On the sealed list: loads, stores and a second CRC setting were specified before the list was hashed, and built after it. 19 of the 37 programs use loads or stores. The sessions that built them were not given the list. docs/prereg.md has the rules. The second round (docs/draw/README.md) has no such gap: the hardware had been frozen for three days, and a public random number set the order. In both rounds later checks found faults in programs that had passed. They are fixed and listed.
 
 On the board: the program memory is SRAM, so the host must load the programs again each time the design is selected. bringup/README.md has a self-test for the demo board, so far tested only in simulation.
 ```

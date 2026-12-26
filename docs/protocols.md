@@ -1,6 +1,6 @@
 # Protocols
 
-What runs on Chameleon, in detail. The short version is in the [write-up](writeup.md). The 37 protocols of the sealed list have their own table in [prereg.md](prereg.md), section 6. Each folder in [programs/](../programs/) has a README with the setup, the limits and the test.
+What runs on Chameleon, in detail. The short version is in the [write-up](writeup.md). The 37 protocols of the sealed list have their own table in [prereg.md](prereg.md), section 6, and the 75 of the public draw theirs in [draw/README.md](draw/README.md). Each folder in [programs/](../programs/) has a README with the setup, the limits and the test.
 
 Everything here is simulation. A chip test runs the generated Verilog with the SRAM model, and a Python host that drives only the Tiny Tapeout pins, as the demo board will.
 
@@ -46,7 +46,7 @@ The programs are short because the lanes and the ALU do most of the work.
 
 On 2026-12-20 I froze the RTL with the tag `rtl-freeze`. In the hours that followed, five new protocols and USB receive arrived as firmware, each with a program, a README and a chip test.
 
-![Timeline from git: each program written after the first hardware freeze with the commit that added it, the second freeze, and the opening of the sealed list](images/timeline.svg)
+![Timeline from git: the programs written after the first hardware freeze with the commit that added each, the second freeze, and the opening of the sealed list. The public draw came later and is not in it](images/timeline.svg)
 
 | Protocol | What the chip had to offer |
 |---|---|
