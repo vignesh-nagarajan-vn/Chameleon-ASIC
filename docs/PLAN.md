@@ -927,6 +927,7 @@ For any Claude Code session working in this repo.
 | D-54 | **A second round on the rest of the catalogue, the public draw** ([draw/README.md](draw/README.md)). All 75 decoders that the sealed list left out and that have something to emulate, in an order set by a drand round that did not exist when the rules were pushed. Two groups, fixed before the draw: 16 of 19 new signal formats and 55 of 56 command sets pass. The groups are never one number, and neither is added to the 37 | Decided | 2026-12-25 | Owner asked for the round. It closes the gap of round one, where hardware was built after the hash. Counting host data on an existing program like a new signal format would claim too much, so the pages show both numbers and what did not pass |
 | D-55 | **The headline is flexibility, and the debugger is its proof.** "I froze the chip. Then it learned 37 protocols I did not pick, and how to set a breakpoint on a wire." The README follows with the thermostat, then six numbers (37 of 37, 0 hardware changes, 233 words, 508 of 508, 81.9 million, 527 of 527), then the line that everything is simulation. Weaker counts, such as 522 of 527 for the chip tests alone and 247 of 330 for the firmware tests, stay public on their own pages. This replaces the sentence and the three claims of D-53 | Decided | 2026-12-25 | Owner. The judges' post says that flexibility is the main thing, and D-53 answered it second. The write-up, video and website follow |
 | D-56 | **A third round in which nobody chooses the protocols** ([random-protocols/README.md](random-protocols/README.md)). A drand round that did not exist when the compiler was pushed invents 1,000 one-wire protocols, and the compiler writes a sender and a receiver for each. 927 pass, 0 fail, 73 are refused as too fast. The first complete run counts. The number is never added to the 37 or to the draw, and each page says that the space of protocols is ours | Decided | 2026-12-26 | The owner left the choice to the session, which kept the number on the README. Owner asked for more flexibility, "more protocols or a number". Another hand-picked list would prove little after 112 protocols. A compiler shows that flexibility is a property of the chip and not of the patience of an agent. Rejected: more protocols by hand; a language for general protocols, too large for the time left |
+| D-57 | **The chip as a translator between two protocols** ([translator/README.md](translator/README.md)). Receiver of one data sheet, sender of another, and a third engine that repacks the bits. A second drand round makes 500 pairs: 471 pass, 0 fail, 29 are refused. On the README it is part of the number of D-56 and gets no row of its own | Provisional | 2026-12-26 | It gives the random protocols a use: two devices that were never meant to meet. Nothing new in the compiler, so the first result stands. Rejected: both directions at once, which takes six programs, and the chip has four engines |
 
 ---
 
@@ -948,6 +949,11 @@ What Claude Code cannot do: test real silicon or physical boards, make the judgm
 ---
 
 ## 16. Status
+
+**A translator, 2026-12-26 (D-57).** No change to `hw/` or `src/`. The chip hears one protocol and says its bits in another, without the host. Rules and code were pushed at 22:07 UTC (`1da2e5e`), the number appeared at 22:24 UTC.
+
+- **Result:** 471 of 500 random pairs pass at RTL, 0 fail, 29 are refused ([run 52015758198](https://github.com/vignesh-nagarajan-vn/Chameleon-ASIC/actions/runs/52015758198)). The control was noticed 95 times of 95. Ten translations between real protocols pass, read by sigrok.
+- **Website:** the section **Let two protocols talk**, checked word for word against the Python version.
 
 **Random protocols, 2026-12-26 (D-56).** No change to `hw/` or `src/`. Rules, draw, compiler and judge were pushed at 20:06 UTC (`379a16e`), the number appeared at 20:24 UTC.
 

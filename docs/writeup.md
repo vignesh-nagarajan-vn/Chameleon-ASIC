@@ -54,6 +54,8 @@ I never add these numbers. The second group is mostly new host data, and 8 of th
 
 **927 of the 1,000 run, and none fails.** The compiler refuses the other 73, because their receiver would be too slow for the line. A judge, also mine, that shares only the data sheet with the compiler checks every edge on the wire. Ten real protocols go through the same compiler, and sigrok reads them. The space is mine, though: one wire, one direction, no answer within a frame. You can [invent one](https://vigneshnagarajan.me/Chameleon-ASIC/#invent) from any words, and the chip in your browser speaks it.
 
+**The chip can also stand between two of them.** It hears one protocol on one pin and says the same bits in the other on a second pin, and the host takes no part. A second public number made 500 pairs: 471 work, none fails, and the compiler refuses 29 ([rules and results](translator/README.md)). Ten more translations are between real protocols, such as from a television remote to the bus of a lamp, and sigrok reads what the chip says. Only the bits come across, not what they mean. [Name two devices](https://vigneshnagarajan.me/Chameleon-ASIC/#translate) and watch it.
+
 What a pass does not mean: a decoder can be more tolerant than a standard. And 19 of the 37 programs use loads or stores, which were specified before the hash but built right after it, before the freeze. The sessions that built them were not given the list. That rests on my word.
 
 ## 3. Breakpoints for Wires

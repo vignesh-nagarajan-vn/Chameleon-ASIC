@@ -69,6 +69,7 @@ One script that connects the chip's RTL to parts and software we did not write. 
 - [x] 1,000 random protocols from a public number, compiled and run on the RTL: 927 pass, 0 fail, 73 refused as too fast ([random-protocols/README.md](random-protocols/README.md), D-56, 2026-12-26).
 - [x] Ten of them on the routed netlist.
 - [x] **Invent a protocol** on the website.
+- [x] A translator between two protocols, on the chip and on the website: 471 of 500 random pairs, 0 fail ([translator/README.md](translator/README.md), D-57, 2026-12-26).
 - [ ] Not planned: a second wire, or answers inside a frame.
 
 ## 3. Fix the Ten Open Faults

@@ -107,6 +107,15 @@ python3 -m chameleon.protogen.compiler ../docs/random-protocols/example.json
 python3 -m chameleon.protogen.bench ../docs/random-protocols/example.json
 ```
 
+## From One Protocol to Another
+
+[translate.py](../tools/chameleon/protogen/translate.py) puts the receiver of one data sheet and the sender of another on the chip, with a third program that moves the bits between them. 471 of 500 random pairs work on the RTL, 0 fail and 29 are refused ([translator/README.md](translator/README.md)). So do ten pairs of protocols that exist, read by sigrok: NEC to DALI, SIRC to DMX512, RC-5 to DSI, DALI to SIRC, DSI to RC-5, LIN to DMX512, DMX512 to S.Bus, S.Bus to DMX512, HDMI CEC to DALI and Qi to DSI. For two data sheets of your own:
+
+```bash
+cd tools
+python3 -m chameleon.protogen.translate a.json b.json
+```
+
 ## Lane Settings per Protocol
 
 Nothing in a lane names a protocol. Each column below is a register setting. The rows are the design matrix, not a list of what is built. For the programs that are built, a script reads the settings back from the assembled code and the test's register writes ([lane-matrix.md](lane-matrix.md)).

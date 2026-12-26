@@ -345,6 +345,13 @@ def rows(ci):
         '[random-protocols/README.md](random-protocols/README.md), written by `round.py` from CI',
         'One wire, one direction, no answer inside a frame. The space of protocols, the compiler '
         'and the judge are ours; sigrok reads ten real protocols from the same compiler'))
+    good, bad, no = find('docs/translator/README.md', r'\*\*(\d+) of 500 pairs pass\. (\d+) fail\. (\d+) are refused\.\*\*').groups()
+    neutral.append((
+        'The chip translates between two protocols that a public random number invented',
+        f'{good} of 500 pairs run at RTL, {bad} fail, {no} are refused before the run',
+        '[translator/README.md](translator/README.md), written by `round.py` from CI',
+        'One direction, and bits without their meaning. The judge is ours; sigrok reads the '
+        'output of ten translations between real protocols'))
 
     demo = ci.get('demos')
     seen = link(demo) + ', ' if demo else ''

@@ -38,6 +38,15 @@ the same compiler and sigrok reads them. This caught two mistakes on the first d
 a data sheet with twice the real speed, and values in the wrong order when one comes
 after the payload.
 
+**The translator.** The chip can hear one of these protocols and say its bits in another.
+Two halves come from the same compiler: the receiver of the first and the sender of the
+second. A third engine sits between them. It takes the bits out of the received values,
+one at a time, and packs them into values of the size that the other side wants. The
+halves never wait for each other in the middle of a frame, because each engine has its
+own time slots and they meet only in memory. 471 of 500 random pairs work, none fails. The
+idea is an old wish at a workbench: two devices, two protocols, and one cable that makes
+them talk ([rules and results](../translator/README.md)).
+
 **What can be said against it.** The kinds of protocols are ours, even if the dice
 pick among them. There is no second wire, no answer inside a frame and no collision.
 Those need a person, or an agent, and the library has them. And it runs on a
