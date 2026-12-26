@@ -8,6 +8,7 @@ import sys
 
 import pytest
 
+pytest.importorskip('sigrokdecode')     # the workflow `proofs` runs without it
 LINES = os.path.join(os.path.dirname(os.path.abspath(__file__)), '..', '..', 'demos', 'wire-to-code', 'lines')
 sys.path.insert(0, LINES)
 import lines  # noqa: E402
