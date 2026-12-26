@@ -24,7 +24,7 @@ One word for each code word:
 | 3 | 1 for an address word |
 | 2:0 | The lower 3 bits of the address, which are its frame |
 
-Example: address 1234567, function 3 is `0x4B5A180F`. An address word waits for its frame, and the chip fills the time with idle code words. Text goes in 7-bit characters, lowest bit first, digits in 4 bits, lowest bit first. `page()` in [test_cross_pocsag_chip.py](../../test/test_cross_pocsag_chip.py) builds the words.
+Example: address 1234567, function 3 is `0x4B5A180F`. An address word waits for its frame, and the chip fills the time with idle code words. After a message the chip sends at least one idle code word before the next address. Text goes in 7-bit characters, lowest bit first, digits in 4 bits, lowest bit first. `page()` in [test_cross_pocsag_chip.py](../../test/test_cross_pocsag_chip.py) builds the words.
 
 ## Who Computes What
 
@@ -38,7 +38,7 @@ ISA features used: `out lane`, `lane crc emit`, `ld` and `st`, `mov ::` to rever
 ## Tested in Simulation
 
 - **multimon-ng**, at the real rates ([pocsag_multimon.py](../../test/judges/pocsag_multimon.py)): two random pages at 1200 bit/s and three at 2400 bit/s, text and digits. It must print the address, function and text. Controls: a wrong bit in the lane's polynomial, and one wrong word in the program, with the judge's error correction off.
-- **Chip test**, 1000 times faster than 1200 bit/s ([test_cross_pocsag_chip.py](../../test/test_cross_pocsag_chip.py)): a page that multimon-ng has read, code word by code word. Two random pages in a row, a page that fills its batch, and a second transmission. The receiver in the test checks each code word, each frame and each edge. Two controls must fail.
+- **Chip test**, 1000 times faster than 1200 bit/s ([test_cross_pocsag_chip.py](../../test/test_cross_pocsag_chip.py)): a page that multimon-ng has read, code word by code word. Two random pages in a row, a page right after a message, a page that fills its batch, and a second transmission. The receiver in the test checks each code word, each frame and each edge. Two controls must fail.
 
 ## Limits
 
@@ -49,4 +49,4 @@ ISA features used: `out lane`, `lane crc emit`, `ld` and `st`, `mov ::` to rever
 - The first word of a transmission must be an address word.
 - multimon-ng corrects up to two wrong bits in a code word by default. The controls and one page run with this off.
 
-Source: ITU-R M.584 was not opened. The format is from general knowledge, and multimon-ng agreed with it.
+Source: [ITU-R M.584-2](https://www.itu.int/dms_pubrec/itu-r/rec/m/R-REC-M.584-2-199711-I%21%21PDF-E.pdf), Annex 1, sections 1.1 to 1.4 and 2 (preamble, batches, code words, check bits, formats). Opened and compared with the program and the tests on 2026-12-26. It showed one fault, now fixed: section 1.2 has at least one address or idle code word between a message and the next one's address, and the chip could send that address at once (FV-61). Section 1.3.3 can be read as allowing it. An idle code word there fits both. The annex does not give the bit rates or say which frequency is a 1. Those agree with [Raveon AN142](https://qsl.net/ww2bsa/index_htm_files/AN142%20POCSAG.pdf). The program was first written from general knowledge.
