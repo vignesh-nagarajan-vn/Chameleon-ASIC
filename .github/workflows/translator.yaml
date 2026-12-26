@@ -1,0 +1,114 @@
+name: translator
+
+# docs/translator: 500 pairs of random protocols from a public number. The frozen chip
+# hears the first of a pair and speaks the second. Started by the push that fixes the
+# rules, the first job shows that the number does not exist yet and waits for it. Later
+# runs repeat the same 500 pairs.
+on:
+  workflow_dispatch:
+  push:
+    branches: [main, random-protocols]
+    paths:
+      - src/chameleon.v
+      - tools/chameleon/protogen/translate.py
+      - tools/chameleon/protogen/known_pairs.py
+      - docs/translator/round.py
+      - .github/workflows/translator.yaml
+
+permissions:
+  contents: read
+
+defaults:
+  run:
+    shell: bash
+
+jobs:
+  number:
+    name: Wait for the number
+    runs-on: ubuntu-24.04
+    timeout-minutes: 90
+    outputs:
+      key: ${{ steps.wait.outputs.key }}
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          fetch-depth: 0
+      - run: |
+          git log -1 --format='commit %H, committed %cI'
+          git diff --exit-code rtl-freeze-2 -- hw src && echo 'hw/ and src/ are the frozen ones'
+          sha256sum docs/translator/*.* tools/chameleon/protogen/*.*
+      - id: wait
+        run: |
+          python3 -u docs/translator/round.py --wait
+          echo "key=$(python3 -c 'import json; print(json.load(open("docs/translator/beacon.json"))["randomness"])')" >> "$GITHUB_OUTPUT"
+      - uses: actions/upload-artifact@v7
+        with:
+          name: beacon
+          path: docs/translator/beacon.json
+
+  pairs:
+    needs: number
+    name: Pairs from ${{ matrix.first }}
+    runs-on: ubuntu-24.04
+    timeout-minutes: 90
+    strategy:
+      fail-fast: false
+      matrix:
+        first: [1, 51, 101, 151, 201, 251, 301, 351, 401, 451]
+    steps:
+      - uses: actions/checkout@v7
+      - run: sudo apt-get update -q && sudo apt-get install -y -q --no-install-recommends verilator g++ make
+      - name: 50 pairs, then the control on the first 10
+        working-directory: tools
+        env:
+          KEY: ${{ needs.number.outputs.key }}
+          FIRST: ${{ matrix.first }}
+        run: |
+          mkdir out
+          code=0
+          python3 -m chameleon.protogen.translate "$KEY" "$FIRST" $((FIRST + 49)) --out "out/part-$FIRST.json" || code=1
+          python3 -m chameleon.protogen.translate "$KEY" "$FIRST" $((FIRST + 9)) --control --out "out/control-$FIRST.json" || code=1
+          exit $code
+      - uses: actions/upload-artifact@v7
+        if: always()
+        with:
+          name: part-${{ matrix.first }}
+          path: tools/out/
+
+  known:
+    name: Ten real translations, read by sigrok
+    runs-on: ubuntu-24.04
+    timeout-minutes: 90
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-python@v7
+        with:
+          python-version: '3.11'
+      - run: |
+          sudo apt-get update -q && sudo apt-get install -y -q --no-install-recommends verilator g++ make
+          pip install -q -r test/requirements.txt
+      - working-directory: tools
+        run: python3 -m chameleon.protogen.known_pairs | tee -a "$GITHUB_STEP_SUMMARY"
+
+  results:
+    needs: [number, pairs]
+    if: ${{ !cancelled() && needs.number.result == 'success' }}
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/download-artifact@v7
+        with:
+          name: beacon
+          path: docs/translator
+      - uses: actions/download-artifact@v7
+        with:
+          pattern: part-*
+          path: parts
+      - run: |
+          python3 docs/translator/round.py --collect parts
+          python3 docs/translator/round.py
+          sed -n '/^## 5/,$p' docs/translator/README.md | tee -a "$GITHUB_STEP_SUMMARY"
+      - uses: actions/upload-artifact@v7
+        with:
+          name: results
+          path: docs/translator/
