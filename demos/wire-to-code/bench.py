@@ -19,11 +19,28 @@ from chameleon import asm, host             # noqa: E402
 from debugger import Debugger               # noqa: E402
 
 JTAG = 0                                    # engine
+PAGE = {0x50: 8}                            # a 24C02 stores up to 8 bytes at once
+
+
+class Byte(bench.Byte):
+    """A byte where the device puts it. The chip counts up from the register
+    pointer. In a write, an EEPROM counts inside a page: after its last byte
+    comes its first one (24C02 data sheet, page write)."""
+
+    def __init__(self, device, read, register, index, value, clock):
+        page = PAGE.get(device)
+        if page and not read and register is not None:
+            first = register - index
+            register = (first & -page | register & page - 1) & 0xFF
+        super().__init__(device, read, register, index, value, clock)
+
+
+bench.Byte = Byte                           # its Bus makes them
 
 
 class Bus(bench.Bus):
     engine, base = 1, 3                     # programs/jtag has the first three words
-    ended = False
+    ended = every = wraps = False
 
     def __init__(self, harness, wave, jtag_port, gdb_port):
         super().__init__(harness, wave, jtag_port)
@@ -36,6 +53,17 @@ class Bus(bench.Bus):
             side_base=0, out_base=1, in_base=3))
         self.write(host.engine_addr(JTAG, host.CONTROL), [host.CTRL_START])
         log('programs/jtag: %d words, on the JTAG port' % len(jtag.words))
+
+    def set_watches(self, wanted):
+        """The chip looks for the address it counted to. A write that wraps in a
+        page gets to the watched one by another way, so then the host looks."""
+        self.wraps = any(not read and address >> 16 in PAGE for address, read in wanted)
+        self.step(self.every)
+        return super().set_watches(wanted)
+
+    def step(self, on):
+        self.every = on
+        super().step(on or self.wraps)
 
     def end(self):
         self.ended = True

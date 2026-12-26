@@ -14,15 +14,15 @@ spec = importlib.util.spec_from_file_location(
     'bus_judge', os.path.join(HERE, '..', 'breakpoints', 'judge.py'))
 bus_judge = importlib.util.module_from_spec(spec)
 spec.loader.exec_module(bus_judge)
-data_bytes, verdict = bus_judge.data_bytes, bus_judge.verdict
+data_bytes, verdict, oracle = bus_judge.data_bytes, bus_judge.verdict, bus_judge.oracle
 
 EEPROM, LIMIT = 0x50, 0x20
 STOP = 'Hardware read watchpoint 1: *(unsigned char *) 0xc0500020\n\nValue = '
 
 
-def line(text, file='thermostat.c'):
+def line(text, file='thermostat.c', folder='fw'):
     """The number of the one line of the source that has this text."""
-    with open(os.path.join(HERE, 'fw', file)) as f:
+    with open(os.path.join(HERE, folder, file)) as f:
         found = [n for n, code in enumerate(f, 1) if text in code]
     assert len(found) == 1, text
     return '%s:%d' % (file, found[0])
@@ -32,7 +32,7 @@ def stacks(gdb):
     """Each backtrace as [(function, 'file:line'), ...], innermost first."""
     out = []
     for n, function, place in re.findall(
-            r'^#(\d+)\s+(?:0x\w+ in )?(\w+) \(.*?\) at (\S+)$', gdb, re.M):
+            r'^#(\d+)\s+(?:0x\w+ in )?(\w+) \(.*\) at (\S+)$', gdb, re.M):
         if n == '0':
             out.append([])
         if int(n) == len(out[-1]):          # not what `frame` prints
@@ -101,6 +101,81 @@ def letgo(gdb, controller, device):
     }
 
 
+# The same on Zephyr's driver ------------------------------------------------
+KEPT, PAGE = 0x18, 8
+Z_READ = line('i2c_reg_read_byte(bus, EEPROM, LIMIT', folder='zephyr')
+Z_SAVE = line('i2c_burst_write(bus, EEPROM, READING', folder='zephyr')
+DRIVER = 'drivers/i2c/i2c_bitbang.c:'
+
+
+def in_driver(frames):
+    """Zephyr's functions in a call stack, innermost first."""
+    return [function for function, place in frames if place.startswith(DRIVER)]
+
+
+def page_writes(changes):
+    """What sigrok's eeprom24xx decoder says about the EEPROM's side."""
+    lines = [lines >> 2 & 3 for _, lines in changes]
+    samples = [lines[0]] + [b for a, b in zip(lines, lines[1:]) if a != b]
+    packets = oracle.decode('i2c', samples, 1_000_000, {'scl': 0, 'sda': 1})
+    notes = oracle.decode_stacked('eeprom24xx', packets, {'chip': 'siemens_slx_24c02'}, annotations=True)
+    return [d[1][0] for _, _, d in notes if 'Page write' in d[1][0]]
+
+
+def zephyr(gdb, controller, device, changes):
+    back = re.search(r'byte (\d+) of \d+: write 0x500018, (\d+)', gdb)
+    frames = stacks(gdb)
+    first, second = frames if len(frames) == 2 else ([], [])
+    # sigrok counts the address up. The data sheet says that a write stays in its page
+    saved = [(n, b[2], b[3]) for n, b in enumerate(device, 1) if b[:2] == (True, EEPROM)][1:]
+    start = saved[0][1] if saved else 0
+    stored = {start & -PAGE | (start + k) % PAGE: (n, value) for k, (n, _, value) in enumerate(saved)}
+    return {
+        'GDB stopped at the first wrong limit on the wire': gdb.count('\nValue = ') == 1
+        and "\nValue = 21 '" in gdb,
+        'the program was inside update_alarm, %s' % Z_READ: ('update_alarm', Z_READ) in first
+        and first[-1][0] == 'main',
+        "through Zephyr's i2c_bitbang_transfer, i2c_read_byte, i2c_read_bit, i2c_set_scl":
+        in_driver(first) == ['i2c_set_scl', 'i2c_read_bit', 'i2c_read_byte', 'i2c_bitbang_transfer'],
+        'going back, it was inside save_reading, %s' % Z_SAVE: ('save_reading', Z_SAVE) in second
+        and second[-1][0] == 'main',
+        "through Zephyr's i2c_bitbang_transfer, i2c_write_byte":
+        in_driver(second)[-2:] == ['i2c_write_byte', 'i2c_bitbang_transfer'],
+        'with the four values of that moment, and 21 is the last': '= {25, 9, 41, 21}' in gdb
+        and re.search(r'^\$\d+ = 21$', gdb, re.M),
+        'sigrok finds the same byte: number %s, 21, the fourth from 0x%02x' % (back and back[1], start):
+        back and stored.get(KEPT) == (int(back[1]), int(back[2])) and int(back[2]) == 21
+        and page_writes(changes)[0] == 'Page write (addr=1D, 4 bytes): 19 09 29 15',
+        'and warns: page write crossed page boundary from page 3 to 4':
+        page_writes(changes)[1:] == ['Warning: Page write crossed page boundary from page 3 to 4!'],
+        'the same bytes on both sides, but for the one that still waits in the chip':
+        controller == device[:-1] and device[-1] == (False, EEPROM, KEPT, 21),
+    }
+
+
+def zephyr_fixed(gdb, controller, device, changes):
+    return {
+        'no stop at the watchpoint in three rounds': 'Value = ' not in gdb
+        and re.search(r'^Temporary breakpoint \d+, update_alarm', gdb, re.M),
+        'the limit is still 80': re.search(r"^\$1 = 80 '", gdb, re.M),
+        'sigrok: the EEPROM was sent the limit once and four readings of 4 bytes':
+        [b[2] for b in device if b[:2] == (True, EEPROM)] == [KEPT] + [0x20, 0x21, 0x22, 0x23] * 4,
+        'and warns of none of them': [w[:21] for w in page_writes(changes)] == ['Page write (addr=20, '] * 4,
+        'and the limit was read as 80 three times':
+        [b[3] for b in device if b[:3] == (False, EEPROM, KEPT)] == [80] * 3,
+    }
+
+
+def zephyr_letgo(gdb, controller, device, changes):
+    frames = stacks(gdb)
+    return {
+        'GDB stopped for the byte': "New value = 21 '" in gdb and len(frames) == 1,
+        'but the program had left the driver, and %s is not in the call stack' % Z_SAVE:
+        frames and frames[0][-1][0] == 'main' and not in_driver(frames[0])
+        and ('save_reading', Z_SAVE) not in frames[0],
+    }
+
+
 def main(folder, *scenes):
     failed = False
     for scene in scenes:
@@ -110,7 +185,9 @@ def main(folder, *scenes):
         changes = [tuple(map(int, row.split())) for row in text('lines.txt').splitlines()
                    if re.fullmatch(r'\d+ \d+', row)]
         print('\n%s' % scene)
-        checks = globals()[scene](text('gdb.txt'), data_bytes(changes, 0), data_bytes(changes, 2))
+        more = (changes,) if scene.startswith('zephyr') else ()
+        checks = globals()[scene.replace('-', '_')](
+            text('gdb.txt'), data_bytes(changes, 0), data_bytes(changes, 2), *more)
         failed |= verdict({name: bool(ok) for name, ok in checks.items()})
     return failed
 

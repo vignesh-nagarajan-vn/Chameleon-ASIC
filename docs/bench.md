@@ -29,7 +29,7 @@ setups on GitHub.
 | [`keyboard`](../demos/usb/qemu) | Linux finds a USB keyboard, which is the chip, and reads what it types | Linux's USB and HID drivers |
 | [`ping`](../demos/ping) | Linux pings the chip over 10BASE-T | Linux's network stack and `ping` |
 | [`jtag`](../demos/jtag-gdb) | GDB debugs a RISC-V core, and the chip makes every JTAG clock | OpenOCD, GDB |
-| [`code`](../demos/wire-to-code) | A byte on the bus is wrong. GDB shows the line of C that is reading it, and the one that wrote it | GDB, sigrok |
+| [`code`](../demos/wire-to-code) | A byte on the bus is wrong. GDB shows the line of C that is reading it, and the one that wrote it, also through the I2C driver of Zephyr | GDB, sigrok |
 | [`wires`](../demos/breakpoints) | The sensor setup without Linux and GDB, on slow, noisy and spiky wires | The values both sides receive ([bad wires](bad-wires.md)) |
 
 ## Wiring
@@ -57,6 +57,7 @@ ours.
 | `ping` | `ui[0], uo[1:0]` | Ethernet cable to a Linux network device | ours |
 | `jtag` | `uo[2:0], ui[3]` | Hazard3, a RISC-V core with its own debug module | outside |
 | `code` | `uio[1:0], uo[2:0], ui[3]` | Hazard3, a RISC-V core with its own debug module, in a small microcontroller of ours | outside |
+| `code` | `uio[1:0]` | Zephyr's I2C driver on that core, unchanged, in three of the seven scenes. The program above it and the shim below it are ours | outside |
 | `code` | `uio[3:2]` | LM75 sensor and 24C02 EEPROM | ours |
 | `wires` | `uio[1:0]` | I2C controller | ours |
 | `wires` | `uio[3:2]` | LM75 sensor and 24C02 EEPROM | ours |

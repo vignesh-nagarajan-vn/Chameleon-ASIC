@@ -5,9 +5,12 @@ A value on a bus is wrong. A logic analyzer shows the byte. A debugger shows the
 Here one Chameleon sits on both: in the middle of the I2C bus, and on the JTAG port of the processor that drives it. When a byte hits a breakpoint, the chip holds the clock line low. The program cannot get past the loop that waits for this line. So however long it takes to halt the processor over JTAG, it is still inside the call that moves this byte, and `backtrace` names it. [Explainer 22](../../docs/explainers/22-from-the-wire-to-the-code.md) tells it without code.
 
 ```bash
-bash demos/wire-to-code/run.sh          # four scenes, judged
+bash demos/wire-to-code/run.sh          # all scenes, judged
+bash demos/wire-to-code/run.sh zephyr   # one: the bug behind Zephyr's I2C driver
 bash demos/wire-to-code/run.sh play     # a GDB prompt of your own
 ```
+
+There are two programs. In the first one, the I2C driver is ours. In [the second one](#on-a-driver-we-did-not-write) it is Zephyr's, unchanged.
 
 ![The held clock, and the two call stacks behind the byte](../../docs/images/wire-to-code.svg)
 
@@ -78,6 +81,56 @@ The first stop is a byte on the wire that waits. The second is in the past: `rev
 
 `monitor record writes` makes this possible. The chip then stops at every byte that the program writes to a device, just long enough to read the registers, the variables and the stack over JTAG.
 
+## On a Driver We Did Not Write
+
+A driver written for a demo could be written to wait in the right place. So the same question goes to [`drivers/i2c/i2c_bitbang.c`](https://github.com/zephyrproject-rtos/zephyr/blob/4e66dbffab0d56bca34990519c5d1cdcc98dcf36/drivers/i2c/i2c_bitbang.c) of the [Zephyr](https://github.com/zephyrproject-rtos/zephyr) operating system, release 4.5.1. `build.sh` fetches it at a fixed commit and stops if a file differs from that commit. The program makes its calls through Zephyr's own `<zephyr/drivers/i2c.h>`.
+
+[zephyr/thermostat.c](zephyr/thermostat.c) keeps a limit of 80 at address 0x18 of the EEPROM and saves a reading of 4 bytes at 0x1D. After the first reading the limit is 21. No line of the program writes to 0x18 again.
+
+```text
+(gdb) rwatch *(unsigned char *) 0xc0500018 if *(unsigned char *) 0xc0500018 != 80
+(gdb) continue
+Hardware read watchpoint 1: *(unsigned char *) 0xc0500018
+Value = 21 '\025'
+
+(gdb) delete
+(gdb) watch *(unsigned char *) 0xc0500018
+(gdb) reverse-continue
+Hardware watchpoint 2: *(unsigned char *) 0xc0500018
+Old value = 21 '\025'
+New value = 80 'P'
+
+(gdb) backtrace
+#0  0x00000250 in i2c_set_scl (context=context@entry=0x5b8 <bitbang>, state=state@entry=1) at drivers/i2c/i2c_bitbang.c:86
+#1  0x0000036e in i2c_read_bit (context=context@entry=0x5b8 <bitbang>) at drivers/i2c/i2c_bitbang.c:171
+#2  0x000003b2 in i2c_write_byte (context=context@entry=0x5b8 <bitbang>, byte=21 '\025') at drivers/i2c/i2c_bitbang.c:190
+#3  0x000004fe in i2c_bitbang_transfer (context=0x5b8 <bitbang>, msgs=0x3f94, num_msgs=1 '\001', target_address=80) at drivers/i2c/i2c_bitbang.c:263
+#4  0x00000208 in transfer (dev=<optimized out>, msgs=<optimized out>, num_msgs=<optimized out>, addr=<optimized out>) at shim/board.c:31
+#5  0x00000048 in z_impl_i2c_transfer (dev=<optimized out>, msgs=msgs@entry=0x3f88, num_msgs=num_msgs@entry=2 '\002', addr=addr@entry=80) at include/zephyr/drivers/i2c.h:1020
+#6  0x0000009e in i2c_transfer (addr=80, num_msgs=2 '\002', msgs=0x3f88, dev=<optimized out>) at shim/zephyr/syscalls/i2c.h:11
+#7  i2c_burst_write (dev=<optimized out>, dev_addr=dev_addr@entry=80, start_addr=<optimized out>, start_addr@entry=29 '\035', buf=buf@entry=0x3fbc "\031\t)\025o", num_bytes=num_bytes@entry=4) at include/zephyr/drivers/i2c.h:1760
+#8  0x000000fa in save_reading (degrees=<optimized out>) at thermostat.c:31
+#9  0x0000019e in main () at thermostat.c:49
+
+(gdb) frame function save_reading
+31		i2c_burst_write(bus, EEPROM, READING, reading, sizeof(reading));
+(gdb) print/d reading
+$1 = {25, 9, 41, 21}
+```
+
+A write of 4 bytes at 0x1D looks as if it ends at 0x20. But a 24C02 stores pages of 8 bytes, and a write stays in its page. After 0x1F comes 0x18, which is the limit. sigrok's EEPROM decoder says the same: `Page write crossed page boundary from page 3 to 4!`. The repaired program saves its readings at 0x20. (Zephyr also has an EEPROM driver, which splits such a write. This program does not use it.)
+
+**What is ours here.** The program with its bug, the sensor, the EEPROM, and a small shim in place of the Zephyr kernel, in [zephyr/shim](zephyr/shim):
+
+| File | Does |
+|---|---|
+| `board.c` | Sets and reads the two pins, and joins them to the I2C calls. In a full Zephyr build this is `i2c_gpio.c` with a GPIO driver |
+| `zephyr/kernel.h` | The cycle counter, and a sleep that is a loop. There is no scheduler |
+| `zephyr/device.h` | The device structure without the device tree |
+| `zephyr/syscalls/`, `zephyr/rtio/` | What a Zephyr build generates or what is not used here |
+
+**The wait.** The driver waits for a held clock only with `CONFIG_I2C_GPIO_CLOCK_STRETCHING`, which is on by default in Zephyr, and gives up after a timeout. The demo sets it to 2 s, and the longest stop was 419 ms. Zephyr's default of 100 ms also passed, with a stop of 434 ms (`STRETCH_US=100000`). The driver counts processor cycles, and this core stops its cycle counter while a debugger holds it. On a core whose counter runs on, set the timeout above the longest stop.
+
 ## Who Made What
 
 | Part | From |
@@ -85,7 +138,8 @@ The first stop is a byte on the wire that waits. The second is in the past: `rev
 | GDB, OpenOCD, GCC | Unchanged, as Ubuntu ships them |
 | The processor | [Hazard3](https://github.com/Wren6991/Hazard3) with its own debug module, at a fixed commit. The 16 KiB RAM and the two pins around it are ours |
 | The chip | The frozen RTL. Engine 0 runs `programs/jtag` (3 words), engine 1 `programs/i2c_break` (230 words). Neither program is new |
-| `thermostat.c`, the sensor, the EEPROM | Ours |
+| The I2C driver of the second program | [Zephyr](https://github.com/zephyrproject-rtos/zephyr) 4.5.1, unchanged and fetched at a fixed commit: `i2c_bitbang.c`, `i2c.h` and the headers they include. Copyright of its authors, Apache-2.0 |
+| Both programs, the first one's `i2c.c`, the shim, the sensor, the EEPROM | Ours |
 | [debugger.py](debugger.py) | Ours, on the host. It gives GDB one target made of two: bus addresses go to the server of [demos/breakpoints](../breakpoints/README.md), everything else to OpenOCD |
 
 ## How It Is Judged
@@ -98,11 +152,15 @@ The first stop is a byte on the wire that waits. The second is in the past: `rev
 | `live` | GDB changes the wrong 21 to 80 on the wire. sigrok sees 21 on one side and 80 on the other. The processor then stops at a normal breakpoint, and its variable is 80 |
 | `fixed` | A control: the repaired program. The watchpoint must not stop it, and the limit stays 80 |
 | `letgo` | A control: the same halt, but the chip lets the byte go first. The call stack then shows a later transfer. So it is the held wire that makes the answer right |
+| `zephyr` | The second run above. Both call stacks have to go through Zephyr's functions and end at the right line of the program. sigrok has to find the same byte, and has to warn about the page |
+| `zephyr-fixed` | A control: the repaired program. Four readings, no stop, no warning from sigrok |
+| `zephyr-letgo` | A control: the chip lets the byte go first. By the halt the program has left the driver, and the stack shows the line after the write |
 
-On 2026-12-25 all 16 checks passed. A recorded byte held the bus for 42 ms of chip time, most of it for reading the registers and the stack over JTAG. A byte itself takes 0.1 ms. The four scenes took 96 s side by side on GitHub's machine ([run](https://github.com/vignesh-nagarajan-vn/Chameleon-ASIC/actions/runs/51826927619)) and 3 minutes on a laptop.
+On 2026-12-25 all 16 checks of the first four scenes passed. On 2026-12-26 all 32 checks of the seven scenes passed, in 147 s side by side on 4 cores. A recorded byte held the bus for 42 ms of chip time, most of it for reading the registers and the stack over JTAG. A byte itself takes 0.1 ms. The four scenes took 96 s side by side on GitHub's machine ([run](https://github.com/vignesh-nagarajan-vn/Chameleon-ASIC/actions/runs/51826927619)) and 3 minutes on a laptop.
 
 ## Limits
 
+- The chip counts addresses up from the register pointer. That a write wraps in its page is a rule of the EEPROM, so the host adds it (tested in `tools/tests/test_wire_to_code.py`): `PAGE` in [bench.py](bench.py) says 8 bytes for device 0x50. A read that sends no pointer after such a write gets the wrong address.
 - Simulation of the chip's RTL on ideal wires. There is no chip yet.
 - It works because this program drives the two pins itself and waits for the clock line. A processor with an I2C block, an interrupt or DMA has moved on by the time the byte is on the wire. There the call stack shows what runs meanwhile.
 - The halt is slow. While it lasts, the rest of the program does not run and the bus waits. A program with a deadline would miss it.

@@ -13,7 +13,8 @@ name: demos
 #       keyboard (demos/usb-break). And on a bus where neither side is a model
 #       of this project (demos/breakpoints, SCENE=monitor).
 #   And both halves at once: from a byte on the bus to the line of C that sent
-#       it, on a RISC-V microcontroller (demos/wire-to-code).
+#       it, on a RISC-V microcontroller, also when Zephyr's I2C driver makes the
+#       bus (demos/wire-to-code).
 # Each job runs the demo's own launcher, which fails unless the outside
 # program saw the exact result, and keeps the transcript.
 on:
