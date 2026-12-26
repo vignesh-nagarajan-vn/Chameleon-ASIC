@@ -26,4 +26,6 @@ Limits:
   8 clocks. It delays them by 133 ns against ALE. The test has 150 ns of setup and
   80 ns of hold.
 - The memory answers up to 1.2 us after ALE. So the CPU can run at 3.6 MHz, not at 6 MHz.
+- The memory lets go of the bus up to 200 ns after PSEN_N rises. That is the limit of the
+  data sheet (tDR), without margin.
 - Only program fetches. RD_N, WR_N and the ports of the bus are not handled.
