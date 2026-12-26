@@ -1,0 +1,12 @@
+; The data lines of a GPIB listener (public draw #40). Engine inputs 0 to 7 are
+; DIO1 to DIO8. gpib_acceptor asks for a byte with flag 3.
+; Host word: the levels of the lines in bits 7:0.
+; Config: IN_RIGHT 0. DIV 1.0.
+.program gpib_take
+.wrap_target
+    wait 1 flag 3 consume
+    mov isr, null
+    in pins, 8
+    push block
+    evt sig 4
+.wrap

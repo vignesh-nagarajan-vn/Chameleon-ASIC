@@ -1,0 +1,44 @@
+; Gray code encoder (public draw #71). Engine pins 0 to 7 show the position in
+; Gray code; the host routes as many of them as it needs. 2 bits are the A and B
+; lines of a rotary encoder.
+; Host word: bits 7:0 the number of steps less 1, bit 8 the direction (1 is
+; down), bits 31:16 ticks between steps, less 9. The position stays between the
+; moves. The host writes 2^n - 1 for n lines to `mask`. DIV 1.0 or more. Config: OUT_RIGHT 1.
+.program gray_out
+    set y, 0
+    set pins, 0xFF, 0
+    set pindirs, 0xFF, 0xFF
+.wrap_target
+    pull block
+    out x, 8
+    st x, [0x3FD]
+    out x, 1
+    mov isr, x                 ; 1 is down
+    out x, 7
+    out x, 16
+    st x, [0x3FE]
+step:
+    mov x, isr
+    jmp x--, down
+    add y, 1
+    jmp show
+down:
+    sub y, 1
+    nop
+show:
+    ld x, [mask]               ; the code is closed: after the last comes the first
+    and y, x
+    mov x, y
+    shr x, 1
+    xor x, y
+    mov pins, x
+    ld x, [0x3FE]
+    wait ticks
+    ld x, [0x3FD]
+    jmp x--, more
+.wrap
+more:
+    st x, [0x3FD]
+    jmp step
+mask:
+    .word 0xFF                 ; 2^n - 1 for n lines, from the host

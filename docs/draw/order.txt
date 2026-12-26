@@ -1,0 +1,78 @@
+# drand quicknet round 35139932, 2026-12-25 18:26:00 UTC
+# randomness 10e15847ae1f4ca9d308d9c01ed6d0ecdf05c997805471a31538cd983463099b
+# n | sigrok id | group | round-one class | name | SHA-256(randomness + sigrok id)
+1 | amulet_ascii | b | X-STACK | Amulet LCD ASCII | 0284d915e87b60152c6220cced54ba03512e0e660e6ea723db11b5f53675fdf9
+2 | eeprom24xx | b | X-STACK | 24xx I²C EEPROM | 0bb03b31d0e99d655da0e8a086e3610ab5d63142b45416606f1b17ab9951ff55
+3 | stepper_motor | a | X-NOPROTO | Stepper motor position / speed | 0e2b2b7b27b835364fca91d7cbbfdbeb45383a183160f4349d77d604b0e2fbde
+4 | onewire_network | b | X-STACK | 1-Wire serial communication bus (network layer) | 16677778741f34eb78fe5ae951ed7fd1ecf6f0593e1fca1fea54f3dc314f2a35
+5 | seven_segment | a | X-NOPROTO | 7-segment display | 18cfa3ee43ef4ba263c172b190110262e9820f5f3e182dc894ddad682756eaae
+6 | maple_bus | a | X-RATE | SEGA Maple bus | 19b413d1eac13b0c86b160605d4e638b7467a23b2f03d59d8382d11cd89155a1
+7 | mcs48 | a | X-PINS | Intel MCS-48 | 1a8e1c082399c5c0d6c7bcfe7a73d3c4b65ca8c66de9b1318b1497b63bd6270c
+8 | parallel | a | X-NOPROTO | Parallel sync bus | 1fab0aa78dd64bd03b295f4fb95e9e034c20de9b0e10e6531564375a15bd94be
+9 | jtag_stm32 | b | X-STACK | Joint Test Action Group / ST STM32 | 244a09da78ced4f80bb85fa6ce599aa32e79549b52e81ab25a7be7ee25e10d37
+10 | pan1321 | b | X-STACK | Panasonic PAN1321 | 2e9ef6f006669897d35620f2b8e6798d37fb5ebb157cce1e9d7d7e3196e53cb7
+11 | ds28ea00 | b | X-STACK | Maxim DS28EA00 1-Wire digital thermometer | 32ba3ed1ccdbf928a2fb7fabb8886d09c8f63b47581e0a551bed2eb13891192e
+12 | rgb_led_spi | b | X-STACK | RGB LED string decoder (SPI) | 37896b1ecf5d70c4574a6c90b95a26fa6e3bb0f8d6258c191a8d10a79e3a53f0
+13 | spiflash | b | X-STACK | SPI flash/EEPROM chips | 3edc1701fa58c38a25396f2d106f6277fdd45fe528004e955574fa8e92aafd09
+14 | enc28j60 | b | X-STACK | Microchip ENC28J60 | 42c1e1fa746187c0e3cd937e942e8d53246fe7d314ca43bc33f40fa841f712ac
+15 | miller | a | X-NOPROTO | Miller encoding | 44c59da6fec5aa55a4bcfba545562f4514180bd859bca69a3c420e40f40ac8ee
+16 | avr_isp | b | X-STACK | AVR In-System Programming | 4636e8bc5c7f5354c0dd1409154d4459f30d910b39550be98adb33079fec37ce
+17 | lfast | a | X-RATE | NXP LFAST interface | 48e0ce02b2381f59ca5278c7902accc6da05c2e84cb9cb798c80b921e4718830
+18 | x2444m | b | X-STACK | Xicor X2444M/P | 49f2d0ebc4310e581f9238ef1a06cbe5442940228f3a9be4a9c0bc55c1519c78
+19 | hdcp | b | X-STACK | HDCP over HDMI | 4a7aaa3cab364d8cf0630cb9b218f14888def9788f33802c6705e4f87bcd3683
+20 | sbus_futaba | b | X-STACK | Futaba SBUS (Serial bus) | 4d07db185d7258bd1d6311b1727afa418e2a5c939d01df458471853e338709e9
+21 | nes_gamepad | b | X-STACK | Nintendo Entertainment System gamepad | 569f27789160ec1d70e6a8b3e7b54386a4a574b5c3c297b1abec3eea0decb75a
+22 | adns5020 | b | X-STACK | Avago ADNS-5020 | 5a2835f2a3bf3df7e051b78ce7dee1671062f3397406244b80af2eb19b211cd1
+23 | cc1101 | b | X-STACK | Texas Instruments CC1101 | 5a6227584f654b68347408a1226a35fc35e8de1ac6edd6a7f9bc892d6459aa8b
+24 | sipi | b | X-STACK | NXP SIPI interface | 5add5ed78da511c66741017d7b47e75da380979097405c4f5dae0073ed0dd050
+25 | ook | a | X-NOPROTO | On-off keying | 60298f9ba1347a76783750c26a00b80f106ace6865e0cee4f713f623eed09314
+26 | mlx90614 | b | X-STACK | Melexis MLX90614 | 65d28b1ead7f030950d8eb90fd58deecbe12fb14765a3d33b245d0e1a28162b2
+27 | ook_oregon | b | X-STACK | Oregon Scientific | 679925b962620bff2d7dc66b72c508a76178b069f4d3030dcc3a5b5fd2fa47b3
+28 | mxc6225xu | b | X-STACK | MEMSIC MXC6225XU | 6799ea98e3105d68a2446aefe8669ef0815e93d001435f7b21d311fd3bf5be39
+29 | rfm12 | b | X-STACK | HopeRF RFM12 | 6aa26d2510770514f298dd9b691322dc6ec9a24ac588c3afbeb3cf8b48913e5c
+30 | signature | a | X-NOPROTO | Signature analysis | 6dcad350b2b0073c99bf77288fb31432b3fc23af584d93b4c6862b074fd1206d
+31 | st25r39xx_spi | b | X-STACK | STMicroelectronics ST25R39xx | 6fd66f257d74603c494355c2fe6a4146f65e70edb0e12b09638cac795103ac14
+32 | spdif | a | X-RATE | Sony/Philips Digital Interface Format | 70601f5599d7d3c38317fe5a2879268c9c1e6408f13d23dcc42dc410f82ada85
+33 | cfp | b | X-STACK | 100 Gigabit C form-factor pluggable | 70a2dccea6a64b0e911439881192d3f4e355bac46f924931ae3725469d81cae4
+34 | arm_tpiu | b | X-STACK | ARM Trace Port Interface Unit | 7576deaf0af0965ab10ebdb5ba1fad3aa55b4c9e7547da88c7766a632f8fac35
+35 | usb_request | b | X-STACK | Universal Serial Bus (LS/FS) transaction/request | 75db9abf0a58a8916c6550996b6ff06edeb009167d5c1457610287a5116f1210
+36 | ds243x | b | X-STACK | Maxim DS2432/3 | 763aedd5f5fc4d5a32c1a253fe23636ada371813b2254494970618a60f9d509c
+37 | ir_irmp | a | X-UMBRELLA | IR IRMP | 7651c3fc907ecec9b7a5b30a681389d6091d0b3ca1b136ed64fcbbcfae3fe6ac
+38 | flexray | a | X-RATE | FlexRay | 79ba1dbf8d9edb3cc717e6a9dc6d5cb75589834cba236e1f4573d34bd62240e2
+39 | nrf24l01 | b | X-STACK | Nordic Semiconductor nRF24L01(+) | 7cf953bb2a96b5238a001159049f3f2a08e6dcdc063dae8189354128952c3aa9
+40 | ieee488 | a | X-PINS | IEEE-488 GPIB/HPIB/IEC | 7d7dc143017109d50261b4bb6651693714e1b151bf6e6b177aedb08b9af58453
+41 | ds2408 | b | X-STACK | Maxim DS2408 | 80235adf82e5927f48e6be5af1edb2731290bd5cd892f8adce3788f548a666b2
+42 | ac97 | a | X-RATE | Audio Codec '97 | 851529b76d72d092dfe3ddecead9291eefc5c7a4c5816912b38c76100a2ece00
+43 | ltc26x7 | b | X-STACK | Linear Technology LTC26x7 | 8a5d9a4613bd9c39d7d87ab415261e2826b2d94a8a9163f05a6acc7cc287c889
+44 | arm_etmv3 | b | X-STACK | ARM Embedded Trace Macroblock v3 | 8d21de56a7a800aa69b3cbc31c8de3489fcecd43c9cb362303c375f6dd727642
+45 | xy2_100 | a | X-RATE | XY2-100(E) and XY-200(E) galvanometer protocol | 9105d0fce50ed60f8aef250761d1c7371ae93c66199a0a16957d7a13226f78fd
+46 | ade77xx | b | X-STACK | Analog Devices ADE77xx | 9492ee9d1cc4ec1899b955de54846502f9638984adf7be8934213ad3bae85a97
+47 | ssi32 | b | X-STACK | Synchronous Serial Interface (32bit) | 9e4a0d05c6f0752d483bb0b00b922b47d354b964025b0bba476eae9f9f92e659
+48 | eeprom93xx | b | X-STACK | 93xx Microwire EEPROM | a1947c6beb653b1259a579c3f00302b5f54e9d293a3ae156cc21c7df574d02cb
+49 | ad79x0 | b | X-STACK | Analog Devices AD79x0 | aab534219bd50837d88a9d68f8e6b82fdf2a66f71aa807f0ad361b3f9e200f54
+50 | arm_itm | b | X-STACK | ARM Instrumentation Trace Macroblock | ab972734b2e436a86f670b85fae7c158e4286529d88986bb75ef1d33e388681b
+51 | ad5626 | b | X-STACK | Analog Devices AD5626 | b16c15acac046cb8c6eaf0b0bdba3a090dc850b3f2d0c720d9eb2a63ab5040dd
+52 | edid | b | X-STACK | Extended Display Identification Data | b4122bfb48cf93b3fb075d32e18094724cb6bf5583a65e1fde950642c54b9a7e
+53 | ds1307 | b | X-STACK | Dallas DS1307 | ba62ac407687df68642aaa208a320b5f8e5fb0f1a202e57c6cdd3ce7ef71bfff
+54 | rtc8564 | b | X-STACK | Epson RTC-8564 JE/NB | c1a13f277bca037ade9090ed57710e212c5d3262b83335ae1f40c9e58316bf78
+55 | atsha204a | b | X-STACK | Microchip ATSHA204A | c9f5b97ce8e87c48f55c08ec28d12dbe426bff6b800cfada5492361f1739157c
+56 | z80 | a | X-PINS | Zilog Z80 CPU | ca5e848f05f7e23f52a6fed26b472af6238a5765e093dcb6f4f58f869897995a
+57 | nunchuk | b | X-STACK | Nintendo Wii Nunchuk | cc467db3efb2b2c5597238530980965c452c2211b09d41387fd5b8e04931a6c8
+58 | jtag_ejtag | b | X-STACK | Joint Test Action Group / EJTAG (MIPS) | cd018977e1fd2ce868f98f7c48e5bd9794b61c086c1d9afcdd347083f548fedc
+59 | pwm | a | X-NOPROTO | Pulse-width modulation | ce61856e03ad6f19f88e19b6983cfb0946343961d31cbf24ab8edc1230eee81a
+60 | nrf905 | b | X-STACK | Nordic Semiconductor nRF905 | cefbc054a0c68219c03a0cf2a49dcb40906f41a4a9aba6747b140f7156488ef8
+61 | pca9571 | b | X-STACK | NXP PCA9571 | d58087f5cb3ff12729de14ee3527d10d8b6a2aa2f3413b334191f4e9a6fa4b77
+62 | pjon | b | X-STACK | PJON | d64b64551add796beb7462f9fdeabebb437d0f878e588927a9cc0cdb819dbf2c
+63 | st7735 | b | X-SAMEBITS | Sitronix ST7735 | e05c569fdb052ecdb9766ac126ae6380062d17e7619924733284a7053b058b2a
+64 | max7219 | b | X-STACK | Maxim MAX7219/MAX7221 | e0e8cca8c27b6603a015554fad32af992bab2c3679e18a3bd2f63111dc93d044
+65 | adf435x | b | X-STACK | Analog Devices ADF4350/1 | eae6296a9ff451476a7b1d0f80fa16670300942852e0e2c88246e50fed78b498
+66 | xfp | b | X-STACK | 10 Gigabit Small Form Factor Pluggable Module (XFP) | eb07b29cbc3c62850a3efc3f08b0b6d008f4bd6537d54206817084b98a47656a
+67 | ltc242x | b | X-STACK | Linear Technology LTC242x | eec7e221a4fd70976852b6a47d74b3482d4315f58dc86254e1dd95809f1facf3
+68 | midi | b | X-STACK | Musical Instrument Digital Interface | f2c61071ea4f4d0d3961c8e0d5273d0d34d249dd82050d1ce09d63cdf3a03acd
+69 | adxl345 | b | X-STACK | Analog Devices ADXL345 | f4acdf59ad6179366484df90a99952d7e56ee1afa6d4de8f1a6b4805c1e25fad
+70 | sdcard_spi | b | X-STACK | Secure Digital card (SPI mode) | f4ba4b37918b4b5c6360a9548a3d090f30fde8c1f0176ec0af27eae9f14a184f
+71 | graycode | a | X-NOPROTO | Gray code and rotary encoder | f4e952debef6db2648d092b9c7ed050de78cb181109e8049722a89b87b735745
+72 | lm75 | b | X-STACK | National LM75 | f66038f2bb9aca641e6f8cb191a4ef17a1264185251ae6a5e12d0410c9cf1676
+73 | mrf24j40 | b | X-STACK | Microchip MRF24J40 | fb61e2be360361c26de54aae3c9cc58635066de993807e623b53580d71bdeac8
+74 | tca6408a | b | X-STACK | Texas Instruments TCA6408A | fb86a2e1aefeade753f05ca05ddeaba8054471135e086e63c83d0dd24688718c
+75 | lpc | a | X-RATE | Low Pin Count | fe5b0f4cf0562514ca0339d550c4df261403ba5f4b158da7a2e35be587e4e717

@@ -1,0 +1,13 @@
+; The data lines of a GPIB talker or controller (public draw #40). Engine pins 0
+; to 7 are DIO1 to DIO8. Host word: the byte in bits 7:0, inverted, because a 1
+; is a low line. The byte goes out when gpib_source asks for it (flag 1).
+; Config: OUT_RIGHT 1. DIV 1.0.
+.program gpib_dio
+    set pins, 0xFF, 0xFF
+    set pindirs, 0xFF, 0xFF
+.wrap_target
+    pull block
+    wait 1 flag 1 consume
+    out pins, 8
+    evt sig 1
+.wrap

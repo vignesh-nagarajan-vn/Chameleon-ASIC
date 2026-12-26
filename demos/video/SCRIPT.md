@@ -1,6 +1,6 @@
 # Video Script
 
-Target length: about 4 minutes 15 seconds, in eight sections. About 690 spoken words, so about 160 a minute. Record each section as its own file (`1.wav` to `8.wav`), so one can be redone alone. Section 1 is the opening of the [README](../../README.md), and sections 3 to 5 are its three claims. Each section has the words to say and the shots to show over them.
+Target length: about 4 minutes 20 seconds, in eight sections. About 720 spoken words, so about 160 a minute. Record each section as its own file (`1.wav` to `8.wav`), so one can be redone alone. Section 1 is the opening of the [README](../../README.md), and sections 3 to 5 are its three claims. Each section has the words to say and the shots to show over them.
 
 Before recording, run `python scripts/evidence.py` and compare the numbers marked **(n)** with [docs/evidence.md](../../docs/evidence.md). They change as work lands. Rewrite any sentence that does not sound like you.
 
@@ -58,18 +58,18 @@ This cuts `demos/video/out/chameleon.mp4` and its captions (`chameleon.srt`). Th
 | The page: `rm -rf /data` stops, three letters change, `ls -rl /data` goes on | `line.webm` | 11 |
 | Both cables: Enter goes in, Linux gets NAK, Ctrl+C comes out | `usb.png` | 6 |
 
-## 4. Protocols I did not pick (1:53 to 2:24)
+## 4. Protocols I did not pick (1:53 to 2:31)
 
-> The programs are short. Sending CAN takes thirteen words. JTAG takes three. But maybe I picked easy protocols. So I did not pick. From a catalogue of a hundred and thirty, fixed rules left thirty-seven. I published only the fingerprint of that list, and the hardware was frozen. Then the list was opened, and the programs were written. All thirty-seven pass **(n)**. A second reader tested every one of them again, and found fifteen more faults **(n)**. They are fixed, and they are all on record.
+> But maybe I picked easy protocols. So I did not pick. From a catalogue of a hundred and thirty, fixed rules left thirty-seven. I published only the fingerprint of that list, and the hardware was frozen. Then the list was opened, and the programs were written. All thirty-seven pass **(n)**. Then I tried the rest of the catalogue, in an order set by a public random number. Of nineteen new signal formats, sixteen pass **(n)**. Of fifty-six command sets for real parts, fifty-five **(n)**. And a pass was not the end. Later checks found more faults, even in programs that had passed. They are fixed, and they are all on record.
 
-The count comes from `docs/prereg.md` section 6 and the faults from `docs/firmware-verification.md`, third and fourth rounds (FV-12 to FV-26). All fifteen are fixed since 2026-12-23, and the count includes the fixes.
+The counts come from `docs/prereg.md` section 6 and `docs/draw/README.md` section 6. The later faults are in `docs/firmware-verification.md` (FV-12 to FV-26) and in sections 8 and 9 of the draw page. Say the two groups apart, never as one number.
 
 | Shot | Asset | Seconds |
 |---|---|---|
-| CAN trace with the sigrok labels | `trace-can.png` | 6 |
 | The page: 130 names, the rules strike them out one after another, 37 are sealed, then each one passes | `exam.webm` | 25 |
+| The rest of the catalogue: 16 of 19 and 55 of 56 | `draw.png` | 13 |
 
-## 5. No lab, so I built one (2:24 to 2:55)
+## 5. No lab, so I built one (2:31 to 3:02)
 
 > I am a first-year student, and I could not pay for a lab bench. There is no board on my desk. So I built the bench from software that I did not write. It has never heard of my chip, so it does not know what I expect. Linux finds a USB keyboard, and reads what it types. It is the chip. Linux pings it over Ethernet, and the chip answers by itself. And GDB loads a program into a RISC-V processor through it, and steps through the code.
 
@@ -79,7 +79,7 @@ The count comes from `docs/prereg.md` section 6 and the faults from `docs/firmwa
 | Linux pings the chip, stop on `500 received, 0% packet loss` | `h4.webm` | 9 |
 | GDB session, stop on the breakpoint and the backtrace | `h2.webm` | 11 |
 
-## 6. Agents that check each other (2:55 to 3:35)
+## 6. Agents that check each other (3:02 to 3:42)
 
 > AI agents wrote the code. That is allowed, and it is also a problem: who checks the AI? I split them. One agent wrote the hardware. A second agent wrote a model of the same chip from the specification, and it was never allowed to read the hardware. Then we compare the two on every clock, for millions of clocks **(n)**. When they disagree, someone is wrong, and it goes in a log. It has happened about fifty times **(n)**. Once, the hardware sent a broken checksum, and the model caught it. Then other agents tested the finished programs again. They found fifty-nine mistakes **(n)**, one of them in a program that Linux had been happy with. All of it is in the repository.
 
@@ -88,7 +88,7 @@ The count comes from `docs/prereg.md` section 6 and the faults from `docs/firmwa
 | Verification flow | `verification.png` | 20 |
 | Scroll through the V rows in `docs/ai-log.md`, stop on V-42 (bug B-02) | screen capture of GitHub | 20 |
 
-## 7. The layout (3:35 to 3:55)
+## 7. The layout (3:42 to 4:02)
 
 > And it is a real layout. It fills the largest size this shuttle offers, meets sixty megahertz in the slowest corner, and passes the fabrication checks. The block in the corner is the memory all four engines share.
 
@@ -96,7 +96,7 @@ The count comes from `docs/prereg.md` section 6 and the faults from `docs/firmwa
 |---|---|---|
 | Slow zoom from the whole die to the SRAM edge | `die.png` | 20 |
 
-## 8. Try it (3:55 to 4:15)
+## 8. Try it (4:02 to 4:22)
 
 > If you have a minute, open the page, and pause a bus in your browser. It is the actual hardware description, compiled to JavaScript. If you have ten, open the evidence page. It lists every claim I made here, and what each check does not prove. Thanks for watching.
 

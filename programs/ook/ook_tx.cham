@@ -1,0 +1,24 @@
+; On-off keying with Manchester code (public draw #25). A 1 is high then low, a
+; 0 low then high. Engine pin 0. One tick = 1/8 bit.
+; Host words: first the number of bits minus 1, then the bits, highest first,
+; 32 in a word. The line is low between frames.
+; Config: OUT_RIGHT 0, PULL_BITS 32, AUTOPULL 1.
+.program ook_tx
+    set pindirs, 1, 1
+idle:
+    set pins, 1, 0
+    pull block                 ; drops what is left of the last word
+    out null, 16
+    out y, 16
+start:
+    out x, 1
+    jmp !x, zero
+    set pins, 1, 1 [3]
+    set pins, 1, 0
+    jmp y--, start
+    jmp idle [1]
+zero:
+    set pins, 1, 0 [3]
+    set pins, 1, 1
+    jmp y--, start
+    jmp idle [1]

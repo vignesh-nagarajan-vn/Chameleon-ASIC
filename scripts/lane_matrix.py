@@ -118,13 +118,19 @@ def dry_run(module, func):
     assemble_file.real = asm.assemble_file
     fakes = {'reset': reset, 'ClockCycles': pause, 'FallingEdge': pause, 'RisingEdge': pause,
              'Timer': pause, 'with_timeout': pause}
-    fakes = {name: f for name, f in fakes.items() if hasattr(module, name)}
-    if 'reset' not in fakes:
+    if not hasattr(module, 'reset'):
         return None
-    saved = {name: getattr(module, name) for name in fakes}
+    # The shared benches in test/ wait with their own imports of the triggers.
+    here = str(ROOT / 'test')
+    saved = [(m, name, getattr(m, name)) for m in list(sys.modules.values())
+             if os.path.dirname(getattr(m, '__file__', None) or '') == here
+             for name in fakes if hasattr(m, name)]
     cocotb = module.cocotb
+    saved.append((cocotb.utils, 'get_sim_time', cocotb.utils.get_sim_time))
+    fakes['get_sim_time'] = lambda *_, **__: 0
     saved_start, cocotb.start_soon, asm.assemble_file = cocotb.start_soon, start_soon, assemble_file
-    vars(module).update(fakes)
+    for owner, name, _ in saved:
+        setattr(owner, name, fakes[name])
     try:
         asyncio.run(asyncio.wait_for(func(Anything()), 20))
     except Running:
@@ -133,7 +139,8 @@ def dry_run(module, func):
         FAILED.append(f'{module.__name__}.{func.__name__}: {error!r}')
         return None
     finally:
-        vars(module).update(saved)
+        for owner, name, real in saved:
+            setattr(owner, name, real)
         cocotb.start_soon, asm.assemble_file = saved_start, assemble_file.real
     return (recorder.regs, loaded) if recorder.started else None
 

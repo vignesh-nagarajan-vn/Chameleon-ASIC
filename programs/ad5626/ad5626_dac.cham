@@ -1,0 +1,22 @@
+; AD5626 class DACs (public draw #51): 12 bits, highest first, then a pulse on
+; LDAC. Engine pins 0 SCLK, 1 SDIN, 2 CS_N, 3 LDAC_N. The DAC takes SDIN when
+; SCLK rises, and also when CS_N rises with SCLK low: so SCLK is high until
+; CS_N is high. Host word: the code in bits 31:20.
+; Config: OUT_RIGHT 0, OUT_BASE 1. One SCLK period = 6 ticks.
+.program ad5626_dac
+    set pins, 15, 12
+    set pindirs, 15, 15
+.wrap_target
+    pull block
+    set pins, 4, 0             ; CS_N
+    set x, 11
+bit:
+    set pins, 1, 0             ; SCLK
+    out pins, 1 [1]
+    set pins, 1, 1 [1]
+    jmp x--, bit
+    set pins, 4, 4
+    set pins, 1, 0
+    set pins, 8, 0 [1]         ; LDAC_N
+    set pins, 8, 8
+.wrap

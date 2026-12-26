@@ -1,0 +1,22 @@
+; LFAST sender (NXP), public draw #17, 5 Mbit/s mode. Lane 0 keeps the bit
+; clock and drives the line, low between frames.
+; The frames are in memory at `frame`, first bit in bit 0 of the first word,
+; filled with zeros at the end. The host writes them there.
+; Host word: bits 7:0 number of words minus 1, bits 15:8 first word.
+; Config: OUT_RIGHT 1, PULL_BITS 32. Lane 0: LDIV 12.0. DIV 1.0.
+.program lfast_tx
+    lane sel 0
+    lane mode 0b100000000001   ; tx_en, NRZ, tx_inv: the idle lane shows a low line
+.wrap_target
+    pull block
+    out x, 8
+    out y, 8
+next:
+    ld osr, [y++ + frame]
+    mov osr, ~osr              ; the lane inverts it back
+    out lane, 16
+    out lane, 16
+    jmp x--, next
+.wrap
+frame:
+    .word 0

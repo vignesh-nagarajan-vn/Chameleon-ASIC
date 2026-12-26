@@ -1,0 +1,9 @@
+; Four lines of a parallel synchronous bus, taken at the rising clock edge
+; (public draw #8). Engine inputs 0 to 3 are the data, 4 is CLK. Two engines
+; take a byte. Each sends 8 items per host word, the first in bits 3:0.
+; DIV 1.0. Config: IN_RIGHT 1, AUTOPUSH 1, PUSH_BITS 32.
+.program parallel_rx
+.wrap_target
+    wait 1 edge 4
+    in pins, 4
+.wrap

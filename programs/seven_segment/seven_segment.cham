@@ -1,0 +1,51 @@
+; A multiplexed 7-segment display, segment side (public draw #5).
+; Engine pin 0 is the decimal point, 1 to 7 are the segments A to G, 1 = on.
+; The digits are in the words `digits`: bits 3:0 the value, bit 7 the point.
+; The host changes them at any time. The font is in the words `font`.
+; Flag 0 tells the digit select engine to go on, during the blank time.
+; One tick = 1 us at 1 ms per digit (DIV 15.0). Config: OUT_RIGHT 1, IN_RIGHT 0.
+.program seven_segment
+    set pins, 0xFF, 0
+    set pindirs, 0xFF, 0xFF
+frame:
+    set y, 0
+digit:
+    set pins, 0xFF, 0          ; blank, so that no digit shows its neighbour
+    evt sig 1
+    ld osr, [y + digits]
+    out x, 4
+    ld isr, [x + font]
+    out null, 3
+    out x, 1
+    in x, 1                    ; segments in bits 7 to 1, the point in bit 0
+    ld x, [on_time]
+    mov pins, isr
+    wait ticks
+    add y, 1
+    cmp y, 4
+    jmp z, frame
+    jmp digit
+on_time:
+    .word 980
+digits:
+    .word 0
+    .word 0
+    .word 0
+    .word 0
+font:                          ; G F E D C B A in bits 6 to 0
+    .word 0b0111111            ; 0
+    .word 0b0000110
+    .word 0b1011011
+    .word 0b1001111
+    .word 0b1100110
+    .word 0b1101101
+    .word 0b1111101
+    .word 0b0000111
+    .word 0b1111111
+    .word 0b1101111
+    .word 0b1110111            ; A
+    .word 0b1111100            ; b
+    .word 0b0111001            ; C
+    .word 0b1011110            ; d
+    .word 0b1111001            ; E
+    .word 0b1110001            ; F

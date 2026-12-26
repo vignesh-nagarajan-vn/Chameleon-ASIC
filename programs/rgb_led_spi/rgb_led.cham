@@ -1,0 +1,32 @@
+; One LED driver of a string with clock and data, WS2801 style (public draw
+; #12). It takes the first 24 bits after a pause and passes the rest on.
+; Engine inputs: 0 clock, 1 data. Engine outputs: 0 clock, 1 data.
+; Host word: the color, red in bits 23:16. DIV 1.0, up to 1 MHz.
+; A pause of 500 us (word `pause`, in ticks) starts the next frame.
+; Config: IN_BASE 1, IN_RIGHT 0, OUT_BASE 1, OUT_RIGHT 1.
+.program rgb_led
+    set pins, 3, 0
+    set pindirs, 3, 3
+    ld x, [pause]
+    mov tmo, x
+frame:
+    mov isr, null
+    set y, 23
+own:
+    wait 0 pin 0
+    wait 1 pin 0
+    in pins, 1
+    jmp y--, own
+    push noblock
+pass:
+    wait 0 pin 0
+    set pins, 1, 0
+    wait 1 pin 0 timeout
+    jmp t, frame
+    mov osr, pins
+    out null, 1
+    out pins, 1                ; data first, then the clock
+    set pins, 1, 1
+    jmp pass
+pause:
+    .word 7500

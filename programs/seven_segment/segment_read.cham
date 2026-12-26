@@ -1,0 +1,16 @@
+; Reads a display from its segment lines (public draw #5), for a meter or a
+; clock that has no other output. Engine pins 0 to 7 are A to G and the point.
+; The host gets the 8 lines in bits 7:0 (bits 15:8 are ones) once per change, when they were stable for about
+; 32 ticks. One tick = 1 us: DIV 15.0.
+.program segment_read
+    set y, 32
+    mov tmo, y
+again:
+    mov x, pins
+    or x, 0xFF00
+    wait 0 pattern timeout     ; a change within 32 ticks: start again
+    jmp !t, again
+    mov isr, x
+    push block
+    wait 0 pattern
+    jmp again

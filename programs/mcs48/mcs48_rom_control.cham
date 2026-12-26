@@ -1,0 +1,18 @@
+; Program memory for an Intel MCS-48 CPU, control side (public draw #7).
+; Engine inputs: 0 to 2 are A8 to A10, 3 is ALE, 4 is PSEN_N.
+; The output enable of engine pin 7 opens the data bus: the host routes it to
+; all eight data pads. DIV 1.0.
+.program mcs48_rom_control
+    set pindirs, 0x80, 0
+    set x, 0x1810              ; ALE low and PSEN_N high
+.wrap_target
+idle:
+    wait 0 edge 3              ; ALE falls: the address is there
+    evt sig 1
+    st pins, [0x3FF]           ; A8 to A10 for the data engine
+    wait 0 pattern
+    jmp pin 3, idle            ; a cycle without a program fetch
+    set pindirs, 0x80, 0x80
+    wait 1 pin 4
+    set pindirs, 0x80, 0
+.wrap

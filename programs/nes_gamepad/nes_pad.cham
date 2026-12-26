@@ -1,0 +1,20 @@
+; An NES gamepad (public draw #21), a 4021 shift register. Engine input 0 is
+; LATCH, 1 is CLK, engine pin 2 is DATA. DIV 1.0, no host words.
+; Word `buttons`: bits 31:24, the A button highest, 0 = pressed.
+; Config: OUT_BASE 2, OUT_RIGHT 0.
+.program nes_pad
+    set pindirs, 4, 4
+load:
+    ld osr, [buttons]
+    out pins, 1
+    jmp pin 0, load
+high:
+    jmp pin 0, load
+    jmp pin 1, high
+low:
+    jmp pin 0, load
+    jmp !pin 1, low
+    out pins, 1                ; CLK rises: the next button
+    jmp high
+buttons:
+    .word 0xFFFFFFFF

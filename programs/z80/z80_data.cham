@@ -1,0 +1,24 @@
+; Z80 bus cycles, data lines (public draw #56). Engine pins 0 to 7 are D0 to D7.
+; Host word: the byte in bits 7:0, bit 8 is 1 for a write. Reply to a read: the
+; byte on the bus just before RD_N rises. DIV 1.0.
+; Config: OUT_RIGHT 1, PUSH_BITS 32.
+.program z80_data
+    set pindirs, 0xFF, 0
+.wrap_target
+top:
+    pull block
+    out y, 8
+    out x, 1
+    wait 1 flag 0 consume
+    jmp !x, read
+    mov pins, y
+    set pindirs, 0xFF, 0xFF
+    wait 1 flag 1 consume
+    nop [4]                    ; hold after WR_N
+    set pindirs, 0xFF, 0
+    jmp top
+read:
+    wait 1 flag 1 consume
+    mov isr, pins
+    push block
+.wrap

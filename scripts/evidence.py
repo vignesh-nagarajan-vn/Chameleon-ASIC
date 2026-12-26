@@ -291,17 +291,20 @@ def rows(ci):
         'A block can fit one protocol without naming it. The register map in '
         '[architecture.md](architecture.md) section 4 is the better argument'))
     after = [n for n, late in ci['programs_after_freeze'].items() if late]
+    drawn = re.findall(r'^\d+ \| (\w+) \| (\w)', read('docs/draw/order.txt'), re.M)
+    named = lambda names: ', '.join(f'`{n}`' for n in names if n not in dict(drawn)) + (
+        f' and {sum(n in dict(drawn) for n in names)} of the public draw')
     memory = [n for n in after if uses_memory(n)]
     with open(os.path.join(ROOT, 'docs', 'prereg', 'list.txt'), encoding='utf-8') as f:
         sealed = re.findall(r'^\d+ \| (\w+) \|', f.read(), re.M)
     neutral.append((
         'Protocols were added after the hardware was first frozen',
         f'{len(after)} of {len(ci["programs_after_freeze"])} program folders are newer '
-        f'than tag `{FREEZE}`: ' + ', '.join(f'`{n}`' for n in after),
+        f'than tag `{FREEZE}`: ' + named(after),
         'git history, read by this script',
         f'The RTL changed after that tag: {len(ci["hw_commits_since_freeze"])} commits, for '
         'two bugs (B-01, B-02) and ISA v1.4 (D-28). Loads and stores, new in v1.4, are used by '
-        f'{len(memory)} of them: ' + ', '.join(f'`{n}`' for n in memory)))
+        f'{len(memory)} of them: ' + named(memory)))
     seal = find('docs/prereg.md', r'SHA-256 ([0-9a-f]{64})')[1]
     count = find('docs/prereg.md', r'The list has (\d+) protocols')[1]
     neutral.append((
@@ -321,6 +324,18 @@ def rows(ci):
         'The judge is a sigrok decoder, which can be more tolerant than a standard. Most of the '
         'programs were written without the standard at hand (each README names its source), '
         'and many slow protocols were tested faster than their real rate'))
+    for group, what in (('a', 'new pin-level framing'), ('b', 'message formats and command sets')):
+        g = find('docs/draw/README.md', rf'\*\*Group {group}, [^*]*\*\* (\d+) passed, (\d+) at a '
+                 r'reduced rate, (\d+) failed, (\d+) unfinished, (\d+) not started, of (\d+)')
+        neutral.append((
+            f'The rest of the catalogue, in an order set by a public random beacon: {what}',
+            f'{g[1]} of {g[6]} pass at RTL and at gate level, {g[2]} at a reduced rate, '
+            f'{g[3]} failed, {g[4]} unfinished',
+            '[draw/README.md](draw/README.md), written by `scripts/draw_score.py` from CI',
+            'The judge is a sigrok decoder. The device models have the same author as the '
+            'programs: data sheets showed faults in five programs that had passed. '
+            + ('Some of these are simple, such as a pulse or the state of parallel lines'
+               if group == 'a' else 'Most of these are host data on a program that existed')))
 
     demo = ci.get('demos')
     seen = link(demo) + ', ' if demo else ''

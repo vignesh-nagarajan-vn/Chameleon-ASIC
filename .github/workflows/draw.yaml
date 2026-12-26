@@ -1,0 +1,124 @@
+name: draw
+
+# The scored runs of the public draw (docs/draw). docs/draw/request.txt names
+# the test modules of a run, one per line. A push that changes it starts the
+# run. Each module runs at RTL and on the netlist of the frozen commit. The run
+# stops if hw/ or src/ differ from the tag rtl-freeze-2. scripts/draw_score.py
+# reads the results.
+on:
+  workflow_dispatch:
+  push:
+    branches: [cloud/public-draw]
+    paths:
+      - docs/draw/request.txt
+
+permissions:
+  contents: read
+  actions: read
+
+defaults:
+  run:
+    shell: bash
+
+jobs:
+  layout:
+    runs-on: ubuntu-24.04
+    outputs:
+      modules: ${{ steps.pick.outputs.modules }}
+      pdk: ${{ steps.netlist.outputs.pdk }}
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          fetch-depth: 0
+      - name: Get the netlist of the frozen commit
+        id: netlist
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          pdk=$(bash scripts/frozen_netlist.sh)
+          echo "pdk=$pdk" >> "$GITHUB_OUTPUT"
+          cat out/source.txt >> "$GITHUB_STEP_SUMMARY"
+      - id: pick
+        run: |
+          python3 - >> "$GITHUB_OUTPUT" <<'EOF'
+          import json, sys
+          sys.path.insert(0, 'scripts')
+          import chip_modules
+          names = chip_modules.draw(open('test/Makefile').read())
+          want = [w for w in open('docs/draw/request.txt').read().split('\n')
+                  if w.strip() and not w.startswith('#')]
+          unknown = set(want) - set(names)
+          if unknown or not want:
+              sys.exit(f'not in DRAW_TEST_MODULES: {sorted(unknown)}')
+          print('modules=' + json.dumps(want))
+          EOF
+      - uses: actions/upload-artifact@v7
+        with:
+          name: netlist
+          path: out/
+
+  chip:
+    needs: layout
+    runs-on: ubuntu-24.04
+    timeout-minutes: 350
+    strategy:
+      fail-fast: false
+      matrix:
+        level: [rtl, gates]
+        module: ${{ fromJSON(needs.layout.outputs.modules) }}
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-python@v7
+        with:
+          python-version: '3.11'
+      - uses: actions/download-artifact@v7
+        with:
+          name: netlist
+          path: netlist
+      - name: Install the simulator and the PDK
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          # The build Tiny Tapeout's gl_test uses. Ubuntu's Icarus 12 does not
+          # drive the delayed clocks of the PDK's flip-flop models: all is X.
+          gh release download v13.0 -R TinyTapeout/iverilog -p iverilog_13.0-1_amd64.deb
+          sudo apt-get update -q && sudo apt-get install -y -q ./iverilog_13.0-1_amd64.deb
+          pip install -q -r test/requirements.txt ciel
+          [ "${{ matrix.level }}" = rtl ] || \
+            ciel enable --pdk-root "$HOME/pdk" --pdk-family ihp-sg13cmos5l ${{ needs.layout.outputs.pdk }}
+          cp netlist/gate_level_netlist.v test/
+      - name: Chip tests
+        env:
+          MODULE: ${{ matrix.module }}
+          LEVEL: ${{ matrix.level }}
+        run: |
+          cd test
+          args=; [ "$LEVEL" = rtl ] || args="GATES=yes PDK_ROOT=$HOME/pdk"
+          xml="$LEVEL-$MODULE.xml"
+          timeout 330m make -s FST=-none $args COCOTB_TEST_MODULES="$MODULE" \
+            COCOTB_RESULTS_FILE="$xml" 2>&1 | tail -80 || true
+          # A run that crashed or hung is a failure, not a missing result.
+          [ -s "$xml" ] || echo "<testsuites><testsuite><testcase classname=\"$MODULE\"" \
+            "name=\"no_result\"><failure/></testcase></testsuite></testsuites>" > "$xml"
+          python -m cocotb_tools.check_results "$xml"
+      - uses: actions/upload-artifact@v7
+        if: always()
+        with:
+          name: chip-${{ matrix.level }}-${{ matrix.module }}
+          path: test/${{ matrix.level }}-${{ matrix.module }}.xml
+
+  summary:
+    needs: chip
+    if: always() && needs.chip.result != 'skipped'
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/download-artifact@v7
+        with:
+          pattern: '{netlist,chip-*}'
+          merge-multiple: true
+          path: all
+      - run: rm -f all/gate_level_netlist.v && ls all | tee -a "$GITHUB_STEP_SUMMARY"
+      - uses: actions/upload-artifact@v7
+        with:
+          name: draw-results
+          path: all/

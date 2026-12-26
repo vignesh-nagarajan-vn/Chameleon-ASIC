@@ -1,0 +1,73 @@
+; AC'97 link, codec side (public draw #42): the source of BIT_CLK.
+; Engine pins 0 BIT_CLK, 1 SDATA_IN. Inputs 0 SYNC, 1 SDATA_OUT.
+; A frame starts one bit after the rise of SYNC. `out`: 16 words of 16 bits,
+; the first in bit 0, sent on SDATA_IN. `in`: 16 words of 16 bits, the first
+; bit highest. One word to the host after each frame.
+; Config: OUT_RIGHT 1, IN_RIGHT 0, OUT_BASE 1, IN_BASE 1.
+; One bit = 20 ticks: 750 kHz with DIV 1.0.
+.program ac97_codec
+    set pins, 3, 0
+    set pindirs, 3, 3
+lead:                          ; SYNC may be high already: not a new frame
+    set pins, 1, 1 [9]
+    set pins, 1, 0 [7]
+    jmp pin 0, lead
+idle:
+    set pins, 1, 1 [9]
+    set pins, 1, 0 [7]
+    jmp !pin 0, idle
+frame:
+    set y, 0
+next:
+    ld osr, [y + out]
+    set x, 15
+bit:
+    set pins, 1, 1
+    out pins, 1 [8]
+    set pins, 1, 0
+    in pins, 1
+    jmp x--, pad
+    st isr, [y++ + in]
+    mov isr, null
+    cmp y, 16
+    jmp !z, next
+    push noblock
+    jmp pin 0, frame
+    jmp idle
+pad:
+    nop [6]
+    jmp bit
+out:
+    .word 0
+    .word 0
+    .word 0
+    .word 0
+    .word 0
+    .word 0
+    .word 0
+    .word 0
+    .word 0
+    .word 0
+    .word 0
+    .word 0
+    .word 0
+    .word 0
+    .word 0
+    .word 0
+in:
+    .word 0
+    .word 0
+    .word 0
+    .word 0
+    .word 0
+    .word 0
+    .word 0
+    .word 0
+    .word 0
+    .word 0
+    .word 0
+    .word 0
+    .word 0
+    .word 0
+    .word 0
+    .word 0

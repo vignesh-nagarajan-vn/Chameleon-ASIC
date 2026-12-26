@@ -1,0 +1,28 @@
+; XY2-100 laser scanner link, scanner side (public draw #45).
+; Engine inputs 0 CLK, 1 SYNC, 2 X, 3 Y, taken when CLK falls. SYNC is low in
+; the last of the 20 bits. `first`: the first 16 pairs (X, Y), the first in
+; bits 1:0. Host word: the last 4 pairs, in bits 31:24.
+; Config: IN_RIGHT 1, IN_BASE 2. DIV 1.0.
+.program xy2_100_rx
+    set y, 0
+find:
+    wait 1 pin 0
+    wait 0 pin 0
+    jmp pin 1, find
+.wrap_target
+    set x, 15
+begin:
+    wait 1 pin 0
+    wait 0 pin 0
+    in pins, 2
+    jmp x--, begin
+    st isr, [y + first]
+rest:
+    wait 1 pin 0
+    wait 0 pin 0
+    in pins, 2
+    jmp pin 1, rest
+    push noblock
+.wrap
+first:
+    .word 0
