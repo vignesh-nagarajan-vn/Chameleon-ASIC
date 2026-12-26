@@ -1,0 +1,31 @@
+; Signature analyser (public draw #30). Engine inputs: 0 DATA, 1 START, 2 STOP,
+; 3 CLOCK. All are taken at the falling edge of CLOCK. The gate opens at the
+; first clock with START high after one with START low, and closes at the first
+; later clock with STOP high. The closing clock does not count.
+; ISR is the shift register, newest bit in bit 0. The new bit is DATA xor bits
+; 6, 8, 11 and 15. RX word for each gate: the register in bits 15:0.
+; DIV 1.0: 13 ticks for a clock, so CLOCK up to 1 MHz. Config: IN_RIGHT 0.
+.program sig_analyser
+closed:
+    wait 0 edge 3
+    jmp pin 1, closed
+arm:
+    wait 0 edge 3
+    jmp !pin 1, arm
+    mov isr, null
+bit:
+    mov y, pins
+    mov x, isr
+    shr x, 6
+    xor y, x
+    shr x, 2
+    xor y, x
+    shr x, 3
+    xor y, x
+    shr x, 4
+    xor y, x
+    in y, 1
+    wait 0 edge 3
+    jmp !pin 2, bit
+    push noblock
+    jmp closed

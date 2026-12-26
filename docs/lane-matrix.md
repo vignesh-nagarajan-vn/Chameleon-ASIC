@@ -6,7 +6,7 @@ Each row is one program in [programs/](../programs/). The instructions come from
 assembled words. The register values come from the host writes of its chip tests.
 An empty row is a program that uses no lane: the engine does all the work.
 
-17 of 102 programs use a lane.
+22 of 156 programs use a lane.
 
 ![Lane features used by each program that has a lane](images/lane-matrix.svg)
 
@@ -14,6 +14,12 @@ An empty row is a program that uses no lane: the engine does all the work.
 | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
 | [10base_t](../programs/10base_t/) | `eth10_rx` | 1 | RX | Manchester |  |  | 32 | A | hard sync | 16 bits |  | yes |  |
 | [10base_t](../programs/10base_t/) | `eth10_tx` | 0 | TX | Manchester | yes |  | 32 | A |  |  | SE0, idle |  |  |
+| [ac97](../programs/ac97/) | `ac97_codec` |  |  |  |  |  |  |  |  |  |  |  |  |
+| [ac97](../programs/ac97/) | `ac97_controller` |  |  |  |  |  |  |  |  |  |  |  |  |
+| [ad5626](../programs/ad5626/) | `ad5626_dac` |  |  |  |  |  |  |  |  |  |  |  |  |
+| [ad79x0](../programs/ad79x0/) | `ad79x0_adc` |  |  |  |  |  |  |  |  |  |  |  |  |
+| [ade77xx](../programs/ade77xx/) | `ade77xx_spi` |  |  |  |  |  |  |  |  |  |  |  |  |
+| [adns5020](../programs/adns5020/) | `spi_3wire` |  |  |  |  |  |  |  |  |  |  |  |  |
 | [am230x](../programs/am230x/) | `am230x_host` |  |  |  |  |  |  |  |  |  |  |  |  |
 | [am230x](../programs/am230x/) | `am230x_sensor` |  |  |  |  |  |  |  |  |  |  |  |  |
 | [aud](../programs/aud/) | `aud_receive` |  |  |  |  |  |  |  |  |  |  |  |  |
@@ -41,17 +47,24 @@ An empty row is a program that uses no lane: the engine does all the work.
 | [dmx512](../programs/dmx512/) | `dmx512_tx` |  |  |  |  |  |  |  |  |  |  |  |  |
 | [dsi](../programs/dsi/) | `dsi_controller` |  |  |  |  |  |  |  |  |  |  |  |  |
 | [dsi](../programs/dsi/) | `dsi_gear` |  |  |  |  |  |  |  |  |  |  |  |  |
+| [eeprom24xx](../programs/eeprom24xx/) | `eeprom24xx` |  |  |  |  |  |  |  |  |  |  |  |  |
 | [em4100](../programs/em4100/) | `em4100_reader` |  |  |  |  |  |  |  |  |  |  |  |  |
 | [em4100](../programs/em4100/) | `em4100_tag` |  |  |  |  |  |  |  |  |  |  |  |  |
 | [em4305](../programs/em4305/) | `em4305_carrier` |  |  |  |  |  |  |  |  |  |  |  |  |
 | [em4305](../programs/em4305/) | `em4305_reader` |  |  |  |  |  |  |  |  |  |  |  |  |
 | [em4305](../programs/em4305/) | `em4305_tag` |  |  |  |  |  |  |  |  |  |  |  |  |
+| [graycode](../programs/graycode/) | `gray_in` |  |  |  |  |  |  |  |  |  |  |  |  |
+| [graycode](../programs/graycode/) | `gray_out` |  |  |  |  |  |  |  |  |  |  |  |  |
 | [i2c_break](../programs/i2c_break/) | `i2c_break` |  |  |  |  |  |  |  |  |  |  |  |  |
 | [i2c_controller](../programs/i2c_controller/) | `i2c_controller` |  |  |  |  |  |  |  |  |  |  |  |  |
 | [i2c_controller](../programs/i2c_controller/) | `i2c_transfer` |  |  |  |  |  |  |  |  |  |  |  |  |
 | [i2c_target](../programs/i2c_target/) | `i2c_target` |  |  |  |  |  |  |  |  |  |  |  |  |
 | [i2s](../programs/i2s/) | `i2s_controller` |  |  |  |  |  |  |  |  |  |  |  |  |
 | [i2s](../programs/i2s/) | `i2s_target` |  |  |  |  |  |  |  |  |  |  |  |  |
+| [ieee488](../programs/ieee488/) | `gpib_acceptor` |  |  |  |  |  |  |  |  |  |  |  |  |
+| [ieee488](../programs/ieee488/) | `gpib_dio` |  |  |  |  |  |  |  |  |  |  |  |  |
+| [ieee488](../programs/ieee488/) | `gpib_source` |  |  |  |  |  |  |  |  |  |  |  |  |
+| [ieee488](../programs/ieee488/) | `gpib_take` |  |  |  |  |  |  |  |  |  |  |  |  |
 | [ir_nec](../programs/ir_nec/) | `nec_rx` |  |  |  |  |  |  |  |  |  |  |  |  |
 | [ir_nec](../programs/ir_nec/) | `nec_tx` |  |  |  |  |  |  |  |  |  |  |  |  |
 | [ir_rc5](../programs/ir_rc5/) | `rc5_rx` |  |  |  |  |  |  |  |  |  |  |  |  |
@@ -63,37 +76,72 @@ An empty row is a program that uses no lane: the engine does all the work.
 | [jtag](../programs/jtag/) | `jtag` |  |  |  |  |  |  |  |  |  |  |  |  |
 | [lane_uart](../programs/lane_uart/) | `lane_uart_rx` | 1 | RX | NRZ |  |  |  |  | tracks | 2 bits |  | yes |  |
 | [lane_uart](../programs/lane_uart/) | `lane_uart_tx` | 0 | TX | NRZ |  |  |  |  |  |  |  |  |  |
+| [lfast](../programs/lfast/) | `lfast_rx` | 1 | RX | NRZ |  |  |  |  | tracks | 16 bits |  | yes | 20 bits |
+| [lfast](../programs/lfast/) | `lfast_tx` | 0 | TX | NRZ |  |  |  |  |  |  |  |  | 20 bits |
 | [lin](../programs/lin/) | `lin_node` |  |  |  |  |  |  |  |  |  |  |  |  |
+| [lpc](../programs/lpc/) | `lpc_host` |  |  |  |  |  |  |  |  |  |  |  |  |
+| [maple_bus](../programs/maple_bus/) | `maple_rx` |  |  |  |  |  |  |  |  |  |  |  |  |
+| [maple_bus](../programs/maple_bus/) | `maple_tx` |  |  |  |  |  |  |  |  |  |  |  |  |
+| [mcs48](../programs/mcs48/) | `mcs48_cpu_control` |  |  |  |  |  |  |  |  |  |  |  |  |
+| [mcs48](../programs/mcs48/) | `mcs48_cpu_data` |  |  |  |  |  |  |  |  |  |  |  |  |
+| [mcs48](../programs/mcs48/) | `mcs48_rom_control` |  |  |  |  |  |  |  |  |  |  |  |  |
+| [mcs48](../programs/mcs48/) | `mcs48_rom_data` |  |  |  |  |  |  |  |  |  |  |  |  |
 | [mdio](../programs/mdio/) | `mdio_phy` |  |  |  |  |  |  |  |  |  |  |  |  |
 | [mdio](../programs/mdio/) | `mdio_sta` |  |  |  |  |  |  |  |  |  |  |  |  |
 | [microwire](../programs/microwire/) | `microwire_controller` |  |  |  |  |  |  |  |  |  |  |  |  |
 | [microwire](../programs/microwire/) | `microwire_eeprom` |  |  |  |  |  |  |  |  |  |  |  |  |
+| [miller](../programs/miller/) | `miller_rx` |  |  |  |  |  |  |  |  |  |  |  |  |
+| [miller](../programs/miller/) | `miller_tx` |  |  |  |  |  |  |  |  |  |  |  |  |
 | [modbus](../programs/modbus/) | `modbus_rx` |  |  |  |  |  |  |  |  |  |  |  |  |
 | [modbus](../programs/modbus/) | `modbus_tx` |  |  |  |  |  |  |  |  |  |  |  |  |
 | [morse](../programs/morse/) | `morse_rx` |  |  |  |  |  |  |  |  |  |  |  |  |
 | [morse](../programs/morse/) | `morse_tx` |  |  |  |  |  |  |  |  |  |  |  |  |
+| [nes_gamepad](../programs/nes_gamepad/) | `nes_console` |  |  |  |  |  |  |  |  |  |  |  |  |
+| [nes_gamepad](../programs/nes_gamepad/) | `nes_pad` |  |  |  |  |  |  |  |  |  |  |  |  |
 | [onewire_link](../programs/onewire_link/) | `onewire_controller` |  |  |  |  |  |  |  |  |  |  |  |  |
+| [onewire_network](../programs/onewire_network/) | `onewire_device` |  |  |  |  |  |  |  |  |  |  |  |  |
+| [ook](../programs/ook/) | `ook_rx` |  |  |  |  |  |  |  |  |  |  |  |  |
+| [ook](../programs/ook/) | `ook_tx` |  |  |  |  |  |  |  |  |  |  |  |  |
 | [ook_sensor](../programs/ook_sensor/) | `ook_sensor` |  |  |  |  |  |  |  |  |  |  |  |  |
+| [parallel](../programs/parallel/) | `parallel_clock` |  |  |  |  |  |  |  |  |  |  |  |  |
+| [parallel](../programs/parallel/) | `parallel_rx` |  |  |  |  |  |  |  |  |  |  |  |  |
+| [parallel](../programs/parallel/) | `parallel_tx` |  |  |  |  |  |  |  |  |  |  |  |  |
 | [ping](../programs/ping/) | `ping_answer` | 1 | RX | Manchester |  |  | 32 | A | hard sync | 16 bits |  | yes |  |
 | [ping](../programs/ping/) | `ping_send` | 0 | TX | Manchester | yes |  | 32 | A |  |  | SE0, idle |  |  |
 | [pjdl](../programs/pjdl/) | `pjdl_receive` |  |  |  |  |  |  |  |  |  |  |  |  |
 | [pjdl](../programs/pjdl/) | `pjdl_send` |  |  |  |  |  |  |  |  |  |  |  |  |
 | [pocsag](../programs/pocsag/) | `pocsag_tx` | 0 | TX | NRZ |  |  | 10 | A |  |  |  |  |  |
 | [ps2](../programs/ps2/) | `ps2_device` |  |  |  |  |  |  |  |  |  |  |  |  |
+| [pwm](../programs/pwm/) | `pwm_in` |  |  |  |  |  |  |  |  |  |  |  |  |
+| [pwm](../programs/pwm/) | `pwm_out` |  |  |  |  |  |  |  |  |  |  |  |  |
 | [qi](../programs/qi/) | `qi_rx` |  |  |  |  |  |  |  |  |  |  |  |  |
 | [qi](../programs/qi/) | `qi_tx` |  |  |  |  |  |  |  |  |  |  |  |  |
 | [rc_encode](../programs/rc_encode/) | `rc_encode_rx` |  |  |  |  |  |  |  |  |  |  |  |  |
 | [rc_encode](../programs/rc_encode/) | `rc_encode_tx` |  |  |  |  |  |  |  |  |  |  |  |  |
+| [rgb_led_spi](../programs/rgb_led_spi/) | `rgb_led` |  |  |  |  |  |  |  |  |  |  |  |  |
 | [sae_j1850_vpw](../programs/sae_j1850_vpw/) | `sae_j1850_vpw_rx` |  |  |  |  |  |  |  |  |  |  |  |  |
 | [sae_j1850_vpw](../programs/sae_j1850_vpw/) | `sae_j1850_vpw_tx` |  |  |  |  |  |  |  |  |  |  |  |  |
+| [sbus_futaba](../programs/sbus_futaba/) | `sbus_rx` |  |  |  |  |  |  |  |  |  |  |  |  |
+| [sbus_futaba](../programs/sbus_futaba/) | `sbus_tx` |  |  |  |  |  |  |  |  |  |  |  |  |
 | [sda2506](../programs/sda2506/) | `sda2506` |  |  |  |  |  |  |  |  |  |  |  |  |
 | [sdcard_sd](../programs/sdcard_sd/) | `sd_host` | 0 | RX, TX | NRZ |  |  | 7 | A | tracks | 2 bits |  | yes |  |
 | [sdq](../programs/sdq/) | `sdq_device` |  |  |  |  |  |  |  |  |  |  |  |  |
 | [sdq](../programs/sdq/) | `sdq_host` |  |  |  |  |  |  |  |  |  |  |  |  |
+| [seven_segment](../programs/seven_segment/) | `digit_select` |  |  |  |  |  |  |  |  |  |  |  |  |
+| [seven_segment](../programs/seven_segment/) | `segment_read` |  |  |  |  |  |  |  |  |  |  |  |  |
+| [seven_segment](../programs/seven_segment/) | `seven_segment` |  |  |  |  |  |  |  |  |  |  |  |  |
+| [signature](../programs/signature/) | `sig_analyser` |  |  |  |  |  |  |  |  |  |  |  |  |
+| [signature](../programs/signature/) | `sig_stimulus` |  |  |  |  |  |  |  |  |  |  |  |  |
 | [sle44xx](../programs/sle44xx/) | `sle44xx_reader` |  |  |  |  |  |  |  |  |  |  |  |  |
+| [spdif](../programs/spdif/) | `spdif_rx` | 1 | RX | NRZ |  |  |  |  | tracks | 6 bits, 8 bits |  | yes | 20 bits |
 | [spi_controller](../programs/spi_controller/) | `spi_controller` |  |  |  |  |  |  |  |  |  |  |  |  |
 | [spi_controller](../programs/spi_controller/) | `spi_stream` |  |  |  |  |  |  |  |  |  |  |  |  |
 | [spi_target](../programs/spi_target/) | `spi_target` |  |  |  |  |  |  |  |  |  |  |  |  |
+| [spiflash](../programs/spiflash/) | `spiflash` |  |  |  |  |  |  |  |  |  |  |  |  |
+| [st25r39xx_spi](../programs/st25r39xx_spi/) | `spi_stream_mode1` |  |  |  |  |  |  |  |  |  |  |  |  |
+| [st7735](../programs/st7735/) | `st7735_write` |  |  |  |  |  |  |  |  |  |  |  |  |
+| [stepper_motor](../programs/stepper_motor/) | `stepper_count` |  |  |  |  |  |  |  |  |  |  |  |  |
+| [stepper_motor](../programs/stepper_motor/) | `stepper_drive` |  |  |  |  |  |  |  |  |  |  |  |  |
 | [swd](../programs/swd/) | `swd` |  |  |  |  |  |  |  |  |  |  |  |  |
 | [swim](../programs/swim/) | `swim_host` |  |  |  |  |  |  |  |  |  |  |  |  |
 | [t55xx](../programs/t55xx/) | `t55xx_reader` |  |  |  |  |  |  |  |  |  |  |  |  |
@@ -110,11 +158,17 @@ An empty row is a program that uses no lane: the engine does all the work.
 | [usb_ls](../programs/usb_ls/) | `usb_ls_rx` | 1 | RX | NRZI | yes | 6 ones | 16 | A | tracks | 8 bits |  | yes |  |
 | [usb_ls](../programs/usb_ls/) | `usb_ls_tx` | 0 | TX | NRZI | yes | 6 ones | 16 | A |  |  | SE0, idle |  |  |
 | [usb_power_delivery](../programs/usb_power_delivery/) | `usb_pd` | 0, 1 | RX, TX | NRZ, NRZI |  |  | 32 | A | tracks | 1 bits, 16 bits | active, idle | yes | 12 bits, status |
+| [usb_request](../programs/usb_request/) | `usb_ack` | 0 |  |  |  |  |  |  |  |  | SE0, idle |  |  |
+| [usb_request](../programs/usb_request/) | `usb_host_rx` | 0, 1 | RX | NRZI | yes | 6 ones | 16 | A | tracks | 0 bits, 8 bits |  | yes |  |
 | [wiegand](../programs/wiegand/) | `wiegand_controller` |  |  |  |  |  |  |  |  |  |  |  |  |
 | [wiegand](../programs/wiegand/) | `wiegand_reader` |  |  |  |  |  |  |  |  |  |  |  |  |
 | [ws2812](../programs/ws2812/) | `ws2812` |  |  |  |  |  |  |  |  |  |  |  |  |
 | [ws2812](../programs/ws2812/) | `ws2812_framebuffer` |  |  |  |  |  |  |  |  |  |  |  |  |
-| | **Programs using it** | 17 | 17 | 17 | 6 | 8 | 15 | 15 | 8 | 8 | 6 | 8 | 3 |
+| [xy2_100](../programs/xy2_100/) | `xy2_100_rx` |  |  |  |  |  |  |  |  |  |  |  |  |
+| [xy2_100](../programs/xy2_100/) | `xy2_100_tx` |  |  |  |  |  |  |  |  |  |  |  |  |
+| [z80](../programs/z80/) | `z80_control` |  |  |  |  |  |  |  |  |  |  |  |  |
+| [z80](../programs/z80/) | `z80_data` |  |  |  |  |  |  |  |  |  |  |  |  |
+| | **Programs using it** | 22 | 21 | 21 | 7 | 9 | 16 | 16 | 11 | 11 | 7 | 11 | 6 |
 
 Column meanings, from [architecture.md](architecture.md) section 4:
 

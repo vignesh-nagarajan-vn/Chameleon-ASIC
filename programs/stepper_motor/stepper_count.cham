@@ -1,0 +1,22 @@
+; The other end of STEP and DIR: position and time of the last step, as a
+; motor driver or a monitor keeps them. Engine pin 0 is STEP, 1 is DIR.
+; The host reads word `position` (16 bits, two's complement) and word `time`
+; (CYCLES, 60 MHz) at any moment. DIV 1.0.
+.program stepper_count
+    set x, 0
+step:
+    wait 1 edge 0
+    st cycles, [time]
+    jmp pin 1, up
+    sub x, 1
+    jmp store
+up:
+    add x, 1
+store:
+    st x, [position]
+    jmp step
+position:
+    .word 0
+time:
+    .word 0
+    .word 0                    ; the host SPI reads one word ahead

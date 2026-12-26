@@ -1,0 +1,23 @@
+; Pulse-width modulation (public draw #59). Engine pin 0. Host word: high time
+; less 6 in bits 15:0, low time less 7 in bits 31:16, both in ticks. The period
+; repeats until the host sends a new word. A new word takes effect at the start
+; of a period, so there is never a pulse of a mixed length.
+; One tick = 1/15 us with DIV 1.0. Config: OUT_RIGHT 1.
+.program pwm_out
+    set pins, 1, 0
+    set pindirs, 1, 1
+    pull block
+fresh:
+    nop                        ; as long as the other way to the top
+.wrap_target
+    mov isr, osr
+    out x, 16
+    set pins, 1, 1
+    wait ticks
+    out x, 16 [3]
+    set pins, 1, 0
+    pull noblock
+    wait ticks
+    jmp !osre, fresh
+    mov osr, isr
+.wrap

@@ -1,0 +1,18 @@
+; Z80 bus cycles, control lines (public draw #56). The data bus is z80_data on
+; another engine. Engine pins 0 M1_N, 1 RD_N, 2 WR_N, 3 MREQ_N, 4 IORQ_N.
+; Host word: bits 4:0 the lines in the first phase of the cycle, bits 9:5 in
+; the second. After that all lines are high.
+; One tick = 1/15 us with DIV 1.0. Config: OUT_RIGHT 1.
+.program z80_control
+    set pins, 31, 31
+    set pindirs, 31, 31
+.wrap_target
+    pull block
+    evt sig 1                  ; the byte of a write goes on the bus
+    nop [2]
+    out pins, 5 [3]
+    out pins, 5 [8]            ; 600 ns for the memory
+    evt sig 2                  ; take the byte of a read
+    nop [1]
+    set pins, 31, 31 [5]
+.wrap

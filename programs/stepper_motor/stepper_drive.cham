@@ -1,0 +1,29 @@
+; STEP and DIR for a stepper motor driver (public draw #3).
+; One tick = 1 us: DIV 15.0. Engine pin 0 is STEP, engine pin 1 is DIR.
+; Each host word is a run of equal steps:
+;   bits 15:0   step period in us, minus 5 (at least 8)
+;   bits 30:16  number of steps, minus 1
+;   bit 31      direction
+; Runs that are queued in time follow each other without a gap, so a ramp is a
+; list of short runs. With an empty queue the motor stands still.
+; STEP is high for 2 us. DIR changes at least 2 us before STEP rises.
+; Config: OUT_BASE 1, OUT_RIGHT 1, PULL_BITS 32.
+.program stepper_drive
+    set pins, 3, 0
+    set pindirs, 3, 3
+run:
+    pull block
+    out x, 16
+    out y, 15
+    out pins, 1
+    sub x, 8                   ; the time this start took
+    wait ticks
+    add x, 8
+    jmp pulse
+step:
+    wait ticks
+pulse:
+    set pins, 1, 1 [1]
+    set pins, 1, 0
+    jmp y--, step
+    jmp run

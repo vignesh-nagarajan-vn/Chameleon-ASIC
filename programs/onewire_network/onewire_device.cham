@@ -1,0 +1,147 @@
+; A 1-Wire device with a 64-bit ROM code (public draw #4), standard speed.
+; It answers Read ROM, Match ROM, Skip ROM and Search ROM. Then it takes a
+; function command: 0xBE sends the 9 bytes at `scratch`, as a thermometer
+; does. The bytes of any other command go to the host FIFO, bit-reversed.
+; Engine pin 0 is DQ: the latch stays 0, the direction bit pulls low.
+; One tick = 1 us: DIV 15.0. Config: OUT_RIGHT 1, IN_RIGHT 0.
+; `rom`: family code in bits 7:0 of the first word, CRC in 31:24 of the second.
+.program onewire_device
+    set pins, 1, 0
+    set pindirs, 1, 0
+    set x, 400                 ; longer low than this is a reset
+    mov tmo, x
+idle:                          ; not selected: wait for a reset
+    wait 1 pin 0
+idle_slot:
+    wait 0 pin 0
+    wait 1 pin 0 timeout
+    jmp !t, idle_slot
+bus_reset:
+    wait 1 pin 0
+    set x, 25
+    wait ticks
+    set pindirs, 1, 1          ; presence
+    set x, 120
+    wait ticks
+    set pindirs, 1, 0
+    call byte_in
+    jmp t, bus_reset
+    mov x, isr                 ; the first bit received is the highest here
+    set y, 0
+    cmp x, 0x0F                ; 0xF0
+    jmp z, search
+    cmp x, 0xAA                ; 0x55
+    jmp z, match
+    cmp x, 0xCC                ; 0x33
+    jmp z, read_rom
+    cmp x, 0x33                ; 0xCC
+    jmp z, function
+    jmp idle
+
+search:
+    ld osr, [y++ + rom]
+search_bit:
+    out x, 1
+    xor x, 1
+    call bit_out               ; the bit
+    jmp t, bus_reset
+    xor x, 1
+    call bit_out               ; its complement
+    jmp t, bus_reset
+    call compare
+    jmp t, bus_reset
+    jmp !z, idle
+    jmp !osre, search_bit
+    cmp y, 2
+    jmp !z, search
+    jmp function
+
+match:
+    ld osr, [y++ + rom]
+match_bit:
+    out x, 1
+    call compare
+    jmp t, bus_reset
+    jmp !z, idle
+    jmp !osre, match_bit
+    cmp y, 2
+    jmp !z, match
+    jmp function
+
+read_rom:
+    ld osr, [y++ + rom]
+rom_bit:
+    out x, 1
+    xor x, 1
+    call bit_out
+    jmp t, bus_reset
+    jmp !osre, rom_bit
+    cmp y, 2
+    jmp !z, read_rom
+
+function:
+    call byte_in
+    jmp t, bus_reset
+    mov x, isr
+    set y, 0
+    cmp x, 0x7D                ; 0xBE
+    jmp z, read_scratch
+to_host:
+    push noblock
+    call byte_in
+    jmp t, bus_reset
+    jmp to_host
+read_scratch:
+    ld osr, [y++ + scratch]
+scratch_bit:
+    out x, 1
+    xor x, 1
+    call bit_out
+    jmp t, bus_reset
+    jmp !osre, scratch_bit
+    cmp y, 3
+    jmp !z, read_scratch
+    jmp idle
+
+; Z = the bit from the controller equals X.
+compare:
+    mov isr, null
+    call bit_in
+    in x, 1
+    mov x, isr
+    jmp !x, compare_end
+    xor x, 3
+    ret
+compare_end:
+    or x, 0
+    ret
+
+byte_in:
+    mov isr, null
+    set y, 7
+byte_bit:
+    call bit_in
+    jmp t, byte_end
+    jmp y--, byte_bit
+byte_end:
+    ret
+
+; One slot. T is set when the line was low for a reset instead.
+bit_in:
+    wait 1 pin 0 timeout
+    wait 0 pin 0 [22]
+    in pins, 1
+    ret
+bit_out:                       ; X = 1 pulls low
+    wait 1 pin 0 timeout
+    wait 0 pin 0
+    mov pindirs, x [30]
+    set pindirs, 1, 0
+    ret
+rom:
+    .word 0
+    .word 0
+scratch:
+    .word 0
+    .word 0
+    .word 0xFFFFFF00

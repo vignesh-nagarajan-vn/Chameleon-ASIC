@@ -1,0 +1,78 @@
+name: draw attack
+
+# The passed protocols of the public draw again, with other data and with a
+# partner whose clock is off (docs/draw/README.md section 5). A push that
+# changes docs/draw/attack.txt starts it: one line per test module. RTL only.
+# These runs do not change the score. scripts/draw_attack.py reads them.
+on:
+  workflow_dispatch:
+  push:
+    branches: [cloud/public-draw]
+    paths:
+      - docs/draw/attack.txt
+
+permissions:
+  contents: read
+
+defaults:
+  run:
+    shell: bash
+
+jobs:
+  pick:
+    runs-on: ubuntu-24.04
+    outputs:
+      modules: ${{ steps.pick.outputs.modules }}
+    steps:
+      - uses: actions/checkout@v7
+      - id: pick
+        run: |
+          python3 - >> "$GITHUB_OUTPUT" <<'EOF'
+          import json
+          print('modules=' + json.dumps([w.strip() for w in open('docs/draw/attack.txt')
+                                         if w.strip() and w[0] != '#']))
+          EOF
+
+  attack:
+    needs: pick
+    runs-on: ubuntu-24.04
+    timeout-minutes: 60
+    strategy:
+      fail-fast: false
+      matrix:
+        module: ${{ fromJSON(needs.pick.outputs.modules) }}
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-python@v7
+        with:
+          python-version: '3.11'
+      - run: |
+          sudo apt-get update -q && sudo apt-get install -y -q iverilog
+          pip install -q -r test/requirements.txt
+      - name: Seeds and skewed clocks
+        env:
+          MODULE: ${{ matrix.module }}
+        run: |
+          cd test
+          mkdir -p sim_build/rtl
+          make -s FST=-none sim_build/rtl/sim.vvp
+          one() {
+            xml="attack-$MODULE.$1.$2.xml"
+            BLIND_SEED=$1 DRAW_SKEW=$2 timeout 40m make -s FST=-none \
+              COCOTB_TEST_MODULES="$MODULE" COCOTB_RESULTS_FILE="$xml" > "log.$1.$2" 2>&1 || true
+            [ -s "$xml" ] || echo "<testsuites><testsuite><testcase classname=\"$MODULE\"" \
+              "name=\"no_result\"><failure/></testcase></testsuite></testsuites>" > "$xml"
+          }
+          export -f one
+          printf '%s\n' '2 0' '3 0' '4 0' '5 0.01' '6 -0.01' | xargs -P 4 -L 1 bash -c 'one $0 $1'
+          bad=0
+          for xml in attack-*.xml; do
+            python -m cocotb_tools.check_results "$xml" || { echo "::error::$xml"; bad=1; }
+          done
+          [ $bad = 0 ] || tail -n 60 log.*
+          exit $bad
+      - uses: actions/upload-artifact@v7
+        if: always()
+        with:
+          name: attack-${{ matrix.module }}
+          path: test/attack-*.xml

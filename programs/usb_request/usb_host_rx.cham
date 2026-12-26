@@ -1,0 +1,50 @@
+; USB low-speed receiver of a host (public draw #35): programs/usb_ls/usb_ls_rx
+; with two additions. It drops the packets that lane 0 sends on the same lines.
+; After a packet with a right CRC16 it sets flag 0, so that usb_ack can answer in
+; time. The host words, the lane registers and the config
+; are those of usb_ls_rx.
+.program usb_host_rx
+    lane sel 1
+    lane mode 0x1BA           ; rx_en, crc_rx, stuff, NRZI, diff, sync
+.wrap_target
+again:
+    set y, 0
+    lane rx arm               ; wait for KJKJKJKK
+    in lane, 8                ; PID
+    lane sel 0
+    jmp !lane 0, own          ; lane 0 is sending: our own packet
+    lane sel 1
+    lane crc reset rx         ; the CRC covers the data and its CRC16
+    add y, 1
+next:
+    jmp lane 2, take          ; a full byte is waiting
+    jmp !lane 4, next         ; no SE0 yet
+    nop [3]                   ; the two lines do not change together: up to
+    jmp !lane 4, next         ; 210 ns of SE0 between two bits are no end
+end:
+    mov x, y                  ; end of packet
+    and x, 3
+    jmp z, status
+    push block                ; partial last word
+status:
+    in osr, 8                 ; lane status after the last byte
+    mov x, osr
+    shr x, 8                  ; C = CRC_OK
+    jmp !c, silent
+    evt sig 1
+silent:
+    in y, 8                   ; byte count
+    push block
+.wrap
+take:
+    in lane, 8
+    mov osr, lane             ; keep the status (CRC_OK) after this byte
+    add y, 1
+    jmp !lane 6, next
+    mov osr, lane             ; STUFF_ERR: seven 1s, the packet broke off
+    jmp end
+own:
+    jmp !lane 0, own
+    lane sel 1
+    mov isr, null
+    jmp again

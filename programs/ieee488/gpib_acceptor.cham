@@ -1,0 +1,18 @@
+; The acceptor handshake of a GPIB listener (public draw #40): NRFD and NDAC.
+; gpib_take on another engine reads the data lines.
+; Engine pins 0 NRFD, 1 NDAC. Input 0 is DAV. All lines are true when low.
+; The byte is accepted when it is in the FIFO of gpib_take, so a slow host
+; holds the bus. DIV 1.0.
+.program gpib_acceptor
+    set pins, 3, 0             ; not ready, no data accepted
+    set pindirs, 3, 3
+.wrap_target
+    wait 1 pin 0
+    set pins, 2, 0             ; NDAC low
+    set pins, 1, 1             ; ready for data
+    wait 0 pin 0               ; DAV
+    set pins, 1, 0             ; not ready
+    evt sig 8
+    wait 1 flag 2 consume      ; gpib_take has it
+    set pins, 2, 2             ; data accepted
+.wrap

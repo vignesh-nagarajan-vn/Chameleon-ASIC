@@ -1,0 +1,21 @@
+; The CPU side of an MCS-48 program fetch, data bus (public draw #7), to read
+; out a program memory. Engine pins 0 to 7 are D0 to D7. Host word: address,
+; 12 bits. Reply: the byte. DIV 1.0.
+; Config: OUT_RIGHT 1, PUSH_BITS 32.
+.program mcs48_cpu_data
+.wrap_target
+    set pindirs, 0xFF, 0
+    pull block
+    out pins, 8
+    out x, 4
+    st x, [0x3FE]
+    set pindirs, 0xFF, 0xFF
+    evt sig 2
+    wait 1 flag 2 consume      ; ALE has fallen
+    nop [1]
+    set pindirs, 0xFF, 0
+    evt sig 8
+    wait 1 flag 4 consume      ; PSEN_N is about to rise
+    mov isr, pins
+    push block
+.wrap

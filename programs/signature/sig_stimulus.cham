@@ -1,0 +1,18 @@
+; Pattern source for signature analysis (public draw #30). Engine pins: 0
+; START, 1 STOP, 2 CLOCK, 3 DATA. Host word: 4 clocks, one per byte, first in
+; bits 7:0, with START in bit 0, STOP in bit 1 and DATA in bit 3 (bit 2 is 0).
+; The levels change with the rising edge. One clock = 8 ticks.
+; Config: OUT_RIGHT 1, PULL_BITS 32.
+.program sig_stimulus
+    set pins, 15, 0
+    set pindirs, 15, 15
+.wrap_target
+    pull block
+    set x, 3
+item:
+    out y, 8
+    or y, 4
+    mov pins, y [3]            ; CLOCK high with the new levels
+    set pins, 4, 0
+    jmp x--, item
+.wrap

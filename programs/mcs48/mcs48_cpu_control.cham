@@ -1,0 +1,19 @@
+; The CPU side of an MCS-48 program fetch, control lines (public draw #7).
+; Engine pin 0 is ALE, 1 is PSEN_N, 2 to 5 are A8 to A11. DIV 1.0.
+; ALE is high for 400 ns and PSEN_N low for 730 ns, as with a 6 MHz crystal.
+; Config: OUT_BASE 2, OUT_RIGHT 1.
+.program mcs48_cpu_control
+    set pins, 0x3F, 2
+    set pindirs, 0x3F, 0x3F
+.wrap_target
+    wait 1 flag 1 consume
+    ld osr, [0x3FE]
+    out pins, 4
+    set pins, 1, 1 [5]
+    set pins, 1, 0
+    evt sig 4
+    wait 1 flag 3 consume      ; the data bus is free
+    set pins, 2, 0 [8]
+    evt sig 0x10 [1]
+    set pins, 2, 2
+.wrap

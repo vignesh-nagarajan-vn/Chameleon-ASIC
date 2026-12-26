@@ -1,0 +1,11 @@
+; The clock of parallel_tx: high for 3 ticks from 3 ticks after the data.
+; Engine pin 0 is CLK. With an inverted route the data is valid at the
+; falling edge. DIV as parallel_tx.
+.program parallel_clock
+    set pins, 1, 0
+    set pindirs, 1, 1
+.wrap_target
+    wait 1 flag 0 consume [1]
+    set pins, 1, 1 [2]
+    set pins, 1, 0
+.wrap

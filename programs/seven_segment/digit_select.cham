@@ -1,0 +1,14 @@
+; The digit selects of a multiplexed display (public draw #5), one of four
+; high. Engine pins 0 to 3. It moves on at each flag 0. DIV as the segments.
+.program digit_select
+    set pindirs, 0x0F, 0x0F
+.wrap_target
+    wait 1 flag 0 consume
+    set pins, 0x0F, 1
+    wait 1 flag 0 consume
+    set pins, 0x0F, 2
+    wait 1 flag 0 consume
+    set pins, 0x0F, 4
+    wait 1 flag 0 consume
+    set pins, 0x0F, 8
+.wrap

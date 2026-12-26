@@ -1,0 +1,47 @@
+; XY2-100 laser scanner link, controller side (public draw #45).
+; Engine pins 0 CLK, 1 SYNC, 2 X, 3 Y. The lines change when CLK rises and are
+; taken when it falls. A frame has 20 bits, SYNC is low in the last one.
+; The clock never stops: the program repeats the frame at `frames` + Y. A frame
+; is 2 words of 10 items (SYNC, X, Y), the first item in bits 2:0. For a new
+; position the host writes the other frame, then sends its offset (0 or 2).
+; 7 ticks a bit: 2 MHz with DIV 1.0714. Config: OUT_RIGHT 1, SIDE_BASE 0,
+; OUT_BASE 1.
+.program xy2_100_tx
+.side_set 1
+    set pindirs, 15, 15      side 0
+    set y, 0                 side 0
+    ld osr, [y + frames]     side 0
+    set x, 9                 side 0
+.wrap_target
+first:
+    out pins, 3              side 1 [2]
+    jmp x--, first_pad       side 0
+    ld osr, [y + second]     side 0
+    set x, 8                 side 0
+rest:
+    out pins, 3              side 1 [2]
+    jmp x--, rest_pad        side 0
+    nop                      side 0 [2]
+    out pins, 3              side 1      ; the last bit
+    pull noblock             side 1      ; a new frame?
+    jmp osre, same           side 1
+    mov y, osr               side 0
+    ld osr, [y + frames]     side 0
+    set x, 9                 side 0
+.wrap
+same:
+    ld osr, [y + frames]     side 0
+    set x, 9                 side 0
+    jmp first                side 0
+first_pad:
+    nop                      side 0 [1]
+    jmp first                side 0
+rest_pad:
+    nop                      side 0 [1]
+    jmp rest                 side 0
+frames:
+    .word 0
+second:
+    .word 0
+    .word 0
+    .word 0

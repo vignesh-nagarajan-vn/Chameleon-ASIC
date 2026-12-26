@@ -1,0 +1,26 @@
+; Gray code reader (public draw #71). Engine inputs 0 to 7 are the code, the
+; lowest bit first; unused ones must read 0. Reply: the position as a binary
+; number, each time that it changes. If the host is slow, positions between are
+; left out and the last one is right. DIV 1.0. The first position is 0.
+.program gray_in
+    mov osr, null
+.wrap_target
+again:
+    mov x, pins
+    mov y, osr
+    jmp x!=y, changed
+    jmp again
+changed:
+    mov osr, x
+    mov y, x                   ; x ^= x >> 1, then 2, then 4
+    shr y, 1
+    xor x, y
+    mov y, x
+    shr y, 2
+    xor x, y
+    mov y, x
+    shr y, 4
+    xor x, y
+    mov isr, x
+    push block
+.wrap

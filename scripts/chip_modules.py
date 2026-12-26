@@ -5,6 +5,8 @@
 COCOTB_TEST_MODULES holds the base suite. gates.yaml runs all of it at gate
 level, one job per test, and the gds workflow the part from before the freeze. BLIND_TEST_MODULES
 holds the sealed-list protocols, which run at gate level in blind.yaml. With --blind, only the second list.
+DRAW_TEST_MODULES holds the protocols of the public draw (docs/draw), which run
+at gate level in draw.yaml.
 
 The second tests (test_cross_*_chip.py and test_blind_*_chip.py) are in neither list:
 they run at RTL in scripts/check.sh and do not count for the score.
@@ -23,6 +25,10 @@ def base(text):
 
 def blind(text):
     return _names(text, 'BLIND_TEST_MODULES')
+
+
+def draw(text):
+    return _names(text, 'DRAW_TEST_MODULES')
 
 
 def cross():
@@ -60,4 +66,5 @@ def tests():
 if __name__ == '__main__':
     with open(MAKEFILE) as f:
         makefile = f.read()
-    print(','.join(([] if '--blind' in sys.argv else base(makefile)) + blind(makefile)))
+    print(','.join(([] if '--blind' in sys.argv else base(makefile)) + blind(makefile)
+                   + ([] if '--blind' in sys.argv else draw(makefile))))

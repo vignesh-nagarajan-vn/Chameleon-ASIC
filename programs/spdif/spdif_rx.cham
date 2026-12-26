@@ -1,0 +1,23 @@
+; S/PDIF receiver (public draw #32). Lane 1 takes the half cells of the
+; biphase mark code as NRZ and finds preamble B, which starts a block:
+; 11101000. The words after it go to `ring`, 32 half cells each, first one in
+; bit 0. Host word: number of words minus 1. Reply when they are all there.
+; Config: IN_RIGHT 1, OUT_RIGHT 1. Lane 1: LDIV 10.63 for 44.1 kHz, sync
+; pattern 0xE8 with 8 bits.
+.program spdif_rx
+    lane sel 1
+    lane mode 0b100000010      ; rx_en, sync
+.wrap_target
+    pull block
+    out x, 16
+    set y, 0
+    lane rx arm
+word:
+    in lane, 16
+    in lane, 16
+    st isr, [y++ + ring]
+    jmp x--, word
+    push block
+.wrap
+ring:
+    .word 0

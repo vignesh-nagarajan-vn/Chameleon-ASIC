@@ -58,7 +58,8 @@ def need(*tools):
 
 def modules():
     text = open(os.path.join(ROOT, 'test', 'Makefile')).read()
-    return chip_modules.base(text) + chip_modules.blind(text) + chip_modules.cross()
+    return chip_modules.base(text) + chip_modules.blind(text) + chip_modules.draw(text) \
+        + chip_modules.cross()
 
 
 def cocotb_job(name, cwd, build, make_args, env=None):
@@ -74,7 +75,8 @@ def jobs(ocaml):
         '-Wno-UNUSEDSIGNAL', '-Wno-COMBDLY', '--top-module', TOP,
         'src/chameleon.v', 'src/sram_bb.v']),
         dict(name='evidence', cmd=[sys.executable, 'scripts/evidence.py', '--check']),
-        dict(name='blind', cmd=[sys.executable, 'scripts/blind_score.py', '--check'])]
+        dict(name='blind', cmd=[sys.executable, 'scripts/blind_score.py', '--check']),
+        dict(name='draw', cmd=[sys.executable, 'scripts/draw_score.py', '--check'])]
     for m in modules():
         tests = ['']
         if m in SPLIT:     # each test of a slow module is its own job

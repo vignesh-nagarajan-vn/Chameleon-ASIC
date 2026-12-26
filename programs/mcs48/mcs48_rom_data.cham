@@ -1,0 +1,23 @@
+; Program memory for an Intel MCS-48 CPU, data side (public draw #7).
+; Engine pins 0 to 7 are D0 to D7, in and out. The memory `rom` has two bytes
+; per word, the even one in bits 7:0. DIV 1.0.
+; From the fall of ALE to valid data: at most 17 ticks, 1.2 us.
+.program mcs48_rom_data
+again:
+    mov x, pins                ; the last sample before the flag is the address
+    jmp !flag 0, again
+    evt clr 1
+    nop
+    ld y, [0x3FF]
+    and y, 7
+    shl y, 8
+    or y, x
+    shr y, 1                   ; C = the lowest address bit
+    ld x, [y + rom]
+    jmp !c, even
+    shr x, 8
+even:
+    mov pins, x
+    jmp again
+rom:
+    .word 0
