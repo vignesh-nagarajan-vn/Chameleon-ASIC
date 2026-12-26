@@ -30,6 +30,7 @@ setups on GitHub.
 | [`ping`](../demos/ping) | Linux pings the chip over 10BASE-T | Linux's network stack and `ping` |
 | [`jtag`](../demos/jtag-gdb) | GDB debugs a RISC-V core, and the chip makes every JTAG clock | OpenOCD, GDB |
 | [`code`](../demos/wire-to-code) | A byte on the bus is wrong. GDB shows the line of C that is reading it, and the one that wrote it, also through the I2C driver of Zephyr | GDB, sigrok |
+| [`lines`](../demos/wire-to-code/lines) | Random C programs on the same board. GDB has to name the line behind every byte on the bus | The C compiler of this computer, which writes down the true lines, and sigrok |
 | [`wires`](../demos/breakpoints) | The sensor setup without Linux and GDB, on slow, noisy and spiky wires | The values both sides receive ([bad wires](bad-wires.md)) |
 
 ## Wiring
@@ -59,6 +60,9 @@ ours.
 | `code` | `uio[1:0], uo[2:0], ui[3]` | Hazard3, a RISC-V core with its own debug module, in a small microcontroller of ours | outside |
 | `code` | `uio[1:0]` | Zephyr's I2C driver on that core, unchanged, in five of the nine scenes. The program above it and the shim below it are ours | outside |
 | `code` | `uio[3:2]` | LM75 sensor and 24C02 EEPROM | ours |
+| `lines` | `uio[1:0], uo[2:0], ui[3]` | Hazard3, a RISC-V core with its own debug module, in a small microcontroller of ours | outside |
+| `lines` | `uio[1:0]` | Zephyr's I2C driver on that core, unchanged. The generator of the programs above it and the shim below it are ours | outside |
+| `lines` | `uio[3:2]` | LM75 sensor and 24C02 EEPROM | ours |
 | `wires` | `uio[1:0]` | I2C controller | ours |
 | `wires` | `uio[3:2]` | LM75 sensor and 24C02 EEPROM | ours |
 | all | `ui[7:5], uo[7]` | Host SPI master: loads the programs | ours |

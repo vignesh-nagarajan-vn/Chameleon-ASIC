@@ -278,10 +278,13 @@ jobs:
           "$HOME/venv/bin/pip" install -q $(grep -o '^pysigrok[^ ]*' test/requirements.txt)
       - name: Run the demo and its controls
         run: PYTHON="$HOME/venv/bin/python" bash demos/wire-to-code/run.sh | tee code.txt
+      - name: Compare the lines GDB names with the truth, on random C programs
+        run: |
+          "$HOME/venv/bin/python" demos/wire-to-code/lines/lines.py --short | tee lines.txt
       - name: Show the transcript
         if: always()
         run: |
-          { echo '```text'; grep -v '^build:' code.txt; echo '```'; } >> "$GITHUB_STEP_SUMMARY"
+          { echo '```text'; grep -v '^build:' code.txt; cat lines.txt; echo '```'; } >> "$GITHUB_STEP_SUMMARY"
       - uses: actions/upload-artifact@v7
         if: always()
         with:
@@ -290,3 +293,5 @@ jobs:
             code.txt
             demos/wire-to-code/build/*/*.log
             demos/wire-to-code/build/*/*.txt
+            lines.txt
+            demos/wire-to-code/build/lines/*/

@@ -2,7 +2,7 @@
 
     python3 demos/wire-to-code/lines/lines.py --seeds 1-100
 
-run.sh or build.sh has to have built the board first. For each seed:
+For each seed:
 
   1. randomc.py makes a random C program. It uses Zephyr's I2C calls.
   2. The program runs on this computer against host.h. There the C compiler says
@@ -41,7 +41,7 @@ import randomc  # noqa: E402
 
 BUILD = os.environ.get('B', os.path.join(DEMO, 'build'))
 CROSS = os.environ.get('CROSS', 'riscv64-unknown-elf-')
-LEAST, MOST = 20, 60                    # data bytes of one program
+BYTES = 20, 60                          # data bytes of one program, at least and at most
 FILES = 'app.c', 'parts.c', 'parts.h'
 LEVELS = '-O0', '-Og', '-Os', '-O2'
 
@@ -74,13 +74,13 @@ def truth(folder, seed):
     return entries
 
 
-def draw(folder, seed):
+def draw(folder, seed, size=BYTES):
     """The program of a seed. One with too few or too many bytes is drawn again,
     before the chip sees it."""
     for again in range(1000):
         name = '%d.%d' % (seed, again)
         entries = truth(folder, name)
-        if LEAST <= len(entries) <= MOST:
+        if size[0] <= len(entries) <= size[1]:
             write(folder, randomc.sources(name, False))
             return name, entries
 
@@ -168,11 +168,12 @@ def same(said, true, stack=True):
         and (calls == true['stack'] if stack else calls[-1:] == true['stack'][-1:])
 
 
-def run(seed, port, level, plain=False):
+def run(seed, port, level, plain=False, size=BYTES):
     began, level = time.time(), level or LEVELS[seed % 4]
-    folder = os.path.join(BUILD, 'lines', '%d%s%s' % (seed, level, '-plain' if plain else ''))
+    folder = os.path.join(BUILD, 'lines', '%d%s%s%s' % (
+        seed, level, '-plain' if plain else '', '' if size == BYTES else '-short'))
     shutil.rmtree(folder, ignore_errors=True)
-    name, true = draw(folder, seed)
+    name, true = draw(folder, seed, size)
     result = dict(seed=seed, program=name, level=level, bytes=len(true), line=0, stack=0, wrong=[], stops=0,
                   lines=len({entry['stack'][-1] for entry in true}))
     pick = random.Random(name)
@@ -217,19 +218,24 @@ def seeds(text):
 
 def main():
     parser = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
-    parser.add_argument('--seeds', type=seeds, default=seeds('5,15,56,118'), help='such as 1-100 or 5,15')
+    parser.add_argument('--seeds', type=seeds, default=seeds('1-100'), help='such as 1-100 or 5,15')
+    parser.add_argument('--short', action='store_true', help='programs with 10 to 14 bytes, seeds 1 to 4')
     parser.add_argument('--level', choices=LEVELS, help='how the compiler optimizes; the seed decides if not given')
     parser.add_argument('--plain', action='store_true', help='tell the compiler to keep every call')
     parser.add_argument('--jobs', type=int, default=os.cpu_count())
     parser.add_argument('--port', type=int, default=9400)
     options = parser.parse_args()
+    if options.short:
+        options.seeds = seeds('1-4')
+    size = (10, 14) if options.short else BYTES
+    subprocess.run(['bash', os.path.join(DEMO, 'build.sh')], check=True)
     ports, began = threading.local(), time.time()
     free = [options.port + 3 * k for k in range(options.jobs)]
 
     def one(seed):
         if not hasattr(ports, 'mine'):
             ports.mine = free.pop()
-        r = run(seed, ports.mine, options.level, options.plain)
+        r = run(seed, ports.mine, options.level, options.plain, size)
         print('seed %d %s: %d of %d lines, %d stacks, %d of 2 stops, %s s%s' % (
             seed, r['level'], r['line'], r['bytes'], r['stack'], r['stops'], r['seconds'], '  ' + r['error'] if 'error' in r else ''), flush=True)
         return r

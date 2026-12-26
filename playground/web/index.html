@@ -62,6 +62,7 @@
       </div>
     </div>
     <p class="note"><span id="recorded">Recorded</span> from the pins of the chip's RTL, in simulation, and from GDB. The pauses between the bytes are cut. The I2C driver is Zephyr's, unchanged. GDB and the processor core are not mine either. The program with the bug, the shim under the driver and the model of the memory chip are mine. <a href="https://github.com/vignesh-nagarajan-vn/Chameleon-ASIC/tree/main/demos/wire-to-code#on-a-driver-we-did-not-write">How the demo works</a></p>
+    <p>One bug is one example. So a script wrote 100 random C programs for the same setup. GDB named the right line for <a href="https://github.com/vignesh-nagarajan-vn/Chameleon-ASIC/tree/main/demos/wire-to-code#random-programs">3358 of 3364 bytes</a>. In the other six, the compiler had removed the function from the call stack.</p>
     <p>Chameleon sits on that wire and on the debug port of the processor. It pauses the bus with the wrong byte on it and halts the processor. GDB shows the code that is reading the byte, then goes back to the line that wrote it. The chip is laid out for fabrication but not made yet, so everything here is a simulation of its hardware description.</p>
     <h2 class="big" id="stop">Pause a bus yourself</h2>
     <p>Linux asks a sensor for the temperature. GDB stops the bus in the middle of the answer, changes the byte and lets it go on. The bus can wait because I2C lets a slow device hold the clock low. Linux reports the new value and no error.</p>

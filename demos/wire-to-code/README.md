@@ -131,6 +131,42 @@ A write of 4 bytes at 0x1D looks as if it ends at 0x20. But a 24C02 stores pages
 
 **The wait.** The driver waits for a held clock only with `CONFIG_I2C_GPIO_CLOCK_STRETCHING`, which is on by default in Zephyr, and gives up after a timeout. The demo sets it to 2 s, and the longest stop was 419 ms. Zephyr's default of 100 ms also passed, with a stop of 434 ms (`STRETCH_US=100000`). The driver counts processor cycles, and this core stops its cycle counter while a debugger holds it. On a core whose counter runs on, set the timeout above the longest stop.
 
+## Random Programs
+
+Two bugs are two examples. So [lines/randomc.py](lines/randomc.py) makes C programs from a seed: functions with random call graphs, loops, conditions, tables, pointers, recursion and four kinds of I2C calls on three devices. The driver is Zephyr's again. For each program:
+
+1. The computer builds the same text against [lines/host.h](lines/host.h) and runs it. There the C compiler itself says on which line each I2C call stands, and which lines called that function. This is the truth, and neither the chip nor GDB has a part in it.
+2. The microcontroller runs it under GDB. GDB stops once at a random byte (`awatch`), goes back to another one (`reverse-continue`), and then visits every byte with `reverse-stepi`.
+3. For each byte the direction, the address, the value, a counter in the program and the line of the call must be the true ones. sigrok must read the same bytes from the recorded wires.
+
+**3358 of 3364 bytes traced to the right line**, in 100 programs: seeds 1 to 100, no run left out. The seed also picks one of the four optimization settings that Zephyr offers.
+
+| Built with | Programs | Right line | Right call stack, all of it |
+|---|---|---|---|
+| `-O0` | 25 | 823 of 823 | 823 |
+| `-Og` | 25 | 865 of 865 | 865 |
+| `-Os` | 25 | 848 of 849 | 826 |
+| `-O2` | 25 | 822 of 827 | 789 |
+| All | 100 | **3358 of 3364** | **3303** |
+
+199 of the 200 stops with `awatch` and `reverse-continue` were at the right byte and line. Every seed is in [lines/results.txt](lines/results.txt).
+
+**The six wrong lines** are in seeds 10, 27 and 59, and they have one cause. The bus call is the last thing its function does. An optimizing compiler then jumps instead of calling, and the function has gone when the byte is on the wire. No register and no memory holds its line. GDB names the line that called the function, one level too high. This is a limit of debugging optimized code, on this chip and on any other.
+
+**The 61 incomplete call stacks** are in 11 programs, and include those six. The rest have the right line but miss a function in between, or show one twice. `--plain` tells the compiler to keep every call. With it, these 11 programs give 335 of 335 lines and 335 of 335 call stacks.
+
+```bash
+python3 demos/wire-to-code/lines/lines.py --seeds 1-100            # 2.6 hours on 3 cores
+python3 demos/wire-to-code/lines/lines.py --short                  # four small programs in 3 minutes, as in CI
+```
+
+**What it found before this count.** A first run with seeds 1 to 11 was stopped, because it showed two faults outside the chip. Both are fixed, and then the count began again at seed 1.
+
+- No program built with `-O0` finished. The RAM of the simulated microcontroller gave the old value to a load right after a store to the same word. The demo now has [its own RAM](rtl/ahb_ram.v). All nine scenes say the same with the old and the new RAM.
+- GDB named the wrong line for one byte of seed 11. GCC marks some line entries as "no statement", and GDB skips those. The build now has `-gno-statement-frontiers`. It changes the debug information and not one byte of the machine code. Use it for your own program too.
+
+What the number does not cover: a byte means a data byte, because device addresses and register numbers are not stops. The programs never read without a register number right after a write that wrapped in its page (see Limits). The EEPROM model is ready at once after a write.
+
 ## Who Made What
 
 | Part | From |

@@ -104,6 +104,17 @@ SETUPS = {
                 'program above it and the shim below it are ours', OUTSIDE),
                ('uio[3:2]', 'LM75 sensor and 24C02 EEPROM', OURS), SPI],
         judge='GDB, sigrok'),
+    'lines': dict(
+        does='Random C programs on the same board. GDB has to name the line behind every byte on the bus',
+        run='demos/wire-to-code/lines/lines.py', args=['--short'],
+        needs=['openocd', 'gdb-multiarch', 'riscv64-unknown-elf-gcc', 'verilator', 'git'],
+        logs=['demos/wire-to-code/build/lines/*-short/*.*'],
+        parts=[('uio[1:0], uo[2:0], ui[3]', 'Hazard3, a RISC-V core with its own debug module, in a small '
+                'microcontroller of ours', OUTSIDE),
+               ('uio[1:0]', "Zephyr's I2C driver on that core, unchanged. The generator of the programs above it "
+                'and the shim below it are ours', OUTSIDE),
+               ('uio[3:2]', 'LM75 sensor and 24C02 EEPROM', OURS), SPI],
+        judge='The C compiler of this computer, which writes down the true lines, and sigrok'),
     'wires': dict(
         does='The sensor setup without Linux and GDB, on slow, noisy and spiky wires',
         run='demos/breakpoints/wires.py', args=['--check', HARNESS], needs=['verilator'], logs=[],

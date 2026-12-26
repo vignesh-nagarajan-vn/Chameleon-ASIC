@@ -11,7 +11,7 @@ header{border-bottom:1px solid var(--ink)}
 .brand svg{width:30px;height:26px}
 h2 svg{display:none}
 .bar a{white-space:nowrap;color:var(--ink);text-decoration:none;font-size:14px}
-.bar a:hover,.note a:hover{color:var(--hit)}
+.bar a:hover,.note a:hover,main p a:hover{color:var(--hit)}
 .icon{width:19px;height:19px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
 .small{width:14px;height:14px}
 .intro{margin:64px 0 20px;padding-top:28px;border-top:1px solid var(--ink);gap:16px;align-items:flex-end;scroll-margin-top:12px}
@@ -103,7 +103,7 @@ footer{padding:22px 0 40px;gap:6px}
 .hero>h1~p:not(.note){max-width:1080px;margin-top:14px;font-size:18px}
 .hero>.note{font-size:14px;margin-top:14px;max-width:none}
 .hero>.big{margin-top:64px;scroll-margin-top:24px}
-.note a{color:inherit}
+.note a,main p a{color:inherit}
 .stage{margin-top:36px;border-top:1px solid var(--ink);border-bottom:1px solid var(--ink)}
 .stagehead{display:flex;align-items:center;justify-content:space-between;height:52px;font:14px var(--mono)}
 .state{padding:3px 0}

@@ -1,0 +1,124 @@
+# python3 demos/wire-to-code/lines/lines.py --seeds 1-100 --jobs 3      2026-12-26, commit bccdd14
+seed 2 -Os: 25 of 25 lines, 19 stacks, 2 of 2 stops, 241.2 s
+seed 3 -O2: 33 of 33 lines, 25 stacks, 2 of 2 stops, 310.6 s
+seed 1 -Og: 54 of 54 lines, 54 stacks, 2 of 2 stops, 517.8 s
+seed 5 -Og: 20 of 20 lines, 20 stacks, 2 of 2 stops, 236.9 s
+seed 4 -O0: 35 of 35 lines, 35 stacks, 2 of 2 stops, 419.1 s
+seed 6 -Os: 30 of 30 lines, 26 stacks, 2 of 2 stops, 286.7 s
+seed 8 -O0: 31 of 31 lines, 31 stacks, 2 of 2 stops, 343.0 s
+seed 7 -O2: 52 of 52 lines, 52 stacks, 2 of 2 stops, 458.8 s
+seed 9 -Og: 41 of 41 lines, 41 stacks, 2 of 2 stops, 348.0 s
+seed 11 -O2: 22 of 22 lines, 22 stacks, 2 of 2 stops, 179.6 s
+seed 10 -Os: 48 of 49 lines, 48 stacks, 2 of 2 stops, 341.7 s
+seed 12 -O0: 26 of 26 lines, 26 stacks, 2 of 2 stops, 225.7 s
+seed 13 -Og: 29 of 29 lines, 29 stacks, 2 of 2 stops, 231.8 s
+seed 15 -O2: 20 of 20 lines, 20 stacks, 2 of 2 stops, 166.6 s
+seed 14 -Os: 31 of 31 lines, 22 stacks, 2 of 2 stops, 232.3 s
+seed 16 -O0: 28 of 28 lines, 28 stacks, 2 of 2 stops, 258.0 s
+seed 17 -Og: 39 of 39 lines, 39 stacks, 2 of 2 stops, 395.1 s
+seed 19 -O2: 25 of 25 lines, 21 stacks, 2 of 2 stops, 307.8 s
+seed 18 -Os: 48 of 48 lines, 48 stacks, 2 of 2 stops, 468.4 s
+seed 22 -Os: 26 of 26 lines, 23 stacks, 2 of 2 stops, 224.4 s
+seed 20 -O0: 35 of 35 lines, 35 stacks, 2 of 2 stops, 332.4 s
+seed 21 -Og: 50 of 50 lines, 50 stacks, 2 of 2 stops, 381.3 s
+seed 23 -O2: 25 of 25 lines, 25 stacks, 2 of 2 stops, 214.6 s
+seed 24 -O0: 21 of 21 lines, 21 stacks, 2 of 2 stops, 223.7 s
+seed 25 -Og: 42 of 42 lines, 42 stacks, 2 of 2 stops, 323.8 s
+seed 27 -O2: 22 of 25 lines, 22 stacks, 1 of 2 stops, 206.9 s
+seed 26 -Os: 60 of 60 lines, 60 stacks, 2 of 2 stops, 417.2 s
+seed 28 -O0: 31 of 31 lines, 31 stacks, 2 of 2 stops, 259.1 s
+seed 29 -Og: 40 of 40 lines, 40 stacks, 2 of 2 stops, 275.7 s
+seed 31 -O2: 26 of 26 lines, 26 stacks, 2 of 2 stops, 185.3 s
+seed 30 -Os: 53 of 53 lines, 53 stacks, 2 of 2 stops, 341.6 s
+seed 33 -Og: 23 of 23 lines, 23 stacks, 2 of 2 stops, 178.3 s
+seed 32 -O0: 52 of 52 lines, 52 stacks, 2 of 2 stops, 401.6 s
+seed 34 -Os: 26 of 26 lines, 26 stacks, 2 of 2 stops, 183.5 s
+seed 35 -O2: 36 of 36 lines, 36 stacks, 2 of 2 stops, 255.4 s
+seed 37 -Og: 21 of 21 lines, 21 stacks, 2 of 2 stops, 166.3 s
+seed 36 -O0: 33 of 33 lines, 33 stacks, 2 of 2 stops, 265.3 s
+seed 38 -Os: 40 of 40 lines, 40 stacks, 2 of 2 stops, 273.2 s
+seed 39 -O2: 57 of 57 lines, 57 stacks, 2 of 2 stops, 402.0 s
+seed 41 -Og: 32 of 32 lines, 32 stacks, 2 of 2 stops, 243.0 s
+seed 40 -O0: 56 of 56 lines, 56 stacks, 2 of 2 stops, 440.5 s
+seed 42 -Os: 21 of 21 lines, 21 stacks, 2 of 2 stops, 161.5 s
+seed 44 -O0: 20 of 20 lines, 20 stacks, 2 of 2 stops, 183.8 s
+seed 45 -Og: 21 of 21 lines, 21 stacks, 2 of 2 stops, 163.7 s
+seed 43 -O2: 39 of 39 lines, 22 stacks, 2 of 2 stops, 277.7 s
+seed 47 -O2: 33 of 33 lines, 33 stacks, 2 of 2 stops, 234.1 s
+seed 46 -Os: 46 of 46 lines, 46 stacks, 2 of 2 stops, 310.3 s
+seed 48 -O0: 37 of 37 lines, 37 stacks, 2 of 2 stops, 303.0 s
+seed 49 -Og: 39 of 39 lines, 39 stacks, 2 of 2 stops, 299.3 s
+seed 51 -O2: 26 of 26 lines, 26 stacks, 2 of 2 stops, 212.5 s
+seed 50 -Os: 43 of 43 lines, 43 stacks, 2 of 2 stops, 302.5 s
+seed 54 -Os: 25 of 25 lines, 25 stacks, 2 of 2 stops, 203.6 s
+seed 52 -O0: 31 of 31 lines, 31 stacks, 2 of 2 stops, 269.1 s
+seed 53 -Og: 37 of 37 lines, 37 stacks, 2 of 2 stops, 279.1 s
+seed 56 -O0: 20 of 20 lines, 20 stacks, 2 of 2 stops, 202.2 s
+seed 55 -O2: 39 of 39 lines, 39 stacks, 2 of 2 stops, 310.1 s
+seed 57 -Og: 42 of 42 lines, 42 stacks, 2 of 2 stops, 327.3 s
+seed 58 -Os: 32 of 32 lines, 32 stacks, 2 of 2 stops, 241.5 s
+seed 59 -O2: 27 of 29 lines, 27 stacks, 2 of 2 stops, 230.8 s
+seed 61 -Og: 25 of 25 lines, 25 stacks, 2 of 2 stops, 231.1 s
+seed 60 -O0: 37 of 37 lines, 37 stacks, 2 of 2 stops, 344.7 s
+seed 62 -Os: 22 of 22 lines, 22 stacks, 2 of 2 stops, 218.7 s
+seed 64 -O0: 21 of 21 lines, 21 stacks, 2 of 2 stops, 218.3 s
+seed 65 -Og: 26 of 26 lines, 26 stacks, 2 of 2 stops, 234.2 s
+seed 66 -Os: 22 of 22 lines, 22 stacks, 2 of 2 stops, 181.6 s
+seed 63 -O2: 58 of 58 lines, 58 stacks, 2 of 2 stops, 478.8 s
+seed 67 -O2: 41 of 41 lines, 41 stacks, 2 of 2 stops, 321.4 s
+seed 68 -O0: 27 of 27 lines, 27 stacks, 2 of 2 stops, 248.8 s
+seed 69 -Og: 31 of 31 lines, 31 stacks, 2 of 2 stops, 249.2 s
+seed 70 -Os: 27 of 27 lines, 27 stacks, 2 of 2 stops, 209.8 s
+seed 71 -O2: 20 of 20 lines, 20 stacks, 2 of 2 stops, 172.8 s
+seed 74 -Os: 29 of 29 lines, 29 stacks, 2 of 2 stops, 227.1 s
+seed 72 -O0: 50 of 50 lines, 50 stacks, 2 of 2 stops, 434.8 s
+seed 73 -Og: 52 of 52 lines, 52 stacks, 2 of 2 stops, 372.2 s
+seed 75 -O2: 33 of 33 lines, 33 stacks, 2 of 2 stops, 245.4 s
+seed 76 -O0: 23 of 23 lines, 23 stacks, 2 of 2 stops, 217.1 s
+seed 77 -Og: 27 of 27 lines, 27 stacks, 2 of 2 stops, 226.4 s
+seed 78 -Os: 34 of 34 lines, 34 stacks, 2 of 2 stops, 251.6 s
+seed 79 -O2: 25 of 25 lines, 25 stacks, 2 of 2 stops, 200.2 s
+seed 82 -Os: 23 of 23 lines, 23 stacks, 2 of 2 stops, 172.9 s
+seed 80 -O0: 42 of 42 lines, 42 stacks, 2 of 2 stops, 356.7 s
+seed 81 -Og: 24 of 24 lines, 24 stacks, 2 of 2 stops, 194.0 s
+seed 83 -O2: 23 of 23 lines, 19 stacks, 2 of 2 stops, 180.8 s
+seed 85 -Og: 23 of 23 lines, 23 stacks, 2 of 2 stops, 180.6 s
+seed 84 -O0: 20 of 20 lines, 20 stacks, 2 of 2 stops, 184.4 s
+seed 87 -O2: 20 of 20 lines, 20 stacks, 2 of 2 stops, 158.3 s
+seed 86 -Os: 48 of 48 lines, 48 stacks, 2 of 2 stops, 334.4 s
+seed 88 -O0: 44 of 44 lines, 44 stacks, 2 of 2 stops, 355.1 s
+seed 89 -Og: 41 of 41 lines, 41 stacks, 2 of 2 stops, 302.7 s
+seed 90 -Os: 22 of 22 lines, 22 stacks, 2 of 2 stops, 175.0 s
+seed 91 -O2: 50 of 50 lines, 50 stacks, 2 of 2 stops, 349.0 s
+seed 93 -Og: 30 of 30 lines, 30 stacks, 2 of 2 stops, 220.7 s
+seed 92 -O0: 51 of 51 lines, 51 stacks, 2 of 2 stops, 392.1 s
+seed 94 -Os: 20 of 20 lines, 20 stacks, 2 of 2 stops, 154.2 s
+seed 95 -O2: 28 of 28 lines, 28 stacks, 2 of 2 stops, 207.1 s
+seed 96 -O0: 22 of 22 lines, 22 stacks, 2 of 2 stops, 196.8 s
+seed 98 -Os: 47 of 47 lines, 47 stacks, 2 of 2 stops, 322.0 s
+seed 97 -Og: 56 of 56 lines, 56 stacks, 2 of 2 stops, 386.8 s
+seed 99 -O2: 42 of 42 lines, 42 stacks, 2 of 2 stops, 300.5 s
+seed 100 -O0: 30 of 30 lines, 30 stacks, 2 of 2 stops, 253.8 s
+
+3358 of 3364 bytes traced to the right line, in 100 programs with 772 lines that use the bus
+3303 of 3364 with the whole call stack of the source
+  -O0: 25 programs, lines 823 of 823, call stacks 823
+  -Og: 25 programs, lines 865 of 865, call stacks 865
+  -Os: 25 programs, lines 848 of 849, call stacks 826
+  -O2: 25 programs, lines 822 of 827, call stacks 789
+199 of 200 stops on a breakpoint at the right byte and line
+9244 s on 3 cores
+FAIL: seeds 10, 27, 59
+
+# The 11 programs whose call stacks were incomplete, again with --plain
+seed 2 -Os: 25 of 25 lines, 25 stacks, 2 of 2 stops, 208.8 s
+seed 3 -O2: 33 of 33 lines, 33 stacks, 2 of 2 stops, 256.6 s
+seed 6 -Os: 30 of 30 lines, 30 stacks, 2 of 2 stops, 216.7 s
+seed 10 -Os: 49 of 49 lines, 49 stacks, 2 of 2 stops, 327.4 s
+seed 14 -Os: 31 of 31 lines, 31 stacks, 2 of 2 stops, 228.6 s
+seed 19 -O2: 25 of 25 lines, 25 stacks, 2 of 2 stops, 184.5 s
+seed 22 -Os: 26 of 26 lines, 26 stacks, 2 of 2 stops, 193.2 s
+seed 27 -O2: 25 of 25 lines, 25 stacks, 2 of 2 stops, 193.9 s
+seed 43 -O2: 39 of 39 lines, 39 stacks, 2 of 2 stops, 282.9 s
+seed 59 -O2: 29 of 29 lines, 29 stacks, 2 of 2 stops, 271.1 s
+seed 83 -O2: 23 of 23 lines, 23 stacks, 2 of 2 stops, 176.0 s
