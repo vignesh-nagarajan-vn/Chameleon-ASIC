@@ -1,6 +1,6 @@
 <h1 align="center"><img src="docs/logo.svg" height="40" alt=""> Chameleon ASIC</h1>
 
-<p align="center"><b>Set a breakpoint on a wire, and find the line of code behind the byte.</b></p>
+<p align="center"><b>I froze the chip. Then it learned 37 protocols I did not pick, and how to set a breakpoint on a wire.</b></p>
 
 <p align="center">
   <a href="https://github.com/vignesh-nagarajan-vn/Chameleon-ASIC/actions/workflows/test.yaml"><img src="https://github.com/vignesh-nagarajan-vn/Chameleon-ASIC/actions/workflows/test.yaml/badge.svg"></a>
@@ -8,6 +8,8 @@
   <a href="https://github.com/vignesh-nagarajan-vn/Chameleon-ASIC/actions/workflows/docs.yaml"><img src="https://github.com/vignesh-nagarajan-vn/Chameleon-ASIC/actions/workflows/docs.yaml/badge.svg"></a>
   <a href="LICENSE"><img src="https://img.shields.io/badge/license-Apache%202.0-1a5fb4.svg"></a>
 </p>
+
+Chameleon is a **protocol emulator**: load a small program, and its pins speak that protocol. UART, USB, CAN and Ethernet are programs. So is the debugger below.
 
 An alarm should go off at 80 degrees. The thermostat reads a limit of 21 from its memory chip instead. Which line of code wrote the 21?
 
@@ -17,25 +19,32 @@ Chameleon sits on that wire and on the debug port of the processor. It pauses th
   <img src="docs/images/wire-to-code.svg" width="800" alt="The chip holds the clock of both sides low. Below it are the two call stacks that GDB shows: now, update_alarm at thermostat.c line 37 reads the wrong limit; in the past, log_reading at line 30 wrote it.">
 </p>
 
-It can do this because it is a **protocol emulator**: a chip that learns a protocol from a small program. A chip that speaks the protocol can stand in the middle of a conversation and pause it.
-
 **[Pause a bus in your browser](https://vigneshnagarajan.me/Chameleon-ASIC/#stop)** · **[Write a protocol for the chip](https://vigneshnagarajan.me/Chameleon-ASIC/#try)** · **[Read the write-up](docs/writeup.md)** · **[Check the claims](docs/evidence.md)**
 
-## Three Claims
+## In Six Numbers
 
-| Claim | Proof |
+| | |
 |---|---|
-| **It pauses a conversation between other devices** | Linux asks a monitor for its name. GDB pauses the answer and changes it, and Linux reads `GDB was here`. I wrote neither end: Linux uses its own driver, and the monitor is part of QEMU ([how it works](demos/breakpoints/README.md#nothing-of-ours-on-the-bus)) |
-| **It learns protocols it was not designed for** | I froze the hardware and then opened a sealed list of 37 protocols. All 37 pass, with new programs and no change to the chip ([rules and results](docs/prereg.md)). Then I tried the rest of the same catalogue: 16 of 19 new signal formats and 55 of 56 command sets pass ([public draw](docs/draw/README.md)) |
-| **Software I did not write is the judge** | Linux, GDB, OpenOCD and sigrok decide whether the pins are right ([claims and evidence](docs/evidence.md)) |
+| **37 of 37** | protocols from a sealed list pass. I opened the list after the hardware was frozen ([rules and results](docs/prereg.md)) |
+| **0** | lines of hardware changed since that freeze: `git diff rtl-freeze-2 -- hw src` prints nothing |
+| **233** | instruction words on the chip make the debugger above. Nothing in the hardware was made for it ([how it works](demos/wire-to-code/README.md)) |
+| **508 of 508** | pings from Linux answered over 10BASE-T Ethernet ([demo](demos/ping/README.md)) |
+| **81.9 million** | random clocks on which the engine core matches a model by an agent that never read the RTL |
+| **527 of 527** | faults planted around the engines are caught by a proof ([method](docs/mutation-chip.md)) |
 
-**Everything here is simulation.** Nothing is fabricated yet, and nothing has run on an FPGA. The thermostat's program and its memory chip are mine. The processor core is not.
+**Everything here is simulation.** Nothing is fabricated yet, and nothing has run on an FPGA. [Claims and evidence](docs/evidence.md) has the run behind each number and what it does not show.
+
+## Judged by Software I Did Not Write
+
+Linux asks a monitor for its name. GDB pauses the answer and changes it, and Linux reads `GDB was here`. I wrote neither end of this bus: Linux uses its own driver, and the monitor is part of QEMU ([how it works](demos/breakpoints/README.md#nothing-of-ours-on-the-bus)).
 
 <p align="center">
   <img src="docs/images/monitor.gif" width="900" alt="A recorded run. Linux on the left asks a monitor for its name. GDB on the right stops the bus at each of twelve letters, changes them and the checksum, and Linux reads GDB was here.">
 </p>
 
-<p align="center"><i>The first claim, recorded. GDB is a standard copy without a plugin.</i></p>
+<p align="center"><i>A recorded run. GDB is a standard copy without a plugin.</i></p>
+
+In the thermostat run, the program and the memory chip are mine. The processor core and GDB are not.
 
 ## The Project
 
@@ -105,21 +114,19 @@ A protocol is a program and a few register values. To transmit CAN takes a CRC p
 
 [Protocols](docs/protocols.md) lists the roles, program sizes and judges, and [rates](docs/rates.md) the fastest speed each one passes.
 
-**The sealed list.** I did not pick the 37. Written rules cut sigrok's 130 decoders down to them. I published the hash of the list, froze the hardware, and then opened it. All 37 pass, each in at most 314 words ([rules and results](docs/prereg.md)). Two limits:
+**The sealed list.** Written rules cut sigrok's 130 decoders down to 37. I published the hash of the list, froze the hardware, and then opened it. All 37 pass at RTL and on the routed netlist, each in at most 314 of the 1,024 words ([rules and results](docs/prereg.md)). Two things to know:
 
-- Some hardware was built between the hash and the freeze. 19 of the 37 programs use its loads and stores. The sessions that built it were not given the list.
-- Passing means that a sigrok decoder and the chip tests accept the pins. Only 6 programs were written with the standard open ([standards](docs/standards.md)). Eight protocols have a [second judge](docs/second-judges.md), such as the Linux kernel.
+- Loads and stores were specified before the hash and built between the hash and the freeze. 19 of the 37 programs use them. The sessions that built them were not given the list.
+- A pass means that sigrok and the chip tests accept the pins. Only 6 programs were written with the standard open ([standards](docs/standards.md)). Eight have a [second judge](docs/second-judges.md), such as the Linux kernel.
 
-**The public draw.** The sealed list left out 84 decoders. Nine have nothing to emulate or had a program already, so 75 remained. The hardware had been frozen for three days, and a public random number set their order ([rules, proof and results](docs/draw/README.md)). I count two groups apart:
+**The public draw.** Three days after the freeze I took the rest of the catalogue, in an order set by a public random number ([rules, proof and results](docs/draw/README.md)). There are two groups:
 
-- **New signal formats: 16 of 19 pass.** 8 of the 16 are simple, such as a line code or a pulse. The other three: one runs below its real rate, one decoder misreads the standard, and one needs a missing library.
-- **Command sets and message formats on a link that already had a program: 55 of 56 pass.** Most of them are new host data, not new programs.
-
-A pass was not the end. New random data and a partner with a clock 1 % off showed faults in three programs, and the data sheets showed faults in five more. All eight programs are fixed.
+- **New signal formats: 16 of 19 pass**, from FlexRay to S/PDIF. 8 of the 16 are simple, such as a pulse.
+- **Command sets for parts and links: 55 of 56 pass.** Most are new host data on a program that existed.
 
 ## Verification
 
-AI agents wrote the code, so other agents checked it. One wrote the reference model without reading the RTL. Others tested the finished firmware again and found 61 faults: 59 are fixed and 2 are documented limits ([what they found](docs/firmware-verification.md)).
+AI agents wrote the code, so other agents checked it. One wrote the reference model without reading the RTL. Others went over firmware that had already passed and found 61 faults that the first tests had missed. 59 are fixed and 2 are documented limits ([what they found](docs/firmware-verification.md)).
 
 | Check | Result |
 |---|---|
@@ -127,13 +134,12 @@ AI agents wrote the code, so other agents checked it. One wrote the reference mo
 | Chip tests through the pins | 327 of 327 on every push, 638 in the last full check |
 | Formal | 28 unbounded proofs, 24 bounded checks, 17 covers |
 | Firmware [proofs](formal/proofs.md) | On clean wires, the I2C breakpoints hang no legal bus and stop the right byte, the serial ones pass on every byte once, and the USB ones lose no report. Four receivers have exact timing limits |
-| Planted faults, [around the engines](docs/mutation-chip.md) | The chip tests catch 522 of 527, and a proof rejects all 527 |
+| Planted faults, [around the engines](docs/mutation-chip.md) | A proof catches 527 of 527. The chip tests alone catch 522 |
 | Planted faults, [engine core](docs/mutation-core.md) | 148 of 150 sampled changes caught. The other 2 have no effect |
-| Planted faults, [firmware](docs/mutation-firmware.md) | 247 of 330 sampled changes caught. 18 of the rest were holes in the tests, now closed |
 | Routed netlist | Proved equal to the RTL. Passes 207 of 207 chip tests, and 104 of 104 with slow-corner delays, without the longest ones |
 | Layout | Meets 60 MHz with nominal wires, setup slack +0.890 ns, so 63.4 MHz is the maximum in the slow corner. 0 routing DRC, LVS and antenna errors. The Tiny Tapeout precheck passes. Every open warning is [explained](docs/layout-margin.md) |
 
-[Claims and evidence](docs/evidence.md) gives the source of each number and what its check does not cover. [Limitations](docs/limitations.md) lists the known faults. USB and Ethernet are not compliance tested.
+Faults were planted in the firmware too, and showed holes in its tests, now closed ([firmware](docs/mutation-firmware.md)). [Limitations](docs/limitations.md) lists what is known not to work. USB and Ethernet are not compliance tested.
 
 ## Run It
 

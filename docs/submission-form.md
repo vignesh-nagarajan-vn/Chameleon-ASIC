@@ -8,7 +8,7 @@ The gray blocks are the answers, as plain text, because the form shows no Markdo
 
 The project is still changing, so the version is left open. `{TAG}` stands for the tag to judge and `{RUN}` for the number of its `gds` run. Both get their values at the very end:
 
-1. **Refresh the numbers and the text.** From [evidence.md](evidence.md): 37 of 37, 16 of 19, 55 of 56, 81.9 million, 638, 28 and 24 formal, 522 of 527, 207 of 207, 54, 61, 508 of 508. From section 6 of the [write-up](writeup.md): slack, maximum clock and open warnings. Check that the answers still describe the project.
+1. **Refresh the numbers and the text.** From [evidence.md](evidence.md): 37 of 37, 16 of 19, 55 of 56, 81.9 million, 638, 28 and 24 formal, 527 of 527, 207 of 207, 54, 61, 508 of 508. From section 6 of the [write-up](writeup.md): slack, maximum clock and open warnings. Check that the answers still describe the project.
 2. **Tag the final commit.** The form asks for one commit, and for the GitHub Actions run of that same version. A tag whose name starts with `harden-` starts the `gds` workflow on exactly that commit. Any such name works.
 3. **Wait for the run**, about 4 hours. The jobs `gds`, `precheck` and `gl_test` must be green.
 4. **Make a filled copy** and paste from it. Do not commit it: a new commit would come after the tag.
@@ -81,13 +81,11 @@ The hardware is the one of tag `rtl-freeze-2` (`4f2eff7`). What came after it is
 ### What does your chip do, and what makes it unique? (max 100 words)
 
 ```text
-Set a breakpoint on a wire, and find the line of code behind the byte.
+I froze the chip. Then it learned 37 protocols I did not pick, and how to set a breakpoint on a wire.
 
-A thermostat reads a wrong limit from its memory chip. Chameleon pauses the bus with that byte on it and halts the processor over JTAG. Unmodified GDB shows the code reading the byte, then goes back to the line that wrote it.
+No protocol is in the hardware. Four cycle-exact engines run programs from one SRAM; two lanes do CRC, stuffing, line coding and clock recovery.
 
-It also edits traffic on I2C, serial lines and low-speed USB.
-
-None of that is in the hardware. Four cycle-exact engines run programs from one SRAM; two lanes do CRC, stuffing, line coding and clock recovery. Breakpoints are firmware, written after the freeze.
+So 233 words of program on the chip make it a debugger. A thermostat reads a wrong limit from its memory chip. Chameleon pauses the bus with that byte on it and halts the processor over JTAG. Unmodified GDB shows the code reading the byte, then goes back to the line that wrote it.
 ```
 
 ### Which protocols have you demonstrated? (max 100 words)
@@ -114,11 +112,11 @@ All results are simulation.
 The form adds: For each, point us to a test or result at the submitted commit. Tell us what you tested, under what conditions and what's still untested.
 
 ```text
-1. GDB goes from a wrong byte on a bus back to the line of C that wrote it, and sigrok confirms the byte. https://github.com/vignesh-nagarajan-vn/Chameleon-ASIC/blob/{TAG}/demos/wire-to-code/README.md
-2. GDB edits a live I2C bus whose ends I did not write: Linux drives it, and QEMU's monitor answers. https://github.com/vignesh-nagarajan-vn/Chameleon-ASIC/blob/{TAG}/demos/breakpoints/README.md#nothing-of-ours-on-the-bus
-3. All 37 protocols from a sealed list pass at RTL and gate level. From the catalogue's rest, 16 of 19 signal formats and 55 of 56 command sets pass. sigrok judges. https://github.com/vignesh-nagarajan-vn/Chameleon-ASIC/blob/{TAG}/docs/draw/README.md
+1. New protocols, same hardware. I opened a sealed list of 37 after the freeze. All pass at RTL and gate level. Later, 16 of 19 signal formats and 55 of 56 command sets passed. sigrok judges. https://github.com/vignesh-nagarajan-vn/Chameleon-ASIC/blob/{TAG}/docs/prereg.md
+2. GDB goes from a wrong byte on a bus back to the line of C that wrote it. https://github.com/vignesh-nagarajan-vn/Chameleon-ASIC/blob/{TAG}/demos/wire-to-code/README.md
+3. GDB edits a live I2C bus whose ends I did not write: Linux drives it, QEMU's monitor answers. https://github.com/vignesh-nagarajan-vn/Chameleon-ASIC/blob/{TAG}/demos/breakpoints/README.md#nothing-of-ours-on-the-bus
 
-Conditions: simulation, ideal wires. In 1, program and EEPROM are mine. Untested: silicon, FPGA, electrical behavior.
+Conditions: simulation, ideal wires. In 2, program and EEPROM are mine. Untested: silicon, FPGA, electrical behavior.
 Runs and gaps: https://github.com/vignesh-nagarajan-vn/Chameleon-ASIC/blob/{TAG}/docs/evidence.md
 ```
 
@@ -129,7 +127,7 @@ The form adds: Describe any unusual techniques and point us to instructions for 
 ```text
 RTL and an independent Python model agree on every output for 81.9 million random clocks. 638 tests drive the chip's pins, and sigrok decodes most of them. 28 unbounded proofs and 24 bounded checks pass. The routed netlist is proved equivalent to the RTL and passes 207 of 207 chip tests.
 
-Unusual: a script broke every operator outside the engine core, one at a time. The chip tests catch 522 of 527, a proof all 527. The I2C and serial breakpoints are proved to lose no byte on clean wires.
+Unusual: a script broke every operator outside the engine core, one at a time. A proof catches 527 of 527. The I2C and serial breakpoints are proved to lose no byte on clean wires.
 
 Rerun: scripts/check.sh, setup in https://github.com/vignesh-nagarajan-vn/Chameleon-ASIC/blob/{TAG}/README.md#run-it
 Details: https://github.com/vignesh-nagarajan-vn/Chameleon-ASIC/blob/{TAG}/docs/verification.md
