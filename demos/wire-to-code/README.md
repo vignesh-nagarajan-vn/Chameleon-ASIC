@@ -161,7 +161,7 @@ On 2026-12-25 all 16 checks of the first four scenes passed. On 2026-12-26 all 3
 
 ## Limits
 
-- The chip counts addresses up from the register pointer. That a write wraps in its page is a rule of the EEPROM, so the host adds it (tested in `tools/tests/test_wire_to_code.py`): `PAGE` in [bench.py](bench.py) says 8 bytes for device 0x50. A read that sends no pointer after such a write gets the wrong address.
+- The chip counts addresses up from the register pointer. That a write wraps in its page is a rule of the EEPROM, so the host adds it (tested in `tools/tests/test_page_wrap.py`): `PAGE` in [bench.py](bench.py) says 8 bytes for device 0x50. A read that sends no pointer after such a write gets the wrong address.
 - Simulation of the chip's RTL on ideal wires. There is no chip yet.
 - It works because this program drives the two pins itself and waits for the clock line. A processor with an I2C block, an interrupt or DMA has moved on by the time the byte is on the wire. There the call stack shows what runs meanwhile.
 - The halt is slow. While it lasts, the rest of the program does not run and the bus waits. A program with a deadline would miss it.

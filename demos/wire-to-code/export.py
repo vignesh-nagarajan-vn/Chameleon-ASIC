@@ -61,7 +61,7 @@ def shim():
 
 def collect(folder):
     with open(os.path.join(folder, 'gdb.txt')) as f:
-        said = [json.loads(row[2:]) for row in f if row.startswith('@@')]
+        said = [json.loads(row) for row in re.findall(r'@@(\{.*\})', f.read())]
     with open(os.path.join(folder, 'lines.txt')) as f:
         changes = [tuple(map(int, row.split())) for row in f if re.fullmatch(r'\d+ \d+\n', row)]
     with open(os.path.join(folder, 'bench.log')) as f:
