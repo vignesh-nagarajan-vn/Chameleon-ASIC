@@ -77,3 +77,33 @@ def test_page_is_current():
     with open(score.PAGE, encoding='utf-8') as f:
         page = f.read()
     assert score.render(page) == page
+
+
+def test_a_branch_comes_before_main(monkeypatch, tmp_path):
+    """fetch('b') takes a module from the runs of b if they hold it, also when
+    it failed there, and the rest from main."""
+    runs = {'b': [1], 'main': [2]}
+    held = {1: {'test_x_chip': 'fail'}, 2: {'test_x_chip': 'pass', 'test_y_chip': 'pass'}}
+
+    class Zip:
+        def __init__(self, run):
+            self.run = run
+
+        def namelist(self):
+            return ['r.xml']
+
+        def read(self, _):
+            return '<a>' + ''.join(
+                f'<testcase classname="{m}" name="t">{"<failure/>" if v == "fail" else ""}</testcase>'
+                for m, v in held[self.run].items()) + '</a>'
+
+    monkeypatch.setattr(score, 'CI', str(tmp_path / 'ci.json'))
+    monkeypatch.setattr(chip_modules, 'blind', lambda _: ['test_x_chip', 'test_y_chip'])
+    monkeypatch.setattr(score.evidence, 'gh', lambda path: score.json.dumps(
+        {'workflow_runs': [{'id': n} for n in runs[path.split('branch=')[1]]]}))
+    monkeypatch.setattr(score.evidence, 'artifact', lambda run, _: Zip(run))
+    monkeypatch.setattr(score.evidence, 'head', lambda run: {'sha': str(run['id'])})
+    for branch, want in (('b', {'x': '1', 'y': '2'}), ('main', {'x': '2', 'y': '2'})):
+        score.fetch(branch)
+        got = score.load(score.CI)['rtl']
+        assert {k[5]: v['sha'] for k, v in got.items()} == want

@@ -28,7 +28,7 @@ For each frame:
 1. A header: bits 15:0 the number of bytes, 31:16 the number of opening flags less one. 16 flags take 107 ms. A real transmitter may need more to start.
 2. The bytes from the first address byte to the last information byte, 4 per word, first byte in bits 7:0. Without the check sequence.
 
-If the next header is in the FIFO when a frame ends, the next frame follows in the same transmission. The host builds the addresses. `frame()` in [ax25_multimon.py](../../test/judges/ax25_multimon.py) does it in five lines.
+If the next header is in the FIFO when a frame ends, the next frame follows in the same transmission. The host builds the addresses. `frame()` in [ax25_multimon.py](../../test/judges/ax25_multimon.py) does it, with the C bits of a version 2 command (AX.25 2.2, 6.1.2): bit 7 of the last address byte is 1 for the destination and 0 for the source.
 
 ISA features used: `lane mode` between bits of one queue, `lane crc emit`, `ld` with an index, the ALU's carry through `mov pins, status`.
 
@@ -38,7 +38,7 @@ Each turn of the loop is 52 clocks. It adds a step to a 16-bit phase, reads a si
 
 ## Tested in Simulation
 
-- **multimon-ng** at the real rate ([ax25_multimon.py](../../test/judges/ax25_multimon.py)): four random frames, two in each transmission, and a fixed one. It must print the call signs and the text, and it drops frames with a wrong check sequence. Controls: a wrong bit in the lane's polynomial, and one wrong word in the program that turns stuffing off.
+- **multimon-ng** at the real rate ([ax25_multimon.py](../../test/judges/ax25_multimon.py)): four random frames, two in each transmission, and a fixed one. It must print the call signs and the text and mark a version 2 command, and it drops frames with a wrong check sequence. Controls: a wrong bit in the lane's polynomial, and one wrong word in the program that turns stuffing off.
 - **Chip test** ([test_cross_ax25_chip.py](../../test/test_cross_ax25_chip.py)), the line 1000 times faster than 1200 bit/s: the fixed frame, bit by bit. Six random frames in one transmission, one all ones and one with a stuffed bit after its check sequence. A second transmission. The tone at its real rate: both frequencies, the shape and the phase where the bit changes. Two controls must fail.
 
 ## Limits
@@ -49,4 +49,4 @@ Each turn of the loop is 52 clocks. It adds a step to a 16-bit phase, reads a si
 - The chip does not listen before it sends. That is for the host.
 - multimon-ng gets a clean signal. It was not tested with noise.
 
-Source: AX.25 2.2 and the Bell 202 tones from general knowledge. The documents were not opened. multimon-ng agreed with the result.
+Source: [AX.25 2.2](https://www.ax25.net/AX25.2.2-Jul%2098-2.pdf), sections 3.1 to 3.12 (frame, stuffing, check sequence, addresses) and 6.1.2 (C bits). Opened and compared with the program and the tests on 2026-12-26. The program agrees with it. The example frames of the tests did not: both C bits were 0, which marks a version before 2.0. They are corrected. Bell's own document on the 202 modem was not opened. The tones, 1200 Hz for a 1 and 2200 Hz for a 0, agree with the [TI TCM3105 data sheet](https://www.rigpix.com/components/tcm3105.pdf).

@@ -33,10 +33,12 @@ byte in bits 15:8 and the data byte in 7:0. To answer, write the answer to bits
 rule that some commands must arrive twice are the host's job.
 
 Timing: the gear answers 14 Te after the stop time of the forward frame; the
-standard allows 7 to 22 Te. The controller keeps the bus idle for 29 Te after a
-stop time, more than the 22 Te required, and waits if someone else is sending.
-Both receivers follow the middle edge of every bit and reject a frame with a
-missing edge, too many or too few bits, or no stop time.
+first edition allows 7 to 22 Te (2.9 to 9.2 ms). DALI-2 asks for 5.5 to 10.5 ms,
+and 14 Te is 5.8 ms. The controller waits for an answer until 10.6 ms after the
+stop time, so it takes answers of both editions. It keeps the bus idle for 29 Te
+after a stop time, more than the 22 Te required, and waits if someone else is
+sending. Both receivers follow the middle edge of every bit and reject a frame
+with a missing edge, too many or too few bits, or no stop time.
 
 Tested: at 64 times the nominal rate (`DIV` 0x061A), because one frame takes
 14 ms at the real rate, in [test_dali_chip.py](../../test/test_dali_chip.py).
@@ -63,7 +65,11 @@ Limits: not run at the real rate in simulation. The controller checks that the
 bus is free before a frame, but does not look for a collision while it sends.
 24-bit frames of IEC 62386-103 are not supported.
 
-Source: general knowledge of IEC 62386-101 and -102 (first edition timing). The
-standard was not opened in the session that wrote this, so check the 7 to 22 Te
-windows against it before use. The sigrok decoder was read for its options and
-output.
+Source: IEC 62386 is not free and could not be opened. Two documents that
+describe it were: [Microchip
+AN1465](https://ww1.microchip.com/downloads/en/AppNotes/01465A.pdf) (frames, 7
+to 22 Te, 22 Te before the next frame) and [Microchip
+TB3200](https://onlinedocs.microchip.com/oxy/GUID-0CDBB4BA-5972-4F58-98B2-3F0408F3E10B-en-US-1/GUID-910C4B97-3A38-4F04-A78A-DF74EE1A3612.html),
+section 1.4 (DALI-2: 5.5 to 10.5 ms, a rising edge is a 1). Opened and compared
+with the program and the tests on 2026-12-26. The programs agree with both. They
+were first written from general knowledge of IEC 62386-101 and -102.

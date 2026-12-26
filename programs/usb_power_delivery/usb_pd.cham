@@ -78,8 +78,9 @@ objects:
     set x, 22
     call symbol
 finish:
-    mov osr, null
-    out lane, 1               ; the edge that ends the last bit
+    set x, 2
+    mov osr, x
+    out lane, 2               ; the edge that ends the last bit, held for a bit
     lane line idle            ; then low, driven, for two half bits
     out lane, 2
     lane line normal          ; and release the line

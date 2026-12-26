@@ -79,6 +79,15 @@ side-set, and the input filter as a delay.
   host.
 - The station always sends the full preamble.
 
-Source: general knowledge of IEEE 802.3 clauses 22 and 45. The standard was
-not opened in this session, so the clause numbers and time limits above are
-from memory. The sigrok decoder's source was read for its channels and output.
+Source: IEEE 802.3 is not free from its publisher and was not opened. Four other
+documents were. [Slides of an IEEE 802.3 ad
+hoc](https://www.ieee802.org/3/cg/public/adhoc/perezaranda_NGAUTOah_190417.pdf)
+quote the times of clauses 22.2.2.13 and 22.3.4. An [IEEE interpretation,
+2-07/02](https://www.ieee802.org/3/interp/interp-2-0702.pdf) says that MDC may
+stop. The [TI DP83848 data
+sheet](https://www.ti.com/lit/ds/symlink/dp83848c.pdf), table 6-4 and figures
+6-2 and 6-3, has the clause 22 frame. [Slides of IEEE
+802.3ah](https://www.ieee802.org/3/efm/public/nov02/oam/pannell_oam_1_1102.pdf),
+page 10, have the four clause 45 frames. Opened and compared with the program
+and the tests on 2026-12-26. The programs agree with them, except for the PHY's
+70 ns in the limits.

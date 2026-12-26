@@ -80,7 +80,7 @@ def line_bits(b, start):
 def receive(bits):
     """[(address, function, text)] and the code words of each batch."""
     assert bits[:576] == [1, 0] * 288, 'the preamble'
-    bits, batches, pages = bits[576:], [], []
+    bits, batches, pages, message = bits[576:], [], [], False
     # The transmitter goes off a moment after the last bit.
     assert len(bits) % 544 <= 1, '%d bits after the preamble' % len(bits)
     words = [int(''.join(map(str, bits[k:k + 32])), 2) for k in range(0, len(bits) - 31, 32)]
@@ -95,10 +95,14 @@ def receive(bits):
             assert rest == 0 and bin(word).count('1') % 2 == 0, 'code word %08x' % word
             if word == IDLE:
                 pages.append(None)
+                message = False
             elif word >> 31:
+                message = True
                 assert pages and pages[-1] is not None, 'a message word without an address'
                 pages[-1][2].extend(word >> 30 - n & 1 for n in range(20))
             else:
+                # M.584-2, 1.2: an idle word between a message and an address.
+                assert not message, 'no idle word after a message'
                 pages.append(((word >> 13 & 0x3FFFF) << 3 | slot >> 1, word >> 11 & 3, []))
     result = []
     for address, function, data in filter(None, pages):
@@ -147,6 +151,27 @@ async def cross_pocsag_random(dut):
     start = await send(b, [w for p in pages for w in page(*p)])
     got, _ = receive(line_bits(b, start))
     assert got == pages, (got, pages)
+
+
+@cocotb.test()
+async def cross_pocsag_next_page_at_once(dut):
+    """FV-61. A page follows a message whose last code word stands just before
+    the frame of its address. There is an idle code word between them, and the
+    address goes into the second half of its frame, or into the next batch. An
+    address needs no idle word after another address."""
+    b = await setup(dut)
+    for text, second, slot in (('ABCDEFGH', 0x2002, 5), ('ABCDEFGHIJK', 0x2002, 16 + 4)):
+        sent = [(0x1000, 3, text), (second, 1, 'NEXT')]
+        start = await send(b, [w for p in sent for w in page(*p)])
+        pages, batches = receive(line_bits(b, start))
+        assert pages == sent, pages
+        words = [w for x in batches for w in x]
+        assert words[slot - 1] == IDLE and words[slot] >> 13 == 0x2002 >> 3, slot
+        await b.wait(40 * BIT)
+    sent = [(0x1000, 1, ''), (0x2000, 2, '')]
+    start = await send(b, [w for p in sent for w in page(*p)[:1]])
+    pages, batches = receive(line_bits(b, start))
+    assert pages == sent and IDLE not in batches[0][:2]
 
 
 @cocotb.test()

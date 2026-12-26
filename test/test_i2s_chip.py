@@ -203,11 +203,16 @@ async def chip_i2s_controller_duplex(dut):
     assert not warnings(samples)
 
 
-async def run_target(dut, sck_hz, bits, sent, replies):
+async def run_target(dut, sck_hz, bits, sent, replies, hold=None, clocks=0):
     """An I2S controller in Python: `sent` words to the chip, left first.
     `replies[n]` is the pair the host queues for frame n, or None. Returns
-    the bus as (SCK, WS, chip's SD) samples and the RX words."""
+    the bus as (SCK, WS, chip's SD) samples and the RX words. WS and SD move
+    when SCK falls, or `hold` clocks after it rises. `clocks` is the length of
+    the glitch filter on WS and SD."""
     spi = await start(dut, 'i2s_target', 0x100, out_base=0, in_base=2)
+    if clocks:
+        await spi.write(host.X_FILTER_UI, host.filter_words(
+            {host.in_pin_ui(1): clocks, host.in_pin_ui(2): clocks}))
     half = CLOCK_HZ / sck_hz / 2
     samples, received = [], []
     delays = []
@@ -249,14 +254,20 @@ async def run_target(dut, sck_hz, bits, sent, replies):
             line.append((ws if i < count - 1 else nxt, w >> (count - 1 - i) & 1, n))
     t = 0.0
     done = 0
-    for ws, sd, n in line:
+    for k, (ws, sd, n) in enumerate(line):
         for level in (0, 1):
             spi._pin(0, level)
-            if level == 0:                    # WS and SD move with SCK low
+            if level == 0:
                 state['fall'] = len(samples)
+                state['right'] = (n - 1) // 2
+            if level == 0 and hold is None:   # WS and SD move with SCK low
                 spi._pin(1, ws)
                 spi._pin(2, sd)
-                state['right'] = (n - 1) // 2
+            elif level and hold is not None and k + 1 < len(line):
+                await ClockCycles(dut.clk, hold)
+                done += hold
+                spi._pin(1, line[k + 1][0])
+                spi._pin(2, line[k + 1][1])
             t += half
             await ClockCycles(dut.clk, round(t) - done)
             done = round(t)
@@ -336,3 +347,16 @@ async def chip_i2s_negative(dut):
     except AssertionError:
         return
     raise AssertionError('the timing check passed a missing clock')
+
+
+@cocotb.test(skip=oracle is None)
+async def chip_i2s_target_leading_edge(dut):
+    """The specification also allows a sender whose data moves after the rising
+    edge of SCK. The target works if WS and SD hold for 12 clocks (200 ns), or
+    for 4 clocks (67 ns) with the glitch filter of 8 clocks on both. The third
+    case shows that the filter is needed for that."""
+    rng = random.Random(48)
+    sent = [rng.getrandbits(16) for _ in range(6)]
+    for hold, clocks, right in ((12, 0, True), (4, 8, True), (8, 0, False)):
+        _, received, _ = await run_target(dut, 1_024_000, 16, sent, [None] * 3, hold, clocks)
+        assert (received[:6] == sent) == right, (hold, clocks, [hex(w) for w in received])

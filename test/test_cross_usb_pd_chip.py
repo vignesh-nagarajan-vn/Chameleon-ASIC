@@ -56,8 +56,9 @@ class Partner:
         self.b, self.bit, self.jitter = b, BIT / rate, jitter
 
     async def send(self, bits, tail=True):
-        """BMC: an edge at each bit start, one more in the middle of a 1. The
-        line ends low and is held for 1 us."""
+        """BMC: an edge at each bit start, one more in the middle of a 1. An
+        edge ends the last bit. If it goes up, the line stays high for one more
+        bit. Then it is held low for 1 us or more (USB PD R3.0, 5.8.1)."""
         b, level = self.b, 0
         for v in bits:
             for half in (0, 1):
@@ -66,12 +67,13 @@ class Partner:
                     b.drive(CC, level)
                 w = self.bit / 2
                 await b.wait(w + (self.jitter.uniform(-.1, .1) if self.jitter else 0))
+        self.last_bit = b.us()
         if level:
             b.drive(CC, 0)
             await b.wait(2)
         elif tail:
             b.drive(CC, 1)                      # the edge that ends the last bit
-            await b.wait(self.bit / 2)
+            await b.wait(self.bit)
             b.drive(CC, 0)
             await b.wait(2)
         b.drive(CC, None)
@@ -116,7 +118,17 @@ def packets(b, start):
                 bits.append(0)
                 k += 1
         assert bits[:64] == [n & 1 for n in range(64)], bits[:70]
-        syms = [sum(v << n for n, v in enumerate(bits[n:n + 5])) for n in range(64, len(bits) - 4, 5)]
+        # An edge up at the end of the last bit: high for one more bit.
+        end = edges[k - 1] if len(bits) % 5 == 0 else edges[k]
+        if len(bits) % 5 == 0:
+            assert bits.pop() == 0
+        assert len(bits) % 5 == 4, 'a frame of %d bits' % len(bits)
+        assert end in (times[-1], times[-2]), 'edges after the end of the frame'
+        if end == times[-2]:
+            assert abs(times[-1] - end - BIT) < 0.1 * BIT, \
+                'high for %.2f us after the last bit' % (times[-1] - end)
+        assert z - times[-1] >= 1 and z - end <= 23, 'tHoldLowBMC, tEndDriveBMC'
+        syms = [sum(v << n for n, v in enumerate(bits[n:n + 5])) for n in range(64, len(bits), 5)]
         codes = tuple({v: n for n, v in CODE.items()}[s] for s in syms[:4])
         body = None
         if len(syms) > 4:
@@ -124,7 +136,7 @@ def packets(b, start):
             data = bytes(x | y << 4 for x, y in zip(nib[::2], nib[1::2]))
             assert zlib.crc32(data[:-4]) == int.from_bytes(data[-4:], 'little')
             body = data[:-4]
-        out_.append((a, times[-1], codes, body))
+        out_.append((a, end, codes, body))
     return out_
 
 
@@ -304,7 +316,7 @@ async def cross_usb_pd_gap_after_own_packet(dut):
             await b.wait(5)
         while b.oe[-1][2]:
             await b.wait(0.1)
-        last = b.edges(CC, start)[-1][0]
+        last = packets(b, start)[-1][1]
         await b.wait(last + 25 - b.us())
         await p.message(message(3, (), n))
         assert split((await b.get(0, 1, 2000))[0])[1] == 0, n
@@ -319,11 +331,31 @@ async def cross_usb_pd_gap_after_goodcrc(dut):
     b = await port(dut, scale=1)
     p = Partner(b)
     for n in range(2):
-        start = b.us()
         await p.message(message(1, (), n))
-        last = b.edges(CC, start)[-1][0]
-        await b.wait(last + 25 - b.us())
+        await b.wait(p.last_bit + 25 - b.us())
         await p.message(message(3, (), n))
         words = await b.get(0, 2, 2000)
         assert [split(w)[1] for w in words] == [0, 0], n
         await b.wait(500)
+
+
+@cocotb.test()
+async def cross_usb_pd_end_of_frame(dut):
+    """FV-60. USB PD R3.0, 5.8.1: an edge ends the last bit of a frame. If it
+    goes up, the line stays high for one more bit, then low for 1 us or more,
+    and is released within 23 us. `packets` checks this. A message ends with an
+    edge up when its frame has an odd number of ones."""
+    r = rng('pd end')
+    b = await port(dut)
+    for edge_up in (True, False, True):
+        while True:
+            body = message(4, (), r.randrange(8), r.randrange(8) << 5)
+            if sum(frame_bits(symbols(SOP, body))) % 2 == edge_up:
+                break
+        await b.spi.write(BUFFER, [int.from_bytes(body, 'little')])
+        start = b.us()
+        await b.put(0, [ordered(SOP) | BUFFER])
+        await b.wait(900)
+        (_, end, codes, sent), = packets(b, start)
+        assert (codes, sent) == (SOP, body)
+        assert (b.edges(CC, start)[-1][0] > end) == edge_up

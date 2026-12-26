@@ -49,21 +49,24 @@ fetch:
     out x, 11
     jmp !x, take              ; a message word goes out at once
 check:                        ; X = 8 + frame
+    ld y, [last]              ; an idle code word ends a message (1.2)
+    cmp y, 1
+    jmp z, idle
     ld y, [left]              ; 15 to 0: this is frame 7 - left / 2
     shr y, 1
     xor y, 15
     jmp x!=y, idle
 take:
     ld osr, [held]
-    set x, 0
-    st x, [held]
-    set x, 1
+    set y, 0
+    st y, [held]
+    add x, 1                  ; X was 0 for a message word
     jmp mark
 idle:
     ld osr, [idle_word]
     set x, 0
 mark:
-    st x, [last]              ; 1: the last code word came from the host
+    st x, [last]              ; the last code word: 0 idle, 1 message, more: address
 send:
     mov isr, osr
     lane crc reset tx

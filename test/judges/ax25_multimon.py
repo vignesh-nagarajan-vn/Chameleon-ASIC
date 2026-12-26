@@ -29,12 +29,14 @@ KEPT = ('N0CALL-7', 'APRS', '>Chameleon~~')
 
 def frame(source, target, text):
     """An unnumbered information frame, AX.25 2.2 section 3, without the check
-    sequence."""
+    sequence. A command of version 2: the C bit is 1 in the target's address and
+    0 in the source's (6.1.2)."""
     def address(call, last):
         name, _, number = call.partition('-')
         return bytes(ord(c) << 1 for c in name.ljust(6)) + bytes([
-            0x60 | int(number or 0) << 1 | last])
-    return address(target, 0) + address(source, 1) + b'\x03\xf0' + text.encode()
+            last | int(number or 0) << 1])
+    a = address(target, 0xE0) + address(source, 0x61)
+    return a + b'\x03\xf0' + text.encode()
 
 
 def host_words(data, flags=16):
@@ -75,9 +77,9 @@ def audio(pulses):
 
 
 def read(pulses):
-    """[(source, target, text)]"""
+    """[(source, target, text)]. The judge marks a command of version 2 with ^."""
     text = multimon(audio(pulses) + [0.0] * 4000, 'AFSK1200')
-    found = re.findall(r'AFSK1200: fm (\S+) to (\S+) UI .*?pid=F0\n(.*)\n', text)
+    found = re.findall(r'AFSK1200: fm (\S+) to (\S+) UI\^ pid=F0\n(.*)\n', text)
     return [(a, b.removesuffix('-0'), t) for a, b, t in found]
 
 
