@@ -344,6 +344,32 @@ async function invented(browser, name, options) {
   pass(`${name}: three invented protocols, sent and heard, and two that are refused`);
 }
 
+// Two invented protocols and the chip between them, then a first one that is too fast.
+async function translated(browser, name, options) {
+  const p = await page(browser, options);
+  await p.locator('#transform').scrollIntoViewIfNeeded();
+  const done = () => p.waitForFunction(() => /^Translated|fit|wrong|failed|not start/.test(document.getElementById('transstate').textContent), null, {timeout: 60_000});
+  await done();
+  const said = new Set();
+  for (const [from, to] of [[], ['quiet comet', 'amber kettle'], [TOO_FAST, 'amber kettle']]) {
+    if (from) {
+      await p.evaluate(() => { document.getElementById('transstate').textContent = '-'; });
+      await p.fill('#transfrom', from);
+      await p.fill('#transto', to);
+      await p.click('#transform button[type=submit]');
+      await done();
+    }
+    const fits = from !== TOO_FAST;
+    assert.equal(await p.textContent('#transstate'), fits ? 'Translated' : 'Does not fit this chip', from);
+    assert.match(await p.textContent('#transresult'), fits ? /every chip as the second data sheet wants it/ : /Reasonspeed: /);
+    said.add(await p.getAttribute('#transout path', 'd'));
+    await p.fits();
+  }
+  assert.equal(said.size, 3, 'other words, another wire');
+  await p.close2();
+  pass(`${name}: two translations between invented protocols, and one that is refused`);
+}
+
 (async () => {
   const browser = await chromium.launch(), only = process.argv[3];
   const all = {
@@ -354,6 +380,7 @@ async function invented(browser, name, options) {
     sealed: () => sealed(browser, 'desktop', DESK),
     sealedPhone: () => sealed(browser, 'phone, reduced motion', {...PHONE, reducedMotion: 'reduce'}, ['tlc5620', 'tdm_audio', 'i2s']),
     invented: () => invented(browser, 'desktop', DESK), inventedPhone: () => invented(browser, 'phone', PHONE),
+    translated: () => translated(browser, 'desktop', DESK), translatedPhone: () => translated(browser, 'phone', PHONE),
     others: () => others(browser, 'desktop', DESK),
     othersPhone: () => others(browser, 'phone, reduced motion', {...PHONE, reducedMotion: 'reduce'}),
   };

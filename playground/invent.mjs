@@ -5,14 +5,14 @@
 import {assemble, configWords} from './asm.mjs';
 import * as sheets from './sheet.mjs';
 
-const TICK = 4, CLOCK = 60e6, LANE_ROOM = 30;
+export const TICK = 4, CLOCK = 60e6, LANE_ROOM = 30;
 export class DoesNotFit extends Error {}
 const lowFirst = chips => parseInt([...chips].reverse().join('') || '0', 2);
 const reverse = (v, w) => lowFirst(v.toString(2).padStart(w, '0'));
 const {flip} = sheets;
 const hex = v => '0x' + v.toString(16).toUpperCase();
 
-class Code {
+export class Code {
   constructor() { this.lines = []; this.data = []; this.count = 0; this.events = null; }
   e(...lines) {
     for (const line of lines) {
@@ -39,7 +39,7 @@ class Code {
   }
 }
 
-class Compiler {
+export class Compiler {
   constructor(sheet, inline = false, step = 1) {
     const s = this.s = structuredClone(sheet);
     Object.assign(this, {inline, step, c: new Code(), start: sheets.startState(s), idleChips: sheets.MAX_RUN + 2,

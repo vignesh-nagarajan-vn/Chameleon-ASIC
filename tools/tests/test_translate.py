@@ -65,7 +65,8 @@ def test_known_pairs_fit():
 
 def test_page_is_what_the_run_says():
     folder = ROOT / 'docs/translator'
-    if not (folder / 'results.json').exists():
-        pytest.skip('before the run')
     subprocess.run([sys.executable, str(folder / 'round.py'), '--check'], check=True)
-    assert len(json.loads((folder / 'results.json').read_text())['rows']) == 500
+    rows = json.loads((folder / 'results.json').read_text())['rows']
+    good, bad, no = (sum(r['result'] == kind for r in rows) for kind in ('pass', 'fail', 'refused'))
+    assert len(rows) == 500
+    assert f'{good} work, {bad} fail and {no} do not fit' in (ROOT / 'playground/web/index.html').read_text()

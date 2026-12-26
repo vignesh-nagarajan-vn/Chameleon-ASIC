@@ -8,13 +8,13 @@ const CHIP = 9, TOP = 26, LOW = 62;             // pixels
 export const THOUSAND = '0457dd308d3e174ac74adeed65441ce39666db8883216cdb286645d115f99781';
 export const which = words => /^\d+$/.test(words) && words >= 1 && words <= 1000 ? [THOUSAND, Number(words)] : [words, 1];
 
-const FIRST = ['paper', 'copper', 'quiet', 'seventh', 'winter', 'orange', 'hollow', 'northern', 'plain', 'amber', 'late', 'small'];
-const SECOND = ['lantern', 'harbor', 'signal', 'ladder', 'comet', 'violin', 'bridge', 'kettle', 'meadow', 'engine', 'letter', 'sparrow'];
-const any = list => list[Math.floor(Math.random() * list.length)];
-const hex = v => v.toString(16).toUpperCase().padStart(2, '0');
+export const FIRST = ['paper', 'copper', 'quiet', 'seventh', 'winter', 'orange', 'hollow', 'northern', 'plain', 'amber', 'late', 'small'];
+export const SECOND = ['lantern', 'harbor', 'signal', 'ladder', 'comet', 'violin', 'bridge', 'kettle', 'meadow', 'engine', 'letter', 'sparrow'];
+export const any = list => list[Math.floor(Math.random() * list.length)];
+export const hex = v => v.toString(16).toUpperCase().padStart(2, '0');
 const PART = {const: 'fixed', user: 'value', length: 'length', payload: '', crc: 'CRC', sum: 'sum', xor: 'XOR', head: 'head'};
 
-function draw(svg, {chips, spans, idle}, live) {
+export function draw(svg, {chips, spans, idle}, live) {
   const rest = 6, width = (chips.length + 2 * rest) * CHIP, y = level => level === '1' ? TOP : LOW;
   svg.replaceChildren();
   svg.setAttribute('viewBox', `0 0 ${width} 104`);

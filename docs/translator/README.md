@@ -48,3 +48,22 @@ The translator was tried on the chip with about 150 pairs from other keys (`tdev
 What this does not show: both directions at once, an answer from B to A, or a meaning. The kinds of protocols are ours. And it is a simulation of the RTL, not a chip.
 
 <!-- results: written by round.py -->
+
+## 5. Results
+
+**471 of 500 pairs pass. 0 fail. 29 are refused.**
+
+Randomness of round 35173492: `ddc4965ff39424557764955ec3b3be0215761e65ffcce50c01d8eab71e364060`. Commit `1da2e5e`, [run 52015758198](https://github.com/vignesh-nagarajan-vn/Chameleon-ASIC/actions/runs/52015758198). All rows: [results.json](results.json).
+
+- **Refused:** 28 for speed, 1 for memory.
+- **Frames:** 2,423 heard, 4,472 spoken.
+- **Memory:** 259 to 1020 of 1,024 words for the three programs and their tables, half of them below 581.
+- **Speeds:** the slowest line that passes has 10,034 chips a second, the fastest 3,979,904. The largest step between the two sides of a pair is a factor of 294.
+- **Control:** a program for a changed data sheet was noticed 95 times of 95.
+
+## 6. After the Run
+
+- **Order of events.** GitHub received the push of `1da2e5e` at 22:07:30 UTC on 2026-12-26. Eight seconds later two relays of the beacon answered the first job of [the run](https://github.com/vignesh-nagarajan-vn/Chameleon-ASIC/actions/runs/52015758198) that they did not have round 35173492. It came at 22:24. Its signature fits the public key of the beacon, by the check in [docs/draw/verify.py](../draw/verify.py).
+- **The control** ran on 100 pairs. Five had no detail that could be changed or were refused, so 95 count.
+- **Ten real translations** passed in the same run, read by sigrok.
+- **In a browser.** The website has the translator in JavaScript ([let two protocols talk](https://vigneshnagarajan.me/Chameleon-ASIC/#translate)). [test_translate.py](../../playground/test_translate.py) compares 300 of them with this one, word for word.

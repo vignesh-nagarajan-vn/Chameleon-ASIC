@@ -121,6 +121,10 @@ The programs come from [invent.mjs](invent.mjs) and the data sheets from [sheet.
 
 A frame of a slow line would take minutes here. So a line slower than 400,000 chips a second plays at that speed, and the page says so.
 
+## Let two protocols talk
+
+The same for two protocols, with the chip between them: engine 1 hears the first, engine 2 moves the bits, engine 0 says them in the second ([rules and results](../docs/translator/README.md)). [translate.mjs](translate.mjs) is a port of [translate.py](../tools/chameleon/protogen/translate.py). [test_translate.py](test_translate.py) compares 300 translators, word for word, and the chip in JavaScript runs those of the first 16 that fit.
+
 ## Write your own
 
 The visitor edits or writes a `.cham` program, presses **Run**, and the chip in

@@ -147,18 +147,18 @@ footer{padding:22px 0 40px;gap:6px}
 .screen i{font-style:normal;color:var(--muted)}
 #answer{font-size:40px;line-height:1.4;min-height:56px;color:var(--hit);font-weight:600}
 .screens small{margin:0}
-#line,#key,#exam,#invent,#try{margin-top:72px;scroll-margin-top:12px}
+#line,#key,#exam,#invent,#translate,#try{margin-top:72px;scroll-margin-top:12px}
 h2.big{font-size:clamp(26px,3.4vw,40px);font-weight:600;letter-spacing:-.03em;line-height:1.1}
-#line>p,#key>p,#exam>p,#invent>p,#try>p{max-width:700px;font-size:17px;margin-top:14px}
-#line .stagehead,#invent .stagehead{height:auto;min-height:56px;flex-wrap:wrap;gap:8px 16px;padding:10px 0}
-#line .stage,#invent .stage{margin-top:26px}
+#line>p,#key>p,#exam>p,#invent>p,#translate>p,#try>p{max-width:700px;font-size:17px;margin-top:14px}
+#line .stagehead,#invent .stagehead,#translate .stagehead{height:auto;min-height:56px;flex-wrap:wrap;gap:8px 16px;padding:10px 0}
+#line .stage,#invent .stage,#translate .stage{margin-top:26px}
 #line .edit input{width:min(100%,21ch)}
 .wires svg .letter{font-size:19px;fill:var(--ink)}
 .wires svg .letter.edited{font-size:25px;fill:var(--hit)}
 .wires svg .letter.space{fill:#aeb4bc}
 #got{font-size:30px;line-height:1.4;min-height:44px;color:var(--hit);font-weight:600}
 #line #typed{color:var(--ink);border-color:var(--ink);width:19ch}
-#line>.note,#key>.note,#exam>.note,#invent>.note,#try>.note{font-size:14px;max-width:none}
+#line>.note,#key>.note,#exam>.note,#invent>.note,#translate>.note,#try>.note{font-size:14px;max-width:none}
 @media(max-width:930px){
  .wrap{padding:0 20px}.bench{grid-template-columns:255px minmax(0,1fr);gap:14px}
  fieldset{padding:16px}.toolbar,.frames{padding:12px 14px;gap:9px}
@@ -197,16 +197,18 @@ h2.big{font-size:clamp(26px,3.4vw,40px);font-weight:600;letter-spacing:-.03em;li
 #examplay[hidden]{display:none}
 #exam .examline{font:14px/1.5 var(--mono);color:var(--ink);margin:0;padding:0 0 14px;max-width:none;min-height:56px}
 .wires .labels rect{fill:white}
-#invent .edit input{width:min(100%,24ch);color:var(--ink);border-color:var(--ink)}
-#invent #inventany{background:white;color:var(--ink)}
-#invent #inventany:hover{background:var(--faint);border-color:var(--ink)}
-#inventwire{height:104px;min-width:0;font-size:13px}
-#inventwire rect{fill:var(--faint)}
-#inventwire .odd rect{fill:#e9ebee}
-#inventwire .part-head rect{fill:none}
-#inventwire .part-payload text{fill:var(--ink);font-weight:600}
-#inventwire .part-crc rect,#inventwire .part-sum rect,#inventwire .part-xor rect{fill:var(--wash)}
-#inventwire .part-crc text,#inventwire .part-sum text,#inventwire .part-xor text{fill:var(--hit);font-weight:600}
+#invent .edit input,#translate .edit input{width:min(100%,24ch);color:var(--ink);border-color:var(--ink)}
+#inventany,#transany{background:white;color:var(--ink)}
+#inventany:hover,#transany:hover{background:var(--faint);border-color:var(--ink)}
+#translate .edit input{width:min(100%,18ch)}
+#translate .wirename{margin:12px 0 0;font-size:14px}
+svg.frame{height:104px;min-width:0;font-size:13px}
+svg.frame rect{fill:var(--faint)}
+svg.frame .odd rect{fill:#e9ebee}
+svg.frame .part-head rect{fill:none}
+svg.frame .part-payload text{fill:var(--ink);font-weight:600}
+svg.frame .part-crc rect,svg.frame .part-sum rect,svg.frame .part-xor rect{fill:var(--wash)}
+svg.frame .part-crc text,svg.frame .part-sum text,svg.frame .part-xor text{fill:var(--hit);font-weight:600}
 .facts{margin:0;font:13px/1.6 var(--mono);min-height:250px}
 .facts div{display:grid;grid-template-columns:116px minmax(0,1fr);gap:12px}
 .facts dt{color:var(--muted)}
