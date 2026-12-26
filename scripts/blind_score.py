@@ -3,6 +3,7 @@
     python scripts/blind_score.py --fetch   # read CI results, then write the table
     python scripts/blind_score.py           # write the table from saved results
     python scripts/blind_score.py --check   # fail if the table is stale
+    python scripts/blind_score.py --fetch --branch NAME   # its runs before main's
 
 This script was committed before the list was opened. It decides "passed";
 nobody types that word into the table. A protocol passes when all hold:
@@ -99,15 +100,17 @@ def cases(xml):
     return out
 
 
-def fetch():
-    """The newest CI result of every sealed-list module at both levels."""
+def fetch(branch='main'):
+    """The newest CI result of every sealed-list module at both levels. The
+    runs of `branch` come first, then those of main."""
     with open(chip_modules.MAKEFILE) as f:
         wanted = set(chip_modules.blind(f.read()))
     out = {'rtl': {}, 'gates': {}}
     for level, workflow, name in (('rtl', 'test.yaml', 'test-results'),
                                   ('gates', 'blind.yaml', 'blind-gates')):
-        path = f'repos/{evidence.REPO}/actions/workflows/{workflow}/runs?status=completed&branch=main&per_page=50'
-        for run in json.loads(evidence.gh(path))['workflow_runs']:
+        path = f'repos/{evidence.REPO}/actions/workflows/{workflow}/runs?status=completed&per_page=50&branch='
+        for run in [r for b in dict.fromkeys((branch, 'main'))
+                    for r in json.loads(evidence.gh(path + b))['workflow_runs']]:
             if wanted <= set(out[level]):
                 break
             # A failed run counts too: it holds the failure of its module.
@@ -201,9 +204,10 @@ def main():
     ap = argparse.ArgumentParser()
     ap.add_argument('--fetch', action='store_true')
     ap.add_argument('--check', action='store_true')
+    ap.add_argument('--branch', default='main')
     args = ap.parse_args()
     if args.fetch:
-        fetch()
+        fetch(args.branch)
     with open(PAGE, encoding='utf-8') as f:
         page = f.read()
     new = render(page)
