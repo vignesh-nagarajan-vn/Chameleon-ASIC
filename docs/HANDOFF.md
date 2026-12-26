@@ -53,6 +53,7 @@ One sealed program was never compared with a document: `caliper`. No maker's doc
 The breakpoint demo with the USB keyboard (`demos/usb-break`) can fail on a busy machine, because the simulation falls behind Linux. Run it alone.
 
 - Update the counts in `README.md`, `docs/writeup.md` (summary, section on the sealed list, protocol table, section on limits), `CLAUDE.md` and `AGENTS.md` (the two mirror each other), `demos/video/SCRIPT.md` section 6 and PLAN section 16.
+- A changed program of the sealed list: `PYTHONPATH=tools python3 playground/record.py ID`. The website replays that recording and is not built with an old one.
 - `python3 scripts/evidence.py --fetch`, then `--check`.
 - `python3 scripts/figures/history.py` for the timeline and the picture of the sealed list. Run it after `blind_score.py`.
 - Rebuild the post on the owner's site. It is made from `docs/writeup.md` by `scripts/build_blog.py` in the owner's site repository, which has its own rules.
