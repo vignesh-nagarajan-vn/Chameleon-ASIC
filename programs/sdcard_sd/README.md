@@ -34,7 +34,7 @@ register. Then one status word:
 | Bits | Meaning |
 |---|---|
 | 0 | CRC7 and end bit correct. Always 0 for R3, which has no CRC |
-| 1 | No response within the 64 clocks the standard allows. This word comes alone |
+| 1 | No response within 64 clocks. This word comes alone |
 | 2 | No response expected |
 | 14:9 | Command index in the response (63 for R2 and R3) |
 | 15 | Transmission bit of the response, 0 from a card |
@@ -57,7 +57,13 @@ R1b are not handled. SCLK does not stop between commands. 7.5 MHz is the
 fastest clock an engine can make this way; the standard allows 25 MHz.
 CMD is push-pull at both rates.
 
-Source: general knowledge of the SD Physical Layer Simplified Specification. It
-was not opened in the session that wrote this. The sigrok decoder was read for
-its channels, its output and the order of responses it expects. The test also checks
-the published CMD0 and CMD8 frames (CRC bytes 0x95 and 0x87).
+Source: [SD Physical Layer Simplified Specification
+3.01](https://www.cs.utexas.edu/~simon/378/resources/Part_1_Physical_Layer_Simplified_Specification_Ver_3.01_Final_100518.pdf),
+sections 4.4 (8 clocks after a command or a response, 100 to 400 kHz during
+ACMD41), 4.5 (CRC7 and its three examples), 4.9 (responses R1, R2, R3, R6, R7)
+and 6.4.1 (74 clocks with CMD high). Opened and compared with the program and
+the tests on 2026-12-26. The program agrees with it. Section 4.12 with the bus
+timing is blank in the free edition, so the 2 to 64 clocks before a response are
+from the [SanDisk product
+manual](https://www.slideshare.net/juliodiazmens/prod-manualsd-cardv19), opened
+on 2026-12-24. The program was first written from general knowledge.

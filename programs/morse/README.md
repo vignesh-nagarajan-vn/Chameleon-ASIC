@@ -43,6 +43,10 @@ Limits: the receiver does not follow a changing speed. The host sets the unit.
 It has no glitch filter of its own; the crossbar has one of up to 8 clocks.
 Letters that arrive late from the host lengthen the space between letters.
 
-Source: Recommendation ITU-R M.1677-1, not opened in this session. The signal
-table and the lengths come from general knowledge and were compared with the
+Source: [ITU-R
+M.1677-1](https://www.itu.int/dms_pubrec/itu-r/rec/m/R-REC-M.1677-1-200910-I%21%21PDF-E.pdf)
+(10/2009), Annex 1, Part I, sections 1 to 3. Opened and compared with the
+program and the tests on 2026-12-26. A script compared the sender's table with
+section 1: every letter, figure and punctuation mark agrees. The lengths agree
+with section 2. The program was first written from general knowledge and the
 table in the sigrok decoder, which cites the standard.
