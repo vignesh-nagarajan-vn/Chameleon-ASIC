@@ -64,6 +64,8 @@ The rules of the draw want a scored run of the present version. These `.cham` fi
 | `xy2_100` | `xy2_100_rx.cham` |
 | `graycode` | `gray_out.cham` (comment) |
 
+Until they are scored, `scripts/draw_score.py --check` calls these eight unfinished. `docs/lane-matrix.md` needs `python scripts/lane_matrix.py`, because `spdif_rx` now also runs with a pattern of 4 bits.
+
 Their first tests pass on this computer, and so do the back-to-back tests of `maple_bus`, `lfast` and `ook` in `test/attack_pairs.py`.
 
 ## Repeat It
@@ -72,4 +74,4 @@ Their first tests pass on this computer, and so do the back-to-back tests of `ma
 python scripts/check_jobs.py --only 'test_cross_(stepper_motor|seven_segment|maple_bus|mcs48|parallel|miller|lfast|ook|signature|spdif|flexray|ieee488|ac97|xy2_100|z80|pwm|graycode|lpc)_chip'
 ```
 
-The 18 files take about 2000 seconds of one core, so 8 to 9 minutes more for a full check on 4 cores. That was measured beside other work, and it is less on an idle machine.
+The 18 files take about 960 seconds of one core, so 4 minutes more for a full check on 4 cores.
