@@ -1,13 +1,12 @@
 {
   "about": "The cut of the video: for each section of SCRIPT.md its shots in order, with planned seconds. 'from' starts a clip later; 'end' takes the last part of a clip; 'zoom' moves slowly into a still, to [x, y] in 0..1. scripts/video/assemble.py reads this.",
   "sections": [
-    [{"file": "problem.png", "seconds": 10}, {"file": "pause.png", "seconds": 8}, {"file": "code.webm", "seconds": 9, "from": 3}, {"file": "wire-to-code.png", "seconds": 11}],
-    [{"file": "chameleon-block.png", "seconds": 20}, {"file": "lane.png", "seconds": 13}],
-    [{"file": "monitor.webm", "seconds": 25}, {"file": "line.webm", "seconds": 11, "end": true}, {"file": "usb.png", "seconds": 6}],
+    [{"file": "problem.png", "seconds": 9}, {"file": "pause.png", "seconds": 6}, {"file": "code.webm", "seconds": 9, "from": 3}, {"file": "wire-to-code.png", "seconds": 8}],
     [{"file": "exam.webm", "seconds": 25}, {"file": "draw.png", "seconds": 13}],
-    [{"file": "h1.webm", "seconds": 11, "end": true}, {"file": "h4.webm", "seconds": 9, "end": true}, {"file": "h2.webm", "seconds": 11, "end": true}],
-    [{"file": "verification.png", "seconds": 20}, {"file": "page-ailog.webm", "seconds": 20, "end": true}],
-    [{"file": "die.png", "seconds": 20, "zoom": [0.0, 1.0]}],
-    [{"file": "stop.webm", "seconds": 10, "end": true}, {"file": "page-evidence.webm", "seconds": 10, "end": true}]
+    [{"file": "chameleon-block.png", "seconds": 11}, {"file": "die.png", "seconds": 9, "zoom": [0.0, 1.0]}],
+    [{"file": "monitor.webm", "seconds": 19}, {"file": "line.webm", "seconds": 9, "end": true}],
+    [{"file": "h1.webm", "seconds": 13, "end": true}, {"file": "h4.webm", "seconds": 13, "end": true}],
+    [{"file": "verification.png", "seconds": 19}, {"file": "page-ailog.webm", "seconds": 16, "end": true}],
+    [{"file": "stop.webm", "seconds": 9, "end": true}, {"file": "page-evidence.webm", "seconds": 9, "end": true}]
   ]
 }

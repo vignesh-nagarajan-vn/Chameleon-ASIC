@@ -3,7 +3,7 @@
     python scripts/video/assemble.py [--voice FOLDER] [--out FILE]
 
 Shots come from demos/video/out (render.sh), their order and lengths from
-demos/video/shots.json. The voice is one file per section, 1.wav to 8.wav (or
+demos/video/shots.json. The voice is one file per section, 1.wav to 7.wav (or
 .mp3, .m4a, .flac). A section lasts as long as its voice, and its shots are
 stretched or cut in proportion. A section without a voice file is silent, with
 the planned lengths. Captions come from the quoted lines of the script and go

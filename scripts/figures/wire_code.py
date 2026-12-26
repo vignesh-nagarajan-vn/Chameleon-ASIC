@@ -3,19 +3,21 @@ demos/wire-to-code.
 
     python scripts/figures/wire_code.py [demos/wire-to-code/build/session]
 
-With the folder of a recorded run, saves the clock edges before the stop and the
-two backtraces to wire_code.json first.
+With the folder of a recorded run, saves the edges of the last byte before the stop
+and the two backtraces to wire_code.json first.
 """
 import json
 import re
 import sys
+from html import escape
 from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).parent))
 from art import Figure, INK, BLUE, TEAL, AMBER  # noqa: E402
 
 DATA = Path(__file__).parent / "wire_code.json"
-SHOWN = 36_000                          # clocks before the stop
+SHOWN = 5_700                           # clocks before the stop: the wrong byte
+FIRMWARE = Path("demos/wire-to-code/fw")
 
 
 def extract(folder):
@@ -24,54 +26,71 @@ def extract(folder):
     # The longest rest of the bus is the stop: GDB had the byte
     end = max(range(1, len(rows)), key=lambda k: rows[k][0] - rows[k - 1][0]) - 1
     stop, start = rows[end][0], rows[end][0] - SHOWN
-    clocks = []
-    for bit in (0, 2):
-        level, edges = [v for c, v in rows if c <= start][-1] >> bit & 1, []
-        edges.append((0, level))
+    wires = []
+    for bit in (2, 3):                  # clock and data on the side of the EEPROM
+        level = [v for c, v in rows if c <= start][-1] >> bit & 1
+        edges = [(0, level)]
         for clock, v in rows:
             if start < clock <= stop and v >> bit & 1 != level:
                 level = v >> bit & 1
                 edges.append((clock - start, level))
-        clocks.append(edges)
+        wires.append(edges)
+    # The bits of the byte: the data line at the last eight rising clocks
+    rises = [k for k in range(1, end + 1) if rows[k][1] >> 2 & 1 and not rows[k - 1][1] >> 2 & 1][-8:]
+    bits = [(rows[k][0] - start, rows[k][1] >> 3 & 1) for k in rises]
     text = (folder / "gdb.txt").read_text(encoding="utf-8")
     stacks = []
     for block in re.findall(r"^\+backtrace\n((?:#.*\n)+)", text, re.M):
         stacks.append(re.findall(r"^#\d+ +(?:0x\w+ in )?(\w+) \(.*\) at (\S+)$", block, re.M))
-    past = re.search(r"in the past, byte (\d+) of (\d+)", text)
-    return dict(clocks=clocks, held=rows[end + 1][0] - stop, stacks=stacks, bytes=[int(n) for n in past.groups()])
+    entries = re.search(r"^\+print entries\n\$\d+ = (\d+)", text, re.M)
+    return dict(wires=wires, bits=bits, held=rows[end + 1][0] - stop, stacks=stacks, entries=int(entries[1]))
+
+
+def source(place):
+    """The line of C at "thermostat.c:30", as it is in the file."""
+    name, line = place.split(":")
+    return (FIRMWARE / name).read_text(encoding="utf-8").splitlines()[int(line) - 1].strip()
 
 
 def draw(data):
-    fig = Figure("From a byte on the wire to the line of C",
-                 "Recorded in demos/wire-to-code   ·   RTL in simulation   ·   one chip on the bus and on the "
-                 "debug port", 392)
-    left, middle, right = 176, 470, 776
-    fig.box(middle, 78, right - middle, 104, "#fbeee4")
-    for name, top, color, edges in (("Clock, program side", 92, BLUE, data["clocks"][0]),
-                                    ("Clock, EEPROM side", 144, TEAL, data["clocks"][1])):
-        fig.label(24, top + 16, name, color, 15, bold=True)
+    value = int("".join(str(bit) for _, bit in data["bits"]), 2)
+    fig = Figure(f"Which line of code wrote the {value}?",
+                 "Recorded in demos/wire-to-code   \u00b7   RTL in simulation", 452)
+    grey = "#46596d"
+
+    fig.label(24, 98, f"1   On the wire: the memory chip answers {value}. It should be 80.", INK, 17, bold=True)
+    left, middle, right = 84, 500, 776
+    fig.box(middle, 112, right - middle, 104, "#fbeee4")
+    scale = (middle - left) / SHOWN
+    for name, top, edges in (("Data", 136, data["wires"][1]), ("Clock", 182, data["wires"][0])):
+        fig.label(24, top + 17, name, TEAL, 15, bold=True)
         path = f"M{left} {top + 22 * (1 - edges[0][1])}"
         for clock, level in edges[1:]:
-            path += f"H{left + (middle - left) * clock / SHOWN:.1f}V{top + 22 * (1 - level)}"
-        fig.line(path + f"H{right}", INK, 1.2)
+            path += f"H{left + scale * clock:.1f}V{top + 22 * (1 - level)}"
+        fig.line(path + (f"H{right}" if name == "Clock" else f"H{middle}"), INK, 1.6)
+    for clock, bit in data["bits"]:
+        fig.label(left + scale * (clock + 100), 128, bit, AMBER, 15, "middle", True)
     centre = (middle + right) / 2
-    fig.label(centre, 102, f"The chip holds both clocks low for {data['held'] / 60e3:.0f} ms.", AMBER, 14, "middle", True)
-    fig.label(centre, 134, "Meanwhile it halts the processor over JTAG", AMBER, 14, "middle")
-    fig.label(centre, 154, "and reads its registers and its stack.", AMBER, 14, "middle")
+    fig.label(centre, 142, f"The chip holds the clock, for {data['held'] / 60e3:.0f} ms.", AMBER, 15, "middle", True)
+    fig.label(centre, 164, "Meanwhile it halts the processor.", AMBER, 15, "middle")
 
     now, past = data["stacks"]
-    at, last = data["bytes"]
-    for x, title, color, stack in ((412, f"Now, byte {last}: who reads the wrong limit?", BLUE, now),
-                                   (24, f"The past, byte {at}: who wrote it?", TEAL, past)):
-        fig.label(x, 222, title, color, 15, bold=True)
-        fig.box(x, 232, 364, 112, "#eef3f8")
-        for k, (function, place) in enumerate(stack[::-1][:4]):
-            mine = place.startswith("thermostat") and function != "main"
-            fig.label(x + 14 + 16 * k, 256 + 25 * k, function, AMBER if mine else INK, 15, bold=mine)
-            fig.label(x + 350, 256 + 25 * k, place, AMBER if mine else "#46596d", 15, "end", mine)
-    fig.line("M406 288H394M400 282L394 288L400 294", INK, 1.6)
-    fig.label(24, 372, "The program waits for the clock, so it cannot leave the call that moves the byte. "
-              "GDB gets to the past with reverse-continue.", "#46596d", 13)
+    for x, title, color, stack in ((24, "2   Now: who reads it?", BLUE, now),
+                                   (412, "3   Before: who wrote it?", TEAL, past)):
+        ours = next(k for k, (f, place) in enumerate(stack) if place.startswith("thermostat"))
+        function, place = stack[ours]
+        fig.label(x, 256, title, color, 17, bold=True)
+        fig.box(x, 268, 364, 122, "#eef3f8")
+        fig.label(x + 14, 294, f"{function}()", AMBER, 17, bold=True)
+        fig.label(x + 350, 294, place, AMBER, 15, "end", True)
+        fig.parts.append(f'<text x="{x + 14}" y="324" font-family="Consolas, Menlo, monospace" fill="{INK}" '
+                         f'font-size="11.6">{escape(source(place))}</text>')
+        fig.label(x + 14, 352, "called by main, and inside it", grey, 14)
+        fig.label(x + 14, 374, " \u203a ".join(f for f, _ in stack[ours - 1:1:-1]), grey, 14)
+    fig.line("M390 329H408M402 323L408 329L402 335", INK, 1.8)
+    fig.label(24, 418, "GDB goes back from 2 to 3 with reverse-continue.", grey, 14)
+    fig.label(412, 418, f"entries is {data['entries']}: the third entry in a log for two.", AMBER, 15, bold=True)
+    fig.label(24, 440, "The program waits for the clock, so it cannot leave the call that moves the byte.", grey, 14)
     fig.save("wire-to-code")
 
 
