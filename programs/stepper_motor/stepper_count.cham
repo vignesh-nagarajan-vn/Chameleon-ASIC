@@ -6,11 +6,12 @@
     set x, 0
 step:
     wait 1 edge 0
+    jmp pin 1, up              ; at once: DIR may change 200 ns after STEP
     st cycles, [time]
-    jmp pin 1, up
     sub x, 1
     jmp store
 up:
+    st cycles, [time]
     add x, 1
 store:
     st x, [position]

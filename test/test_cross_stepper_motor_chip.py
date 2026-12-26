@@ -100,7 +100,7 @@ async def step(b, up, high, low, setup=.22, hold=.21):
     return at
 
 
-@cocotb.test(expect_fail=True)      # FV-62
+@cocotb.test()
 async def cross_stepper_count_dir(dut):
     """The counter as a motor driver: DIR is valid for tC and tD only, STEP is
     1.05 us high or 1.05 us low, through 0 in both directions."""

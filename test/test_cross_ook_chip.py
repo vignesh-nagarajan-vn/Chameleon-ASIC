@@ -27,18 +27,17 @@ async def host_side(b, engine, got):
 
 
 def check(got, sent):
-    """The words of the comment block: 32 bits in each, the rest, the number. The
-    rest has one more bit at the end. It is a half bit of the end of the frame."""
+    """The words of the comment block: 32 bits in each, the rest with one 0 more, the
+    number."""
     found = list(got)
     for bits in sent:
-        bits = bits[1:]
+        number, bits = len(bits) - 1, bits[1:] + [0]
         full = len(bits) // 32
         wanted = [sum(x << n - 1 - i for i, x in enumerate(part)) for part in
                   [bits[32 * k:32 * k + 32] for k in range(full)] + [bits[32 * full:]] for n in [len(part)]]
         words, found = found[:full + 2], found[full + 2:]
         assert len(words) == full + 2, 'words are missing: %s' % words
-        words[full] >>= 1
-        assert words == wanted + [len(bits)], ([hex(w) for w in words], [hex(w) for w in wanted], len(bits))
+        assert words == wanted + [number], ([hex(w) for w in words], [hex(w) for w in wanted], number)
     assert not found, 'more words: %s' % [hex(w) for w in found]
 
 
@@ -79,7 +78,7 @@ async def cross_ook_send(dut):
             assert x == y and abs(t - shift - u) < .1, (bits, t - shift, u)
 
 
-@cocotb.test(expect_fail=True)      # FV-68
+@cocotb.test()
 async def cross_ook_queued(dut):
     """Frames queued together, from the chip's sender to its receiver: they have
     to come out as that many frames."""
@@ -108,9 +107,9 @@ async def cross_ook_receive(dut):
     await receive(dut, r, frames(r))
 
 
-@cocotb.test(expect_fail=True)      # FV-69
+@cocotb.test()
 async def cross_ook_receive_32(dut):
-    """32 bits, so 31 after the first: one word with them, then the number."""
+    """32 bits, so 31 after the first: one full word, an empty one, then the number."""
     r = rng('receive 32')
     await receive(dut, r, [[1] + [r.randrange(2) for _ in range(31)], [1, 0, 1, 1]])
 

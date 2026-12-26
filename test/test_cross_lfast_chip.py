@@ -41,7 +41,7 @@ async def cross_lfast_send(dut):
     await send(dut, 1)
 
 
-@cocotb.test(expect_fail=True)      # FV-66
+@cocotb.test()
 async def cross_lfast_send_two(dut):
     """Two frames queued at once: "at least one bit 0" between them."""
     await send(dut, 2)
@@ -60,7 +60,7 @@ async def send(dut, queued):
     for k in range(0, len(sent), queued):
         first, words = 0, []
         for line in sent[k:k + queued]:
-            part = host.line_order_words(line)
+            part = host.line_order_words(line + [0])        # the README asks for a 0
             at = first
             first += len(part)
             words.append(len(part) - 1 | at << 8)
@@ -147,7 +147,7 @@ async def cross_lfast_receive(dut):
     await receive(dut, 10, [*SIZES, ZEROS, FAKE, 8, 288, 32], lambda n: BIT * [1, 1.001, .999][n // 2 % 3])
 
 
-@cocotb.test(expect_fail=True)      # FV-67
+@cocotb.test()
 async def cross_lfast_receive_close(dut):
     """The shortest space between two frames: one 0."""
     await receive(dut, 1, [32, 64, FAKE, 96, 8, 32, 128, 8])

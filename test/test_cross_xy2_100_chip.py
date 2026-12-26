@@ -78,7 +78,7 @@ async def cross_xy2_100_receive(dut):
     await receive(dut, False)
 
 
-@cocotb.test(expect_fail=True)      # FV-72
+@cocotb.test()
 async def cross_xy2_100_receive_cut(dut):
     """The scanner starts in the middle of a frame, and later a frame is cut. SYNC
     marks the end of a frame, so the next one is right."""

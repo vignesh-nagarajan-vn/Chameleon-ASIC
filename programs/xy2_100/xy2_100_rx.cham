@@ -10,11 +10,13 @@ find:
     wait 0 pin 0
     jmp pin 1, find
 .wrap_target
+again:
     set x, 15
 begin:
     wait 1 pin 0
     wait 0 pin 0
     in pins, 2
+    jmp !pin 1, again          ; SYNC too early: the frame was cut, start over
     jmp x--, begin
     st isr, [y + first]
 rest:

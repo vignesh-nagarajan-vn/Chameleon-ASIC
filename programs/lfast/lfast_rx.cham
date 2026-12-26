@@ -7,8 +7,8 @@
     lane sel 1
     lane mode 0b100000010      ; rx_en, sync
     set y, 0
-frame:
     lane rx arm
+frame:
     in lane, 8                 ; waits for a frame
     mov isr, ::isr             ; the first bit is the highest
     st isr, [header]
@@ -17,20 +17,34 @@ frame:
     ld x, [x + sizes]          ; bytes minus 1
 byte:
     mov isr, null
+    jmp !x, last
     in lane, 8
     mov isr, ::isr
     st isr, [y + ring]
     add y, 1
     and y, 127
     jmp x--, byte
+last:
+    in lane, 9                 ; the last byte and the sleep bit
+    lane rx arm                ; at once: the next frame may start with the next bit
+    mov osr, ::isr
+    out x, 1
+    st x, [sleep]
+    out isr, 8
+    st isr, [y + ring]
+    add y, 1
+    and y, 127
     mov isr, null
     ld x, [header]
     in x, 8
-    in lane, 1                 ; the sleep bit
+    ld x, [sleep]
+    in x, 1
     in null, 7
     in y, 16
     push block
     jmp frame
+sleep:
+    .word 0
 header:
     .word 0
 sizes:

@@ -40,7 +40,8 @@ def frames(b, start):
         (_, a, c), (t, a2, c2) = rows[k - 1], rows[k]
         if (a, c) == (a2, c2):
             continue
-        assert a == a2 or c == c2, 'both lines move at %.2f us' % t
+        # Only a fall says something. Both lines may rise at once
+        assert a == a2 or c == c2 or a2 and c2, 'both lines move at %.2f us' % t
         if a > a2 or c > c2:
             clock = 'A' if a > a2 else 'B'
             other = rows[k][2 if clock == 'A' else 1]
@@ -70,7 +71,7 @@ def on_wire(data):
     return [x for k in range(0, len(data), 4) for x in data[k:k + 4][::-1]] + [reduce(lambda x, y: x ^ y, data)]
 
 
-@cocotb.test(expect_fail=True)      # FV-64
+@cocotb.test()
 async def cross_maple_send(dut):
     """1 word, all ones, all zeros, random ones and 40 words."""
     b, r = await sender(dut), rng('send')
@@ -171,7 +172,7 @@ async def cross_maple_receive(dut):
                                  dict(phase=.6, sample=.05, hold=.5)])
 
 
-@cocotb.test(expect_fail=True)      # FV-65
+@cocotb.test()
 async def cross_maple_receive_long_start(dut):
     """Start pulses of 0.8 and 1 us. The document asks for about 0.5 us, "although
     both shorter and longer cycles seem common"."""

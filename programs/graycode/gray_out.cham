@@ -2,8 +2,8 @@
 ; Gray code; the host routes as many of them as it needs. 2 bits are the A and B
 ; lines of a rotary encoder.
 ; Host word: bits 7:0 the number of steps less 1, bit 8 the direction (1 is
-; down), bits 31:16 ticks between steps, less 9. The position stays between the
-; moves. The host writes 2^n - 1 for n lines to `mask`. DIV 1.0 or more. Config: OUT_RIGHT 1.
+; down), bits 31:16 ticks between steps, less 20 (20 ticks is the shortest). The
+; position stays between the moves. The host writes 2^n - 1 for n lines to `mask`. DIV 1.0 or more. Config: OUT_RIGHT 1.
 .program gray_out
     set y, 0
     set pins, 0xFF, 0

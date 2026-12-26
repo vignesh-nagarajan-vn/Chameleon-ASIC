@@ -67,7 +67,7 @@ async def cross_seven_segment_display(dut):
     assert max(on.values()) - min(on.values()) < 1200, on        # the same brightness
 
 
-@cocotb.test(expect_fail=True)      # FV-63
+@cocotb.test()
 async def cross_seven_segment_reader(dut):
     """The reader behind another display that blanks 15 us between its digits and
     has edges that come one after the other. The host gets the lines each time that
@@ -110,7 +110,7 @@ async def cross_seven_segment_reader(dut):
             sent.append(value)
         await show(0)
         await b.wait(15)
-    await b.wait(400)
+    await b.wait(3000)                      # the host needs up to 500 us for a word at this scale
     sent.append(0)                          # the display stays dark at the end
     got = [w & 0xFF for w in got]
     assert got == sent, " ".join("%02x" % x for x in got) + " for " + " ".join("%02x" % x for x in sent)

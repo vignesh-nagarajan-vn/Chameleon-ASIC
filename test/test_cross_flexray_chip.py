@@ -83,7 +83,7 @@ async def receiver(dut, pattern, bits):
     return b, prog.labels['ring']
 
 
-async def receive(dut, name, cases, pattern=0b000110, bits=6):
+async def receive(dut, name, cases, pattern=0b0110, bits=4):
     """`cases`: length of the start sequence, rate of the sender, high bits after
     the start sequence (2 is right, 3.2.6.3 allows 1 and 3)."""
     b, ring = await receiver(dut, pattern, bits)
@@ -120,7 +120,7 @@ async def cross_flexray_receive(dut):
     await receive(dut, 'receive', [(3, 1, 2), (15, 1, 2), (16, 1, 2), (8, 1.003, 2), (8, .997, 2), (5, 1, 2)])
 
 
-@cocotb.test(expect_fail=True)      # FV-71
+@cocotb.test()
 async def cross_flexray_receive_cut(dut):
     """Start sequences that the network has cut to 1 and 2 bits (3.2.2)."""
     await receive(dut, 'cut', [(2, 1, 2), (1, 1, 2), (4, 1, 2)])

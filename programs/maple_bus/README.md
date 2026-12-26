@@ -20,4 +20,5 @@ program lacked one pulse of SDCKB. It is fixed. Sega's own document is not publi
 
 Limits: the lines need pull-ups. The receiver needs data that stays 150 ns after the
 clock edge, which 2 Mbit/s gives. No occupancy or reset patterns. A frame of the
-receiver ends 3 us after its last edge.
+receiver ends 3 us after its last edge. The start pattern may be slower: SDCKA can rest
+for 10 us in it.

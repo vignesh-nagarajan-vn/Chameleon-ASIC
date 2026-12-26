@@ -10,7 +10,9 @@ rate of 44.1 kHz (5.6448 million half cells per second).
 
 A half cell is 177 ns, less than 3 engine ticks, so a lane keeps the clock. The host
 makes the half cells (biphase mark and preambles) and turns them back into bits. The
-receiver finds a block by its preamble B with the lane's sync matcher.
+receiver finds a block by its preamble B with the lane's sync matcher. If none comes within a block
+(4.4 ms), the two wires are swapped. The host sets the inverted pattern, 0x17, and inverts
+the half cells.
 
 Source: [EBU Tech 3250](https://tech.ebu.ch/docs/tech/tech3250.pdf), 2.2 to 2.4. Opened
 and compared on 2026-12-25. Could not be opened: IEC 60958-1 (not free). Preambles,

@@ -70,15 +70,20 @@ async def stream(b, r, rate, jitter, invert, sent, done):
                     n += 1
 
 
-async def run(dut, name, rate, jitter=0.0, invert=0, off=1.0, pattern=0xE8):
-    b, ring = await receiver(dut, rate, pattern)
+async def run(dut, name, rate, jitter=0.0, invert=0, off=1.0):
+    b, ring = await receiver(dut, rate)
     r, sent, done = rng(name), [], []
     length = 31                                 # words of 32 half cells: 15 and a half sub-frames
     line = cocotb.start_soon(stream(b, r, rate * off, jitter, invert, sent, done))
     await b.wait(30)                            # the first request comes in the middle of a block
-    for _ in range(2):
+    for turn in range(2):
         asked = b.us()
         await b.put(1, [length - 1])
+        if invert and turn == 0:                 # what the README says: no block, so try the other pattern
+            await b.wait(500)                   # two blocks of this stream
+            assert not await b.rx_level(1)
+            await b.spi.write(host.LANE + 0x80 + host.L_SYNC, [host.lane_sync(0x17, 8)])
+            asked = b.us()
         await b.get(1, 1, 1200)
         cells = [w >> k & 1 for w in await b.spi.read(ring, length) for k in range(32)]
         got = values([int(c) ^ invert for c in PREAMBLES['Z']] + cells)
@@ -104,7 +109,7 @@ async def cross_spdif_48k(dut):
     await run(dut, '48k', 48000, off=1.001, jitter=.1)
 
 
-@cocotb.test(expect_fail=True)      # FV-70
+@cocotb.test()
 async def cross_spdif_polarity(dut):
-    """The two wires are swapped, with the settings of the README."""
+    """The two wires are swapped. The host finds no block, and does what the README says."""
     await run(dut, 'polarity', 44100, invert=1)

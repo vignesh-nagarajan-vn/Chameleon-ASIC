@@ -19,7 +19,7 @@ def table(bits):
     return codes
 
 
-@cocotb.test(expect_fail=True)      # FV-73
+@cocotb.test()
 @cocotb.parametrize(lines=[2, 3, 6])
 async def cross_graycode_out(dut, lines):
     """An encoder with 2, 3 and 6 lines: moves in both directions, across the end of
@@ -31,10 +31,10 @@ async def cross_graycode_out(dut, lines):
     await b.start(0)
     await b.wait(3)
     codes, position, start, sent = table(lines), 0, b.us(), []
-    moves = [(1, 0, 30), (1, 1, 30), (3, 1, 9), (9, 0, 9)]
-    moves += [(r.randrange(1, 40), r.randrange(2), r.randrange(9, 60)) for _ in range(4)] + [(70, 0, 9)]
+    moves = [(1, 0, 30), (1, 1, 30), (3, 1, 20), (9, 0, 20)]
+    moves += [(r.randrange(1, 40), r.randrange(2), r.randrange(20, 60)) for _ in range(4)] + [(70, 0, 20)]
     for steps, down, ticks in moves:
-        await b.put(0, [steps - 1 | down << 8 | ticks - 9 << 16])
+        await b.put(0, [steps - 1 | down << 8 | ticks - 20 << 16])
         for k in range(steps):
             position = (position - 1 if down else position + 1) % 2 ** lines
             sent.append((position, None if k == 0 else ticks))

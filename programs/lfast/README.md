@@ -11,6 +11,10 @@ All words are new. Frames of any payload size come from memory, because a 32-bit
 lasts 6.4 us and the host needs about 12 us to write one. The lane of the receiver
 finds the 16-bit sync pattern and the bit clock.
 
+The standard asks for at least one 0 between two frames. For a sender the host puts it
+into the words: if the last word is full, one word of zeros comes after it. The receiver
+needs no more than that one 0.
+
 Source: [Infineon TC3xx user's manual, part
 2](https://www.infineon.com/assets/row/public/documents/10/44/infineon-aurix-tc3xx-part2-usermanual-en.pdf),
 35.7 (HSCT), tables 316 to 318. Opened and compared on 2026-12-25. The program and the

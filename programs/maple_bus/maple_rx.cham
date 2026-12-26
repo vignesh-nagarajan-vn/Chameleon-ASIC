@@ -5,20 +5,24 @@
 ; Engine input 0 is the clock line, engine input 1 the data line.
 ; Words go to the ring `ring` (64 words), a frame starts at a new word. After
 ; 3 us without an edge the host gets (next word << 5 | free bits - 1 of the
-; last word), and the last word has one extra bit at the end. The start pattern gives 1 bit in the first engine and 4 in the
-; second, the end pattern 2 more in the first and 1 in the second. The host
-; takes them off.
+; last word), and the last word has one extra bit at the end. The start pattern
+; gives 1 bit in the first engine and 5 in the second, the end pattern 2 more in
+; the first and 1 in the second. The host takes them off.
 ; Config: IN_BASE 1, IN_RIGHT 0.
 .program maple_rx
-    set x, 45
-    mov tmo, x
     set y, 0
 frame:
     and y, 63
     mov isr, null
+    set x, 150                 ; 10 us: SDCKA rests during the start pattern, and its
+    mov tmo, x                 ; pulses may be long
+    set x, 45                  ; 3 us for all other bits
     wait 0 edge 0
     in pins, 1
-    set x, 30
+    wait 0 edge 0 timeout
+    in pins, 1
+    mov tmo, x
+    set x, 29
 .wrap_target
 bit:
     wait 0 edge 0 timeout

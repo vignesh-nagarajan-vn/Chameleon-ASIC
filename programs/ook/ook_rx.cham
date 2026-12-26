@@ -4,6 +4,8 @@
 ; the sender. A half bit without the next middle edge ends the frame.
 ; RX words: the bits after the first one, earliest in the highest place, 32 in
 ; a word; then a word with the rest, and one with the number of bits.
+; The rest has one 0 more at its low end, a sample of the pause. So with 31 bits in
+; the rest, that word is full and an empty one comes after it.
 ; Config: IN_RIGHT 0, AUTOPUSH 1, PUSH_BITS 32.
 .program ook_rx
 .wrap_target
