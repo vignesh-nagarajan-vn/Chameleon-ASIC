@@ -76,6 +76,9 @@ def parse(line, half):
             else:
                 break                            # the fall that ends the packet
         assert bits[:64] == [0, 1] * 32, 'preamble'
+        if len(bits) % 5 == 0:                   # high for one bit after the frame
+            assert bits.pop() == 0
+            k -= 1
         rest = bits[64:]
         symbols = [sum(b << i for i, b in enumerate(rest[n:n + 5]))
                    for n in range(0, len(rest) - 4, 5)]
@@ -167,7 +170,7 @@ class Port:
             halves.append(level)
             level ^= bit
             halves.append(level)
-        halves.append(level ^ 1)
+        halves += [level ^ 1] * 2                # the edge that ends the last bit
         halves += [0, 0]
         for value in halves:
             self.partner = value
@@ -218,6 +221,7 @@ class Port:
                 assert p['extra'] == 0
                 release = self.chip_oe.index(0, p['start'] + 2)
                 assert not any(self.line[p['last']:release]), 'ends low'
+                assert p['last'] - p['end'] in (0, 2 * self.half), 'high for one bit'
                 assert release - p['last'] >= 1 * us, 'tHoldLowBMC'
                 assert release - p['end'] <= 23 * us, 'tEndDriveBMC'
         return packets
