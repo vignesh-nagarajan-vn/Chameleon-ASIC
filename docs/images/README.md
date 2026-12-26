@@ -44,7 +44,7 @@ F2 and F4 illustrate the accepted ISA v1.4 specification. The layout and traces 
 
 [Both sides of the edited read](breakpoint.svg) comes from the pins recorded in [demos/breakpoints](../../demos/breakpoints/README.md). [breakpoint.py](../../scripts/figures/breakpoint.py) decodes the bytes from the edges. `python scripts/figures/breakpoint.py demos/breakpoints/build/lines.txt` takes a new recording; without an argument it redraws from the committed `breakpoint.json`.
 
-[The held clock and the two call stacks](wire-to-code.svg) come from the session recorded in [demos/wire-to-code](../../demos/wire-to-code/README.md): the clocks from the pins, the stacks from GDB's own output. `python scripts/figures/wire_code.py demos/wire-to-code/build/session` takes a new recording; without an argument [wire_code.py](../../scripts/figures/wire_code.py) redraws from the committed `wire_code.json`.
+[The wrong byte and the two lines of C behind it](wire-to-code.svg) come from the session recorded in [demos/wire-to-code](../../demos/wire-to-code/README.md): the clock and data line from the pins, the stacks from GDB's own output. `python scripts/figures/wire_code.py demos/wire-to-code/build/session` takes a new recording; without an argument [wire_code.py](../../scripts/figures/wire_code.py) redraws from the committed `wire_code.json`.
 
 [One key before and after the chip](usb.svg) comes from the two cables recorded in [demos/usb-break](../../demos/usb-break/README.md). [usb.py](../../scripts/figures/usb.py) decodes the packets from the edges. `python scripts/figures/usb.py demos/usb-break/build/gdb/lines.txt` takes a new recording.
 

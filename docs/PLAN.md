@@ -948,7 +948,7 @@ What Claude Code cannot do: test real silicon or physical boards, make the judgm
 
 ## 16. Status
 
-**A headline about flexibility, 2026-12-25, late (D-55).** No change to `hw/` or `src/`. README, form and the GitHub description lead with the 37 protocols after the freeze. Still open: the write-up, the video script and the post on the owner's site. A second session works on `cloud/show` (an I2C driver from outside, the website's opening, a random test of the call stacks). A trial of the `gds` workflow runs on `4caedde` ([run 51891048090](https://github.com/vignesh-nagarajan-vn/Chameleon-ASIC/actions/runs/51891048090)).
+**A headline about flexibility, 2026-12-25, late (D-55).** No change to `hw/` or `src/`. README, form, write-up, video script (3:17) and the GitHub description lead with the 37 protocols after the freeze. The first picture shows the wrong byte and the line of C that wrote it. A second session works on `cloud/show` (an I2C driver from outside, the website's opening, a random test of the call stacks). A trial of the `gds` workflow runs on `4caedde` ([run 51891048090](https://github.com/vignesh-nagarajan-vn/Chameleon-ASIC/actions/runs/51891048090)).
 
 **The public draw, 2026-12-25 (D-54).** No change to `hw/` or `src/`. 75 more protocols, built and scored by a session in the cloud and reviewed before the merge: the beacon value read again from drand, the order derived again, the scores read again from GitHub, and no program older than the draw.
 

@@ -9,14 +9,14 @@
   <a href="LICENSE"><img src="https://img.shields.io/badge/license-Apache%202.0-1a5fb4.svg"></a>
 </p>
 
-Chameleon is a **protocol emulator**: load a small program, and its pins speak that protocol. UART, USB, CAN and Ethernet are programs. So is the debugger below.
+Chameleon is a **protocol emulator**: load a small program, and its pins speak that protocol. UART, USB, CAN and Ethernet are programs. So is the debugger below, written after the hardware was frozen.
 
 An alarm should go off at 80 degrees. The thermostat reads a limit of 21 from its memory chip instead. Which line of code wrote the 21?
 
 Chameleon sits on that wire and on the debug port of the processor. It pauses the bus with the wrong byte on it and halts the processor. GDB shows the code that is reading the byte, then goes back to the line that wrote it.
 
 <p align="center">
-  <img src="docs/images/wire-to-code.svg" width="800" alt="The chip holds the clock of both sides low. Below it are the two call stacks that GDB shows: now, update_alarm at thermostat.c line 37 reads the wrong limit; in the past, log_reading at line 30 wrote it.">
+  <img src="docs/images/wire-to-code.svg" width="800" alt="Three steps. On the wire, the memory chip answers 21 where 80 should be, and the chip holds the clock. Now, update_alarm at thermostat.c line 37 reads it. Before, log_reading at line 30 wrote it, as the third entry in a log for two.">
 </p>
 
 **[Pause a bus in your browser](https://vigneshnagarajan.me/Chameleon-ASIC/#stop)** · **[Write a protocol for the chip](https://vigneshnagarajan.me/Chameleon-ASIC/#try)** · **[Read the write-up](docs/writeup.md)** · **[Check the claims](docs/evidence.md)**
