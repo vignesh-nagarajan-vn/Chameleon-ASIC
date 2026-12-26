@@ -100,7 +100,7 @@ SETUPS = {
         logs=['demos/wire-to-code/build/*/*.log', 'demos/wire-to-code/build/*/*.txt'],
         parts=[('uio[1:0], uo[2:0], ui[3]', 'Hazard3, a RISC-V core with its own debug module, in a small '
                 'microcontroller of ours', OUTSIDE),
-               ('uio[1:0]', "Zephyr's I2C driver on that core, unchanged, in three of the seven scenes. The "
+               ('uio[1:0]', "Zephyr's I2C driver on that core, unchanged, in five of the nine scenes. The "
                 'program above it and the shim below it are ours', OUTSIDE),
                ('uio[3:2]', 'LM75 sensor and 24C02 EEPROM', OURS), SPI],
         judge='GDB, sigrok'),

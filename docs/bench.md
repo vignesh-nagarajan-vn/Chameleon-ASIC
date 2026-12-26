@@ -57,7 +57,7 @@ ours.
 | `ping` | `ui[0], uo[1:0]` | Ethernet cable to a Linux network device | ours |
 | `jtag` | `uo[2:0], ui[3]` | Hazard3, a RISC-V core with its own debug module | outside |
 | `code` | `uio[1:0], uo[2:0], ui[3]` | Hazard3, a RISC-V core with its own debug module, in a small microcontroller of ours | outside |
-| `code` | `uio[1:0]` | Zephyr's I2C driver on that core, unchanged, in three of the seven scenes. The program above it and the shim below it are ours | outside |
+| `code` | `uio[1:0]` | Zephyr's I2C driver on that core, unchanged, in five of the nine scenes. The program above it and the shim below it are ours | outside |
 | `code` | `uio[3:2]` | LM75 sensor and 24C02 EEPROM | ours |
 | `wires` | `uio[1:0]` | I2C controller | ours |
 | `wires` | `uio[3:2]` | LM75 sensor and 24C02 EEPROM | ours |

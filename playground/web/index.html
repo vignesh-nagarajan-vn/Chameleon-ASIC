@@ -3,10 +3,20 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Chameleon: set a breakpoint on a wire</title>
-<meta name="description" content="Set a breakpoint on a wire, and find the line of code behind the byte. A protocol emulator chip, recorded and live in simulation.">
+<title>Chameleon: a frozen chip that learned 37 protocols, and breakpoints on a wire</title>
+<meta name="description" content="I froze the chip. Then it learned 37 protocols I did not pick, and how to set a breakpoint on a wire. A protocol emulator chip, recorded and live in simulation.">
+<meta property="og:type" content="website">
+<meta property="og:url" content="https://vigneshnagarajan.me/Chameleon-ASIC/">
+<meta property="og:title" content="Which line of code wrote this byte?">
+<meta property="og:description" content="I froze the chip. Then it learned 37 protocols I did not pick, and how to set a breakpoint on a wire. A protocol emulator chip, recorded and live in simulation.">
+<meta property="og:image" content="https://vigneshnagarajan.me/Chameleon-ASIC/preview.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="A byte on an I2C bus, and the line of C that wrote it">
+<meta name="twitter:card" content="summary_large_image">
 <link rel="icon" href="logo.svg" type="image/svg+xml">
 <link rel="stylesheet" href="style.css">
+<script type="module" src="code.js"></script>
 <script type="module" src="hero.js"></script>
 <script type="module" src="serial.js"></script>
 <script type="module" src="exam.js"></script>
@@ -37,12 +47,22 @@
 <main class="wrap">
   <section class="hero">
     <a class="over" href="https://blog.janestreet.com/protocol-emulator-asic-competition/">An entry in Jane Street's protocol emulator ASIC competition</a>
-    <h1>Set a breakpoint on a wire, and find the line of code behind the byte</h1>
-    <p>An alarm should go off at 80 degrees. The thermostat reads a limit of 21 from its memory chip instead. Which line of code wrote the 21?</p>
-    <p>Chameleon sits on that wire and on the debug port of the processor. It pauses the bus with the wrong byte on it and halts the processor. GDB shows the code that is reading the byte, then goes back to the line that wrote it.</p>
-    <a href="images/wire-to-code.svg"><img class="record" src="images/wire-to-code.svg" width="800" height="392" alt="The chip holds the clock of both sides low. Below it are the two call stacks that GDB shows: now, update_alarm at thermostat.c line 37 reads the wrong limit; in the past, log_reading at line 30 wrote it"></a>
-    <p>It can do this because it is a protocol emulator: a chip that learns a protocol from a small program. A chip that speaks the protocol can stand in the middle of a conversation and pause it. It is laid out for fabrication but not made yet, so everything here is a simulation of its hardware description.</p>
-    <p class="note">Recorded from the pins of the chip's RTL and from GDB. The thermostat's program and its memory chip are mine, the processor core and GDB are not. <a href="https://github.com/vignesh-nagarajan-vn/Chameleon-ASIC/tree/main/demos/wire-to-code">How the demo works</a></p>
+    <h1>I froze the chip. Then it learned 37 protocols I did not pick, and how to set a breakpoint on a wire</h1>
+    <p>Chameleon is a protocol emulator: load a small program, and its pins speak that protocol. UART, USB, CAN and Ethernet are programs. So is the debugger below, written after the hardware was frozen.</p>
+    <p><b>An alarm should go off at 80 degrees. The thermostat reads a limit of 21 from its memory chip instead. Which line of code wrote the 21?</b></p>
+    <img id="codepicture" class="record" src="preview.png" width="1200" height="630" loading="lazy" hidden alt="On the bus, the fourth byte of a write is 21 and lands on the limit at 0x18. The line of C behind it is i2c_burst_write in save_reading, thermostat.c line 30">
+    <noscript><style>#codepicture{display:block!important}#code{display:none}</style></noscript>
+    <div id="code" class="stage">
+      <div class="stagehead"><span id="when" class="state">Loading the recording</span><button id="ask" type="button">Who wrote the 21?</button></div>
+      <div class="answer" role="status"><p id="says"></p><div id="theline" class="theline"></div></div>
+      <div id="bus" class="bus" role="group" aria-label="The bytes on the bus, in order. Choose one to see the line of C behind it"></div>
+      <div class="behind">
+        <div><h2>thermostat.c</h2><pre id="listing-c" tabindex="0" aria-label="The program"></pre></div>
+        <div><h2>Call stack <span>(gdb) <span id="gdbdid">backtrace</span></span></h2><ol id="stack"></ol><h2>Variables</h2><dl id="variables"></dl></div>
+      </div>
+    </div>
+    <p class="note"><span id="recorded">Recorded</span> from the pins of the chip's RTL, in simulation, and from GDB. The pauses between the bytes are cut. The I2C driver is Zephyr's, unchanged. GDB and the processor core are not mine either. The program with the bug, the shim under the driver and the model of the memory chip are mine. <a href="https://github.com/vignesh-nagarajan-vn/Chameleon-ASIC/tree/main/demos/wire-to-code#on-a-driver-we-did-not-write">How the demo works</a></p>
+    <p>Chameleon sits on that wire and on the debug port of the processor. It pauses the bus with the wrong byte on it and halts the processor. GDB shows the code that is reading the byte, then goes back to the line that wrote it. The chip is laid out for fabrication but not made yet, so everything here is a simulation of its hardware description.</p>
     <h2 class="big" id="stop">Pause a bus yourself</h2>
     <p>Linux asks a sensor for the temperature. GDB stops the bus in the middle of the answer, changes the byte and lets it go on. The bus can wait because I2C lets a slow device hold the clock low. Linux reports the new value and no error.</p>
     <div id="stage" class="stage">

@@ -5,6 +5,7 @@
 #   bash demos/wire-to-code/run.sh session    one: session, live, fixed or letgo
 #   bash demos/wire-to-code/run.sh zephyr     the same on Zephyr's I2C driver:
 #                                             zephyr, zephyr-fixed, zephyr-letgo
+#   bash demos/wire-to-code/run.sh export     every byte, for the website: export, export-fixed
 #   bash demos/wire-to-code/run.sh play       a GDB prompt of your own
 #   PROGRAM=zephyr bash demos/wire-to-code/run.sh play
 #
@@ -19,7 +20,7 @@ PORT="${PORT:-9930}"
 PYTHON="${PYTHON:-python3}"
 GDB="${GDB:-gdb-multiarch}"
 OPENOCD="${OPENOCD:-openocd}"
-SCENES="${*:-session live fixed letgo zephyr zephyr-fixed zephyr-letgo}"
+SCENES="${*:-session live fixed letgo zephyr zephyr-fixed zephyr-letgo export export-fixed}"
 
 for tool in verilator make git "$PYTHON" "$OPENOCD" "$GDB" "${CROSS:-riscv64-unknown-elf-}gcc"; do
   command -v "$tool" > /dev/null || { echo "run.sh: $tool is not installed" >&2; exit 2; }
@@ -43,11 +44,14 @@ scene() {   # NAME PORT
   local out="$B/$1" program=thermostat source="$HERE/fw" let_go="" arguments=(-batch -x "$HERE/$1.gdb")
   case "$1" in
     fixed) program=fixed ;;
-    zephyr-fixed) program=zephyr-fixed ;;
-    zephyr*) program=zephyr ;;
+    zephyr-fixed | export-fixed) program=zephyr-fixed ;;
+    zephyr* | export) program=zephyr ;;
     play) program=${PROGRAM:-thermostat} arguments=(-ex load) ;;
   esac
-  case "$1" in *letgo) let_go=1 ;; esac
+  case "$1" in
+    *letgo) let_go=1 ;;
+    export*) arguments=(-batch -x "$HERE/export.gdb") ;;      # for the website, export.py
+  esac
   case "$program" in zephyr*) source="$B/zephyr-src:$HERE/zephyr" ;; esac
   LET_GO=$let_go "$PYTHON" "$HERE/bench.py" "$B/obj/Vw2c_top" "$out/lines.txt" "$2" $(($2 + 1)) $(($2 + 2)) \
     > "$out/bench.log" 2>&1 &
@@ -78,7 +82,8 @@ if [ "$SCENES" = play ]; then
   scene play "$PORT"
   exit
 fi
-for name in $SCENES; do
+for name in $SCENES; do         # one for each core: a slow halt moves the controls
+  while [ "$(jobs -rp | wc -l)" -ge "${JOBS:-$(nproc)}" ]; do wait -n || true; done
   (scene "$name" $port) & jobs+=($!)
   port=$((port + 3))
 done

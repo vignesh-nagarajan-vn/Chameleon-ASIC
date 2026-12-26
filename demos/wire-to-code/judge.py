@@ -14,6 +14,9 @@ spec = importlib.util.spec_from_file_location(
     'bus_judge', os.path.join(HERE, '..', 'breakpoints', 'judge.py'))
 bus_judge = importlib.util.module_from_spec(spec)
 spec.loader.exec_module(bus_judge)
+sys.path.insert(0, HERE)
+import export  # noqa: E402
+
 data_bytes, verdict, oracle = bus_judge.data_bytes, bus_judge.verdict, bus_judge.oracle
 
 EEPROM, LIMIT = 0x50, 0x20
@@ -168,11 +171,36 @@ def zephyr_fixed(gdb, controller, device, changes):
 
 def zephyr_letgo(gdb, controller, device, changes):
     frames = stacks(gdb)
+    # How far the program gets depends on the speed of the machine: the sleep after
+    # the write, or the next reading. Either way another byte or none
+    sent = re.search(r'i2c_write_byte \(.*byte=(\d+)', gdb)
     return {
-        'GDB stopped for the byte': "New value = 21 '" in gdb and len(frames) == 1,
-        'but the program had left the driver, and %s is not in the call stack' % Z_SAVE:
-        frames and frames[0][-1][0] == 'main' and not in_driver(frames[0])
-        and ('save_reading', Z_SAVE) not in frames[0],
+        'GDB stopped for the byte': "New value = 21 '" in gdb and len(frames) == 1
+        and frames[0][-1][0] == 'main',
+        'but the program had moved on: the call that sends 21 is not in the call stack':
+        not (sent and sent[1] == '21'),
+    }
+
+
+# The recording for the website ----------------------------------------------
+LINES = [('main', 'i2c_reg_write_byte(bus, EEPROM, LIMIT, 80)'),
+         ('main', 'i2c_reg_read_byte(bus, SENSOR, TEMPERATURE'),
+         *[('save_reading', 'i2c_burst_write(bus, EEPROM, READING')] * 4,
+         ('update_alarm', 'i2c_reg_read_byte(bus, EEPROM, LIMIT')]
+
+
+def recording(folder, scene, back):
+    """GDB at every byte, against the lines above, and against the website."""
+    name = {v: k for k, v in export.RUNS.items()}[scene]
+    run = export.collect(os.path.join(folder, scene))       # stops if sigrok and GDB disagree
+    named = [next((f, '%s:%d' % (path, n)) for f, path, n, whose in at['stack'] if whose == 'program')
+             for at in run['places']]
+    difference = export.compare(folder, name)
+    return {
+        'GDB names the right line for each of the %d bytes' % len(named):
+        named == [(f, line(text, folder='zephyr')) for f, text in LINES],
+        'reverse-continue goes back to byte %d' % back: run['who'] == back,
+        'the website shows this%s' % (', but ' + difference if difference else ''): not difference,
     }
 
 
@@ -185,6 +213,10 @@ def main(folder, *scenes):
         changes = [tuple(map(int, row.split())) for row in text('lines.txt').splitlines()
                    if re.fullmatch(r'\d+ \d+', row)]
         print('\n%s' % scene)
+        if scene.startswith('export'):
+            checks = recording(folder, scene, 6 if scene == 'export' else 1)
+            failed |= verdict({name: bool(ok) for name, ok in checks.items()})
+            continue
         more = (changes,) if scene.startswith('zephyr') else ()
         checks = globals()[scene.replace('-', '_')](
             text('gdb.txt'), data_bytes(changes, 0), data_bytes(changes, 2), *more)

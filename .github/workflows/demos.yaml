@@ -34,6 +34,7 @@ on:
       - demos/serial-break/**
       - demos/usb-break/**
       - demos/wire-to-code/**
+      - playground/web/code.json
       - programs/i2c_break/**
       - programs/uart_break/**
       - programs/usb_break/**

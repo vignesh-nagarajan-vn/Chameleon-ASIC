@@ -109,11 +109,11 @@ New value = 80 'P'
 #5  0x00000048 in z_impl_i2c_transfer (dev=<optimized out>, msgs=msgs@entry=0x3f88, num_msgs=num_msgs@entry=2 '\002', addr=addr@entry=80) at include/zephyr/drivers/i2c.h:1020
 #6  0x0000009e in i2c_transfer (addr=80, num_msgs=2 '\002', msgs=0x3f88, dev=<optimized out>) at shim/zephyr/syscalls/i2c.h:11
 #7  i2c_burst_write (dev=<optimized out>, dev_addr=dev_addr@entry=80, start_addr=<optimized out>, start_addr@entry=29 '\035', buf=buf@entry=0x3fbc "\031\t)\025o", num_bytes=num_bytes@entry=4) at include/zephyr/drivers/i2c.h:1760
-#8  0x000000fa in save_reading (degrees=<optimized out>) at thermostat.c:31
-#9  0x0000019e in main () at thermostat.c:49
+#8  0x000000fa in save_reading (degrees=<optimized out>) at thermostat.c:30
+#9  0x0000019e in main () at thermostat.c:48
 
 (gdb) frame function save_reading
-31		i2c_burst_write(bus, EEPROM, READING, reading, sizeof(reading));
+30		i2c_burst_write(bus, EEPROM, READING, reading, sizeof(reading));
 (gdb) print/d reading
 $1 = {25, 9, 41, 21}
 ```
@@ -154,9 +154,10 @@ A write of 4 bytes at 0x1D looks as if it ends at 0x20. But a 24C02 stores pages
 | `letgo` | A control: the same halt, but the chip lets the byte go first. The call stack then shows a later transfer. So it is the held wire that makes the answer right |
 | `zephyr` | The second run above. Both call stacks have to go through Zephyr's functions and end at the right line of the program. sigrok has to find the same byte, and has to warn about the page |
 | `zephyr-fixed` | A control: the repaired program. Four readings, no stop, no warning from sigrok |
-| `zephyr-letgo` | A control: the chip lets the byte go first. By the halt the program has left the driver, and the stack shows the line after the write |
+| `zephyr-letgo` | A control: the chip lets the byte go first. By the halt the program has moved on. On an idle machine the stack shows the line after the write, on a busy one the next reading. The call that sends 21 is gone |
+| `export`, `export-fixed` | The recording behind the [website](https://vigneshnagarajan.me/Chameleon-ASIC/): GDB steps back to every byte of both programs. It has to name the right line for each, and the page has to show the same ([export.py](export.py)) |
 
-On 2026-12-25 all 16 checks of the first four scenes passed. On 2026-12-26 all 32 checks of the seven scenes passed, in 147 s side by side on 4 cores. A recorded byte held the bus for 42 ms of chip time, most of it for reading the registers and the stack over JTAG. A byte itself takes 0.1 ms. The four scenes took 96 s side by side on GitHub's machine ([run](https://github.com/vignesh-nagarajan-vn/Chameleon-ASIC/actions/runs/51826927619)) and 3 minutes on a laptop.
+On 2026-12-25 all 16 checks of the first four scenes passed. On 2026-12-26 all 38 checks of the nine scenes passed, in 167 s on 4 cores. A recorded byte held the bus for 42 ms of chip time, most of it for reading the registers and the stack over JTAG. A byte itself takes 0.1 ms. The four scenes took 96 s side by side on GitHub's machine ([run](https://github.com/vignesh-nagarajan-vn/Chameleon-ASIC/actions/runs/51826927619)) and 3 minutes on a laptop.
 
 ## Limits
 

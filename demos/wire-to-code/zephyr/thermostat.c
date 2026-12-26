@@ -25,8 +25,7 @@ unsigned int rounds;
 
 static void save_reading(uint8_t degrees)
 {
-	uint8_t day = 25, hour = 9, minute = 41 + rounds;
-	uint8_t reading[] = {day, hour, minute, degrees};
+	uint8_t reading[] = {25, 9, 41 + rounds, degrees};  /* day, hour, minute */
 
 	i2c_burst_write(bus, EEPROM, READING, reading, sizeof(reading));
 	k_msleep(5);            /* the EEPROM needs this long to store it */

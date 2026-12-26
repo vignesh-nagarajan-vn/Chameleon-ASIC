@@ -233,6 +233,64 @@ async function sealed(browser, name, options, some) {
   pass(`${name}: ${names.length} recorded protocols equal their recordings${some ? ', a line taken out does not' : ''}; the slowest ran ${times[0][0]} s (${times[0][1]}), the middle one ${times[times.length >> 1][0]} s`);
 }
 
+// The opening: every byte, the button, the keyboard, and a page without JavaScript.
+async function opening(browser, name, options) {
+  const p = await page(browser, options);
+  await p.waitForSelector('#bus button');
+  const source = (await p.textContent('#listing-c')).length, line = () => p.$eval('#theline i', i => Number(i.textContent));
+  assert.ok(source > 500);
+  // Who wrote the 21? One tap, and the answer is on the screen without scrolling.
+  const top = await p.$eval('#ask', b => b.getBoundingClientRect().bottom);
+  assert.ok(top < options.viewport.height, 'the button is below the first screen');
+  assert.equal(await p.textContent('#ask'), 'Who wrote the 21?');
+  assert.equal(await line(), 36);
+  await p.click('#ask');
+  assert.equal(await line(), 30);
+  assert.match(await p.textContent('#says'), /^save_reading\(\) did/);
+  assert.match(await p.textContent('#gdbdid'), /^reverse-continue$/);
+  if (options.viewport.width > 700) assert.ok(await p.$eval('#theline', d => d.getBoundingClientRect().bottom < innerHeight));
+  await p.fits();
+  await p.click('#ask');
+  assert.match(await p.textContent('#says'), /the memory answers 80/);
+  await p.click('#ask');
+  assert.equal(await p.textContent('#ask'), 'Who wrote the 21?');
+  // Every byte: the callout, the listing and the call stack name one line, and it is on view
+  for (const [k, want] of [44, 47, 30, 30, 30, 30, 36].entries()) {
+    await p.click(`#bus [data-n="${k + 1}"]`);
+    assert.equal(await line(), want, `byte ${k + 1}`);
+    assert.equal(await p.textContent('#listing-c .on i'), String(want));
+    assert.equal(await p.textContent('#stack .on a'), `thermostat.c:${want}`);
+    assert.equal(await p.$$eval('#bus [aria-pressed=true]', all => all.map(b => b.dataset.n).join()), String(k + 1));
+    await p.waitForFunction(() => {
+      const pane = document.getElementById('listing-c').getBoundingClientRect(), row = document.querySelector('#listing-c .on').getBoundingClientRect();
+      return row.top >= pane.top - 1 && row.bottom <= pane.bottom + 1;
+    }, null, {timeout: 5_000});
+  }
+  // Keyboard only
+  await p.focus('#ask');
+  await p.keyboard.press('Enter');
+  assert.equal(await line(), 30);
+  await p.keyboard.press('Tab');
+  assert.equal(await p.evaluate(() => document.activeElement.dataset.n), '1');
+  await p.keyboard.press('ArrowRight');
+  assert.equal(await line(), 47);
+  assert.equal(await p.evaluate(() => document.activeElement.dataset.n), '2');
+  for (let k = 0; k < 9; k++) await p.keyboard.press('ArrowRight');
+  assert.equal(await line(), 36);
+  await p.close2();
+  // Without JavaScript, and when the recording does not load
+  for (const kind of ['off', 'missing']) {
+    const context = await browser.newContext({...options, javaScriptEnabled: kind !== 'off'}), q = await context.newPage();
+    await q.route('**/code.json*', r => r.abort());
+    await q.goto(URL);
+    await q.locator('#codepicture').scrollIntoViewIfNeeded();
+    await q.waitForFunction(() => document.getElementById('codepicture').naturalWidth === 1200).catch(() => {});
+    assert.ok(await q.isVisible('#codepicture') && !await q.isVisible('#code'), `JavaScript ${kind}: no picture`);
+    await context.close();
+  }
+  pass(`${name}: the opening names the right line for 7 bytes, by tap and by keyboard, and shows a picture without JavaScript`);
+}
+
 // The sections that were there before.
 async function others(browser, name, options) {
   const p = await page(browser, options);
@@ -261,7 +319,9 @@ async function others(browser, name, options) {
 (async () => {
   const browser = await chromium.launch(), only = process.argv[3];
   const all = {
-    load: () => load(browser), desk: () => everyStart(browser, 'desktop', DESK), phone: () => everyStart(browser, 'phone', PHONE),
+    load: () => load(browser), opening: () => opening(browser, 'desktop', DESK),
+    openingPhone: () => opening(browser, 'phone, reduced motion', {...PHONE, reducedMotion: 'reduce'}),
+    desk: () => everyStart(browser, 'desktop', DESK), phone: () => everyStart(browser, 'phone', PHONE),
     mistakes: () => mistakes(browser), links: () => links(browser), keyboard: () => keyboard(browser),
     sealed: () => sealed(browser, 'desktop', DESK),
     sealedPhone: () => sealed(browser, 'phone, reduced motion', {...PHONE, reducedMotion: 'reduce'}, ['tlc5620', 'tdm_audio', 'i2s']),

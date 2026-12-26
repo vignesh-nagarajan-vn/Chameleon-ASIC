@@ -17,12 +17,13 @@ chip() { python3 playground/test_chip.py playground/.build/replay; }
 trace() { python3 playground/test_trace.py; }
 examples() { python3 playground/test_examples.py; }
 hero() { node playground/test_hero.mjs; }
+opening() { node playground/test_code.mjs; }
 assembler() { python3 playground/test_asm.py; }
 editor() { python3 playground/test_try.py; }
 replays() { python3 playground/test_replays.py; }
 exam() { python3 playground/asm_exam.py playground/dist/asm.mjs; }
 
-names=(fuzz chip trace examples hero assembler editor replays exam)
+names=(fuzz chip trace examples opening hero assembler editor replays exam)
 pids=()
 for name in "${names[@]}"; do
   bash -euo pipefail -c "$(declare -f "$name"); $name" > "playground/.build/test_$name.log" 2>&1 &

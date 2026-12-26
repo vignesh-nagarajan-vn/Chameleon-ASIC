@@ -1,6 +1,6 @@
 # Chameleon in the browser
 
-The page opens with one recorded transfer of [demos/breakpoints](../demos/breakpoints/README.md). [hero.js](web/hero.js) decodes and draws it from `scripts/figures/breakpoint.json`, the levels of the chip's pins in that run. It is a recording. **Stop it yourself** then runs the same read live on the chip in the page. [Write your own](#write-your-own) runs a program that the visitor writes, and four more examples follow below.
+The page opens with one question: a memory chip answers 21 where 80 should be, so [which line of C wrote the 21](#which-line-wrote-this-byte)? Below that is one recorded transfer of [demos/breakpoints](../demos/breakpoints/README.md). [hero.js](web/hero.js) decodes and draws it from `scripts/figures/breakpoint.json`, the levels of the chip's pins in that run. It is a recording. **Stop it yourself** then runs the same read live on the chip in the page. [Write your own](#write-your-own) runs a program that the visitor writes, and four more examples follow below.
 
 The page runs the v1.4 chip from `main` (`ID` reads `0x43480002`). The four examples:
 
@@ -53,6 +53,22 @@ their first start bit.
 5 MHz, 384 clocks per word. A first run takes about a second, and later
 ones a few tenths, because the browser compiles the chip's code while it
 runs. The live breakpoint has reached 300,000 clocks per second in Node.
+
+## Which line wrote this byte
+
+The visitor chooses a byte on the bus. The page shows the line of C behind it, the call stack and the variables of that moment. The button goes from the wrong byte back to the write that caused it, and then to a run of the repaired program.
+
+All of it is a recorded run of [demos/wire-to-code](../demos/wire-to-code/README.md) on Zephyr's I2C driver. [code.json](web/code.json) has every level on the wires, the bytes that sigrok read from them, and what GDB answered at each byte. [export.py](../demos/wire-to-code/export.py) writes it, and nothing in it is typed by hand. The page cuts the pauses between the bytes, and says so. It writes its sentences from the recorded numbers.
+
+```sh
+bash demos/wire-to-code/run.sh export export-fixed          # records again, and compares with the page
+python3 demos/wire-to-code/export.py demos/wire-to-code/build --write
+node playground/preview.cjs                                 # the picture for links, needs playwright
+```
+
+The first command is part of the `demos` workflow. It fails if GDB names another line, call or variable than the page. Clock counts and the place inside the wait loop differ from run to run and are not compared.
+
+[code.js](web/code.js) makes the text of the page without a browser, so [test_code.mjs](test_code.mjs) can check it for every byte. [preview.png](web/preview.png) is drawn from the same recording by the same code. It is what a shared link shows, and what the page shows without JavaScript.
 
 ## 37 protocols I did not pick
 
@@ -142,8 +158,8 @@ host. A pin that nobody drives reads as the chosen pull.
 
 The first page load does not include the editor. [try.js](web/try.js) fetches it
 when the visitor scrolls near it, or at once for a link that carries a program.
-In Chromium with an empty cache and gzip, the first load is 146 KB in 29 requests.
-It was 145 KB in 28 before. The editor is another 32 KB, and a recorded protocol
+In Chromium with an empty cache and gzip, the first load is 155 KB in 31 requests.
+It was 149 KB in 30 before the page opened with the recorded program. The editor is another 32 KB, and a recorded protocol
 about 20 KB without it.
 
 ## Stop it yourself
@@ -239,6 +255,7 @@ on four cores.
 | [test_examples.py](test_examples.py) | The examples on the page | Cyclesim, the golden model, sigrok |
 | [test_trace.py](test_trace.py) | The UART example's pin | The golden model |
 | [test_replays.py](test_replays.py) | The 37 recorded chip tests: every output and clock, the SPI words, and that a bent bit or a missing instruction is noticed | The recordings of the Verilog under Icarus |
+| [test_code.mjs](test_code.mjs) | The opening: for each of the 14 recorded bytes, the line of C in the recording and in the three places where the page shows it. The levels decode to the same bytes | The lines, read from the program by hand |
 | [test_hero.mjs](test_hero.mjs) | The recorded and the live breakpoint: the sensor's byte on one side, the new one on the other. The same for seven commands on the serial line | The bytes that were set |
 | [test_asm.py](test_asm.py) | The JavaScript assembler: words, settings and error messages | `asm.py` |
 | [test_try.py](test_try.py) | Programs of the editor through the page's own runner, every output and clock. The page's decoders and its explanations | Cyclesim, the golden model, sigrok, an independent receiver for Race |
