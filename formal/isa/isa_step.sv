@@ -108,7 +108,7 @@ module isa_step (
   output     [14:0] fx_l_arg,
   // Trace
   output reg        tr_tick, tr_issue, tr_retire,
-  output reg        eval,            // an instruction is evaluated in this slot
+  output reg        evald,           // an instruction is evaluated in this slot
   output     [31:0] ins              // the word it is evaluated from
 );
   localparam STOPPED = 3'd0, RUNNING = 3'd1, HALTED = 3'd2, ILLEGAL = 3'd3,
@@ -359,7 +359,7 @@ module isa_step (
     fx_l_send = 0; fx_l_take = 0; fx_l_n = n; fx_l_data = o_bits;
     fx_l_mode = 0; fx_l_crc_tx = 0; fx_l_crc_rx = 0; fx_l_preset = ins[2];
     fx_l_emit = 0; fx_l_line = 0; fx_l_arm = 0;
-    tr_tick = 0; tr_issue = 0; tr_retire = 0; eval = 0;
+    tr_tick = 0; tr_issue = 0; tr_retire = 0; evald = 0;
     fault = 0; stall = 0; halt = 0; fault_run = ILLEGAL;
     w_pins = pins; w_oes = oes; moved = 0;
 
@@ -382,7 +382,7 @@ module isa_step (
         n_prev = in;                          // R1: every tick
         if (left != 5'd0) n_left = left - 5'd1;
         else begin
-          eval = 1;
+          evald = 1;
           case (op)
             5'd0: ;                                             // NOP
             5'd1, 5'd2, 5'd3: begin                             // JMP CALL RET
@@ -410,7 +410,14 @@ module isa_step (
             5'd4: begin                                         // WAIT
               if (!w_ok) fault = 1;
               else begin
+`ifdef B05
+                // The chip clears T on every tick of a timed WAIT. That is
+                // the same, unless an ST put the WAIT over an instruction
+                // that was stalled: then R21 keeps T (B-05). Kept.
+                if (ins[17]) n_t = 0;
+`else
                 if (ins[17] && !stalled) n_t = 0;
+`endif
                 if (w_cond || w_expire) begin
                   if (w_expire) n_t = 1;
                   if (ins[15:12] == 4'd3 && ins[3]) begin
@@ -419,8 +426,8 @@ module isa_step (
                   end
                 end else begin
                   stall = 1;
-                  n_wt = w_t - 16'd1;
-                  n_wx = w_x - 16'd1;
+                  if (ins[17]) n_wt = w_t - 16'd1;
+                  if (ins[15:12] == 4'd5) n_wx = w_x - 16'd1;
                 end
               end
             end
@@ -544,12 +551,19 @@ module isa_step (
             default: fault = 1;                                 // reserved
           endcase
 
-          if (fault) n_run = fault_run;       // R4, R21: nothing else changes
+          tr_issue = !stalled;                // faults included (V-23)
+          if (fault) begin
+            n_run = fault_run;                // R4, R21: nothing else changes
+`ifdef B04
+            // The chip does not take the input sample on this tick, where R1
+            // says every tick (B-04 in docs/ai-log.md). Kept, and named here.
+            n_prev = prev;
+`endif
+          end
           else begin
             // R3: side-set on every evaluated tick, over the own write.
             n_pins = (w_pins & ~ss_mask) | (ss_val & ss_mask);
             n_oes = w_oes;
-            tr_issue = !stalled;
             if (stall) n_stalled = 1;
             else begin
               n_stalled = 0;

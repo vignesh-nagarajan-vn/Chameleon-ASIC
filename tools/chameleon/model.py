@@ -290,6 +290,8 @@ class Engine:
                 # Trace: HALT completes and retires; a STACK fault has no
                 # effect and does not retire (V-23).
                 tr['retire'] = 1 if self.status == HALTED else 0
+                if self.status == HALTED:
+                    self.stalled = False    # an ST may put it over a WAIT (V-55)
                 return
             if done:
                 tr['retire'] = 1

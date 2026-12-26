@@ -1,0 +1,87 @@
+# The engine block does what docs/isa.md says, for every instruction word and
+# from every state, with no limit on time. README.md explains the parts.
+# scripts/formal.sh and scripts/check.sh write build/engine_open.v first.
+[tasks]
+all known both
+base known both bmc
+step_none step known both bmc
+step_alu step known both bmc
+step_flow step known both bmc
+step_move step known both bmc
+step_out step known both bmc
+step_in step known both bmc
+step_wait step known both bmc
+step_evt step known both bmc
+step_mem step known both bmc
+step_lane step known both bmc
+step_illegal step known both bmc
+b04 step both bmc
+b05 step both bmc
+apart bmc
+cover known both
+core
+
+[options]
+bmc: mode bmc
+bmc: depth 2
+b04: expect fail
+b05: expect fail
+cover: mode cover
+cover: depth 16
+core: mode prove
+all: mode prove
+all: depth 1
+
+[engines]
+~core: smtbmc boolector
+core: abc pdr
+
+[script]
+all: verilog_defines -DALL
+base: verilog_defines -DBASE
+step: verilog_defines -DSTEP
+cover: verilog_defines -DCOVER
+step_none: verilog_defines -DCLASS=0
+step_alu: verilog_defines -DCLASS=1
+step_flow: verilog_defines -DCLASS=2
+step_move: verilog_defines -DCLASS=3
+step_out: verilog_defines -DCLASS=4
+step_in: verilog_defines -DCLASS=5
+step_wait: verilog_defines -DCLASS=6
+step_evt: verilog_defines -DCLASS=7
+step_mem: verilog_defines -DCLASS=8
+step_lane: verilog_defines -DCLASS=9
+step_illegal: verilog_defines -DCLASS=10
+# The two places where the frozen chip differs from the text. The tasks b04
+# and b05 leave one of them out and must fail.
+known: verilog_defines -DB04 -DB05
+b04: verilog_defines -DCLASS=10 -DB05
+b05: verilog_defines -DCLASS=6 -DB04
+both: read -formal engine_open.v
+both: read -formal -sv isa_step.sv isa_ref.sv isa_proof.sv
+both: prep -top isa_proof
+apart: read -formal -sv isa_step.sv isa_ref.sv isa_apart.sv
+apart: prep -top isa_apart
+~core: async2sync
+# formal/split shows that this core, in its shell, is src/chameleon.v.
+core: read -formal engine_block.v split_core.v
+core: read -formal -sv same_core.sv
+core: prep -flatten -top same_core
+core: async2sync
+core: setundef -init -zero
+core: techmap
+core: opt -nodffe -nosdff
+core: dffunmap
+core: abc -dff -g AND -script merge.abc
+core: opt_clean
+
+[files]
+../build/engine_open.v
+../build/engine_block.v
+../build/split_core.v
+../split/merge.abc
+isa_step.sv
+isa_ref.sv
+isa_proof.sv
+isa_apart.sv
+same_core.sv
