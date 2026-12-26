@@ -56,8 +56,10 @@ def tx_words(data):
 
 
 class Bench:
-    async def start(self, dut):
+    async def start(self, dut, delay=0):
+        """`delay` is the way through a transceiver and back, in us."""
         self.dut, self.other, self.samples = dut, 0, []
+        self.delay = [0] * round(delay * US)
         self.spi = spi = await reset(dut)
         self.frames, self.words, self.todo, self.results = [], [], [], []
         base = 0
@@ -79,7 +81,8 @@ class Bench:
             await ClockCycles(self.dut.clk, STEP, rising=False)
             v = int(self.dut.uo_out.value) & 1 | self.other
             self.samples.append(v)
-            self.spi._pin(0, v)
+            self.delay.append(v)
+            self.spi._pin(0, self.delay.pop(0))
 
     async def _host(self):
         """The only user of the SPI port: keeps both FIFOs of the transmitter
@@ -300,3 +303,24 @@ async def chip_j1850_negative(dut):
         pass
     else:
         raise AssertionError('the timing check missed the short symbol')
+
+
+@cocotb.test(skip=oracle is None)
+async def chip_j1850_transceiver_delay(dut):
+    """The input follows the bus 22 us late, as behind a transceiver. Table 3-4
+    of the S12BDLC manual has 9 to 24 us. The frames and their times do not
+    change. With 26 us the transmitter takes its own edge for another node's
+    and gives up: the limit in the README."""
+    data = [[0x68, 0x6A, 0xF1, 0x01, 0x00], [0xFF, 0x00]]
+    for delay, want in ((22, SENT), (26, LOST)):
+        b = await Bench().start(dut, delay)
+        for d in data:
+            b.send(d)
+        for _ in data:
+            assert await b.result() == want, delay
+        if want == SENT:
+            full = [with_crc(d) for d in data]
+            await b.received(2)
+            assert b.frames == [(f, GOOD) for f in full]
+            check_symbols(b.samples, full)
+        b.stop()

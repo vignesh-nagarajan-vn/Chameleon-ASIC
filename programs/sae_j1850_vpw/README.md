@@ -34,7 +34,8 @@ the decoder scaled together, in
 - arbitration lost on a passive and on an active symbol, against a node with a
   clock 2 % fast or slow, whose frame stays whole, then the frame sent again;
 - the receiver at both ends of the transmit range (49 to 79 us, 112 to 145 us,
-  SOF 182 to 218 us), a wrong CRC, a break, and a late host.
+  SOF 182 to 218 us), a wrong CRC, a break, and a late host;
+- the bus read back 22 us late, as behind a transceiver.
 
 The negative control cuts one symbol short and checks the changed bit, the CRC
 and the timing check. The nominal rate was not simulated.
@@ -44,8 +45,18 @@ CRC in the ALU between two edges.
 
 Limits: no in-frame response, sent or reported. On the golden model the
 receiver takes 20 to 90 us as short and 98 to 162 us as long; between 91 and
-97 us it may read either. The host must keep up with 768 us for each byte.
+97 us it may read either. The S12BDLC manual has 32 to 95 us and 96 to 163 us,
+each with 1 us of doubt. The host must keep up with 512 us for a byte such as
+0x55. The mean is 768 us. The way through the transceiver and back may take up to
+22 us. With 26 us the transmitter takes its own edge for another node's and
+reports a lost frame. When another node starts after 240 to 300 us of quiet, the
+transmitter waits for the next gap and does not join the arbitration, as the
+manual says it should.
 
-Source: general knowledge of SAE J1850 (symbol times, CRC, arbitration). The
-standard was not opened in this session. The sigrok decoder was read for its
-channels and output, and its receive windows agree with the limits used here.
+Source: SAE J1850 is not free and could not be opened. The [Motorola S12BDLC
+manual](https://www.cse.chalmers.se/~svenk/mikrodatorsystem/HC12/reference_manuals/S12BDLCV1.pdf),
+a controller for this bus, was: tables 3-4, 4-1 and 4-3 (transceiver delay,
+symbol times) and section 4.1.3 (symbols, arbitration, break). Opened and
+compared with the program and the tests on 2026-12-26. The symbol times of the
+transmitter are its nominal ones. The differences are in the limits above. The
+programs were first written from general knowledge.

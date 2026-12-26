@@ -51,8 +51,16 @@ Limits:
 - The right word must reach the FIFO within half a frame of the left one.
 - The target's data moves up to 13 clocks (217 ns) after SCK falls. That meets
   the 0.8 T output delay of the specification up to an SCK of 1.38 MHz.
+- The target samples SD and then WS after SCK rises. A sender whose data moves on
+  the falling edge gives them enough time. The specification also allows a sender
+  that works from the rising edge. Then WS and SD must hold for 200 ns after it,
+  or for 67 ns with a glitch filter of 8 clocks on both
+  (`chip_i2s_target_leading_edge`).
 - With slots longer than 32 bits the target keeps the last 32 bits, not the
   first.
 
-Source: the Philips I2S bus specification, not opened in this session. The framing
-and the timing limits (0.35 T, 0.8 T) are from general knowledge of it.
+Source: the Philips I2S bus specification. The framing and the timing limits
+(0.35 T, 0.8 T) are from general knowledge of it. A second reader compared this
+README with [NXP UM11732](https://www.nxp.com/docs/en/user-manual/UM11732.pdf) on
+2026-12-23. On 2026-12-26 that link was dead and no other copy could be opened,
+so the programs themselves were not compared with it.
