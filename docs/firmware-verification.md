@@ -327,6 +327,19 @@ The tests for FV-55 asked both endpoints equally often. That is why they passed.
 
 Three of the 16 passed every older test. They needed a bit that the sender forgot to stuff, a wrong PID on a long report, and a SETUP that comes while the device says NAK. `cross_usb_break_bad_reports` and `cross_usb_break_setup_at_nak` now catch them. The program was right in all three.
 
+## Ten Older Programs Against Their Documents
+
+On 2026-12-26 a session on another account opened a public document for ten programs whose READMEs said that none had been opened: `ax25`, `dali`, `i2s`, `mdio`, `modbus`, `morse`, `pocsag`, `sae_j1850_vpw`, `sdcard_sd` and `usb_power_delivery`. It read each program and its tests next to the document. For `i2s` no document could be opened. The links and sections are in the READMEs and in [standards.md](standards.md).
+
+| # | Program | What happened | Against | Test | State |
+|---|---|---|---|---|---|
+| FV-60 | `usb_pd` | When the edge that ends the last bit goes up, the line was high for half a bit, 1.67 us, and then low | USB PD R3.0 V1.1, 5.8.1: high for one more bit, 3.33 us, then low for 1 us or more | `cross_usb_pd_end_of_frame` | Fixed |
+| FV-61 | `pocsag_tx` | A page could follow directly on the last message word of the page before | ITU-R M.584-2, 1.2: at least one address or idle code word between a message and the address of the next one. 1.3.3 can be read as allowing it | `cross_pocsag_next_page_at_once` | Fixed: an idle code word comes first |
+
+FV-60 was in both test files too. Both partners ended their own packets with half a bit, and both receivers accepted it from the chip. They now ask for one bit.
+
+The frames that the `ax25` tests sent had both C bits 0, which marks a version before 2.0 (AX.25 2.2, 6.1.2). The host builds the addresses, so the program was not affected. The frames are now commands of version 2, and multimon-ng prints them as such. Two tests now measure limits that no README gave: how long I2S data must hold after the clock (`chip_i2s_target_leading_edge`), and how late the J1850 transceiver may be (`chip_j1850_transceiver_delay`).
+
 ## What This Does Not Show
 
 - Both sessions are the same kind of model. They can still read a standard the same wrong way. FV-05 nearly was such a case.
