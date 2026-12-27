@@ -290,8 +290,8 @@ int main() {
       next_hear = part(rng) * period_hear;
       next_listen = part(rng) * period_listen;
       next_send = part(rng) * period_send;
-      hold = 40 * chip_in;
       first_frame = 20 * chip_out;
+      hold = std::max(40 * chip_in, first_frame);  // in a pair, the chip answers on the slower line too
       send_begun = 0;
       sending = false;
       heard.clear();
