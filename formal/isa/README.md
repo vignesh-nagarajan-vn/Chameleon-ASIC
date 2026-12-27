@@ -14,7 +14,7 @@ cd formal/isa && sby -f isa.sby         # every task below
 
 [isa_step.sv](isa_step.sv) is one slot of one engine: the state before, the word, the inputs, and the state after. [isa_ref.sv](isa_ref.sv) puts four of them in the chip's timing, with the FIFOs, the flags, the memory port and the host port.
 
-**Written before reading the RTL.** The author worked only from `docs/isa.md` and `docs/architecture.md`, and pushed both files as commit `018726d` before opening `hw/src/` or `src/chameleon.v`. The same session then read the RTL to match up registers. What changed in the reference afterwards:
+**Written before reading the RTL.** The author worked only from `docs/isa.md` and `docs/architecture.md`, and pushed both files as commit `018726d` (on the branch `proof-engine`, which keeps the original dates) before opening `hw/src/` or `src/chameleon.v`. The same session then read the RTL to match up registers. What changed in the reference afterwards:
 
 | Change | Why |
 |---|---|

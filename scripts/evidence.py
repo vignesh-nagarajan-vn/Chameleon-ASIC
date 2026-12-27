@@ -506,6 +506,14 @@ def rows(ci):
         f'{prove} unbounded proofs, {bmc} bounded checks, {cover} covers, {planted} planted bugs found{note}', where,
         'The bounded checks say nothing past their depth (24 to 450 clocks). There is no '
         'proof of a whole protocol'))
+    runs = [int(n) for n in re.findall(r'^\| [\w-]+ \| \d+ \| (\d+) \|', read('demos/wrong-bytes/results.md'), re.M)]
+    judges.append((
+        'Eight sensor drivers of Zephyr, unchanged, with one wrong byte in each run',
+        f'{sum(runs):,} runs with the chip on the bus, {len(runs)} set-ups. Each byte that a sensor sends is changed. '
+        'Every run ends like the same run without the chip',
+        '[wrong-bytes](../demos/wrong-bytes/README.md), [every line of code](../demos/wrong-bytes/results.md)',
+        'The sensor models have one author, who had read the drivers. The drivers were picked for places '
+        'where a wrong byte can matter, so this says nothing about how common they are'))
     faults = find('formal/isa/faults.md', r'(\d+) of (\d+)')
     trust.append((
         'The engine on the chip does what the instruction set says',
@@ -528,7 +536,7 @@ def rows(ci):
     trust.append((
         'Two agents disagreed, in writing',
         f'{rulings} rulings on the spec; RTL bug B-02 was found by lockstep, B-01 by a '
-        'protocol test, B-03 by a proof', '[ai-log.md](ai-log.md)',
+        'protocol test, B-03 to B-05 by proofs', '[ai-log.md](ai-log.md)',
         'Both agents are the same kind of model and can share a blind spot. That is why '
         'the outside judges matter'))
     block = find('docs/mutation.md', r'\*\*Killed (\d+) of (\d+)')

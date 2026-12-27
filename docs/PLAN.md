@@ -950,6 +950,13 @@ What Claude Code cannot do: test real silicon or physical boards, make the judgm
 
 ## 16. Status
 
+**The engine proof, and wrong bytes for real drivers, 2026-12-26.** No change to `hw/` or `src/`.
+
+- **Every instruction, from every state:** `formal/isa` proves the RTL's engine block against `isa.md`, with no limit on time ([README](../formal/isa/README.md), [explainer 25](explainers/25-the-engine-proof.md)). The reference was pushed before the RTL was opened (`018726d` on the branch `proof-engine`, which stays as it is). 155 of 160 planted faults are rejected, and the other 5 change nothing that a program sees.
+- **Two harmless differences in the frozen chip, B-04 and B-05.** Both need a program word that is replaced under a waiting or faulted engine. Decision open: keep both, as B-03, and name them in `isa.md`.
+- **The gap under `i2c_break` is closed for the engine:** the C++ engine of the bus search is proved to agree with the same reference ([formal/isa/cpp](../formal/isa/cpp/README.md)). The bus around it stays a model. This proof needs KLEE and is run by hand, not in CI.
+- **Wrong bytes:** `demos/wrong-bytes` runs eight Zephyr sensor drivers, unchanged, with one byte of the sensor changed by the chip in each run ([table](../demos/wrong-bytes/README.md)). No one outside was contacted. Decision open: whether to report the two findings to Zephyr.
+
 **A translator, 2026-12-26 (D-57).** No change to `hw/` or `src/`. The chip hears one protocol and says its bits in another, without the host. Rules and code were pushed at 22:07 UTC (`1da2e5e`), the number appeared at 22:24 UTC.
 
 - **Result:** 471 of 500 random pairs pass at RTL, 0 fail, 29 are refused ([run 52015758198](https://github.com/vignesh-nagarajan-vn/Chameleon-ASIC/actions/runs/52015758198)). The control was noticed 95 times of 95. Ten translations between real protocols pass, read by sigrok.

@@ -68,7 +68,7 @@ was tried with 27 mistakes and finds them all.
 
 - *Who wrote the second description?* The same session that then made the
   proof, but before it opened the RTL. The commit is there to check
-  (`018726d`). It still has one author, who also read the project's
+  (`018726d` on the branch `proof-engine`). It still has one author, who also read the project's
   documentation. A misreading of the text by the same mind on both sides is
   possible. That is why the two differences are worth something: they show that
   it was not copied.
