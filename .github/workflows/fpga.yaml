@@ -8,6 +8,7 @@ on:
     branches: [main, night-build]
     paths:
       - fpga/**
+      - board/gates/**
       - src/chameleon.v
       - .github/workflows/fpga.yaml
 
@@ -40,6 +41,30 @@ jobs:
           mkdir -p fpga/build/share/ecp5
           cp -L "$(yosys-config --datdir)"/ecp5/*.v* fpga/build/share/ecp5/
           cp "$(yosys-config --datdir)/simcells.v" fpga/build/share/
+      - uses: actions/upload-artifact@v7
+        with:
+          name: netlist
+          path: |
+            fpga/build/netlist.v
+            fpga/build/top.json
+            fpga/build/top30.json
+            fpga/build/cells.txt
+            fpga/build/share
+          retention-days: 3
+
+  place:
+    needs: map
+    runs-on: ubuntu-24.04
+    timeout-minutes: 180
+    steps:
+      - uses: actions/checkout@v7
+      - run: |
+          curl -fsSL --retry 3 "$OSS_CAD" | tar xz -C "$HOME"
+          echo "$HOME/oss-cad-suite/bin" >> "$GITHUB_PATH"
+      - uses: actions/download-artifact@v7
+        with:
+          name: netlist
+          path: fpga/build
       - name: Ten seeds
         run: |
           seq 1 10 | xargs -P 4 -I{} fpga/build.sh place {}
@@ -55,13 +80,32 @@ jobs:
             fpga/build/chameleon.bit
             fpga/build/speed.json
             fpga/build/cells.txt
-      - uses: actions/upload-artifact@v7
+
+  # The mapped design in the place of the chip on the virtual board (board/gates/)
+  board:
+    needs: map
+    runs-on: ubuntu-24.04
+    timeout-minutes: 60
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-node@v7
+        with:
+          node-version: 26
+      - uses: actions/download-artifact@v7
         with:
           name: netlist
-          path: |
-            fpga/build/netlist.v
-            fpga/build/share
-          retention-days: 3
+          path: fpga/build
+      - name: bringup/README.md with the mapped design as the chip
+        run: |
+          set -o pipefail
+          sudo apt-get update -q && sudo apt-get install -y -q yosys
+          pip install -q mpremote==1.29.0
+          board/fetch.sh
+          mkdir -p board/build
+          g++ -O3 -o board/build/gates board/gates/sim.cpp
+          python3 board/gates/compile.py fpga/build/netlist.v board/build/fpga.gates
+          python3 board/check.py --quick --gates board/build/fpga.gates | tee result.txt
+          grep -E '^(ok|WRONG)' result.txt >> "$GITHUB_STEP_SUMMARY"
 
   tests:
     needs: map

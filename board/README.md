@@ -8,7 +8,7 @@ pip install mpremote
 python3 board/check.py                  # does what bringup/README.md says, then breaks the board
 ```
 
-The same board is a page of the website: [playground/board/](../playground/board/).
+The same board is a page of the website: [playground/board/](../playground/board/). With a netlist in the chip's place it is in [gates/](gates/README.md).
 
 ## Which board this is
 

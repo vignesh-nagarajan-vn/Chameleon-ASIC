@@ -171,7 +171,9 @@ function like(r){for(const i of fixed)if(s[i]!==r[i])return false;return true;}
 %s
 %s
 reset();
-function step(){clock();if(!s[%d]){reset();%s}return o;}
+// The other registers also stay in reset at the edge on which the reset ends. Hardcaml's own
+// simulator lets them go on that edge, one clock earlier than a flip-flop does.
+function step(){const held=!s[%d];clock();if(held||!s[%d]){reset();%s}return o;}
 function run(count,ui,uio,rst,changed){
 %s%s%s
 const same=ui===was[0]&&uio===was[1]&&rst===was[2];
@@ -231,6 +233,6 @@ return api;}
     (List.nth periods 0) (List.nth periods 1)
     widths
     (set_input "ena" 0 "1")
-    released outputs
+    released released outputs
     (set_input "ui_in" 0 "ui") (set_input "uio_in" 0 "uio") (set_input "rst_n" 0 "rst")
 ;;

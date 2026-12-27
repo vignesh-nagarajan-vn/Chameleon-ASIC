@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """The virtual board does what bringup/README.md says, word for word.
 
-    python3 board/check.py [--quick] [--jobs 4]
+    python3 board/check.py [--quick] [--jobs 4] [--gates CIRCUIT] [--keep flash.bin]
 
 1. The real mpremote copies the four files of step 1 to the board, through a serial port.
    After a soft reboot the board finds the chip.
@@ -9,12 +9,17 @@
    has to print a table of PASS and True, uart_loop two rows of PASS.
 3. The same with a broken pad, a broken pin or no project clock, one at a time. The rows
    that are named here have to fail, and only they. --quick leaves these out but one.
+
+--gates puts a netlist of the chip in the place of the RTL (gates/README.md). Step 4 and the
+strip are left out then: a lane or an engine is busy all the time, and gates are slow.
+--keep saves the flash of the board after step 1.
 Exit code 0 only if all of it is as expected.
 """
 import argparse
 import json
 import os
 import re
+import shutil
 import sys
 import tempfile
 import time
@@ -74,13 +79,13 @@ def table(text):
     return {name: verdict == 'PASS' for name, verdict in rows}
 
 
-def install(flash):
+def install(flash, more=()):
     """Step 1, with the real mpremote. The flash with the files is kept for the other runs."""
     with tempfile.TemporaryDirectory() as folder:
         shuttle = os.path.join(folder, 'virtual.json')
         with open(shuttle, 'w', encoding='utf-8') as f:
             json.dump(SHUTTLE, f)
-        port = Port('--save', flash)
+        port = Port('--save', flash, *more)
         try:
             port.wait('>>> $')
             commands = re.findall(r'^mpremote (fs cp .*)$', README, re.M)
@@ -106,14 +111,14 @@ def example(name):
         return head + '\n' + f.read()
 
 
-def step(flash, broken=None, code=None, header=()):
+def step(flash, broken=None, code=None, header=(), seconds=600):
     options = ['--flash', flash] + (['--stuck', broken] if broken else []) + list(header)
     with tempfile.TemporaryDirectory() as folder:
         report = os.path.join(folder, 'report.json')
         port = Port(*options, '--report', report)
         try:
-            port.wait('>>> $', 300)
-            text = port.enter(code or block(2), 600)
+            port.wait('>>> $', seconds)
+            text = port.enter(code or block(2), seconds)
         finally:
             port.close()
         with open(report, encoding='utf-8') as f:
@@ -125,7 +130,10 @@ def main():
     p = argparse.ArgumentParser()
     p.add_argument('--quick', action='store_true')
     p.add_argument('--jobs', type=int, default=os.cpu_count())
+    p.add_argument('--gates')
+    p.add_argument('--keep')
     a = p.parse_args()
+    gates = ['--gates', a.gates] if a.gates else []
     bad = 0
 
     def say(ok, text):
@@ -136,31 +144,39 @@ def main():
     with tempfile.TemporaryDirectory() as folder, ThreadPoolExecutor(a.jobs) as pool:
         flash = os.path.join(folder, 'flash.bin')
         start = time.time()
-        say(True, install(flash) + ' (%.0f s)' % (time.time() - start))
+        say(True, install(flash, gates) + ' (%.0f s)' % (time.time() - start))
+        if a.keep:
+            shutil.copy(flash, a.keep)
         broken = ['uio3=0'] if a.quick else list(BROKEN)
-        runs = [pool.submit(step, flash), pool.submit(step, flash, None, uart_code())]
-        runs += [pool.submit(step, flash, b) for b in broken]
-        devices = [pool.submit(step, flash, None, example('thermometer'), ['--header', 'thermometer', '--celsius=-7.25']),
-                   pool.submit(step, flash, None, example('thermometer')),
-                   pool.submit(step, flash, None, example('strip'), ['--header', 'strip'])]
+
+        def begin(broken=None, code=None, header=()):
+            return pool.submit(step, flash, broken, code, gates + list(header), 6000)
+        runs = [begin(), None if gates else begin(None, uart_code())]
+        runs += [begin(b) for b in broken]
+        devices = [begin(None, example('thermometer'), ['--header', 'thermometer', '--celsius=-7.25']),
+                   begin(None, example('thermometer')),
+                   None if gates else begin(None, example('strip'), ['--header', 'strip'])]
         text, times = runs[0].result()
         rows = table(text)
         print(text)
         say(rows == dict.fromkeys(ROWS, True) and text.rstrip().endswith('True') and not times['contention'],
             'step 2: %d of %d rows PASS. %.1f s of the board took %.1f s, %d million project clocks'
             % (sum(rows.values()), len(ROWS), times['simulated'], times['real'], times['project_clocks'] / 1e6))
-        text, times = runs[1].result()
-        print(text)
-        say(table(text) == {'UART engine': True, 'UART lane': True} and text.rstrip().endswith('True'), 'step 4: uart_loop')
+        if not gates:
+            text, times = runs[1].result()
+            print(text)
+            say(table(text) == {'UART engine': True, 'UART lane': True} and text.rstrip().endswith('True'),
+                'step 4: uart_loop')
         text, times = devices[0].result()
         say(text.count('-7.25 degrees') == 2 and times['header']['reads'] == 2 and not times['contention'],
             'header: the chip reads -7.25 degrees from a thermometer on I2C')
         text, _ = devices[1].result()
         say('degrees' not in text, 'header: without the thermometer there is no reading')
-        text, times = devices[2].result()
-        found = times['header']
-        say(found['lights'] == STRIP and found['frames'] > 100 and not found['odd'],
-            'header: %d frames for four WS2812B, %d pulses outside the data sheet' % (found['frames'], found['odd']))
+        if not gates:
+            text, times = devices[2].result()
+            found = times['header']
+            say(found['lights'] == STRIP and found['frames'] > 100 and not found['odd'],
+                'header: %d frames for four WS2812B, %d pulses outside the data sheet' % (found['frames'], found['odd']))
         for name, run in zip(broken, runs[2:]):
             text, _ = run.result()
             failed = {row for row, ok in table(text).items() if not ok}

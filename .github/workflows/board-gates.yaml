@@ -1,0 +1,115 @@
+name: virtual board, routed gates
+
+# The routed netlist of the frozen chip on the virtual board (board/gates/): the same as the
+# RTL after every clock, the self-test of bringup/ in MicroPython, and then 1,000 random
+# gates stuck, one at a time, to see how many the self-test notices.
+on:
+  workflow_dispatch:
+  push:
+    branches: [main, night-build]
+    paths:
+      - board/gates/**
+      - bringup/selftest/**
+      - .github/workflows/board-gates.yaml
+
+permissions:
+  contents: read
+  actions: read
+
+concurrency:
+  group: board-gates-${{ github.ref }}
+  cancel-in-progress: true
+
+defaults:
+  run:
+    shell: bash
+
+jobs:
+  netlist:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 60
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          fetch-depth: 0
+      - uses: actions/setup-node@v7
+        with:
+          node-version: 26
+      - uses: ocaml/setup-ocaml@v3
+        with:
+          ocaml-compiler: 5.3.0
+      - run: opam install -y dune.3.25.0 hardcaml.v0.17.1 core.v0.17.2 ppx_jane.v0.17.0 ppx_hardcaml.v0.17.1
+      - name: The netlist of the frozen commit
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          sudo apt-get update -q && sudo apt-get install -y -q yosys
+          bash scripts/frozen_netlist.sh
+          cat out/source.txt >> "$GITHUB_STEP_SUMMARY"
+          judge/fetch_pdk.sh pdk
+          board/fetch.sh
+          opam exec -- board/build.sh
+          g++ -O3 -o board/build/gates board/gates/sim.cpp
+          python3 board/gates/compile.py out/gate_level_netlist.v board/build/chip.gates pdk/sg13cmos5l_stdcell_typ_1p20V_25C.lib | tee -a "$GITHUB_STEP_SUMMARY"
+      - name: The same as the RTL, and two planted faults
+        run: |
+          set -o pipefail
+          node board/gates/test.mjs board/build/chip.gates 600 | tee -a "$GITHUB_STEP_SUMMARY"
+          node board/gates/test.mjs board/build/chip.gates 600 late
+          net=$(awk '$2 == 1' board/build/chip.gates.names | sed -n 5p | cut -d' ' -f1)
+          node board/gates/test.mjs board/build/chip.gates 600 stuck $net 0
+      - name: bringup/README.md with the routed gates as the chip
+        run: |
+          set -o pipefail
+          pip install -q mpremote==1.29.0
+          python3 board/check.py --quick --gates board/build/chip.gates --keep board/build/flash.bin | tee result.txt
+          grep -E '^(ok|WRONG)' result.txt >> "$GITHUB_STEP_SUMMARY"
+      - uses: actions/upload-artifact@v7
+        with:
+          name: board-build
+          path: board/build
+          retention-days: 3
+
+  faults:
+    needs: netlist
+    if: github.ref_name != 'main'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 340
+    strategy:
+      fail-fast: false
+      matrix:
+        part: [1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 16, 17, 18, 19, 20]
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-node@v7
+        with:
+          node-version: 26
+      - uses: actions/download-artifact@v7
+        with:
+          name: board-build
+          path: board/build
+      - run: |
+          chmod +x board/build/gates
+          python3 board/gates/faults.py board/build/chip.gates board/build/flash.bin --part ${{ matrix.part }}/20 --out part-${{ matrix.part }}.json
+      - uses: actions/upload-artifact@v7
+        with:
+          name: part-${{ matrix.part }}
+          path: part-*.json
+
+  together:
+    needs: faults
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/download-artifact@v7
+        with:
+          pattern: part-*
+          merge-multiple: true
+      - run: |
+          set -o pipefail
+          python3 board/gates/faults.py merge faults.json part-*.json | tee -a "$GITHUB_STEP_SUMMARY"
+          echo "BEGIN faults.json"; gzip -9n < faults.json | base64 -w 160; echo "END faults.json"
+      - uses: actions/upload-artifact@v7
+        with:
+          name: faults
+          path: faults.json

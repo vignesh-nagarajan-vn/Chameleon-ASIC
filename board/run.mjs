@@ -5,19 +5,22 @@
 //                      (more than one: separate with commas)
 //   --header NAME      thermometer or strip: a device of header.mjs
 //   --report FILE      times, clocks and pin conflicts as JSON, at the end
+//   --gates CIRCUIT    a netlist of the chip in place of the RTL, from gates/compile.py
+//   --net 1234=0       one net of that netlist that never moves
+//   --limit 200        end after so many seconds of the board
 //   --exact            compute every clock of the chip, also those in which nothing happens
 // Standard input and output are the USB serial port of the board. The end of the
 // input, or SIGTERM, ends the run.
 import fs from 'fs';
 import {parseArgs} from 'util';
 import {Board, SHUTTLE, SHUTTLE_JSON} from './board.mjs';
-import {createChip} from './build/chip.mjs';
+import {createGates} from './gates/gates.mjs';
 import {DEVICES} from './header.mjs';
 import * as rp2040js from './build/rp2040js.mjs';
 
 const {values: o} = parseArgs({options: {
   flash: {type: 'string'}, save: {type: 'string'}, stuck: {type: 'string'}, report: {type: 'string'},
-  exact: {type: 'boolean'}, header: {type: 'string'}, celsius: {type: 'string'}, seed: {type: 'string', default: '1'},
+  exact: {type: 'boolean'}, limit: {type: 'string', default: 'Infinity'}, gates: {type: 'string'}, net: {type: 'string'}, header: {type: 'string'}, celsius: {type: 'string'}, seed: {type: 'string', default: '1'},
 }});
 const file = name => fs.readFileSync(new URL('build/' + name, import.meta.url));
 let seed = +o.seed;
@@ -26,7 +29,7 @@ const board = new Board({
   rp2040js, random,
   bootrom: file('rom.bin'),
   firmware: new Uint8Array(file('firmware.uf2')),
-  chip: createChip({skip: !o.exact}),
+  chip: o.gates ? createGates(new URL('build/gates', import.meta.url).pathname, o.gates, ...(o.net ? ['stuck', ...o.net.split('=')] : [])) : (await import('./build/chip.mjs')).createChip({skip: !o.exact}),
   stuck: Object.fromEntries((o.stuck || '').split(',').filter(Boolean).map(s => s.split('=')).map(([k, v]) => [k, +v])),
   serial: bytes => fs.writeSync(1, bytes),
 });
@@ -51,5 +54,6 @@ const started = process.hrtime.bigint();
     process.exit(0);
   }
   board.run(2e6);
+  ending ||= board.now > o.limit * 1e9;
   setImmediate(turn);
 })();
