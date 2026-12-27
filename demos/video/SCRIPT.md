@@ -18,7 +18,7 @@ The layout picture and four pictures of the website are made once: `GDS=path/to/
 
 ## 1. Which line wrote it?
 
-> Picture a thermostat, which should sound an alarm at eighty degrees, and keeps that limit in a small memory chip. One day it asks for the limit, and the memory answers twenty-one. So somewhere, a line of code wrote twenty-one over the eighty, but which one? A logic analyzer sees the byte, but not the code. A debugger sees the code, but not the wire. My chip sits on both. It stops the bus with the wrong byte on it, and halts the processor. The debugger shows who asked for that byte. Then it goes back, to the line that wrote it. And this debugger is only a program. It was written after I froze the chip, and so were programs for thirty-seven protocols I did not pick.
+> Picture a thermostat, which should sound an alarm at eighty degrees, and keeps that limit in a small memory chip. One day it asks for the limit, and the memory answers twenty-one. So somewhere, a line of code wrote twenty-one over the eighty, but which one? A logic analyzer sees the byte, but not the code. A debugger sees the code, but not the wire. My chip sits on both. It stops the bus with the wrong byte on it, and halts the processor. The debugger shows who asked for that byte. Then it goes back, to the line that wrote it. And this debugger is only a program. Most of it was written after I froze the chip, and so were programs for thirty-seven protocols I did not pick.
 
 ## 2. What it is
 

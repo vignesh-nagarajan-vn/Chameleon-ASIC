@@ -83,8 +83,8 @@ export function sentence(run, n, {asked, repaired, source} = {}) {
     + (device(at) === 'sensor' ? 'the sensor.' : `${hex(register(at))} in the memory.`);
   if (!repaired && n === run.who) {
     const before = run.places[n - 2];
-    return `${asked ? `${name}() did. ` : text + ' '}It saves four bytes from ${hex(register(run.places[n - 4]))} on. A page of this memory ends at `
-      + `${hex(register(before))}, so the fourth one goes back to ${hex(register(at))}, onto the limit.`;
+    return `${asked ? `${name}() did. ` : text + ' '}It saves the time and the temperature, ${at.value} degrees, as four bytes from ${hex(register(run.places[n - 4]))} on. A page of this memory ends at `
+      + `${hex(register(before))}, so the fourth byte goes back to its start, ${hex(register(at))}. That is the limit.`;
   }
   return text;
 }

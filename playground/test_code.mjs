@@ -68,7 +68,7 @@ for (const [name, truth] of Object.entries(TRUTH)) {
 // The answer to the button, and the variables of that moment
 const {bug, fixed} = data.runs;
 assert.equal(bug.who, 6);
-assert.match(sentence(bug, bug.who, {asked: true}), /^save_reading\(\) did\. .* from 0x1D .* ends at 0x1F, .* back to 0x18/);
+assert.match(sentence(bug, bug.who, {asked: true}), /^save_reading\(\) did\. .* from 0x1D .* ends at 0x1F, .* back to its start, 0x18\./);
 assert.match(text(variablesHtml(behind(bug, bug.who))), /reading\{25, 9, 41, 21\}/);
 assert.match(sentence(fixed, 7, {repaired: true, source}), /0x20 on, see line 15\. .* 80/);
 assert.match(source.split('\n')[14], /#define READING +0x20/);

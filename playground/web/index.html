@@ -50,8 +50,8 @@
   <section class="hero">
     <a class="over" href="https://blog.janestreet.com/protocol-emulator-asic-competition/">An entry in Jane Street's protocol emulator ASIC competition</a>
     <h1>A wrong byte crosses a wire. Chameleon finds the line of code that wrote it</h1>
-    <p>It is a protocol emulator: load a small program, and the pins of this chip speak that protocol. Its hardware was frozen, and then it learned <a href="#exam">37 protocols I did not pick</a>. The debugger below is one more program.</p>
-    <p>Picture a thermostat. It should sound an alarm at 80 degrees, and it keeps that limit in a small memory chip. One day it asks for the limit, and the memory answers 21. The memory is not broken: it returns what it was told to store. <b>So a line of the program wrote a 21 over the 80. Which one?</b></p>
+    <p>It is a protocol emulator: load a small program, and the pins of this chip speak that protocol. Its hardware was frozen, and then it learned <a href="#exam">37 protocols I did not pick</a>. The debugger below is two more programs. All of it is simulated so far.</p>
+    <p>Picture a thermostat. It should sound an alarm at 80 degrees, and it keeps that limit in a small memory chip. One day it asks for the limit, and the memory answers 21. <b>So a line of the program wrote a 21 over the 80. Which one?</b></p>
     <img id="codepicture" class="record" src="preview.png" width="1200" height="630" loading="lazy" hidden alt="On the bus, the fourth byte of a write is 21 and lands on the limit at 0x18. The line of C behind it is i2c_burst_write in save_reading, thermostat.c line 30">
     <noscript><style>#codepicture{display:block!important}#code{display:none}</style></noscript>
     <div id="code" class="stage">

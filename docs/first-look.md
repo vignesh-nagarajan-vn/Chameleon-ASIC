@@ -56,3 +56,18 @@ What changed because of it:
 - The three things that weaken the result of the exam are a list now, so nobody can miss them.
 - The four steps from the byte to the call stack are numbered. Two readers called this the best idea on the page, and both had needed to read it twice.
 - The Ethernet receiver is now said to take less than the standard asks for. Before, the two numbers only stood side by side.
+
+## A third round, the same night
+
+Three more AI readers: a tired chip engineer with the write-up, a verification lead who looks for inflated claims with both pages, and a visitor with pictures of the website. The verification lead found the most, because nobody before had read the two pages side by side.
+
+| Found | Changed |
+|---|---|
+| The README said that the debugger was written after the freeze, on hardware not made for it. The write-up said that only the larger half was | Both pages say it the same way now: 230 of the 233 words came the day after the freeze. The JTAG half is older |
+| Two different results for planted faults inside the engines, 148 of 150 and 155 of 160. Both are right, but they are two checks | Both pages give the proof, 155 of 160. The other one is in [verification.md](verification.md) |
+| The caveat that hurts most, that only 6 of the 37 programs were written with the standard open, stood only in the README | It is in the write-up's list of what a pass does not mean |
+| "A few that looked too fast" hides the size of the cut | The write-up gives every count from 130 to 37 |
+| The architecture was undersold, and the page explained UART to people who know it | A table against the PIO of the RP2040, with the row that PIO wins. The basics are shorter |
+| The website's intro pushed the code below the fold, and never said that 21 is a temperature | Two sentences less, and the answer says it |
+
+All three asked for a run on real hardware. That is still the largest hole.

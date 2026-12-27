@@ -197,7 +197,7 @@ h2.big{font-size:clamp(26px,3.4vw,40px);font-weight:600;letter-spacing:-.03em;li
 #examplay[hidden]{display:none}
 #exam .examline{font:14px/1.5 var(--mono);color:var(--ink);margin:0;padding:0 0 14px;max-width:none;min-height:56px}
 .wires .labels rect{fill:white}
-#invent .edit input,#translate .edit input{width:min(100%,24ch);color:var(--ink);border-color:var(--ink)}
+#invent .edit input,#translate .edit input{width:min(100%,20ch);color:var(--ink);border-color:var(--ink)}
 #inventany,#transany{background:white;color:var(--ink)}
 #inventany:hover,#transany:hover{background:var(--faint);border-color:var(--ink)}
 #translate .edit input{width:min(100%,18ch)}

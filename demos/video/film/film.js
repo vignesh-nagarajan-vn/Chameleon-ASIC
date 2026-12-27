@@ -229,7 +229,7 @@ scenes.push((s, at, end) => {
     }
     big('The debugger is a program.', 270, p(9, .6, .3), 88);
     alpha(p(9, .6, .9), () => text('233 instruction words, and no line of hardware', W / 2, 350, 38, C.soft, { align: 'center' }));
-    big('Written after the hardware was frozen.', 445, frozen, 50, C.ice);
+    big('Most of it written after the hardware was frozen.', 445, frozen, 50, C.ice);
     alpha(p(10, .8, .45 * (end - at[10])), () => text('Like programs for 37 protocols I did not pick.', W / 2, 505, 38, C.text, { align: 'center' }));
     source('programs/i2c_break (230 words) and programs/jtag (3 words)');
   });
