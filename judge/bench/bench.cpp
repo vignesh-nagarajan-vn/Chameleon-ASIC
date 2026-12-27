@@ -246,9 +246,10 @@ static void reset_all(int select_out, int select_in) {
 }
 
 int main() {
-  chip = new Vchip;
-  hear = new Vjudge_group;
-  judge = new Vjudge_group;
+  // Verilator 5.055 refuses two models with one name
+  chip = new Vchip("chip");
+  hear = new Vjudge_group("hear");
+  judge = new Vjudge_group("judge");
   Job job;
   std::string text;
   while (std::getline(std::cin, text)) {

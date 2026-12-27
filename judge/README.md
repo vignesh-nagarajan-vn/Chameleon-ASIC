@@ -89,9 +89,9 @@ What this does not show: that the reading is the one the author of the sheets ha
 For the protocols that the compiler refuses there is no program. Their circuits are built, tested against the definition and counted in the area. They never meet the chip.
 
 ```bash
-judge/run.py protocols 1 20 --rounds 4      # needs OCaml with Hardcaml, and Verilator
-judge/run.py pairs 1 10
-judge/run.py faults 1 20
+python3 judge/run.py protocols 1 20 --rounds 4      # needs OCaml with Hardcaml, Verilator, and a path without spaces
+python3 judge/run.py pairs 1 10
+python3 judge/run.py faults 1 20
 ```
 
 The [workflow](../.github/workflows/judge.yaml) runs a few on every change. A push to the branch `judge-full` runs everything.

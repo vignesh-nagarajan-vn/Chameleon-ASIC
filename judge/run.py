@@ -42,6 +42,10 @@ import sys
 HERE = os.path.dirname(os.path.abspath(__file__))
 ROOT = os.path.dirname(HERE)
 BUILD = os.path.join(HERE, 'build')
+# scripts/env.sh names a folder for the build of hw/, because dune cannot build on a Windows
+# drive. The generator here has the same name as the one in hw/, so it gets a folder beside it.
+SHARED = os.environ.get('DUNE_BUILD_DIR')
+DUNE = os.path.abspath(SHARED) + '-judge' if SHARED else os.path.join(HERE, '_build')
 sys.path[:0] = [HERE, os.path.join(ROOT, 'tools')]
 import sheets as export  # noqa: E402
 from chameleon.protogen import compiler, draw, sheet as sheets, translate, wire  # noqa: E402
@@ -96,9 +100,9 @@ def generate(named, folder, faults=None):
     """The circuits of (name, sheet) as Verilog, one file for each name. Returns the
     wrong detail of each name, if any."""
     os.makedirs(folder, exist_ok=True)
-    exe = os.path.join(HERE, '_build', 'default', 'bin', 'generate.exe')
-    if not os.path.exists(exe):
-        run(['dune', 'build', '--root', '.'], cwd=HERE)
+    exe = os.path.join(DUNE, 'default', 'bin', 'generate.exe')
+    if SHARED or not os.path.exists(exe):       # another checkout may have built there
+        run(['dune', 'build', '--root', '.', '--build-dir', DUNE], cwd=HERE)
     text = ''.join(export.sexp(s, name) + '\n' for name, s in named)
     r = run([exe] + (['faults', faults] if faults else []), input=text)
     files = collections.defaultdict(list)
