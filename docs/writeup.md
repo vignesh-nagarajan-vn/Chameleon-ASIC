@@ -12,7 +12,7 @@ The debugger came last. What I built is a chip that can be taught a protocol, an
 
 ## 1. What a Protocol Is
 
-A **protocol** is the grammar of the talk between chips: who speaks when, how long a bit lasts, how a message begins and ends. Usually each one is a fixed block of hardware, chosen before the chip is made. A **protocol emulator** turns that around. Load a small program, and its pins speak whatever it says. The hard part is time. A processor that is interrupted for one microsecond has missed a whole bit, even on the slowest USB.
+A **protocol** is the grammar of the talk between chips: who speaks when, how long a bit lasts, how a message begins and ends. Usually each one is a fixed block of hardware, chosen before the chip is made. A **protocol emulator** turns that around. Load a small program, and its pins speak that. The hard part is time. A processor that is interrupted for one microsecond has missed a whole bit, even on the slowest USB.
 
 The best-known answer is the PIO of the RP2040 microcontroller: tiny state machines with exact timing. I started there:
 
@@ -50,7 +50,7 @@ A **crossbar** connects engines and lanes to 19 pins, and a host loads the progr
 
 ## 3. No Lab, So I Built One
 
-I am a first-year college student, and I could not pay for a lab bench: no FPGA board, no logic analyzer, no drawer of parts to test against. What I had was a laptop. But a simulation with only my own tests proves little, because my tests can be wrong in the same way as my chip. So I looked for software that has never heard of my chip, and wired it to the pins of the simulated chip:
+I am a first-year college student, and I could not pay for a lab bench: no FPGA board, no logic analyzer, no drawer of parts to test against. What I had was a laptop. But a simulation with only my own tests proves little, because the tests can be wrong in the same way as the chip. So I looked for software that has never heard of my chip, and wired it to the pins of the simulated chip:
 
 | At the other end of the wires | What it had to accept |
 |---|---|
@@ -156,9 +156,9 @@ No single check was enough. Each of these three caught something that the others
 - **A protocol** found a lost word in USB receive. RTL and model had agreed, because the fault sat outside the block they compare.
 - **A second reader** found that the chip sent its Ethernet address replies to the wrong field of the request. A real Linux kernel had accepted them, because on an ordinary host the two fields are equal. No test against that kernel would have shown it.
 
-That last kind paid off most. Agents that had not opened the firmware wrote new tests for programs that had already passed. With data sheets and other judges, they have found **77 faults. 75 are fixed, and 2 are documented limits** ([all of them](firmware-verification.md)).
+Agents that had not opened the firmware wrote new tests for programs that had already passed. With data sheets and other judges, they have found **77 faults. 75 are fixed, and 2 are documented limits** ([all of them](firmware-verification.md)).
 
-But a test and a program written from the same standard fit each other, and real devices do not always follow it. So I played 416 recordings of real ones into the simulated chip, from phone chargers to a mouse, all from sigrok's public collection. **Six programs failed that had passed every test.** One held the bus for good, because a USB thermometer ends its reads in a way that I2C does not allow. All six are fixed. In 383 recordings the chip now hears every message that sigrok hears, and [a page](recordings.md) explains what the others miss.
+But a test and a program written from the same standard fit each other, and real devices do not always follow it. So I played 416 recordings of real ones into the simulated chip, from phone chargers to a mouse, all from sigrok's public collection. [Five of them](https://vigneshnagarajan.me/Chameleon-ASIC/#devices) play in your browser. **Six programs failed that had passed every test.** One held the bus for good, because a USB thermometer ends its reads in a way that I2C does not allow. All six are fixed. In 383 recordings the chip now hears every message that sigrok hears, and [a page](recordings.md) explains what the others miss.
 
 [verification.md](verification.md) goes through the layers one by one. [Claims and evidence](evidence.md) links every number to its run and says what it does not show.
 

@@ -113,6 +113,18 @@ the next word, which nobody wrote. The host does not sample it.
 The build stops if a recording does not load the program that is in `programs/`
 today. Run `record.py` for that protocol again.
 
+## Listen to real devices
+
+Five recordings from the [sigrok project](https://sigrok.org/wiki/Example_dumps), made by people with real devices and a logic analyzer: a phone charger that negotiates with a laptop, a caliper, a key fob, a remote control and a TV. The page plays each one into the pins of the chip, and [devices.mjs](devices.mjs) turns the words of the program into a sentence. [recordings.md](../docs/recordings.md) has all 416.
+
+[devices.py](devices.py) writes [devices.json](devices.json): the edges, what the host writes into the chip, and the words that the Verilated RTL gave back. It stops if sigrok reads the recording in another way. [test_devices.mjs](test_devices.mjs) plays the five into the chip in JavaScript and compares the words. As a control it turns two recordings over, and the words must differ.
+
+A clock takes about a microsecond here, 60 times as long as in the chip. So four of the five play 10 or 20 times as fast, with the program's clock divider scaled to match. The charger plays at the real speed of its wire. Its recording also has the GoodCRC receipts of both devices. They are taken out, because the chip sends its own.
+
+```sh
+PYTHONPATH=tools python3 playground/devices.py --check      # needs Verilator, downloads the recordings
+```
+
 ## Invent a protocol
 
 The visitor types any words. Their hash picks a protocol, by the rules of [random protocols](../docs/random-protocols/README.md). The page compiles its data sheet, loads both programs into the chip and connects the output to the input: engine 0 sends two frames, engine 1 hears them. The page says that it worked only if every chip on the wire is the one that the data sheet wants, and if the receiver reports the same values. A number from 1 to 1000 brings back one of the thousand protocols of the test.

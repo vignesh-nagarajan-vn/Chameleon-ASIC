@@ -105,6 +105,7 @@ Each demo is one command. The [packages](#run-it) are below, and [CI](https://gi
 | [Stop&nbsp;the&nbsp;Enter&nbsp;key](demos/usb-break/README.md) | A USB keyboard types `rm -rf /data`. In the cable, GDB turns Enter into Ctrl+C |
 | [Be&nbsp;a&nbsp;USB&nbsp;keyboard](demos/usb/README.md) | The chip is the keyboard, and Linux reads the line it types |
 | [Debug&nbsp;a&nbsp;RISC-V&nbsp;core](demos/jtag-gdb/README.md) | GDB loads, breaks and steps through the chip's JTAG |
+| [Listen&nbsp;to&nbsp;devices](https://vigneshnagarajan.me/Chameleon-ASIC/#devices) | Recordings of a phone charger, a key fob and a TV, read by the chip on the website |
 | [Run&nbsp;in&nbsp;a&nbsp;browser](https://vigneshnagarajan.me/Chameleon-ASIC/) | The same Hardcaml source, compiled to JavaScript, with [all 37 sealed protocols](https://vigneshnagarajan.me/Chameleon-ASIC/#exam) |
 
 `python3 scripts/bench.py` lists the ones that run on your machine, and starts one or all of them.

@@ -2,7 +2,7 @@
 
 No real device has ever been connected to Chameleon, because there is no chip yet. But other people have connected theirs to a logic analyzer. The [sigrok project](https://sigrok.org/wiki/Example_dumps) collects such recordings, and they are in the public domain. This page plays them into the chip.
 
-Every edge of a recording goes to a pin of the simulated chip at its real speed. The chip's program for that protocol listens, and the host reads what it heard over SPI. sigrok's decoder reads the same recording, and a script compares the two lists.
+Every edge of a recording goes to a pin of the simulated chip at its real speed. The chip's program for that protocol listens, and the host reads what it heard over SPI. sigrok's decoder reads the same recording, and a script compares the two lists. Five of them [play in your browser](https://vigneshnagarajan.me/Chameleon-ASIC/#devices).
 
 A tester who writes both sides of a bus from one standard gets two sides that fit. A real device does not care about my tests. Six programs failed here that had passed all of them ([what was wrong](#six-programs-failed)).
 

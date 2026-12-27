@@ -344,6 +344,26 @@ async function invented(browser, name, options) {
   pass(`${name}: three invented protocols, sent and heard, and two that are refused`);
 }
 
+// The five recordings of real devices, and a choice while another one still plays.
+async function real(browser, name, options) {
+  const p = await page(browser, options);
+  await p.locator('#devicelist').scrollIntoViewIfNeeded();
+  const done = () => p.waitForFunction(() => /Every|wrong|failed|not start/.test(document.getElementById('devicestate').textContent), null, {timeout: 60_000});
+  await p.waitForSelector('[data-device=caliper]');
+  for (const [device, last, messages] of [['caliper', '123.45 mm', 2], ['charger', 'The new voltage is on', 4], ['fob', '3B 00344CE7', 3],
+                                          ['remote', 'still down', 3], ['tv', 'private message', 3]]) {
+    await p.click(`[data-device=${device}]`);
+    await done();
+    assert.equal(await p.textContent('#devicestate'), 'Every message heard', device);
+    assert.equal(await p.locator('#devicesaid li').count(), messages, device);
+    assert(( await p.textContent('#devicesaid li:last-child')).includes(last), device);
+    assert.equal(await p.locator('#devicelist [aria-pressed=true]').count(), 1);
+    await p.fits();
+  }
+  await p.close2();
+  pass(`${name}: five recordings of real devices`);
+}
+
 // Two invented protocols and the chip between them, then a first one that is too fast.
 async function translated(browser, name, options) {
   const p = await page(browser, options);
@@ -380,6 +400,7 @@ async function translated(browser, name, options) {
     sealed: () => sealed(browser, 'desktop', DESK),
     sealedPhone: () => sealed(browser, 'phone, reduced motion', {...PHONE, reducedMotion: 'reduce'}, ['tlc5620', 'tdm_audio', 'i2s']),
     invented: () => invented(browser, 'desktop', DESK), inventedPhone: () => invented(browser, 'phone', PHONE),
+    real: () => real(browser, 'desktop', DESK), realPhone: () => real(browser, 'phone', PHONE),
     translated: () => translated(browser, 'desktop', DESK), translatedPhone: () => translated(browser, 'phone', PHONE),
     others: () => others(browser, 'desktop', DESK),
     othersPhone: () => others(browser, 'phone, reduced motion', {...PHONE, reducedMotion: 'reduce'}),
