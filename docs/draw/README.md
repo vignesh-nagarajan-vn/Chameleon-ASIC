@@ -199,7 +199,7 @@ After the fixes, 19 protocols ran once more with seeds 7, 8 and 9 on the author'
 
 ## 9. Faults of the decoders and of this round
 
-**Decoders.** Found by comparing them with the document or with the chip's own reading. Where the result could still be compared, the test says what it leaves out.
+**Decoders.** Found by comparing them with the document or with the chip's own reading. Where the result could still be compared, the test says what it leaves out. The five clearest are shown without the chip in [decoder-faults.md](../decoder-faults.md).
 
 - `mlx90614` expects written data where SMBus has a read. It prints nothing on a correct bus. Recorded as failed.
 - `lpc` reads START one clock late and looks for the data of a write after SYNC. Recorded as failed.
@@ -207,7 +207,7 @@ After the fixes, 19 protocols ran once more with seeds 7, 8 and 9 on the author'
 - `xy2_100` reads 18-bit positions wrong.
 - `rfm12`, `nrf905`, `xfp` and `avr_isp` stop with a Python error on some valid data: a frequency setting, a short channel command, AUX limits other than 0, a vendor it does not know.
 - `lfast` loses bytes in a long run without an edge.
-- `rfm12` prints the deviation one step too small: 75 kHz where the guide has 90 kHz. `xfp` prints the bias current ten times too small.
+- `rfm12` prints the deviation one step too small: 75 kHz where the guide has 90 kHz. `xfp` prints the bias current 1,000 times too small (this page said ten until 2026-12-27).
 - `sipi` expects an address in the answer to a read. `mxc6225xu` has the register DETECTION at 3, the data sheet at 4.
 - `ltc26x7` and `ad79x0` divide by the highest code, not by the number of codes.
 - `usb_request` calls an interrupt transfer a bulk transfer. `cc1101` labels a single read as the TX FIFO.

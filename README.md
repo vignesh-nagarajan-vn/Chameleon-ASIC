@@ -15,7 +15,7 @@
   <a href="LICENSE"><img src="https://img.shields.io/badge/license-Apache%202.0-1a5fb4.svg"></a>
 </p>
 
-Load a small program into this chip, and its pins speak that protocol. UART, USB, CAN and Ethernet are programs. So is the debugger that finds the line, and it was written after the hardware was frozen.
+Chips talk to each other over wires, in protocols such as USB or I2C. Normally somebody picks a chip's protocols before it is made. This one takes a small program instead, and then its pins speak that protocol. The debugger that finds the line is such a program too, written after the hardware was frozen. So far, all of this runs in simulation.
 
 **Picture a thermostat.** It should sound an alarm at 80 degrees, and it keeps that limit in a small memory chip next to the processor. The two talk over a pair of wires. One day the thermostat asks for the limit, and the memory answers 21. The memory is not broken: it returns what it was told to store. So a line of code wrote a 21 over the 80. Which one?
 
@@ -36,7 +36,7 @@ A logic analyzer shows the 21 on the wire, but not the code behind it. A debugge
 | **927&nbsp;of&nbsp;1,000** | protocols invented by a public random number run, sender and receiver. A compiler wrote the programs and refused the other 73 as too fast ([results](docs/random-protocols/README.md), [invent one](https://vigneshnagarajan.me/Chameleon-ASIC/#invent)). The chip also [translates](docs/translator/README.md) between two of them, for 471 of 500 random pairs that the compiler was given |
 | **233** | instruction words make the debugger above, on hardware not made for it ([how it works](demos/wire-to-code/README.md)) |
 | **3,358&nbsp;of&nbsp;3,364** | bytes on the bus, in 100 random C programs, traced to the right line of code ([method](demos/wire-to-code/README.md#random-programs)) |
-| **All&nbsp;2<sup>32</sup>** | instruction words proved to do what the spec says, but for two harmless corners ([proof](docs/explainers/25-the-engine-proof.md)) |
+| **4&nbsp;billion** | possible instruction words are proved to do what the specification says, from every state and for any length of time, except in two corners that no program here reaches ([proof](docs/explainers/25-the-engine-proof.md)) |
 | **527&nbsp;of&nbsp;527** | faults planted around the engines are caught by a second proof ([method](docs/mutation-chip.md)) |
 
 **Everything here is simulation.** Nothing is fabricated yet, and nothing has run on an FPGA. For every number, [claims and evidence](docs/evidence.md) links the run behind it, and says what that run does not show you.
@@ -70,7 +70,7 @@ Linux asks a monitor for its name. GDB pauses the answer and changes it, and Lin
 In the thermostat run, the processor core and GDB are not mine, but the program and the memory chip are. So I asked the same question twice more, first on a driver that somebody else wrote and then on programs that nobody chose:
 
 - **Somebody else's driver.** The bus driver of [Zephyr](https://github.com/zephyrproject-rtos/zephyr), an operating system for small devices, runs unchanged. A write runs over the end of a memory page, and GDB still finds the line behind the wrong byte ([the run](demos/wire-to-code/README.md#on-a-driver-we-did-not-write)).
-- **Programs nobody chose.** A script writes 100 random C programs, and the compiler notes the true line of each bus call. GDB names the same line for 3,358 of 3,364 bytes. In the other six, the optimizer had removed the line.
+- **Programs nobody chose.** A script writes 100 random C programs, and the compiler notes the true line of each bus call. GDB names it for 3,358 of 3,364 bytes. In the other six, the optimizer had removed the function.
 
 ## The Project
 
@@ -118,7 +118,7 @@ Each demo is one command. The [packages](#run-it) are below, and [CI](https://gi
 </p>
 
 - **Four engines** run framing, addressing, handshakes and timeouts. They are small processors with exact timing. They share 1,024 words of memory and take turns, so each one runs 15 million instructions per second.
-- **Two lanes** do the work on every bit: CRC, bit stuffing, line codes and clock recovery, all set by registers.
+- **Two lanes** do what comes back with every bit: checksums, extra bits and line codes, and the sender's clock.
 - **A crossbar** connects engines and lanes to 19 protocol pins, with open-drain outputs and glitch filters.
 
 A protocol is a program and a few register values. To transmit CAN takes a CRC polynomial, a stuffing rule and 13 words of program. [Adding a protocol](docs/adding-a-protocol.md) takes four steps, and the website lets you try one without installing anything.
@@ -138,12 +138,12 @@ A protocol is a program and a few register values. To transmit CAN takes a CRC p
 
 [Protocols](docs/protocols.md) lists the roles, program sizes and judges, and [rates](docs/rates.md) the fastest speed each one passes.
 
-**The sealed list.** Written rules cut sigrok's 130 decoders down to 37. I published the hash of the list, froze the hardware, and then opened it. All 37 pass at RTL and on the routed netlist, each in at most 314 of the 1,024 words ([rules and results](docs/prereg.md)). There are two things that you should know before you trust that number:
+**The sealed list.** sigrok has 130 decoders. By written rules, 9 had a program already, 84 were set aside for a second round, and 37 were left. I published a fingerprint of that list, froze the hardware, and only then opened it. All 37 pass, on the design and on the finished layout, each in at most 314 of the 1,024 words ([rules and results](docs/prereg.md)). Before you trust that number, you should know two things about how the list and the chip were made:
 
 - Loads and stores were specified before the hash, and built between the hash and the freeze. 19 of the 37 programs use them. The sessions that built them were not given the list, and for that you have only my word.
 - A pass means that sigrok and the chip tests accept the pins. Only 6 programs were written with the standard open ([standards](docs/standards.md)). Eight have a [second judge](docs/second-judges.md), such as the Linux kernel or pymodbus.
 
-**The public draw.** Three days after the freeze I took the rest of the catalogue, in an order set by a public random number ([rules, proof and results](docs/draw/README.md)). It has two groups, and I never add them into one number:
+**The public draw.** Three days after the freeze I took the 75 of those 84 that are protocols and had no program, in an order set by a random number ([rules, proof and results](docs/draw/README.md)). It has two groups, and I never add them into one number:
 
 - **New signal formats: 16 of 19 pass**, from FlexRay to S/PDIF. 8 of the 16 are simple, such as a pulse.
 - **Command sets for parts and links: 55 of 56 pass.** Most are new host data on a program that existed.
@@ -168,7 +168,7 @@ sda_stable: assert property (start || stop |-> bits <= 1)
 | Check | Result |
 |---|---|
 | [Testbench](testbench/README.md) | 2,000 random rounds without an error, and each of 18 planted faults is noticed |
-| Engine&nbsp;against&nbsp;its&nbsp;spec | Proved for every instruction word, from every state. Two harmless corners differ |
+| Engine&nbsp;against&nbsp;its&nbsp;spec | Proved for every instruction word, except in two corners that no program reaches |
 | Engine&nbsp;against&nbsp;the&nbsp;model | 122.9 million random clocks, every output compared, no mismatch |
 | Chip&nbsp;tests&nbsp;at&nbsp;the&nbsp;pins | 456 of 456 on every push, 817 of 817 in the last full check |
 | Formal&nbsp;tasks | 30 unbounded proofs, 24 bounded checks, 18 covers |

@@ -386,6 +386,18 @@ The RTL agent and the verification agent each found gaps in v1 while building fr
 | R21 (D-22) | Resume after a fault on a started `WAIT` | A fault changes nothing, so the stall state is kept: resume continues the `WAIT` as still stalled (no new issue, no `T` reset, no timeout reload). No instruction can fault after stalling in v1.2, so this cannot happen yet |
 | R22 (V-24) | Start clears `IRQ_CODE` | Start clears `IRQ_CODE` to 0 along with the sticky `IRQ` bit, so a code never outlives the interrupt it belongs to. Resume and stop keep it |
 
+### Where the frozen chip differs
+
+Three bugs were found after the second freeze. They stay in the chip (D-42, D-60), and this text says what is right. No program in the repository meets them.
+
+| Bug | What this page or the host page says | What the chip does | When it shows |
+|---|---|---|---|
+| B-03 | A reserved host address reads 0 | Global offsets 8 to 15 read `HOST_STATUS` | A host reads an address that nothing uses ([host-interface.md](host-interface.md) section 3.3) |
+| B-04 | R1: inputs are sampled on every tick | On the tick of a fault they are not | The host replaces the faulting word by an edge `WAIT` and resumes. It can then see an edge from before the fault |
+| B-05 | R21: a `WAIT` that has started does not reset `T` | `T` is cleared | Another engine's `ST` puts a timed `WAIT` over an instruction that is stalled |
+
+`python3 formal/isa/deviations.py` shows B-04 and B-05 ([explainer](explainers/25-the-engine-proof.md)).
+
 ## 9. Changes in v1.4 (D-28, 2026-12-20)
 
 The owner reopened the RTL for one bounded change after the first freeze (tag `rtl-freeze`). Each item is backward compatible: a v1.3 program assembles to the same words and behaves the same.

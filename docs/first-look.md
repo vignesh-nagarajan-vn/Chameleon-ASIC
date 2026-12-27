@@ -37,3 +37,22 @@ Second: 508 of 508 pings answered, because Linux is the judge and I know what a 
 - Debug a driver that the author did not write.
 - Give one number for how often the line is right.
 - Say "the debugger is a program, written after the hardware was frozen" next to the headline.
+
+## Two more rounds, 2026-12-27
+
+After the new opening (D-59), six more AI readers got only the text of the write-up or of the README, as it looks on the page, with no other context. Each round had three: a judge with five minutes, a doubting chip designer, and a software engineer who does not know hardware. They are not people, and they cannot say how a person feels. They are good at finding the sentence that needs a second read.
+
+| | Round 1 | Round 2, on the changed text |
+|---|---|---|
+| **Remembered** | The 21 over the 80, `GDB was here`, `rm` turned into `ls`, the run in which letting the byte go first gave the wrong answer | The same four |
+| **Lost** | The numbers of the exam, the Ethernet paragraph, the tables of checks and layout | How 130 became 84, 75, 19 and 56 |
+| **Doubted** | Where an old call stack comes from. Whether two proof exceptions matter. How many protocols were left out as too fast | How long a stop takes. How sigrok can be wrong and still judge. The 8.3 ns of the Ethernet receiver against the standard's 13.5 ns |
+| **Trusted** | "You have only my word", and the Ethernet bug that a real Linux had accepted | The same, and the list of limits |
+
+What changed because of it:
+
+- The opening says why GDB can go back: the chip had kept the call stack of every write. Section 5 gives the price, 42 ms for each byte.
+- The part with the most numbers became one sentence and a table. The Ethernet paragraph is gone.
+- The three things that weaken the result of the exam are a list now, so nobody can miss them.
+- The four steps from the byte to the call stack are numbered. Two readers called this the best idea on the page, and both had needed to read it twice.
+- The Ethernet receiver is now said to take less than the standard asks for. Before, the two numbers only stood side by side.
