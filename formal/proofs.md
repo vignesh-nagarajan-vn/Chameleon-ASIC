@@ -1,6 +1,6 @@
 # Proofs Beyond the Bounded Checks
 
-Timing, the three breakpoint programs, and the lane on streams of any length.
+The engine, timing, the three breakpoint programs, and the lane on streams of any length.
 
 Every command runs from the repository root and ends with exit code 0 only if every check has the expected result. The other SymbiYosys tasks are in the other folders here, and [docs/verification.md](../docs/verification.md) lists them.
 
@@ -10,6 +10,8 @@ The searches end when no new state is left, and the lane proofs use induction. N
 
 | Proof | Command | Time | Assumes |
 |---|---|---|---|
+| **The engine does what the instruction set says**, for all 2^32 words, from every state. 17 tasks | `cd formal/isa && sby -f isa.sby TASK` | 1 s to 2 min each | Lanes and memory are free inputs. Two listed differences (B-04, B-05). [Full list](isa/README.md) |
+| **The engine of the searches below agrees with that**, also for unknown bits | `python3 formal/isa/cpp/agree.py` | 1.5 h, by hand | DIV 1.0, no wrap, no autopull. Not the two places where a search replaces the engine. [Full list](isa/cpp/README.md) |
 | **10BASE-T receive:** no bit is lost up to 8.328 ns of jitter at 100 ppm | `python3 formal/timing/eth10_rx.py` | 2 s | No extra edges. Up to the line decoder, without the program behind it |
 | **USB low-speed and CAN receive** on a lane, with their limits | `python3 formal/timing/lane_rx.py` | 16 s | Clean edges, a clock off by at most d, each edge at most J from its place. CAN: the receiver follows one sender, no arbitration |
 | **UART receive** on an engine and on a lane, with its limits | `python3 formal/timing/uart_rx.py` | 20 s | The same. The host reads the FIFO in time |
@@ -41,6 +43,8 @@ Details: [timing/README.md](timing/README.md), [timing/receivers.md](timing/rece
 
 | Proof | Found |
 |---|---|
+| The engine | Two harmless differences between chip and text (B-04, B-05), and a status bit that the golden model showed wrong (V-55) |
+| The engine of the searches | A jump on an unknown `T` went one way only. No result changed |
 | 10BASE-T receive | The margin report called settings from 2.000 to 2.496 good that lose frames |
 | USB, CAN and UART receive | Two limits in the documentation were too good, see below |
 | `i2c_break` | A breakpoint on address byte 1 also stops other devices. The GDB bridge refuses it now |
@@ -63,6 +67,6 @@ The pages on the left now say what the proof says, and the GDB bridge refuses th
 
 - **`usb_break` with IN, SETUP and OUT requests in one run** needs more than 15 GB. Any two of the three are done. A control transfer that moves data uses all three. Damaged packets, bus resets, the data toggle and long reports are not in the model.
 - **`uart_break` at 115,200 baud with moving edges** needs more than 15 GB too.
-- **24 of the 45 older formal tasks are bounded as before.** For the 14 of them on the lane there is now a proof without a bound. The other 10 have none: 9 on the engine, and the exact MISO bits of the host SPI.
+- **24 of the 45 older formal tasks are bounded as before.** For the 14 of them on the lane there is now a proof without a bound. The 9 on the engine now have one too: `formal/isa`. The exact MISO bits of the host SPI have none.
 - **The lane with a sender on another clock**, inverted lines and the mirrored `IN crc` are not in the new proofs.
 - **`--long` of `lane_rx.py` and `uart_rx.py`** was stopped after 14 minutes without a result. Their short runs pass, and no result depends on it.

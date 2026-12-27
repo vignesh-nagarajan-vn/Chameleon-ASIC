@@ -112,5 +112,6 @@ More guards against a proof that says nothing:
 
 - A search that never sent a START, a STOP, a refused byte, a read, a write or a stop, or never ran some instruction of the program, counts as a failure. This caught a real mistake during the work: a controller that never got to its first clock.
 - The search engine in C++ and the formulas in Python are compared with the golden model, register by register, on random buses.
+- The engine alone has more: a proof that it leaves out nothing that the RTL's engine can do, for every instruction word ([formal/isa/cpp](../isa/cpp/README.md), [explainer 25](../../docs/explainers/25-the-engine-proof.md)). It found one jump on an unknown `T` that went one way only. With the repair `prove.py` visits as many states as before. The buses, the delay of the pins and the filter have only the comparison.
 - Dead registers become unknown and not zero, so a mistake in [liveness.py](liveness.py) can add behavior but cannot hide any.
 - A visited state is kept as a 128-bit fingerprint. The chance that two of 10^8 states share one is about 10^-23.
