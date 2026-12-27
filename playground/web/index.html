@@ -37,13 +37,13 @@
     Chameleon
   </div>
   <nav class="links">
+    <a href="https://github.com/vignesh-nagarajan-vn/Chameleon-ASIC/blob/main/docs/writeup.md">Write-up</a>
     <a href="#stop">Pause a bus</a>
     <a href="#inside">What is inside</a>
     <a href="#try">Write a program</a>
     <a href="#chip">Run the chip</a>
     <a href="board/">Virtual board</a>
     <a href="#exam">37 protocols</a>
-    <a href="https://github.com/vignesh-nagarajan-vn/Chameleon-ASIC/blob/main/docs/writeup.md">Write-up</a>
     <a href="https://github.com/vignesh-nagarajan-vn/Chameleon-ASIC/blob/main/docs/evidence.md">Evidence</a>
     <a href="https://github.com/vignesh-nagarajan-vn/Chameleon-ASIC">Source</a>
   </nav>
@@ -61,13 +61,19 @@
       <div class="answer" role="status"><p id="says"></p><div id="theline" class="theline"></div></div>
       <div id="bus" class="bus" role="group" aria-label="The bytes on the bus, in order. Choose one to see the line of C behind it"></div>
       <div class="behind">
-        <div><h2>thermostat.c</h2><pre id="listing-c" tabindex="0" aria-label="The program"></pre></div>
+        <div><h2 id="file">thermostat.c</h2><pre id="listing-c" tabindex="0" aria-label="The program"></pre></div>
         <div><h2>Call stack <span>(gdb) <span id="gdbdid">backtrace</span></span></h2><ol id="stack"></ol><h2>Variables</h2><dl id="variables"></dl></div>
       </div>
     </div>
     <p class="note"><span id="recorded">Recorded</span> from the pins of the chip's RTL, in simulation, and from GDB. The pauses between the bytes are cut. The I2C driver is Zephyr's, unchanged. GDB and the processor core are not mine either. The program with the bug, the few kernel functions that the driver calls and the model of the memory chip are mine. The README tells this story with a smaller driver and another bug. <a href="https://github.com/vignesh-nagarajan-vn/Chameleon-ASIC/tree/main/demos/wire-to-code#on-a-driver-we-did-not-write">How the demo works</a></p>
     <p>One bug is one example. So a script wrote 100 random C programs for the same setup. GDB named the right line for <a href="https://github.com/vignesh-nagarajan-vn/Chameleon-ASIC/tree/main/demos/wire-to-code#random-programs">3358 of 3364 bytes</a>. In the other six, the compiler had removed the function from the call stack.</p>
     <p>A logic analyzer shows the 21 on the wire, but not the code behind it. A debugger shows the code, but not the wire. Chameleon sits on both. It pauses the wires with the 21 still on them and halts the processor. GDB shows the code that asked for the limit, then goes back to the line that wrote the 21. The chip is laid out for fabrication but not made yet, so everything here is a simulation of its hardware description.</p>
+    <h2 class="big" id="minute">The same in 52 seconds, without sound</h2>
+    <p>The wrong byte, the held wire, the call stack, the step back and the line. This bug is a smaller one: a third reading, in a log with room for two.</p>
+    <video class="film" controls muted playsinline preload="none" poster="minute.png" width="1280" height="880" aria-label="Silent film, 52 seconds. A memory chip answers 21 where 80 should be. The chip holds the clock line with that byte on the wire and halts the processor. GDB shows that update_alarm asked for it, at thermostat.c line 37. Then GDB goes back to the write: log_reading, line 30, a third entry in a log for two.">
+      <source src="minute.mp4" type="video/mp4"><a href="minute.mp4">The film as a file</a>
+    </video>
+    <p class="note">Drawn from the recorded pins of the chip's RTL, in simulation, and from what GDB said. <a href="https://github.com/vignesh-nagarajan-vn/Chameleon-ASIC/tree/main/demos/wire-to-code#what-gdb-shows">The whole session as text</a></p>
     <h2 class="big" id="stop">Pause a bus yourself</h2>
     <p>Linux asks a sensor for the temperature. GDB stops the bus in the middle of the answer, changes the byte and lets it go on. The bus can wait because I2C lets a slow device hold the clock low. Linux reports the new value and no error.</p>
     <div id="stage" class="stage">

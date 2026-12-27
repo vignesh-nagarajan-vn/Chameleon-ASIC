@@ -1,7 +1,7 @@
 // The board's page in a browser: node playground/board/test_page.cjs URL
-// Needs playwright, or playwright-core and a browser in CHROME. A visitor sends Hello, types at the prompt with the keyboard, breaks
+// BROWSER=firefox or webkit takes another browser. Needs playwright, or playwright-core and a browser in CHROME. A visitor sends Hello, types at the prompt with the keyboard, breaks
 // a pin and sends Hello again. Another reads the thermometer, stops its bus and lights the LEDs. A third loads protocols. Wide and narrow, without errors on the page.
-const {chromium} = require(process.env.CHROME ? 'playwright-core' : 'playwright');
+const {[process.env.BROWSER || 'chromium']: engine} = require(process.env.CHROME ? 'playwright-core' : 'playwright');
 const url = process.argv[2] || 'http://127.0.0.1:8783/board/';
 
 async function visit(browser, width, broken) {
@@ -99,7 +99,7 @@ async function protocols(browser) {
   return errors.length;
 }
 (async () => {
-  const browser = await chromium.launch(process.env.CHROME ? {executablePath: process.env.CHROME} : {});
+  const browser = await engine.launch(process.env.CHROME ? {executablePath: process.env.CHROME} : {});
   const bad = await Promise.all([visit(browser, 1280, ''), visit(browser, 390, 'uio0=0'), devices(browser), protocols(browser)]);
   await browser.close();
   process.exit(bad.some(Boolean) ? 1 : 0);

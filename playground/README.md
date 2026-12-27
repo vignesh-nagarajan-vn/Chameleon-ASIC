@@ -70,6 +70,15 @@ The first command is part of the `demos` workflow. It fails if GDB names another
 
 [code.js](web/code.js) makes the text of the page without a browser, so [test_code.mjs](test_code.mjs) can check it for every byte. [preview.png](web/preview.png) is drawn from the same recording by the same code. It is what a shared link shows, and what the page shows without JavaScript.
 
+### The film without sound
+
+[minute.js](../demos/video/film/minute.js) draws the same run as a film of 52 seconds, from the same `code.json`. [minute.cjs](../scripts/video/minute.cjs) renders it: `minute.mp4` and its still for the website, and [minute.gif](../docs/images/minute.gif) for the README. The page loads the film only when a visitor presses play.
+
+```sh
+node scripts/video/minute.cjs FFMPEG        # needs playwright and an ffmpeg
+node scripts/video/minute.cjs check         # part of test.sh: fails if the film is older than its data
+```
+
 ## 37 protocols I did not pick
 
 [exam.js](web/exam.js) replays how the rules cut 130 decoders down to 37, and
@@ -334,17 +343,20 @@ The page's UART and SPI decoders equal sigrok's on 300 made-up lines, 122 of
 them damaged. 32 faulty or silent programs must each give the right reason. The
 largest job, 706,176 clocks with the upload, takes 2.8 s in Node.
 
-[test_page.cjs](test_page.cjs) checks the page in Chromium with Playwright. It is
-not part of `test.sh` or CI:
+[test_page.cjs](test_page.cjs) checks the page in a real browser with Playwright. It
+is not part of `test.sh` or CI:
 
 ```sh
 node playground/test_page.cjs http://127.0.0.1:8783/
+BROWSER=firefox node playground/test_page.cjs http://127.0.0.1:8783/      # or webkit
 ```
 
 It covers the first load, all starting programs and edits at desktop and phone
 width, mistakes, the longest run, **Stop**, links, a pass by keyboard only with
-reduced motion, all 37 recorded protocols, and the older sections of the page. No
-other browser was tested.
+reduced motion, all 37 recorded protocols, and the older sections of the page. It
+passed in Chromium, Firefox 162 and WebKit (Safari's engine) on 2026-12-27, and so did
+the page of the virtual board. Firefox runs the chip several times slower. No real
+phone and no real Safari was tested.
 
 ### The recordings
 

@@ -158,3 +158,19 @@ An eighth reader followed the links of the README, the form and the website, whi
 | Three links of the README open a bare list of files | Each folder has a short index |
 
 Then the session typed the transcript of [the demo](../demos/wire-to-code/README.md#what-gdb-shows) into `run.sh play`, as a visitor would. The stop on the wire worked, and the step back did not: the page never said that the command `monitor record writes` has to come first. `play` now types it, and the page says so.
+
+## An eighth round, the first minute
+
+Three AI readers got the top of the README: one with the still picture, one with a film of 52 seconds in its place, one with both. All three could say what the project does and what is special about it. The one who saw both wanted the still, because a reader arrives in the middle of a film that repeats. So the still stays and the film is folded under it. All asked for the same three things, and picture and film have them now: who kept the earlier writes, why line 29 let a third reading in, and that the limit sits right behind the log.
+
+Three more read the write-up and answered the same six questions:
+
+| Question | Answers |
+|---|---|
+| Remembered | The 21 over the 80 and line 30. The held clock keeps the program inside the call. 37 of 37 from a hashed list. `GDB was here`. The recordings broke six programs that had passed |
+| Began to skim | At the round after the 37, and at the table of the layout |
+| Doubted | 19 of the 37 programs use hardware from after the hash. 23 ran faster than in life. 42 ms on one line and 347 on another, without a reason. Every bug that is traced was planted |
+| Strongest point against it | Simulation only. The best feature is mostly software on the host and two programs |
+| Nobody would miss | The table of decisions, the paragraph about three protocols at once, the row of open warnings |
+
+Changed: the two weak points stand right after the 37. The two times are explained. A paragraph says why the debugger needs the chip and what stays on the host, and another what a reader can use without it. The table of decisions is three lines.

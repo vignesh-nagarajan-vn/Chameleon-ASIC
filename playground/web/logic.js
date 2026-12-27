@@ -145,4 +145,4 @@ canvas.onkeydown = e => {
     move((cursor ?? view.from) + (e.key === 'ArrowLeft' ? -1 : 1));
   }
 };
-new ResizeObserver(draw).observe(canvas);
+new ResizeObserver(() => requestAnimationFrame(draw)).observe(canvas);

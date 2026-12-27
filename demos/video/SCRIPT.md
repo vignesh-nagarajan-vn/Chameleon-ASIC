@@ -4,6 +4,10 @@ Length: about 4 minutes and 40 seconds, in eight sections, about 760 spoken word
 
 Before recording, run `python scripts/evidence.py` and compare the numbers marked **(n)** with [docs/evidence.md](../../docs/evidence.md). Rewrite any sentence that does not sound like you, but keep the number of sentences in a section: the pictures are tied to them.
 
+## Two films
+
+This page is the script of the film with a voice. There is also a cut of 52 seconds without sound, for the README and the website: [film/minute.js](film/minute.js), rendered by `node scripts/video/minute.cjs FFMPEG`. It needs no voice and is finished.
+
 ## Make the film
 
 ```bash

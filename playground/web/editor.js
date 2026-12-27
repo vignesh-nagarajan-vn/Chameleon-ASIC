@@ -188,7 +188,9 @@ export async function start(place) {
     source.setAttribute('aria-invalid', !!problem?.line);
     $('problem').textContent = problem?.message ?? '';
     $('goto').hidden = !problem?.line || lines < 2;
-    if (problem?.line) $('goto').textContent = `Go to line ${problem.line}`;
+    // Safari drops a click if the text of the button is replaced while it is pressed, even by the same text
+    const go = `Go to line ${problem?.line}`;
+    if (problem?.line && $('goto').textContent !== go) $('goto').textContent = go;
     if (programs.length) {
       $('program').replaceChildren(...programs.map(p => el('option', {textContent: p.name})));
       $('program').selectedIndex = Math.min(Math.max(program, 0), programs.length - 1);

@@ -173,7 +173,7 @@ h2.big{font-size:clamp(26px,3.4vw,40px);font-weight:600;letter-spacing:-.03em;li
  .screen{height:auto;min-height:60px;font-size:12px}.screens>div:first-child .screen{min-height:240px}
  .opts input{grid-column:1/-1}
  .bench{grid-template-columns:1fr}.intro{margin:22px 0 18px;gap:10px}
- .bar{height:auto;flex-wrap:wrap;gap:4px 12px;padding:10px 0}.links{gap:2px 9px;flex-wrap:wrap}.bar .links a{font-size:12px;line-height:24px}.source .toolbar span{display:none}
+ .bar{height:auto;flex-wrap:wrap;gap:4px 12px;padding:10px 0}.links{gap:2px 14px;overflow-x:auto;scrollbar-width:none}.bar .links a{font-size:13px;line-height:26px}.source .toolbar span{display:none}
  fieldset{display:grid;grid-template-columns:1fr 1fr;gap:7px 14px}
  label{margin:5px 0 0}.inputrow,label:first-child,small,.run{grid-column:1/-1}
  small{margin:0}#baud{grid-area:5/1}#pin{grid-area:5/2}.run{margin-top:9px}
@@ -287,6 +287,23 @@ svg.frame .part-crc text,svg.frame .part-sum text,svg.frame .part-xor text{fill:
 #variables dt:after{content:" ="}
 #variables dd{margin:0}
 #variables i{font-style:normal;color:var(--muted)}
+/* A real bug: the visitor chooses a line, and the fix is a diff */
+#cases{margin:18px 0 -4px;align-items:center}
+#cases span{color:var(--muted);font-size:14px}
+.realnote,.real + .note{display:none}
+.real ~ .realnote{display:block}
+#cases button{border-color:var(--ink);height:36px}
+.real .part{color:var(--ink)}
+.real .part.bad{color:var(--hit);background:var(--wash)}
+.real [role=option]{cursor:pointer}
+.real [role=option]:hover{background:var(--faint)}
+.real #listing-c .guess{background:var(--faint);font-weight:650}
+.real .theline a{color:inherit}
+.real #listing-c b{flex:none;width:18px}
+.real #listing-c .gone{background:#fdeceb;color:#9f1d17}
+.real #listing-c .new{background:#e7f4ea;color:#1d5c33}
+.vh{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}
+.film{display:block;width:100%;max-width:860px;height:auto;margin-top:24px;background:#0a0f1a}
 @media(max-width:1200px){.part small span{display:none}}
 @media(max-width:760px){
  #code{min-height:900px}

@@ -89,4 +89,8 @@ assert.match(html, /property="og:image" content="https:\/\/vigneshnagarajan\.me\
 assert.match(html, /<noscript><style>#codepicture\{display:block!important\}/);
 assert.match(html, /<img id="codepicture"[^>]* src="preview\.png"[^>]* alt="[^"]{40,}/);
 assert.match(html.replace(/<[^>]+>/g, ' '), /Recorded .*in simulation/);
+// The film without sound: nothing moves or loads before the visitor presses play
+const film = html.match(/<video [^>]*>/)?.[0] ?? '';
+for (const word of ['controls', 'muted', 'playsinline', 'preload="none"', 'poster="minute.png"']) assert.ok(film.includes(` ${word}`), `the film: ${word}`);
+assert.doesNotMatch(film, /autoplay|loop/);
 console.log(`opening: ${TRUTH.bug.length + TRUTH.fixed.length} bytes of 2 recorded runs, each with its line of C in the file and on the page`);

@@ -7,15 +7,15 @@ const REPO = 'https://github.com/vignesh-nagarajan-vn/Chameleon-ASIC/blob/main/d
 const ZEPHYR = 'https://github.com/zephyrproject-rtos/zephyr/blob/';
 const DEVICES = {0x48: 'sensor', 0x50: 'memory'};
 const LONG = 900, HOLD = 9000;          // clocks: a longer quiet time is cut to this, and what the last stop gets
-const hex = n => '0x' + n.toString(16).toUpperCase().padStart(2, '0');
-const safe = text => String(text).replace(/[&<>"]/g, c => ({'&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;'})[c]);
+export const hex = n => '0x' + n.toString(16).toUpperCase().padStart(2, '0');
+export const safe = text => String(text).replace(/[&<>"]/g, c => ({'&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;'})[c]);
 
 export const register = at => (device(at) === 'memory' ? at.address : at.address >> 8) & 0xFF;
 export const device = at => DEVICES[at.address >> 16];
 
 // The bus as transfers, each made of the bytes that sigrok read. A byte owns the
 // time from the clock pulse before it to its own last one.
-export function transfers(run) {
+export function transfers(run, names = DEVICES) {
   const {edges, parts} = run, out = [];
   let x = 0, n = 0, transfer;
   const points = edges.map(([gap, level], k) => ({x: x += k ? Math.min(gap, LONG) : 0, level}));
@@ -36,9 +36,9 @@ export function transfers(run) {
     transfer.parts.push({kind, value, ...slice(points, from, to), ...(kind === 'data' && {n: ++n})});
   }
   const last = points.at(-1);
-  transfer.parts.push({kind: 'held', ...slice([{x: 0, level: last.level}, {x: HOLD, level: last.level}], 0, 1)});
+  if (run.held) transfer.parts.push({kind: 'held', ...slice([{x: 0, level: last.level}, {x: HOLD, level: last.level}], 0, 1)});
   for (const t of out) {
-    t.device = DEVICES[t.parts[0].value];
+    t.device = names[t.parts[0].value];
     t.read = t.parts.some(p => p.kind === 'from');
   }
   return out;
@@ -89,8 +89,8 @@ export function sentence(run, n, {asked, repaired, source} = {}) {
   return text;
 }
 
-export function busHtml(run) {
-  return '<div class="lines" aria-hidden="true"><span>SDA</span><span>SCL</span></div>' + transfers(run).map(t => {
+export function busHtml(run, names = DEVICES, reg = register) {
+  return '<div class="lines" aria-hidden="true"><span>SDA</span><span>SCL</span></div>' + transfers(run, names).map(t => {
     const units = t.parts.reduce((sum, p) => sum + p.width, 0);
     const parts = t.parts.map(p => {
       const wave = `<svg viewBox="0 0 ${p.width} 68" preserveAspectRatio="none" aria-hidden="true"><path d="${p.sda}"/><path d="${p.scl}"/></svg>`;
@@ -100,9 +100,9 @@ export function busHtml(run) {
         const name = p.kind === 'pointer' ? hex(p.value) : `${hex(p.value)} ${p.kind === 'to' ? 'W' : 'R'}`;
         return `<span class="part" ${style}>${wave}<i>${name}</i></span>`;
       }
-      const at = run.places[p.n - 1], place = hex(register(at));
-      const label = `Byte ${p.n}: ${at.kind} ${p.value}, ${device(at)}, ${place}`;
-      return `<button class="part" type="button" data-n="${p.n}" ${style} aria-label="${label}">${wave}<b>${p.value}</b><small>${t.device === 'memory' ? '<span>at </span>' + place : ''}</small></button>`;
+      const at = run.places[p.n - 1], place = hex(reg(at)), who = names[at.address >> 16];
+      const label = `Byte ${p.n}: ${at.kind} ${p.value}, ${who}, ${place}`;
+      return `<button class="part" type="button" data-n="${p.n}" ${style} aria-label="${label}">${wave}<b>${names === DEVICES ? p.value : hex(p.value)}</b><small>${names !== DEVICES || t.device === 'memory' ? '<span>at </span>' + place : ''}</small></button>`;
     }).join('');
     return `<div class="transfer" style="--units:${Math.round(units)}"><span class="what">${t.read ? 'Read' : 'Write'} ${t.device}</span><div class="parts">${parts}</div></div>`;
   }).join('');
@@ -163,23 +163,53 @@ function start(data) {
     $('bus').innerHTML = busHtml(run);
     show(last, {repaired: name === 'fixed', asked: false, ...how});
   }
-  $('ask').onclick = () => {
+  const mine = () => {
+    $('ask').onclick = ask;
+    $('bus').onclick = choose;
+    $('bus').onkeydown = step;
+    $('file').textContent = data.file;
+    $('recorded').textContent = `Recorded on ${data.recorded}`;
+    stage.classList.remove('real');
+    $('listing-c').onclick = $('listing-c').onkeydown = null;
+    $('listing-c').removeAttribute('role');
+  };
+  const ask = () => {
     if (view.repaired) load('bug');
     else if (view.asked) load('fixed');
     else show(run.who, {asked: true});
   };
-  $('bus').onclick = e => {
+  const choose = e => {
     const button = e.target.closest('button');
     if (button) show(Number(button.dataset.n), {asked: !view.repaired && view.asked && Number(button.dataset.n) === run.who});
   };
-  $('bus').onkeydown = e => {
-    const step = {ArrowLeft: -1, ArrowRight: 1}[e.key], from = Number(e.target.dataset?.n);
-    if (!step || !from || from + step < 1 || from + step > last) return;
+  const step = e => {
+    const by = {ArrowLeft: -1, ArrowRight: 1}[e.key], from = Number(e.target.dataset?.n);
+    if (!by || !from || from + by < 1 || from + by > last) return;
     e.preventDefault();
-    $('bus').querySelector(`[data-n="${from + step}"]`).focus();
-    show(from + step, {asked: false});
+    $('bus').querySelector(`[data-n="${from + by}"]`).focus();
+    show(from + by, {asked: false});
   };
-  $('recorded').textContent = `Recorded on ${data.recorded}`;
+  // Bugs that others made and repaired. Their code and recordings load on a click.
+  let wanted;
+  $('cases')?.addEventListener('click', async e => {
+    const button = e.target.closest('button'), name = button?.dataset.case;
+    if (!button) return;
+    wanted = name;
+    for (const other of $('cases').querySelectorAll('button')) other.setAttribute('aria-pressed', other === button);
+    if (!name) {
+      mine();
+      load('bug');
+      return;
+    }
+    try {
+      const [{open}, bug] = await Promise.all([import('./bugs.js'), fetch(`bug-${name}.json`).then(r => r.ok ? r.json() : Promise.reject(r.status))]);
+      if (wanted === name) open(bug, stage);
+    } catch (error) {
+      console.error(error);
+      if (wanted === name) $('says').textContent = 'This recording did not load. Reload the page to try again.';
+    }
+  });
+  mine();
   load('bug', {first: true});
 }
 

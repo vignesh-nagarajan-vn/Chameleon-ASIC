@@ -46,6 +46,8 @@ F2 and F4 illustrate the accepted ISA v1.4 specification. The layout and traces 
 
 [The wrong byte and the two lines of C behind it](wire-to-code.svg) come from the session recorded in [demos/wire-to-code](../../demos/wire-to-code/README.md): the clock and data line from the pins, the stacks from GDB's own output. `python scripts/figures/wire_code.py demos/wire-to-code/build/session` takes a new recording; without an argument [wire_code.py](../../scripts/figures/wire_code.py) redraws from the committed `wire_code.json`.
 
+[The same run as a film without sound](minute.gif), 52 seconds, is drawn by [minute.js](../../demos/video/film/minute.js) from [code.json](../../playground/web/code.json) and rendered by [minute.cjs](../../scripts/video/minute.cjs). The website has it as `minute.mp4`.
+
 [One key before and after the chip](usb.svg) comes from the two cables recorded in [demos/usb-break](../../demos/usb-break/README.md). [usb.py](../../scripts/figures/usb.py) decodes the packets from the edges. `python scripts/figures/usb.py demos/usb-break/build/gdb/lines.txt` takes a new recording.
 
 ## Reports and history

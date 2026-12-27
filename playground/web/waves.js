@@ -149,7 +149,7 @@ export function waves(canvas, readout) {
       draw();
     }
   }
-  new ResizeObserver(draw).observe(canvas);
+  new ResizeObserver(() => requestAnimationFrame(draw)).observe(canvas);
 
   return {
     zoom,

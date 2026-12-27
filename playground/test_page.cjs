@@ -1,10 +1,13 @@
 // The editor in a real browser. Not part of test.sh, because CI has no browser.
 //   python3 -m http.server 8783 --bind 127.0.0.1 --directory playground/dist &
-//   node playground/test_page.cjs [URL]        needs playwright
-const {chromium} = require('playwright');
+//   node playground/test_page.cjs [URL [PART]]        needs playwright
+// BROWSER=firefox or webkit takes another browser. PART runs one part, so that several can run side by side.
+const kind = process.env.BROWSER || 'chromium', {[kind]: engine} = require('playwright');
 const assert = require('node:assert');
 const URL = process.argv[2] ?? 'http://127.0.0.1:8783/';
-const DESK = {viewport: {width: 1280, height: 900}}, PHONE = {viewport: {width: 390, height: 844}, hasTouch: true, isMobile: true};
+const DESK = {viewport: {width: 1440, height: 900}};
+const PHONE = {viewport: {width: 390, height: 844}, hasTouch: true, ...(kind !== 'firefox' && {isMobile: true})};      // Firefox has no mobile mode
+const LONG = kind === 'firefox' ? 180_000 : 60_000;      // the chip runs several times slower there
 const TOO_FAST = 'bullet train';                      // words whose protocol the compiler refuses
 const pass = text => console.log('PASS ' + text);
 
@@ -17,7 +20,7 @@ async function page(browser, options, hash = '') {
   await p.goto(URL + hash);
   p.close2 = async () => { assert.deepEqual(p.faults, []); await context.close(); };
   p.state = () => p.textContent('#ed-state');
-  p.done = () => p.waitForFunction(() => /^(Done|Not run|Stopped|This link)/.test(document.getElementById('ed-state')?.textContent ?? ''), null, {timeout: 40_000});
+  p.done = () => p.waitForFunction(() => /^(Done|Not run|Stopped|This link)/.test(document.getElementById('ed-state')?.textContent ?? ''), null, {timeout: LONG});
   // The run that an action starts, and not the one before it.
   p.after = async action => {
     await p.evaluate(() => { document.getElementById('ed-state').textContent = '-'; });
@@ -124,7 +127,12 @@ async function mistakes(browser) {
 }
 
 async function links(browser) {
-  const p = await page(browser, {...DESK, permissions: ['clipboard-read', 'clipboard-write']}, '#try');
+  const p = await page(browser, {...DESK, ...(kind === 'chromium' && {permissions: ['clipboard-read', 'clipboard-write']})}, '#try');
+  // The other two let no script read the clipboard, so the test keeps what the page writes
+  if (kind !== 'chromium') await p.evaluate(() => {
+    let kept = '';
+    Object.defineProperty(navigator, 'clipboard', {value: {writeText: async text => { kept = text; }, readText: async () => kept}});
+  });
   await p.done();
   await p.after(() => button(p, 'Race, made up').click());
   await p.fill('#ed-source', (await p.inputValue('#ed-source')).replace('.program race', '.program <img src=x onerror=alert(1)>'));
@@ -166,7 +174,8 @@ async function keyboard(browser) {
     }
     throw Error(`Tab does not reach ${id}`);
   };
-  await tab('Write a program', 6);
+  if (kind === 'webkit') await p.getByRole('link', {name: 'Write a program'}).focus();     // Safari's Tab skips links, unless a setting is on
+  else await tab('Write a program', 6);
   await p.keyboard.press('Enter');
   await p.done();
   await tab('ed-source', 200);
@@ -206,7 +215,7 @@ async function sealed(browser, name, options, some) {
   const after = async action => {
     await p.evaluate(() => { const s = document.getElementById('rp-state'); if (s) s.textContent = '-'; });
     await action();
-    await p.waitForFunction(() => /recording on|are equal on|did not|loads nothing/.test(document.getElementById('rp-state')?.textContent), null, {timeout: 60_000});
+    await p.waitForFunction(() => /recording on|are equal on|did not|loads nothing/.test(document.getElementById('rp-state')?.textContent), null, {timeout: LONG});
     return p.textContent('#rp-state');
   };
   const times = [];
@@ -301,15 +310,15 @@ async function others(browser, name, options) {
     await p.waitForFunction(() => document.getElementById('status').className === 'done');
   }
   await p.locator('#mine').click();
-  await p.waitForSelector('#edit:not([hidden])', {timeout: 40_000});
+  await p.waitForSelector('#edit:not([hidden])', {timeout: LONG});
   await p.fill('#value', '77');
   await p.click('#edit button:not(#step)');
-  await p.waitForFunction(() => document.getElementById('answer').textContent.startsWith('77'), null, {timeout: 40_000});
+  await p.waitForFunction(() => document.getElementById('answer').textContent.startsWith('77'), null, {timeout: LONG});
   await p.locator('#type').scrollIntoViewIfNeeded();
-  await p.waitForSelector('#change:not([hidden])', {timeout: 40_000});
+  await p.waitForSelector('#change:not([hidden])', {timeout: LONG});
   await p.fill('#changed', 'ls -rl /data');
   await p.click('#change button');
-  await p.waitForFunction(() => document.getElementById('got').textContent === 'ls -rl /data', null, {timeout: 40_000});
+  await p.waitForFunction(() => document.getElementById('got').textContent === 'ls -rl /data', null, {timeout: LONG});
   await p.locator('#key img').scrollIntoViewIfNeeded();
   await p.waitForFunction(() => document.querySelector('#key img').naturalWidth > 0 || document.querySelector('#key img').complete);
   await p.fits();
@@ -322,7 +331,7 @@ async function invented(browser, name, options) {
   const p = await page(browser, options);
   await p.locator('#inventform').scrollIntoViewIfNeeded();
   const state = () => p.textContent('#inventstate');
-  const done = () => p.waitForFunction(() => /twice|fit|wrong|failed|not start/.test(document.getElementById('inventstate').textContent), null, {timeout: 40_000});
+  const done = () => p.waitForFunction(() => /twice|fit|wrong|failed|not start/.test(document.getElementById('inventstate').textContent), null, {timeout: LONG});
   await done();
   const seen = {};
   for (const words of [null, 'quiet comet', '8', '7', TOO_FAST]) {
@@ -348,7 +357,7 @@ async function invented(browser, name, options) {
 async function real(browser, name, options) {
   const p = await page(browser, options);
   await p.locator('#devicelist').scrollIntoViewIfNeeded();
-  const done = () => p.waitForFunction(() => /Every|wrong|failed|not start/.test(document.getElementById('devicestate').textContent), null, {timeout: 60_000});
+  const done = () => p.waitForFunction(() => /Every|wrong|failed|not start/.test(document.getElementById('devicestate').textContent), null, {timeout: LONG});
   await p.waitForSelector('[data-device=caliper]');
   for (const [device, last, messages] of [['caliper', '123.45 mm', 2], ['charger', 'The new voltage is on', 4], ['fob', '3B 00344CE7', 3],
                                           ['remote', 'still down', 3], ['tv', 'private message', 3]]) {
@@ -368,7 +377,7 @@ async function real(browser, name, options) {
 async function translated(browser, name, options) {
   const p = await page(browser, options);
   await p.locator('#transform').scrollIntoViewIfNeeded();
-  const done = () => p.waitForFunction(() => /^Translated|fit|wrong|failed|not start/.test(document.getElementById('transstate').textContent), null, {timeout: 60_000});
+  const done = () => p.waitForFunction(() => /^Translated|fit|wrong|failed|not start/.test(document.getElementById('transstate').textContent), null, {timeout: LONG});
   await done();
   const said = new Set();
   for (const [from, to] of [[], ['quiet comet', 'amber kettle'], [TOO_FAST, 'amber kettle']]) {
@@ -391,7 +400,7 @@ async function translated(browser, name, options) {
 }
 
 (async () => {
-  const browser = await chromium.launch(), only = process.argv[3];
+  const browser = await engine.launch(), only = process.argv[3];
   const all = {
     load: () => load(browser), opening: () => opening(browser, 'desktop', DESK),
     openingPhone: () => opening(browser, 'phone, reduced motion', {...PHONE, reducedMotion: 'reduce'}),

@@ -17,7 +17,7 @@ chip() { python3 playground/test_chip.py playground/.build/replay; }
 trace() { python3 playground/test_trace.py; }
 examples() { python3 playground/test_examples.py; }
 hero() { node playground/test_hero.mjs; }
-opening() { node playground/test_code.mjs; }
+opening() { node playground/test_code.mjs; node scripts/video/minute.cjs check; }
 assembler() { python3 playground/test_asm.py; }
 editor() { python3 playground/test_try.py; }
 replays() { python3 playground/test_replays.py; }

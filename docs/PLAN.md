@@ -939,6 +939,7 @@ For any Claude Code session working in this repo.
 | D-66 | **The FPGA build is published with "never run on a board" in its first lines** ([fpga/](../fpga/README.md)) | Decided, by delegation | 2026-12-27 | No hardware is bought or rented. A file that somebody can load is worth more than none, if it says what it is |
 | D-67 | **The breakpoint also runs from the Python prompt of the demo board** ([stopbus.py](../board/examples/stopbus.py)) | Decided, by delegation | 2026-12-27 | It needs one sensor and no Linux, so it can be repeated on the first day with a real chip. Rejected: a second Linux machine on the virtual board |
 | D-68 | **A longer first-day test, made of random programs with a checksum each** ([gates/](../board/gates/README.md#a-longer-first-day-test)) | Decided, by delegation | 2026-12-27 | The self-test notices 21% of stuck gates. Rejected: scan chains, because the hardware is frozen |
+| D-69 | **The README keeps the still picture and folds the film of 52 seconds under it**; the website has the film with controls | Provisional | 2026-12-27 | Three readers got one version each or both. All could say what the project does. The one who compared wanted the still in its place, because a film in a loop is met in the middle ([first-look.md](first-look.md)). Rejected: the film instead of the picture |
 
 ---
 
@@ -960,6 +961,8 @@ What Claude Code cannot do: test real silicon or physical boards, make the judgm
 ---
 
 ## 16. Status
+
+**The first minute, 2026-12-27 (D-69).** No change to `hw/` or `src/`. The opening is also a film of 52 seconds without sound, drawn from the recording of the website ([minute.js](../demos/video/film/minute.js)). The website was tested in Firefox and WebKit for the first time: four faults were found in Safari's engine and one in the menu on a phone, and all are fixed. The [write-up](writeup.md) changed after three more readers.
 
 **What each count leaves out, 2026-12-27.** No change to `hw/` or `src/`. Three more readers followed every link and read the script behind each number ([first-look.md](first-look.md#a-seventh-round-what-the-counts-leave-out)). They found no false pass, but one recording that a script had repaired, nine that contain no message, and claims about PIO that were unfair. The pages now count without them. sigrok reads the pins in 280 of the 830 chip tests, and not in "most". DCF77 ran at its real rate: two minutes of the signal took almost three hours ([real-rate.md](real-rate.md)). The website says what is inside the chip, and [questions.md](questions.md) answers what a hardware engineer asks first.
 

@@ -1,39 +1,33 @@
-<svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" viewBox="0 0 800 452" font-family="Arial, sans-serif" fill="#172d46">
-<title>Which line of code wrote the 21?</title><rect width="800" height="452" fill="white"/>
+<svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" viewBox="0 0 800 560" font-family="Arial, sans-serif" fill="#172d46">
+<title>Which line of code wrote the 21?</title><rect width="800" height="560" fill="white"/>
 <text x="24" y="34" text-anchor="start" fill="#172d46" font-size="22" font-weight="bold">Which line of code wrote the 21?</text>
 <text x="24" y="58" text-anchor="start" fill="#46596d" font-size="15" font-weight="normal">Recorded in demos/wire-to-code   ·   RTL in simulation</text>
-<text x="24" y="98" text-anchor="start" fill="#172d46" font-size="17" font-weight="bold">1   On the wire: the memory chip answers 21. It should be 80.</text>
-<rect x="500" y="112" width="276" height="104" fill="#fbeee4"/>
-<text x="24" y="153" text-anchor="start" fill="#007666" font-size="15" font-weight="bold">Data</text>
-<path d="M84 158H250.5V136H300.4V158H350.3V136H400.2V158H450.2V136H500" stroke="#172d46" stroke-width="1.6" fill="none"/>
-<text x="24" y="199" text-anchor="start" fill="#007666" font-size="15" font-weight="bold">Clock</text>
-<path d="M84 204H125.5V182H150.6V204H175.4V182H200.5V204H225.3V182H250.4V204H275.2V182H300.3V204H325.1V182H350.2V204H375.1V182H400.2V204H425.0V182H450.1V204H474.9V182H500.0V204H776" stroke="#172d46" stroke-width="1.6" fill="none"/>
-<text x="132.7522807017544" y="128" text-anchor="middle" fill="#a04b11" font-size="15" font-weight="bold">0</text>
-<text x="182.67228070175437" y="128" text-anchor="middle" fill="#a04b11" font-size="15" font-weight="bold">0</text>
-<text x="232.59228070175436" y="128" text-anchor="middle" fill="#a04b11" font-size="15" font-weight="bold">0</text>
-<text x="282.5122807017544" y="128" text-anchor="middle" fill="#a04b11" font-size="15" font-weight="bold">1</text>
-<text x="332.4322807017544" y="128" text-anchor="middle" fill="#a04b11" font-size="15" font-weight="bold">0</text>
-<text x="382.35228070175435" y="128" text-anchor="middle" fill="#a04b11" font-size="15" font-weight="bold">1</text>
-<text x="432.27228070175437" y="128" text-anchor="middle" fill="#a04b11" font-size="15" font-weight="bold">0</text>
-<text x="482.1922807017543" y="128" text-anchor="middle" fill="#a04b11" font-size="15" font-weight="bold">1</text>
-<text x="638.0" y="142" text-anchor="middle" fill="#a04b11" font-size="15" font-weight="bold">The chip holds the clock, for 347 ms.</text>
-<text x="638.0" y="164" text-anchor="middle" fill="#a04b11" font-size="15" font-weight="normal">Meanwhile it halts the processor.</text>
-<text x="24" y="256" text-anchor="start" fill="#255aa1" font-size="17" font-weight="bold">2   Now: who reads it?</text>
-<rect x="24" y="268" width="364" height="122" fill="#eef3f8"/>
-<text x="38" y="294" text-anchor="start" fill="#a04b11" font-size="17" font-weight="bold">update_alarm()</text>
-<text x="374" y="294" text-anchor="end" fill="#a04b11" font-size="15" font-weight="bold">thermostat.c:37</text>
-<text x="38" y="324" font-family="Consolas, Menlo, monospace" fill="#172d46" font-size="11.6">alarm_at = i2c_read_register(EEPROM, LIMIT);</text>
-<text x="38" y="352" text-anchor="start" fill="#46596d" font-size="14" font-weight="normal">called by main, and inside it</text>
-<text x="38" y="374" text-anchor="start" fill="#46596d" font-size="14" font-weight="normal">i2c_read_register › receive</text>
-<text x="412" y="256" text-anchor="start" fill="#007666" font-size="17" font-weight="bold">3   Before: who wrote it?</text>
-<rect x="412" y="268" width="364" height="122" fill="#eef3f8"/>
-<text x="426" y="294" text-anchor="start" fill="#a04b11" font-size="17" font-weight="bold">log_reading()</text>
-<text x="762" y="294" text-anchor="end" fill="#a04b11" font-size="15" font-weight="bold">thermostat.c:30</text>
-<text x="426" y="324" font-family="Consolas, Menlo, monospace" fill="#172d46" font-size="11.6">i2c_write_register(EEPROM, LOG + entries, degrees);</text>
-<text x="426" y="352" text-anchor="start" fill="#46596d" font-size="14" font-weight="normal">called by main, and inside it</text>
-<text x="426" y="374" text-anchor="start" fill="#46596d" font-size="14" font-weight="normal">i2c_write_register › send</text>
-<path d="M390 329H408M402 323L408 329L402 335" stroke="#172d46" stroke-width="1.8" fill="none"/>
-<text x="24" y="418" text-anchor="start" fill="#46596d" font-size="14" font-weight="normal">GDB goes back from 2 to 3 with reverse-continue.</text>
-<text x="412" y="418" text-anchor="start" fill="#a04b11" font-size="15" font-weight="bold">entries is 2: the third entry in a log for two.</text>
-<text x="24" y="440" text-anchor="start" fill="#46596d" font-size="14" font-weight="normal">The program waits for the clock, so it cannot leave the call that moves the byte.</text>
+<text x="24" y="104" text-anchor="start" fill="#172d46" font-size="21" font-weight="bold">1   On the wire: the memory chip answers 21. It should be 80.</text>
+<rect x="516" y="120" width="260" height="116" fill="#fbeee4"/>
+<text x="24" y="167" text-anchor="start" fill="#007666" font-size="20" font-weight="bold">Data</text>
+<path d="M100 172H266.5V148H316.4V172H366.3V148H416.2V172H466.2V148H516" stroke="#172d46" stroke-width="2" fill="none"/>
+<text x="24" y="219" text-anchor="start" fill="#007666" font-size="20" font-weight="bold">Clock</text>
+<path d="M100 224H141.5V200H166.6V224H191.4V200H216.5V224H241.3V200H266.4V224H291.2V200H316.3V224H341.1V200H366.2V224H391.1V200H416.2V224H441.0V200H466.1V224H490.9V200H516.0V224H776" stroke="#172d46" stroke-width="2" fill="none"/>
+<text x="148.7522807017544" y="140" text-anchor="middle" fill="#a04b11" font-size="19" font-weight="bold">0</text>
+<text x="198.67228070175437" y="140" text-anchor="middle" fill="#a04b11" font-size="19" font-weight="bold">0</text>
+<text x="248.59228070175436" y="140" text-anchor="middle" fill="#a04b11" font-size="19" font-weight="bold">0</text>
+<text x="298.5122807017544" y="140" text-anchor="middle" fill="#a04b11" font-size="19" font-weight="bold">1</text>
+<text x="348.4322807017544" y="140" text-anchor="middle" fill="#a04b11" font-size="19" font-weight="bold">0</text>
+<text x="398.35228070175435" y="140" text-anchor="middle" fill="#a04b11" font-size="19" font-weight="bold">1</text>
+<text x="448.27228070175437" y="140" text-anchor="middle" fill="#a04b11" font-size="19" font-weight="bold">0</text>
+<text x="498.1922807017543" y="140" text-anchor="middle" fill="#a04b11" font-size="19" font-weight="bold">1</text>
+<text x="646.0" y="154" text-anchor="middle" fill="#a04b11" font-size="19" font-weight="bold">The chip holds the clock,</text>
+<text x="646.0" y="180" text-anchor="middle" fill="#a04b11" font-size="19" font-weight="normal">for 347 ms. Both sides wait.</text>
+<text x="24" y="280" text-anchor="start" fill="#255aa1" font-size="21" font-weight="bold">2   Now: update_alarm() reads it</text>
+<text x="776" y="280" text-anchor="end" fill="#255aa1" font-size="21" font-weight="bold">thermostat.c:37</text>
+<rect x="24" y="294" width="752" height="50" fill="#eef3f8"/>
+<text x="40" y="326" font-family="Consolas, Menlo, monospace" fill="#172d46" font-size="22">alarm_at = i2c_read_register(EEPROM, LIMIT);</text>
+<text x="24" y="408" text-anchor="start" fill="#007666" font-size="21" font-weight="bold">3   Before: log_reading() wrote it</text>
+<text x="776" y="408" text-anchor="end" fill="#007666" font-size="21" font-weight="bold">thermostat.c:30</text>
+<rect x="24" y="422" width="752" height="50" fill="#eef3f8"/>
+<text x="40" y="454" font-family="Consolas, Menlo, monospace" fill="#172d46" font-size="22">i2c_write_register(EEPROM, LOG + entries, degrees);</text>
+<path d="M400 350V378M392 370L400 378L408 370" stroke="#172d46" stroke-width="2.2" fill="none"/>
+<text x="420" y="371" text-anchor="start" fill="#46596d" font-size="19" font-weight="normal">GDB goes back: reverse-continue</text>
+<text x="24" y="508" text-anchor="start" fill="#a04b11" font-size="21" font-weight="bold">entries is 2: a third reading, in a log for two.</text>
+<text x="24" y="538" text-anchor="start" fill="#a04b11" font-size="21" font-weight="bold">Right behind that log sits the limit.</text>
 </svg>

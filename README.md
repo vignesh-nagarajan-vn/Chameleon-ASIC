@@ -22,8 +22,19 @@ Chips talk to each other over wires, in protocols such as USB or I2C. Normally s
 A logic analyzer shows the 21 on the wire, but not the code behind it. A debugger shows the code, but not the wire. Chameleon sits on both. It pauses the wires with the 21 still on them and halts the processor. GDB, the standard debugger, shows the code that asked for the limit. Then it goes back to the line that wrote the 21:
 
 <p align="center">
-  <img src="docs/images/wire-to-code.svg" width="800" alt="Three steps. On the wire, the memory chip answers 21 where 80 should be, and the chip holds the clock. Now, update_alarm at thermostat.c line 37 reads it. Before, log_reading at line 30 wrote it, as the third entry in a log for two.">
+  <img src="docs/images/wire-to-code.svg" width="800" alt="Three steps. On the wire, the memory chip answers 21 where 80 should be, and the chip holds the clock. Now, update_alarm at thermostat.c line 37 reads it. Before, log_reading at line 30 wrote it: a third reading in a log for two, and right behind that log sits the limit.">
 </p>
+
+<details>
+<summary><b>Watch it happen: 52 seconds, without sound</b></summary>
+
+<p align="center">
+  <img src="docs/images/minute.gif" width="800" alt="Silent film. The memory answers 21, the chip holds the clock with that byte on the wire and halts the processor, GDB shows the call stack, goes back to the write, and names line 30.">
+</p>
+
+<p align="center"><i>Drawn from the recorded run. The <a href="https://vigneshnagarajan.me/Chameleon-ASIC/#minute">website</a> has the same as a film that you can pause.</i></p>
+
+</details>
 
 **[Find the line in your browser](https://vigneshnagarajan.me/Chameleon-ASIC/)** · **[Pause a bus](https://vigneshnagarajan.me/Chameleon-ASIC/#stop)** · **[Invent a protocol](https://vigneshnagarajan.me/Chameleon-ASIC/#invent)** · **[Write a protocol for the chip](https://vigneshnagarajan.me/Chameleon-ASIC/#try)** · **[Check the claims](docs/evidence.md)**
 

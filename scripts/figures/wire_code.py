@@ -55,42 +55,37 @@ def source(place):
 def draw(data):
     value = int("".join(str(bit) for _, bit in data["bits"]), 2)
     fig = Figure(f"Which line of code wrote the {value}?",
-                 "Recorded in demos/wire-to-code   \u00b7   RTL in simulation", 452)
+                 "Recorded in demos/wire-to-code   \u00b7   RTL in simulation", 560)
     grey = "#46596d"
 
-    fig.label(24, 98, f"1   On the wire: the memory chip answers {value}. It should be 80.", INK, 17, bold=True)
-    left, middle, right = 84, 500, 776
-    fig.box(middle, 112, right - middle, 104, "#fbeee4")
+    fig.label(24, 104, f"1   On the wire: the memory chip answers {value}. It should be 80.", INK, 21, bold=True)
+    left, middle, right = 100, 516, 776
+    fig.box(middle, 120, right - middle, 116, "#fbeee4")
     scale = (middle - left) / SHOWN
-    for name, top, edges in (("Data", 136, data["wires"][1]), ("Clock", 182, data["wires"][0])):
-        fig.label(24, top + 17, name, TEAL, 15, bold=True)
-        path = f"M{left} {top + 22 * (1 - edges[0][1])}"
+    for name, top, edges in (("Data", 148, data["wires"][1]), ("Clock", 200, data["wires"][0])):
+        fig.label(24, top + 19, name, TEAL, 20, bold=True)
+        path = f"M{left} {top + 24 * (1 - edges[0][1])}"
         for clock, level in edges[1:]:
-            path += f"H{left + scale * clock:.1f}V{top + 22 * (1 - level)}"
-        fig.line(path + (f"H{right}" if name == "Clock" else f"H{middle}"), INK, 1.6)
+            path += f"H{left + scale * clock:.1f}V{top + 24 * (1 - level)}"
+        fig.line(path + (f"H{right}" if name == "Clock" else f"H{middle}"), INK, 2)
     for clock, bit in data["bits"]:
-        fig.label(left + scale * (clock + 100), 128, bit, AMBER, 15, "middle", True)
+        fig.label(left + scale * (clock + 100), 140, bit, AMBER, 19, "middle", True)
     centre = (middle + right) / 2
-    fig.label(centre, 142, f"The chip holds the clock, for {data['held'] / 60e3:.0f} ms.", AMBER, 15, "middle", True)
-    fig.label(centre, 164, "Meanwhile it halts the processor.", AMBER, 15, "middle")
+    fig.label(centre, 154, "The chip holds the clock,", AMBER, 19, "middle", True)
+    fig.label(centre, 180, f"for {data['held'] / 60e3:.0f} ms. Both sides wait.", AMBER, 19, "middle")
 
     now, past = data["stacks"]
-    for x, title, color, stack in ((24, "2   Now: who reads it?", BLUE, now),
-                                   (412, "3   Before: who wrote it?", TEAL, past)):
-        ours = next(k for k, (f, place) in enumerate(stack) if place.startswith("thermostat"))
-        function, place = stack[ours]
-        fig.label(x, 256, title, color, 17, bold=True)
-        fig.box(x, 268, 364, 122, "#eef3f8")
-        fig.label(x + 14, 294, f"{function}()", AMBER, 17, bold=True)
-        fig.label(x + 350, 294, place, AMBER, 15, "end", True)
-        fig.parts.append(f'<text x="{x + 14}" y="324" font-family="Consolas, Menlo, monospace" fill="{INK}" '
-                         f'font-size="11.6">{escape(source(place))}</text>')
-        fig.label(x + 14, 352, "called by main, and inside it", grey, 14)
-        fig.label(x + 14, 374, " \u203a ".join(f for f, _ in stack[ours - 1:1:-1]), grey, 14)
-    fig.line("M390 329H408M402 323L408 329L402 335", INK, 1.8)
-    fig.label(24, 418, "GDB goes back from 2 to 3 with reverse-continue.", grey, 14)
-    fig.label(412, 418, f"entries is {data['entries']}: the third entry in a log for two.", AMBER, 15, bold=True)
-    fig.label(24, 440, "The program waits for the clock, so it cannot leave the call that moves the byte.", grey, 14)
+    for top, title, color, stack in ((280, "2   Now: {}() reads it", BLUE, now), (408, "3   Before: {}() wrote it", TEAL, past)):
+        function, place = next((f, place) for f, place in stack if place.startswith("thermostat"))
+        fig.label(24, top, title.format(function), color, 21, bold=True)
+        fig.label(776, top, place, color, 21, "end", True)
+        fig.box(24, top + 14, 752, 50, "#eef3f8")
+        fig.parts.append(f'<text x="40" y="{top + 46}" font-family="Consolas, Menlo, monospace" fill="{INK}" '
+                         f'font-size="22">{escape(source(place))}</text>')
+    fig.line("M400 350V378M392 370L400 378L408 370", INK, 2.2)
+    fig.label(420, 371, "GDB goes back: reverse-continue", grey, 19)
+    fig.label(24, 508, f"entries is {data['entries']}: a third reading, in a log for two.", AMBER, 21, bold=True)
+    fig.label(24, 538, "Right behind that log sits the limit.", AMBER, 21, bold=True)
     fig.save("wire-to-code")
 
 

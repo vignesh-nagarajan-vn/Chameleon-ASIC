@@ -158,7 +158,7 @@ if (typeof document !== 'undefined') {
       if (!entry.isIntersecting) return;
       watch.disconnect();
       fetch('program.json').then(r => r.json()).then(start).catch(() => { section.hidden = true; });
-    }, {rootMargin: '0px 0px -30% 0px'});
+    });
     watch.observe($('type'));
   }
 }
