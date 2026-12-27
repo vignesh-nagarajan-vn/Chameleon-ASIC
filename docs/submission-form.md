@@ -81,11 +81,11 @@ The hardware is the one of tag `rtl-freeze-2` (`4f2eff7`). What came after it is
 ### What does your chip do, and what makes it unique? (max 100 words)
 
 ```text
-I froze the chip. Then it learned 37 protocols I did not pick, and how to set a breakpoint on a wire.
+A wrong byte crosses a wire. Chameleon finds the line of code that wrote it.
 
-No protocol is in the hardware. Four cycle-exact engines run programs from one SRAM; two lanes do CRC, stuffing, line coding and clock recovery.
+It pauses the I2C bus with that byte on it and halts the processor over JTAG. Unmodified GDB shows the code that reads the byte, then goes back to the line that wrote it.
 
-So 233 words of program on the chip make it a debugger. A thermostat reads a wrong limit from its memory chip. Chameleon pauses the bus with that byte on it and halts the processor over JTAG. Unmodified GDB shows the code reading the byte, then goes back to the line that wrote it.
+That debugger is only a program, 233 words. No protocol is in the hardware: four cycle-exact engines share one SRAM, and two lanes do CRC, stuffing, line coding and clock recovery. The hardware was frozen, and then it learned 37 protocols I did not pick, from a list sealed by hash.
 ```
 
 ### Which protocols have you demonstrated? (max 100 words)

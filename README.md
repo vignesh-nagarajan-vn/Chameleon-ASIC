@@ -1,6 +1,8 @@
 <h1 align="center"><img src="docs/logo.svg" height="40" alt=""> Chameleon ASIC</h1>
 
-<p align="center"><b>I froze the chip. Then it learned 37 protocols I did not pick, and how to set a breakpoint on a wire.</b></p>
+<h3 align="center">A wrong byte crosses a wire. Chameleon finds the line of code that wrote it.</h3>
+
+<p align="center">It is a protocol emulator. Its hardware was frozen, and then it learned 37 protocols I did not pick.</p>
 
 <h3 align="center"><a href="docs/writeup.md">Read the write-up</a></h3>
 
@@ -13,9 +15,11 @@
   <a href="LICENSE"><img src="https://img.shields.io/badge/license-Apache%202.0-1a5fb4.svg"></a>
 </p>
 
-Chameleon is a **protocol emulator**: load a small program, and its pins speak that protocol. UART, USB, CAN and Ethernet are programs. So is the debugger below, written after the hardware was frozen.
+Load a small program into this chip, and its pins speak that protocol. UART, USB, CAN and Ethernet are programs. So is the debugger that finds the line, and it was written after the hardware was frozen.
 
-An alarm should go off at 80 degrees, but the thermostat reads a limit of 21 from its memory chip. Which line of code wrote the 21? Chameleon sits on that wire and on the debug port of the processor. It pauses the bus with the wrong byte on it and halts the processor. GDB shows the code that reads the byte, then goes back to the line that wrote it.
+**Picture a thermostat.** It should sound an alarm at 80 degrees, and it keeps that limit in a small memory chip next to the processor. The two talk over a pair of wires. One day the thermostat asks for the limit, and the memory answers 21. The memory is not broken: it returns what it was told to store. So a line of code wrote a 21 over the 80. Which one?
+
+A logic analyzer shows the 21 on the wire, but not the code behind it. A debugger shows the code, but not the wire. Chameleon sits on both. It pauses the wires with the 21 still on them and halts the processor. GDB, the standard debugger, shows the code that asked for the limit. Then it goes back to the line that wrote the 21:
 
 <p align="center">
   <img src="docs/images/wire-to-code.svg" width="800" alt="Three steps. On the wire, the memory chip answers 21 where 80 should be, and the chip holds the clock. Now, update_alarm at thermostat.c line 37 reads it. Before, log_reading at line 30 wrote it, as the third entry in a log for two.">

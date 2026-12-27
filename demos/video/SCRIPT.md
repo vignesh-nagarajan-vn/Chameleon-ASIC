@@ -1,6 +1,6 @@
 # Video Script
 
-Length: about 4 and a half minutes, in eight sections, about 730 spoken words. The picture is one animated film. It is drawn from recorded data of this repository, and it follows your voice: each picture starts with the sentence it belongs to. So speak at your own pace. Record each section as its own file (`1.wav` to `8.wav`), so one can be redone alone.
+Length: about 4 minutes and 40 seconds, in eight sections, about 760 spoken words. The picture is one animated film. It is drawn from recorded data of this repository, and it follows your voice: each picture starts with the sentence it belongs to. So speak at your own pace. Record each section as its own file (`1.wav` to `8.wav`), so one can be redone alone.
 
 Before recording, run `python scripts/evidence.py` and compare the numbers marked **(n)** with [docs/evidence.md](../../docs/evidence.md). Rewrite any sentence that does not sound like you, but keep the number of sentences in a section: the pictures are tied to them.
 
@@ -18,7 +18,7 @@ The layout picture and four pictures of the website are made once: `GDS=path/to/
 
 ## 1. Which line wrote it?
 
-> An alarm should go off at eighty degrees. But the thermostat reads twenty-one from its memory chip. Which line of code wrote that? A logic analyzer sees the byte, but not the code. A debugger sees the code, but not the wire. My chip sits on both. It stops the bus with the wrong byte on it, and halts the processor. The debugger shows who is reading that byte. Then it goes back, to the line that wrote it. And this debugger is only a program. It was written after I froze the chip.
+> Picture a thermostat, which should sound an alarm at eighty degrees, and keeps that limit in a small memory chip. One day it asks for the limit, and the memory answers twenty-one. So somewhere, a line of code wrote twenty-one over the eighty, but which one? A logic analyzer sees the byte, but not the code. A debugger sees the code, but not the wire. My chip sits on both. It stops the bus with the wrong byte on it, and halts the processor. The debugger shows who asked for that byte. Then it goes back, to the line that wrote it. And this debugger is only a program. It was written after I froze the chip, and so were programs for thirty-seven protocols I did not pick.
 
 ## 2. What it is
 

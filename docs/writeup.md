@@ -1,14 +1,14 @@
-# Chameleon: The Chip That Learned After It Was Frozen
+# Chameleon: From a Wrong Byte to the Line That Wrote It
 
-**I froze the chip. Then it learned 37 protocols I did not pick, and how to set a breakpoint on a wire.**
+**A wrong byte crosses a wire. Chameleon finds the line of code that wrote it.** It is a protocol emulator, a chip whose pins speak whatever protocol a small program describes. Its hardware was frozen, and then it learned 37 protocols I did not pick.
 
-An alarm should go off at 80 degrees. The thermostat reads a limit of 21 from its memory chip instead. Which line of code wrote the 21? A logic analyzer shows the byte on the wire, but not the code behind it. A debugger shows the code, but not the wire.
+Picture a thermostat. It should sound an alarm at 80 degrees, and it keeps that limit in a small memory chip next to the processor. The two talk over a pair of wires. One day the thermostat asks for the limit, and the memory answers 21. The memory is not broken: it returns exactly what it was told to store. So somewhere in the program, a line of code wrote a 21 over the 80. Which one?
 
-Chameleon sits on both, the bus and the debug port of the processor. It pauses the bus with the wrong byte on it and halts the processor. GDB, the standard debugger, shows the function that is reading the byte. Then it goes back in time to the one that wrote it.
+The usual tools each see half of this. A logic analyzer shows the 21 on the wire, but not the code behind it. A debugger shows the code, but not the wire. Chameleon sits on both. It pauses the wires with the 21 still on them, and halts the processor through its debug port. GDB, the standard debugger, shows the function that asked for the limit. Then it goes back to the write that spoiled it. The 21 is a temperature. The program logs its readings in the same chip, right before the limit. There is room for two, and this was the third:
 
 ![Three steps. On the wire, the memory chip answers 21 where 80 should be, and the chip holds the clock. Now, update_alarm at thermostat.c line 37 reads it. Before, log_reading at line 30 wrote it, as the third entry in a log for two](images/wire-to-code.svg)
 
-I did not build a debugger. I built a chip that can be taught to speak on wires, and froze its design. The debugger is two programs for it, 233 words together, and the larger one was written after the freeze. This page tells how that happened: what the chip is, how it was examined on protocols nobody planned, and why you can believe the results. **Everything here is simulation** of the chip's design or of its netlist.
+I did not build a debugger. I built a chip that can be taught. The debugger is two programs for it, 233 words together, and the larger one was written after the freeze. This page tells what the chip is, how it was examined, and why you can believe it. **Everything here is simulation.**
 
 ## 1. A Wire Is a Conversation
 

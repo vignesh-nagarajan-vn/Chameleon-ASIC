@@ -147,7 +147,9 @@ scenes.push((s, at, end) => {
   const p = (i, d = .7, late = 0) => ease((s - at[i] - late) / d);
   const intro = 1 - p(3, .6, -.3);
   alpha(intro * p(0, .8), () => {
-    const x = 600, y = 520, r = 230, wrong = p(1, .5, .9);
+    // The memory chip comes with the second half of sentence 1, the 21 with the end of sentence 2
+    const keeps = .55 * (at[1] - at[0]), answers = .6 * (at[2] - at[1]);
+    const x = 600, y = 520, r = 230, wrong = p(1, .5, answers + .55);
     const limit = lerp(80, 21, wrong), a0 = Math.PI * .8, span = Math.PI * 1.4, ang = v => a0 + span * v / 100;
     g.lineCap = 'round'; g.lineWidth = 24; g.strokeStyle = '#1c2941'; g.beginPath(); g.arc(x, y, r, a0, a0 + span); g.stroke();
     const color = wrong > .5 ? C.wrong : C.data;
@@ -155,13 +157,13 @@ scenes.push((s, at, end) => {
     text(`${Math.round(limit * p(0, 1.1))}\u00b0`, x + 10, y + 32, 128, color, { align: 'center', weight: 600 });
     text('alarm limit', x, y + 88, 30, C.soft, { align: 'center' });
     text('Thermostat', x, y + 290, 36, C.text, { align: 'center', weight: 600 });
-    alpha(p(1, .5), () => {
+    alpha(p(0, .5, keeps), () => {
       line([[x + r + 60, y], [1210, y]], C.edge, 5);
       box(1210, y - 110, 260, 220, { edge: C.clock, line: 3 });
       text('Memory chip', 1340, y - 5, 34, C.text, { align: 'center', weight: 600 });
       text('keeps the limit', 1340, y + 38, 25, C.soft, { align: 'center' });
-      const k = clamp((s - at[1] - .35) / .75);
-      if (k < 1) { const px = lerp(1180, x + r + 80, k); g.shadowColor = C.wrong; g.shadowBlur = 30; box(px - 42, y - 34, 84, 68, { fill: C.wrong, edge: null, r: 12 }); g.shadowBlur = 0; text('21', px, y + 14, 40, '#1a0d03', { align: 'center', weight: 700 }); }
+      const k = clamp((s - at[1] - answers) / .75);
+      if (k > 0 && k < 1) { const px = lerp(1180, x + r + 80, k); g.shadowColor = C.wrong; g.shadowBlur = 30; box(px - 42, y - 34, 84, 68, { fill: C.wrong, edge: null, r: 12 }); g.shadowBlur = 0; text('21', px, y + 14, 40, '#1a0d03', { align: 'center', weight: 700 }); }
     });
     alpha(p(2, .5), () => mixed([['Which line of code wrote the ', C.text], ['21', C.wrong], ['?', C.text]], W / 2, 178, 72, { align: 'center', weight: 600 }));
   });
@@ -227,7 +229,8 @@ scenes.push((s, at, end) => {
     }
     big('The debugger is a program.', 270, p(9, .6, .3), 88);
     alpha(p(9, .6, .9), () => text('233 instruction words, and no line of hardware', W / 2, 350, 38, C.soft, { align: 'center' }));
-    big('Written after the hardware was frozen.', 460, frozen, 50, C.ice);
+    big('Written after the hardware was frozen.', 445, frozen, 50, C.ice);
+    alpha(p(10, .8, .45 * (end - at[10])), () => text('Like programs for 37 protocols I did not pick.', W / 2, 505, 38, C.text, { align: 'center' }));
     source('programs/i2c_break (230 words) and programs/jtag (3 words)');
   });
 });
