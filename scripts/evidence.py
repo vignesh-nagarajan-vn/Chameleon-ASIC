@@ -355,6 +355,17 @@ def rows(ci):
         'One direction, and bits without their meaning. The judge is ours; sigrok reads the '
         'output of ten translations between real protocols'))
 
+    page = 'testbench/README.md'
+    rounds, where = find(page, r'each from reset \| ([\d,]+) \|').group(1), find(page, r'\[Run in CI\]\((\S+)\)').group(1)
+    words = find(page, r'compared \| ([\d,]+), none wrong').group(1)
+    faults = find(page, r'(\d+ of \d+) noticed').group(1)
+    neutral.append((
+        'One chip speaks UART, SPI and I2C at the same time and breaks no rule of a bus',
+        f'{rounds} random rounds, {words} bytes and words compared, none wrong. SystemVerilog '
+        f'assertions on every clock, and {faults} planted faults noticed',
+        f'[run {where.split("/")[-1]}]({where}), [testbench](../testbench/README.md)',
+        'RTL without delays, and four programs. The models at the other ends are ours'))
+
     demo = ci.get('demos')
     seen = link(demo) + ', ' if demo else ''
     if demo and 'wire_checks' in demo:

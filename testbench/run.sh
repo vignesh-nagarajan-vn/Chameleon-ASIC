@@ -11,7 +11,9 @@ mkdir -p "$BUILD"
 verilator --binary --timing --assert -O3 -j "$JOBS" --top-module chameleon_tb -Itestbench \
   -Wno-fatal -Wno-lint -Wno-style -Wno-TIMESCALEMOD -Wno-MULTIDRIVEN -Mdir "$BUILD" -o tb -CFLAGS -O2 \
   testbench/chameleon_tb.sv testbench/{uart,spi,i2c}_rules.sv \
-  src/chameleon.v demos/jtag-gdb/rtl/sram_macro.v > "$BUILD/build.log" 2>&1 || { tail -40 "$BUILD/build.log"; exit 1; }
+  src/chameleon.v demos/jtag-gdb/rtl/sram_macro.v > "$BUILD/build.log" 2>&1 || {
+    tail -40 "$BUILD/build.log"
+    echo "Built with $(verilator --version). 5.055 works, 5.020 (Ubuntu 24.04) is too old. See testbench/README.md"; exit 1; }
 
 echo "Random traffic: $RUNS runs of 10 rounds"
 rm -f "$BUILD"/run-*.log "$BUILD"/fault-*.log

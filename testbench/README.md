@@ -1,6 +1,6 @@
 # SystemVerilog Testbench
 
-One chip speaks UART, SPI and I2C at the same time, with random traffic at random speeds. The testbench is plain SystemVerilog, and it needs nothing but Verilator:
+One chip speaks UART, SPI and I2C at the same time, with random traffic at random speeds. The testbench is plain SystemVerilog, and it needs nothing but a recent Verilator. The one of the [OSS CAD Suite](https://github.com/YosysHQ/oss-cad-suite-build) works. Version 5.020, as in Ubuntu 24.04, is too old:
 
 ```bash
 bash testbench/run.sh
@@ -45,7 +45,15 @@ A host loads the programs over the chip's SPI, reads them back and starts the en
 
 ## Results
 
-The workflow [SystemVerilog testbench](../.github/workflows/testbench.yaml) runs 2,000 random rounds and the 18 planted faults on every change of the chip, of these programs or of the testbench.
+| [Run in CI](https://github.com/vignesh-nagarajan-vn/Chameleon-ASIC/actions/runs/52032013547), 2026-12-27 | |
+|---|---|
+| Random rounds, each from reset | 2,000 |
+| Bytes and words compared | 229,310, none wrong |
+| Assertions broken | 0 |
+| Clocks with all four engines in a transfer | 7,065,142 |
+| Planted faults | 18 of 18 noticed, each by the rule named above |
+
+The workflow [SystemVerilog testbench](../.github/workflows/testbench.yaml) repeats this on every change of the chip, of these programs or of the testbench. While it was written it found faults only in itself, none in the chip.
 
 ## What This Does Not Show
 

@@ -30,7 +30,7 @@ SECTIONS = [
     ("Why believe it", "proof",
      "Software that has never heard of the chip decides if it works. The hardware was frozen first, "
      "and most of its protocols were written afterwards.",
-     ["judges", "sealed", "timeline", "verification", "mutation", "coverage", "programs", "lane-matrix"]),
+     ["judges", "sealed", "timeline", "verification", "buses", "mutation", "coverage", "programs", "lane-matrix"]),
 ]
 PROGRAMS = "https://github.com/vignesh-nagarajan-vn/Chameleon-ASIC/tree/main/programs/"
 # The exclusion codes of docs/prereg/list.txt, after a number: "59 speak on top of ..."

@@ -4,7 +4,7 @@
 
 <h3 align="center"><a href="docs/writeup.md">Read the write-up</a></h3>
 
-<p align="center">The idea, the chip, how it was checked and where it ends, in one page of this repository.<br><a href="#for-judges">Everything the competition asks for</a> is one click from here.</p>
+<p align="center">The idea, the chip, how it was checked and where it ends, on one page.<br><a href="#for-judges">Everything the competition asks for</a> is one click away: architecture, tools, verification and layout.</p>
 
 <p align="center">
   <a href="https://github.com/vignesh-nagarajan-vn/Chameleon-ASIC/actions/workflows/test.yaml"><img src="https://github.com/vignesh-nagarajan-vn/Chameleon-ASIC/actions/workflows/test.yaml/badge.svg"></a>
@@ -15,9 +15,7 @@
 
 Chameleon is a **protocol emulator**: load a small program, and its pins speak that protocol. UART, USB, CAN and Ethernet are programs. So is the debugger below, written after the hardware was frozen.
 
-An alarm should go off at 80 degrees. The thermostat reads a limit of 21 from its memory chip instead. Which line of code wrote the 21?
-
-Chameleon sits on that wire and on the debug port of the processor. It pauses the bus with the wrong byte on it and halts the processor. GDB shows the code that is reading the byte, then goes back to the line that wrote it.
+An alarm should go off at 80 degrees, but the thermostat reads a limit of 21 from its memory chip. Which line of code wrote the 21? Chameleon sits on that wire and on the debug port of the processor. It pauses the bus with the wrong byte on it and halts the processor. GDB shows the code that reads the byte, then goes back to the line that wrote it.
 
 <p align="center">
   <img src="docs/images/wire-to-code.svg" width="800" alt="Three steps. On the wire, the memory chip answers 21 where 80 should be, and the chip holds the clock. Now, update_alarm at thermostat.c line 37 reads it. Before, log_reading at line 30 wrote it, as the third entry in a log for two.">
@@ -29,28 +27,28 @@ Chameleon sits on that wire and on the debug port of the processor. It pauses th
 
 | | |
 |---|---|
-| **37 of 37** | protocols from a sealed list pass. I opened the list after the hardware was frozen ([rules and results](docs/prereg.md)) |
+| **37&nbsp;of&nbsp;37** | protocols from a sealed list pass. I opened the list after the hardware was frozen ([results](docs/prereg.md)) |
 | **0** | lines of hardware changed since that freeze: `git diff rtl-freeze-2 -- hw src` prints nothing |
-| **927 of 1,000** | protocols that a public random number invented run on the simulated chip, sender and receiver, with programs from a compiler. It refuses the other 73 as too fast. None fails ([rules and results](docs/random-protocols/README.md), [invent one](https://vigneshnagarajan.me/Chameleon-ASIC/#invent)). The chip also [translates between them](docs/translator/README.md): 471 of 500 random pairs |
-| **233** | instruction words on the chip make the debugger above. Nothing in the hardware was made for it ([how it works](demos/wire-to-code/README.md)) |
-| **3,358 of 3,364** | bytes on the bus, in 100 random C programs, traced to the right line of code ([how](demos/wire-to-code/README.md#random-programs)) |
-| **122.9 million** | random clocks on which the engine core matches a model by an agent that never read the RTL |
-| **527 of 527** | faults planted around the engines are caught by a proof ([method](docs/mutation-chip.md)) |
+| **927&nbsp;of&nbsp;1,000** | protocols invented by a public random number run, sender and receiver. A compiler wrote the programs and refused the other 73 as too fast ([results](docs/random-protocols/README.md), [invent one](https://vigneshnagarajan.me/Chameleon-ASIC/#invent)). The chip also [translates](docs/translator/README.md) between two of them, for 471 of 500 random pairs that the compiler was given |
+| **233** | instruction words make the debugger above, on hardware not made for it ([how it works](demos/wire-to-code/README.md)) |
+| **3,358&nbsp;of&nbsp;3,364** | bytes on the bus, in 100 random C programs, traced to the right line of code ([method](demos/wire-to-code/README.md#random-programs)) |
+| **All&nbsp;2<sup>32</sup>** | instruction words proved to do what the spec says, but for two harmless corners ([proof](docs/explainers/25-the-engine-proof.md)) |
+| **527&nbsp;of&nbsp;527** | faults planted around the engines are caught by a second proof ([method](docs/mutation-chip.md)) |
 
-**Everything here is simulation.** Nothing is fabricated yet, and nothing has run on an FPGA. [Claims and evidence](docs/evidence.md) has the run behind each number and what it does not show.
+**Everything here is simulation.** Nothing is fabricated yet, and nothing has run on an FPGA. For every number, [claims and evidence](docs/evidence.md) links the run behind it, and says what that run does not show you.
 
 ## For Judges
 
 | To read about | Open |
 |---|---|
 | **The whole project** | **[The write-up](docs/writeup.md)**. Its first page is a summary |
-| Each claim, the run behind it and what it does not show | [Claims and evidence](docs/evidence.md) |
+| Each claim and the run behind it | [Claims and evidence](docs/evidence.md) |
 | Architecture and instruction set | [Architecture](docs/architecture.md), [instruction set](docs/isa.md), [host interface](docs/host-interface.md), [datasheet](docs/info.md) |
 | Toolchain and example programs | [Adding a protocol](docs/adding-a-protocol.md), [assembler and tools](tools/chameleon), [programs](programs) |
-| Verification | [How the chip is checked](docs/verification.md), [formal proofs](formal/proofs.md), [netlist checks](docs/netlist-checks.md) |
-| Timing at the pins | [What the 10BASE-T receiver tolerates, proved](formal/timing/README.md), [what a slow input pin costs](docs/pin-delay.md) |
-| Layout | [Section 6 of the write-up](docs/writeup.md#6-the-layout), [every open warning](docs/layout-margin.md) |
-| Use of AI | [Section 8 of the write-up](docs/writeup.md#8-how-it-was-built), [log of every session](docs/ai-log.md) |
+| Verification | [How the chip is checked](docs/verification.md), [formal proofs](formal/proofs.md), [SystemVerilog testbench](testbench/README.md) |
+| Timing at the pins | [Limits of the receivers, proved](formal/timing/README.md), [cost of a slow pin](docs/pin-delay.md) |
+| Layout | [Section 7 of the write-up](docs/writeup.md#7-the-layout), [every open warning](docs/layout-margin.md) |
+| Use of AI | [Section 8 of the write-up](docs/writeup.md#8-who-decided-and-who-built), [log of every session](docs/ai-log.md) |
 | Decisions and limits | [Plan and decision log](docs/PLAN.md), [limitations](docs/limitations.md) |
 | One subsystem at a time, in plain words | [Explainers](docs/explainers) |
 | The day a chip arrives | [Self-test for the demo board](bringup/README.md) |
@@ -63,22 +61,20 @@ Linux asks a monitor for its name. GDB pauses the answer and changes it, and Lin
   <img src="docs/images/monitor.gif" width="900" alt="A recorded run. Linux on the left asks a monitor for its name. GDB on the right stops the bus at each of twelve letters, changes them and the checksum, and Linux reads GDB was here.">
 </p>
 
-<p align="center"><i>A recorded run. GDB is a standard copy without a plugin.</i></p>
+<p align="center"><i>A recorded run. GDB is a standard copy without a plugin, and the monitor has never heard of Chameleon.</i></p>
 
-In the thermostat run, the program and the memory chip are mine. The processor core and GDB are not. So I asked the same question twice more:
+In the thermostat run, the processor core and GDB are not mine, but the program and the memory chip are. So I asked the same question twice more, first on a driver that somebody else wrote and then on programs that nobody chose:
 
-- **On a driver I did not write.** The bus driver of [Zephyr](https://github.com/zephyrproject-rtos/zephyr), an operating system for small devices, runs unchanged. GDB still finds the line behind the wrong byte ([the run](demos/wire-to-code/README.md#on-a-driver-we-did-not-write)).
-- **On programs nobody chose.** A script writes 100 random C programs, and the compiler notes the true line of each bus call. GDB names the same line for 3,358 of 3,364 bytes. The six misses are in optimized code, where the line is gone by the time the byte is on the wire.
+- **Somebody else's driver.** The bus driver of [Zephyr](https://github.com/zephyrproject-rtos/zephyr), an operating system for small devices, runs unchanged. A write runs over the end of a memory page, and GDB still finds the line behind the wrong byte ([the run](demos/wire-to-code/README.md#on-a-driver-we-did-not-write)).
+- **Programs nobody chose.** A script writes 100 random C programs, and the compiler notes the true line of each bus call. GDB names the same line for 3,358 of 3,364 bytes. In the other six, the optimizer had removed the line.
 
 ## The Project
 
-This is my solo entry in the [Jane Street protocol emulator ASIC competition](https://blog.janestreet.com/protocol-emulator-asic-competition/), written in Hardcaml for a Tiny Tapeout shuttle on IHP's 130 nm process.
-
-I am a first-year college student and could not pay for a lab bench, so I built one from software: Linux, GDB, QEMU, OpenOCD and sigrok sit at the other end of the wires. [The digital bench](docs/bench.md) says what that can and cannot show.
+This is my solo entry in the [Jane Street protocol emulator ASIC competition](https://blog.janestreet.com/protocol-emulator-asic-competition/). It is written in Hardcaml, for a Tiny Tapeout shuttle on IHP's 130 nm process. I am a first-year college student and could not pay for a lab bench, so I built one from software: Linux, GDB, QEMU, OpenOCD and sigrok sit at the other end of the wires. [The digital bench](docs/bench.md) lists every part, who wrote it, and what such a bench cannot show you about a real chip.
 
 ## Try It
 
-This needs only Python 3. It runs a UART and an Ethernet program on the reference model, and `zlib` checks the Ethernet frame:
+This needs only Python 3. It runs a UART program and an Ethernet program on the reference model of the chip. Then `zlib`, which knows nothing about this project, checks the checksum of the frame:
 
 ```bash
 git clone https://github.com/vignesh-nagarajan-vn/Chameleon-ASIC && cd Chameleon-ASIC
@@ -91,23 +87,23 @@ Each demo is one command. The [packages](#run-it) are below, and [CI](https://gi
 
 | Demo | What happens |
 |---|---|
-| [Find the line of code](demos/wire-to-code/README.md) | The run at the top of this page, and the one on Zephyr's driver |
-| [Stop a command](demos/serial-break/README.md) | One Linux machine types `rm -rf /data` to another. GDB changes three letters on the way, and the other runs `ls -rl /data` |
-| [Ping the chip](demos/ping/README.md) | Linux pings the chip over 10BASE-T, and it answers 508 of 508 |
+| [Find&nbsp;the&nbsp;line](demos/wire-to-code/README.md) | The run at the top of this page, and the one on Zephyr's driver |
+| [Stop&nbsp;a&nbsp;command](demos/serial-break/README.md) | One Linux machine types `rm -rf /data` to another. GDB changes it to `ls -rl /data` |
+| [Ping&nbsp;the&nbsp;chip](demos/ping/README.md) | Linux pings the chip over 10BASE-T, and it answers 508 of 508 |
 
 <details>
 <summary><b>Six more</b></summary>
 
 | Demo | What happens |
 |---|---|
-| [GDB stops an I2C bus](demos/breakpoints/README.md) | The run with the monitor. In a second one, a thermometer sends 21 degrees and Linux reads 91 |
-| [GDB runs the bus backwards](demos/breakpoints/README.md#who-wrote-this-value) | A value in an EEPROM is wrong. `reverse-continue` finds the write that did it |
-| [GDB stops the Enter key](demos/usb-break/README.md) | A USB keyboard types `rm -rf /data`. GDB turns Enter into Ctrl+C in the cable, and the files survive |
-| [Linux sees a USB keyboard](demos/usb/README.md) | The chip is the keyboard, and Linux reads the line it types |
-| [GDB debugs a RISC-V core](demos/jtag-gdb/README.md) | GDB loads, breaks and steps through the chip's JTAG |
-| [The chip in a browser](https://vigneshnagarajan.me/Chameleon-ASIC/) | The same Hardcaml source, compiled to JavaScript. Write a program, or run [any of the 37 sealed protocols](https://vigneshnagarajan.me/Chameleon-ASIC/#exam) |
+| [Stop&nbsp;an&nbsp;I2C&nbsp;bus](demos/breakpoints/README.md) | The run with the monitor. In another, a sensor sends 21 degrees and Linux reads 91 |
+| [Go&nbsp;backwards](demos/breakpoints/README.md#who-wrote-this-value) | A value in an EEPROM is wrong. `reverse-continue` finds the write that did it |
+| [Stop&nbsp;the&nbsp;Enter&nbsp;key](demos/usb-break/README.md) | A USB keyboard types `rm -rf /data`. In the cable, GDB turns Enter into Ctrl+C |
+| [Be&nbsp;a&nbsp;USB&nbsp;keyboard](demos/usb/README.md) | The chip is the keyboard, and Linux reads the line it types |
+| [Debug&nbsp;a&nbsp;RISC-V&nbsp;core](demos/jtag-gdb/README.md) | GDB loads, breaks and steps through the chip's JTAG |
+| [Run&nbsp;in&nbsp;a&nbsp;browser](https://vigneshnagarajan.me/Chameleon-ASIC/) | The same Hardcaml source, compiled to JavaScript, with [all 37 sealed protocols](https://vigneshnagarajan.me/Chameleon-ASIC/#exam) |
 
-`python3 scripts/bench.py` lists the ones that run on your machine.
+`python3 scripts/bench.py` lists the ones that run on your machine, and starts one or all of them.
 
 </details>
 
@@ -117,57 +113,71 @@ Each demo is one command. The [packages](#run-it) are below, and [CI](https://gi
   <img src="docs/images/chameleon-block.svg" width="900" alt="Block diagram: the host MCU talks SPI to the host interface, which loads the shared program SRAM and feeds four engines that share one pipeline. The engines drive two lanes that do CRC, stuffing, line coding and clock recovery, and a crossbar routes engine pins and lane lines to 19 chip pins.">
 </p>
 
-- **Four engines** run framing, addressing, handshakes and timeouts. They share 1,024 words of memory and take turns, at 15 million instructions per second each.
-- **Two lanes** do the work on every bit: CRC, bit stuffing, line codes and clock recovery. Registers configure them.
-- **A crossbar** connects engines and lanes to 19 protocol pins.
+- **Four engines** run framing, addressing, handshakes and timeouts. They are small processors with exact timing. They share 1,024 words of memory and take turns, so each one runs 15 million instructions per second.
+- **Two lanes** do the work on every bit: CRC, bit stuffing, line codes and clock recovery, all set by registers.
+- **A crossbar** connects engines and lanes to 19 protocol pins, with open-drain outputs and glitch filters.
 
-A protocol is a program and a few register values. To transmit CAN takes a CRC polynomial, a stuffing rule and 13 words of program. [Adding a protocol](docs/adding-a-protocol.md) takes four steps.
+A protocol is a program and a few register values. To transmit CAN takes a CRC polynomial, a stuffing rule and 13 words of program. [Adding a protocol](docs/adding-a-protocol.md) takes four steps, and the website lets you try one without installing anything.
 
 <p align="center">
   <img src="docs/images/floorplan.svg" width="900" alt="The routed chip layout. The program SRAM is the green block at the lower left. Red and purple rows of standard cells fill the rest.">
 </p>
 
-<p align="center"><i>The routed layout: 39,530 standard cells and the program SRAM on about 1.0 mm² (8x4 tiles, the largest Tiny Tapeout size).</i></p>
+<p align="center"><i>The routed layout: 39,530 standard cells and the program SRAM on about 1.0 mm², the largest Tiny Tapeout size.</i></p>
 
 ## Protocols
 
-- **Built first:** UART, SPI and I2C in both roles, low-speed USB, CAN, 10BASE-T Ethernet with ping, JTAG, SWD, PS/2 and WS2812.
-- **From the sealed list:** 37 more, from infrared remotes to LIN and USB Power Delivery.
-- **From the public draw:** the rest of sigrok's catalogue, from S/PDIF and FlexRay to SD cards and temperature sensors.
-- **Added last:** a pager transmitter, packet radio and weather sensors.
+- **Built first:** UART, SPI and I2C in both roles, low-speed USB, CAN, Ethernet with ping, JTAG, SWD and PS/2.
+- **From the sealed list:** 37 more, from infrared remotes and RFID tags to LIN and USB Power Delivery.
+- **From the public draw:** the rest of sigrok's catalogue, from S/PDIF and FlexRay to SD cards.
+- **Added last:** a pager transmitter, packet radio and the weather sensors of two makers.
 
 [Protocols](docs/protocols.md) lists the roles, program sizes and judges, and [rates](docs/rates.md) the fastest speed each one passes.
 
-**The sealed list.** Written rules cut sigrok's 130 decoders down to 37. I published the hash of the list, froze the hardware, and then opened it. All 37 pass at RTL and on the routed netlist, each in at most 314 of the 1,024 words ([rules and results](docs/prereg.md)). Two things to know:
+**The sealed list.** Written rules cut sigrok's 130 decoders down to 37. I published the hash of the list, froze the hardware, and then opened it. All 37 pass at RTL and on the routed netlist, each in at most 314 of the 1,024 words ([rules and results](docs/prereg.md)). There are two things that you should know before you trust that number:
 
-- Loads and stores were specified before the hash and built between the hash and the freeze. 19 of the 37 programs use them. The sessions that built them were not given the list.
-- A pass means that sigrok and the chip tests accept the pins. Only 6 programs were written with the standard open ([standards](docs/standards.md)). Eight have a [second judge](docs/second-judges.md), such as the Linux kernel.
+- Loads and stores were specified before the hash, and built between the hash and the freeze. 19 of the 37 programs use them. The sessions that built them were not given the list, and for that you have only my word.
+- A pass means that sigrok and the chip tests accept the pins. Only 6 programs were written with the standard open ([standards](docs/standards.md)). Eight have a [second judge](docs/second-judges.md), such as the Linux kernel or pymodbus.
 
-**The public draw.** Three days after the freeze I took the rest of the catalogue, in an order set by a public random number ([rules, proof and results](docs/draw/README.md)). There are two groups:
+**The public draw.** Three days after the freeze I took the rest of the catalogue, in an order set by a public random number ([rules, proof and results](docs/draw/README.md)). It has two groups, and I never add them into one number:
 
 - **New signal formats: 16 of 19 pass**, from FlexRay to S/PDIF. 8 of the 16 are simple, such as a pulse.
 - **Command sets for parts and links: 55 of 56 pass.** Most are new host data on a program that existed.
 
 ## Verification
 
-AI agents wrote the code, so other agents checked it. One wrote the reference model without reading the RTL. Others went over firmware that had already passed and found 68 faults that the first tests had missed. 66 are fixed and 2 are documented limits ([what they found](docs/firmware-verification.md)).
+AI agents wrote the code, so other agents checked it. One wrote the reference model and never read the RTL. Others went over firmware that had already passed, and found 68 faults that the first tests had missed. 66 of them are fixed, and 2 are limits that the pages of those programs name ([every fault and how it was found](docs/firmware-verification.md)).
+
+The rules of each bus are written as assertions in SystemVerilog. They watch the pins on every clock while one chip speaks UART, SPI and I2C at once, with random traffic. This one, from [i2c_rules.sv](testbench/i2c_rules.sv), is the basic rule of I2C:
+
+```systemverilog
+// SDA moves while SCL is low. If it moves while SCL is high, that is a START or a
+// STOP, and those only come between bytes
+sda_stable: assert property (start || stop |-> bits <= 1)
+  else `BROKEN("sda_stable");
+```
+
+<p align="center">
+  <img src="docs/images/buses.svg" width="800" alt="Eight recorded wires over 100 microseconds: UART in both directions, an SPI transfer and an I2C transfer, all at the same time, with the value of each byte.">
+</p>
 
 | Check | Result |
 |---|---|
-| Engine core against the model | 122.9 million random clocks, every output compared, no mismatch |
-| Chip tests through the pins | 456 of 456 on every push, 817 of 817 in the last full check |
-| Formal | 28 unbounded proofs, 24 bounded checks, 17 covers |
-| Firmware [proofs](formal/proofs.md) | On clean wires, the I2C breakpoints hang no legal bus and stop the right byte, the serial ones pass on every byte once, and the USB ones lose no report. Four receivers have exact timing limits |
-| Planted faults, [around the engines](docs/mutation-chip.md) | A proof catches 527 of 527. The chip tests alone catch 522 |
-| Planted faults, [engine core](docs/mutation-core.md) | 148 of 150 sampled changes caught. The other 2 have no effect |
-| Routed netlist | Proved equal to the RTL. Passes 207 of 207 chip tests, and 104 of 104 with slow-corner delays, without the longest ones |
-| Layout | Meets 60 MHz with nominal wires, setup slack +0.890 ns, so 63.4 MHz is the maximum in the slow corner. 0 routing DRC, LVS and antenna errors. The Tiny Tapeout precheck passes. Every open warning is [explained](docs/layout-margin.md) |
+| [Testbench](testbench/README.md) | 2,000 random rounds without an error, and each of 18 planted faults is noticed |
+| Engine&nbsp;against&nbsp;its&nbsp;spec | Proved for every instruction word, from every state. Two harmless corners differ |
+| Engine&nbsp;against&nbsp;the&nbsp;model | 122.9 million random clocks, every output compared, no mismatch |
+| Chip&nbsp;tests&nbsp;at&nbsp;the&nbsp;pins | 456 of 456 on every push, 817 of 817 in the last full check |
+| Formal&nbsp;tasks | 30 unbounded proofs, 24 bounded checks, 18 covers |
+| [Firmware&nbsp;proofs](formal/proofs.md) | On clean wires, no breakpoint program loses or changes data by itself |
+| Planted&nbsp;faults | A proof catches [527 of 527](docs/mutation-chip.md) around the engines, lockstep [148 of 150](docs/mutation-core.md) inside |
+| Routed&nbsp;netlist | Proved equal to the RTL. Passes 207 of 207 chip tests |
+| Layout | Meets 60 MHz in the slow corner with nominal wires. No DRC or LVS errors |
 
-Faults were planted in the firmware too, and showed holes in its tests, now closed ([firmware](docs/mutation-firmware.md)). [Limitations](docs/limitations.md) lists what is known not to work. USB and Ethernet are not compliance tested.
+The Tiny Tapeout precheck passes too, and every open warning of the layout is [explained](docs/layout-margin.md). The 2 changes in the engine core that lockstep did not catch have no effect. [Limitations](docs/limitations.md) lists what is known not to work.
 
 ## Run It
 
-On Ubuntu 24.04 or 26.04, or in WSL, from a path without spaces. This tests one program at the chip's pins, then gives you a GDB prompt on a simulated bus:
+On Ubuntu 24.04 or 26.04, or in WSL, from a path without spaces. This tests one program at the pins of the simulated chip. Then it gives you a GDB prompt on a simulated bus, where you can stop a read and change it:
 
 ```bash
 sudo apt install git make g++ iverilog verilator gdb python3-venv
@@ -183,12 +193,13 @@ The demos with Linux need Ubuntu 26.04 and these packages. The first run downloa
 sudo apt install bc qemu-system-x86 busybox-static zstd cpio openocd gdb-multiarch gcc-riscv64-unknown-elf iputils-ping iproute2
 ```
 
-Every check and the layout, with OCaml and the formal tools ([setup](docs/PLAN.md#10-environment-setup)):
+Every check and the layout need OCaml and the formal tools, which one script installs ([setup](docs/PLAN.md#10-environment-setup)):
 
 ```bash
 bash scripts/setup_wsl.sh   # one-time toolchain install, no sudo
+bash testbench/run.sh       # UART, SPI and I2C at once, in SystemVerilog
 bash scripts/check.sh       # every check, RTL included
 bash scripts/harden.sh      # LibreLane flow to GDS
 ```
 
-*AI agents, mostly Claude Code, wrote the RTL, tools, tests and docs. The owner, [Vignesh Nagarajan](https://github.com/vignesh-nagarajan-vn), made the design decisions.*
+*AI agents, mostly Claude Code, wrote the RTL, tools, tests and docs. [Vignesh Nagarajan](https://github.com/vignesh-nagarajan-vn) made the design decisions.*

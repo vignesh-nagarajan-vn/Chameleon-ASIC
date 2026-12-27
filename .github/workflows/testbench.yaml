@@ -33,10 +33,3 @@ jobs:
       - run: verilator --version
       - run: bash testbench/run.sh 200 | tee -a "$GITHUB_STEP_SUMMARY"
         shell: bash
-      # Verilator 5.020, as Ubuntu 24.04 has it
-      - if: always()
-        continue-on-error: true
-        shell: bash
-        run: |
-          sudo apt-get update -q && sudo apt-get install -y -q --no-install-recommends verilator
-          PATH=/usr/bin:/bin BUILD=testbench/build-old bash testbench/run.sh 4
