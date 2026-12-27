@@ -8,6 +8,7 @@ from pathlib import Path
 
 import pytest
 
+pytest.importorskip('sigrokdecode')     # known.py reads with it; the workflow `proofs` has none
 from chameleon import host
 from chameleon.protogen import bench, known, known_pairs, translate, wire
 
