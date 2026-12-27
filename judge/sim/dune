@@ -1,0 +1,5 @@
+(library
+ (name judge_sim)
+ (libraries core hardcaml hardcaml_verify judge)
+ (preprocess
+  (pps ppx_jane)))

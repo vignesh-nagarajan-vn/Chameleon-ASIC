@@ -1,0 +1,123 @@
+name: virtual board
+
+# board/: the real MicroPython on an emulated microcontroller, wired to the simulated chip,
+# follows bringup/README.md word for word. Then the same with broken pins. Then it loads
+# a program for every protocol of the page, and a circuit made for only that protocol reads it.
+on:
+  workflow_dispatch:
+  push:
+    branches: [main, night-build]
+    paths:
+      - board/**
+      - bringup/**
+      - playground/board/**
+      - playground/js_backend.ml
+      - tools/chameleon/host.py
+      - judge/src/**
+      - .github/workflows/board.yaml
+
+permissions:
+  contents: read
+
+concurrency:
+  group: board-${{ github.ref }}
+  cancel-in-progress: true
+
+defaults:
+  run:
+    shell: bash
+
+jobs:
+  board:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 60
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-node@v7
+        with:
+          node-version: 26
+      - uses: actions/setup-python@v7
+        with:
+          python-version: '3.11'
+      - uses: ocaml/setup-ocaml@v3
+        with:
+          ocaml-compiler: 5.3.0
+      - run: opam install -y dune.3.25.0 hardcaml.v0.17.1 core.v0.17.2 ppx_jane.v0.17.0 ppx_hardcaml.v0.17.1
+      - name: The chip, others' software and the page
+        run: |
+          pip install -q mpremote==1.29.0
+          board/fetch.sh
+          opam exec -- board/build.sh
+          python3 board/image.py page/board
+          cp playground/web/style.css docs/logo.svg page/
+      - name: bringup/README.md, word for word, and broken boards
+        run: |
+          set -o pipefail
+          python3 board/check.py --keep flash.bin | tee result.txt
+          grep -E '^(ok|WRONG)' result.txt >> "$GITHUB_STEP_SUMMARY"
+      - name: The shortcuts against the long way
+        run: |
+          node board/test_burst.mjs flash.bin 2 & a=$!
+          node board/test_burst.mjs flash.bin 2 --fault & b=$!
+          node board/test_chip.mjs page/board 4 & c=$!
+          node board/test_chip.mjs page/board 1 --fault & d=$!
+          for p in $a $b $c $d; do wait $p; done
+      # The runner's own Chrome. Playwright's installer hangs under this Node.
+      - name: The page in a browser
+        timeout-minutes: 15
+        run: |
+          mkdir browser && (cd browser && npm init -y > /dev/null && PLAYWRIGHT_SKIP_BROWSER_DOWNLOAD=1 npm install --silent playwright-core@1.57.0)
+          python3 -m http.server 8783 --bind 127.0.0.1 --directory page > /dev/null 2>&1 &
+          sleep 1
+          CHROME=$(command -v google-chrome) NODE_PATH=$PWD/browser/node_modules node playground/board/test_page.cjs http://127.0.0.1:8783/board/
+      - uses: actions/upload-artifact@v7
+        with:
+          name: board-page
+          path: page
+      - run: tar czf board-build.tgz -C board build && mv flash.bin board-flash.bin
+      - uses: actions/upload-artifact@v7
+        with:
+          name: board-build
+          path: |
+            board-build.tgz
+            board-flash.bin
+          retention-days: 3
+
+  protocols:
+    needs: board
+    if: github.ref_name != 'main'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 120
+    strategy:
+      fail-fast: false
+      matrix:
+        part: [1, 2, 3, 4, 5, 6, 7, 8, 9, 10]
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-node@v7
+        with:
+          node-version: 26
+      - uses: actions/download-artifact@v7
+        with:
+          name: board-build
+      - run: |
+          tar xzf board-build.tgz -C board
+          python3 board/check_protocols.py board-flash.bin --part ${{ matrix.part }}/10 --out part-${{ matrix.part }}.json
+      - uses: actions/upload-artifact@v7
+        if: always()
+        with:
+          name: part-${{ matrix.part }}
+          path: part-*.json
+
+  together:
+    needs: protocols
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/download-artifact@v7
+        with:
+          pattern: part-*
+          merge-multiple: true
+      - run: |
+          set -o pipefail
+          python3 board/check_protocols.py merge part-*.json | tee -a "$GITHUB_STEP_SUMMARY"

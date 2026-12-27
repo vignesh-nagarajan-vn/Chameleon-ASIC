@@ -1,0 +1,180 @@
+name: judge
+
+# judge/: for every random protocol, a circuit in Hardcaml that speaks only that one,
+# wired to the frozen chip. On a change: the tests, the proofs and the fast lines of a
+# few protocols. By hand, or by a push to the branch judge-full: all 1,000 protocols both
+# ways, the 500 pairs of the translator, a wrong detail in every circuit, and the area.
+on:
+  workflow_dispatch:
+  push:
+    branches: [main, night-build, judge-full]
+    paths:
+      - judge/**
+      - src/chameleon.v
+      - tools/chameleon/protogen/**
+      - .github/workflows/judge.yaml
+
+permissions:
+  contents: read
+
+concurrency:
+  group: judge-${{ github.ref }}
+  cancel-in-progress: true
+
+defaults:
+  run:
+    shell: bash
+
+env:
+  FULL: ${{ github.event_name == 'workflow_dispatch' || github.ref_name == 'judge-full' }}
+
+jobs:
+  circuits:
+    name: Circuits, tests and proofs
+    runs-on: ubuntu-24.04
+    timeout-minutes: 40
+    outputs:
+      parts: ${{ steps.parts.outputs.parts }}
+    steps:
+      - uses: actions/checkout@v7
+      - uses: ocaml/setup-ocaml@v3
+        with:
+          ocaml-compiler: 5.3.0
+      - run: |
+          sudo apt-get update -q && sudo apt-get install -y -q minisat
+          opam install -y dune.3.25.0 hardcaml.v0.17.1 hardcaml_waveterm.v0.17.0 hardcaml_verify.v0.17.0 hardcaml_circuits.v0.17.0 core.v0.17.2 core_unix.v0.17.1 ppx_jane.v0.17.0 ppx_expect.v0.17.3 ppx_hardcaml.v0.17.1
+      - name: Expect tests
+        working-directory: judge
+        run: opam exec -- dune test --root .
+      - name: Circuits against the definition, a wrong detail in each, CRC proofs
+        working-directory: judge
+        run: |
+          opam exec -- dune build --root .
+          python3 sheets.py beacon > sheets.sexp
+          split -n l/4 sheets.sexp part.
+          run() { ls part.?? | xargs -P 4 -I{} sh -c '"$@" < {} > {}.log 2>&1 || touch {}.failed' - "$@"; tail -n 1 part.??.log; ! ls part.??.failed 2>/dev/null; }
+          run ./_build/default/bin/selfcheck.exe 3
+          run ./_build/default/bin/selfcheck.exe 12 faults
+          ./_build/default/bin/prove.exe < sheets.sexp | tail -n 3
+      - name: Every circuit as Verilog
+        run: |
+          for what in protocols pairs faults; do python3 judge/run.py circuits $what circuits/$what; done
+          tar czf circuits.tgz circuits
+      - uses: actions/upload-artifact@v7
+        with:
+          name: circuits
+          path: circuits.tgz
+      - id: parts
+        run: |
+          python3 - >> "$GITHUB_OUTPUT" <<'EOP'
+          import json, os
+          if os.environ['FULL'] == 'true':
+              parts = [f'protocols {n + 1} {n + 100}' for n in range(0, 1000, 100)]
+              parts += [f'pairs {n + 1} {n + 100}' for n in range(0, 500, 100)]
+              parts += [f'faults {n + 1} {n + 200}' for n in range(0, 1000, 200)]
+          else:
+              parts = ['protocols 1 60', 'pairs 1 40', 'faults 1 60']
+          print('parts=' + json.dumps(parts))
+          EOP
+
+  run:
+    needs: circuits
+    name: ${{ matrix.part }}
+    runs-on: ubuntu-24.04
+    timeout-minutes: 340
+    strategy:
+      fail-fast: false
+      matrix:
+        part: ${{ fromJSON(needs.circuits.outputs.parts) }}
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/download-artifact@v7
+        with:
+          name: circuits
+      - run: sudo apt-get update -q && sudo apt-get install -y -q verilator && tar xzf circuits.tgz
+      - env:
+          PART: ${{ matrix.part }}
+        run: |
+          set -- $PART
+          case "$FULL $1" in
+            "true protocols"|"true pairs") more="--rounds 4" ;;
+            "true faults") more= ;;
+            *) more="--above 100000" ;;
+          esac
+          name=$1-$(printf %04d $2)
+          echo "name=$name" >> "$GITHUB_ENV"
+          CIRCUITS=$PWD/circuits/$1 python3 judge/run.py $1 $2 $3 $more --out $name.json
+      - if: always()
+        uses: actions/upload-artifact@v7
+        with:
+          name: rows-${{ env.name }}
+          path: ${{ env.name }}.json
+
+  known:
+    name: Ten protocols that exist, with sigrok
+    runs-on: ubuntu-24.04
+    timeout-minutes: 60
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-python@v7
+        with:
+          python-version: '3.11'
+      - uses: ocaml/setup-ocaml@v3
+        with:
+          ocaml-compiler: 5.3.0
+      - run: |
+          sudo apt-get update -q && sudo apt-get install -y -q minisat verilator
+          pip install -q $(grep -o '^pysigrok[^ ]*' test/requirements.txt)
+          opam install -y dune.3.25.0 hardcaml.v0.17.1 hardcaml_waveterm.v0.17.0 hardcaml_verify.v0.17.0 hardcaml_circuits.v0.17.0 core.v0.17.2 core_unix.v0.17.1 ppx_jane.v0.17.0 ppx_expect.v0.17.3 ppx_hardcaml.v0.17.1
+      - run: |
+          set -o pipefail
+          opam exec -- python3 judge/known.py | tee -a "$GITHUB_STEP_SUMMARY"
+          opam exec -- python3 judge/known.py --faults | tee -a "$GITHUB_STEP_SUMMARY"
+
+  area:
+    needs: circuits
+    if: github.event_name == 'workflow_dispatch' || github.ref_name == 'judge-full'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 120
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/download-artifact@v7
+        with:
+          name: circuits
+      - run: |
+          sudo apt-get update -q && sudo apt-get install -y -q yosys && tar xzf circuits.tgz
+          judge/fetch_pdk.sh pdk
+          yosys -V
+          CIRCUITS=$PWD/circuits/protocols python3 judge/area.py 1 1000 --lib pdk --out area.json
+          echo "BEGIN area.json"; gzip -9n < area.json | base64 -w 160; echo "END area.json"
+      - uses: actions/upload-artifact@v7
+        with:
+          name: area
+          path: area.json
+
+  together:
+    needs: run
+    if: always() && (github.event_name == 'workflow_dispatch' || github.ref_name == 'judge-full')
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/download-artifact@v7
+        with:
+          pattern: rows-*
+          merge-multiple: true
+          path: rows
+      - run: |
+          set -o pipefail
+          failed=0
+          for what in protocols pairs faults; do
+            python3 judge/run.py merge $what.json rows/$what-*.json | tee -a "$GITHUB_STEP_SUMMARY" || failed=1
+          done
+          exit $failed
+      # The artifact needs a login. The log does not: judge/run.py from-log reads this.
+      - if: always()
+        run: for f in *.json; do echo "BEGIN $f"; gzip -9n < $f | base64 -w 160; echo "END $f"; done
+      - if: always()
+        uses: actions/upload-artifact@v7
+        with:
+          name: results
+          path: '*.json'

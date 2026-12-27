@@ -1,0 +1,39 @@
+program = "nes_gamepad/nes_console.cham"
+document = "The gamepad is a CD4021B: Texas Instruments data sheet SCHS024, dynamic characteristics at 5 V"
+engine = {div = 0xF00, in_base = 2, in_right = 0}
+clock = {from = "clk rise", to = "clk rise"}
+
+[signals]
+latch = {pin = 0}
+clk = {pin = 1}
+data = {pin = 2, other = true}
+
+[[rules]]
+name = "tW, P/S pulse"
+from = "latch rise"
+to = "latch fall"
+min = 160
+
+[[rules]]
+name = "tREM, P/S to clock"
+from = "latch fall"
+to = "clk rise"
+min = 280
+
+[[rules]]
+name = "tW, clock pulse"
+from = "clk fall"
+to = "clk rise"
+min = 180
+
+[[rules]]
+name = "fCL, clock frequency"
+from = "clk rise"
+to = "clk rise"
+min = 333.4
+
+[[rules]]
+name = "tPLH, tPHL, output valid after the clock"
+from = "clk rise"
+to = "data sample"
+min = 320

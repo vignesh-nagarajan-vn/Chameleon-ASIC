@@ -1,0 +1,46 @@
+program = "adns5020/spi_3wire.cham"
+document = "Avago ADNS-5020-EN data sheet, AC electrical specifications, synchronous serial port"
+engine = {div = 0x3C0, out_right = 0, in_right = 0, out_base = 1, in_base = 1}
+clock = {from = "sck rise", to = "sck rise"}
+
+[signals]
+sck = {pin = 0}
+sdio = {pin = 1, other = true, pull = 1}
+cs = {pin = 2}
+
+[[rules]]
+name = "fSCLK, clock frequency"
+from = "sck rise while cs low"
+to = "sck rise"
+min = 1000
+
+[[rules]]
+name = "tSETUP, data set-up"
+from = "sdio change while cs low"
+to = "sck rise"
+min = 120
+
+[[rules]]
+name = "tHOLD, data hold"
+from = "sck rise while cs low"
+to = "sdio change"
+min = 200
+
+[[rules]]
+name = "tDLY, output valid after the clock falls"
+from = "sck fall"
+to = "sdio sample"
+min = 120
+
+[[rules]]
+name = "tNCS-SCLK, select to clock"
+from = "cs fall"
+to = "sck rise"
+min = 120
+
+[[rules]]
+name = "tSCLK-NCS, clock to deselect after a write"
+from = "sck rise"
+to = "cs rise"
+until = ["sdio sample"]
+min = 20000

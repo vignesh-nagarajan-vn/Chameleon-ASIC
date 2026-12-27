@@ -1,0 +1,32 @@
+program = "onewire_link/onewire_controller.cham"
+document = "Maxim DS2431 data sheet, electrical characteristics (standard and overdrive speed)"
+classes = ["standard speed", "overdrive"]
+engine = {div = {"standard speed" = 0xF00, "overdrive" = 0x1E0}, in_right = 0}
+clock = {from = "dq fall", to = "dq fall"}
+
+[signals]
+dq = {pin = 0, drive = "open", pull = 1, other = true}
+
+[[rules]]
+name = "tW1L, tW0L and tRSTL, low time"
+from = "dq fall"
+to = "dq rise"
+in = {"standard speed" = [[1000, 15000], [60000, 120000], [480000, 640000]], "overdrive" = [[1000, 2000], [6000, 15500], [48000, 80000]]}
+
+[[rules]]
+name = "tSLOT, a slot and its recovery"
+from = "dq fall"
+to = "dq fall"
+min = {"standard speed" = 65000, "overdrive" = 8000}
+
+[[rules]]
+name = "tREC, recovery"
+from = "dq rise"
+to = "dq fall"
+min = {"standard speed" = 5000, "overdrive" = 2000}
+
+[[rules]]
+name = "tMSR of a slot, or tMSP after a reset"
+from = "dq fall"
+to = "dq sample"
+in = {"standard speed" = [[5000, 15000], [540000, 715000]], "overdrive" = [[1000, 2000], [54000, 90000]]}

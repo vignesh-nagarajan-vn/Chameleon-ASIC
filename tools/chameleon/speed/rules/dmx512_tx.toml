@@ -1,0 +1,19 @@
+program = "dmx512/dmx512_tx.cham"
+document = "ANSI E1.11 (DMX512-A), timing of the transmitter. The mark after break and the time from break to break are not covered"
+engine = {div = 0xF00}
+clock = {from = "line change", to = "line change"}
+
+[signals]
+line = {pin = 0}
+
+[[rules]]
+name = "bit time 3.92 to 4.08 us, or a break of 92 us"
+from = "line fall"
+to = "line rise"
+in = [[3920, 4080], [7840, 8160], [11760, 12240], [15680, 16320], [19600, 20400], [23520, 24480], [27440, 28560], [31360, 32640], [35280, 36720], [92000, inf]]
+
+[[rules]]
+name = "one mark bit, or two and more: stop bits and pauses may be longer"
+from = "line rise"
+to = "line fall"
+in = [[3920, 4080], [7840, inf]]

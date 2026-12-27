@@ -1,0 +1,5 @@
+(executables
+ (names selfcheck generate prove)
+ (libraries core hardcaml judge judge_sim)
+ (preprocess
+  (pps ppx_jane)))

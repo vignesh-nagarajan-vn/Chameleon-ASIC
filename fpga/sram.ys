@@ -1,0 +1,24 @@
+# The block RAM description (sram_ecp5.v) against the foundry's model of the SRAM macro.
+# Yosys pairs every bit of the two memories and of the two output registers, and proves
+# each pair: if all pairs are equal before a clock, this one is equal after it, whatever
+# the ports do. The bit mask is all ones and the test ports are off, as in the chip.
+#   fpga/build.sh prove
+# The foundry's file with two names changed, so that the pairs have the same names.
+exec -- sed -e "s/\bmemory\[/mem[/g; s/\bmemory \[/mem [/; s/\bdr_r\b/dout/g" ../test/sram_model/RM_IHPSG13_1P_core_behavioral_bm_bist.v > build/foundry.v
+read_verilog -DSYNTHESIS build/foundry.v sram_ecp5.v
+chparam -set P_DATA_WIDTH 32 -set P_ADDR_WIDTH 10 SRAM_1P_behavioral_bm_bist
+rename SRAM_1P_behavioral_bm_bist foundry
+rename RM_IHPSG13_1P_1024x32_c2_bm_bist blockram
+proc
+connect -set A_BM 32'hffffffff foundry
+connect -set A_BIST_EN 1'b0 foundry
+connect -set A_BM 32'hffffffff blockram
+connect -set A_BIST_EN 1'b0 blockram
+opt -full -nodffe -nosdff
+memory -nomap
+memory_map
+opt -full -nodffe -nosdff
+equiv_make foundry blockram same
+hierarchy -top same
+equiv_simple
+equiv_status -assert

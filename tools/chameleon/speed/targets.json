@@ -1,0 +1,189 @@
+{
+ "spi_target, one byte in a selection, receives": {
+  "program": "spi_target/spi_target.cham",
+  "half": 12,
+  "states": 14057,
+  "wrong": "gives the host 0x3 and not 0x1",
+  "ticks": 6,
+  "from": [
+   9,
+   "wait 0 pin 3"
+  ],
+  "to": [
+   18,
+   "wait 0 pattern"
+  ],
+  "low": 4,
+  "high": 12
+ },
+ "spi_target, one byte in a selection, sends": {
+  "program": "spi_target/spi_target.cham",
+  "half": 17,
+  "states": 32619,
+  "wrong": "does not have bit 6 on the wire",
+  "ticks": 3,
+  "from": [
+   21,
+   "wait 0 pin 0"
+  ],
+  "to": [
+   18,
+   "wait 0 pattern"
+  ],
+  "low": 17,
+  "high": 4
+ },
+ "spi_target, two bytes in a selection, receives": {
+  "program": "spi_target/spi_target.cham",
+  "half": 20,
+  "states": 58333,
+  "wrong": "gives the host 0xc0 and not 0x40",
+  "ticks": 7,
+  "from": [
+   21,
+   "wait 0 pin 0"
+  ],
+  "to": [
+   18,
+   "wait 0 pattern"
+  ],
+  "low": 4,
+  "high": 12
+ },
+ "spi_target, two bytes in a selection, sends": {
+  "program": "spi_target/spi_target.cham",
+  "half": 33,
+  "states": 89131,
+  "wrong": "does not have bit 7 on the wire",
+  "ticks": 7,
+  "from": [
+   21,
+   "wait 0 pin 0"
+  ],
+  "to": [
+   18,
+   "wait 0 pattern"
+  ],
+  "low": 33,
+  "high": 4
+ },
+ "i2c_target, written to": {
+  "program": "i2c_target/i2c_target.cham",
+  "half": 28,
+  "states": 78760,
+  "wrong": "has pin 1 at 1",
+  "ticks": 6,
+  "from": [
+   24,
+   "wait 0 pin 0"
+  ],
+  "to": [
+   35,
+   "wait 1 pin 0"
+  ],
+  "low": 28,
+  "high": 8
+ },
+ "i2c_target, read from": {
+  "program": "i2c_target/i2c_target.cham",
+  "half": 36,
+  "states": 25871,
+  "wrong": "has pin 1 at 1",
+  "ticks": 8,
+  "from": [
+   24,
+   "wait 0 pin 0"
+  ],
+  "to": [
+   78,
+   "mov isr, null"
+  ],
+  "low": 36,
+  "high": 8
+ },
+ "i2s_target, receives": {
+  "program": "i2s/i2s_target.cham",
+  "half": 14,
+  "states": 19166,
+  "wrong": "gives the host 0xc0 and not 0x40",
+  "ticks": 5,
+  "from": [
+   41,
+   "wait 1 pin 0"
+  ],
+  "to": [
+   17,
+   "wait 0 pin 0"
+  ],
+  "low": 4,
+  "high": 12
+ },
+ "i2s_target, sends": {
+  "program": "i2s/i2s_target.cham",
+  "half": 17,
+  "states": 27456,
+  "wrong": "does not have bit 31 on the wire",
+  "ticks": 2,
+  "from": [
+   39,
+   "wait 0 pin 0"
+  ],
+  "to": [
+   41,
+   "wait 1 pin 0"
+  ],
+  "low": 13,
+  "high": 12
+ },
+ "tdm_target, receives": {
+  "program": "tdm_audio/tdm_target.cham",
+  "half": 14,
+  "states": 56077,
+  "wrong": "gives the host 0x0 and not 0x80000000",
+  "ticks": 3,
+  "from": [
+   43,
+   "wait 0 pin 0"
+  ],
+  "to": [
+   46,
+   "wait 1 pin 0"
+  ],
+  "low": 4,
+  "high": 12
+ },
+ "tdm_target, sends": {
+  "program": "tdm_audio/tdm_target.cham",
+  "half": 19,
+  "states": 128881,
+  "wrong": "does not have bit 31 on the wire",
+  "ticks": 2,
+  "from": [
+   24,
+   "wait 0 pin 0"
+  ],
+  "to": [
+   26,
+   "wait 1 pin 0"
+  ],
+  "low": 13,
+  "high": 12
+ },
+ "microwire_eeprom, READ": {
+  "program": "microwire/microwire_eeprom.cham",
+  "half": 24,
+  "states": 60886,
+  "wrong": "has pin 2 at 0",
+  "ticks": 10,
+  "from": [
+   35,
+   "wait 0 pattern"
+  ],
+  "to": [
+   45,
+   "wait 0 pin 0"
+  ],
+  "low": 4,
+  "high": 8
+ }
+}

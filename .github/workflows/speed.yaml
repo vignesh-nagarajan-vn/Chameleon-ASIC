@@ -1,0 +1,42 @@
+name: speed limits
+
+# tools/chameleon/speed: every limit is computed again, and tried on both sides. The planted
+# delays have to be noticed. chip_limits runs two of the limits at the pins of the chip.
+on:
+  workflow_dispatch:
+  push:
+    paths:
+      - 'tools/chameleon/speed/**'
+      - '.github/workflows/speed.yaml'
+
+permissions:
+  contents: read
+
+jobs:
+  speed:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 60
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-python@v7
+        with:
+          python-version: '3.11'
+      - run: |
+          sudo apt-get update -q
+          sudo apt-get install -y -q iverilog
+          pip install -q -r test/requirements.txt
+      - run: python -m chameleon.speed --check
+        working-directory: tools
+      - run: python -m chameleon.speed.targets --check
+        working-directory: tools
+      - run: python -m chameleon.speed.lanes --check
+        working-directory: tools
+      - run: python -m chameleon.speed.targets --trial 12
+        working-directory: tools
+      - name: Two limits at the pins of the chip
+        working-directory: test
+        run: |
+          PYTHONPATH=../tools/chameleon/speed make FST=-none COCOTB_TEST_MODULES=chip_limits
+          python -m cocotb_tools.check_results results.xml
+          grep -q 'tests="2"' results.xml
+          grep -q 'skipped="0"' results.xml

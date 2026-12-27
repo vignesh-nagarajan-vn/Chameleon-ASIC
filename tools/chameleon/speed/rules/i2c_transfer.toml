@@ -1,0 +1,79 @@
+program = "i2c_controller/i2c_transfer.cham"
+document = "NXP UM10204, table of SDA and SCL bus line characteristics for Standard-, Fast- and Fast-mode Plus"
+classes = ["Standard-mode", "Fast-mode", "Fast-mode Plus"]
+engine = {div = 0x1000, pull_bits = 16, out_right = 0, in_right = 0, out_base = 1, in_base = 1}
+clock = {from = "scl fall", to = "scl fall"}
+# tr, the rise time of a line: up to its limit.
+wires.rise = {"Standard-mode" = [0, 1000], "Fast-mode" = [0, 300], "Fast-mode Plus" = [0, 120]}
+
+[signals]
+scl = {pin = 0, drive = "open", pull = 1}
+sda = {pin = 1, drive = "open", pull = 1, other = true}
+
+[[rules]]
+name = "fSCL, clock frequency"
+from = "scl fall"
+to = "scl fall"
+min = {"Standard-mode" = 10000, "Fast-mode" = 2500, "Fast-mode Plus" = 1000}
+
+[[rules]]
+name = "tLOW, clock low"
+from = "scl fall"
+to = "scl rise"
+min = {"Standard-mode" = 4700, "Fast-mode" = 1300, "Fast-mode Plus" = 500}
+
+[[rules]]
+name = "tHIGH, clock high"
+from = "scl rise"
+to = "scl fall"
+min = {"Standard-mode" = 4000, "Fast-mode" = 600, "Fast-mode Plus" = 260}
+
+[[rules]]
+name = "tHD;STA, hold after START"
+from = "sda fall while scl high"
+to = "scl fall"
+min = {"Standard-mode" = 4000, "Fast-mode" = 600, "Fast-mode Plus" = 260}
+
+[[rules]]
+name = "tSU;STA, set-up of a repeated START"
+from = "scl rise"
+to = "sda fall while scl high"
+min = {"Standard-mode" = 4700, "Fast-mode" = 600, "Fast-mode Plus" = 260}
+
+[[rules]]
+name = "tSU;DAT, data set-up, released line"
+from = "sda rise while scl low"
+to = "scl rise"
+min = {"Standard-mode" = 250, "Fast-mode" = 100, "Fast-mode Plus" = 50}
+
+[[rules]]
+name = "tSU;DAT, data set-up, pulled line"
+from = "sda fall while scl low"
+to = "scl rise"
+min = {"Standard-mode" = 250, "Fast-mode" = 100, "Fast-mode Plus" = 50}
+
+[[rules]]
+name = "tHD;DAT, data hold"
+from = "scl fall"
+to = "sda change while scl low"
+min = 0
+
+[[rules]]
+name = "tSU;STO, set-up of STOP"
+from = "scl rise"
+to = "sda rise while scl high"
+min = {"Standard-mode" = 4000, "Fast-mode" = 600, "Fast-mode Plus" = 260}
+
+[[rules]]
+name = "tBUF, bus free between STOP and START"
+from = "sda rise while scl high"
+to = "sda fall while scl high"
+min = {"Standard-mode" = 4700, "Fast-mode" = 1300, "Fast-mode Plus" = 500}
+
+[bench]
+entry = "i2c_transfer"
+step = 64
+rules = [
+  {name = "data does not move with the clock", from = "sda change while scl low", to = "scl rise", min = 0},
+  {name = "the clock is high before it falls", from = "scl rise", to = "scl fall", min = 0},
+]

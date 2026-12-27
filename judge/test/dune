@@ -1,0 +1,6 @@
+(library
+ (name judge_test)
+ (libraries core hardcaml hardcaml_verify hardcaml_waveterm hardcaml_waveterm.cyclesim judge judge_sim)
+ (inline_tests)
+ (preprocess
+  (pps ppx_jane ppx_expect)))

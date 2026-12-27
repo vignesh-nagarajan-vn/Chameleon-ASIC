@@ -1,0 +1,92 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Chameleon: the first power-up, on a virtual board</title>
+<meta name="description" content="The real MicroPython on an emulated microcontroller, wired to the chip. The power-up script that waits for the first silicon runs here, unchanged.">
+<link rel="icon" href="../logo.svg" type="image/svg+xml">
+<link rel="stylesheet" href="../style.css">
+<link rel="stylesheet" href="board.css">
+<script type="module" src="board.js"></script>
+</head>
+<body>
+<!-- header -->
+<main class="wrap">
+<section class="b-top">
+<h1>The first power-up, on a virtual board</h1>
+<p>One day this chip will sit on a small board, and a script will test every pin. The script is written. Here it already runs: the real MicroPython, on an emulated microcontroller, wired to the simulated chip.</p>
+<div class="b-actions">
+  <button id="selftest" class="b-go" type="button">Run the self-test</button>
+  <button id="uart" type="button">Send Hello over a UART</button>
+  <button id="thermometer" type="button">Read a thermometer over I2C</button>
+  <button id="strip" type="button">Light four LEDs</button>
+  <button id="stop" type="button" disabled>Stop</button>
+  <form id="speak">
+    <label for="protocol">or speak</label>
+    <select id="protocol">
+      <optgroup label="Protocols that exist">
+        <option value="ir_nec">NEC infrared</option><option value="ir_sirc">Sony SIRC infrared</option><option value="ir_rc5">RC-5 infrared</option>
+        <option value="dali">DALI lighting</option><option value="dsi">DSI lighting</option><option value="lin">LIN, cars</option>
+        <option value="dmx512">DMX512, stage lights</option><option value="sbus_futaba">S.Bus, model aircraft</option>
+        <option value="cec">HDMI CEC</option><option value="qi">Qi wireless charging</option>
+      </optgroup>
+      <optgroup label="Invented by a random number"><option value="" selected>Protocol number</option></optgroup>
+    </select>
+    <input id="number" type="number" min="1" max="1000" value="9" required aria-label="Number of the invented protocol, 1 to 1000">
+    <button id="load" type="submit">Load it</button>
+  </form>
+  <span id="state" role="status">Off. The first press loads <!-- size -->.</span>
+</div>
+</section>
+
+<section class="b-stand" aria-label="The board">
+  <div class="b-pcb" id="pcb">
+    <div class="b-parts">
+      <div class="b-part b-usb" aria-hidden="true">USB</div>
+      <div class="b-part b-mcu"><b>RP2040</b><span>MicroPython</span><span id="heart">no power</span></div>
+      <div class="b-part b-asic" id="asic"><b>Chameleon</b><span id="clock">no clock</span><span id="chipstate">not selected</span></div>
+      <div class="b-part b-digit" aria-hidden="true"><svg viewBox="0 0 64 96" id="digit"></svg><span>uo_out</span></div>
+    </div>
+    <div class="b-headers" id="headers"></div>
+    <div class="b-device" id="on-thermometer" hidden><b>TMP102 thermometer</b><span>uio[0] SCL, uio[1] SDA</span>
+      <label for="celsius">It measures</label><input id="celsius" type="range" min="-40" max="125" step="0.5" value="21.5"><output id="degrees" for="celsius">21.5 &deg;C</output></div>
+    <div class="b-device" id="on-reader" hidden><b id="reader-title">A circuit for one protocol</b><span>uio[0], it only listens</span>
+      <ol id="reads" role="status"></ol>
+      <details><summary>The data sheet</summary><pre id="sheet"></pre></details></div>
+    <div class="b-device" id="on-strip" hidden><b>Four WS2812B</b><span>uio[0] data</span><span class="b-lights" id="lights" role="img" aria-label="Four lights, all off"><i></i><i></i><i></i><i></i></span></div>
+  </div>
+  <div class="b-break">
+    <label for="broken">Break the board</label>
+    <select id="broken"><option value="">Nothing is broken</option></select>
+    <p>Hold one pin of the chip at 0 V or 3.3 V, then run the self-test. The rows that need that pin fail, and only they. On a real board a short on a <code>ui</code> or <code>uo</code> pin stops the board earlier: it could not read which project is which.</p>
+  </div>
+</section>
+
+<section class="b-stand">
+  <div class="b-head"><h2>Console</h2><span id="score" role="status"></span></div>
+  <pre id="console" tabindex="0" aria-label="What the board prints on its serial port"></pre>
+  <form id="prompt"><label for="command">&gt;&gt;&gt;</label><input id="command" type="text" autocomplete="off" autocapitalize="off" spellcheck="false" enterkeyhint="send" placeholder="tt.shuttle.find('chameleon')" disabled><button type="submit" disabled>Enter</button></form>
+</section>
+
+<section class="b-stand">
+  <div class="b-head"><h2>Pins</h2><span id="span"></span>
+    <div class="b-zoom"><button type="button" id="wider" aria-label="Show more time">&minus;</button><button type="button" id="closer" aria-label="Show less time">+</button><button type="button" id="hold" aria-pressed="false">Hold</button></div></div>
+  <canvas id="wave" tabindex="0" role="img" aria-label="Levels of the chosen pins over time"></canvas>
+  <p class="b-hint">Choose pins on the board above. After <b>Hold</b>, drag the picture or use the arrow keys.</p>
+</section>
+
+<section class="b-facts">
+  <h2>What is real here</h2>
+  <dl>
+    <dt>Real</dt><dd>MicroPython with Tiny Tapeout's board software v2.0.4, the file that people flash on their boards. The self-test, the driver and the UART example of <a href="https://github.com/vignesh-nagarajan-vn/Chameleon-ASIC/tree/main/bringup">bringup/</a>. The first two buttons type the commands of that page as they stand there. The others type <a href="https://github.com/vignesh-nagarajan-vn/Chameleon-ASIC/tree/main/board/examples">scripts of their own</a> that load programs of the library, or programs that a compiler wrote from a data sheet. mpremote copied the files to the board when this page was built.</dd>
+    <dt>Emulated</dt><dd>The microcontroller, by <a href="https://github.com/wokwi/rp2040js">rp2040js</a>, cycle by cycle. Its boot ROM runs too, but its float and flash routines are JavaScript.</dd>
+    <dt>Simulated</dt><dd>The chip, compiled to JavaScript from the Hardcaml source that also makes its Verilog. The clock is the one the script asks for: 10 MHz, or 60 MHz for the protocols you can load.</dd>
+    <dt>Drawn</dt><dd>The board. The pins, their numbers and the digit follow Tiny Tapeout's RP2040 board. The lamps are ours: the real board has none on these pins. So are the thermometer and the four LEDs on the header, which are models that see the wires and nothing else. The circuit that listens to a protocol is not drawn by hand: Hardcaml made it from the data sheet, <a href="https://github.com/vignesh-nagarajan-vn/Chameleon-ASIC/tree/main/judge">one for each</a>.</dd>
+    <dt>Not shown</dt><dd>The chip has not been made, and this is not its board. A board for a new chip carries an RP2350, for which no emulator runs this software. Voltages, contact faults and the speed of a real chip do not show up here.</dd>
+  </dl>
+  <p><a href="https://github.com/vignesh-nagarajan-vn/Chameleon-ASIC/tree/main/board">How the board is built and checked</a>. Licences and sources of the software in it: <a href="licences.txt">licences.txt</a>.</p>
+</section>
+</main>
+</body>
+</html>

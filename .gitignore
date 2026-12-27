@@ -53,3 +53,9 @@ tools/chameleon/protogen/build/
 tools/out/
 demos/wrong-bytes/build/
 testbench/build*/
+
+# The second judge (judge/)
+judge/_build
+judge/build/
+board/build/
+fpga/build/

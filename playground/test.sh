@@ -25,8 +25,13 @@ exam() { python3 playground/asm_exam.py playground/dist/asm.mjs; }
 invent() { python3 playground/test_invent.py; }
 translate() { python3 playground/test_translate.py; }
 devices() { node playground/test_devices.mjs; }
+# The virtual board. The workflow `virtual board` has the long checks and the page in a browser.
+board() {
+  if [ -d playground/dist/board ]; then node board/test_chip.mjs playground/dist/board 1
+  else echo "skipped: the site was built without the virtual board"; fi
+}
 
-names=(fuzz chip trace examples opening hero assembler editor replays exam invent translate devices)
+names=(fuzz chip trace examples opening hero assembler editor replays exam invent translate devices board)
 pids=()
 for name in "${names[@]}"; do
   bash -euo pipefail -c "$(declare -f "$name"); $name" > "playground/.build/test_$name.log" 2>&1 &
