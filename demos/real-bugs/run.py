@@ -1,6 +1,7 @@
 """Lets GDB look for the wrong byte of each bug, on the simulated chip.
 
     python3 run.py [NAME...]         writes $B/NAME-before/ and $B/NAME-after/
+    python3 run.py --back NAME       writes $B/NAME-back/
 
 `before` is the driver in front of the fix, `after` is the control. Both get the
 same program and the same breakpoint, which comes from bugs.toml.
@@ -13,18 +14,14 @@ import pathlib
 import subprocess
 import sys
 import time
-import tomllib
 from concurrent.futures import ThreadPoolExecutor
 
-HERE = pathlib.Path(__file__).resolve().parent
+from fetch import HERE, bugs
+
 W2C = HERE.parent / 'wire-to-code'
 B = pathlib.Path(os.environ.get('B', HERE / 'build'))
 PORT = int(os.environ.get('PORT', 9800))
 WINDOW = 0xC0000000                 # the registers of the bus, for GDB: ../wire-to-code
-
-
-def bugs():
-    return tomllib.loads((HERE / 'bugs.toml').read_text())['bug']
 
 
 def place(bug):
@@ -44,6 +41,18 @@ def find(bug, side):
         rows += ['tbreak call', 'continue']
     return rows + ['awatch %s if %s && $written()' % (here, wrong), 'tbreak finished', 'continue', 'backtrace',
                    'set trace-commands off', 'report', 'finish-run', 'printf "started %d, prepared %d, returned %d\\n", started, prepared, returned']
+
+
+def back(bug, side):
+    """The other way round: stop where the wrong byte is read later, then go back to
+    the write that put it there."""
+    here = place(bug)
+    rows = find(bug, side)
+    rows = rows[:rows.index('load') + 1] + [
+        'monitor record writes', 'rwatch %s if %s != 0x%02x' % (here, here, bug['right']), 'tbreak finished',
+        'continue', 'backtrace', 'report', 'delete', 'watch ' + here, 'reverse-continue', 'monitor here', 'backtrace', 'report']
+    extra = HERE / 'cases' / (bug['name'] + '.gdb')         # what a person looks at then
+    return rows + (extra.read_text().splitlines() if extra.exists() else [])
 
 
 def ready(path, text, process):
@@ -90,9 +99,10 @@ def session(folder, elf, device, script, port, limit=900):
 def one(task):
     n, bug, side = task
     name = '%s-%s' % (bug['name'], side)
+    script, side = (back, 'before') if side == 'back' else (find, side)
     began = time.monotonic()
     try:
-        session(B / name, B / (name + '.elf'), bug['name'], find(bug, side), PORT + 3 * n)
+        session(B / name, B / ('%s-%s.elf' % (bug['name'], side)), bug['name'], script(bug, side), PORT + 3 * n)
     except (RuntimeError, subprocess.TimeoutExpired) as problem:
         print('run.py: %s: %s' % (name, problem), flush=True)
         return False
@@ -101,7 +111,13 @@ def one(task):
 
 
 def main(names):
-    tasks = [(bug, side) for bug in bugs() for side in ('before', 'after')
+    sides = ('back',) if names[:1] == ['--back'] else ('before', 'after')
+    names = [name for name in names if name != '--back']
+    listed = bugs()
+    if os.environ.get('SWAP'):          # plant.py: a list with the wrong expected byte
+        for bug in listed:
+            bug['right'], bug['wrong'] = bug['wrong'], bug['right']
+    tasks = [(bug, side) for bug in listed for side in sides
              if (bug['name'] in names if names else (B / ('%s-before.elf' % bug['name'])).exists())]
     with ThreadPoolExecutor(int(os.environ.get('JOBS', 3))) as pool:
         return all(list(pool.map(one, [(n, *task) for n, task in enumerate(tasks)])))

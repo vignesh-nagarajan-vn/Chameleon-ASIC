@@ -8,6 +8,8 @@
 const char *volatile last_error;
 volatile int started = -1, prepared = -1, returned = -1;
 
+__attribute__((weak)) int later(void) { return 0; }
+
 int app(void)
 {
 	started = driver_init(&driver);
@@ -16,6 +18,9 @@ int app(void)
 	}
 	if (prepared == 0) {
 		returned = call();
+	}
+	if (returned == 0) {
+		returned = later();
 	}
 	return 0;
 }

@@ -3,6 +3,7 @@ have to be read by a person at all.
 
     git clone --filter=blob:none --no-checkout https://github.com/zephyrproject-rtos/zephyr
     python3 demos/real-bugs/candidates.py ZEPHYR_CLONE [--diffs]
+    python3 demos/real-bugs/candidates.py RIOT_CLONE --riot          for riot.md
 
 Newest first, in the order of `git log` from UPTO. --diffs prints each commit in full.
 """
@@ -68,6 +69,8 @@ def candidates(clone):
 
 if __name__ == '__main__':
     clone = sys.argv[1]
+    if '--riot' in sys.argv:
+        UPTO, SINCE, FOLDERS = 'a7b03a00e71155571747de2b1cb6ff1e9cd9b4e8', '2010-01-01T00:00:00Z', ['drivers']
     for n, (commit, subject, path, size) in enumerate(candidates(clone), 1):
         date = git(clone, 'show', '-s', '--format=%cs', commit).strip()
         print('%3d %s %s %3d  %s  | %s' % (n, commit[:10], date, size, path, subject))

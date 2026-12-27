@@ -1,6 +1,10 @@
 """What happened, and how it scores. Nobody types a result.
 
-    python3 judge.py [NAME...] [--write]      --write: results.json and the table of README.md
+    python3 judge.py [NAME...]        the checks and the scores
+    python3 judge.py --write          also results.json, and the table of README.md from it
+    python3 judge.py --check [NAME...]    also fail if results.json says something else
+    python3 judge.py --back NAME      the run that goes back from a later read
+    python3 judge.py --table          fail if the table is not the one from results.json
 
 For each bug: GDB's stop and call stack ($B/NAME-before/gdb.txt), the bytes that
 sigrok reads from the recorded wires (lines.txt), and the lines that the fix
@@ -23,6 +27,7 @@ from chameleon import oracle  # noqa: E402
 
 B = pathlib.Path(os.environ.get('B', HERE / 'build'))
 RESULTS = HERE / 'results.json'
+README = HERE / 'README.md'
 
 
 def bus(path):
@@ -103,8 +108,92 @@ def judge(bug):
     return out
 
 
+def judge_back(bug):
+    """run.py --back: a stop at a read, and the write before it that made the byte wrong."""
+    folder = B / (bug['name'] + '-back')
+    stops = [json.loads(row[2:]) for row in (folder / 'gdb.txt').read_text().split('\n') if row.startswith('@@')]
+    sent, where = bus(folder / 'lines.txt'), tuple(bug['at'])
+    old = sources(bug, 'before')
+    read, write = stops if len(stops) == 2 else ({'byte': 0, 'stack': []},) * 2
+    straight = [f for f in said(B / (bug['name'] + '-before'))[0]['stack'] if f[1] in old]
+    writes = [n for n, b in enumerate(sent, 1) if b[:4] == (True, *where)]
+    checks = {
+        'GDB stopped at a read of the wrong byte': bool(read['byte']) and read['kind'] == 'read'
+        and read['value'] == bug['wrong'],
+        'sigrok reads the same byte there': bool(read['byte'])
+        and sent[read['byte'] - 1:read['byte']] == [(False, *where, bug['wrong'])],
+        'going back stopped at the last write of it, and sigrok agrees': bool(write['byte'])
+        and write['kind'] == 'write' and writes[-1:] == [write['byte']] and write['byte'] < read['byte']
+        and sent[write['byte'] - 1] == (True, *where, bug['wrong']),
+        'the driver has the same lines in the call stack as in the run without going back':
+        [f[:3] for f in write['stack'] if f[1] in old] == [f[:3] for f in straight] != [],
+    }
+    print('\n%s, back from the read at byte %s to the write at byte %s:' % (bug['name'], read['byte'], write['byte']))
+    for text, ok in checks.items():
+        print('  %-4s %s' % ('ok' if ok else 'FAIL', text))
+    return all(checks.values())
+
+
+def spans(numbers):
+    """[3, 4, 5, 9] as 3-5, 9"""
+    out = []
+    for n in sorted(numbers):
+        if out and out[-1][1] == n - 1:
+            out[-1][1] = n
+        else:
+            out.append([n, n])
+    return ', '.join('%d' % a if a == b else '%d-%d' % (a, b) for a, b in out)
+
+
+def table(results):
+    """The table of README.md, from results.json and bugs.toml."""
+    not_run = {bug['name']: bug['not_run'] for bug in bugs() if 'not_run' in bug}
+    rows = ['| Driver and fix | Wrong byte | Right byte | Chameleon named | The fix changed | Score | Best line in the call stack |',
+            '|---|---|---|---|---|---|---|']
+    done = []
+    for bug in bugs():
+        name, r = bug['name'], results.get(bug['name'], {})
+        link = '[`%s`](https://github.com/zephyrproject-rtos/zephyr/commit/%s)' % (name, bug['commit'])
+        if 'score' not in r:
+            rows.append('| %s | `0x%02X` | `0x%02X` | | | **Not run** | %s |' % (
+                link, bug['wrong'], bug['right'], not_run.get(name, 'A check failed')))
+            continue
+        done.append(r)
+        function, path, line, _ = r['named'][0]
+        changed = []
+        for file, (lines, gaps) in r['fixed'].items():
+            told = [spans(lines)] if lines else []
+            told += ['new lines after ' + spans(gaps)] if gaps else []
+            changed.append('%s: %s' % (file.rpartition('/')[2], ', '.join(told)))
+        best = next((n, *f) for n, f in enumerate(r['named']) if f[3] == r['best'])
+        up = 'the same' if best[0] == 0 else '**%s**, %d call%s up: `%s`, line %d' % (
+            r['best'], best[0], 's' * (best[0] > 1), best[1], best[3])
+        rows.append('| %s | `0x%02X` | `0x%02X` | `%s`, %s:%d | %s | **%s** | %s |' % (
+            link, r['value'], bug['right'], function, path.rpartition('/')[2], line, '; '.join(changed), r['score'],
+            'none' if r['best'] == 'Elsewhere' else up))
+    strict = sum(r['score'] != 'Elsewhere' for r in done)
+    wide = sum(r['best'] != 'Elsewhere' for r in done)
+    return '\n'.join([*rows, '', '%d bugs on the list, %d ran. The innermost line of the driver is in the code that the fix changed in **%d of %d**. '
+                      'Some line of the call stack is in **%d of %d**.' % (len(bugs()), len(done), strict, len(done), wide, len(done))])
+
+
+def paged(text, results):
+    start, end = '<!-- table: judge.py --write -->\n', '\n<!-- end of table -->'
+    head, _, rest = text.partition(start)
+    _, _, tail = rest.partition(end)
+    assert tail, 'README.md has no place for the table'
+    return head + start + table(results) + end + tail
+
+
 def main(arguments):
+    if '--table' in arguments:
+        text = README.read_text()
+        fresh = text == paged(text, json.loads(RESULTS.read_text()))
+        print('judge.py: the table of README.md is', 'up to date' if fresh else 'STALE. Run judge.py --write')
+        return not fresh
     names = [a for a in arguments if not a.startswith('--')]
+    if '--back' in arguments:
+        return not all([judge_back(bug) for bug in bugs() if bug['name'] in names])
     failed, results = False, {}
     for bug in bugs():
         if names and bug['name'] not in names or not (B / ('%s-after/gdb.txt' % bug['name'])).exists():
@@ -124,8 +213,16 @@ def main(arguments):
     print('\n%d of %d with a result. The innermost line of the driver names the changed code in %d. '
           'Somewhere in the call stack it is there in %d.' % (
               len(done), len(results), len(hits), sum(r['best'] != 'Elsewhere' for r in done)))
+    if '--check' in arguments:
+        kept = json.loads(RESULTS.read_text())
+        for name, r in results.items():
+            keys = 'score', 'best', 'up', 'value', 'named', 'fixed'
+            if any(r.get(key) != kept.get(name, {}).get(key) for key in keys):
+                print('%s: results.json says something else' % name)
+                failed = True
     if '--write' in arguments:
         RESULTS.write_text(json.dumps(results, indent=1) + '\n')
+        README.write_text(paged(README.read_text(), results))
     return failed or bool(missing) or not results
 
 

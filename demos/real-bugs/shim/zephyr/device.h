@@ -71,6 +71,7 @@ extern int (*const driver_init)(const struct device *);
 #define DT_INST_ENUM_IDX(inst, prop)       P_##prop
 #define DT_INST_STRING_UPPER_TOKEN(inst, prop)     T_##prop
 #define DT_INST_NODE_HAS_PROP(inst, prop)          IS_ENABLED(H_##prop)
+#define DT_PROP_HAS_IDX(node, prop, idx)           IS_ENABLED(H_##prop)
 #define DT_INST_PROP_HAS_IDX(inst, prop, idx)      IS_ENABLED(H_##prop)
 #define DT_ANY_INST_HAS_PROP_STATUS_OKAY(prop)     IS_ENABLED(H_##prop)
 

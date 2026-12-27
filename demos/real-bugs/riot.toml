@@ -1,0 +1,31 @@
+# The bugs of riot.md, for the scripts. Same keys as bugs.toml. `instead`: the fix
+# sends the right byte to another place.
+
+[[bug]]
+n = 17
+project = "riot"
+name = "stmpe811"
+commit = "cbae0186ca69ccff988bca3e3edea8088eb94c52"
+file = "drivers/stmpe811/stmpe811.c"
+at = [0x41, 0x09, 0]
+right = 0x03
+wrong = 0x01
+from = "call"
+call = "stmpe811_init with a callback"
+bug = "The interrupt is set to a level instead of an edge"
+source = "commit message; STMPE811 data sheet, INT_CTRL"
+
+[[bug]]
+n = 52
+project = "riot"
+name = "tcs37727"
+commit = "d188293b15cdfbe26390bf4475d553d6794584b2"
+file = "drivers/tcs37727/tcs37727.c"
+at = [0x29, 0xAD, 0]
+instead = [0x29, 0x81, 0]
+right = 0xAD
+wrong = 0x00
+from = "call"
+call = "tcs37727_init with 200 ms"
+bug = "The value of a register is sent as its address, and the address is missing"
+source = "the driver's own names; TCS3772 data sheet, ATIME"
