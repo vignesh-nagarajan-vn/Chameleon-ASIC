@@ -136,6 +136,7 @@ let apply rng (sheet : Sheet.t) t =
     else (
       let i, f = List.nth_exn which (below (List.length which)) in
       Some { sheet with fields = set_nth sheet.fields i f })
+  | Head when Int.min sheet.mark (String.length sheet.head) < 2 -> None
   | Head ->
     (* a chip inside the mark, but not the last one: that is also the state of some codes *)
     let n = String.length sheet.head in

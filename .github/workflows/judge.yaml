@@ -110,6 +110,27 @@ jobs:
           name: rows-${{ env.name }}
           path: ${{ env.name }}.json
 
+  known:
+    name: Ten protocols that exist, with sigrok
+    runs-on: ubuntu-24.04
+    timeout-minutes: 60
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-python@v7
+        with:
+          python-version: '3.11'
+      - uses: ocaml/setup-ocaml@v3
+        with:
+          ocaml-compiler: 5.3.0
+      - run: |
+          sudo apt-get update -q && sudo apt-get install -y -q minisat verilator
+          pip install -q $(grep -o '^pysigrok[^ ]*' test/requirements.txt)
+          opam install -y dune.3.25.0 hardcaml.v0.17.1 hardcaml_waveterm.v0.17.0 hardcaml_verify.v0.17.0 hardcaml_circuits.v0.17.0 core.v0.17.2 core_unix.v0.17.1 ppx_jane.v0.17.0 ppx_expect.v0.17.3 ppx_hardcaml.v0.17.1
+      - run: |
+          set -o pipefail
+          opam exec -- python3 judge/known.py | tee -a "$GITHUB_STEP_SUMMARY"
+          opam exec -- python3 judge/known.py --faults | tee -a "$GITHUB_STEP_SUMMARY"
+
   area:
     needs: circuits
     if: github.event_name == 'workflow_dispatch' || github.ref_name == 'judge-full'

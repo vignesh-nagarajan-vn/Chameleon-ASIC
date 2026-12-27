@@ -44,6 +44,7 @@ using Words = std::vector<uint32_t>;
 struct Wire {
   std::mt19937_64 *rng;
   double jitter = 0;  // clocks
+  char name = 0;      // print every edge, for a third reader
   int driven = 0, level = 0;
   std::deque<std::pair<double, int>> edges;
   void drive(double time, int value) {
@@ -51,6 +52,7 @@ struct Wire {
     driven = value;
     double late = std::uniform_real_distribution<double>(0, 2 * jitter)(*rng);
     edges.push_back({time + late, value});
+    if (name) printf("%c %.0f %d\n", name, time + late, value);
   }
   int at(double time) {
     while (!edges.empty() && edges.front().first <= time) {
@@ -262,6 +264,8 @@ int main() {
       (kind == "P" ? job.setup : job.frames).push_back({address, words});
     } else if (kind == "N") {
       in >> job.users;
+    } else if (kind == "W") {
+      out.name = 'O', into.name = 'I';
     } else if (kind == "T") {
       Sent s;
       uint32_t word;

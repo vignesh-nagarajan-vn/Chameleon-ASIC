@@ -171,7 +171,7 @@ class Bench:
         lines.append('G %d %d' % (most, rest))
         self.p.stdin.write('\n'.join(lines) + '\n')
         self.p.stdin.flush()
-        got = dict(H=[], L=[], R=[], C=[])
+        got = dict(H=[], L=[], R=[], C=[], O=[], I=[])
         while True:
             line = self.p.stdout.readline().split()
             if not line:
@@ -181,6 +181,8 @@ class Bench:
                 return got
             if line[0] == 'C':
                 got['C'].append(line[1])
+            elif line[0] in 'OI':
+                got[line[0]].append((int(line[1]), int(line[2])))
             elif line[0] == 'R':
                 got['R'].append(list(map(int, line[1:])))
             else:
