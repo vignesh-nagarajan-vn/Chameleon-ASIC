@@ -41,7 +41,7 @@ faults: the proof also tries host clocks far above the 5 MHz limit and core
 outputs that the real core never gives. One of the rejected chips is proven
 equal to the real one at every pin.
 
-**Questions a judge may ask.**
+**Fair questions.**
 
 - *Is it independent?* In part. The SPI and crossbar proofs were written by
   the agent that never read the RTL. The register map in this proof was

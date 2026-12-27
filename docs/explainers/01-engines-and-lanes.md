@@ -1,6 +1,6 @@
 # Explainer 1: engines, lanes and time-slicing
 
-Plain-language notes for the owner, to defend decisions D-13, D-15 and D-16.
+The reasons for decisions D-13, D-15 and D-16, in plain words.
 
 ## The problem with one fast processor per protocol
 

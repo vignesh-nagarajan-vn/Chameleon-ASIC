@@ -35,7 +35,7 @@ late. The later bits were late too, and small clock differences used up
 the rest. Now it skips its own first bit and starts with the second one, on
 time. It works with clocks 0.6% apart. Crystals differ by about 0.01%.
 
-**Questions a judge may ask.**
+**Fair questions.**
 
 - *Who checks it?* sigrok's CAN decoder, and a CAN controller model written
   from the ISO text that arbitrates against the chip. The model and the

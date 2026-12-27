@@ -36,8 +36,4 @@ is no Linux and no GDB in it; those are in
 serial line further down: the two UARTs are models, and the Linux machines are
 in [demos/serial-break](../../demos/serial-break/README.md).
 
-**Words to use.** "The page runs the chip's own source, compiled to
-JavaScript." Not "the chip runs in real time": it is several hundred times
-slower than 60 MHz.
-
 Files: [playground](../../playground/README.md).

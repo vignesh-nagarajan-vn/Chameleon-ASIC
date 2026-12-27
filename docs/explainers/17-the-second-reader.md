@@ -57,12 +57,12 @@ polite host: it does not halt endpoints, and it does not send a token and then
 forget the data. In one case the first test had asked for the wrong answer
 itself, so it could never have found the fault.
 
-**A trap in "expected to fail". A test that shows an open fault is marked as
+**A trap in "expected to fail".** A test that shows an open fault is marked as
 expected to fail, so that the build stays green. One of these failed because
 of a mistake in the test, and the mark hid that. Now each such test also runs
 on the old program after the fix, and somebody reads why it fails.
 
-**Questions a judge may ask.
+**Fair questions.**
 
 - *Is the second session really independent?* It did not see the code, and its
   log lists every file that it read. But it is the same kind of model, so both

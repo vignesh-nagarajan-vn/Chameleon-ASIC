@@ -32,7 +32,7 @@ sender. Both move at the same speed and the sender has a head start, so they
 do not meet. If a frame arrives before the sender has started, it is dropped
 and counted.
 
-**Questions a judge may ask.**
+**Fair questions.**
 
 - *Who checks it?* The Linux kernel and the `ping` program. The part that turns
   frames into line edges was written for the demo. It does not look into the

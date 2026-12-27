@@ -7,7 +7,7 @@ Written 2026-12-27. Everything else is done or runs by itself. This list has onl
 | 1 | **Read the [write-up](writeup.md)** and change what does not sound like you. After a change: the last line of a paragraph should fill two thirds of the width, and the limit is 4,100 words | 45 min |
 | 2 | **Record the voice** for the video, eight files, `1.wav` to `8.wav`, from the [script](../demos/video/SCRIPT.md). Then `python scripts/video/assemble.py` | 45 min |
 | 3 | **Watch the video, upload it**, and add the link to the README and to the comments of the [form](submission-form.md) | 30 min |
-| 4 | **Send the five sigrok reports**, or decide not to. They are on your computer in `.bench/sigrok/`, with a page that gives the steps. [decoder-faults.md](decoder-faults.md) must say what was sent | 1.5 h |
+| 4 | **Send the seven sigrok reports**, or some of them, or decide not to. They are on your computer in `.bench/sigrok/`, with a page that gives the steps. [decoder-faults.md](decoder-faults.md) must say what was sent | 2 h |
 | 5 | **Rule on the provisional decisions**, D-58 and later in [PLAN.md](PLAN.md) section 14 | 15 min |
 | 6 | **Rebuild the blog post** from the final write-up, with `scripts/build_blog.py` in the repository of your website | 15 min |
 | 7 | **Tag the final commit** with a name that starts with `harden-`. That starts the `gds` workflow. Wait until `gds`, `precheck` and `gl_test` are green | 10 min, then about 4 h of waiting |

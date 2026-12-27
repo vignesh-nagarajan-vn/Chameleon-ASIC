@@ -270,6 +270,7 @@ svg.frame .part-crc text,svg.frame .part-sum text,svg.frame .part-xor text{fill:
 #variables dt:after{content:" ="}
 #variables dd{margin:0}
 #variables i{font-style:normal;color:var(--muted)}
+@media(max-width:1200px){.part small span{display:none}}
 @media(max-width:760px){
  #code{min-height:900px}
  #code .stagehead{height:auto;flex-wrap:wrap;padding:12px 0}

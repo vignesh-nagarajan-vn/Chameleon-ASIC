@@ -29,7 +29,7 @@ are unchanged.
 **Numbers to quote.** One session: 577,216 JTAG clocks, 36,076 words, 68 s of
 wall time in simulation, 0.95 s of chip time at 60 MHz with a 5 MHz host SPI.
 
-**Questions a judge may ask.**
+**Fair questions.**
 
 - *Does the harness cheat by driving the CPU's JTAG pins?* No. It drives only
   the host SPI pins. The JTAG wires connect Chameleon's output pins to the

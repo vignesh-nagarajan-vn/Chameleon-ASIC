@@ -85,10 +85,6 @@ sends and receives, which no program had tried before.
 seconds to type a command. Some real controllers give up after 25 ms, and
 Linux's own bit-banging driver after one second.
 
-**Words to use.** "It freezes the bus with the bus's own rule for waiting."
-Not "it hacks the bus", and not "no controller will notice": some have a
-timeout.
-
 Files: [programs/i2c_break](../../programs/i2c_break/README.md),
 [demos/breakpoints](../../demos/breakpoints/README.md),
 [test_i2c_break_chip.py](../../test/test_i2c_break_chip.py). For the serial

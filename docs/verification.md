@@ -1,52 +1,95 @@
 # Verification in Detail
 
-Who checked what, and how much. The short version is in the [write-up](writeup.md), and [evidence.md](evidence.md) has the CI run behind each number.
+Who checked what, how much, and what each check found. The short version is section 6 of the [write-up](writeup.md). [evidence.md](evidence.md) has the CI run behind each number.
 
 ![Verification flow: one specification, two agents, lockstep between RTL and model, rulings back into the specification, and the checks on RTL and layout](images/verification.svg)
 
-## Disagreements
+## Six Faults, and Which Check Found Them
 
-Each one is a numbered ruling or bug in [ai-log.md](ai-log.md).
+No layer found all of them. That is the reason for having so many. Each fault has a number in [ai-log.md](ai-log.md) or [firmware-verification.md](firmware-verification.md).
 
-- **The RTL was wrong (B-02).** Lockstep stopped at clock 1042 of a random scenario. Reduced, it was two `lane crc emit` commands in a row: the RTL sent the final XOR alone the second time, where the specification repeats the CRC. The bug had been there since v1.3. An expect test now fails on the old logic.
-- **The model was wrong (V-44).** A formal check showed that a stalled instruction is fetched again, so an `ST` written over it runs at once. The model had assumed otherwise.
-- **Neither was tested enough (V-49 to V-52).** A longer random run, 32 programs of 5,000 clocks, failed where the short one passed. The first mismatch was an idle flag one clock early. The specification did not say what the clock recovery does while receive is off, and the model had guessed. Fixing that exposed the next mismatch, and the next. All were model bugs in corners the specification left open, and each fix came with tests that fail on the old model and a sentence for the specification.
-- **Both agreed, and a protocol disagreed (B-01).** The USB receive test was the first in which the host drains the RX FIFO while an engine still fills it. One word per burst went missing. The SPI target fetches its next word early, and for the FIFO that early fetch was a pop. No model comparison could see this, because the host interface is outside the compared block. That is why the layers below overlap.
-- **All tests passed, and a proof disagreed (B-03).** Breaking the host interface on purpose showed a gap: a write to one register could change another, and no test looked. So everything outside the engine core is now compared with the specification by proof, for any host behavior and with no time limit, with the two exceptions named below ([explainer 16](explainers/16-the-shell-proof.md)). The proof found that eight reserved addresses read a status register instead of 0. A chip test had read one of them, while that register was 0. The bug is harmless, so it stays in the chip and in the specification (D-42).
-- **Every judge was happy, and a second reader was not (FV-01 to FV-11).** Another session got the protocol standards and the READMEs, but not the firmware or its tests, and wrote 69 tests of its own ([firmware-verification.md](firmware-verification.md)). It found 11 faults in firmware that had passed everything. One had passed a real Linux kernel: the ARP answer went to the Ethernet sender and not to the address inside the request. On an ordinary host the two are the same, so ping worked. The first fix for another one passed the short test and failed at the next random seed ([explainer 17](explainers/17-the-second-reader.md)). Nine are fixed, and two are documented limits.
-
-## Layers
-
-| Layer | What it checks | Numbers |
+| Fault | Found by | Why the others had missed it |
 |---|---|---|
-| Hardcaml expect tests | Every opcode, condition, wait source, timeout, stall, command, host register, crossbar source and lane mode | 107 expect tests in `hw/test/` |
-| Golden model | ISA semantics, written from the specification only | Over 370 Python tests (`tools/tests/`); each ISA v1.4 rule has a test that fails when the rule is reverted (15 reverts checked) |
-| Lockstep | The RTL engine block, and the engine core with both lanes, against the model on every output and every clock | Directed tests, the three breakpoint programs with live traffic, stops and edits, and random programs with lane instructions and lane-to-lane USB and UART links (`test/lockstep/`). The long runs compared 122.9 million clocks in 192 runs (96 seeds, two levels) with no mismatch; a nightly run takes new seeds |
-| Formal | FIFO against a shadow queue; engine time slices, event flags, lane commands, `LD` and `ST` timing; lane CRC against a reference at widths 5, 8 and 16; stuffing, NRZI and Manchester round trips; every crossbar route, filter and select; the host SPI frame decoder; the whole chip outside the engine core, against the host interface specification | 30 unbounded proofs, 24 bounded checks and 18 covers with SymbiYosys, each confirmed to fail on a deliberately broken property (`formal/`) |
-| Engine proof | The RTL's engine block against the instruction set, written down a second time before the RTL was opened ([formal/isa](../formal/isa/README.md), [explainer 25](explainers/25-the-engine-proof.md)) | Every one of the 2^32 instruction words, from every state, with no limit on time, for all 241 registers. The lanes and the memory are free inputs. 155 of 160 planted faults are rejected, and the other 5 change nothing that a program can see. Found B-04 and B-05, both harmless |
-| Timing proof | The 10BASE-T receiver of the golden lane model, against a sender with any data, any edge movement and a bounded clock offset | Every reachable state, 18 of them: no bit is lost up to 8.328 ns at 100 ppm, and 1.7 ps more is too much ([timing proofs](../formal/timing/README.md)). It found settings in the margin report that short frames had passed and long ones fail |
-| More timing proofs | The USB low-speed, CAN and UART receivers of the golden model, the same way | The exact limit for each ([receivers](../formal/timing/receivers.md)). They found that `uart_rx` takes less than its README said, and `can_rx` less than its test |
-| Lane streams | One lane into itself: any number of bits, any bit length, stuff length, CRC width and polynomial ([formal/lane](../formal/lane/README.md)) | Every bit comes back once and in order with the right CRC, and the lane never stands still. 13 planted bugs are found |
-| Breakpoint proofs, serial and USB | The words of [uart_break](../formal/serial/README.md) and [usb_break](../formal/usb/README.md) between any sender or computer, device and host | Serial: no byte is lost, added or late to stop. USB: no report is lost and no endpoint is left out. The USB search found FV-59. It follows reports only. It leaves out damaged packets, bus resets and whole control transfers with data |
-| Breakpoint proofs, I2C | The words of `i2c_break` between every legal controller and device, and which byte a breakpoint stops for every address, register and index | No bus is damaged and the right byte stops, on clean wires ([proofs](../formal/breakpoints/breakpoints.md)). The old versions with seven known faults all fail |
-| Chip tests | The full chip through its pins, with the SRAM model and a Python SPI host | 817 cocotb tests in every check: 443 by the authors of the programs, among them the first tests of the sealed list and of the public draw, 374 by second readers, and 15 longer ones on demand (`test/`), including sweeps of every crossbar route and filter, every host register group, both lanes in all four line codes, every row of the lookup tables in the RTL, and the demo-board driver. Together they reach every line of the RTL |
-| Outside judges | sigrok decoders, the Linux USB, I2C and network stacks, two Linux machines on a serial line, OpenOCD and GDB | [Write-up](writeup.md), section 1 |
-| Second outside judges | The Linux kernel's infrared decoders, pymodbus, python-dali, rtl_433 and multimon-ng read the chip's signal | 8 sealed protocols and 3 new ones, on demand and not in CI ([second-judges.md](second-judges.md)) |
-| Real rate | Slow protocols at the divider a user would set, in Verilator, read by sigrok | 11 protocols, one message each ([real-rate.md](real-rate.md)) |
-| More seeds | The random tests of 31 sealed protocols with seeds 101 and up | 1,704 tests passed and 2 failed, both from one fault, FV-54 ([seed-runs.md](seed-runs.md)) |
-| Firmware mutation | One instruction word changed at a time in 66 program files, judged by the two chip tests of the protocol | 247 of 330 noticed, 64 have no effect, 18 holes closed. A second sample: 105 of 132 noticed, 22 have no effect, 4 holes closed ([mutation-firmware.md](mutation-firmware.md)) |
-| No model of ours | Breakpoints between Linux's bit-banging I2C driver and the monitor of a QEMU graphics card | 8 checks, and 4 more for a stop that outlasts the driver, in the `demos` workflow |
-| Bad wires | The I2C and the serial breakpoints with slow edges, noise and spikes, at every setting of the input filter. A spike at every clock of a host frame | 100 trials for each of 65 combinations on I2C, 40 for each of 40 on the serial line ([bad wires](bad-wires.md)); fewer in the `demos` workflow |
-| The chip in the browser | The JavaScript that the playground runs, against Hardcaml's own simulator | 500 random circuits with every signal compared, and the chip on 706,476 clocks of random programs, no mismatch ([playground](../playground/README.md)) |
-| Gate level | The chip tests on the routed netlist | 207 of 207 without delays, and 104 of 104 with slow-corner delays, where the longest tests are left out |
-| Mutation | One operator changed at a time in the generated engine block, and in the engine core with both lanes, run against lockstep | Core with lanes: 148 of 150 killed, the other 2 proven equivalent. Engine block: 45 of 48 that can be killed; the RTL expect tests catch the other 3. Outside the core, by the chip tests: 522 of 527, every operator and no sampling |
+| **B-02, in the RTL.** After two `lane crc emit` in a row the second checksum was wrong | The model, at clock 1042 of a random run | No test sent two in a row. It had been there since v1.3 |
+| **V-44, in the model.** A stalled instruction is fetched again, so an `ST` written over it runs at once | A formal check of the RTL | The model had assumed otherwise, and so had its tests |
+| **V-49 to V-52, in the model.** Corners that the specification had left open, such as clock recovery while receive is off | Longer random runs: 32 programs of 5,000 clocks | The short run passed. Each fix exposed the next one |
+| **B-01, in the RTL.** USB receive lost one word in each burst | A protocol test | The fault was in the host interface, outside the block that is compared with the model |
+| **B-03, in the RTL.** Eight reserved addresses read a status register instead of 0 | A proof ([explainer 16](explainers/16-the-shell-proof.md)) | A test had read one of them while that register was 0. The fault is harmless and stays in the chip (D-42) |
+| **FV-05, in firmware.** The answer to an ARP request went to the Ethernet sender, not to the address inside the request | A second reader with the standard ([explainer 17](explainers/17-the-second-reader.md)) | A real Linux kernel had accepted it. On an ordinary host the two are the same |
 
-The bounded checks say nothing past their depth. For the nine on the engine there is now a proof without a bound, which says more. The FIFO, the crossbar and the host SPI decoder are proved for all time, except the exact MISO bits, which are checked to 450 clocks. The crossbar proof lets the input filters change only right after reset, because the specification does not say what a filter does when its length changes while it counts. The proof of the chip outside the core builds on these blocks and has the same two exceptions.
+## Is the Engine Right?
 
-**Would the tests notice?** A passing test means little unless it could have failed. `scripts/mutate.py` changes one operator at a time in the generated Verilog and runs lockstep against the model. Surviving mutants are traced to the signal they drive, and either get a test that kills them or an argument that no output can see the change ([mutation.md](mutation.md), [mutation-core.md](mutation-core.md)). The first runs found real gaps. No test overflowed a FIFO, and lane 1 had never sent a CRC or a stuff bit in lockstep. In the core with lanes, 28 of 150 changes went unnoticed. New directed tests now catch 26 of them, and a proof shows that the other 2 change nothing.
+| Check | What it compares | Result |
+|---|---|---|
+| Expect tests | Every opcode, condition, wait, timeout, stall and lane mode | 107 tests in `hw/test/` |
+| Lockstep | The RTL against a model whose author never read it, every output on every clock | 122.9 million clocks in 192 runs, no mismatch. New seeds every night (`test/lockstep/`) |
+| Engine proof | The RTL against the instruction set, written down a second time before the RTL was opened | All 2^32 instruction words, from every state, with no limit on time. It found B-04 and B-05, both harmless ([explainer 25](explainers/25-the-engine-proof.md)) |
+| Lane proof | One lane into itself: any number of bits, bit length, stuff length, CRC width and polynomial | Every bit comes back once, in order, with the right CRC ([formal/lane](../formal/lane/README.md)) |
 
-The rest of the chip got the harder version: every one of its 527 operators changed once, with the chip tests as the judge ([mutation-chip.md](mutation-chip.md)). The first pass missed 30. Most of them had one fault in common: a write to one register also changed another, and no test looked at the other one. Four new tests, written from the host interface specification, catch 25. A host that keeps to the specification cannot see the last 5. The proof that led to B-03 came from the same gap. It rejects all 527, also those that no host could notice, because it compares every clock. Its reference reuses the chip's own SPI and crossbar blocks, so for a change inside those two "rejected" means different from the original. Each of the two has its own proof against the specification.
+The engine proof takes the lanes and the memory as free inputs. The model itself has hundreds of tests in `tools/tests/`.
 
-**Is the netlist the RTL?** Yosys EQY proved the routed netlist equivalent to the RTL, with all 4,414 state bits matched and the SRAM as a black box. All 73 chip tests that are short enough to run with real delays also pass on that netlist at the slow corner ([netlist-checks.md](netlist-checks.md)).
+## Is the Rest of the Chip Right?
 
-**What is not independent.** The protocol programs, the crossbar and the lanes were first tested by sessions that had read the RTL, and the register map in the proof of B-03 was written by one. The same session wrote each protocol program and the target model in its test. That is why the second session above tested the firmware again. It reached every program in `programs/`. The outside decoder is another independent check, but two protocols have no sigrok decoder with usable output: WS2812, judged by its datasheet timing, and 10BASE-T, judged by zlib, scapy and a decoder written from IEEE 802.3.
+| Check | What it compares | Result |
+|---|---|---|
+| Proofs of the blocks | FIFO, crossbar, host SPI, and all of the chip outside the engine core, against the [host interface](host-interface.md) | Part of 30 unbounded proofs and 24 bounded checks (`formal/`) |
+| Chip tests | The whole chip through its pins, with a model of the SRAM and a host in Python | 817 of 817. They reach every line of the RTL |
+| SystemVerilog testbench | Three protocols at once, with the rules of each bus as assertions | 2,000 random rounds, and 18 of 18 planted faults noticed ([testbench](../testbench/README.md)) |
+| The chip in the browser | The JavaScript of the website against Hardcaml's own simulator | 706,476 clocks, no mismatch ([playground](../playground/README.md)) |
+
+Of the 817, 443 come from the authors of the programs and 374 from second readers. Fifteen longer tests run on demand.
+
+A bounded check says nothing past its depth. The FIFO, the crossbar and the host SPI are proved for all time, with two exceptions. The exact MISO bits are checked to 450 clocks. And input filters may change their length only right after a reset, because the specification does not say what a filter does in the middle of a count.
+
+## Do the Protocols Work?
+
+| Check | Who judges | Result |
+|---|---|---|
+| Decoders | sigrok reads the pins | In 61 test files ([protocols](protocols.md)) |
+| Real software | Linux (USB, I2C, network), OpenOCD, GDB | [The digital bench](bench.md) |
+| Second judges | Linux's infrared decoders, pymodbus, python-dali, rtl_433, multimon-ng | 11 protocols, on demand ([second-judges.md](second-judges.md)) |
+| Second readers | A session with the standard, but without the program or its test | 69 faults, 67 fixed ([all of them](firmware-verification.md)) |
+| Real rate | sigrok, with the divider that a user would set | 11 slow protocols, one message each ([real-rate.md](real-rate.md)) |
+| More seeds | The random tests of 31 sealed protocols, again | 1,704 passed. 2 failed, both from one fault ([seed-runs.md](seed-runs.md)) |
+| Timing proofs | The receivers of 10BASE-T, USB, CAN and UART, against any movement of the edges | The exact limit of each ([receivers](../formal/timing/receivers.md)) |
+
+The judge can be wrong too. For seven of sigrok's decoders, [decoder-faults.md](decoder-faults.md) shows it from the documents of the parts.
+
+## Is a Breakpoint Safe on a Live Bus?
+
+| Bus | Searched | Result |
+|---|---|---|
+| I2C | Every legal controller and device around the words of `i2c_break` | The bus is never damaged, and the right byte stops ([proofs](../formal/breakpoints/breakpoints.md)) |
+| Serial line | Any sender around `uart_break` | No byte is lost, added or stopped too late ([formal/serial](../formal/serial/README.md)) |
+| USB low speed | Any computer and device around `usb_break` | No report is lost. Damaged packets, bus resets and whole control transfers are left out ([formal/usb](../formal/usb/README.md)) |
+
+All of this is on clean wires. For slow edges, noise and spikes there are trials instead of proofs ([bad-wires.md](bad-wires.md)). One run has no model of mine on the bus: Linux's own I2C driver at one end and the monitor of a QEMU graphics card at the other.
+
+## Is the Layout the Design?
+
+| Check | Result |
+|---|---|
+| Yosys EQY, routed netlist against RTL | Equivalent. All 4,414 state bits match, with the SRAM as a black box |
+| Chip tests on the netlist | 207 of 207 |
+| The same with the delays of the slow corner | 104 of 104. The longest tests are left out ([netlist-checks.md](netlist-checks.md)) |
+
+## Would the Checks Notice?
+
+A test that passes means little if it could not have failed. So scripts change one operator or one instruction at a time, and the checks have to notice.
+
+| What is broken | Judge | Noticed |
+|---|---|---|
+| Engine core with both lanes | Lockstep | 148 of 150. A proof shows that the other 2 change nothing ([mutation-core.md](mutation-core.md)) |
+| Engine block | The engine proof | 155 of 160. The other 5 change nothing that a program can see ([formal/isa](../formal/isa/README.md)) |
+| Every operator outside the core | Chip tests | 522 of 527. A host that keeps to the specification cannot see the other 5 ([mutation-chip.md](mutation-chip.md)) |
+| The same 527 | The proof of that part | 527 of 527 |
+| One instruction in 66 programs | The two tests of the protocol | 247 of 330, and 64 have no effect. Of the rest, 18 were closed with new tests ([mutation-firmware.md](mutation-firmware.md)) |
+
+The first rounds were worse, and that was their use. No lockstep test had ever overflowed a FIFO. Lane 1 had never sent a CRC. In 28 of 150 cases nobody noticed. Outside the core, a write to one register could change another, and no test looked at the other one. The proof that found B-03 came from that gap.
+
+## What Is Not Independent
+
+- **The first tests** of the protocol programs, the crossbar and the lanes come from sessions that had read the RTL. The register map in the proof of B-03 does too.
+- **The device in a test** often has the same author as the program. That is why a second session tested every program in `programs/` again.
+- **Two early protocols have no usable sigrok decoder.** WS2812 is judged by the timing in its data sheet. 10BASE-T is judged by zlib, scapy and a decoder written from IEEE 802.3, and by Linux.
+- **Every agent is the same kind of model.** Two of them can misread a sentence in the same way.

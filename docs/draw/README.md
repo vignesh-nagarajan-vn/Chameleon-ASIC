@@ -199,7 +199,7 @@ After the fixes, 19 protocols ran once more with seeds 7, 8 and 9 on the author'
 
 ## 9. Faults of the decoders and of this round
 
-**Decoders.** Found by comparing them with the document or with the chip's own reading. Where the result could still be compared, the test says what it leaves out. The five clearest are shown without the chip in [decoder-faults.md](../decoder-faults.md).
+**Decoders.** Found by comparing them with the document or with the chip's own reading. Where the result could still be compared, the test says what it leaves out. The seven clearest are shown without the chip in [decoder-faults.md](../decoder-faults.md).
 
 - `mlx90614` expects written data where SMBus has a read. It prints nothing on a correct bus. Recorded as failed.
 - `lpc` reads START one clock late and looks for the data of a write after SYNC. Recorded as failed.

@@ -64,7 +64,7 @@ was tried with 27 mistakes and finds them all.
   the golden model.
 - *Speed.* A proof about logic says nothing about nanoseconds.
 
-**Questions a judge may ask.**
+**Fair questions.**
 
 - *Who wrote the second description?* The same session that then made the
   proof, but before it opened the RTL. The commit is there to check

@@ -79,7 +79,7 @@ Flexibility is easy to claim and hard to check. If I choose the protocols, I wil
 
 - **Part of the chip came after the hash.** 19 of the 37 programs use loads or stores, which were specified before the hash and built right after it. The AI sessions that built them were not given the list. For that, you have nothing but my word.
 - **The random protocols break my first rule.** Nobody else can judge a protocol that was invented a second ago. So the space, the compiler and the judge are mine, and the result shows how far the chip bends, not that it meets a standard.
-- **A judge can be wrong.** When sigrok and a program disagreed, I opened the document of the part. Sometimes the program was wrong. For [five decoders](decoder-faults.md) I can show that the judge was. I changed no result because of it, in either direction.
+- **A judge can be wrong.** When sigrok and a program disagreed, I opened the document of the part. Sometimes the program was wrong. For [seven decoders](decoder-faults.md) I can show that the judge was. I changed no result because of it, in either direction.
 
 ## 5. A Breakpoint on a Wire
 

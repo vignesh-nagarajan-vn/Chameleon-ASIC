@@ -120,6 +120,16 @@ CASES = [
     ('mlx90614-read', 'mlx90614', I2C,
      lambda: i2c([([0xB4, 0x07], True), ([0xB5, 0xD2, 0x3A, 0x00], False)]),
      ['Temperature: 301.16 K']),
+    ('avr_isp-empty', 'avr_isp', SPI,
+     lambda: spi([[(b, 0xFF) for b in (0xAC, 0x53, 0x00, 0x00,
+                                       0x30, 0x00, 0x00, 0x00)]]),
+     ['Vendor code: 0xff', 'Vendor code was not 0x1e']),
+    ('mxc6225xu-read', 'mxc6225xu', I2C,
+     lambda: i2c([([0x2A, 0x00], True), ([0x2B, 0xFB, 0x40], False)]),
+     ['XOUT: -5', 'YOUT: 64']),
+    ('mxc6225xu-write', 'mxc6225xu', I2C,
+     lambda: i2c([([0x2A, 0x04, 0x80], True)]),
+     ['PD = 1']),
 ]
 
 
