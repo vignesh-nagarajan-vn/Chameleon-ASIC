@@ -87,18 +87,22 @@ def main():
     (BUILD / 'simcells.v').write_text((share / 'simcells.v').read_text())
     sources = [f'build/{netlist.name}', 'build/library.v', 'build/simcells.v', 'sim/cells.v', 'sim/board.v']
     tests = {m: t for m, t in TESTS.items() if re.search(a.only, m)}
-    failed = total = 0
+    failed = total = noticed = 0
     with ThreadPoolExecutor(a.jobs) as pool:
         for module, done, bad, code, took in pool.map(lambda m: run(m, tests[m][1], sources, tag), tests):
             ok = done and not bad and code == 0
             failed += not ok
             total += done
+            noticed += len(bad)
             print(f"{'PASS' if ok else 'FAIL'}  {module:26} {done:2} tests {took:5.0f} s  {tests[module][0]}"
                   + (f'  {bad}' if bad else ''), flush=True)
+            if not done:
+                print(''.join((BUILD / f'{tag}{module}.log').read_text(errors='replace').splitlines(True)[-15:]))
     print(f'{total} tests in {len(tests)} modules, {failed} modules failed')
     if a.plant:
-        print('the planted fault is noticed' if failed else 'THE PLANTED FAULT IS NOT NOTICED')
-        return not failed
+        # A simulation that does not start notices nothing: a test has to run and fail.
+        print('the planted fault is noticed' if noticed else 'THE PLANTED FAULT IS NOT NOTICED')
+        return not noticed
     return failed > 0
 
 

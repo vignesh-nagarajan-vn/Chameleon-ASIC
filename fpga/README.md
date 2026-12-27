@@ -32,11 +32,26 @@ All pins work at 3.3 V. The project clock is **30 MHz**, half of the chip's 60 M
 
 ## Speed
 
-@SPEED@
+**42 MHz in the middle of ten placements, 39 to 44.** The chip's own 60 MHz is not reached, so the bitstream is built for 30 MHz. The design takes 13,841 of 83,640 lookup tables, 4,430 flip-flops and 2 of the 208 block RAMs. nextpnr was asked for 60 MHz each time:
+
+| Seed | MHz | Lookup tables in the slowest path | Of its ns, in wires |
+|---|---|---|---|
+| 1 | 42.0 | 17 | 19.3 of 23.8 |
+| 2 | 39.2 | 18 | 20.7 of 25.5 |
+| 3 | 41.9 | 19 | 18.9 of 23.9 |
+| 4 | 42.5 | 17 | 19.0 of 23.5 |
+| 5 | 42.1 | 18 | 19.0 of 23.8 |
+| 6 | 42.3 | 18 | 18.9 of 23.7 |
+| 7 | 40.9 | 18 | 19.6 of 24.4 |
+| 8 | 38.8 | 18 | 21.0 of 25.8 |
+| 9 | 41.8 | 18 | 19.2 of 23.9 |
+| 10 | 44.0 | 17 | 18.2 of 22.7 |
+
+These are the numbers of the [workflow's](../.github/workflows/fpga.yaml) first complete run.
 
 The slowest path starts at the counter that says whose turn it is, goes through the execute stage of the engines and an instruction for a lane, and ends in the lane's queue of bits. It is the chip's own long path. In the 130 nm layout it is fast enough for 60 MHz, with the margin that the [timing report](../docs/evidence.md) shows. Four fifths of the time here is in the wires between the lookup tables.
 
-`-nowidelut` keeps Yosys from using the wide multiplexers of the ECP5. That saves a fifth of the lookup tables at the same speed: 13,699 instead of 16,807, and 41.7 MHz instead of 40.9 for the first seed.
+`-nowidelut` keeps Yosys from using the wide multiplexers of the ECP5. That saves a fifth of the lookup tables at the same speed: 13,699 instead of 16,807, and 41.7 MHz instead of 40.9 for the first seed. Those four numbers come from my own computer, whose Yosys is a little older than the one in the workflow.
 
 ## What was checked
 

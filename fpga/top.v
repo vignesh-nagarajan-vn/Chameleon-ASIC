@@ -46,10 +46,6 @@ module pll60 (
     output wire clkout,
     output wire locked
 );
-`ifdef SIM
-  assign clkout = clkin;       // the simulation gives the clock itself
-  assign locked = 1'b1;
-`else
   (* ICP_CURRENT = "12" *) (* LPF_RESISTOR = "8" *) (* MFG_ENABLE_FILTEROPAMP = "1" *) (* MFG_GMCREF_SEL = "2" *)
   EHXPLLL #(
       .PLLRST_ENA("DISABLED"), .INTFB_WAKE("DISABLED"), .STDBY_ENABLE("DISABLED"), .DPHASE_SOURCE("DISABLED"),
@@ -60,7 +56,6 @@ module pll60 (
       .RST(1'b0), .STDBY(1'b0), .CLKI(clkin), .CLKOP(clkout), .CLKFB(clkout), .CLKINTFB(),
       .PHASESEL0(1'b0), .PHASESEL1(1'b0), .PHASEDIR(1'b1), .PHASESTEP(1'b1), .PHASELOADREG(1'b1),
       .PLLWAKESYNC(1'b0), .ENCLKOP(1'b0), .LOCK(locked));
-`endif
 endmodule
 
 `default_nettype wire
