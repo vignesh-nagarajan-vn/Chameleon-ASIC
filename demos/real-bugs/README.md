@@ -1,6 +1,6 @@
 # Real Driver Bugs, Found on the Wire
 
-I took 20 bugs that Zephyr had already fixed, from its public history, by a rule that was written down first. 18 of them sent a wrong byte over I2C, and Chameleon stopped on that byte in **all 18**. In **14 of the 18**, the call stack named the function that the fix changed. In **6 of the 18**, that was already the innermost line of the driver.
+I took 20 bugs that Zephyr had already fixed, from its public history, by a rule that was written down first. 18 of them sent a wrong byte over I2C, and Chameleon stopped on that byte in **all 18**. In **6 of the 18**, the innermost line of the driver was in the code that the fix changed, which is the strict score. In **14 of the 18**, some line of the call stack was.
 
 Everything here is simulation: the chip, the microcontroller, and the devices on the bus.
 
@@ -17,7 +17,7 @@ The main demo, [from a byte on a wire to a line of C](../wire-to-code/README.md)
 
 Zephyr is an operating system for microcontrollers. Its history is public. Each driver here is **the file as it was one commit before its fix**, unchanged.
 
-**The list came first.** The rule, the 20 bugs, the wrong byte, the right byte and the scoring were [written down](list.md) and pushed as the branch [`real-bugs-first`](https://github.com/vignesh-nagarajan-vn/Chameleon-ASIC/tree/real-bugs-first) before any of the drivers was run. The rule takes the fixes newest first. No bug was swapped afterwards.
+**The list came first.** The rule, the 20 bugs, the wrong byte, the right byte and the scoring were [written down](list.md) and pushed as the branch [`real-bugs-first`](https://github.com/vignesh-nagarajan-vn/Chameleon-ASIC/tree/real-bugs-first) before any of the drivers was run. The rule takes the fixes newest first. No bug was swapped afterwards, and the workflow checks that the list and the scoring are still those of that branch.
 
 ## What Happens in a Run
 
@@ -59,6 +59,53 @@ Zephyr is an operating system for microcontrollers. Its history is public. Each 
 20 bugs on the list, 18 with a wrong byte on the bus. The innermost line of the driver is in the code that the fix changed in **6 of 18**. Some line of the call stack is in **14 of 18**. There, the nearest changed line is 0 to 47 lines away, and 5 or less in half of them. The functions have 13 to 119 lines.
 <!-- end of table -->
 
+## One of Them in Full
+
+`lp5562` is a driver for a chip with four LEDs. A program switches the red one off, and it goes to full brightness. The register of its brightness has to get `0x00`. This is all of the session after `load`, as [`run.py`](run.py) types it. `$written()` is a small function in [`stop.py`](stop.py). It is true while a byte is written, and not while it is read.
+
+```text
+(gdb) tbreak call
+Temporary breakpoint 1 at 0xa7c: file demos/real-bugs/cases/lp5562.c, line 8.
+(gdb) continue
+Temporary breakpoint 1, call () at demos/real-bugs/cases/lp5562.c:8
+8	int call(void) { return led_off(&driver, RED); }
+(gdb) awatch *(unsigned char *) 0xc0300400 if *(unsigned char *) 0xc0300400 != 0x00 && $written()
+Hardware access (read/write) watchpoint 2: *(unsigned char *) 0xc0300400
+(gdb) tbreak finished
+Temporary breakpoint 3 at 0xb76: file demos/wrong-bytes/target.c, line 82.
+(gdb) continue
+Hardware access (read/write) watchpoint 2: *(unsigned char *) 0xc0300400
+Value = 255 '\377'
+0x00000c14 in i2c_set_scl (context=context@entry=0x119c <bitbang>, state=state@entry=1) at drivers/i2c/i2c_bitbang.c:86
+86			WAIT_FOR(context->io->get_scl(context->io_context) != 0,
+(gdb) backtrace
+#0  0x00000c14 in i2c_set_scl (context=context@entry=0x119c <bitbang>, state=state@entry=1) at drivers/i2c/i2c_bitbang.c:86
+#1  0x00000cb4 in i2c_read_bit (context=context@entry=0x119c <bitbang>) at drivers/i2c/i2c_bitbang.c:171
+#2  0x00000d46 in i2c_write_byte (context=context@entry=0x119c <bitbang>, byte=255 '\377') at drivers/i2c/i2c_bitbang.c:190
+#3  0x00000e8c in i2c_bitbang_transfer (context=0x119c <bitbang>, msgs=0xff14, num_msgs=1 '\001', target_address=48) at drivers/i2c/i2c_bitbang.c:263
+#4  0x00000b34 in transfer (dev=<optimized out>, msgs=<optimized out>, num=<optimized out>, address=<optimized out>) at demos/wrong-bytes/target.c:32
+#5  0x00000058 in z_impl_i2c_transfer ()
+#6  0x00000068 in i2c_transfer (dev=<optimized out>, msgs=msgs@entry=0xff14, num_msgs=num_msgs@entry=1 '\001', addr=<optimized out>) at generated/zephyr/syscalls/i2c.h:36
+#7  0x000000d6 in i2c_write (dev=<optimized out>, buf=buf@entry=0xff3c "\004\377", num_bytes=num_bytes@entry=2, addr=<optimized out>) at include/zephyr/drivers/i2c.h:1544
+#8  0x000000f0 in i2c_reg_write_byte (dev=<optimized out>, dev_addr=<optimized out>, reg_addr=<optimized out>, value=value@entry=255 '\377') at include/zephyr/drivers/i2c.h:1853
+#9  0x0000016e in i2c_reg_write_byte_dt (spec=spec@entry=0x1124 <lp5562_config_0>, reg_addr=<optimized out>, value=value@entry=255 '\377') at include/zephyr/drivers/i2c.h:1872
+#10 0x0000084e in lp5562_led_set_brightness (dev=dev@entry=0x1114 <driver>, led=led@entry=2, value=value@entry=100 'd') at drivers/led/lp5562.c:855
+#11 0x00000896 in lp5562_led_off (dev=0x1114 <driver>, led=2) at drivers/led/lp5562.c:885
+#12 0x00000a3a in z_impl_led_off (dev=<optimized out>, led=led@entry=2) at include/zephyr/drivers/led.h:398
+#13 0x00000a62 in led_off (dev=<optimized out>, led=led@entry=2) at generated/zephyr/syscalls/led.h:41
+#14 0x00000a8a in call () at demos/real-bugs/cases/lp5562.c:8
+#15 0x00000aca in app () at demos/real-bugs/board.c:18
+#16 0x00000b98 in main () at demos/wrong-bytes/target.c:88
+```
+
+Line #10 is where the driver sends the byte. It is the innermost line of the driver, so the strict score is Elsewhere. Line #11 is the bug:
+
+```c
+return lp5562_led_set_brightness(dev, led, LED_BRIGHTNESS_MAX);
+```
+
+[The fix](https://github.com/zephyrproject-rtos/zephyr/commit/7bdd9031b40fab4b8c8c77204b9fb8c016fabc8e) changes `MAX` to `0` here, and the same in one more place.
+
 ## A Second Project
 
 Does it only work on Zephyr? The same rule, applied to [RIOT](https://github.com/RIOT-OS/RIOT), another operating system for microcontrollers, finds two bugs. [Their list](riot.md) was also pushed before they ran. The drivers are RIOT's, unchanged. The bus below them is still made by Zephyr's I2C driver.
@@ -90,7 +137,7 @@ Two bugs of the list sent no wrong byte at all:
 
 The other way round: nobody looks at the write. The program sets a clock with the driver of the PCF8563 to 27 December 2026, and reads it later. The year comes back wrong. Who wrote it?
 
-GDB stops at the read. `reverse-continue` goes back to the write that put the byte there, with the registers and the stack that the program had at that moment. This is the whole session, as `python3 demos/real-bugs/run.py --back pcf8563` types it:
+GDB stops at the read. `reverse-continue` goes back to the write that put the byte there, with the registers and the stack that the program had at that moment. This is the session, as `python3 demos/real-bugs/run.py --back pcf8563` types it. Lines of the call stack that say nothing new are left out:
 
 ```text
 (gdb) load
@@ -110,23 +157,13 @@ Value = 198 '\306'
 k_cycle_get_32 () at demos/wrong-bytes/target.c:43
 43		return now;
 (gdb) backtrace
-#0  k_cycle_get_32 () at demos/wrong-bytes/target.c:43
-#1  0x00000512 in i2c_set_scl (context=context@entry=0x91c <bitbang>, state=state@entry=1) at drivers/i2c/i2c_bitbang.c:86
-#2  0x000005d2 in i2c_read_bit (context=context@entry=0x91c <bitbang>) at drivers/i2c/i2c_bitbang.c:171
+...
 #3  0x00000606 in i2c_read_byte (context=context@entry=0x91c <bitbang>) at drivers/i2c/i2c_bitbang.c:199
-#4  0x00000744 in i2c_bitbang_transfer (context=0x91c <bitbang>, msgs=0xff14, num_msgs=1 '\001', target_address=81) at drivers/i2c/i2c_bitbang.c:256
-#5  0x00000488 in transfer (dev=<optimized out>, msgs=<optimized out>, num=<optimized out>, address=<optimized out>) at demos/wrong-bytes/target.c:32
-#6  0x00000080 in z_impl_i2c_transfer (dev=<optimized out>, msgs=msgs@entry=0xff08, num_msgs=num_msgs@entry=2 '\002', addr=<optimized out>) at include/zephyr/drivers/i2c.h:1020
-#7  0x00000090 in i2c_transfer (dev=<optimized out>, msgs=msgs@entry=0xff08, num_msgs=num_msgs@entry=2 '\002', addr=<optimized out>) at generated/zephyr/syscalls/i2c.h:36
-#8  0x000000b4 in i2c_write_read (dev=<optimized out>, addr=<optimized out>, write_buf=write_buf@entry=0xff3f, num_write=num_write@entry=1, read_buf=read_buf@entry=0xff68, num_read=num_read@entry=7) at include/zephyr/drivers/i2c.h:1642
-#9  0x000000ce in i2c_burst_read (dev=<optimized out>, dev_addr=<optimized out>, start_addr=<optimized out>, start_addr@entry=2 '\002', buf=buf@entry=0xff68 "V4\022'", num_bytes=num_bytes@entry=7) at include/zephyr/drivers/i2c.h:1695
-#10 0x000000e6 in i2c_burst_read_dt (spec=<optimized out>, start_addr=start_addr@entry=2 '\002', buf=buf@entry=0xff68 "V4\022'", num_bytes=num_bytes@entry=7) at include/zephyr/drivers/i2c.h:1719
+...
 #11 0x0000015c in pcf8563_get_time (dev=<optimized out>, timeptr=0xffa8) at drivers/rtc/rtc_pcf8563.c:157
-#12 0x00000384 in z_impl_rtc_get_time (dev=<optimized out>, timeptr=timeptr@entry=0xffa8) at include/zephyr/drivers/rtc.h:266
-#13 0x0000039c in rtc_get_time (dev=<optimized out>, timeptr=timeptr@entry=0xffa8) at generated/zephyr/syscalls/rtc.h:17
+...
 #14 0x000003cc in later () at demos/real-bugs/cases/pcf8563.c:21
-#15 0x0000041e in app () at demos/real-bugs/board.c:23
-#16 0x000004b6 in main () at demos/wrong-bytes/target.c:88
+...
 (gdb) delete
 (gdb) watch *(unsigned char *) 0xc0510206
 Hardware watchpoint 3: *(unsigned char *) 0xc0510206
@@ -140,22 +177,13 @@ New value = <unreadable>
 (gdb) monitor here
 in the past, byte 8 of 15: write 0x510206, 198
 (gdb) backtrace
-#0  0x0000046c in get_scl (context=0x0 <_start>) at demos/wrong-bytes/target.c:22
-#1  0x0000052e in i2c_set_scl (context=context@entry=0x91c <bitbang>, state=state@entry=1) at drivers/i2c/i2c_bitbang.c:86
-#2  0x000005d2 in i2c_read_bit (context=context@entry=0x91c <bitbang>) at drivers/i2c/i2c_bitbang.c:171
+...
 #3  0x00000664 in i2c_write_byte (context=context@entry=0x91c <bitbang>, byte=198 '\306') at drivers/i2c/i2c_bitbang.c:190
-#4  0x000007aa in i2c_bitbang_transfer (context=0x91c <bitbang>, msgs=0xff64, num_msgs=1 '\001', target_address=81) at drivers/i2c/i2c_bitbang.c:263
-#5  0x00000488 in transfer (dev=<optimized out>, msgs=<optimized out>, num=<optimized out>, address=<optimized out>) at demos/wrong-bytes/target.c:32
-#6  0x00000080 in z_impl_i2c_transfer (dev=<optimized out>, msgs=msgs@entry=0xff64, num_msgs=num_msgs@entry=1 '\001', addr=<optimized out>) at include/zephyr/drivers/i2c.h:1020
-#7  0x00000090 in i2c_transfer (dev=<optimized out>, msgs=msgs@entry=0xff64, num_msgs=num_msgs@entry=1 '\001', addr=<optimized out>) at generated/zephyr/syscalls/i2c.h:36
-#8  0x00000130 in i2c_write (dev=<optimized out>, buf=buf@entry=0xff98 "\002V4\022'", num_bytes=num_bytes@entry=8, addr=<optimized out>) at include/zephyr/drivers/i2c.h:1544
-#9  0x00000142 in i2c_write_dt (spec=spec@entry=0x900 <pcf8563_config_0>, buf=buf@entry=0xff98 "\002V4\022'", num_bytes=num_bytes@entry=8) at include/zephyr/drivers/i2c.h:1563
+...
 #10 0x00000286 in pcf8563_set_time (dev=<optimized out>, timeptr=0x89c <now>) at drivers/rtc/rtc_pcf8563.c:142
-#11 0x00000374 in z_impl_rtc_set_time (dev=<optimized out>, timeptr=timeptr@entry=0x89c <now>) at include/zephyr/drivers/rtc.h:249
-#12 0x00000390 in rtc_set_time (dev=<optimized out>, timeptr=timeptr@entry=0x89c <now>) at generated/zephyr/syscalls/rtc.h:12
+...
 #13 0x000003b8 in call () at demos/real-bugs/cases/pcf8563.c:14
-#14 0x00000414 in app () at demos/real-bugs/board.c:20
-#15 0x000004b6 in main () at demos/wrong-bytes/target.c:88
+...
 (gdb) frame function pcf8563_set_time
 #10 0x00000286 in pcf8563_set_time (dev=<optimized out>, timeptr=0x89c <now>) at drivers/rtc/rtc_pcf8563.c:142
 142		ret = i2c_write_dt(&config->i2c, raw_time, sizeof(raw_time));
@@ -219,5 +247,6 @@ Zephyr is under the Apache License 2.0, copyright of its authors. [The list](lis
 - **All of Zephyr's bugs.** The rule asks for a wrong byte on an I2C bus with register addresses of one byte. Bugs in readings, locks, interrupts and power are out.
 - **Real hardware.** There is no chip and no board yet. The devices are tables, and the kernel is a stand-in. A bug that needs two threads would not show.
 - **A bus made by hardware.** The processor makes the bus with its own instructions here. With an I2C block, interrupts or DMA the processor has moved on when the byte is on the wire ([limitations](../../docs/limitations.md)).
+- **A program built for speed.** All of this is compiled with `-Og -fno-inline`. With inlined functions the call stack has fewer lines to name.
 - **The exact line.** "Function" says that the fix is somewhere in the function that GDB names. The sentence below the table says how far away.
 - **A judge without a judgement.** A script applies the first two points of the rule. Whether a wrong byte goes over the bus was decided by reading, by an AI, before the runs.

@@ -4,9 +4,9 @@ For the session that owns the write-up, the README, the website and the video. W
 
 ## The Sentence
 
-> I took 20 bugs that Zephyr had already fixed, from its public history. 18 of them sent a wrong byte. Chameleon stopped on all 18, and in 14 of them the call stack named the function that the fix changed.
+> I took 20 bugs that Zephyr had already fixed, from its public history. 18 of them sent a wrong byte. Chameleon stopped on all 18. In 6 of them the innermost line of the driver was already in the code that the fix changed, and in 14 some line of the call stack was.
 
-The strict count is 6 of 18: the innermost line of the driver, which is the score that was fixed first. The page shows both, and so should the write-up. Never say "finds bugs". It goes from a wrong byte that somebody knows to the code that sends it.
+The 6 is the strict score. [The list](../demos/real-bugs/list.md) was fixed before the runs, and it says that both numbers are shown and the strict one comes first. Never say "finds bugs". It goes from a wrong byte that somebody knows to the code that sends it.
 
 One line more, if there is room:
 
@@ -51,7 +51,7 @@ The first one is the easiest for a stranger. It needs no knowledge of clocks or 
 **Evidence page.** `scripts/evidence.py` writes that page, so the row belongs into the script, next to the one for `demos/wire-to-code`. The numbers are in `demos/real-bugs/results.json`:
 
 ```text
-| It names the code behind bugs that others made and repaired | 20 bugs that Zephyr had fixed, chosen by a rule before any run. 18 sent a wrong byte, and GDB stopped on all 18. The call stack has the function that the fix changed in 14, as the innermost line of the driver in 6. Two more from RIOT: 2 of 2. sigrok reads the same bytes, and the repaired drivers do not stop | [workflow](https://github.com/vignesh-nagarajan-vn/Chameleon-ASIC/actions/workflows/real-bugs.yaml), [demos/real-bugs](../demos/real-bugs/README.md) | RTL in simulation. The bugs were known, and the breakpoint needs somebody who knows the wrong byte. The device models and the stand-in for the kernel are from this project |
+| It names the code behind bugs that others made and repaired | 20 bugs that Zephyr had fixed, chosen by a rule before any run. 18 sent a wrong byte, and GDB stopped on all 18. The innermost line of the driver is in the code that the fix changed in 6, and some line of the call stack is in 14. Two more from RIOT: 2 of 2. sigrok reads the same bytes, and the repaired drivers do not stop | [workflow](https://github.com/vignesh-nagarajan-vn/Chameleon-ASIC/actions/workflows/real-bugs.yaml), [demos/real-bugs](../demos/real-bugs/README.md) | RTL in simulation. The bugs were known, and the breakpoint needs somebody who knows the wrong byte. The device models and the stand-in for the kernel are from this project |
 ```
 
 **Limitations**, under Breakpoints:
