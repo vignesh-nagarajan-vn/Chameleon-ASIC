@@ -39,7 +39,7 @@ jobs:
           - pac194x icm40627 pcal9539
           - lp5562 tmag5273 rv8263
           - pcf8523 lsm9ds0_gyro tsl2540
-          - pcf8563 bq274xx
+          - pcf8563 bq274xx stmpe811 tcs37727
     steps:
       - uses: actions/checkout@v7
       - name: Install OpenOCD, GDB, the RISC-V compiler and Verilator
@@ -76,6 +76,11 @@ jobs:
         with:
           path: demos/real-bugs/build
           merge-multiple: true
+      - name: The list and the scoring are still those from before the runs
+        run: |
+          git fetch --depth 1 origin real-bugs-first
+          cd demos/real-bugs
+          git diff --exit-code FETCH_HEAD -- list.md bugs.toml score.py
       - name: The scores and the page
         shell: bash
         run: |

@@ -2,6 +2,8 @@
 
     python3 run.py [NAME...]         writes $B/NAME-before/ and $B/NAME-after/
     python3 run.py --back NAME       writes $B/NAME-back/
+    python3 run.py --gdb FILE NAME   your own GDB commands on the driver before the fix,
+                                     after `load`. Prints what GDB said
 
 `before` is the driver in front of the fix, `after` is the control. Both get the
 same program and the same breakpoint, which comes from bugs.toml.
@@ -32,14 +34,15 @@ def place(bug):
 def find(bug, side):
     """The GDB session. A person types the same."""
     here = place(bug)
-    wrong = ' && '.join('%s != 0x%02x' % (here, value) for value in [bug['right'], *bug.get('also', [])])
+    right = [] if 'instead' in bug else [bug['right'], *bug.get('also', [])]
+    wrong = ' && '.join(['%s != 0x%02x' % (here, value) for value in right] + ['$written()'])
     rows = ['set pagination off', 'set confirm off', 'set remotetimeout 120',
             'set trust-readonly-sections on',
             'directory %s:%s:%s:%s' % (HERE.parent.parent, B / 'src' / bug['name'] / side, B / 'zephyr-src', B),
             'source %s' % (HERE / 'stop.py'), 'set trace-commands on', 'load']
     if bug['from'] == 'call':
         rows += ['tbreak call', 'continue']
-    return rows + ['awatch %s if %s && $written()' % (here, wrong), 'tbreak finished', 'continue', 'backtrace',
+    return rows + ['awatch %s if %s' % (here, wrong), 'tbreak finished', 'continue', 'backtrace',
                    'set trace-commands off', 'report', 'finish-run', 'printf "started %d, prepared %d, returned %d\\n", started, prepared, returned']
 
 
@@ -53,6 +56,14 @@ def back(bug, side):
         'continue', 'backtrace', 'report', 'delete', 'watch ' + here, 'reverse-continue', 'monitor here', 'backtrace', 'report']
     extra = HERE / 'cases' / (bug['name'] + '.gdb')         # what a person looks at then
     return rows + (extra.read_text().splitlines() if extra.exists() else [])
+
+
+def own_commands(file):
+    def script(bug, side):
+        rows = find(bug, side)
+        rows = [row for row in rows[:rows.index('load') + 1] if not row.startswith('source')]
+        return rows + pathlib.Path(file).read_text().splitlines()
+    return script
 
 
 def ready(path, text, process):
@@ -111,6 +122,12 @@ def one(task):
 
 
 def main(names):
+    if names[:1] == ['--gdb']:
+        bug = next(bug for bug in bugs() if bug['name'] == names[2])
+        folder = B / (bug['name'] + '-own')
+        session(folder, B / (bug['name'] + '-before.elf'), bug['name'], own_commands(names[1])(bug, 'before'), PORT)
+        print((folder / 'gdb.txt').read_text())
+        return True
     sides = ('back',) if names[:1] == ['--back'] else ('before', 'after')
     names = [name for name in names if name != '--back']
     listed = bugs()

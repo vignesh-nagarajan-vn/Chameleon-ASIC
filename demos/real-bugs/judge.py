@@ -18,8 +18,9 @@ import os
 import pathlib
 import re
 import sys
+import tomllib
 
-from fetch import HERE, bugs, own
+from fetch import HERE, REPOSITORY, bugs, own
 import score
 
 sys.path.insert(0, str(HERE.parent.parent / 'tools'))
@@ -28,6 +29,7 @@ from chameleon import oracle  # noqa: E402
 B = pathlib.Path(os.environ.get('B', HERE / 'build'))
 RESULTS = HERE / 'results.json'
 README = HERE / 'README.md'
+SILENT = tomllib.loads((HERE / 'silent.toml').read_text())
 
 
 def bus(path):
@@ -79,7 +81,8 @@ def judge(bug):
     old, _, changes = fix(bug)
     sent, fixed = bus(before / 'lines.txt'), bus(after / 'lines.txt')
     where = tuple(bug['at'])
-    fine = [bug['right'], *bug.get('also', [])]
+    fine = [] if 'instead' in bug else [bug['right'], *bug.get('also', [])]
+    right_place = tuple(bug.get('instead', where))
     stopped = bool(stop and stop['byte'])
     n = stop['byte'] if stopped else 0
     frames = [(name, path, line, values) for name, path, line, values in stop['stack'] if path in old] if stopped else []
@@ -96,10 +99,17 @@ def judge(bug):
         'after the fix: the program ran to its end with no stop': bool(control) and not control['byte']
         and control['stack'][0][0] == 'finished' and control_end == [0, 0, 0],
         'after the fix: sigrok reads the right byte there':
-        [b[4] for b in fixed if b[:4] == (True, *where)][-1:] == [bug['right']],
+        [b[4] for b in fixed if b[:4] == (True, *right_place)][-1:] == [bug['right']]
+        and ('instead' not in bug or all(b[:4] != (True, *where) for b in fixed)),
     }
+    if bug['name'] in SILENT:
+        checks = {
+            'the program ran to its end with no stop': bool(stop) and not stopped and end == [0, 0, 0]
+            and stop['stack'][0][0] == 'finished',
+            'sigrok reads no byte written to the place': bool(sent) and all(b[:4] != (True, *where) for b in sent),
+            **dict(list(checks.items())[-2:])}
     out = dict(name=bug['name'], checks={text: bool(ok) for text, ok in checks.items()}, ended=end)
-    if all(checks.values()):
+    if all(checks.values()) and stopped:
         strict, (best, up) = named[0], score.best(named)
         out.update(
             score=strict, best=best, up=up, byte=n, value=stop['value'],
@@ -145,18 +155,18 @@ def spans(numbers):
     return ', '.join('%d' % a if a == b else '%d-%d' % (a, b) for a, b in out)
 
 
-def table(results):
-    """The table of README.md, from results.json and bugs.toml."""
-    not_run = {bug['name']: bug['not_run'] for bug in bugs() if 'not_run' in bug}
+def table(results, project):
+    """One table of README.md, from results.json and the list."""
+    listed = bugs(project)
     rows = ['| Driver and fix | Wrong byte | Right byte | Chameleon named | The fix changed | Score | Best line in the call stack |',
             '|---|---|---|---|---|---|---|']
     done = []
-    for bug in bugs():
+    for bug in listed:
         name, r = bug['name'], results.get(bug['name'], {})
-        link = '[`%s`](https://github.com/zephyrproject-rtos/zephyr/commit/%s)' % (name, bug['commit'])
+        link = '[`%s`](https://github.com/%s/commit/%s)' % (name, REPOSITORY[project], bug['commit'])
+        right = '`0x%02X`' % bug['right'] + (' in register `0x%02X`' % bug['instead'][1] if 'instead' in bug else '')
         if 'score' not in r:
-            rows.append('| %s | `0x%02X` | `0x%02X` | | | **Not run** | %s |' % (
-                link, bug['wrong'], bug['right'], not_run.get(name, 'A check failed')))
+            rows.append('| %s | `0x%02X` | %s | | | **Not run** | %s |' % (link, bug['wrong'], right, SILENT.get(name, 'A check failed')))
             continue
         done.append(r)
         function, path, line, _ = r['named'][0]
@@ -168,21 +178,23 @@ def table(results):
         best = next((n, *f) for n, f in enumerate(r['named']) if f[3] == r['best'])
         up = 'the same' if best[0] == 0 else '**%s**, %d call%s up: `%s`, line %d' % (
             r['best'], best[0], 's' * (best[0] > 1), best[1], best[3])
-        rows.append('| %s | `0x%02X` | `0x%02X` | `%s`, %s:%d | %s | **%s** | %s |' % (
-            link, r['value'], bug['right'], function, path.rpartition('/')[2], line, '; '.join(changed), r['score'],
+        rows.append('| %s | `0x%02X` | %s | `%s`, %s:%d | %s | **%s** | %s |' % (
+            link, r['value'], right, function, path.rpartition('/')[2], line, '; '.join(changed), r['score'],
             'none' if r['best'] == 'Elsewhere' else up))
     strict = sum(r['score'] != 'Elsewhere' for r in done)
     wide = sum(r['best'] != 'Elsewhere' for r in done)
     return '\n'.join([*rows, '', '%d bugs on the list, %d ran. The innermost line of the driver is in the code that the fix changed in **%d of %d**. '
-                      'Some line of the call stack is in **%d of %d**.' % (len(bugs()), len(done), strict, len(done), wide, len(done))])
+                      'Some line of the call stack is in **%d of %d**.' % (len(listed), len(done), strict, len(done), wide, len(done))])
 
 
 def paged(text, results):
-    start, end = '<!-- table: judge.py --write -->\n', '\n<!-- end of table -->'
-    head, _, rest = text.partition(start)
-    _, _, tail = rest.partition(end)
-    assert tail, 'README.md has no place for the table'
-    return head + start + table(results) + end + tail
+    for project in REPOSITORY:
+        start, end = '<!-- table %s: judge.py --write -->\n' % project, '\n<!-- end of table -->'
+        head, _, rest = text.partition(start)
+        _, _, tail = rest.partition(end)
+        assert tail, 'README.md has no place for the table of ' + project
+        text = head + start + table(results, project) + end + tail
+    return text
 
 
 def main(arguments):
@@ -199,7 +211,8 @@ def main(arguments):
         if names and bug['name'] not in names or not (B / ('%s-after/gdb.txt' % bug['name'])).exists():
             continue
         r = results[bug['name']] = judge(bug)
-        print('\n%s: %s' % (bug['name'], r.get('score', 'NO RESULT')))
+        silent = bug['name'] in SILENT and all(r['checks'].values())
+        print('\n%s: %s' % (bug['name'], r.get('score', 'Not run: no wrong byte' if silent else 'NO RESULT')))
         for text, ok in r['checks'].items():
             print('  %-4s %s' % ('ok' if ok else 'FAIL', text))
             failed |= not ok

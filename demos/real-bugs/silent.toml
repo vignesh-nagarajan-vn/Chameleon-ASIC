@@ -1,0 +1,6 @@
+# Bugs of the list that send no wrong byte, found when they ran. bugs.toml stays as
+# it was. judge.py checks the claim: nothing is written to the place before the fix.
+
+icm40627 = """The driver sends nothing. Its value lands outside of the mask, so the new \
+byte is the old one, and Zephyr's `i2c_reg_update_byte` leaves out a write that changes \
+nothing. The list expected that write. Without a byte there is no place to stop"""

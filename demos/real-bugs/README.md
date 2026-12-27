@@ -32,7 +32,16 @@ Zephyr is an operating system for microcontrollers. Its history is public. Each 
 
 **Line**: the fix changes the very statement. **Function**: another line of the same function. **Definition**: a macro or a table that the statement uses. **Elsewhere**: something else, which is a miss. Line numbers are those of the file before the fix.
 
-<!-- table: judge.py --write -->
+<!-- table zephyr: judge.py --write -->
+
+<!-- end of table -->
+
+## A Second Project
+
+Does it only work on Zephyr? The same rule, applied to [RIOT](https://github.com/RIOT-OS/RIOT), another operating system for microcontrollers, finds two bugs. [Their list](riot.md) was also pushed before they ran. The drivers are RIOT's, unchanged. The bus below them is still made by Zephyr's I2C driver.
+
+<!-- table riot: judge.py --write -->
+
 <!-- end of table -->
 
 ## The Misses

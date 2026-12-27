@@ -61,22 +61,37 @@ if [ ! -x "$B/obj/Vw2c_top" ] || [ -n "$(find "$HERE/devices.h" "$WRONG/harness.
     "$B/harness.cpp" > "$B/verilator.log" 2>&1 || { tail -n 40 "$B/verilator.log"; exit 1; }
 fi
 
+CC=("${CROSS}gcc" -march=rv32imac_zicsr -mabi=ilp32 -Og -g -ffreestanding -fno-inline -ffunction-sections -fdata-sections
+  -nostdlib -std=gnu17 -Werror=implicit-function-declaration -Wno-builtin-declaration-mismatch)
+ZEPHYR=(-I"$HERE" -I"$HERE/shim" -I"$B/generated" -I"$W2C/zephyr/shim" -I"$Z/include" -I"$WRONG/shim/libc"
+  -I"$Z/lib/libc/minimal/include" -I"$Z/drivers/i2c"
+  -DCONFIG_RISCV -DCONFIG_LITTLE_ENDIAN -DCONFIG_ATOMIC_OPERATIONS_BUILTIN -DCONFIG_SYS_CLOCK_HW_CYCLES_PER_SEC=60000000
+  -DCONFIG_SYS_CLOCK_TICKS_PER_SEC=1000000 -DCONFIG_SYS_CLOCK_MAX_TIMEOUT_DAYS=365 -DCONFIG_TIMEOUT_64BIT
+  -DCONFIG_I2C_GPIO_CLOCK_STRETCHING -DCONFIG_I2C_GPIO_CLOCK_STRETCHING_TIMEOUT_US=2000000)
+
 program() {     # NAME before|after
-  local tree="$B/src/$1/$2" path driver files=()
-  path=$(sed -n "/^name = \"$1\"/,/^file/s/^file = \"\(.*\)\"/\1/p" "$HERE/bugs.toml")
+  local tree="$B/src/$1/$2" path driver files=() list="$HERE/bugs.toml" o="$B/$1-$2.o"
+  grep -q "^name = \"$1\"" "$list" || list="$HERE/riot.toml"
+  path=$(sed -n "/^name = \"$1\"/,/^file/s/^file = \"\(.*\)\"/\1/p" "$list")
   driver="$tree/$path"
   for f in ${MORE[$1]:-}; do files+=("$(dirname "$driver")/$f"); done
-  # The driver keeps Zephyr's own path in the debug information
-  "${CROSS}gcc" -march=rv32imac_zicsr -mabi=ilp32 -Og -g -ffreestanding -fno-inline -ffunction-sections -fdata-sections -nostdlib -std=gnu17 \
-    -include "$HERE/cases/$1.h" -I"$HERE" -I"$HERE/shim" -I"$B/generated" -I"$W2C/zephyr/shim" \
-    -I"$Z/include" -I"$(dirname "$driver")" -I"$WRONG/shim/libc" -I"$Z/lib/libc/minimal/include" \
-    -I"$Z/drivers/i2c" -DCONFIG_RISCV -DCONFIG_LITTLE_ENDIAN -DCONFIG_ATOMIC_OPERATIONS_BUILTIN -DCONFIG_SYS_CLOCK_HW_CYCLES_PER_SEC=60000000 \
-    -DCONFIG_SYS_CLOCK_TICKS_PER_SEC=1000000 -DCONFIG_SYS_CLOCK_MAX_TIMEOUT_DAYS=365 -DCONFIG_TIMEOUT_64BIT \
-    -DCONFIG_I2C_GPIO_CLOCK_STRETCHING -DCONFIG_I2C_GPIO_CLOCK_STRETCHING_TIMEOUT_US=2000000 \
-    -Werror=implicit-function-declaration -Wno-builtin-declaration-mismatch \
-    -ffile-prefix-map="$tree/=" -ffile-prefix-map="$Z/=" -ffile-prefix-map="$ROOT/=" -ffile-prefix-map="$B/generated/=generated/" \
-    -T "$WRONG/link.ld" -Wl,--no-warn-rwx-segments,--gc-sections "$W2C/fw/start.S" "$driver" "${files[@]}" \
-    "$HERE/cases/$1.c" "$HERE/board.c" "$WRONG/target.c" "$Z/drivers/i2c/i2c_bitbang.c" -lgcc -o "$B/$1-$2.elf"
+  # The driver keeps its own path in the debug information. The last rule that fits wins
+  local here=(-ffile-prefix-map="$ROOT/=" -ffile-prefix-map="$B/generated/=generated/" -ffile-prefix-map="$Z/="
+    -ffile-prefix-map="$tree/=" -include "$HERE/cases/$1.h")
+  if [ "$list" = "$HERE/bugs.toml" ]; then
+    files=("$driver" "${files[@]}" "$HERE/cases/$1.c")
+  else          # RIOT's names and Zephyr's do not meet in one file
+    mkdir -p "$o"
+    for f in "$driver" "$HERE/cases/$1.c" "$HERE/shim-riot/riot.c"; do
+      "${CC[@]}" "${here[@]}" -I"$HERE/shim-riot" -I"$tree/drivers/include" -I"$(dirname "$driver")/include" \
+        -isystem "$WRONG/shim/libc" -c "$f" -o "$o/$(basename "$(dirname "$f")")-$(basename "$f" .c).o"
+    done
+    "${CC[@]}" "${here[@]}" "${ZEPHYR[@]}" -DZEPHYR_SIDE -c "$HERE/shim-riot/riot.c" -o "$o/zephyr-side.o"
+    files=("$o"/*.o)
+  fi
+  "${CC[@]}" "${here[@]}" "${ZEPHYR[@]}" -I"$(dirname "$driver")" \
+    -T "$WRONG/link.ld" -Wl,--no-warn-rwx-segments,--gc-sections "$W2C/fw/start.S" "${files[@]}" \
+    "$HERE/board.c" "$WRONG/target.c" "$Z/drivers/i2c/i2c_bitbang.c" -lgcc -o "$B/$1-$2.elf"
 }
 
 failed=0 jobs=()

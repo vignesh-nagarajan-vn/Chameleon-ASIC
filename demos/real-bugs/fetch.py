@@ -1,10 +1,11 @@
-"""The drivers before and after each fix, from Zephyr's public repository.
+"""The drivers before and after each fix, from the public repositories of Zephyr and RIOT.
 
     python3 fetch.py BUILD_FOLDER            into BUILD_FOLDER/src/NAME/{before,after}
-    python3 fetch.py --lock ZEPHYR_CLONE     writes files.lock again
+    python3 fetch.py --lock ZEPHYR_CLONE RIOT_CLONE     writes files.lock again
 
 files.lock names each file with its commit and its SHA-256. A file with another
-checksum stops the build. Zephyr is Apache-2.0, and no file of it is in this repository.
+checksum stops the build. Zephyr is Apache-2.0 and RIOT is LGPL-2.1. No file of them
+is in this repository.
 """
 
 import hashlib
@@ -18,12 +19,16 @@ from concurrent.futures import ThreadPoolExecutor
 
 HERE = pathlib.Path(__file__).resolve().parent
 LOCK = HERE / 'files.lock'
-URL = 'https://raw.githubusercontent.com/zephyrproject-rtos/zephyr/%s/%s'
+URL = 'https://raw.githubusercontent.com/%s/%s/%s'
+REPOSITORY = {'zephyr': 'zephyrproject-rtos/zephyr', 'riot': 'RIOT-OS/RIOT'}
 SHARED = {'drivers/rtc': ['rtc_utils.c', 'rtc_utils.h'], 'drivers/gpio': [], 'drivers/led': []}
 
 
-def bugs():
-    return tomllib.loads((HERE / 'bugs.toml').read_text())['bug']
+def bugs(project=None):
+    """Every bug of the two lists, or of one project."""
+    rows = [dict(bug, project=name) for name, file in (('zephyr', 'bugs.toml'), ('riot', 'riot.toml'))
+            for bug in tomllib.loads((HERE / file).read_text())['bug']]
+    return [bug for bug in rows if project in (None, bug['project'])]
 
 
 def own(path, bug):
@@ -32,17 +37,20 @@ def own(path, bug):
     return path == bug['file'] if folder in SHARED else path.startswith(folder + '/')
 
 
-def lock(clone):
+def lock(clones):
     def git(*command):
         return subprocess.run(['git', '-C', clone, *command], check=True, capture_output=True).stdout
     rows = []
     for bug in bugs():
+        clone = clones[bug['project'] == 'riot']
         folder, _, name = bug['file'].rpartition('/')
         for side, revision in ('before', bug['commit'] + '^'), ('after', bug['commit']):
             commit = git('rev-parse', revision).decode().strip()
-            files = git('ls-tree', '--name-only', commit, folder + '/').decode().split()
+            files = git('ls-tree', '-r', '--name-only', commit, folder + '/').decode().split()
             wanted = [folder + '/' + f for f in [name, *SHARED[folder]]] if folder in SHARED else \
                 [f for f in files if f.endswith(('.c', '.h')) and 'emul' not in f]
+            if bug['project'] == 'riot':        # the driver's public header
+                wanted.append('drivers/include/%s.h' % bug['name'])
             for path in wanted:
                 digest = hashlib.sha256(git('show', '%s:%s' % (commit, path))).hexdigest()
                 rows.append(' '.join([bug['name'], side, commit, digest, path]))
@@ -50,13 +58,13 @@ def lock(clone):
 
 
 def get(task):
-    row, build = task
+    row, build, repositories = task
     name, side, commit, digest, path = row.split()
     place = build / 'src' / name / side / path
     if not place.exists() or hashlib.sha256(place.read_bytes()).hexdigest() != digest:
         for wait in 1, 4, 16, None:
             try:
-                with urllib.request.urlopen(URL % (commit, path), timeout=60) as answer:
+                with urllib.request.urlopen(URL % (repositories[name], commit, path), timeout=60) as answer:
                     data = answer.read()
                 break
             except OSError:
@@ -72,10 +80,11 @@ def get(task):
 
 def main(build):
     rows = LOCK.read_text().splitlines()
+    repositories = {bug['name']: REPOSITORY[bug['project']] for bug in bugs()}
     with ThreadPoolExecutor(8) as pool:
-        print('fetch.py: %d files of Zephyr, as in files.lock' % len(
-            list(pool.map(get, [(row, pathlib.Path(build)) for row in rows]))))
+        print('fetch.py: %d files, as in files.lock' % len(
+            list(pool.map(get, [(row, pathlib.Path(build), repositories) for row in rows]))))
 
 
 if __name__ == '__main__':
-    lock(sys.argv[2]) if sys.argv[1] == '--lock' else main(sys.argv[1])
+    lock(sys.argv[2:]) if sys.argv[1] == '--lock' else main(sys.argv[1])
