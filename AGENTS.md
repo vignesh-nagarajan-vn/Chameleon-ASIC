@@ -1,7 +1,7 @@
 # AGENTS.md
 
 Orientation for agents working on Chameleon. Read this before making changes.
-**Last verified: 2026-12-23.**
+**Last verified: 2026-12-27.**
 
 ## What this project is
 
@@ -11,7 +11,16 @@ AI builds, the owner decides. Codex writes all RTL, tools, tests and docs. The o
 
 [docs/PLAN.md](docs/PLAN.md) is the single source of truth: architecture, ISA draft, verification plan, schedule, risks and the decision log. Read its Status (section 16) and Decision log (section 14) before any task. Decided items are binding; do not reopen one without new evidence.
 
-**Current state:** hardware frozen (tag `rtl-freeze-2` on `4f2eff7`, 2026-12-22, D-39). ISA v1.4 with fix B-02; the chip (`hw/src/chip.ml`) has four engines, two lanes, host SPI, register map, pin crossbar and the program SRAM. `hw/` and `src/` change only for logged bugs, and only in a session that has not seen the sealed protocol list. The sealed list is open: all 37 protocols pass in firmware (`docs/prereg.md` section 6). A second round took the rest of sigrok's catalogue in an order set by a public random number (D-54, `docs/draw/README.md`): 16 of 19 new signal formats and 55 of 56 command sets pass, never added into one number. The list is public now, so no session changes `hw/` or `src/`; a real hardware bug goes to the owner. **Work left is in [docs/HANDOFF.md](docs/HANDOFF.md)**: read that page first. Everything must be submission-ready by **Dec 31**; January is grace time. The thesis to lead with: a chip judged by software it did not write, built by AI agents that check each other. Headline demos H1 (Linux enumerates Chameleon over USB), H2 (GDB through Chameleon's JTAG) and H3 (the Hardcaml chip in the browser at vigneshnagarajan.me/Chameleon-ASIC/) all work. H4 (Linux pings it over 10BASE-T) works too. H5, breakpoints on live wires with stock GDB, is the one to lead with: an I2C bus (D-44), a serial line between two Linux machines (D-45) and the cable of a USB keyboard (D-47), all accepted by the owner. `SCENE=monitor` runs the I2C demo with no bus model of ours (D-46), and it is the first proof after the opening. The headline is flexibility (D-55): the hardware was frozen, then it learned 37 protocols the owner did not pick, and how to set a breakpoint on a wire. README, write-up, website, video script and form show `demos/wire-to-code` first (D-52, D-53): one chip on the bus and on the JTAG port of a microcontroller goes from a wrong byte to the line of C that wrote it. What is left: [docs/TODO.md](docs/TODO.md). Read PLAN sections 14 (D-29 to D-55) and 16 first.
+**Current state:** the hardware is frozen (tag `rtl-freeze-2` on `4f2eff7`, D-39): ISA v1.4, four engines, two lanes, host SPI, register map, pin crossbar and the program SRAM (`hw/src/chip.ml`). The sealed list is public now, so no session changes `hw/` or `src/`; a real hardware bug goes to the owner. The work left for the owner is in [docs/TODO.md](docs/TODO.md). An agent starts with [docs/HANDOFF.md](docs/HANDOFF.md), then PLAN sections 14 (D-29 to D-68) and 16. Hard deadline 2027-01-18 AoE, planned 2027-01-16.
+
+**The story, in the order of every page (D-59):** a wrong byte crosses a wire, and Chameleon finds the line of code that wrote it (`demos/wire-to-code`). The hardware was frozen, and then it learned 37 protocols the owner did not pick. Then the proofs, each with its own page:
+
+- **Flexibility:** 37 of 37 sealed protocols ([prereg](docs/prereg.md)), 75 more of sigrok's catalogue in two groups that are never added together ([draw](docs/draw/README.md)), 1,000 protocols made up by a public random number ([random protocols](docs/random-protocols/README.md), D-56), and a translator between two of them (D-57).
+- **A second judge** (D-63): Hardcaml circuits built from the data sheets alone, by a session that had read neither the compiler nor the first judge (`judge/`).
+- **Real devices** (D-62): 416 public recordings played into the pins ([recordings](docs/recordings.md)). Five of them run on the website.
+- **Demos H1 to H5**, all in simulation: the vocabulary below lists them.
+- **Numbers are counted strictly.** Say what a count leaves out. `docs/first-look.md` lists what readers found, and `docs/questions.md` answers a hardware engineer's first questions.
+- **Everything is simulation.** There is no board and no FPGA. `board/` and `fpga/` are prepared, not run on hardware.
 
 ## Vocabulary
 
@@ -37,7 +46,11 @@ hw/            Hardcaml source (dune project); bin/generate.ml emits Verilog int
 src/           Tiny Tapeout flow input; chameleon.v is GENERATED, never hand-edited; sram_bb.v, pdn_cfg.tcl for the SRAM macro
 tools/         Python package chameleon/: isa, asm, model, sim, oracle, host (micropython/ planned)
 programs/      Protocol library, one folder per protocol (.cham programs)
-test/          cocotb tests of the TT top through its pins (RTL and gate level); sram_model/; lockstep/ engine block against the model
+test/          cocotb tests of the TT top through its pins (RTL and gate level); sram_model/; lockstep/ engine block against the model; recordings/ signals of real devices
+testbench/     SystemVerilog testbench: UART, SPI and I2C at once, bus rules as assertions, planted faults
+judge/         The second judge: Hardcaml circuits generated from the data sheets of the random protocols
+board/         A virtual demo board: real MicroPython on an emulated RP2040, wired to the simulated chip
+fpga/          Build for a ULX3S board (ECP5). Never run on one
 formal/        SymbiYosys .sby files, one folder per proof; timing/ proves a receiver's timing in Python
 scripts/       setup, generation, checks, harden, area, lockstep, formal (table below)
 docs/          PLAN.md, isa.md, architecture.md, host-interface.md, writeup.md, protocols.md, verification.md, limitations.md, evidence.md (generated), ai-log.md, area/, explainers/
@@ -95,13 +108,19 @@ Scripts:
 | `scripts/harden.sh` | Local LibreLane harden (Docker or udocker), then warnings and stats |
 | `scripts/area.sh` | Yosys area study of the engine block, one FIFO and the top; reports in `docs/area/` |
 | `scripts/lockstep.sh` | RTL engine block against the golden model, every clock. `LOCKSTEP_SEED`, `LOCKSTEP_PROGRAMS`, `LOCKSTEP_CLOCKS` for longer runs |
+| `testbench/run.sh [RUNS]` | The SystemVerilog testbench and its 18 planted faults. `python3 testbench/programs.py` refreshes the programs in it |
 | `scripts/formal.sh` | Every SymbiYosys task in `formal/*/*.sby` |
 | `scripts/formal_shell.py` | Splits the engine core out of the chip for `formal/shell` (the rest of the chip against the spec) and `formal/split`. `formal.sh` and `check.sh` call it |
 | `scripts/setup_wsl.sh` | One-time toolchain install without sudo (D-17) |
 | `scripts/rates.py` | The highest rate at which each program passes its chip test; writes `docs/rates.md` |
 | `scripts/lane_matrix.py` | Which lane features each program uses; writes `docs/lane-matrix.md` |
 | `scripts/blind_score.py` | Applies the pass criteria of `docs/prereg.md` to CI results and writes its section 6. `--fetch` reads CI |
+| `test/recordings/run.py [PROGRAM]` | Plays the recordings of real devices into the chip and compares with sigrok. `--short` takes 3 minutes, `--save` writes `results.json`; then `page.py` writes the tables of `docs/recordings.md`. `bent.py` moves the edges a little |
+| `scripts/decoder_faults.py` | Shows the faults of seven sigrok decoders without the chip (`docs/decoder-faults.md`) |
+| `test/realrate/run.py [PROTOCOL]` | One message of each slow protocol at its real rate, through Verilator. `--short` leaves out Morse and DCF77, `--page` writes the table of `docs/real-rate.md` |
+| `playground/devices.py` | The five recordings on the website. Run it when one of their programs changes |
 | `scripts/draw_score.py` | The same for the public draw: reads the runs of the workflow `draw` and writes section 6 of `docs/draw/README.md` |
+| `docs/random-protocols/round.py` | The 1,000 random protocols: waits for the beacon, collects the runs of the workflow `random protocols`, writes section 7 of the page. `--check` fails if it is stale. One protocol: `cd tools && python3 -m chameleon.protogen.bench KEY FIRST LAST` |
 | `scripts/gl.sh` | Gate-level simulation of the last hardened netlist |
 | `scripts/precheck.sh` | Tiny Tapeout precheck on the last local harden (KLayout venv, magic through udocker) |
 | `scripts/mutate.py` | Mutation testing: one operator change at a time in the engine block, killed or not by lockstep; report in `docs/mutation.md` |
