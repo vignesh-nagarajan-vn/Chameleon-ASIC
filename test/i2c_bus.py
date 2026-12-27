@@ -54,6 +54,14 @@ class Controller:
         self.scl_low = True
         return bit
 
+    def _run_stop(self):
+        self.sda_low = True
+        yield from self._wait(self.half)
+        yield from self._release_scl()
+        yield from self._wait(self.half)
+        self.sda_low = False            # SDA rises while SCL is high
+        yield from self._wait(self.half)
+
     def _run(self, ops):
         yield from self._wait(self.half)
         for op in ops:
@@ -67,12 +75,7 @@ class Controller:
                 yield from self._wait(self.half)
                 self.scl_low = True
             elif op[0] == 'stop':
-                self.sda_low = True
-                yield from self._wait(self.half)
-                yield from self._release_scl()
-                yield from self._wait(self.half)
-                self.sda_low = False    # SDA rises while SCL is high
-                yield from self._wait(self.half)
+                yield from self._run_stop()
             elif op[0] == 'write':
                 byte = op[1]
                 for i in range(7, -1, -1):
@@ -83,8 +86,11 @@ class Controller:
                 value = 0
                 for _ in range(8):
                     value = (value << 1) | (yield from self._clock(False))
-                yield from self._clock(op[1])
                 self.log.append(('read', value))
+                if op[1] == 'stop':     # acknowledge and STOP in one clock
+                    yield from self._run_stop()
+                else:
+                    yield from self._clock(op[1])
             else:
                 raise ValueError(op)
 

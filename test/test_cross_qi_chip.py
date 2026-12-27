@@ -129,9 +129,11 @@ class Sender:
     async def wait(self, us):
         await self.b.wait(us + (self.jitter.uniform(-12, 12) if self.jitter else 0))
 
-    async def send(self, bits, preamble=11):
-        for v in [1] * preamble + bits:
-            self.flip()
+    async def send(self, bits, preamble=11, lost=False):
+        """lost: the first transition does not show on the line."""
+        for k, v in enumerate([1] * preamble + bits):
+            if k or not lost:
+                self.flip()
             if v:
                 await self.wait(self.bit * self.duty)
                 self.flip()
@@ -216,3 +218,36 @@ async def cross_qi_receive_disturbed(dut):
         await task
         assert got == expect(data), (kind, [hex(g) for g in got])
         await b.wait(7000)
+
+
+@cocotb.test()
+async def cross_qi_receive_first_edge_lost(dut):
+    """FV-77. In a recording of a Nexus 5 many preambles have an odd number of
+    edges. The receiver then took the middle of each 1 for its start and never
+    saw the start bit."""
+    r = rng('qi lost')
+    b = await receiver(dut)
+    s = Sender(b)
+    for rate, preamble, lost in ((1, 11, True), (1.04, 18, True), (1, 12, False), (.96, 25, True)):
+        s.bit = BIT / rate
+        data = packet(r, 2)
+        task = cocotb.start_soon(b.get(1, len(data) + 1, 60_000))
+        await s.send(bits_of(data), preamble, lost)
+        await b.wait(5000)
+        assert await task == expect(data), (rate, lost)
+
+
+@cocotb.test()
+async def cross_qi_receive_long_halves(dut):
+    """FV-77. A Samsung receiver in another recording has bits of 564 us, and first halves
+    of up to 348 us. The program looked for the second transition of a 1
+    during 337 us only."""
+    r = rng('qi long')
+    b = await receiver(dut)
+    s = Sender(b, 500 / 564, duty=.62)
+    for n in range(3):
+        data = packet(r, 2)
+        task = cocotb.start_soon(b.get(1, len(data) + 1, 60_000))
+        await s.send(bits_of(data), 15, lost=n == 1)
+        await b.wait(5000)
+        assert await task == expect(data), n

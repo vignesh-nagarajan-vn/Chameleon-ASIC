@@ -10,6 +10,7 @@ import cocotb
 
 from test import reset
 from blind_bench import Bench, out, rng, ui
+from chameleon import host
 
 DATA, START, STOP, CLOCK = (ui(k) for k in range(4))
 
@@ -23,17 +24,17 @@ def signature(data):
 
 def windows(rows):
     """The data of each window. `rows` lists (START, STOP, DATA) at each clock."""
-    found, was, window = [], 1, None
+    found, was, stopped, window = [], 1, 1, None
     for start, stop, data in rows:
         if window is None:
             if start and not was:
                 window = [data]
-        elif stop:
+        elif stop and not stopped:
             found.append(window)
             window = None
         else:
             window.append(data)
-        was = start
+        was, stopped = start, stop
     return found
 
 
@@ -85,6 +86,39 @@ async def cross_signature_analyse(dut):
     await b.wait(60)
     wanted = [signature(w) for w in windows(rows)]
     assert len(wanted) == 10 and [w & 0xFFFF for w in got] == wanted, ([hex(w) for w in got], [hex(w) for w in wanted])
+
+
+@cocotb.test()
+async def cross_signature_one_wire(dut):
+    """FV-79. In recordings of an HP instrument START and STOP are the same wire,
+    the highest address line. One rise opens the gate and the next one closes it.
+    The program took the level of STOP and closed after one clock. There the
+    levels change soon after the falling edge of CLOCK, so the pins have filters."""
+    b, r = Bench(dut, await reset(dut)), rng('one wire')
+    for pin in DATA, START, STOP, CLOCK:
+        b.drive(pin, 0)
+    await b.spi.write(host.X_FILTER_UI, [host.filter_words({host.in_pin_ui(k): 8 for k in range(3)})[0]])
+    got = await analyser(b)
+    await b.wait(3)
+    rows = [(0, 0, 1)] * 2
+    for high, low in ((20, 30), (40, 1), (1, 40), (33, 33), (1, 1), (25, 25), (60, 9), (9, 60)):
+        rows += [(1, 1, r.randrange(2)) for _ in range(high)]
+        rows += [(0, 0, r.randrange(2)) for _ in range(low)]
+    rows += [(1, 0, 1)] * 5 + [(0, 1, 0)] * 9 + [(0, 0, 1)] * 7 + [(0, 1, 1)] * 2     # two wires that overlap
+    rows += [(0, 0, 0)] * 2 + [(1, 1, 1)] * 4 + [(1, 0, 0)] * 3 + [(1, 1, 0)] + [(0, 0, 0)] * 3
+    for start, stop, data in rows:
+        await b.wait(.02)
+        b.drive(DATA, data)
+        await b.wait(.08)
+        b.drive(START, start)
+        b.drive(STOP, stop)
+        await b.wait(.4)
+        b.drive(CLOCK, 1)
+        await b.wait(.5)
+        b.drive(CLOCK, 0)
+    await b.wait(60)
+    wanted = [signature(w) for w in windows(rows)]
+    assert len(wanted) > 5 and [w & 0xFFFF for w in got] == wanted, ([hex(w) for w in got], [hex(w) for w in wanted])
 
 
 @cocotb.test()

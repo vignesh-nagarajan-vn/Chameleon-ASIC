@@ -19,9 +19,9 @@ low:
     wait 1 pin 0 timeout
     jmp !t, low
 broken:                       ; low for 87 us and still low
-    wait 1 pin 0 [3]          ; up to 2 us after the edge
-    jmp !pin 0, low           ; the mark after break lasts 8 us or more
     set y, 0xFFFE             ; Y = 2 x slot number
+    wait 1 pin 0 [1]          ; the mark after break lasts 8 us or more, and
+    jmp !pin 0, low           ; 4 us in old equipment
 slot:
     wait 0 pin 0              ; start bit at tick t
     set x, 7

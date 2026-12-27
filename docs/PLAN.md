@@ -932,6 +932,7 @@ For any Claude Code session working in this repo.
 | D-59 | **Every page opens with the wrong byte, and the 37 protocols come right behind it.** "A wrong byte crosses a wire. Chameleon finds the line of code that wrote it." The second sentence, on the same screen, says what the chip is: a protocol emulator, frozen first, that then learned 37 protocols I did not pick. The thermostat is introduced before the question is asked. This replaces the order of D-55. README, write-up, website, form, video script and the GitHub description follow | Decided, by delegation | 2026-12-26 | The owner left it to the session. Other public entries now stop an I2C read from GDB and pass sealed or random lists. A survey of 443 public READMEs on the same night found none that goes from a byte on a wire to the line of the program behind it. Trace tools can line up pins and code by time on a processor that records its steps, and the write-up says so. Rejected: keeping flexibility first, because it no longer sets this entry apart by itself |
 | D-60 | **Bugs B-04 and B-05 stay in the chip, as B-03 does.** [isa.md](isa.md#where-the-frozen-chip-differs) names all three next to what is right. `hw/` stays at `rtl-freeze-2` | Provisional, 2026-12-27 | 2026-12-27 | Owner away. Both need a program word that is replaced under a stalled or faulted engine, and no program in the repository does that. A fix would mean a third freeze and a new layout |
 | D-61 | **Faults of sigrok's decoders get a page and seven drafted reports. Nobody has sent one** ([decoder-faults.md](decoder-faults.md)). Each fault is shown without the chip, from the document of the part, with the real `sigrok-cli`. No score changes: the rule was that sigrok decides | Provisional, 2026-12-27 | 2026-12-27 | The judge of most results should be examined too. The owner decides whether to send the reports. Rejected: changing the two failed results (`mlx90614`, `lpc`) to passed, because that would change the rule after the result |
+| D-62 | **Recordings of real devices from sigrok's public collection are played into the simulated chip** ([recordings.md](recordings.md)): 416 of them, for 31 programs. For I2C, SPI and MDIO the chip answers in place of the device. sigrok reads the same recording and is the judge | Provisional, 2026-12-27 | 2026-12-27 | All tests so far had a partner that was written from a document. Six programs failed (FV-76 to FV-81) and are fixed. The protocols they belong to are scored again. Rejected: counting recordings as contact with real hardware. They do not react |
 
 ---
 
@@ -953,6 +954,8 @@ What Claude Code cannot do: test real silicon or physical boards, make the judgm
 ---
 
 ## 16. Status
+
+**Recordings of real devices, 2026-12-27 (D-62).** No change to `hw/` or `src/`. `test/recordings/run.py` plays 416 public recordings into the chip's pins, and the list of messages is the same as sigrok's in 363 ([recordings.md](recordings.md)). Six programs failed that had passed every test: `usb_power_delivery`, `qi`, `dmx512`, `signature`, `ook` and `i2c_target`. All are fixed, each with a test that fails before the fix. `eeprom24xx` had the last fault too. `spdif_rx` changed for `flexray`. All of these need a scored run again.
 
 **The write-up after two rounds of readers, and the faults of the judge, 2026-12-27 (D-60, D-61).** No change to `hw/` or `src/`.
 

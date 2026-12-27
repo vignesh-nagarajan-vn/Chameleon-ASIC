@@ -3,15 +3,15 @@
 ; Pins: engine input 0 is the demodulated signal, either polarity.
 ; RX words: 7:0 data, 8 parity bit, 9 stop bit, one per byte, and 0x400 when
 ; the packet has ended, complete or cut off. Parity and checksum are left to the host.
-; A bit is 1 when the level 0.66 bits after its first transition equals the
+; A bit is 1 when the level 0.76 bits after its first transition equals the
 ; level before it. X = 0x100 + last level, for the pattern wait.
 ; Config: one tick is 6.25 us.
 .program qi_rx
     jmp hunt
-getbit:                           ; Y = next bit, or T = 1 after 1.25 bits
+getbit:                           ; Y = next bit, or T = 1 after 1.3 bits
     wait 0 pattern timeout
     ret t
-    nop [18]
+    nop [25]
     nop [31]
     mov y, x
     mov x, pins
@@ -34,10 +34,15 @@ hunt:
     mov osr, null                 ; OSR counts the ones: at least 4
 ones:
     call getbit
-    jmp t, hunt
+    jmp t, shifted
     jmp !y, start
     out null, 8
     jmp ones
+shifted:                          ; the first transition may be the middle of a 1:
+    jmp !osre, hunt               ; it all looks like ones until the start bit, and
+    wait 0 pattern timeout        ; that ends 1.5 bits after the last middle
+    jmp t, hunt
+    jmp byte
 start:
     jmp !osre, hunt
 byte:

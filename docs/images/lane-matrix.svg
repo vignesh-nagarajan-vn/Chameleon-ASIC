@@ -435,7 +435,7 @@
 <rect x="678" y="625" width="47" height="25" fill="#007666"/>
 <path d="M696.5 638 l4 4 l7 -8" stroke="white" stroke-width="2" fill="none"/>
 <rect x="727" y="625" width="47" height="25" fill="#255aa1"/>
-<text x="750.5" y="636" text-anchor="middle" fill="white" font-size="10" font-weight="normal">12 bits</text>
+<text x="750.5" y="636" text-anchor="middle" fill="white" font-size="10" font-weight="normal">2 bits</text>
 <text x="750.5" y="647" text-anchor="middle" fill="white" font-size="10" font-weight="normal">status</text>
 <text x="24" y="669" text-anchor="start" fill="#172d46" font-size="13" font-weight="normal">usb_ack</text>
 <rect x="188" y="652" width="47" height="25" fill="#007666"/>

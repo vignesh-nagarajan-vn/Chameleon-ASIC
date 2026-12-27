@@ -2,7 +2,7 @@
 
 What Chameleon does not do, and what its checks do not show. The [write-up](writeup.md) has the ones that matter most. Each row of [evidence.md](evidence.md) also says what its check leaves open.
 
-**Nothing here has run on real hardware.** The evidence is simulation of the RTL, of the netlist, and of the netlist with delays. A self-test for the demo board is ready for the day the chip arrives.
+**Nothing here has run on real hardware.** The evidence is simulation of the RTL, of the netlist, and of the netlist with delays. The simulated chip has heard [recordings of real devices](recordings.md), with clean edges and nobody who reacts. A self-test for the demo board is ready for the day the chip arrives.
 
 ## The Three Counts of Protocols
 
@@ -39,7 +39,7 @@ What Chameleon does not do, and what its checks do not show. The [write-up](writ
 |---|---|
 | FIFOs | 2 entries deep (D-20), so the host refills often at high rates |
 | Host link | No filter and no checksum on the host's SPI. One spike on SCK spoils a frame, and can turn a read into a write of zeros. A host that reads back what it loads notices ([bad wires](bad-wires.md)) |
-| Lanes | Their configuration is write-only. The host keeps its own copy |
+| Lanes | Their configuration is write-only. The host keeps its own copy. An edge more than a quarter of a period from its place is ignored unless the line was quiet before, so a long first bit can cost a packet. USB Power Delivery needed another setting for that ([recordings](recordings.md)) |
 | Known faults | Eight reserved addresses read a status register (B-03). Two corners of the engine differ from the text, both only when a program word is replaced under a waiting or faulted engine (B-04, B-05). All three are harmless and stay |
 | Pin delays | I know of no measured figure for the input pins of this process. 5 ns between rising and falling edges would take 2.5 of the 8.3 ns that 10BASE-T has ([pin-delay.md](pin-delay.md)) |
 | Layout | Open warnings: 32 slew, 7 capacitance, 5 fanout, and 23 Magic overlaps at the SRAM ([each one explained](layout-margin.md)). Timing uses nominal wires, the only set the flow has. In the slow corner 60 MHz is missed if all wires are 10% worse. No crosstalk analysis and no dynamic IR drop. The static drop is my own estimate, with an assumption about how the shuttle feeds the stripes |

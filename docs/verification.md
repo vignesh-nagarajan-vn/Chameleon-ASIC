@@ -48,7 +48,8 @@ A bounded check says nothing past its depth. The FIFO, the crossbar and the host
 | Decoders | sigrok reads the pins | In 61 test files ([protocols](protocols.md)) |
 | Real software | Linux (USB, I2C, network), OpenOCD, GDB | [The digital bench](bench.md) |
 | Second judges | Linux's infrared decoders, pymodbus, python-dali, rtl_433, multimon-ng | 11 protocols, on demand ([second-judges.md](second-judges.md)) |
-| Second readers | A session with the standard, but without the program or its test | 69 faults, 67 fixed ([all of them](firmware-verification.md)) |
+| [Recordings of real devices](recordings.md) | sigrok reads the same recording | 416 recordings for 31 programs, the same list in 363. Six programs failed at first and are fixed |
+| Second readers | A session with the standard, but without the program or its test | 75 faults, 73 fixed ([all of them](firmware-verification.md)) |
 | Real rate | sigrok, with the divider that a user would set | 11 slow protocols, one message each ([real-rate.md](real-rate.md)) |
 | More seeds | The random tests of 31 sealed protocols, again | 1,704 passed. 2 failed, both from one fault ([seed-runs.md](seed-runs.md)) |
 | Timing proofs | The receivers of 10BASE-T, USB, CAN and UART, against any movement of the edges | The exact limit of each ([receivers](../formal/timing/receivers.md)) |

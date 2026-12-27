@@ -23,10 +23,10 @@ listen:
 poll:
     jmp lane 3, receive       ; preamble seen
     jmp txe, poll
-    jmp !lane 5, poll         ; line quiet for 20 us
-    set x, 90
+    jmp !lane 5, poll         ; line quiet for two half bits
+    ld x, [gap]
     mov tmo, x
-    wait 0 lane 5 timeout     ; and 6 us more: the inter-frame gap is 25
+    wait 0 lane 5 timeout     ; and for 26 us in all: the inter-frame gap is 25
     jmp !t, poll              ; the partner was first
     pull block
     st osr, [set]
@@ -235,8 +235,8 @@ rx_objects:
     st osr, [set]
     ld x, [answer_at]
     st x, [pointer]
-    wait 1 lane 5             ; inter-frame gap: 20 us and 6 more
-    set x, 90
+    wait 1 lane 5             ; inter-frame gap
+    ld x, [gap]
     wait ticks
     jmp send
 another:
@@ -260,8 +260,12 @@ bad:
     set x, 2
 report:
     call tell
-quiet:
-    wait 1 lane 5             ; less than the gap a partner has to keep
+quiet:                        ; no edge for 7 us: more than two half bits, the
+    wait 1 lane 5             ; longest pause in a packet, and less than the
+    set x, 60                 ; gap that a partner has to keep
+    mov tmo, x
+    wait 0 lane 5 timeout
+    jmp !t, quiet
 .wrap
 
 tell:                         ; RX FIFO word with status X
@@ -317,6 +321,8 @@ violation:
     set x, 16
     ret
 
+gap:                          ; ticks of quiet before we send, after lane 5 is 1
+    .word 340
 goodcrc:                      ; header of our GoodCRC: roles and revision
     .word 0x0041
 buffer:                       ; receive buffers: 0x3C0, 0x3C8, 0x3D0, 0x3D8

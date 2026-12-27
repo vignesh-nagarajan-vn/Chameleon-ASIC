@@ -487,6 +487,16 @@ def rows(ci):
             'IEEE 802.3, zlib and scapy. Tests written by the integrator are not '
             'independent of the RTL ([ai-log.md](ai-log.md))'))
 
+    recorded = [r for found in json.loads(read('test/recordings/results.json')).values()
+                for n, r in found.items() if n + '#straight' not in found]
+    judges.append((
+        'The programs understand recordings of real devices',
+        f'{len(recorded)} public recordings, played into the pins at their real speed. In '
+        f'{sum(r[1] == r[2] == r[3] for r in recorded)} of them the chip and sigrok give the same list of '
+        'messages. Six programs failed at first and are fixed',
+        '[recordings.md](recordings.md), [every count](../test/recordings/results.json)',
+        'A recording does not react, and its edges are clean. The page explains where the lists differ'))
+
     if 'lockstep' in ci:
         # A seed counts once per top, with its longest run.
         longest = {}

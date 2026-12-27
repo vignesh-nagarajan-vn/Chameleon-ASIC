@@ -133,7 +133,7 @@ class Port:
         await spi.write(prog.base, prog.words)
         await spi.write(host.engine_addr(0, host.CFG0), host.cfg_words(prog.config(), 0x100))
         await self.set_rate(half)
-        await spi.write(host.lane_addr(0, host.L_CTRL), [host.lane_ctrl(idle_bits=12)])
+        await spi.write(host.lane_addr(0, host.L_CTRL), [host.lane_ctrl(idle_bits=2)])
         await spi.write(host.lane_addr(0, host.L_SYNC), [host.lane_sync(0x4444, 16)])
         await spi.write(host.lane_addr(1, host.L_DIV), [0x400])
         crc = host.lane_crc_preset('a', 32, 0x04C11DB7, 0xFFFFFFFF, 0xFFFFFFFF)
@@ -149,6 +149,7 @@ class Port:
     async def set_rate(self, half):
         self.half = half
         await self.spi.write(host.lane_addr(0, host.L_DIV), [half << 8])
+        await self.spi.write(self.labels['gap'], [340 * half // NOMINAL])
 
     async def _wire(self):
         while True:

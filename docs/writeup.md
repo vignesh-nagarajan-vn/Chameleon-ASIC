@@ -71,7 +71,7 @@ Flexibility is easy to claim and hard to check. If I choose the protocols, I wil
 
 <!-- interactive: sealed-list -->
 
-**All 37 pass, with new programs and no change to the chip.** They run from infrared remotes and RFID tags to LIN, DALI, HDMI-CEC and USB Power Delivery, and the largest takes 314 of the 1,024 words. A pass needs a program, a test on the design and on the finished layout, a sigrok decode of the pins, and a check that must fail. A script applies the rules, not a person ([rules and results](prereg.md)).
+**All 37 pass, with new programs and no change to the chip.** They run from infrared remotes and RFID tags to LIN, DALI, HDMI-CEC and USB Power Delivery, and the largest takes 319 of the 1,024 words. A pass needs a program, a test on the design and on the finished layout, a sigrok decode of the pins, and a check that must fail. A script applies the rules, not a person ([rules and results](prereg.md)).
 
 **Then the rest of the catalogue,** in an order set by a public random number ([proof of order](draw/README.md#7-proof-of-order)). Even 5 of those 7 pass. But this round is easier, so I never add it to the 37. Half of the formats that passed are as simple as a pulse, and most command sets run on a program that existed:
 
@@ -135,18 +135,18 @@ The design started as text: a specification of instructions and timing. One agen
 
 Random tests find most faults, but they can never show that none is left. For one rule at a time, a **formal proof** can. A solver looks at every possible input and state at once, and finds a case that breaks the rule or shows that there is none. In the strongest one here, the engine follows its instruction set for each of the four billion possible instruction words, from every state, with no limit on time ([proof](explainers/25-the-engine-proof.md)). It found two exceptions, both when a program overwrites an instruction that is already stuck. No program here does that, so they stay, [written down](isa.md#where-the-frozen-chip-differs).
 
-I also had to find out whether the checks themselves work. So a script breaks the chip on purpose, one small change at a time, and sees which check notices. This is called **mutation testing**. A check that stays green on a broken chip is worth nothing, however many hours it has run.
+I also had to find out whether the checks themselves work. So a script breaks the chip on purpose, one small change at a time, and sees which check notices. This is called **mutation testing**. A check that stays green on a broken chip is worth nothing.
 
 | Check | Result |
 |---|---|
 | The engine against its rules | Proved for every instruction word, from every state, with the two exceptions above |
-| The RTL against the model | 122.9 million random clocks, no mismatch. New seeds every night |
+| The RTL against the model | 122.9 million random clocks, no mismatch |
 | Faults planted on purpose | Proofs catch 527 of 527 around the engines and 155 of 160 inside. The other 5 are harmless |
 | Tests through the chip's pins | 817 of 817, reaching every line of the RTL. Second readers wrote 374 |
 | The breakpoint program | On clean wires, no byte is lost or changed unless the host asks, in up to 90 million states ([proof](explainers/21-proving-the-breakpoints.md)) |
 | The netlist, after layout | Proved equal to the RTL. 207 chip tests ran on it too, and all pass |
 
-One check is easy to see. One chip speaks three protocols at once, while **assertions** watch every wire. These are rules in the design language itself, such as "SDA may only move while SCL is low". In 2,000 random rounds none broke, and they noticed all 18 planted faults ([testbench](../testbench/README.md)):
+One chip speaks three protocols at once, while **assertions** watch every wire. These are rules in the design language itself, such as "SDA may only move while SCL is low". In 2,000 random rounds none broke, and they noticed all 18 planted faults ([testbench](../testbench/README.md)):
 
 ![UART, SPI and I2C at the same time: 100 microseconds of eight recorded wires, with the bytes that each carries](images/buses.svg)
 
@@ -156,7 +156,9 @@ No single check was enough. Each of these three caught something that the others
 - **A protocol** found a lost word in USB receive. RTL and model had agreed, because the fault sat outside the block they compare.
 - **A second reader** found that the chip sent its Ethernet address replies to the wrong field of the request. A real Linux kernel had accepted them, because on an ordinary host the two fields are equal. No test against that kernel would have shown it.
 
-That last kind paid off most. Agents that had not opened the firmware wrote new tests for programs that had already passed. Together with data sheets and other judges, they found **69 faults. 67 are fixed, and 2 are documented limits** ([all of them](firmware-verification.md)).
+That last kind paid off most. Agents that had not opened the firmware wrote new tests for programs that had already passed. With data sheets and other judges, they have found **75 faults. 73 are fixed, and 2 are documented limits** ([all of them](firmware-verification.md)).
+
+But a test and a program written from the same standard fit each other, and real devices do not always follow it. So I played 416 recordings of real ones into the simulated chip, from phone chargers to a mouse, all from sigrok's public collection. **Six programs failed that had passed every test.** One held the bus for good, because a USB thermometer ends its reads in a way that I2C does not allow. All six are fixed. In 363 recordings the chip now hears the same as sigrok, message for message, and [a page](recordings.md) explains the rest.
 
 [verification.md](verification.md) goes through the layers one by one. [Claims and evidence](evidence.md) links every number to its run and says what it does not show.
 
@@ -166,7 +168,7 @@ A design that works can still fail as a layout: the wires may not fit, or a sign
 
 ![The routed layout: the program SRAM at the lower left, logic above it and across the rest of the 8x4 tiles, and vertical power stripes extended over the SRAM](images/floorplan.svg)
 
-Mine did not fit. The first full layout had 13,764 places on one metal layer with more wires than room. The default settings had built large trees of buffers, and a setting that saves area removed them. Then I changed how the engines share their pipeline. Their four sets of registers became a ring that moves one stage per clock, so each engine's state passes the logic when its turn comes. That cut the logic area by 19%. And fetching each instruction ahead of its turn, while other engines still work, made the chip meet 60 MHz.
+Mine did not fit. The first full layout had 13,764 places on one metal layer with more wires than room. Default settings had built large trees of buffers, and a setting that saves area removed them. Then I changed how the engines share their pipeline: their registers became a ring that moves one stage per clock. That cut the logic area by 19%. And fetching each instruction ahead of its turn made the chip meet 60 MHz.
 
 **Slack** is the time that is left when a signal arrives. It has to be positive even in the worst corners, such as a slow chip on a hot day at low voltage:
 
@@ -181,7 +183,7 @@ Mine did not fit. The first full layout had 13,764 places on one metal layer wit
 
 ## 8. Who Decided and Who Built
 
-I designed Chameleon and directed its construction. AI coding agents, mostly Claude Code with some Codex sessions, wrote the RTL, tools, tests and documents. Every session is in [ai-log.md](ai-log.md), with what went wrong. The decisions are mine, and each one is in the [decision log](PLAN.md) with its date and its reason. Four of them shaped the chip most, and each had something to be said against it:
+I designed Chameleon and directed its construction. AI coding agents, mostly Claude Code with some Codex sessions, wrote the RTL, tools, tests and documents. Every session is in [ai-log.md](ai-log.md), with what went wrong. The decisions are mine, and each one is in the [decision log](PLAN.md) with its date and its reason. Four of them shaped the chip most, and each one had a good argument against it:
 
 | Decision | Chosen | Turned down, and why |
 |---|---|---|
@@ -194,9 +196,9 @@ Two things I got wrong. I thought that the layout would be quick, and it took a 
 
 ## 9. Limits
 
-- **No hardware.** Nothing here has run on an FPGA or on silicon, or met a real device. A [self-test for the demo board](../bringup/README.md) waits for the chip.
-- **Functional, not compliant.** USB and Ethernet have had no electrical testing. 10BASE-T allows its edges to move by 13.5 ns. My receiver is proved to take [8.3 ns](../formal/timing/README.md), which is less than the standard asks for, so a noisy line can still defeat it.
-- **Pin delays are not known.** I know of no measurement of how evenly the input pins pass both edges. A few ns hurt [only 10BASE-T](pin-delay.md).
+- **No hardware.** Nothing has run on an FPGA or silicon, or met a device, only recordings. A [self-test for the demo board](../bringup/README.md) waits for the chip.
+- **Functional, not compliant.** USB and Ethernet have had no electrical or compliance testing. My 10BASE-T receiver is proved to accept edges that move by [8.3 ns](../formal/timing/README.md), and the standard allows 13.5 ns. So a very noisy line can still defeat it.
+- **Pin delays are not known.** I know of no measurement of how evenly the pins pass both edges. A few ns hurt [only 10BASE-T](pin-delay.md).
 - **Similar models on both sides.** Agents that are kept apart can still misread a sentence in the same way. So I trust the outside judges most.
 - **More faults are likely.** Almost every new kind of check found some, and I have no reason to think that they found all.
 

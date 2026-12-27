@@ -36,12 +36,20 @@ bits, a duty cycle of 45 to 55 %, a wrong parity and stop bit, and noise and cut
 packets before a good one. It found one bit of the sender 5 % too long (FV-23,
 fixed).
 
+Recordings of a Nexus 5 and of an add-on receiver for a Samsung phone were
+played into `qi_rx` at the real rate ([recordings](../../docs/recordings.md)).
+It read 14 of their 42 packets. The first edge of a packet can be missing, and
+the add-on sends half bits of up to 348 us instead of 250 us (FV-77, fixed:
+`cross_qi_receive_first_edge_lost` and `cross_qi_receive_long_halves`). The program now looks at the level 0.76 bits
+after the start of a bit, and takes a preamble that begins in the middle of a 1.
+
 ISA features used: `wait pattern` to see a change in either direction, `OSR`
 as a third counter, `ret t`.
 
-Limits: only the logic signal, not the load modulation. The real rate was not
-simulated.
+Limits: only the logic signal, not the load modulation. The chip tests do not
+run at the real rate, only the recordings do.
 
-Sources: the WPC specification was not read. The line code and the packet
-layout come from search extracts of patents that describe the Qi interface, parity, preamble length and checksum from the sigrok decoder and
+Sources: the program was written without the WPC specification. Its physical
+layer was compared afterwards ([standards](../../docs/standards.md), number 3).
+The line code and the packet layout come from search extracts of patents that describe the Qi interface, parity, preamble length and checksum from the sigrok decoder and
 from general knowledge of Qi 1.x. TI SLUA635A was read, but has no bit timing.

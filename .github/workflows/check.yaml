@@ -43,7 +43,7 @@ jobs:
       - run: opam install -y dune.3.25.0 hardcaml.v0.17.1 hardcaml_waveterm.v0.17.0 core.v0.17.2 core_unix.v0.17.1 ppx_jane.v0.17.0 ppx_expect.v0.17.3 ppx_hardcaml.v0.17.1
       - run: opam exec -- bash scripts/check.sh
       - name: Evidence page up to date
-        run: python scripts/evidence.py --check
+        run: python scripts/evidence.py --check && python test/recordings/page.py --check
       - uses: actions/upload-artifact@v7
         if: always()
         with:

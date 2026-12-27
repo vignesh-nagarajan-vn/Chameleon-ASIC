@@ -16,7 +16,8 @@ oracle = pytest.importorskip('chameleon.oracle')
 
 STOPS = {'rfm12-frequency': 'IndexError', 'rfm12-pattern': 'NameError',
          'nrf905-channel': 'TypeError', 'xfp-aux': 'TypeError',
-         'amulet-byte': 'AttributeError', 'amulet-word': 'AttributeError'}
+         'amulet-byte': 'AttributeError', 'amulet-word': 'AttributeError',
+         'avr_isp-empty': 'KeyError', 'mxc6225xu-write': 'AttributeError'}
 
 
 def test_every_listed_fault_is_there():

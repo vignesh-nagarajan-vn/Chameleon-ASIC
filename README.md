@@ -150,7 +150,7 @@ A protocol is a program and a few register values. To transmit CAN takes a CRC p
 
 ## Verification
 
-AI agents wrote the code, so other agents checked it. One wrote the reference model and never read the RTL. Others went over firmware that had already passed. With data sheets and other judges, they found 69 faults. 67 are fixed, and 2 are limits that the pages of those programs name ([every fault and how it was found](docs/firmware-verification.md)).
+AI agents wrote the code, so other agents checked it. One wrote the reference model and never read the RTL. Others went over firmware that had already passed. With data sheets and other judges, they found 75 faults. 73 are fixed, and 2 are limits that the pages of those programs name ([every fault and how it was found](docs/firmware-verification.md)).
 
 The rules of each bus are written as assertions in SystemVerilog. They watch the pins on every clock while one chip speaks UART, SPI and I2C at once, with random traffic. This one, from [i2c_rules.sv](testbench/i2c_rules.sv), is the basic rule of I2C:
 
@@ -168,6 +168,7 @@ sda_stable: assert property (start || stop |-> bits <= 1)
 | Check | Result |
 |---|---|
 | [Testbench](testbench/README.md) | 2,000 random rounds without an error, and each of 18 planted faults is noticed |
+| [Recordings](docs/recordings.md) | 416 recordings of real devices, played into the pins. Six programs failed and are fixed |
 | Engine&nbsp;against&nbsp;its&nbsp;spec | Proved for every instruction word, except in two corners that no program reaches |
 | Engine&nbsp;against&nbsp;the&nbsp;model | 122.9 million random clocks, every output compared, no mismatch |
 | Chip&nbsp;tests&nbsp;at&nbsp;the&nbsp;pins | 456 of 456 on every push, 817 of 817 in the last full check |

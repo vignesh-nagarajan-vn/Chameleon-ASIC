@@ -95,13 +95,22 @@ read_bit:
     out pindirs, 1 [1]         ; SDA for this bit (OUT_BASE = 1)
     set pindirs, 1, 0          ; release SCL if it was held
     wait 1 pin 0
-    wait 0 pin 0
+    mov x, pins
+    and x, 3
+    or x, 0x0300
+    wait 0 pattern             ; SCL falls (next bit) or SDA changes
+    jmp pin 0, read_cut
     jmp y--, read_bit
     set pindirs, 2, 0          ; release SDA for the controller's ACK
     wait 1 pin 0
     jmp pin 1, watch           ; NACK: the controller sends STOP or START
-    wait 0 pin 0
-    jmp read_byte
+    set x, 1
+    or x, 0x0300
+    wait 0 pattern             ; SCL falls, or SDA rises: STOP
+    jmp !pin 0, read_byte
+read_cut:                      ; some controllers do not NACK the last byte
+    jmp pin 1, watch           ; STOP
+    jmp address                ; repeated START
 read_empty:
     set pindirs, 1, 1          ; hold SCL low until the host queues a byte
     jmp read_load

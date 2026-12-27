@@ -201,3 +201,17 @@ async def cross_dmx512_rx_break_at_every_bit(dut):
         clean = [w for w in got if not w & 0x100]
         assert clean == slot_words([0]) + slot_words(after), (n, bit, [hex(w) for w in got])
         assert len(got) == 5, (n, bit, 'the cut slot is not reported')
+
+
+@cocotb.test()
+async def cross_dmx512_rx_old_mark(dut):
+    """FV-78. A lighting desk in the sigrok recordings sends a mark after break
+    of 4 us. The standard asks a receiver for 8. The program lost its packets."""
+    b = await receiver(dut)
+    for n in range(12):
+        data = [0, 0, 255, 0x80]
+        task = cocotb.start_soon(play(b, data, brk=308, mark=4, gap=n * .09))
+        got = await b.get(0, len(data), 2000)
+        await task
+        await b.wait(10 + n * .13)
+        assert got == slot_words(data), (n, [hex(w) for w in got])

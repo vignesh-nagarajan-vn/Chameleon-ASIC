@@ -124,3 +124,29 @@ async def cross_flexray_receive(dut):
 async def cross_flexray_receive_cut(dut):
     """Start sequences that the network has cut to 1 and 2 bits (3.2.2)."""
     await receive(dut, 'cut', [(2, 1, 2), (1, 1, 2), (4, 1, 2)])
+
+
+@cocotb.test()
+async def cross_flexray_receive_close(dut):
+    """Two frames with 5 us between them, the second to another place in memory.
+    The host gives both orders before the first frame."""
+    b, ring = await receiver(dut, 0b0110, 4)
+    r = rng('close')
+    data = [frame(r.randrange(1, 2048), 9, r.randbytes(16)) for _ in range(2)]
+    words = 8
+    await b.put(1, [words - 1, words - 1 | words << 16])
+    await b.wait(2)
+    start, k = b.us(), 0
+    for wave in line(data[0], 5) + [1] * 50, line(data[1], 5) + [1] * 40:
+        for level in wave:
+            b.drive(ui(0), level)
+            k += 1
+            await b.wait(start + k * BIT - b.us())
+    await b.get(1, 2, 60)
+    for n, want in enumerate(data):
+        got = []
+        for k in range(words):
+            got += await b.spi.read(ring + n * words + k)
+        cells = [w >> k & 1 for w in got for k in range(32)]
+        assert [sum(x << 7 - i for i, x in enumerate(cells[10 * k:10 * k + 8]))
+                for k in range(len(want))] == want, n

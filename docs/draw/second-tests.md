@@ -64,7 +64,9 @@ The rules of the draw want a scored run of the present version. These `.cham` fi
 | `xy2_100` | `xy2_100_rx.cham` |
 | `graycode` | `gray_out.cham` (comment) |
 
-Until they are scored, `scripts/draw_score.py --check` calls these eight unfinished. `docs/lane-matrix.md` needs `python scripts/lane_matrix.py`, because `spdif_rx` now also runs with a pattern of 4 bits.
+On 2026-12-27 more changed: `signature` (`sig_analyser.cham`, FV-79), `ook` and `ook_oregon` (`ook_rx.cham`, FV-80), and `spdif` and `flexray` (`spdif_rx.cham`, which now also takes the place in memory from the host), and FV-81 changed `eeprom24xx` and `i2c_target`. Ten drawn devices run on the second one: `ds1307`, `edid`, `hdcp`, `lm75`, `ltc26x7`, `nunchuk`, `pca9571`, `rtc8564`, `tca6408a` and `xfp`.
+
+Until they are scored, `scripts/draw_score.py --check` calls them unfinished. `docs/lane-matrix.md` needs `python scripts/lane_matrix.py`, because `spdif_rx` now also runs with a pattern of 4 bits.
 
 Their first tests pass on this computer, and so do the back-to-back tests of `maple_bus`, `lfast` and `ook` in `test/attack_pairs.py`.
 

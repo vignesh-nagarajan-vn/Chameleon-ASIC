@@ -22,6 +22,11 @@ A](https://www.plus.ac.at/wp-content/uploads/2021/02/FlexRayCommunicationSystem.
 3.2, 4.2 to 4.5, appendix A. Opened and compared on 2026-12-25. Could not be opened:
 version 3.0.1 and ISO 17458-2 (not free). Frame, bits and both CRCs agree with it.
 
-Limits: one frame at a time from memory. No media access: no communication cycle, no slot
+The host gives the receiver an order for each frame: how many words, and where in memory
+(`spdif_rx.cham`). Two orders can wait, so frames may follow each other closely. In four
+[recordings](../../docs/recordings.md) of a real network the receiver reads the same frames
+as sigrok.
+
+Limits: the sender has one frame at a time in memory. No media access: no communication cycle, no slot
 timing and no clock correction between nodes. No voting over 8 samples a bit. A
 transceiver gives the levels.

@@ -17,7 +17,7 @@ bytes are followed by idle time, which keeps breaks 1204 us apart.
 
 Receiver, host words, one per byte: bits 7:0 the byte, bit 8 a framing error,
 bits 18:9 the slot number, 0 for the start code. A packet starts with a break
-of 88 us and a mark of 8 us. After a framing error the rest of the packet is
+of 88 us and a mark of 8 us, or 4 us from equipment of before 1990. After a framing error the rest of the packet is
 dropped. A break may begin inside a slot: that slot is reported with a framing
 error, and the packet after the break is read.
 
@@ -30,10 +30,15 @@ control: the receiver ignores a low of 80 us and reports a stop bit at 0, and
 sigrok reports a flipped stop bit and a break cut to 80 us in the
 controller's waveform.
 
+Recordings of a lighting desk and a USB adapter were played into the receiver
+([recordings](../../docs/recordings.md)). The desk sends a mark of 4 us, the
+length in the first DMX512 of 1986, and the receiver lost most of its packets
+(FV-78, fixed, `cross_dmx512_rx_old_mark`).
+
 ISA features used: timed waits, `JMP !osre` to refill between slots.
 
-Limits: the receiver takes a mark of about 5 us or more after a break. Full
-packets of 513 bytes are not simulated. The receiver takes a low
+Limits: the receiver takes a mark of about 4 us or more after a break. Full
+packets of 513 bytes run only in the recordings. The receiver takes a low
 as a break from about 87 us and has no limit for a lost signal (1 s in the
 standard). It reports every slot, so the host must read one word per 44 us.
 There is no driver enable output, because a controller always drives the line.

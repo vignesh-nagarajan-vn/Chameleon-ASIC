@@ -55,11 +55,15 @@ class Partner:
     def __init__(self, b, rate=1.0, jitter=None):
         self.b, self.bit, self.jitter = b, BIT / rate, jitter
 
-    async def send(self, bits, tail=True):
+    async def send(self, bits, tail=True, first=0):
         """BMC: an edge at each bit start, one more in the middle of a 1. An
         edge ends the last bit. If it goes up, the line stays high for one more
-        bit. Then it is held low for 1 us or more (USB PD R3.0, 5.8.1)."""
+        bit. Then it is held low for 1 us or more (USB PD R3.0, 5.8.1). The
+        first edge comes `first` us early."""
         b, level = self.b, 0
+        if first:
+            b.drive(CC, 1)
+            await b.wait(first)
         for v in bits:
             for half in (0, 1):
                 if half == 0 or v:
@@ -79,8 +83,8 @@ class Partner:
         b.drive(CC, None)
         self.end = b.us()
 
-    async def message(self, payload, sop=SOP, **kw):
-        await self.send(frame_bits(symbols(sop, payload, **kw)))
+    async def message(self, payload, sop=SOP, first=0, **kw):
+        await self.send(frame_bits(symbols(sop, payload, **kw)), first=first)
 
 
 def packets(b, start):
@@ -145,10 +149,11 @@ async def port(dut, scale=SCALE):
     b.drive(CC, None)
     prog = await b.load(0, 'usb_power_delivery/usb_pd.cham', scale / 15)
     spi = b.spi
+    await spi.write(prog.labels['gap'], [340 // scale])
     await spi.write(host.xbar_bidir_addr(0), [host.route(host.src_lane(0), host.src_lane(0))])
     await spi.write(host.X_LANE_IN, [host.lane_input_selects(lane0_p=host.in_pin_uio(0))])
     for lane, regs in ((0, [(host.L_DIV, round(100 / scale * 256)),
-                            (host.L_CTRL, host.lane_ctrl(idle_bits=12)),
+                            (host.L_CTRL, host.lane_ctrl(idle_bits=2)),
                             (host.L_SYNC, host.lane_sync(0x4444, 16))]),
                        (1, [(host.L_DIV, 4 * 256), (host.L_CTRL, host.lane_ctrl(32)),
                             (host.L_SYNC, host.lane_sync(0, 1))] + host.lane_crc_preset(
@@ -359,3 +364,22 @@ async def cross_usb_pd_end_of_frame(dut):
         (_, end, codes, sent), = packets(b, start)
         assert (codes, sent) == (SOP, body)
         assert (b.edges(CC, start)[-1][0] > end) == edge_up
+
+
+@cocotb.test()
+async def cross_usb_pd_long_first_bit(dut):
+    """FV-76. In recordings of real ports the first half bit of a packet is up to
+    0.7 us longer than the others, more than a quarter period of the lane. The
+    lane took the first edge and ignored all later ones. It then sampled close
+    to an edge, and lost the packet when the clocks drifted over it. The rates
+    here let that happen after the preamble."""
+    r = rng('pd first')
+    b = await port(dut, scale=1)
+    for n, (rate, first) in enumerate(((.9993, .6), (.9996, .7), (.98, .6), (1.02, .7), (.9999, .8))):
+        p = Partner(b, rate)
+        body = message(1, [r.randrange(1 << 32)], n)
+        await p.message(body, first=first)
+        address, status, _ = split((await b.get(0, 1, 2000))[0])
+        assert status == 0, (rate, first)
+        assert await stored(b, address, body) == body
+        await b.wait(800)

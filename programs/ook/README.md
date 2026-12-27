@@ -10,6 +10,12 @@ Public draw #25, group (a), class `X-NOPROTO`: a line code without a protocol ab
 A frame has any length up to 65536 bits. The receiver finds the bit clock from the
 middle edge of each bit.
 
+A radio receiver often makes one level longer than the other. The program takes a
+difference of 0.34 bits between them. In four [recordings](../../docs/recordings.md) of
+weather sensors it reads the same bits as sigrok. Before 2026-12-27 it lost some of a rain
+sensor, with highs of 340 us and lows of 620 us (FV-80 in
+[firmware-verification.md](../../docs/firmware-verification.md)).
+
 Source: no standard. Manchester code as in the decoder's description: a 1 is high then
 low.
 

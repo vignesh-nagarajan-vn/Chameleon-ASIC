@@ -160,3 +160,58 @@ async def chip_i2c_target_register_read(dut, half=80):
                   if p[0] in ('ADDRESS WRITE', 'ADDRESS READ', 'DATA WRITE',
                               'DATA READ')]
         assert values == [0x50, 0x20, 0x50, 0x9c, 0x3e, 0x71, 0x53, 0x00]
+
+
+@cocotb.test()
+async def chip_i2c_target_read_without_nack(dut, half=80):
+    """Some controllers acknowledge the last byte of a read too, and then send STOP
+    or a repeated START. The target has the next byte ready by then (0xff here,
+    so SDA is free). One of them sends STOP in the clock of the acknowledge. The target
+    must let go and take the next transfer. Real ones that do
+    it are in docs/recordings.md."""
+    spi = await reset(dut)
+    spi._pin(0, 1)
+    spi._pin(1, 1)
+    program = asm.assemble_file(os.path.join(ROOT, 'programs', 'i2c_target',
+                                             'i2c_target.cham'))[0]
+    await spi.write(program.base, program.words)
+    cfg = host.cfg_words(program.config(), 0x100, in_base=1, in_right=False,
+                         out_base=1, out_right=False, pull_bits=8)
+    await spi.write(host.engine_addr(1, host.CFG0), cfg)
+    await spi.write(host.engine_addr(1, host.CONTROL), [host.CTRL_START])
+    ops = [('start',), ('write', 0xa1), ('read', True), ('read', True), ('stop',),
+           ('start',), ('write', 0xa1), ('read', True),
+           ('start',), ('write', 0xa1), ('read', 'stop'),
+           ('start',), ('write', 0xa0), ('write', 0x42), ('stop',)]
+    replies = [[0x1e, 0x80, 0xff], [0x35, 0xff], [0x80]]
+    ctrl = Controller(ops, half=half)
+
+    async def bus():
+        drive = (False, False)
+        while not ctrl.done:
+            await FallingEdge(dut.clk)
+            oe = int(dut.uio_oe.value)
+            spi._pin(0, int(not (drive[0] or oe & 1)))
+            spi._pin(1, int(not (drive[1] or oe & 2)))
+            drive = ctrl.step((spi.ui & 1, spi.ui >> 1 & 1))
+
+    await ClockCycles(dut.clk, 120)
+    task = cocotb.start_soon(bus())
+    received, to_send, polls = [], [], 0
+    while not (ctrl.done and len(received) == 4):
+        status = (await spi.read(host.engine_addr(1, host.FIFO_STATUS)))[0]
+        if status >> 2 & 3:
+            received += await spi.read(host.engine_addr(1, host.RX_FIFO))
+            if received[-1] == 0x200:
+                to_send += replies.pop(0)
+        if to_send and status & 3 < 2:
+            await spi.write(host.engine_addr(1, host.TX_FIFO), [to_send.pop(0)])
+        polls += 1
+        assert polls < 200, (received, ctrl.log)
+    await task
+    assert received == [0x200, 0x200, 0x200, 0x142]
+    assert ctrl.log == [('write', 0xa1, True), ('read', 0x1e), ('read', 0x80),
+                        ('write', 0xa1, True), ('read', 0x35),
+                        ('write', 0xa1, True), ('read', 0x80),
+                        ('write', 0xa0, True), ('write', 0x42, True)]
+    assert not (int(dut.uio_oe.value) & 3), 'both lines released at the end'

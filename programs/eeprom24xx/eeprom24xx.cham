@@ -50,19 +50,28 @@ read_byte:
     add y, 1
     and y, 0xFF                ; a read goes on through the whole memory
     st y, [ptr]
-    set y, 6
+    set y, 7
 read_bit:
     wait 1 pin 0
-    wait 0 pin 0
-    out pindirs, 1
-    jmp y--, read_bit
-    wait 1 pin 0
-    wait 0 pin 0
+    mov x, pins
+    and x, 3
+    or x, 0x0300
+    wait 0 pattern             ; SCL falls, or a STOP or START in the byte
+    jmp pin 0, read_cut
+    jmp y--, read_next
     set pindirs, 2, 0          ; the controller's turn to acknowledge
     wait 1 pin 0
     jmp pin 1, watch           ; it did not: the read is over
-    wait 0 pin 0
-    jmp read_byte
+    set x, 1
+    or x, 0x0300
+    wait 0 pattern             ; SCL falls, or SDA rises: STOP
+    jmp !pin 0, read_byte
+read_cut:                      ; some controllers acknowledge the last byte too
+    jmp pin 1, watch
+    jmp address
+read_next:
+    out pindirs, 1
+    jmp read_bit
 
 write_ack:
     evt sig 0x80

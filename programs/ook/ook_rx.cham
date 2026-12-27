@@ -1,36 +1,36 @@
 ; Receiver for on-off keying with Manchester code (public draw #25). A frame
 ; starts with a 1 (high then low). Engine input 0. One tick = 1/16 bit.
-; Each bit is sampled 3/4 bit after the last middle edge, so the clock follows
-; the sender. A half bit without the next middle edge ends the frame.
+; Each bit is sampled 12 to 13 ticks after the last middle edge, so the clock follows
+; the sender, and a data slicer may make one level up to 0.3 bits longer than the
+; other. 12 ticks without the next middle edge end the frame.
 ; RX words: the bits after the first one, earliest in the highest place, 32 in
 ; a word; then a word with the rest, and one with the number of bits.
 ; The rest has one 0 more at its low end, a sample of the pause. So with 31 bits in
 ; the rest, that word is full and an empty one comes after it.
 ; Config: IN_RIGHT 0, AUTOPUSH 1, PUSH_BITS 32.
 .program ook_rx
+    set x, 12
+    mov tmo, x
 .wrap_target
     wait 0 pin 0
     wait 1 pin 0               ; the frame starts
     set y, 0
     mov isr, null
-    wait 0 pin 0 [9]           ; the middle of the first bit
+    wait 0 pin 0 [10]          ; the middle of the first bit
 bit:
     nop
-    set x, 5                   ; longest wait for the middle: 12 ticks
     in pins, 1
     jmp !pin 0, low
-high:
-    jmp !pin 0, middle
-    jmp x--, high
-    jmp end                    ; this bit had no middle: not counted
-low:
-    jmp pin 0, middle
-    jmp x--, low
-end:
+    wait 0 pin 0 timeout       ; the middle of a 1
+    jmp !t, middle
+end:                           ; this bit had no middle: not counted
     push block
     mov isr, y
     push block
 .wrap
+low:
+    wait 1 pin 0 timeout       ; the middle of a 0
+    jmp t, end
 middle:
     add y, 1 [6]
     jmp bit

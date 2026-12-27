@@ -114,17 +114,28 @@ async def cross_ook_receive_32(dut):
     await receive(dut, r, [[1] + [r.randrange(2) for _ in range(31)], [1, 0, 1, 1]])
 
 
-async def receive(dut, r, sent):
+@cocotb.test()
+async def cross_ook_receive_uneven(dut):
+    """A radio receiver that makes each high shorter by 0.17 bits and each low longer. The one behind a
+    PCR800 rain sensor did that: highs of 340 us and lows of 620 us, where 488 is
+    right (docs/recordings.md)."""
+    r = rng('uneven')
+    await receive(dut, r, [[1] * 8 + [r.randrange(2) for _ in range(n)] for n in (60, 20, 20)],
+                  late=.17, rates=(1, 1, 1))
+
+
+async def receive(dut, r, sent, late=0, rates=(1, .92, 1.08)):
+    """`late`: how much later than right the line rises, in bits."""
     b = Bench(dut, await reset(dut))
     b.drive(ui(0), 0)
     got = await receiver(b, ui(0))
     await b.wait(3 * BIT)
     for n, bits in enumerate(sent):
-        bit = BIT * [1, .92, 1.08][n % 3]
+        bit = BIT * rates[n % 3]
         start = b.us()
         for k, h in enumerate(halves(bits)):
             jitter = r.uniform(-.05, .05) * bit if n > 4 and bit == BIT and k else 0
-            await b.wait(max(0, start + k * bit / 2 + jitter - b.us()))
+            await b.wait(max(0, start + (k / 2 + (late if h else 0)) * bit + jitter - b.us()))
             b.drive(ui(0), h)
         await b.wait(max(0, start + len(bits) * bit - b.us()))
         b.drive(ui(0), 0)

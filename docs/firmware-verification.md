@@ -354,13 +354,26 @@ On 2026-12-27 a session found public copies of five documents that earlier compa
 
 The same test file plays a transmitter with a 400 and a 500 kHz resonator, the range that the sheet allows. The receiver had read both before the fix too.
 
-**The count.** With FV-01 to FV-61, seven of the second tests and FV-75 that makes 69 faults. 67 are fixed, and FV-03 and FV-11 stay as documented limits. The five wrong texts of the second tests are not in that number.
+## Recordings of Real Devices
+
+On 2026-12-27 a session played recordings of real devices into the chip and compared what the programs heard with what sigrok reads in the same recording ([recordings.md](recordings.md)). All tests so far had a partner that was written from a document. Real devices were less tidy, and six programs failed.
+
+| Nr | Program | What happened | Source | Test | State |
+|---|---|---|---|---|---|
+| FV-76 | `usb_pd` | About a quarter of the messages in nine recordings were not heard. The first half bit of a real packet is up to 0.7 us too long, and the lane then kept the wrong phase for the whole packet | Recordings of a phone charger, a laptop charger and adapters. The partner of the tests had a perfect first bit | `cross_usb_pd_long_first_bit` | Fixed: the lane finds its phase again after two half bits without an edge |
+| FV-77 | `qi_rx` | 28 of 42 packets in two recordings were not heard. The first edge of a packet can be missing, and one sender's half bits last up to 348 us instead of 250 us | Recordings of a Nexus 5 and of an add-on receiver for a Samsung phone | `cross_qi_receive_first_edge_lost`, `cross_qi_receive_long_halves` | Fixed: a preamble may begin in the middle of a 1, and the level is read at 0.76 bits |
+| FV-78 | `dmx512_rx` | 1,589 of 1,845 bytes from a lighting desk were not heard. Its mark after break lasts 4 us, and the program wanted 5 | The first DMX512 of 1986 allowed 4 us. [Since 1990 it is 8 us](https://support.enttec.com/dmx/dmx-basics/a-short-history-of-dmx512) | `cross_dmx512_rx_old_mark` | Fixed |
+| FV-79 | `sig_analyser` | With START and STOP on one wire the gate closed after one clock, so every signature was wrong. The program took STOP as a level, and it is an edge | [HP Application Note 222-2](https://www.hpmemoryproject.org/an/pdf/an_222.pdf), page 4: START and STOP "can be physically tied together". Recordings from an HP instrument, where they are | `cross_signature_one_wire` | Fixed: the gate closes at the next rise of STOP |
+| FV-80 | `ook_rx` | Wrong bits from a rain sensor. Its radio receiver makes highs of 340 us and lows of 620 us, where 488 is right. The program found each edge up to 2/16 bit late, and that used up the margin | Recording of an Oregon Scientific PCR800 | `cross_ook_receive_uneven` | Fixed: an edge is found within 1/16 bit, and the sample is in the middle of what is left |
+| FV-81 | `i2c_target`, `eeprom24xx` | The bus hung when a controller ended a read with an acknowledge and then STOP. The program looked for STOP in writes only, so it went on with the next byte and held SCL or SDA low | UM10204 asks the controller for a NACK there. Recordings of a USB thermometer and of two USB devices that read their memory at power-up do not send one | `chip_i2c_target_read_without_nack`, `cross_eeprom24xx_read_without_nack` | Fixed: both see STOP and START in every bit of a read in which SDA is high |
+
+**The count.** With FV-01 to FV-61, seven of the second tests and FV-75 to FV-81 that makes 75 faults. 73 are fixed, and FV-03 and FV-11 stay as documented limits. The five wrong texts of the second tests are not in that number.
 
 ## What This Does Not Show
 
 - Both sessions are the same kind of model. They can still read a standard the same wrong way. FV-05 nearly was such a case.
 - RTL only. The new tests are skipped at gate level because of their length.
-- Noise and spikes were tried on the breakpoint programs ([bad wires](bad-wires.md)), pulses in FV-03, and little beyond that. No real devices.
+- Noise and spikes were tried on the breakpoint programs ([bad wires](bad-wires.md)), pulses in FV-03, and little beyond that. The chip has heard [recordings](recordings.md) of real devices, but it has not met one.
 - Every program in `programs/` from before the opening of the sealed list and all 37 sealed ones have a second test. So do the firmware of the USB demo and the three breakpoint programs. The session that wrote `uart_break` also gave that one and `i2c_break` a random test with a predictor. It passes with three seeds and fails on six programs damaged on purpose, one of them only in a directed test. That finds slips, but not a misread standard.
 
 ## Run It

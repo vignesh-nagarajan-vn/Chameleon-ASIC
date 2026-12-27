@@ -1,0 +1,43 @@
+name: Recordings of real devices
+
+# Signals that people recorded from their own devices, played into the chip at
+# their real speed, in simulation. Fails if a program hears more or less than
+# test/recordings/results.json says (docs/recordings.md).
+on:
+  workflow_dispatch:
+  push:
+    branches: [main]
+    paths:
+      - 'test/recordings/**'
+      - 'test/realrate/**'
+      - 'programs/**.cham'
+      - 'src/chameleon.v'
+      - 'tools/chameleon/**'
+      - '.github/workflows/recordings.yaml'
+
+permissions:
+  contents: read
+
+jobs:
+  play:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 150
+    strategy:
+      fail-fast: false
+      matrix:
+        shard: [0, 1, 2, 3]
+    env:
+      OSS_CAD: https://github.com/YosysHQ/oss-cad-suite-build/releases/download/2026-12-21/oss-cad-suite-linux-x64-20261221.tgz
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-python@v7
+        with:
+          python-version: '3.12'
+      - run: pip install -r test/requirements.txt
+      - name: Verilator from the OSS CAD Suite
+        run: |
+          curl -fsSL --retry 5 "$OSS_CAD" | tar -xz -C "$HOME"
+          echo "PATH=$PATH:$HOME/oss-cad-suite/bin" >> "$GITHUB_ENV"
+      - name: Play a quarter of the recordings
+        run: SHARD=${{ matrix.shard }}/4 JOBS=4 python3 test/recordings/run.py | tee -a "$GITHUB_STEP_SUMMARY"
+        shell: bash
