@@ -1,0 +1,64 @@
+program = "microwire/microwire_controller.cham"
+document = "Atmel AT93C46 data sheet, AC characteristics, 2.7 to 5.5 V"
+engine = {div = 0x100, out_right = 0, in_right = 0, out_base = 1, in_base = 2}
+clock = {from = "sk rise", to = "sk rise"}
+
+[signals]
+sk = {pin = 0}
+si = {pin = 1}
+so = {pin = 2, other = true}
+cs = {pin = 3}
+
+[[rules]]
+name = "fSK, clock frequency"
+from = "sk rise"
+to = "sk rise"
+min = 1000
+
+[[rules]]
+name = "tSKH, clock high"
+from = "sk rise"
+to = "sk fall"
+min = 250
+
+[[rules]]
+name = "tSKL, clock low"
+from = "sk fall"
+to = "sk rise"
+min = 250
+
+[[rules]]
+name = "tCS, deselected"
+from = "cs fall"
+to = "cs rise"
+min = 250
+
+[[rules]]
+name = "tCSS, select set-up"
+from = "cs rise"
+to = "sk rise"
+min = 50
+
+[[rules]]
+name = "tDIS, data set-up"
+from = "si change"
+to = "sk rise"
+min = 100
+
+[[rules]]
+name = "tDIH, data hold"
+from = "sk rise"
+to = "si change"
+min = 100
+
+[[rules]]
+name = "tCSH, select hold"
+from = "sk fall"
+to = "cs fall"
+min = 0
+
+[[rules]]
+name = "tPD, output valid after the clock"
+from = "sk rise"
+to = "so sample"
+min = 250

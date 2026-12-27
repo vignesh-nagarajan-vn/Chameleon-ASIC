@@ -1,0 +1,58 @@
+program = "tlc5620/tlc5620_controller.cham"
+document = "Texas Instruments TLC5620C data sheet, recommended operating conditions"
+engine = {div = 0x3C0, out_right = 0, pull_bits = 16, out_base = 1}
+clock = {from = "clk fall", to = "clk fall"}
+
+[signals]
+clk = {pin = 0}
+data = {pin = 1}
+load = {pin = 2}
+ldac = {pin = 3}
+
+[[rules]]
+name = "CLK frequency"
+from = "clk fall"
+to = "clk fall"
+min = 1000
+
+[[rules]]
+name = "tsu(DATA-CLK)"
+from = "data change"
+to = "clk fall"
+min = 50
+
+[[rules]]
+name = "tv(DATA-CLK)"
+from = "clk fall"
+to = "data change"
+min = 50
+
+[[rules]]
+name = "tsu(CLK-LOAD)"
+from = "clk fall"
+to = "load fall"
+min = 50
+
+[[rules]]
+name = "tsu(LOAD-CLK)"
+from = "load rise"
+to = "clk fall"
+min = 50
+
+[[rules]]
+name = "tw(LOAD)"
+from = "load fall"
+to = "load rise"
+min = 250
+
+[[rules]]
+name = "tw(LDAC)"
+from = "ldac fall while clk low"
+to = "ldac rise"
+min = 250
+
+[[rules]]
+name = "tsu(LOAD-LDAC)"
+from = "load rise"
+to = "ldac fall"
+min = 0

@@ -1,0 +1,54 @@
+program = "jtag/jtag.cham"
+document = "IEEE 1149.1 gives no times. The target is a Xilinx Artix-7, data sheet DS181, configuration switching characteristics"
+engine = {div = 0x400, autopull = 1, autopush = 1, push_bits = 16, out_base = 1, in_base = 3}
+clock = {from = "tck rise", to = "tck rise"}
+
+[signals]
+tck = {pin = 0}
+tms = {pin = 1}
+tdi = {pin = 2}
+tdo = {pin = 3, other = true}
+
+[[rules]]
+name = "FTCK, clock frequency"
+from = "tck rise"
+to = "tck rise"
+min = 15.2
+
+[[rules]]
+name = "TTAPTCK, set-up of TMS"
+from = "tms change"
+to = "tck rise"
+min = 3
+
+[[rules]]
+name = "TTAPTCK, set-up of TDI"
+from = "tdi change"
+to = "tck rise"
+min = 3
+
+[[rules]]
+name = "TTCKTAP, hold of TMS"
+from = "tck rise"
+to = "tms change"
+min = 2
+
+[[rules]]
+name = "TTCKTAP, hold of TDI"
+from = "tck rise"
+to = "tdi change"
+min = 2
+
+[[rules]]
+name = "TTCKTDO, TDO is valid after the clock falls"
+from = "tck fall"
+to = "tdo sample"
+min = 7
+
+[bench]
+entry = "jtag"
+step = 64
+rules = [
+  {name = "the test's TAP answers at once", from = "tck fall", to = "tdo sample", min = 0},
+  {name = "TMS and TDI are there when the clock rises", from = "tms change", to = "tck rise", min = 0},
+]

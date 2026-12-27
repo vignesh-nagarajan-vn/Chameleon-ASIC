@@ -1,0 +1,21 @@
+program = "uart_tx/uart_tx.cham"
+document = "No standard gives a tolerance. A receiver that samples in the middle of a bit allows less than half a bit; 0.4 is assumed"
+engine = {div = 0x780, pull_bits = 8}
+clock = {from = "tx change", to = "tx change"}
+
+[signals]
+tx = {pin = 0}
+
+[[rules]]
+name = "bit length"
+from = "tx change"
+to = "tx change"
+bits = 2
+in = [[0.6, 1.4], [1.6, 2.4], [2.6, 3.4], [3.6, 4.4], [4.6, 5.4], [5.6, 6.4], [6.6, 7.4], [7.6, 8.4], [8.6, 9.4], [9.6, 10.4]]
+
+[bench]
+entry = "uart_tx"
+step = 64
+rules = [
+  {name = "sigrok reads the middle of each bit", from = "tx change", to = "tx change", bits = 2, in = [[0.6, 1.4], [1.6, 2.4], [2.6, 3.4], [3.6, 4.4], [4.6, 5.4], [5.6, 6.4], [6.6, 7.4], [7.6, 8.4], [8.6, 9.4], [9.6, 10.4]]},
+]

@@ -1,0 +1,34 @@
+program = "ws2812/ws2812.cham"
+document = "Worldsemi WS2812B data sheet, data transfer time (the edition with 400 and 800 ns)"
+classes = ["high times and period", "all four times"]
+engine = {div = 0x1E0, autopull = 1, out_right = 0}
+clock = {from = "data rise", to = "data rise"}
+
+[signals]
+data = {pin = 0}
+
+[[rules]]
+name = "T0H and T1H, high time"
+from = "data rise"
+to = "data fall"
+in = [[250, 550], [650, 950]]
+
+[[rules]]
+name = "TH+TL, bit period, or the reset"
+from = "data rise"
+to = "data rise"
+in = [[650, 1850], [50000, inf]]
+
+[[rules]]
+name = "T0L and T1L, low time, or the reset"
+from = "data fall"
+to = "data rise"
+in = {"all four times" = [[300, 600], [700, 1000], [50000, inf]]}
+
+[bench]
+entry = "ws2812"
+step = 4
+rules = [
+  {name = "high time within 150 ns", from = "data rise", to = "data fall", in = [[250, 550], [650, 950]]},
+  {name = "period within 600 ns", from = "data rise", to = "data rise", in = [[650, 1850], [50000, inf]]},
+]

@@ -1,0 +1,41 @@
+program = "ps2/ps2_device.cham"
+document = "IBM Personal System/2 hardware interface technical reference, keyboard and auxiliary device controller, data output timings"
+engine = {div = 0x3840, out_base = 1}
+clock = {from = "clk fall", to = "clk fall"}
+
+[signals]
+clk = {pin = 0, drive = "open", pull = 1, other = true}
+data = {pin = 1, drive = "open", pull = 1}
+
+[[rules]]
+name = "T3, clock low"
+from = "clk fall"
+to = "clk rise"
+in = [[30000, 50000]]
+
+[[rules]]
+name = "T4, clock high"
+from = "clk rise"
+to = "clk fall"
+min = 30000
+
+[[rules]]
+name = "T1, data to the falling clock edge"
+from = "data change"
+to = "clk fall"
+in = [[5000, 25000]]
+
+[[rules]]
+name = "T2, rising clock edge to data"
+from = "clk rise"
+to = "data change"
+min = 5000
+
+[bench]
+entry = "ps2"
+step = 64
+floor = 0x3000
+rules = [
+  {name = "clock low within 1 us of 30 us", from = "clk fall", to = "clk rise", in = [[29066, 30934]]},
+  {name = "period 55 to 100 us", from = "clk fall", to = "clk fall", in = [[55000, 100000], [100000, inf]]},
+]

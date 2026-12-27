@@ -1,0 +1,72 @@
+program = "spi_controller/spi_stream.cham"
+document = "SPI has no standard. The target is a Microchip 25LC256, data sheet DS20001822, table 1-2, at 2.5 to 4.5 V"
+engine = {div = 0x400, out_right = 0, in_right = 0, push_bits = 8, autopush = 1, out_base = 1, in_base = 2}
+clock = {from = "sck rise", to = "sck rise"}
+
+[signals]
+sck = {pin = 0}
+mosi = {pin = 1}
+miso = {pin = 2, other = true}
+cs = {pin = 3}
+
+[[rules]]
+name = "FCLK, clock frequency"
+from = "sck rise"
+to = "sck rise"
+min = 200
+
+[[rules]]
+name = "THI, clock high"
+from = "sck rise"
+to = "sck fall"
+min = 100
+
+[[rules]]
+name = "TLO, clock low"
+from = "sck fall while cs low"
+to = "sck rise"
+min = 100
+
+[[rules]]
+name = "TSU, data set-up"
+from = "mosi change"
+to = "sck rise"
+min = 20
+
+[[rules]]
+name = "THD, data hold"
+from = "sck rise"
+to = "mosi change"
+min = 40
+
+[[rules]]
+name = "TV, the target's output is valid after the clock falls"
+from = "sck fall while cs low"
+to = "miso sample"
+min = 100
+
+[[rules]]
+name = "TCSS, select set-up"
+from = "cs fall"
+to = "sck rise"
+min = 100
+
+[[rules]]
+name = "TCSH, select hold"
+from = "sck rise"
+to = "cs rise"
+min = 200
+
+[[rules]]
+name = "TCSD, deselect time"
+from = "cs rise"
+to = "cs fall"
+min = 50
+
+[bench]
+entry = "spi_stream"
+step = 64
+rules = [
+  {name = "the test's target answers at once", from = "sck fall while cs low", to = "miso sample", min = 0},
+  {name = "data is there when the clock rises", from = "mosi change", to = "sck rise", min = 0},
+]

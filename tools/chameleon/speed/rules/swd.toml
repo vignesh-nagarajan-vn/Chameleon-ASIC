@@ -1,0 +1,47 @@
+program = "swd/swd.cham"
+document = "Arm IHI 0031 (ADIv5), SW-DP timing requirements. The target's answer time is not in it: 20 ns is assumed"
+engine = {div = 0x100, in_right = 0, out_base = 1, in_base = 1}
+clock = {from = "swclk rise", to = "swclk rise"}
+
+[signals]
+swclk = {pin = 0}
+swdio = {pin = 1, other = true, pull = 1}
+
+[[rules]]
+name = "Thigh, clock high"
+from = "swclk rise"
+to = "swclk fall"
+min = 10
+
+[[rules]]
+name = "Tlow, clock low"
+from = "swclk fall"
+to = "swclk rise"
+min = 10
+
+[[rules]]
+name = "Tis, set-up of SWDIO"
+from = "swdio change"
+to = "swclk rise"
+min = 4
+
+[[rules]]
+name = "Tih, hold of SWDIO"
+from = "swclk rise"
+to = "swdio change"
+min = 1
+
+[[rules]]
+name = "the target's answer is there (assumed 20 ns after the rise)"
+from = "swclk rise"
+to = "swdio sample"
+nth = 2
+min = 20
+
+[bench]
+entry = "swd"
+step = 64
+rules = [
+  {name = "the test's target answers at once", from = "swclk rise", to = "swdio sample", nth = 2, min = 0},
+  {name = "SWDIO is there when the clock rises", from = "swdio change", to = "swclk rise", min = 0},
+]
