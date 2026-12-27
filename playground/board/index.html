@@ -1,0 +1,70 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Chameleon: the first power-up, on a virtual board</title>
+<meta name="description" content="The real MicroPython on an emulated microcontroller, wired to the chip. The power-up script that waits for the first silicon runs here, unchanged.">
+<link rel="icon" href="../logo.svg" type="image/svg+xml">
+<link rel="stylesheet" href="../style.css">
+<link rel="stylesheet" href="board.css">
+<script type="module" src="board.js"></script>
+</head>
+<body>
+<!-- header -->
+<main class="wrap">
+<section class="b-top">
+<h1>The first power-up, on a virtual board</h1>
+<p>One day this chip will sit on a small board, and a script will test every pin. The script is written. Here it already runs: the real MicroPython, on an emulated microcontroller, wired to the simulated chip.</p>
+<div class="b-actions">
+  <button id="selftest" class="b-go" type="button">Run the self-test</button>
+  <button id="uart" type="button">Send Hello over a UART</button>
+  <button id="stop" type="button" disabled>Stop</button>
+  <span id="state" role="status">Off. The first press loads <!-- size -->.</span>
+</div>
+</section>
+
+<section class="b-stand" aria-label="The board">
+  <div class="b-pcb" id="pcb">
+    <div class="b-parts">
+      <div class="b-part b-usb" aria-hidden="true">USB</div>
+      <div class="b-part b-mcu"><b>RP2040</b><span>MicroPython</span><span id="heart">no power</span></div>
+      <div class="b-part b-asic" id="asic"><b>Chameleon</b><span id="clock">no clock</span><span id="chipstate">not selected</span></div>
+      <div class="b-part b-digit" aria-hidden="true"><svg viewBox="0 0 64 96" id="digit"></svg><span>uo_out</span></div>
+    </div>
+    <div class="b-headers" id="headers"></div>
+  </div>
+  <div class="b-break">
+    <label for="broken">Break the board</label>
+    <select id="broken"><option value="">Nothing is broken</option></select>
+    <p>Hold one pin at 0 V or 3.3 V, then run the self-test. The rows that need that pin fail, and only they.</p>
+  </div>
+</section>
+
+<section class="b-stand">
+  <div class="b-head"><h2>Console</h2><span id="score" role="status"></span></div>
+  <pre id="console" tabindex="0" aria-label="What the board prints on its serial port"></pre>
+  <form id="prompt"><label for="command">&gt;&gt;&gt;</label><input id="command" type="text" autocomplete="off" autocapitalize="off" spellcheck="false" enterkeyhint="send" placeholder="tt.shuttle.find('chameleon')" disabled><button type="submit" disabled>Enter</button></form>
+</section>
+
+<section class="b-stand">
+  <div class="b-head"><h2>Pins</h2><span id="span"></span>
+    <div class="b-zoom"><button type="button" id="wider" aria-label="Show more time">&minus;</button><button type="button" id="closer" aria-label="Show less time">+</button><button type="button" id="hold" aria-pressed="false">Hold</button></div></div>
+  <canvas id="wave" tabindex="0" role="img" aria-label="Levels of the chosen pins over time"></canvas>
+  <p class="b-hint">Choose pins on the board above. After <b>Hold</b>, drag the picture or use the arrow keys.</p>
+</section>
+
+<section class="b-facts">
+  <h2>What is real here</h2>
+  <dl>
+    <dt>Real</dt><dd>MicroPython with Tiny Tapeout's board software v2.0.4, the file that people flash on their boards. The self-test, the driver and the UART example of <a href="https://github.com/vignesh-nagarajan-vn/Chameleon-ASIC/tree/main/bringup">bringup/</a>. The buttons type the commands of that page as they stand there. mpremote copied the files to the board when this page was built.</dd>
+    <dt>Emulated</dt><dd>The microcontroller, by <a href="https://github.com/wokwi/rp2040js">rp2040js</a>, cycle by cycle. Its boot ROM runs too, but its float and flash routines are JavaScript.</dd>
+    <dt>Simulated</dt><dd>The chip, compiled to JavaScript from the Hardcaml source that also makes its Verilog. The clock is the one the script asks for, 10 MHz, not the 60 MHz that the chip is built for.</dd>
+    <dt>Drawn</dt><dd>The board. The pins, their numbers and the digit follow Tiny Tapeout's RP2040 board. The lamps are ours: the real board has none on these pins.</dd>
+    <dt>Not shown</dt><dd>The chip has not been made, and this is not its board. A board for a new chip carries an RP2350, for which no emulator runs this software. Voltages, contact faults and the speed of a real chip do not show up here.</dd>
+  </dl>
+  <p><a href="https://github.com/vignesh-nagarajan-vn/Chameleon-ASIC/tree/main/board">How the board is built and checked</a>. Licences and sources of the software in it: <a href="licences.txt">licences.txt</a>.</p>
+</section>
+</main>
+</body>
+</html>

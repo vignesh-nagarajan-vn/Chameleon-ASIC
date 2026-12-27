@@ -15,3 +15,11 @@ cp playground/simulate.mjs playground/host.mjs playground/decode.mjs playground/
   playground/{asm,job,edits,signals,try,replay,sheet,invent,translate}.mjs playground/web/* playground/dist/
 cp docs/logo.svg playground/dist/logo.svg
 cp scripts/figures/breakpoint.json playground/dist/run.json
+
+# The virtual board (playground/board/, board/). It needs others' software from the network,
+# checked by its checksums, and mpremote. Without them the rest of the site still builds.
+rm -rf playground/dist/board
+if [ -n "${CI:-}" ]; then python3 -c "import mpremote" 2>/dev/null || python3 -m pip install -q mpremote==1.29.0; fi
+if board/fetch.sh && board/build.sh && python3 board/image.py playground/dist/board; then :
+elif [ -n "${CI:-}" ]; then exit 1
+else echo "playground/build.sh: the site is built without the virtual board" >&2; fi

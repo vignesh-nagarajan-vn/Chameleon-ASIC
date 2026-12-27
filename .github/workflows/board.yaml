@@ -1,0 +1,73 @@
+name: virtual board
+
+# board/: the real MicroPython on an emulated microcontroller, wired to the simulated chip,
+# follows bringup/README.md word for word. Then the same with broken pins.
+on:
+  workflow_dispatch:
+  push:
+    branches: [main, night-build]
+    paths:
+      - board/**
+      - bringup/**
+      - playground/board/**
+      - playground/js_backend.ml
+      - tools/chameleon/host.py
+      - .github/workflows/board.yaml
+
+permissions:
+  contents: read
+
+concurrency:
+  group: board-${{ github.ref }}
+  cancel-in-progress: true
+
+defaults:
+  run:
+    shell: bash
+
+jobs:
+  board:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 60
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-node@v7
+        with:
+          node-version: 26
+      - uses: actions/setup-python@v7
+        with:
+          python-version: '3.11'
+      - uses: ocaml/setup-ocaml@v3
+        with:
+          ocaml-compiler: 5.3.0
+      - run: opam install -y dune.3.25.0 hardcaml.v0.17.1 core.v0.17.2 ppx_jane.v0.17.0 ppx_hardcaml.v0.17.1
+      - name: The chip, others' software and the page
+        run: |
+          pip install -q mpremote==1.29.0
+          board/fetch.sh
+          opam exec -- board/build.sh
+          python3 board/image.py page/board
+          cp playground/web/style.css docs/logo.svg page/
+      - name: bringup/README.md, word for word, and nine broken boards
+        run: |
+          set -o pipefail
+          python3 board/check.py | tee result.txt
+          grep -E '^(ok|WRONG)' result.txt >> "$GITHUB_STEP_SUMMARY"
+      - name: The shortcuts against the long way
+        run: |
+          gunzip -c page/board/flash.gz > flash.bin
+          node board/test_burst.mjs flash.bin 2 & a=$!
+          node board/test_burst.mjs flash.bin 2 --fault & b=$!
+          node board/test_chip.mjs page/board 4 & c=$!
+          node board/test_chip.mjs page/board 1 --fault & d=$!
+          for p in $a $b $c $d; do wait $p; done
+      - name: The page in a browser
+        run: |
+          mkdir browser && (cd browser && npm init -y > /dev/null && npm install --silent playwright@1.57.0 && npx playwright install --with-deps chromium)
+          python3 -m http.server 8783 --bind 127.0.0.1 --directory page > /dev/null 2>&1 &
+          sleep 1
+          NODE_PATH=$PWD/browser/node_modules node playground/board/test_page.cjs http://127.0.0.1:8783/board/
+      - uses: actions/upload-artifact@v7
+        with:
+          name: board-page
+          path: page

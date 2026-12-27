@@ -1,0 +1,62 @@
+# A virtual copy of the board
+
+If the chip is made, it will sit on a Tiny Tapeout demo board, next to a microcontroller with MicroPython. The files for that first day are in [bringup/](../bringup/README.md). Here they already run: the real MicroPython on an emulated microcontroller, wired to the simulated chip. All of it is simulation.
+
+```sh
+board/fetch.sh && board/build.sh        # others' software by checksum, and the chip
+pip install mpremote
+python3 board/check.py                  # does what bringup/README.md says, then breaks the board
+```
+
+The same board is a page of the website: [playground/board/](../playground/board/).
+
+## Which board this is
+
+It is the older board of Tiny Tapeout 6 and later, with an **RP2040**. A new chip would get a board with an RP2350, and I found no emulator for that one which runs this firmware. The two differ in cores, clock and pin numbers. The Python that drives the chip is the same, and it asks the board's software for pins by name.
+
+| Part | What it is |
+|---|---|
+| MicroPython and Tiny Tapeout's board software | The published file `tt-demo-rp2040-v2.0.4.uf2`, unchanged |
+| The files of `bringup/` | The ones in this repository, copied with the real `mpremote` |
+| The microcontroller | [rp2040js](https://github.com/wokwi/rp2040js) 1.4.4. [burst.mjs](burst.mjs) runs its common instructions faster |
+| The boot ROM | The real one, except its float library and its flash routines, which are JavaScript ([rom.mjs](rom.mjs)). The library may only be used on a real RP2040 or under the GPL |
+| The project multiplexer | A counter and a small ROM that answers with a made-up shuttle, `virtual`. The chip has the made-up address 5 |
+| The chip | Compiled from the Hardcaml in `hw/src` to JavaScript, as for the rest of the website |
+
+The wires follow the firmware's own table of pins (`GPIOMapTT06`).
+
+## How the two clocks share time
+
+The microcontroller leads. It runs an instruction, and time moves by its cycles at 120 MHz. The chip has its own clock, the PWM output that the script sets to 10 MHz. The chip is brought up to date just before the microcontroller reads a pin or moves one. Between those moments nobody could see a difference.
+
+Most of the time the chip waits. When only its dividers count, the clocks are not computed in full ([to_js.ml](to_js.ml)). Of 298 million clocks in the UART example, 0.3 million are.
+
+On a cloud machine with other work, 48 seconds of the board took 51 seconds in Node. The self-test alone needs 41 seconds of the board's own time.
+
+## Result
+
+- Step 1: `mpremote` copies four files, and after a soft reboot `tt.shuttle.find('chameleon')` finds the chip.
+- Step 2: the self-test ends with **38 of 38 rows PASS** and `True`. The commands are taken from the page, word for word.
+- Step 4: `uart_loop.py` sends `Hello` and gets it back twice.
+- With one pin held at 0 V or 3.3 V, the rows that need this pin fail, and no other. Nine such faults are in [check.py](check.py).
+
+It found no fault in `bringup/`. It found out how slow the driver is: **about 5 ms for a bit of SPI**, because every write to a port goes through MicroPython code of the board software. Reading one word takes 0.38 s. Filling the whole program memory would take about three minutes.
+
+## How it can fail
+
+| Check | What it compares | Planted fault |
+|---|---|---|
+| [check.py](check.py) | The printed table with the expected one | Nine broken pins |
+| [test_burst.mjs](test_burst.mjs) | rp2040js with and without the faster path: registers, flags and cycles after every burst, then all of the memory. 2 s of the board, 155 million instructions | One bit in one register |
+| [test_chip.mjs](test_chip.mjs) | The chip with and without its shortcut: every register after every stretch, with random pins and bit rates | A bit rate that is 1/256 of a clock off |
+| [rom.mjs](rom.mjs) | The float routines gave the same bits as the real ROM for 571 calls. Done once by hand, not in CI | |
+
+The chip in JavaScript is compared with Hardcaml's own simulator and the golden model by `playground/test.sh`.
+
+## What it does not show
+
+- Nothing about a real chip or a real board: voltages, contacts, noise, the speed of the silicon.
+- The project clock is 10 MHz, as in `bringup/README.md`, not 60 MHz.
+- An RP2350 has other pins and other timing. The board software from version 3 on is not tested here.
+- The emulator runs one of the two cores. The firmware uses one.
+- A chip that is not selected loses its state here, and wakes up with random registers. A real one could do anything.

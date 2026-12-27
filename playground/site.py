@@ -103,11 +103,11 @@ def title(path):
     return "Block diagram of the chip"
 
 
-def header():
-    """The bar of the front page, with its links as seen from images/."""
+def header(here="images"):
+    """The bar of the front page, with its links as seen from images/ or board/."""
     page = (ROOT / "playground" / "web" / "index.html").read_text(encoding="utf-8")
     bar = re.search(r"<header>.*?</header>", page, re.S)[0]
-    bar = bar.replace('href="#chip"', 'href="../#chip"').replace('href="#exam"', 'href="../#exam"').replace('href="images/"', 'href="./"')
+    bar = re.sub(r'href="#', 'href="../#', bar).replace('href="images/"', 'href="./"' if here == "images" else 'href="../images/"')
     return re.sub(r'<div class="brand">(.*?)</div>', r'<a class="brand" href="../">\1</a>', bar, count=1, flags=re.S)
 
 
@@ -154,7 +154,7 @@ def stamp(out):
     version = hashlib.sha256(b"".join(p.name.encode() + p.read_bytes() for p in files)).hexdigest()[:10]
     names = "|".join(re.escape(p.name) for p in files)
     link = re.compile(rf"""(["'])((?:\.\.?/)?(?:{names}))\1""")
-    for path in [*out.glob("*.html"), *out.glob("images/*.html"), *out.glob("*.js"), *out.glob("*.mjs")]:
+    for path in [*out.glob("*.html"), *out.glob("images/*.html"), *out.glob("board/*.html"), *out.glob("*.js"), *out.glob("*.mjs")]:
         old = path.read_text(encoding="utf-8")
         new = link.sub(rf"\1\2?v={version}\1", old)
         if new != old:
@@ -187,6 +187,12 @@ def main(out):
                      f'<div>{"".join(figures)}</div></section>')
     (out / "images" / "index.html").write_text(
         PAGE.format(header=header(), sources=SOURCES, parts="\n".join(parts)), encoding="utf-8")
+    board = out / "board" / "index.html"
+    if board.exists():                     # playground/build.sh leaves it out without a network
+        page = board.read_text(encoding="utf-8")
+        if page.count("<!-- header -->") != 1:
+            sys.exit("site.py: board/index.html has no place for the header")
+        board.write_text(page.replace("<!-- header -->", header("board")), encoding="utf-8", newline="\n")
     stamp(out)
     (out / ".nojekyll").write_text("")
     print(f"{out}: playground and {len(placed)} figures")

@@ -1,0 +1,148 @@
+#!/usr/bin/env python3
+"""The virtual board does what bringup/README.md says, word for word.
+
+    python3 board/check.py [--quick] [--jobs 4]
+
+1. The real mpremote copies the four files of step 1 to the board, through a serial port.
+   After a soft reboot the board finds the chip.
+2. The commands of step 2 and of step 4 are typed as they stand on the page. The self-test
+   has to print a table of PASS and True, uart_loop two rows of PASS.
+3. The same with a broken pad, a broken pin or no project clock, one at a time. The rows
+   that are named here have to fail, and only they. --quick leaves these out but one.
+Exit code 0 only if all of it is as expected.
+"""
+import argparse
+import json
+import os
+import re
+import sys
+import tempfile
+import time
+from concurrent.futures import ThreadPoolExecutor
+
+HERE = os.path.dirname(os.path.abspath(__file__))
+ROOT = os.path.dirname(HERE)
+sys.path.insert(0, HERE)
+from serial_port import Port                                                             # noqa: E402
+
+README = open(os.path.join(ROOT, 'bringup', 'README.md'), encoding='utf-8').read()
+SHUTTLE = {'projects': [
+    {'macro': 'tt_um_vignesh_nagarajan_vn_chameleon', 'address': 5, 'title': 'Chameleon', 'clock_hz': 10000000}]}
+ROWS = ['HOST ID'] + ['UI%d -> UO%d' % (n % 5, n) for n in range(6)] \
+    + [row % n for n in range(8) for row in ('UIO%d -> UO0', 'UI0 -> UIO%d', 'UIO%d pad loop')] \
+    + ['engine %d + IRQ' % e for e in range(4)] + ['lane 0 loop', 'lane 1 loop', 'HOST_STATUS']
+
+
+def pad(n):
+    return {'UIO%d -> UO0' % n, 'UI0 -> UIO%d' % n, 'UIO%d pad loop' % n}
+
+
+BROKEN = {  # what is broken: the rows that have to fail
+    'uio3=0': pad(3),
+    'uio3=1': pad(3),
+    'uio7=1': pad(7),
+    'uo2=0': {'UI2 -> UO2'},
+    'uo4=1': {'UI4 -> UO4'},
+    'ui1=1': {'UI1 -> UO1'},
+    'uo6=0': {'engine %d + IRQ' % e for e in range(4)},          # the IRQ pin
+    'uo7=0': {'HOST ID'},                                       # MISO: the test stops at once
+    'ui6=0': {'HOST ID'},                                       # SCK
+}
+
+
+def block(step):
+    """The first Python block of a step of the page."""
+    return re.search(r'^## %d\..*?```python\n(.*?)```' % step, README, re.S | re.M)[1]
+
+
+def uart_code():
+    """Step 4 goes "in place of the self-test call" of step 2."""
+    head, call, _ = block(2).rsplit('\n', 2)
+    assert 'selftest.run' in call
+    return head + '\n' + block(4)
+
+
+def table(text):
+    """{row: True or False} of a printed table."""
+    rows = re.findall(r'^(\S.*?) +(PASS|FAIL)\b', text, re.M)
+    return {name: verdict == 'PASS' for name, verdict in rows}
+
+
+def install(flash):
+    """Step 1, with the real mpremote. The flash with the files is kept for the other runs."""
+    with tempfile.TemporaryDirectory() as folder:
+        shuttle = os.path.join(folder, 'virtual.json')
+        with open(shuttle, 'w', encoding='utf-8') as f:
+            json.dump(SHUTTLE, f)
+        port = Port('--save', flash)
+        try:
+            port.wait('>>> $')
+            commands = re.findall(r'^mpremote (fs cp .*)$', README, re.M)
+            assert len(commands) == 4
+            for command in commands:
+                port.mpremote(*command.split())
+            # What a release of the firmware brings along once a shuttle exists: its list of projects.
+            port.mpremote('fs', 'cp', shuttle, ':/shuttles/virtual.json')
+            start = len(port.log)
+            port.type('\x04')
+            port.wait('>>> $', start=start)
+            found = port.enter("print(tt.shuttle.find('chameleon'))")
+            assert 'chameleon' in found, found
+        finally:
+            port.close()
+    return 'step 1: four files copied, the board finds the chip'
+
+
+def step(flash, broken=None, loop=False):
+    options = ['--flash', flash] + (['--stuck', broken] if broken else [])
+    with tempfile.TemporaryDirectory() as folder:
+        report = os.path.join(folder, 'report.json')
+        port = Port(*options, '--report', report)
+        try:
+            port.wait('>>> $', 300)
+            text = port.enter(uart_code() if loop else block(2), 600)
+        finally:
+            port.close()
+        with open(report, encoding='utf-8') as f:
+            times = json.load(f)
+    return text, times
+
+
+def main():
+    p = argparse.ArgumentParser()
+    p.add_argument('--quick', action='store_true')
+    p.add_argument('--jobs', type=int, default=os.cpu_count())
+    a = p.parse_args()
+    bad = 0
+
+    def say(ok, text):
+        nonlocal bad
+        bad += not ok
+        print(('ok    ' if ok else 'WRONG ') + text, flush=True)
+
+    with tempfile.TemporaryDirectory() as folder, ThreadPoolExecutor(a.jobs) as pool:
+        flash = os.path.join(folder, 'flash.bin')
+        start = time.time()
+        say(True, install(flash) + ' (%.0f s)' % (time.time() - start))
+        broken = ['uio3=0'] if a.quick else list(BROKEN)
+        runs = [pool.submit(step, flash), pool.submit(step, flash, None, True)]
+        runs += [pool.submit(step, flash, b) for b in broken]
+        text, times = runs[0].result()
+        rows = table(text)
+        print(text)
+        say(rows == dict.fromkeys(ROWS, True) and text.rstrip().endswith('True') and not times['contention'],
+            'step 2: %d of %d rows PASS. %.1f s of the board took %.1f s, %d million project clocks'
+            % (sum(rows.values()), len(ROWS), times['simulated'], times['real'], times['project_clocks'] / 1e6))
+        text, times = runs[1].result()
+        print(text)
+        say(table(text) == {'UART engine': True, 'UART lane': True} and text.rstrip().endswith('True'), 'step 4: uart_loop')
+        for name, run in zip(broken, runs[2:]):
+            text, _ = run.result()
+            failed = {row for row, ok in table(text).items() if not ok}
+            say(failed == BROKEN[name] and text.rstrip().endswith('False'),
+                '%s broken: fails %s' % (name, ', '.join(sorted(failed)) or 'nothing'))
+    return bad > 0
+
+
+if __name__ == '__main__':
+    sys.exit(main())

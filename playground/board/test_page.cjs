@@ -1,0 +1,44 @@
+// The board's page in a browser: node playground/board/test_page.cjs URL
+// Needs playwright. A visitor sends Hello, types at the prompt with the keyboard, breaks
+// a pin and sends Hello again. Wide and narrow, without errors on the page.
+const {chromium} = require('playwright');
+const url = process.argv[2] || 'http://127.0.0.1:8783/board/';
+
+async function visit(browser, width, broken) {
+  const page = await browser.newPage({viewport: {width, height: 900}});
+  const errors = [];
+  page.on('pageerror', e => errors.push(e.message));
+  page.on('response', r => { if (r.status() >= 400) errors.push(r.status() + ' ' + r.url()); });
+  const check = (ok, what) => { if (!ok) errors.push(what); };
+  const done = (text) => page.waitForFunction(t => document.querySelector('#state').textContent.includes(t), text, {timeout: 400000});
+  await page.goto(url);
+  if (broken) await page.selectOption('#broken', broken);
+  await page.focus('#uart');
+  await page.keyboard.press('Enter');
+  await done('UART: done');
+  const score = await page.textContent('#score');
+  check(score === (broken ? '0 PASS, 2 FAIL' : '2 PASS, 0 FAIL'), 'the score is ' + score);
+  const spoken = await page.textContent('#console');
+  check(spoken.includes('uart_loop.run(chip)'), 'the commands of bringup/README.md are not in the console');
+  await page.focus('#command');
+  await page.keyboard.type('print(6 * 7, tt.shuttle.find("chameleon"))');
+  await page.keyboard.press('Enter');
+  await page.waitForFunction(() => /\n42 \[.*chameleon/.test(document.querySelector('#console').textContent), null, {timeout: 60000})
+    .catch(() => errors.push('no answer at the prompt'));
+  const high = await page.evaluate(() => [...document.querySelectorAll('.b-pin')].map(p => p.classList.contains('high')));
+  check(high.length === 24 && high[7], 'CS (ui 7) should rest high');
+  check(await page.evaluate(() => {
+    const c = document.querySelector('#wave');
+    return new Set(c.getContext('2d').getImageData(0, 0, c.width, c.height).data).size > 3;
+  }), 'the picture is empty');
+  check(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth), 'the page is wider than the screen');
+  await page.close();
+  console.log(`${width} pixels${broken ? ', ' + broken : ''}: ${errors.join('; ') || 'ok'}`);
+  return errors.length;
+}
+(async () => {
+  const browser = await chromium.launch();
+  const bad = await Promise.all([visit(browser, 1280, ''), visit(browser, 390, 'uio0=0')]);
+  await browser.close();
+  process.exit(bad.some(Boolean) ? 1 : 0);
+})();
