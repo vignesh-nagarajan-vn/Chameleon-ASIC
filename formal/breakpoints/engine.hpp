@@ -128,7 +128,7 @@ struct Machine {
       case 6: return in >> idx & 1;
       case 7: return !(in >> idx & 1);
       case 14: return e.t;
-      case 15: return !e.t;
+      case 15: return flip(e.t);
       case 16: return e.flags >> idx & 1;
       case 17: return !(e.flags >> idx & 1);
       default: throw std::runtime_error("condition " + std::to_string(cond) + " is not modeled");
@@ -221,11 +221,13 @@ struct Machine {
         int action = w >> 16 & 3, mask = w & 255;
         if (action == 0) e.flags |= uint8_t(mask);
         else if (action == 1) e.flags &= uint8_t(~mask);
-        else e.irq = 1;
+        else if (action == 2) e.irq = 1;
+        else throw std::runtime_error("an illegal evt");
         break;
       }
       case 13: case 14: {
         int reg = w >> 15 & 7, base = w >> 13 & 3;
+        if (base == 3 || reg == 7 || (op == 13 && reg == 6)) throw std::runtime_error("an illegal ld or st");
         if (!e.busy) {
           e.busy = 1;
           if (base && op == 13 && addr == p.ring_at) {

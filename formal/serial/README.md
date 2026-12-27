@@ -72,4 +72,4 @@ One slip on the way: my formula by hand was one tick short. It allowed 4.17% whe
 - Edges of a real cable, and a line that is cut in the middle of a byte.
 - A breakpoint that the host has written half. It can stop at a byte that nobody asked for, but it cannot lose one.
 - Whether the slots compare correctly. The proof shows that they see the byte before and the byte itself.
-- The RTL. Lockstep compares it with the golden model.
+- The RTL as a whole. The engine of this search is proved to agree with the RTL's engine block ([formal/isa](../isa/cpp/README.md)), but only outside the buffer (`ring_at`). Lockstep compares the rest with the golden model.
