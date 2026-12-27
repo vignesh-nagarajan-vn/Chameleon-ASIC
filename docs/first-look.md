@@ -174,3 +174,16 @@ Three more read the write-up and answered the same six questions:
 | Nobody would miss | The table of decisions, the paragraph about three protocols at once, the row of open warnings |
 
 Changed: the two weak points stand right after the 37. The two times are explained. A paragraph says why the debugger needs the chip and what stays on the host, and another what a reader can use without it. The table of decisions is three lines.
+
+### The same questions, after the changes
+
+Three new AI readers, the same roles and the same six questions. The write-up now had the 20 bugs from Zephyr and the paragraph about the debugger.
+
+- **Remembered:** the same as before, and in the same order. No reader named the Zephyr bugs among the six things.
+- **Skimmed:** still from the random protocols on, and section 5 brought all three back.
+- **Doubted:** nobody says any more that every bug was planted. Now the doubt is the result: 6 of 18 is less than the title promises, and somebody must know the wrong byte. The hardware from after the hash is still the first or second doubt.
+- **Strongest point against it:** the same. Simulation only, and a debugger that is mostly software on the host.
+- **Place among thirty:** two say third or fourth, and one says among the four. Before, all three said third or fourth.
+- **Read twice, by all three:** the sentence with the 6 and the 14 of 18.
+
+Changed after that: the sentence says in plain words what was counted. The clause "built after the hash" stands right behind the 37. The hint for a reader's own work is a recipe now. No reader has seen these last changes.

@@ -8,7 +8,7 @@ A logic analyzer shows the 21 on the wire, but not the code behind it. A debugge
 
 ![Three steps. On the wire, the memory chip answers 21 where 80 should be, and the chip holds the clock. Now, update_alarm at thermostat.c line 37 reads it. Before, log_reading at line 30 wrote it: a third reading in a log for two, and right behind that log sits the limit](images/wire-to-code.svg)
 
-This bug is my own. In 18 that others had made and repaired in Zephyr, a small operating system, the chip stopped on the wrong byte each time. The innermost line of the driver was in the repaired code 6 times, some line of the call stack 14 times ([each one](../demos/real-bugs/README.md)).
+This bug is my own. So I took 20 that others had made and repaired in Zephyr, a small operating system. 18 sent a wrong byte, and the chip stopped at each. In 14, the repaired function was among the calls behind that byte. In 6 of these, it was the one that sent it ([each one](../demos/real-bugs/README.md)).
 
 The debugger came last. What I built is a chip that can be taught a protocol. The debugger is two programs for it, and a server on the host that answers GDB. One program has 3 words. The other has 230, and was written the day after the hardware was frozen. This page tells what the chip is, how it was examined, where its limits are, and why you can believe any of it. **Everything here is simulation.**
 
@@ -84,7 +84,7 @@ Flexibility is easy to claim. If I choose the protocols, I will choose the ones 
 
 **All 37 pass, with new programs and no change to the chip.** They run from infrared remotes and RFID tags to LIN, DALI, HDMI-CEC and USB Power Delivery, and the largest takes 319 of the 1,024 words. A pass needs a program, a test on the design and on the finished layout, a sigrok decode of the pins, and a check that must fail. A script applies the rules, not a person ([rules and results](prereg.md)).
 
-**Two things soften this number.** 19 of the 37 programs use those loads and stores, and 23 slow protocols were tested faster than in life. I also tried [the rest of the catalogue](draw/README.md), an easier round that I never add to the 37: 16 of 19 signal formats and 55 of 56 command sets pass.
+**Two things soften this number.** 19 of the 37 programs use those loads and stores, built after the hash, and 23 slow protocols ran faster than in life. I also tried [the rest of the catalogue](draw/README.md), an easier round that I never add to the 37: 16 of 19 signal formats and 55 of 56 command sets pass.
 
 **Then I took the choice away from people.** A catalogue holds only protocols that somebody wrote down. So a public random number invented 1,000 one-wire protocols that never existed, each with its own line code, framing, checksum and speed. A compiler turns each one into a sender and a receiver. The rules and the compiler were public 17 minutes before the number. **927 of the 1,000 run without an error.** The compiler refuses the other 73 as too fast ([rules and results](random-protocols/README.md)). You can [invent one](https://vigneshnagarajan.me/Chameleon-ASIC/#invent) in your browser. The chip can [translate](translator/README.md) one into another.
 
@@ -131,11 +131,11 @@ To know the past, the chip does this at every byte written. Reading the stack ov
 
 **Why this needs the chip.** The host is too slow to catch a byte. The chip compares each one while the clock is low, holds both sides of the bus, and drives JTAG at the same time. Keeping the history and answering GDB is software on the host.
 
-**What you can use without it.** A spare microcontroller can hold a bus too, and any debugger then sees the call behind the byte.
+**What you can use without it.** Let a spare microcontroller hold the clock line as soon as it sees the byte, and halt your processor with any debugger. If the program waits for that line, then it is still inside the call that sent the byte, or asked for it.
 
 **Does it only work because I wrote the program?** I asked twice more, with bugs that others had made and with programs nobody chose:
 
-- **Bugs that others made.** I took 20 that [Zephyr](https://github.com/zephyrproject-rtos/zephyr) had already fixed, by a rule that was public before the first run. The drivers are unchanged, the kernel is a stand-in of mine. Two sent no wrong byte. In the other 18 the fix is the answer key, and it gives the 6 and the 14 above. Somebody has to know which byte is wrong. On [the website](https://vigneshnagarajan.me/Chameleon-ASIC/) you can guess the line in three of them.
+- **Bugs that others made.** A rule that was public before the first run chose the 20 in [Zephyr](https://github.com/zephyrproject-rtos/zephyr), and the fix is the answer key. The kernel is a stand-in of mine. Somebody has to know which byte is wrong. On [the website](https://vigneshnagarajan.me/Chameleon-ASIC/) you can guess the line in three of them.
 - **Programs nobody chose.** A script wrote 100 random C programs, and a compiler noted the true line of every bus call. GDB named the same line for **3,358 of 3,364 bytes**. In the other six, the optimizer had removed the function from the call stack ([method and every seed](../demos/wire-to-code/README.md#random-programs)).
 
 **What is new.** Holding a bus, changing bytes in flight and running a debugger backwards are all known ideas. [Commercial trace tools](https://repo.lauterbach.com/publications/advanced_debug_with_powerintegrator.pdf) can already line up pins and code by time, if the processor records its steps. Another entry stops an I2C read from GDB, with its chip as one end of the bus. Chameleon stops a conversation between two devices that it does not play, and needs only an ordinary debug port to follow the byte into the code. I have looked, among the public entries and on the web, and I have not found another tool that does this.
@@ -180,7 +180,7 @@ A design that works can still fail as a layout: the wires may not fit, or a sign
 
 ![The routed layout: the program SRAM at the lower left, logic above it and across the rest of the 8x4 tiles, and vertical power stripes extended over the SRAM](images/floorplan.svg)
 
-Mine did not fit. The first full layout had 13,764 places with more wires than room. A setting that saves area helped. Then I changed how the engines share their pipeline, which cut the logic area by 19%. The chip met 60 MHz once it fetched each instruction ahead of its turn.
+The first full layout had 13,764 places with more wires than room. A setting that saves area helped, and so did a new way for the engines to share their pipeline: 19% less logic. The chip met 60 MHz once it fetched each instruction ahead of its turn.
 
 **Slack** is the time that is left when a signal arrives. It has to be positive even in the worst corners, such as a slow chip on a hot day at low voltage:
 
@@ -197,7 +197,7 @@ Mine did not fit. The first full layout had 13,764 places with more wires than r
 
 I designed Chameleon and directed its construction. AI coding agents, mostly Claude Code with some Codex sessions, wrote the RTL, tools, tests and documents. Every session is in [ai-log.md](ai-log.md), with what went wrong. The decisions are mine ([log](PLAN.md#14-decision-log)). Three shaped the chip most:
 
-- **One memory for four engines.** One for each would take 41% more SRAM area.
+- **One memory for four engines.** Four would take 41% more SRAM area.
 - **Two identical lanes.** A free pool of blocks would bend further, but it is harder to route and to verify.
 - **A second freeze.** I opened the hardware once more, for loads and stores. Without them the chip has no tables.
 
@@ -206,7 +206,7 @@ I designed Chameleon and directed its construction. AI coding agents, mostly Cla
 - **No hardware.** Nothing has run on silicon or an FPGA ([build](../fpga/README.md)), or met a device. The [self-test](../bringup/README.md) passes on a [virtual board](../board/README.md).
 - **Functional, not compliant.** USB and Ethernet have had no electrical or compliance testing. My 10BASE-T receiver is proved to accept edges that move by [8.3 ns](../formal/timing/README.md), and the standard allows 13.5 ns. So a noisy line could still defeat it.
 - **Similar models on both sides.** Agents that are kept apart can still misread a sentence in the same way. So I trust the outside judges most.
-- **More faults are likely.** Almost every new kind of check found some, and I have no reason to think that they found all.
+- **More faults are likely.** Almost every new kind of check found some, and I doubt they found all.
 
 The full list, [limitations.md](limitations.md), has one row for each part of the project and says plainly what it cannot do.
 

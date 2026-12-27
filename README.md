@@ -36,7 +36,7 @@ A logic analyzer shows the 21 on the wire, but not the code behind it. A debugge
 
 </details>
 
-**That bug is my own.** So I also took 20 that others had made and repaired in [Zephyr](https://github.com/zephyrproject-rtos/zephyr), a small operating system, by a rule that was public before the first run. 18 of them sent a wrong byte, and the chip stopped at each. In 6 of the 18, the innermost line of the driver was in the code that the repair had changed. In 14, some line of the call stack was. These were known bugs, and a stand-in of mine takes the place of the kernel ([each one, with the misses](demos/real-bugs/README.md)).
+**That bug is my own.** So I also took 20 that others had made and repaired in [Zephyr](https://github.com/zephyrproject-rtos/zephyr), a small operating system, by a rule that was public before the first run. 18 of them sent a wrong byte, and the chip stopped at each. In 14 of the 18, the repaired function was among the calls behind that byte. In 6 of these, it was the one that sent the byte. These were known bugs, and a stand-in of mine takes the place of the kernel ([each one, with the misses](demos/real-bugs/README.md)).
 
 **[Find the line in your browser](https://vigneshnagarajan.me/Chameleon-ASIC/)** · **[Pause a bus](https://vigneshnagarajan.me/Chameleon-ASIC/#stop)** · **[Invent a protocol](https://vigneshnagarajan.me/Chameleon-ASIC/#invent)** · **[Write a protocol for the chip](https://vigneshnagarajan.me/Chameleon-ASIC/#try)** · **[Check the claims](docs/evidence.md)**
 

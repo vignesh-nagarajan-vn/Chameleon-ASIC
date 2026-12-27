@@ -18,6 +18,8 @@ There are two programs. In the first one, the I2C driver is ours. In [the second
 
 [thermostat.c](fw/thermostat.c) runs on a small RISC-V microcontroller. It stores a limit of 80 degrees in an EEPROM, logs a few readings of a sensor in the same EEPROM, and then keeps the alarm at the limit. After a while the limit is 21.
 
+The bug is ours. [demos/real-bugs](../real-bugs/README.md) does the same with 20 bugs that Zephyr had already fixed, and scores the call stack against each fix.
+
 The wrong value never was in the memory of the processor before it came in over the bus. So a watchpoint in the processor cannot catch the moment it went wrong. The moment is on the wire.
 
 ## What GDB Shows
