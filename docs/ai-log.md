@@ -1,6 +1,6 @@
 # AI usage log
 
-Chameleon is built with AI coding agents, mostly Claude Code, with some Codex sessions. The owner makes the design decisions; the agents write RTL, tools, tests and documents. This log records how AI was used, spec disputes between the RTL agent and the verification agent (differentiator D6), and provisional decisions taken while the owner was away. It feeds the "How it was built" section of the write-up.
+Chameleon is built with AI coding agents, mostly Claude Code, with some Codex sessions. The owner designed Chameleon and directs its construction; the agents write RTL, tools, tests and documents. This log records how AI was used, spec disputes between the RTL agent and the verification agent (differentiator D6), and provisional decisions taken while the owner was away. It feeds the "How it was built" section of the write-up.
 
 ## Sessions
 

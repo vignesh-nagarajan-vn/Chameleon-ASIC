@@ -210,4 +210,4 @@ bash scripts/check.sh       # every check, RTL included
 bash scripts/harden.sh      # LibreLane flow to GDS
 ```
 
-*AI agents, mostly Claude Code, wrote the RTL, tools, tests and docs. [Vignesh Nagarajan](https://github.com/vignesh-nagarajan-vn) made the design decisions.*
+*[Vignesh Nagarajan](https://github.com/vignesh-nagarajan-vn) designed Chameleon and directed its construction. AI agents, mostly Claude Code, wrote the RTL, tools, tests and docs. The [AI log](docs/ai-log.md) lists every session, what it built, and what went wrong.*

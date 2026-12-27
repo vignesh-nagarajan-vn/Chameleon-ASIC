@@ -37,7 +37,7 @@ Ranked. When two priorities conflict, the higher one wins.
 
 **3. Take the road less traveled, with a reason.** The owner wants an implementation that differs from the typical entry (Hardcaml, protocol-neutral building blocks, reverse-engineering features, unusual verification). Novelty is never added for its own sake: each unusual choice must also strengthen one of the judging criteria.
 
-**4. AI builds, the owner decides.** Claude Code writes all RTL, software, tests and documentation. The owner makes system and design decisions when they are presented, with a recommendation attached. The competition allows AI tools and requires describing their use, so the write-up will describe the method in full.
+**4. The owner designs and directs, AI builds.** The owner designed Chameleon and directs its construction. Every system and design decision is the owner's, mostly made from one question with a recommendation attached. AI agents, mostly Claude Code, write the RTL, software, tests and documentation. The competition allows AI tools and requires describing their use, so the write-up will describe the method in full.
 
 **5. The owner can explain every major decision.** This is also a hiring channel for Jane Street. Each subsystem gets a plain-language explanation the owner can study and defend.
 
