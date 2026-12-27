@@ -73,7 +73,6 @@ Work through PLAN section 17. On the final commit: `test`, `check` and the `gds`
 
 ### 6. Nice to have
 
-- [board/gates/](../board/gates/README.md#a-longer-first-day-test) still waits for one number: how many of all 78,664 stuck gates the longer first-day test notices. The workflow `virtual board, routed gates` counts it on `night-build`, in the run of commit `9ab9ed1`.
 - FV-03 and FV-11 in [firmware-verification.md](firmware-verification.md) are known limits, not work items.
 
 ## Branches

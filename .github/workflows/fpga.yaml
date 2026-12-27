@@ -99,7 +99,7 @@ jobs:
         run: |
           set -o pipefail
           sudo apt-get update -q && sudo apt-get install -y -q yosys
-          pip install -q mpremote==1.29.0
+          pip install -q mpremote==1.29.0 pysigrok==0.4.2 pysigrok-libsigrokdecode==0.0.2
           board/fetch.sh
           mkdir -p board/build
           g++ -O3 -o board/build/gates board/gates/sim.cpp

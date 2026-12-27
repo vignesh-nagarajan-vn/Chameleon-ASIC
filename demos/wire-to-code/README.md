@@ -187,10 +187,10 @@ What the number does not cover: a byte means a data byte, because device address
 | `session` | The run above. sigrok has to find the same byte at the same place, and the same bytes on both sides of the chip |
 | `live` | GDB changes the wrong 21 to 80 on the wire. sigrok sees 21 on one side and 80 on the other. The processor then stops at a normal breakpoint, and its variable is 80 |
 | `fixed` | A control: the repaired program. The watchpoint must not stop it, and the limit stays 80 |
-| `letgo` | A control: the same halt, but the chip lets the byte go first. The call stack then shows a later transfer. So it is the held wire that makes the answer right |
+| `letgo` | A control: the same halt, but the chip lets the byte go and holds the next one. The call stack then shows a later transfer. So it is the held wire that makes the answer right |
 | `zephyr` | The second run above. Both call stacks have to go through Zephyr's functions and end at the right line of the program. sigrok has to find the same byte, and has to warn about the page |
 | `zephyr-fixed` | A control: the repaired program. Four readings, no stop, no warning from sigrok |
-| `zephyr-letgo` | A control: the chip lets the byte go first. By the halt the program has moved on. On an idle machine the stack shows the line after the write, on a busy one the next reading. The call that sends 21 is gone |
+| `zephyr-letgo` | The same control. The call stack shows the next transfer, and the call that sends 21 is gone |
 | `export`, `export-fixed` | The recording behind the [website](https://vigneshnagarajan.me/Chameleon-ASIC/): GDB steps back to every byte of both programs. It has to name the right line for each, and the page has to show the same ([export.py](export.py)) |
 
 On 2026-12-25 all 16 checks of the first four scenes passed. On 2026-12-26 all 38 checks of the nine scenes passed, in 167 s on 4 cores. A recorded byte held the bus for 42 ms of chip time, most of it for reading the registers and the stack over JTAG. A byte itself takes 0.1 ms. The four scenes took 96 s side by side on GitHub's machine ([run](https://github.com/vignesh-nagarajan-vn/Chameleon-ASIC/actions/runs/51826927619)) and 3 minutes on a laptop.

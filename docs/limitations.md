@@ -45,6 +45,7 @@ What Chameleon does not do, and what its checks do not show. The [write-up](writ
 | Host link | No filter and no checksum on the host's SPI. One spike on SCK spoils a frame, and can turn a read into a write of zeros. A host that reads back what it loads notices ([bad wires](bad-wires.md)) |
 | Lanes | Their configuration is write-only. The host keeps its own copy. An edge more than a quarter of a period from its place is ignored unless the line was quiet before, so a long first bit can cost a packet. USB Power Delivery needed another setting for that ([recordings](recordings.md)) |
 | Virtual board | An emulated RP2040, and a new chip would get a board with an RP2350. No voltages, no contacts ([board/README.md](../board/README.md)) |
+| First-day test | The longer one misses 16 % of the stuck gates. The count has no slow gates, no shorts and no bad memory cells ([gates/](../board/gates/README.md#a-longer-first-day-test)) |
 | Breakpoint at the Python prompt | It runs on the virtual board only. The thermometer is our model, and the controller is our Python and not a driver somebody else wrote |
 | FPGA build | Nobody has loaded it into an FPGA. It is built for 30 MHz, half of the chip's clock ([fpga/README.md](../fpga/README.md)) |
 | Speed limits from code | A late host is not followed, and neither is a second engine on the same pin. Most numbers of the rules come from memory of the data sheets ([speed/README.md](../tools/chameleon/speed/README.md)) |

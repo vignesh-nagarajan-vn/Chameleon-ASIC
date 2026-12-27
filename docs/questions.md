@@ -22,6 +22,6 @@ Short answers, each with the page behind it. Several of these came from readers 
 
 **How much area and power?** The chip takes 0.588 mm² before placement, and 0.140 mm² of it is the SRAM ([area](architecture.md#8-area-measured-for-the-engine-block)). The power report says 23.8 mW, with assumed activity and not with a real program ([IR drop](ir-drop.md)).
 
-**What happens on the day a chip arrives?** A script loads a self-test, and a table says which wire to check for each row that fails. It already runs on a [virtual board](../board/README.md) with the real MicroPython ([explainer](explainers/28-the-first-day-rehearsed.md)).
+**What happens on the day a chip arrives?** A script loads a self-test, and a table says which wire to check for each row that fails. A [longer test](../board/gates/README.md#a-longer-first-day-test) then notices 84 % of all stuck gates in simulation, in under a minute. Both already run on a [virtual board](../board/README.md) with the real MicroPython ([explainer](explainers/28-the-first-day-rehearsed.md)).
 
 **What do you expect to break first?** The Ethernet receiver, because it has the least room. Then anything that depends on how evenly the pins pass both edges, and I know of no measurement of that for this process ([pin delays](pin-delay.md)).

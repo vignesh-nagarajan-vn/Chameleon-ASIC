@@ -403,6 +403,12 @@ def rows(ci):
         '[workflow `virtual board`](https://github.com/vignesh-nagarajan-vn/Chameleon-ASIC/actions/workflows/board.yaml), '
         '[board/README.md](../board/README.md#a-breakpoint-on-an-i2c-bus-at-the-python-prompt)',
         'An emulated RP2040. The thermometer and the controller are ours'))
+    neutral.append((
+        'A script of random programs notices most stuck gates of a chip, on its first day',
+        '66,089 of 78,664 in the routed netlist. The hand-written self-test notices 211 of 1,000 random ones',
+        '[run 52105412809](https://github.com/vignesh-nagarajan-vn/Chameleon-ASIC/actions/runs/52105412809), '
+        '[board/gates/](../board/gates/README.md#a-longer-first-day-test)',
+        'Slow gates, shorts and bad memory cells. The count drives the pins without the microcontroller'))
 
     page = 'testbench/README.md'
     rounds, where = find(page, r'each from reset \| ([\d,]+) \|').group(1), find(page, r'\[Run in CI\]\((\S+)\)').group(1)

@@ -214,7 +214,7 @@ The full list, [limitations.md](limitations.md), has one row for each part of th
 
 ## 10. Try It
 
-- **In a browser:** [find the line behind a byte](https://vigneshnagarajan.me/Chameleon-ASIC/), [pause a bus](https://vigneshnagarajan.me/Chameleon-ASIC/#stop), [write a protocol](https://vigneshnagarajan.me/Chameleon-ASIC/#try) or [type at the board's Python prompt](https://vigneshnagarajan.me/Chameleon-ASIC/board/)
+- **In a browser:** [find the line behind a byte](https://vigneshnagarajan.me/Chameleon-ASIC/), [pause a bus](https://vigneshnagarajan.me/Chameleon-ASIC/#stop), [write a protocol](https://vigneshnagarajan.me/Chameleon-ASIC/#try) or [type at the board's Python prompt](https://vigneshnagarajan.me/Chameleon-ASIC/board/#stopbus)
 - **In a minute, with only Python:** `python3 scripts/quickstart.py`
 - **The debugger, on Linux:** `bash demos/wire-to-code/run.sh play`
 - **Every check:** `bash scripts/check.sh`

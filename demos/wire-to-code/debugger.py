@@ -263,13 +263,15 @@ class Debugger(Stub):
             self.log('frozen %s, running %s, halting %s, %.2f s' % (
                 byte, self.running, self.halting, time.monotonic()))
         if not self.attached or self.running and not self.stepping and not (
-                self.recorded(byte) or self.hit(byte)):
+                self.lost or self.recorded(byte) or self.hit(byte)):
             self.bus.release()              # nobody is interested in this one
         elif self.running and not self.stepping and not self.halting:
-            self.halting = True
-            if LET_GO:
+            if LET_GO and not self.lost:
                 self.lost = byte
+                self.bus.step(True)         # hold the next byte and not this one
                 self.bus.release()
+                return
+            self.halting = True
             self.interrupt()
 
     def ctrl_c(self):

@@ -179,8 +179,7 @@ def zephyr_fixed(gdb, controller, device, changes):
 
 def zephyr_letgo(gdb, controller, device, changes):
     frames = stacks(gdb)
-    # How far the program gets depends on the speed of the machine: the sleep after
-    # the write, or the next reading. Either way another byte or none
+    # The chip holds the next byte, so the program is in a later call
     sent = re.search(r'i2c_write_byte \(.*byte=(\d+)', gdb)
     return {
         'GDB stopped for the byte': "New value = 21 '" in gdb and len(frames) == 1
