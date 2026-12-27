@@ -93,12 +93,13 @@ A crossbar connects engines and lanes to 19 pins, and a host loads programs over
 
 ## 5. Agents That Check Each Other
 
-One agent wrote the RTL. A second wrote a model of the same chip from the specification, and never read the RTL. The two are compared on every output and every clock. When they disagree, nobody quietly patches a side. The disagreement becomes a numbered ruling, 54 so far, and the losing side changes.
+One agent wrote the RTL. A second wrote a model of the same chip from the specification, and never read the RTL. The two are compared on every output and every clock. When they disagree, nobody quietly patches a side. The disagreement becomes a numbered ruling, 57 so far, and the losing side changes.
 
 | Check | Result |
 |---|---|
 | RTL against the model | 122.9 million random clocks, no mismatch. New seeds every night |
-| Formal proofs | 28 for all time, 24 bounded |
+| The engine against its instruction set | Proved for every instruction word, from every state, with no limit on time |
+| Formal proofs | 30 for all time, 24 bounded |
 | Faults planted around the engine core | 527 of 527 caught by a proof |
 | Tests through the chip's pins | 817 of 817, reaching every line of the RTL. Second readers wrote 374 |
 | Routed netlist | Proved equal to the RTL, and 207 of 207 chip tests pass on it |
@@ -112,7 +113,7 @@ No single check was enough. Each one caught what the others had let through:
 
 That last kind of check paid off most. Agents that had not opened the firmware wrote new tests from the standards, for programs that had already passed. Together with data sheets and other judges, they found **68 faults. 66 are fixed, and 2 are documented limits** ([all of them](firmware-verification.md)).
 
-A program inside a live bus must also do no harm. So a search went through every state that the I2C breakpoint program can reach between a legal controller and a legal device, up to 90 million of them. On clean wires, no byte is lost, added or changed unless the host asks, and no clock stops for good ([proof](explainers/21-proving-the-breakpoints.md)).
+A program inside a live bus must also do no harm. So a search went through every state that the I2C breakpoint program can reach between a legal controller and a legal device, up to 90 million of them. On clean wires, no byte is lost, added or changed unless the host asks, and no clock stops for good ([proof](explainers/21-proving-the-breakpoints.md)). The search runs on a model of the engine and of the bus, not on the RTL. A second proof closes that gap for the engine: whatever the RTL's engine does with a program word, the model does too ([proof](explainers/25-the-engine-proof.md)). The bus around it is still a model. The same proof found two corners where the frozen chip differs from its text. Both need a program that is overwritten while it runs, so they stay.
 
 [verification.md](verification.md) goes through the layers one by one. [Claims and evidence](evidence.md) links every number to its run and says what it does not show.
 
