@@ -3,7 +3,8 @@
     python3 run.py [NAME...]         writes $B/NAME-before/ and $B/NAME-after/
     python3 run.py --back NAME       writes $B/NAME-back/
     python3 run.py --gdb FILE NAME   your own GDB commands on the driver before the fix,
-                                     after `load`. Prints what GDB said
+                                     after `load`. Prints what GDB said. LIMIT (600)
+                                     is the time in seconds
 
 `before` is the driver in front of the fix, `after` is the control. Both get the
 same program and the same breakpoint, which comes from bugs.toml.
@@ -125,9 +126,16 @@ def main(names):
     if names[:1] == ['--gdb']:
         bug = next(bug for bug in bugs() if bug['name'] == names[2])
         folder = B / (bug['name'] + '-own')
-        session(folder, B / (bug['name'] + '-before.elf'), bug['name'], own_commands(names[1])(bug, 'before'), PORT)
+        limit = int(os.environ.get('LIMIT', 600))
+        try:
+            session(folder, B / (bug['name'] + '-before.elf'), bug['name'], own_commands(names[1])(bug, 'before'), PORT, limit)
+            ended = True
+        except subprocess.TimeoutExpired:
+            ended = False
         print((folder / 'gdb.txt').read_text())
-        return True
+        if not ended:
+            print('run.py: stopped after %d s. Is there a `continue` that nothing stops? `tbreak finished` is the end of the program.' % limit)
+        return ended
     sides = ('back',) if names[:1] == ['--back'] else ('before', 'after')
     names = [name for name in names if name != '--back']
     listed = bugs()

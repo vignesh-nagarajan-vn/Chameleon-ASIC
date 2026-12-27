@@ -5,6 +5,7 @@ import importlib.util
 import json
 import pathlib
 import re
+import subprocess
 import sys
 import tomllib
 
@@ -129,3 +130,15 @@ def test_the_file_for_the_website_tells_the_same_as_the_results(path):
     for piece in page['excerpts']:
         rows = piece['source'].split('\n')
         assert 0 <= piece['line'] - piece['first'] < len(rows)
+
+
+def test_the_table_of_the_blind_readers_is_current():
+    run = subprocess.run([sys.executable, str(HERE / 'blind.py'), '--check'], capture_output=True, text=True)
+    assert run.returncode == 0, run.stdout + run.stderr
+
+
+def test_a_blind_answer_needs_the_very_line():
+    import blind
+    fixed = {'x': {'fixed': {'a/x.c': [[7, 9], [3]]}}}
+    for answer, good in (('a/x.c:7', True), ('a/x.c:8', False), ('a/x.c:3', False), ('a/y.c:7', False)):
+        assert blind.right({'name': 'x', 'answer': answer}, fixed) == good, answer

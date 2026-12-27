@@ -1,0 +1,83 @@
+# The blind readers, in the order of the list: what each was told, and what it answered.
+# blind.py scores the answers. reading: the answer of the control, which had the source and no tool. sessions: how often the reader started GDB.
+
+[[reader]]
+name = "mcp9600"
+device = 0x60
+symptom = "With a thermocouple of type K the temperatures are right. After the program sets the type to J, they are far off."
+sheet = "Register 0x05, thermocouple sensor configuration. Bits 6:4: type (0 K, 1 J, 2 T, 3 N, 4 S, 5 E, 6 B, 7 R). Bits 2:0: filter. The other bits are 0."
+sessions = 1
+answer = "drivers/sensor/microchip/mcp9600/mcp9600.c:48"
+reading = "drivers/sensor/microchip/mcp9600/mcp9600.c:48"
+
+[[reader]]
+name = "pcal6524"
+device = 0x22
+symptom = "The program asks for an interrupt from pin 16, on the rising edge. The pin interrupts on both edges."
+sheet = "Registers 0x60 to 0x65, interrupt edge. Two bits for each of the 24 pins, pin 0 in bits 1:0 of 0x60, pin 4 in bits 1:0 of 0x61, and so on. 0: any change, 1: rising, 2: falling, 3: both edges. All six are written in one message that starts at 0x60."
+sessions = 3
+answer = "drivers/gpio/gpio_pca_series.c:1605"
+reading = "drivers/gpio/gpio_pca_series.c:1605"
+
+[[reader]]
+name = "max30210"
+device = 0x40
+symptom = "The program sets the alarm for a fast rise of the temperature to 0.5 degrees. The alarm goes off all the time."
+sheet = "Register 0x26, threshold for a fast increase of the temperature. 0.005 degrees for each step."
+sessions = 3
+answer = "drivers/sensor/adi/max30210/max30210.c:333"
+reading = "drivers/sensor/adi/max30210/max30210.c:333"
+
+[[reader]]
+name = "adxl367"
+device = 0x1D
+symptom = "The program sets the upper threshold for activity to 1 g. The sensor reports activity all the time, even on the table."
+sheet = "Registers 0x20 and 0x21, activity threshold, 13 bits. 0x20 has the upper 7 bits in its bits 6:0, 0x21 has the lower 6 bits in its bits 7:2. One step is 0.25 mg in the range of 2 g."
+sessions = 4
+answer = "drivers/sensor/adi/adxl367/adxl367.c:806"
+reading = "drivers/sensor/adi/adxl367/adxl367.c:806"
+
+[[reader]]
+name = "2smpb_02e"
+device = 0x70
+symptom = "The temperature is much noisier than the data sheet promises for an average of 16 samples, which the driver is meant to use."
+sheet = "Register 0xF4, CTRL_MEAS. Bits 7:5: average of the temperature, bits 4:2: average of the pressure (1: 1 sample, 2: 2, 3: 4, 4: 8, 5: 16, 6: 32, 7: 64), bits 1:0: mode (1: one measurement)."
+sessions = 3
+answer = "drivers/sensor/omron/2smpb_02e/2smpb_02e.c:135"
+reading = "drivers/sensor/omron/2smpb_02e/2smpb_02e.c:135"
+
+[[reader]]
+name = "mmc56x3"
+device = 0x30
+symptom = "The program sets the bandwidth bit BW0 to 1, and later back to 0. The sensor stays with the setting for 1. The call in question is the second one."
+sheet = "Register 0x1C, internal control 1. Bits 1:0: bandwidth, BW1 and BW0."
+sessions = 2
+answer = "drivers/sensor/memsic/mmc56x3/mmc56x3.c:141"
+reading = "drivers/sensor/memsic/mmc56x3/mmc56x3.c:141"
+
+[[reader]]
+name = "bmi270"
+device = 0x68
+symptom = "The program sets the threshold for motion to 0.2 g and turns the motion interrupt on. The interrupt comes at about half of this already. The call in question is the one that turns it on."
+sheet = "Registers 0x3E and 0x3F of page 1 (register 0x2F selects the page, the registers 0x30 to 0x3F mean something else on every page): any-motion, second word, low byte first. Bits 10:0: threshold, one step is 1/2048 g. Bits 14:11: which output. Bit 15: on."
+sessions = 4
+answer = "drivers/sensor/bosch/bmi270/bmi270.h:114"
+reading = "drivers/sensor/bosch/bmi270/bmi270.h:114"
+
+[[reader]]
+name = "bma4xx"
+device = 0x18
+symptom = "The program sets the bandwidth parameter of the accelerometer to 3, at 100 Hz. The filter behaves as with parameter 0."
+sheet = "Register 0x40, ACC_CONF. Bits 3:0: rate (8: 100 Hz). Bits 6:4: bandwidth parameter. Bit 7: performance mode."
+sessions = 3
+answer = "drivers/sensor/bosch/bma4xx/bma4xx.c:193"
+reading = "drivers/sensor/bosch/bma4xx/bma4xx.c:193"
+
+[[reader]]
+name = "lsm9ds0_mfd"
+device = 0x1D
+symptom = "The program sets the rate of the magnetometer to 50 Hz. New values come 100 times a second."
+sheet = "Register 0x24, CTRL_REG5_XM. Bits 4:2: rate of the magnetometer (0: 3.125 Hz, 1: 6.25, 2: 12.5, 3: 25, 4: 50, 5: 100). Bits 6:5: resolution. Bit 7: temperature sensor on."
+sessions = 2
+answer = "drivers/sensor/st/lsm9ds0_mfd/lsm9ds0_mfd.c:143"
+reading = "drivers/sensor/st/lsm9ds0_mfd/lsm9ds0_mfd.c:143"

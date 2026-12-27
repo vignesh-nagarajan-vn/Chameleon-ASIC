@@ -214,6 +214,10 @@ $2 = 0xfffffff7
 
 The two values belong to each other's registers. The fix swaps them.
 
+## From the Symptom
+
+Up to here somebody knew which byte is wrong. [Blind readers](blind.md) started from the symptom and the data sheet. They were AI agents and not people, and got nine of these bugs. The page has their steps and their score, and a control that takes the shine off it: **an AI that only read the source code did just as well**. So the test says nothing about how much the wire helps. It does show a way from a symptom to the byte, and a way to try a guess on the bus without compiling anything.
+
 ## How It Is Checked
 
 [`judge.py`](judge.py) prints seven checks for each bug, and a bug has a score only if all seven pass. The [workflow](../../.github/workflows/real-bugs.yaml) runs the whole list on seven machines. It fails if a run says anything else than [`results.json`](results.json) and the table above.
@@ -243,7 +247,7 @@ Zephyr is under the Apache License 2.0, copyright of its authors. [The list](lis
 
 ## What This Does Not Show
 
-- **Finding an unknown bug.** All of these were known. The breakpoint needs somebody who knows which byte is wrong, from a data sheet or a logic analyzer. The tool goes from the byte to the code, and not from the symptom to the byte.
+- **Finding an unknown bug.** All of these were known. The breakpoint needs somebody who knows which byte is wrong, from a data sheet or a logic analyzer. The breakpoints of the table go from the byte to the code, and not from the symptom to the byte. [This page](blind.md) has the way from the symptom.
 - **All of Zephyr's bugs.** The rule asks for a wrong byte on an I2C bus with register addresses of one byte. Bugs in readings, locks, interrupts and power are out.
 - **Real hardware.** There is no chip and no board yet. The devices are tables, and the kernel is a stand-in. A bug that needs two threads would not show.
 - **A bus made by hardware.** The processor makes the bus with its own instructions here. With an I2C block, interrupts or DMA the processor has moved on when the byte is on the wire ([limitations](../../docs/limitations.md)).
