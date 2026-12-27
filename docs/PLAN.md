@@ -958,6 +958,7 @@ What Claude Code cannot do: test real silicon or physical boards, make the judgm
 
 - **[Write-up](writeup.md) and README** changed after six AI readers who saw nothing but the page ([what they said](first-look.md#two-more-rounds-2026-12-27)).
 - **Five faults in sigrok's decoders** are shown from the documents of the parts ([decoder-faults.md](decoder-faults.md)), and `scripts/decoder_faults.py` repeats it. Reports are drafted. Nobody has sent one.
+- **Five more programs against the makers' own documents** ([standards.md](standards.md)): one fault, FV-75 in `ir_nec`, fixed. That program needs both levels again before it counts ([HANDOFF.md](HANDOFF.md), section 1).
 
 **A new opening, 2026-12-26 (D-59).** No change to `hw/` or `src/`. Every page starts with the wrong byte and the line of code behind it, with a thermostat that is explained first. The film's first scene follows the new text.
 

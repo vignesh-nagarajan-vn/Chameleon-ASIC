@@ -592,18 +592,18 @@ scenes.push((s, at, end) => {
   // The second readers
   alpha(p(9, .5), () => {
     text('Then other agents tested the finished programs', 120, 150, 56, C.text, { weight: 600 });
-    const n = Math.round(68 * clamp((s - at[10] - .2) / Math.max(1, (at[11] - at[10]) * .75))), fixed = Math.round(66 * clamp((s - at[12]) / 1.1));
+    const n = Math.round(69 * clamp((s - at[10] - .2) / Math.max(1, (at[11] - at[10]) * .75))), fixed = Math.round(67 * clamp((s - at[12]) / 1.1));
     alpha(p(9, .5, .4), () => ['new tests from the standards', 'data sheets', 'a second judge'].forEach((t, i) => { const x = 120 + [0, 470, 720][i], w = [440, 220, 270][i]; box(x, 200, w, 64, { r: 32, edge: C.data }); text(t, x + w / 2, 242, 28, C.text, { align: 'center' }); }));
     for (let i = 0; i < n; i++) {
-      const x = 145 + (i % 17) * 101, y = 385 + Math.floor(i / 17) * 98, done = i < fixed, limit = i >= 66 && s > at[12] + 1.1, hot = i === 40 && s > at[11] && s < at[12];
+      const x = 145 + (i % 23) * 74, y = 405 + Math.floor(i / 23) * 110, done = i < fixed, limit = i >= 67 && s > at[12] + 1.1, hot = i === 40 && s > at[11] && s < at[12];
       g.lineWidth = 5; g.strokeStyle = done ? C.good : limit ? C.wrong : C.bad; g.fillStyle = done ? '#12382a' : limit ? '#3a2413' : '#3d1722';
-      if (hot) { g.shadowColor = '#fff'; g.shadowBlur = 30; } g.beginPath(); g.arc(x, y, hot ? 40 : 33, 0, 7); g.fill(); g.stroke(); g.shadowBlur = 0;
+      if (hot) { g.shadowColor = '#fff'; g.shadowBlur = 30; } g.beginPath(); g.arc(x, y, hot ? 36 : 30, 0, 7); g.fill(); g.stroke(); g.shadowBlur = 0;
       if (done) line([[x - 13, y + 1], [x - 3, y + 11], [x + 14, y - 11]], C.good, 5);
     }
     const w = width(`${n}`, 120, { weight: 700 });
     if (n) { text(`${n}`, 120, 890, 120, C.text, { weight: 700 }); text('mistakes found in programs that had passed', 120 + w + 30, 855, 38, C.soft); }
     alpha(p(11, .4) * (1 - p(12, .4)), () => text('One sent replies to the wrong address. A real Linux kernel had not noticed.', 120 + w + 30, 905, 34));
-    alpha(p(12, .4), () => mixed([['66 fixed', C.good], ['   2 documented limits', C.wrong]], 120 + w + 30, 905, 38, { weight: 600 }));
+    alpha(p(12, .4), () => mixed([['67 fixed', C.good], ['   2 documented limits', C.wrong]], 120 + w + 30, 905, 38, { weight: 600 }));
     source('docs/firmware-verification.md');
   });
 });

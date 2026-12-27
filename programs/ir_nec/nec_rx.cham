@@ -2,7 +2,8 @@
 ; low), as an IR receiver module gives it. One tick = T / 16, T = 562.5 us.
 ; Host word: 15:0 address field, 23:16 command, 31:24 status:
 ;   0x00 frame, 0x80 frame whose inverted command does not match,
-;   0x01 repeat code (rest 0), 0x40 timing error after a leader mark (rest 0).
+;   0x01 repeat code (rest 0), 0x40 timing error after a leader mark, or a
+;   signal after bit 32 (rest 0).
 ; Marks shorter than 12T outside a frame are noise and are ignored.
 ; Config: IN_RIGHT = 1, OUT_RIGHT = 1. Input on engine input 0.
 .program nec_rx
@@ -53,6 +54,10 @@ store:
     jmp pin 0, timing
     wait 1 pin 0 timeout      ; and less than 2.1T
     jmp t, timing
+    set x, 63
+    mov tmo, x
+    wait 0 pin 0 timeout      ; 4T of silence: no 33rd bit
+    jmp !t, timing
     mov osr, isr
     mov isr, null
     in osr, 24

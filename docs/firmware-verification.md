@@ -344,7 +344,17 @@ The frames that the `ax25` tests sent had both C bits 0, which marks a version b
 
 On 2026-12-26 a session wrote second tests for 18 of the 19 signal formats of the public draw, from their documents and before it opened the programs. FV-62 to FV-74 are in [draw/second-tests.md](draw/second-tests.md). Seven of them are faults in a program: FV-62, FV-64, FV-65, FV-67, FV-68, FV-72 and FV-74, all fixed. In FV-66, FV-69, FV-70, FV-71 and FV-73 the program was right and its text was not. FV-63 was a mistake of the test.
 
-**The count.** With FV-01 to FV-61 that makes 68 faults. 66 are fixed, and FV-03 and FV-11 stay as documented limits. The five wrong texts of the second tests are not in that number.
+## The Makers' Own Documents
+
+On 2026-12-27 a session found public copies of five documents that earlier comparisons had to do without: the HDMI 1.3 specification with its CEC supplement, the physical layer of Qi 1.3, the I2S specification of 1996, and the data sheets of Philips (RC-5) and NEC for their remote control chips. It compared programs, READMEs and tests with them ([standards.md](standards.md)). `cec`, `qi`, `i2s` and `ir_rc5` had no fault. `ir_nec` had one.
+
+| Nr | Program | What happened | Source | Test | State |
+|---|---|---|---|---|---|
+| FV-75 | `nec_rx` | A frame with more than 32 bits was reported as a good one, made of its first 32 bits. Some remotes send 42 or 48 bits after the same leader | NEC uPD6121 data sheet U10114EJ6V0DS00, section 2, caution 2: check that no signal follows as a 33rd bit | `cross_nec_rx_too_long` | Fixed: 4 T of silence after the stop mark, or a timing error |
+
+The same test file plays a transmitter with a 400 and a 500 kHz resonator, the range that the sheet allows. The receiver had read both before the fix too.
+
+**The count.** With FV-01 to FV-61, seven of the second tests and FV-75 that makes 69 faults. 67 are fixed, and FV-03 and FV-11 stay as documented limits. The five wrong texts of the second tests are not in that number.
 
 ## What This Does Not Show
 

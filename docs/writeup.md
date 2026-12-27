@@ -148,7 +148,7 @@ No single check was enough. Each of these three caught something that the others
 - **A protocol** found a lost word in USB receive. RTL and model had agreed, because the fault sat outside the block they compare.
 - **A second reader** found that the chip sent its Ethernet address replies to the wrong field of the request. A real Linux kernel had accepted them, because on an ordinary host the two fields are equal. No test against that kernel would have shown it.
 
-That last kind paid off most. Agents that had not opened the firmware wrote new tests for programs that had already passed. Together with data sheets and other judges, they found **68 faults. 66 are fixed, and 2 are documented limits** ([all of them](firmware-verification.md)).
+That last kind paid off most. Agents that had not opened the firmware wrote new tests for programs that had already passed. Together with data sheets and other judges, they found **69 faults. 67 are fixed, and 2 are documented limits** ([all of them](firmware-verification.md)).
 
 [verification.md](verification.md) goes through the layers one by one. [Claims and evidence](evidence.md) links every number to its run and says what it does not show.
 

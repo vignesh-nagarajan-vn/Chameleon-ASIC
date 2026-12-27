@@ -85,7 +85,7 @@ Both must print the hash above. The file uses LF line endings and no byte-order 
 ## 6. Results
 
 <!-- blind_score.py: begin -->
-**37 of 37 passed**, 0 failed, 0 unfinished, 0 not started. Written by [blind_score.py](../scripts/blind_score.py) from CI results.
+**36 of 37 passed**, 0 failed, 1 unfinished, 0 not started. Written by [blind_score.py](../scripts/blind_score.py) from CI results.
 
 | # | Protocol | sigrok id | Roles built | Chip tests, RTL | Chip tests, gate level | Result |
 |---|---|---|---|---|---|---|
@@ -98,7 +98,7 @@ Both must print the hash above. The file uses LF line endings and no byte-order 
 | 7 | National Semiconductor Microwire | [microwire](../programs/microwire) | controller, device (93C46 EEPROM) | [4 of 4](https://github.com/vignesh-nagarajan-vn/Chameleon-ASIC/actions/runs/51878177750) | [4 of 4](https://github.com/vignesh-nagarajan-vn/Chameleon-ASIC/actions/runs/51311391604) | **passed** |
 | 8 | Dallas/Maxim 1-Wire link layer | [onewire_link](../programs/onewire_link) | controller | [3 of 3](https://github.com/vignesh-nagarajan-vn/Chameleon-ASIC/actions/runs/51878177750) | [3 of 3](https://github.com/vignesh-nagarajan-vn/Chameleon-ASIC/actions/runs/51636968486) | **passed** |
 | 9 | TI TLC5620 DAC serial interface | [tlc5620](../programs/tlc5620) | controller and DAC (device side), 1 MHz CLK | [4 of 4](https://github.com/vignesh-nagarajan-vn/Chameleon-ASIC/actions/runs/51878177750) | [4 of 4](https://github.com/vignesh-nagarajan-vn/Chameleon-ASIC/actions/runs/51710050045) | **passed** |
-| 10 | NEC infrared remote frame (demodulated) | [ir_nec](../programs/ir_nec) | transmitter, receiver; tested at 500 times the nominal rate | [5 of 5](https://github.com/vignesh-nagarajan-vn/Chameleon-ASIC/actions/runs/51878177750) | [5 of 5](https://github.com/vignesh-nagarajan-vn/Chameleon-ASIC/actions/runs/51636968486) | **passed** |
+| 10 | NEC infrared remote frame (demodulated) | [ir_nec](../programs/ir_nec) | transmitter, receiver; tested at 500 times the nominal rate |  |  | unfinished, missing: RTL, gate level |
 | 11 | Philips I2S audio bus | [i2s](../programs/i2s) | controller and target, both full duplex | [7 of 7](https://github.com/vignesh-nagarajan-vn/Chameleon-ASIC/actions/runs/51878177750) | [7 of 7](https://github.com/vignesh-nagarajan-vn/Chameleon-ASIC/actions/runs/51878179564) | **passed** |
 | 12 | MDIO / MDC, IEEE 802.3 clause 22 and 45 | [mdio](../programs/mdio) | station manager (clause 22 and 45), PHY (clause 22) | [4 of 4](https://github.com/vignesh-nagarajan-vn/Chameleon-ASIC/actions/runs/51878177750) | [4 of 4](https://github.com/vignesh-nagarajan-vn/Chameleon-ASIC/actions/runs/51878179564) | **passed** |
 | 13 | DMX512-A, ANSI E1.11, with break and mark-after-break | [dmx512](../programs/dmx512) | controller, receiver | [3 of 3](https://github.com/vignesh-nagarajan-vn/Chameleon-ASIC/actions/runs/51878177750) | [3 of 3](https://github.com/vignesh-nagarajan-vn/Chameleon-ASIC/actions/runs/51311391604) | **passed** |
