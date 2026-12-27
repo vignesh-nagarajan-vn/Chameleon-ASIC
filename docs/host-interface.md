@@ -1,8 +1,8 @@
 # Chameleon host interface
 
-**Status: v0.1, 2026-12-14. Accepted on 2026-12-19 (decision D-23). Written from PLAN section 5.5 and the engine block ports in `docs/architecture.md` section 3.1.** Built on 2026-12-16 in `hw/src/host_spi.ml` and `hw/src/host_regs.ml`, inside the chip `hw/src/chip.ml`, and tested end to end through the pins in `test/test.py`. Python frame helpers: `tools/chameleon/host.py`. **v0.2 (D-28, 2026-12-20):** `ID` reads interface version 2, the lane window has CRC preset B at `LCFG8-LCFG12`, and engines can write program memory with `ST`. Nothing else changes.
+The host (the demo board's RP2350, or any SPI host) loads programs, configures engines, lanes and the crossbar, starts and stops engines, and moves data through the FIFOs. Everything is memory-mapped. There are only two commands, read and write.
 
-The host (the demo board's RP2040, or any SPI host) loads programs, configures engines, lanes and the crossbar, starts and stops engines, and moves data through the FIFOs. Everything is memory-mapped. There are only two commands, read and write.
+**Status: v0.1, 2026-12-14. Accepted on 2026-12-19 (decision D-23). Written from PLAN section 5.5 and the engine block ports in `docs/architecture.md` section 3.1.** Built on 2026-12-16 in `hw/src/host_spi.ml` and `hw/src/host_regs.ml`, inside the chip `hw/src/chip.ml`, and tested end to end through the pins in `test/test.py`. Python frame helpers: `tools/chameleon/host.py`. **v0.2 (D-28, 2026-12-20):** `ID` reads interface version 2, the lane window has CRC preset B at `LCFG8-LCFG12`, and engines can write program memory with `ST`. Nothing else changes.
 
 ## 1. Pins and electrical
 

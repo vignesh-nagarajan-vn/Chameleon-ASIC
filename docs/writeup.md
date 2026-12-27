@@ -18,12 +18,12 @@ The best-known answer is the PIO of the RP2040 microcontroller: tiny state machi
 
 | | PIO ([RP2040 data sheet](https://datasheets.raspberrypi.com/rp2040/rp2040-datasheet.pdf), chapter 3) | Chameleon |
 |---|---|---|
-| Program memory | 32 words for four state machines | 1,024 words for four engines |
+| Program memory | 32 words for four state machines, twice | 1,024 words for four engines |
 | Data memory | None | The same 1,024 words |
-| Arithmetic | Counts down | Adds, subtracts, shifts, masks, compares |
+| Arithmetic | Counts down, inverts, tests if equal | Adds, subtracts, masks, compares |
 | A bus that hangs | Hangs the state machine | Ends a wait after a set time |
 | Checksums, line codes | By instruction, bit by bit | Two lanes do them in hardware |
-| Instructions per second | Up to 133 million each | 15 million each |
+| Instructions per second | Up to 200 million each | 15 million each |
 
 PIO also has two processors and a DMA beside it. Chameleon's host is behind an SPI link, so its engines manage alone.
 
@@ -68,7 +68,7 @@ I am a first-year college student, and I could not pay for a lab bench: no FPGA 
 | Linux, with its own USB driver | The chip is a keyboard. Linux finds it and reads the line it types ([demo](../demos/usb/README.md)) |
 | Linux's network stack | The chip answers 508 of 508 pings over 10BASE-T Ethernet, by itself ([demo](../demos/ping/README.md)) |
 | GDB and OpenOCD | They debug a RISC-V core through the chip's JTAG, a 3-word program ([demo](../demos/jtag-gdb/README.md)) |
-| sigrok, a logic analyzer | It reads the pins in most chip tests. In many, it must also reject a damaged frame |
+| sigrok, a logic analyzer | It reads the pins in 280 chip tests. In many, it must also reject a damaged frame |
 
 The bridges between these programs and the pins are mine, and [the digital bench](bench.md) lists every part and who wrote it. This gave me the first of two rules: **the judge is software I did not write.** AI agents wrote the code, so the second is: **whoever builds a part does not get to approve it.**
 
@@ -88,7 +88,7 @@ Flexibility is easy to claim. If I choose the protocols, I will choose the ones 
 
 **Then I took the choice away from people.** A catalogue holds only protocols that somebody wrote down. So a public random number invented 1,000 one-wire protocols that never existed, each with its own line code, framing, checksum and speed. A compiler turns each one into a sender and a receiver. The rules and the compiler were public 17 minutes before the number. **927 of the 1,000 run without an error.** The compiler refuses the other 73 as too fast ([rules and results](random-protocols/README.md)). You can [invent one](https://vigneshnagarajan.me/Chameleon-ASIC/#invent) in your browser. The chip can also [translate](translator/README.md) one into another.
 
-One AI session had written both the compiler and the test that judged it. So a second session, which had seen neither, built a judge from the data sheets alone: for each protocol a Hardcaml circuit that speaks nothing else. All 927 pass there too, in both directions. Then a second public number invented 1,000 more, and the circuits judged. **938 run**, and the other 62 are too fast ([second judge](../judge/README.md)). They also show the price of flexibility. The whole chip, memory included, is as large as 41 average circuits. It can be taught any of 927:
+One AI session had written both the compiler and the test that judged it. So a second session, which had seen neither, built a judge from the data sheets alone: for each protocol a Hardcaml circuit that speaks nothing else. All 927 pass there too, in both directions. Then a second public number invented 1,000 more, and the circuits judged. **938 run**, and the other 62 are too fast ([both numbers](../judge/README.md)). They also show the price of flexibility. The whole chip, memory included, is as large as 41 average circuits. It can be taught any of 927:
 
 ![The chip as one dark square next to 1,000 small squares, one circuit for each protocol, drawn to scale](../judge/circuits.svg)
 
@@ -144,17 +144,17 @@ It needs a bus and a program that can wait. That rules out CAN, Ethernet, and an
 
 The design started as text: a specification of instructions and timing. One agent wrote the **RTL** from it, the description that becomes hardware. A second wrote a model in Python from the same text, and never read the RTL. The two are compared on every output and every clock. Each disagreement becomes a numbered ruling, 57 so far, and the loser has to change. Where the text was silent, the RTL decided.
 
-Random tests find most faults, but they can never show that none is left. For one rule at a time, a **formal proof** can. A solver looks at every possible input and state at once, and finds a case that breaks the rule or shows that there is none. In the strongest one here, the engine follows its instruction set for each of the four billion possible instruction words, from every state, with no limit on time ([proof](explainers/25-the-engine-proof.md)). It found two exceptions, both when a program overwrites an instruction that is already stuck. No program here does that, so they stay, [written down](isa.md#where-the-frozen-chip-differs).
+Random tests find most faults, but they can never show that none is left. For one rule at a time, a **formal proof** can. A solver looks at every possible input and state at once, and finds a case that breaks the rule or shows that there is none. In the strongest one here, the engine follows its instruction set for each of the four billion possible instruction words, from every state, with no limit on time ([proof](explainers/25-the-engine-proof.md)). It found two exceptions, both when an instruction is overwritten while an engine is stuck on it. Nothing here does that, so they stay, [written down](isa.md#where-the-frozen-chip-differs).
 
 Do the checks themselves work? A script breaks the chip, one small change at a time, and sees which check notices (**mutation testing**).
 
 | Check | Result |
 |---|---|
-| The engine against its rules | Proved for every instruction word, from every state, with the two exceptions above |
-| Engines and lanes against the model | 122.9 million random clocks, no mismatch |
+| The engine against its rules | Proved for every instruction word, from every state, with two exceptions |
+| Engines and lanes against the model | 133.1 million random clocks, no mismatch left |
 | Faults planted on purpose | Proofs catch 527 of 527 around the engines and 155 of 160 inside. The other 5 are harmless |
-| Tests through the chip's pins | 817 of 817, reaching every line of the RTL. Second readers wrote 374 |
-| The I2C breakpoint program | On clean wires, no byte is lost or changed unless the host asks, in up to 90 million states ([proof](explainers/21-proving-the-breakpoints.md)) |
+| Tests through the chip's pins | 830 of 830, reaching every line of the RTL. Second readers wrote 386 |
+| The I2C breakpoint program | On clean wires, no byte is lost or changed unless the host asks, in any of 13 million states ([proof](explainers/21-proving-the-breakpoints.md)) |
 | The netlist, after layout | Proved equal to the RTL. 207 chip tests ran on it too, and all pass |
 
 One chip speaks three protocols at once, while **assertions** watch every wire. These are rules in the design language itself, such as "SDA may only move while SCL is low". In 2,000 random rounds none broke, and they noticed all 18 planted faults ([testbench](../testbench/README.md)):
@@ -169,7 +169,7 @@ No single check was enough. Each of these three caught something that the others
 
 That last kind paid off most. Agents that had not opened the firmware wrote new tests for programs that had already passed. Data sheets, other judges and the recordings below found more. So far that makes **77 faults. 75 are fixed, and 2 are documented limits** ([all of them](firmware-verification.md)).
 
-But a test and a program written from the same standard fit each other, and real devices do not always follow it. So I played 416 recordings of real ones into the simulated chip, from phone chargers to a mouse, all from sigrok's public collection. [Five of them](https://vigneshnagarajan.me/Chameleon-ASIC/#devices) play in your browser. **Six programs failed that had passed every test.** One held the bus for good, because a USB thermometer ends its reads in a way that I2C does not allow. All six are fixed. In 383 recordings the chip now hears every message that sigrok hears. Most of what it misses in the others comes from one lighting adapter, which pauses for 55 µs where the DMX512 standard asks for 88 ([all results](recordings.md)).
+But a test and a program written from the same standard fit each other, and real devices do not always follow it. So I played 416 recordings of them into the simulated chip, from phone chargers to a mouse, all from sigrok's public collection. [Five of them](https://vigneshnagarajan.me/Chameleon-ASIC/#devices) play in your browser. **Six programs failed that had passed every test.** One held the bus forever, because a USB thermometer ends its reads in a way that I2C does not allow. All six are fixed. In 373 of the 407 with a message, the chip hears everything that sigrok hears. Most of what it misses comes from one stage lighting adapter, which pauses for 55 µs where the DMX512 standard asks for 88 ([all results](recordings.md)).
 
 [verification.md](verification.md) goes through the layers one by one. [Claims and evidence](evidence.md) links each claim to its run and says what it does not show.
 
@@ -194,7 +194,7 @@ Mine did not fit. The first full layout had 13,764 places with more wires than r
 
 ## 8. Who Decided and Who Built
 
-I designed Chameleon and directed its construction. AI coding agents, mostly Claude Code with some Codex sessions, wrote the RTL, tools, tests and documents. Every session is in [ai-log.md](ai-log.md), with what went wrong. The decisions are mine ([log](PLAN.md)). Three shaped the chip most:
+I designed Chameleon and directed its construction. AI coding agents, mostly Claude Code with some Codex sessions, wrote the RTL, tools, tests and documents. Every session is in [ai-log.md](ai-log.md), with what went wrong. The decisions are mine ([log](PLAN.md#14-decision-log)). Three shaped the chip most:
 
 | Decision | Chosen | Turned down, and why |
 |---|---|---|

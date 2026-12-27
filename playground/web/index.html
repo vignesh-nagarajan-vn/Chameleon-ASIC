@@ -106,7 +106,7 @@
     <h2 class="big">What is inside</h2>
     <p>No protocol. Four small engines run the programs. Each instruction takes a known time, so a program knows exactly when an edge appears on a pin. Two lanes do the work that would take an engine too long: checksums, extra bits after a run of equal ones, and line codes such as Manchester. A crossbar connects them to 19 pins.</p>
     <a href="images/chameleon-block.svg"><img class="record" src="images/chameleon-block.svg" width="1040" height="620" loading="lazy" alt="Block diagram: a host interface, one program memory, four engines on one pipeline, two lanes and a crossbar to 19 pins"></a>
-    <p>The best-known chip of this kind is the PIO of the RP2040. Its four state machines share 32 words, have no data memory and can only count down. The engines here share 1,024 words, add and compare, and end a wait when a bus hangs. PIO is faster: up to 133 million instructions per second for each, and 15 million here.</p>
+    <p>The best-known chip of this kind is the PIO of the RP2040. It has two blocks, and in each one four state machines share 32 words. They have no data memory and cannot add. The engines here share 1,024 words, do arithmetic, and end a wait when a bus hangs. PIO is faster: up to 200 million instructions per second for each, and 15 million here.</p>
     <p>That is enough for a UART at 7.5 Mbit/s, SPI at 5 MHz, I2C at 625 kHz, CAN at 1 Mbit/s, low-speed USB, and Ethernet at 10 Mbit/s, where the lanes help.</p>
     <p class="note">Rates from simulation. <a href="https://github.com/vignesh-nagarajan-vn/Chameleon-ASIC/blob/main/docs/rates.md">How each was found</a>, <a href="https://github.com/vignesh-nagarajan-vn/Chameleon-ASIC/blob/main/docs/questions.md">questions a hardware engineer asks</a>, <a href="images/floorplan.svg">the finished layout</a>, <a href="images/">all figures</a></p>
   </section>
@@ -118,7 +118,7 @@
       <p id="examline" class="examline"><!-- exam: line --></p>
       <ul id="names" class="names"><!-- exam: names --></ul>
     </div>
-    <p>The rules struck out the other names. Three days after the freeze I tried those too, in an order set by a public random number. Of 19 new signal formats 16 pass, and of 56 command sets for real parts 55 do. <a href="https://github.com/vignesh-nagarajan-vn/Chameleon-ASIC/blob/main/docs/draw/README.md">The public draw</a></p>
+    <p>The rules struck out the other names. Three days after the freeze I tried 75 of those too, in an order set by a public random number. Of 19 new signal formats 16 pass, and of 56 command sets for real parts 55 do. <a href="https://github.com/vignesh-nagarajan-vn/Chameleon-ASIC/blob/main/docs/draw/README.md">The public draw</a></p>
     <p class="note">“Passed” means: a test through the pins of the RTL and of the routed netlist, both in simulation, with a sigrok decoder as the judge and a damaged signal that it must reject. A decoder can be more tolerant than a standard. 23 slow protocols were tested faster than in life, and each also ran once at its real rate. A name runs its program on the chip in this page, a simulation too, with the input pins recorded from its RTL test. <a href="https://github.com/vignesh-nagarajan-vn/Chameleon-ASIC/blob/main/docs/prereg.md">Rules, hash and results</a></p>
   </section>
   <section id="devices">

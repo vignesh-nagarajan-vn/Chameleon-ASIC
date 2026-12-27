@@ -6,7 +6,7 @@ Short answers, each with the page behind it. Several of these came from readers 
 
 **What if both lanes are taken?** Then a third protocol has to do its bit work with instructions, or wait. Most protocols never ask for a lane: 22 of 156 programs use one ([which ones](lane-matrix.md)). CAN as a full node, USB and Ethernet in both directions each take both, so only one of these fits at a time.
 
-**What if the memory is full?** The four engines share 1,024 words. Half of all programs have 32 words or fewer, and the largest has 319. The host can load a new program while up to three engines run. If all four run, a write is dropped and a status bit says so ([host interface](host-interface.md)).
+**What if the memory is full?** The four engines share 1,024 words. Half of all programs have 33 words or fewer, and the largest, a USB keyboard, has 397. The host can load a new program while up to three engines run. If all four run, a write is dropped and a status bit says so ([host interface](host-interface.md)).
 
 **How fast is each protocol?** The write-up has a [table](writeup.md#2-a-chip-that-knows-no-protocol) of the common ones. [rates.md](rates.md) says what stops each one, also with 10 ns of delay in every pad.
 

@@ -71,7 +71,7 @@ def text(data):
         ran = [r for r in what if r['result'] != 'refused']
         rows.append(('1,000 protocols, both directions' if name == 'protocols' else '500 pairs of the translator',
                      '**%d**' % c['pass'], c['fail'], c['refused'],
-                     '%d of %d' % (same, len(what)) + (' (not: %s)' % ', '.join(map(str, other)) if other else ''),
+                     '%d of %d' % (same - c['refused'], len(ran)) + (' (not: %s)' % ', '.join(map(str, other)) if other else ''),
                      '{:,}'.format(sum(r['sent'] + r['heard'] for r in ran)),
                      sum('disagree' in r for r in ran)))
     out += table(('', 'Pass', 'Fail', 'No program', 'Same result as the first judge', 'Frames',
@@ -85,6 +85,8 @@ def text(data):
     found = collections.Counter(r['fault'] for r in faults['rows'] if 'fault' in r and r['result'] == 'pass')
     out += table(('Changed', 'Noticed'), [(CHANGED[k], '%d of %d' % (found[k], n)) for k, n in sorted(kinds.items())] +
                  [('**All**', '**%d of %d**' % (sum(found.values()), sum(kinds.values())))])
+    out += ['In %d of the %d both directions fail, and in the others only one does.' % (
+        sum(bool(r.get('both')) for r in faults['rows']), sum(found.values())), '']
 
     kinds, where = noise(ran)
     total = sum(kinds.values())

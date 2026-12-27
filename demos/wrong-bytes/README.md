@@ -31,7 +31,7 @@ Everything here is simulation. The sensors are models. They stay correct all the
 - **Wrong setting left**: right values so far, but the driver has written a wrong setting into the sensor.
 - **Hangs**: the driver never comes back. The last column is for a byte that is wrong at every read, as with a stuck sensor.
 
-The shares are over all 255 other values of every byte, from the replay on this computer. The 2,849 runs on the chip are a sample of them, and each one ends the same way. [results.md](results.md) has every line of driver code behind the numbers.
+The shares are over all 255 other values of every byte, from the replay on this computer. The 2,849 runs on the chip are a sample of them. Every run that is compared ends the same way: the same result, the same settings and the same bytes sent. Of a run that hangs, only the hang is compared. [results.md](results.md) has every line of driver code behind the numbers.
 
 ## What Counts Against a Driver, and What Does Not
 
@@ -42,7 +42,7 @@ These cases are different, because the driver had something to compare with:
 | Driver | One wrong byte does this | The driver could have known because |
 |---|---|---|
 | `ina219` | **Current and power read 0 from then on, without an error.** Each reading takes the settings from the sensor, changes two bits and writes them back. If bit 15 arrives as 1, the driver writes a reset, which is [the same as switching the sensor off and on](https://www.ti.com/lit/ds/symlink/ina219.pdf), and the calibration is gone. Other bits change the range or the resolution for good | It wrote the settings itself at the start |
-| `bmp180` | All later values are wrong. The table of 22 calibration bytes is read once, at the start | Only for 0x0000 and 0xFFFF: the [data sheet](https://acoustics.sabanciuniv.edu/ee308/doc/BMP180.pdf) says that no word has these values, so that the transfer can be checked. The driver does not check. Other values cannot be noticed |
+| `bmp180` | All later values are wrong. The table of 22 calibration bytes is read once, at the start | Only for 0x0000 and 0xFFFF: the [data sheet](https://cdn-shop.adafruit.com/datasheets/BST-BMP180-DS000-09.pdf), section 3.4, says that no word has these values, so that the transfer can be checked. The driver does not check. Other values cannot be noticed |
 | `max17262` | The whole set-up is skipped, without an error. One bit says whether the gauge has lost its power | Only by reading twice, or by reading a register that the set-up writes |
 | `dht20` | A wrong value, although the sensor sends a CRC | It is an option, `CONFIG_DHT20_CRC`, and it is off by default. With it no wrong value is left |
 | `ens210`, single shot | A wrong value in 2% of the runs. Most are a false "ready": the driver then takes the reading before the new one | The old reading has a right CRC, so only by looking at the status again |

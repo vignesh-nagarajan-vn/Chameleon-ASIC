@@ -3,7 +3,7 @@
     python3 judge/run.py protocols FIRST LAST        both directions, sheets of docs/random-protocols
     python3 judge/run.py pairs FIRST LAST            the translator pairs of docs/translator
     python3 judge/run.py faults FIRST LAST           circuits from sheets with one wrong detail:
-                                                     the judge has to notice in both directions
+                                                     the judge has to notice in one direction or both
     python3 judge/run.py merge OUT PART...           put the parts of a split run together
 
   --key KEY       another random number. --rounds N: more values, clocks and edges

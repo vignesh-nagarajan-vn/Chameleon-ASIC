@@ -8,7 +8,7 @@ The gray blocks are the answers, as plain text, because the form shows no Markdo
 
 The project is still changing, so the version is left open. `{TAG}` stands for the tag to judge and `{RUN}` for the number of its `gds` run. Both get their values at the very end:
 
-1. **Refresh the numbers and the text.** From [evidence.md](evidence.md): 37 of 37, 927 of 1,000, 16 of 19, 55 of 56, 122.9 million, 817, 30 and 24 formal, 527 of 527, 416 recordings, 207 of 207, 57, 77, 508 of 508. From the [wire-to-code demo](../demos/wire-to-code/README.md#random-programs): 3,358 of 3,364. From section 7 of the [write-up](writeup.md): slack, maximum clock and open warnings. Check that the answers still describe the project.
+1. **Refresh the numbers and the text.** From [evidence.md](evidence.md): 37 of 37, 927 of 1,000, 16 of 19, 55 of 56, 133.1 million, 830, 30 and 24 formal, 527 of 527, 416 recordings, 207 of 207, 57, 77, 508 of 508. From the [wire-to-code demo](../demos/wire-to-code/README.md#random-programs): 3,358 of 3,364. From section 7 of the [write-up](writeup.md): slack, maximum clock and open warnings. Check that the answers still describe the project.
 2. **Tag the final commit.** The form asks for one commit, and for the GitHub Actions run of that same version. A tag whose name starts with `harden-` starts the `gds` workflow on exactly that commit. Any such name works.
 3. **Wait for the run**, about 4 hours. The jobs `gds`, `precheck` and `gl_test` must be green.
 4. **Make a filled copy** and paste from it. Do not commit it: a new commit would come after the tag.
@@ -85,7 +85,7 @@ A wrong byte crosses a wire. Chameleon finds the line of code that wrote it.
 
 It pauses the I2C bus with that byte on it and halts the processor over JTAG. Unmodified GDB shows the code that reads the byte, then goes back to the line that wrote it.
 
-That debugger is only a program, 233 words. No protocol is in the hardware: four cycle-exact engines share one SRAM, and two lanes do CRC, stuffing, line coding and clock recovery. The hardware was frozen, and then it learned 37 protocols I did not pick, from a list sealed by hash.
+That debugger is 233 program words on the chip. The hardware knows no protocol: four cycle-exact engines share one SRAM, and two lanes do CRC, stuffing, line coding and clock recovery. The hardware was frozen, and then it learned 37 protocols I did not pick, from a list sealed by hash.
 ```
 
 ### Which protocols have you demonstrated? (max 100 words)
@@ -93,7 +93,7 @@ That debugger is only a program, 233 words. No protocol is in the hardware: four
 The form adds: What runs on the chip vs. the host? How can we try a new protocol without changing the RTL? Point us to an example program or config that we can edit, build and load.
 
 ```text
-UART, SPI, I2C (both roles), low-speed USB, CAN, 10BASE-T (Linux pings it), JTAG, SWD, PS/2, WS2812, 37 from a sealed list (LIN, DALI, USB Power Delivery) and the rest of sigrok's catalogue (S/PDIF, FlexRay, SD cards): https://github.com/vignesh-nagarajan-vn/Chameleon-ASIC/blob/{TAG}/docs/protocols.md
+UART, SPI, I2C (both roles), low-speed USB, CAN, 10BASE-T (Linux pings it), JTAG, SWD, PS/2, WS2812, 37 from a sealed list (LIN, DALI, USB Power Delivery) and most of sigrok's other decoders (S/PDIF, FlexRay, SD cards): https://github.com/vignesh-nagarajan-vn/Chameleon-ASIC/blob/{TAG}/docs/protocols.md
 
 Chip: bit timing, framing, CRC, handshakes. Host: loads programs, sets registers, moves data over SPI.
 
@@ -125,7 +125,7 @@ Gaps: https://github.com/vignesh-nagarajan-vn/Chameleon-ASIC/blob/{TAG}/docs/evi
 The form adds: Describe any unusual techniques and point us to instructions for rerunning your tests.
 
 ```text
-RTL and an independent Python model agree on every output for 122.9 million random clocks. 817 tests drive the chip's pins, and sigrok decodes most of them. 30 unbounded proofs and 24 bounded checks pass. The routed netlist is proved equivalent to the RTL and passes 207 of 207 chip tests.
+RTL and an independent Python model agree on every output for 133.1 million random clocks. 830 tests drive the chip's pins, and sigrok reads them in 280. 30 unbounded proofs and 24 bounded checks pass. The routed netlist is proved equivalent to the RTL and passes 207 of 207 chip tests.
 
 Unusual: a script broke every operator outside the engine core, one at a time. A proof catches 527 of 527. I played 416 public recordings of real devices into the pins. Six programs failed that had passed every test. They are fixed.
 

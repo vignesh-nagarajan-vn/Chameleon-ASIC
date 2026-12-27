@@ -54,7 +54,7 @@ Randomness of round 35182212: `cc66552241c427014cad21f1141e62f463cace35b38bdc8fb
 | 1,000 protocols | **938** | 0 | 62 |
 | 500 pairs | **456** | 0 | 44 |
 
-Wrong details noticed: 938 of 938.
+Wrong details noticed: 938 of 938, and 933 in both directions.
 
 Afterwards I compared with the first judge. It reads a frame of protocol 270, 281 differently.
 

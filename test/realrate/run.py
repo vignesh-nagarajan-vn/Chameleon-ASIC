@@ -168,7 +168,7 @@ def lin(r):
     want = ['Break condition', 'Sync', f'ID: {i:02X} Parity: {pid >> 6} (ok)',
             *(f'Data: 0x{v:02X}' for v in data), f'Checksum: 0x{255 - total % 255:02X}']
     return b, f'ID {i:#04x}, 8 bytes', \
-        [([t for t in texts if t != 'Checksum invalid'], want), ([w & 0xFFF for w in got], [pid])]
+        [(texts, want), ([w & 0xFFF for w in got], [pid])]
 
 
 def wiegand(r):
@@ -433,7 +433,8 @@ def em4100(r):
 
 
 def dcf77(r):
-    """Two minutes. sigrok has to hear the end of one before it can read the next."""
+    """Two minutes. sigrok and the receiver both have to hear the end of one, a
+    line without a pulse for more than a second, before they can read the next."""
     t = borrow('dcf77', RATE=250)
     first = t.moment(r)
     times = [first, first + datetime.timedelta(minutes=1)]
@@ -442,18 +443,15 @@ def dcf77(r):
     size = len(b.load(0, 'dcf77/dcf77_source.cham', 4000, outs=[TX], autopull=True).words)
     b.load(1, 'dcf77/dcf77_receiver.cham', 4000, base=size, ins=[RX])
     b.start(1, 0)
-    got = []
-    for k, at in enumerate(times):
+    for at in times:
         b.put(0, t.source_words(t.minute_bits(at)), poll_us=20e3)
-        if k:
-            got += b.get(1, 2, 90e6, poll_us=20e3)
-    got += b.get(1, 2, 90e6, poll_us=20e3)
+    got = b.get(1, 2, 150e6, poll_us=20e3)
     seen, warnings = t.sigrok(b.samples([TX], 250))
     want = t.expected(times[1])
     heard = [t.receiver_minute(*got[k:k + 2])[:2] for k in range(0, len(got), 2)]
-    return b, f'{times[1]:%Y-%m-%d %H:%M}, and the minute before', \
+    return b, f'{times[1]:%Y-%m-%d %H:%M}, after the end of another minute', \
         [([{k: m.get(k) for k in want} for m in seen], [want]),
-         (heard, [(t.fields(at), True) for at in times])]
+         (heard, [(t.fields(times[1]), True)])]
 
 
 def qi(r):
@@ -675,7 +673,7 @@ def main():
             rows[name] = (f'| [{name}](../programs/{name}/README.md) | {RUNS[name][1]} | {divs} | '
                           f'{RUNS[name][2]} times | {message} | {b.us() / 1e3:.0f} ms | '
                           f'{max(seconds, 1):.0f} s | {says[0]} | {says[1]} |')
-    if '--page' in sys.argv:
+    if '--page' in sys.argv and not failed:     # a failed run must not leave its old row
         text = open(PAGE, encoding='utf-8').read()
         head, rest = text.split('<!-- table -->\n')[0], text.split('<!-- end -->')[1]
         rows = dict(re.findall(r'^(?=\| \[(\w+)\])(.*)$', text, re.M)) | rows

@@ -2,7 +2,7 @@
 
 No real device has ever been connected to Chameleon, because there is no chip yet. But other people have connected theirs to a logic analyzer. The [sigrok project](https://sigrok.org/wiki/Example_dumps) collects such recordings, and they are in the public domain. This page plays them into the chip.
 
-Every edge of a recording goes to a pin of the simulated chip at its real speed. The chip's program for that protocol listens, and the host reads what it heard over SPI. sigrok's decoder reads the same recording, and a script compares the two lists. Five of them [play in your browser](https://vigneshnagarajan.me/Chameleon-ASIC/#devices).
+Every edge of a recording goes to a pin of the simulated chip, at its real speed for all but [two programs](#what-this-does-not-show). The chip's program for that protocol listens, and the host reads what it heard over SPI. sigrok's decoder reads the same recording, and a script compares the two lists. Five of them [play in your browser](https://vigneshnagarajan.me/Chameleon-ASIC/#devices).
 
 A tester who writes both sides of a bus from one standard gets two sides that fit. A real device does not care about my tests. Six programs failed here that had passed all of them ([what was wrong](#six-programs-failed)). The short version is in [explainer 27](explainers/27-recordings-of-real-devices.md).
 
@@ -15,7 +15,7 @@ A tester who writes both sides of a bus from one standard gets two sides that fi
 | [usb_power_delivery](../programs/usb_power_delivery/README.md) | chargers with a MacBook, a Chromebook Pixel, a ThinkPad and a sink module | 9 | 0.8 s | 291 | 285 |
 | [qi](../programs/qi/README.md) | two wireless charging receivers | 2 | 8.1 s | 42 | 42 |
 | [can](../programs/can/README.md) | a Microchip demo board, and a boat: GPS and fuel flow on NMEA 2000 | 8 | 0.6 s | 441 | 327 |
-| [sae_j1850_vpw](../programs/sae_j1850_vpw/README.md) | a General Motors engine computer | 1 | 0.6 s | 191 | 191 |
+| [sae_j1850_vpw](../programs/sae_j1850_vpw/README.md) | a General Motors engine computer | 1 | 0.7 s | 191 | 38 |
 | [dmx512](../programs/dmx512/README.md) | stage lighting desks of five makers | 17 | 2.1 s | 32,031 | 23,525 |
 | [dali](../programs/dali/README.md) | a Rako lighting controller with its ballasts | 1 | 0.4 s | 9 | 9 |
 | [dsi](../programs/dsi/README.md) | a Rako dimmer | 1 | 1.0 s | 39 | 39 |
@@ -42,9 +42,9 @@ A tester who writes both sides of a bus from one standard gets two sides that fi
 | [mdio](../programs/mdio/README.md) | the station that asks a LAN8720A network transceiver. The chip answers in its place | 3 | 0.0 s | 67 | 67 |
 | [spi_target](../programs/spi_target/README.md) | two microcontrollers, one with a display driver and one with a synthesizer. The chip answers in place of the device | 2 | 0.0 s | 82 | 82 |
 | [i2s](../programs/i2s/README.md) | an audio stream | 1 | 0.2 s | 3,198 | 3,198 |
-| **31 programs** | | **416** | **52 min** | **53,211** | **44,118** |
+| **31 programs** | | **416** | **52 min** | **53,211** | **43,965** |
 
-**In 383 of 416 recordings the chip hears every message that sigrok hears.** In 357 of them the two lists are the same, and in the others the chip hears more.
+**sigrok hears a message in 407 of the 416. In 373 of these the chip hears every one that sigrok hears.** In 352 the two lists are the same, and in the other 21 the chip hears more.
 <!-- end -->
 
 In the table, "the same" counts messages that agree in content and order. A message is whatever the protocol has: a byte, a frame, a key press, a measurement.
@@ -101,7 +101,7 @@ The first run found two receivers with less margin than they should have. Both a
 |---|---|---|
 | dmx512 | 8,506 bytes from one adapter | Its break is 50 to 55 us long, and the standard asks for 88. The chip waits for a break of 88 us |
 | can | 57 of 110 frames in each of the two recordings on the boat | They have two samples in a bit, so an edge can be half a bit off |
-| sae_j1850_vpw | 153 of 191 messages | The recording is full of spikes. Without those under 2 us, the chip reads all 191. The input filter of the chip is too short for them |
+| sae_j1850_vpw | 153 of 191 messages | The recording is full of spikes, which the input filter of the chip is too short to remove. And the probe makes every active pulse 32 us longer, so 64 us become 96, which the standard already calls a long one. With the spikes under 2 us removed and the 32 us taken off, the chip reads all 191. sigrok reads the recording as it is |
 | usb_power_delivery | 6 of 291 messages | In four of them the half bits are up to 40 % too short or too long |
 | usb_ls | 12 of 411 packets, each an acknowledge | It comes 6 us after a data packet, when the queue to the host is still full. The [README](../programs/usb_ls/README.md) has this limit |
 | dcf77 | 19 of 34 minutes | Mostly sigrok. The recordings are from January 9 and 10, 2012. The chip gives 20 minutes with such a date, and sigrok 15. Reception is bad in the rest, and there the chip has 4 wrong minutes too. A host should check the parity bits |
@@ -118,6 +118,8 @@ A recording often starts or ends in the middle of a message. That explains singl
 
 - **It is still a simulation.** The pins get clean edges at the times of the recording. A real wire also has slow edges and noise.
 - **A recording does not react.** Even where the chip answers, the other side goes on as it did on that day.
+- **The recordings are prepared a little.** Long pauses are shortened. Long recordings are often cut to their first 0.2 to 1.5 seconds. In the recordings of USB Power Delivery the acknowledges of the real device are taken out, because the chip sends its own.
+- **The chip also reported 83 damaged messages.** 33 of them are in the recording with the spikes, 34 are bytes of serial lines. They count as not heard, and not as something extra.
 - **The judge is sigrok.** For some protocols its authors wrote the decoder with the same recordings at hand.
 - **Many recordings are left out.** The collection has more protocols than this. A recording also stays out if it has too few samples in a bit, is longer than a few seconds on a slow protocol, or has a format that the program does not take, such as a serial line with parity.
 - **Maple bus is not here.** In the recordings of a Dreamcast, the data change 100 to 250 ns after the clock. The [program](../programs/maple_bus/README.md) needs 150 ns.

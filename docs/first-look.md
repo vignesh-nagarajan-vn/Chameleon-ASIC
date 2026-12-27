@@ -101,3 +101,58 @@ One AI reader had only the write-up, as a judge who reads the ninth one that day
 | Too many numbers in section 4 | One table became a sentence |
 
 It put the entry between third and sixth of thirty, and missed an FPGA run most.
+
+A second one had only the README and the website, on a desktop and on a phone.
+
+| Found | Changed |
+|---|---|
+| The website never says what is inside the chip, how fast it is, or how it differs from PIO | A short section "What is inside", with the block diagram and the rates |
+| "400,000 chips a second" | "Symbols". The word for the levels of a line code means something else on this page |
+| The README and the website tell the same story with two different bugs | The website says so |
+| The virtual board does not say how long a run takes. Afterwards its pin plot is empty | It says so before the first press, counts the rows of the self-test, and then shows the last thing that moved |
+| On a phone the wide waveforms are cut without a hint | A line under them says that they scroll |
+| "8 only measure or display, and 1 had a program by then" | The README names the 75 that were left and links the rest |
+
+Then the session read the write-up once more for what it says about the work of others, which no test of ours can check. The table against PIO was unfair: the RP2040 may run at 200 MHz and not only 133, and its state machines can invert and compare. Three inner pages said that PIO cannot speak USB. It does, with help from the processor. All are corrected.
+
+## A sixth round, the reader who clicks
+
+One AI reader got the task to follow every link of the write-up, and to say where a page does not keep what the link promises.
+
+| Found | Changed |
+|---|---|
+| The recording of the General Motors computer was counted after a repair: spikes removed, and 32 us taken off every pulse. As recorded, the chip reads 38 of its 191 messages | The table counts the recording as it is, and the page says what the repair does. 382 recordings are heard in full instead of 383, and 43,965 messages instead of 44,118. A look at the rest of the table then found nine recordings in which sigrok reads nothing, so there was nothing to miss. Without them it is 373 of 407 |
+| "In up to 90 million states", but the linked page says 13 million. The larger number belongs to another search | 13 million |
+| 938 of 1,000 is not on the page that the link opens | It is now in its first paragraph |
+| Both exceptions of the engine proof "when a program overwrites an instruction". In one of them it is the host | "When an instruction is overwritten" |
+| The judge's page said that the area of the chip leaves out the memory. It is included | The sentence is gone |
+| Five pages keep their result for the end: the sealed list, the random protocols, the faults, the USB keyboard, the first power-up | It is in their first lines |
+| Two pages were unfair to TI's PRU | The sentences are gone, or say less |
+
+Its best page was the [demo from the wire to the code](../demos/wire-to-code/README.md).
+
+## A seventh round, what the counts leave out
+
+After the repaired recording, one more AI reader looked for the same kind of flaw behind twelve other numbers: inputs prepared in silence, empty cases that pass, retries, runs that are left out. It read the scripts and not only the pages. It found no false pass, and these details that no page had named:
+
+| Number | What was missing |
+|---|---|
+| 122.9 million random clocks without a mismatch | A run that finds one stops and is not counted. The last one found a fault of the model on 2026-12-25 |
+| 3,358 of 3,364 bytes traced to their line | A random program with too few or too many bytes is drawn again, before the chip sees it |
+| 927 wrong details noticed by the second judge | In 917 both directions fail, in ten only one does |
+| 1,000 of 1,000 results equal between the two judges | 73 of them are refusals by the same compiler. It is 927 of 927 now |
+| 229,310 bytes and words compared in the testbench | About half are the chip's ID and the program read back, and not traffic |
+| 817 of 817 chip tests | Two of them expect to fail, because they show a documented limit |
+| "sigrok reads the pins in most chip tests" | It is 280 of 830. Counted by logging every call of a decoder. Of the tests by the authors of the programs it is more than half, of those by second readers almost none, because they build their own judge |
+| LIN at its real rate, read by sigrok | The script dropped a message of sigrok, "Checksum invalid", if there was one. There was none: without the filter the run passes too, and the filter is gone |
+
+An eighth reader followed the links of the README, the form and the website, which the sixth had left out.
+
+| Found | Changed |
+|---|---|
+| The form claimed "the rest of sigrok's catalogue". It is 71 of the other 75 that the rules allowed | "Most of sigrok's other decoders", and the README names the two groups apart, as this repository promises |
+| "The largest program has 319 words." That is the largest of the sealed list | The USB keyboard has 397 |
+| "233 words make the debugger" leaves out the server on the computer | The README and the form say it |
+| The I2C target at 845 kHz on one page and 833 on another | 833, the rate that holds for every start |
+| The PIO of the RP2040 "has 32 words". It has two blocks of that kind | The write-up and the website say so |
+| Three links of the README open a bare list of files | Each folder has a short index |

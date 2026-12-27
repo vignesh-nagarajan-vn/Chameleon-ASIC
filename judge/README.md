@@ -1,6 +1,6 @@
 # A Second Judge, Built as Hardware
 
-The chip learned 927 of 1,000 random protocols. The judge that says so was written in the same session as the compiler. This folder is a second judge, written by a session that had seen neither. From the data sheet of a protocol, a Hardcaml generator builds two circuits that speak only that protocol: a receiver and a sender.
+The chip learned 927 of 1,000 random protocols. The judge that says so was written in the same session as the compiler. This folder is a second judge, written by a session that had seen neither. From the data sheet of a protocol, a Hardcaml generator builds two circuits that speak only that protocol: a receiver and a sender. All 927 pass here too. Then a [second public number](second-number/README.md) invented 1,000 more, and of those 938 run.
 
 Everything here is simulation. The short version is in [explainer 26](../docs/explainers/26-a-judge-made-of-circuits.md).
 
@@ -106,8 +106,8 @@ From [run 52057692598](https://github.com/vignesh-nagarajan-vn/Chameleon-ASIC/ac
 
 |  | Pass | Fail | No program | Same result as the first judge | Frames | Runs where the two judges read a frame differently |
 |---|---|---|---|---|---|---|
-| 1,000 protocols, both directions | **927** | 0 | 73 | 1000 of 1000 | 30,142 | 1 |
-| 500 pairs of the translator | **471** | 0 | 29 | 500 of 500 | 22,096 | 0 |
+| 1,000 protocols, both directions | **927** | 0 | 73 | 927 of 927 | 30,142 | 1 |
+| 500 pairs of the translator | **471** | 0 | 29 | 471 of 471 | 22,096 | 0 |
 
 23.7 billion clocks of the chip. The circuits refused 10,405 damaged frames.
 
@@ -128,6 +128,8 @@ From [run 52057692598](https://github.com/vignesh-nagarajan-vn/Chameleon-ASIC/ac
 | Stuffing length | 22 of 22 |
 | Whitening | 26 of 26 |
 | **All** | **927 of 927** |
+
+In 917 of the 927 both directions fail, and in the others only one does.
 
 **One inverted chip on the wire.** The last two frames of every round are one with a single inverted chip and a good one right behind it. They do not count for pass or fail, because the published test has no such frame.
 
@@ -188,5 +190,5 @@ What it does not show: that the chip speaks the whole protocol. A sheet describe
 - **Both sessions are the same AI model.** What a sheet says in words that both misread the same way stays unseen. The eight questions are where I noticed a choice.
 - The bench shares [sheets and draw](../tools/chameleon/protogen/) with the compiler, and the values of the payload come from them.
 - Clock errors and jitter are the ones of the first test. This is not a second search for the limits.
-- **The comparison of area is not fair to the circuits.** One of them alone is far smaller than the chip, a real design would share parts between them, and a team that knows its protocol needs one and not a thousand. It is not fair to the chip either: it runs four engines at once, and its area here includes the host port and the crossbar, which the circuits do not have. It leaves out the memory with the programs. The number says one thing: from about that many protocols on, a circuit for each is larger than one chip for all.
+- **The comparison of area is not fair to the circuits.** One of them alone is far smaller than the chip, a real design would share parts between them, and a team that knows its protocol needs one and not a thousand. It is not fair to the chip either: it runs four engines at once, and its area here includes the host port and the crossbar, which the circuits do not have. The number says one thing: from about that many protocols on, a circuit for each is larger than one chip for all.
 - Everything is simulation.

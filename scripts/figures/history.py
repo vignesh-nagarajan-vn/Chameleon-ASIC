@@ -34,7 +34,7 @@ def listed():
         return prereg.parse(f.read().decode('utf-8'))[1]
 
 
-def timeline(sealed):
+def timeline(sealed, drawn):
     fmt = '--format=%h %aI'
     marks = [(git('log', '-1', fmt, ref).strip(), text) for ref, text in (
         ('rtl-freeze', 'tag rtl-freeze: hardware frozen'),
@@ -45,12 +45,14 @@ def timeline(sealed):
     rows = [(*m.split(), text, True) for m, text in marks]
     out = git('log', '--reverse', '--diff-filter=A', fmt, '--name-only', 'rtl-freeze..HEAD', '--',
               'programs/*.cham')
-    later, first = 0, None
+    later, first = {}, {}           # one row for each of the two big groups
     for line in out.splitlines():
         if line.startswith('programs/'):
             folder, name = line.split('/')[1], Path(line).stem
-            if folder in sealed:
-                later, first = later + 1, first or commit
+            group = 'the sealed list' if folder in sealed else 'the public draw' if folder in drawn else None
+            if group:
+                later[group] = later.get(group, 0) + 1
+                first.setdefault(group, commit)
             elif folder != '_template':
                 old = [r for r in rows if r[0] == commit[0] and not r[3]]
                 if old:
@@ -59,9 +61,8 @@ def timeline(sealed):
                     rows.append((*commit, name, False))
         elif line:
             commit = tuple(line.split())
+    rows += [(*first[g], f'{n} programs for protocols of {g}, from here on', False) for g, n in later.items()]
     rows.sort(key=lambda r: datetime.fromisoformat(r[1]))
-    if later:
-        rows.append((*first, f'{later} program{"s" * (later > 1)} for sealed-list protocols, from here on', False))
     fig = Figure('Firmware written after the freeze',
                  'The commit that added each program   /   UTC, December 2026   /   from git',
                  92 + 30 * len(rows))
@@ -109,5 +110,6 @@ def sealed_list(rows):
 
 if __name__ == '__main__':
     rows = listed()
-    timeline({r[1] for r in rows})
+    order = Path('docs/draw/order.txt').read_text(encoding='utf-8').splitlines()
+    timeline({r[1] for r in rows}, {r.split(' | ')[1] for r in order if r and r[0] != '#'})
     sealed_list(rows)

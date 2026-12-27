@@ -31,11 +31,12 @@ def span(ms):
 
 
 def counts():
-    """(recordings, those where the chip has every message of sigrok, those where
-    the two lists are the same)."""
+    """(recordings with a message in them, those where the chip has every message
+    of sigrok, those where the two lists are the same)."""
     with open(os.path.join(HERE, 'results.json')) as f:
         results = json.load(f)
-    rows = [r for found in results.values() for n, r in found.items() if n + '#straight' not in found]
+    rows = [r for found in results.values() for n, r in found.items() if not n.endswith('#straight')]
+    rows = [r for r in rows if r[2]]                 # sigrok reads something in them
     return len(rows), sum(r[1] == r[2] for r in rows), sum(r[1] == r[2] == r[3] for r in rows)
 
 
@@ -46,9 +47,8 @@ def table():
             '|---|---|---|---|---|---|']
     total = [0, 0, 0, 0]
     for protocol, what in devices().items():
-        # The J1850 recording counts once, repaired (see the page).
-        found = [r for n, r in results.get(protocol, {}).items()
-                 if n + '#straight' not in results[protocol]]
+        # The J1850 recording counts as it is. Its repaired copy (#straight) does not count.
+        found = [r for n, r in results.get(protocol, {}).items() if not n.endswith('#straight')]
         sums = [len(found)] + [sum(r[k] for r in found) for k in (0, 2, 1)]
         total = [a + b for a, b in zip(total, sums)]
         folder = protocol if protocol != 'uart' else 'uart_rx'
@@ -57,8 +57,8 @@ def table():
     rows.append(f'| **{len(devices())} programs** | | **{total[0]}** | **{span(total[1])}** | '
                 f'**{total[2]:,}** | **{total[3]:,}** |')
     count, whole, same = counts()
-    rows += ['', f'**In {whole} of {count} recordings the chip hears every message that sigrok hears.** '
-             f'In {same} of them the two lists are the same, and in the others the chip hears more.']
+    rows += ['', f'**sigrok hears a message in {count} of the {total[0]}. In {whole} of these the chip hears every one that sigrok hears.** '
+             f'In {same} the two lists are the same, and in the other {whole - same} the chip hears more.']
     return '\n'.join(rows)
 
 

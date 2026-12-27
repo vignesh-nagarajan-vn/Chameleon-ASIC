@@ -2,7 +2,7 @@
 
 What the open warnings of the layout to submit mean, and how much worse its wires may be.
 
-Made by `scripts/layout_margin.py` from [run 51751824255](https://github.com/vignesh-nagarajan-vn/Chameleon-ASIC/actions/runs/51751824255). Do not edit.
+Made by `scripts/layout_margin.py` from [run 51751824255](https://github.com/vignesh-nagarajan-vn/Chameleon-ASIC/actions/runs/51751824255). Do not edit. That run is a repeat of the layout to submit, with the same netlist ([netlist checks](netlist-checks.md#layout-to-submit)).
 
 The script runs static timing again on the final netlist and the extracted wires, with OpenSTA. It gives the same worst slacks as the flow (+0.890 ns setup, +0.091 ns hold). All numbers include 0.25 ns of clock uncertainty.
 

@@ -1,5 +1,8 @@
 # First power-up
 
+No chip exists yet. These are the steps for the day it arrives, and on a
+[virtual board](../board/README.md) all 38 rows of the self-test already pass.
+
 Run this on a bare Tiny Tapeout demo board with the Chameleon chip installed.
 The test overwrites the beginning of program RAM and changes the pin routes.
 Disconnect external wiring, turn off input DIP switches and release the buttons.

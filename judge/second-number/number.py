@@ -61,7 +61,7 @@ def results():
         out.append('| %s | **%d** | %d | %d |' % (title, c['pass'], c['fail'], c['refused']))
     d = load('faults')
     ran = [r for r in d['rows'] if 'fault' in r]
-    out += ['', 'Wrong details noticed: %d of %d.' % (sum(r['result'] == 'pass' for r in ran), len(ran))]
+    out += ['', 'Wrong details noticed: %d of %d, and %d in both directions.' % (sum(r['result'] == 'pass' for r in ran), len(ran), sum(bool(r.get('both')) for r in ran))]
     different = [r['index'] for r in load('protocols')['rows'] if 'disagree' in r]
     out += ['', 'Afterwards I compared with the first judge. It reads %s differently.' % (
         'no frame' if not different else 'a frame of protocol %s' % ', '.join(map(str, different))), '', END]

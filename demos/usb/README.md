@@ -1,7 +1,9 @@
 # Linux enumerates Chameleon as a USB keyboard
 
-Ubuntu Linux 7.0.0-14 in QEMU 10.2.1 read a line from the v1.4 RTL on
-`tty1`. This RTL run used `609ec97` with B-02. The [guest and bridge log](qemu/linux-run.txt) records 13 control
+Linux finds a new USB keyboard, loads its own driver for it, and a login console
+reads the line that it types: `chameleon typed this`. The keyboard is the simulated
+chip. In the run below, Ubuntu's kernel 7.0.0-14 ran in QEMU 10.2.1, with the chip
+at commit `609ec97`. The [guest and bridge log](qemu/linux-run.txt) records 13 control
 transfers after attachment, no stalls and 42 interrupt reports. These
 include a press and release for Enter.
 

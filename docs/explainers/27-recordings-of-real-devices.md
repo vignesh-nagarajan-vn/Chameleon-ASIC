@@ -33,8 +33,8 @@ All six are fixed, and each fix has a test that fails without it.
 script moved them a little, by speed, by width and at random, and the recordings played
 again. Two receivers had less room than their own text said. Now they have more.
 
-**The result.** In 383 of 416 recordings the chip hears every message that sigrok
-hears. [The page](../recordings.md) goes through the others one by one.
+**The result.** sigrok hears a message in 407 of the 416 recordings. In 373 of these the
+chip hears every one. [The page](../recordings.md) goes through the others one by one.
 
 **Why the numbers can mislead.** The first version of the comparison took sigrok's
 reading of a bent recording as the truth. But sigrok can be wrong about it too. So the

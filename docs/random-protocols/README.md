@@ -2,7 +2,7 @@
 
 Everybody chooses the protocols of a demo. Here nobody does. A public random number invents 1,000 protocols that never existed, and a compiler turns the data sheet of each into two programs for the chip, a sender and a receiver. The hardware has been frozen since 2026-12-22 (tag `rtl-freeze-2`).
 
-Sections 1 to 6 were pushed before the number existed. Section 7 on came after it.
+**927 of the 1,000 pass, none fails, and 73 are refused as too fast ([section 7](#7-results)).** Sections 1 to 6 were pushed before the number existed. Section 7 on came after it.
 
 ## 1. What a Protocol Is
 

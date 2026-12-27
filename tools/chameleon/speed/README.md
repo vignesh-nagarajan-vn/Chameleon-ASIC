@@ -15,7 +15,7 @@ i2c_transfer: programs/i2c_controller/i2c_transfer.cham
       then breaks: tSU;DAT, data set-up, released line: 33 ns, limit 100. Line 16, `set pindirs, 1, 0`
 ```
 
-**We read each program's speed limit from its code, with the line that sets it, and then measured the same limit on the chip.** The chip is the simulated RTL. The predictions for ten programs were committed first ([`speed-first`](https://github.com/vignesh-nagarajan-vn/Chameleon-ASIC/tree/speed-first)). All 26 values are the ones in [rates.md](../../../docs/rates.md).
+**We read each program's speed limit from its code, with the line that sets it, and then measured the same limit on the chip.** The chip is the simulated RTL. The predictions for ten programs were committed first ([`speed-first`](https://github.com/vignesh-nagarajan-vn/Chameleon-ASIC/tree/speed-first)). The tests stop at the same place too: all 26 test limits are the ones in [rates.md](../../../docs/rates.md). A test can still pass where the standard is already broken, so the limits in the tables here are often lower.
 
 ## How it works
 

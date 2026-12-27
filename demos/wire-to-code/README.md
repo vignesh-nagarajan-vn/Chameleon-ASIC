@@ -139,7 +139,7 @@ Two bugs are two examples. So [lines/randomc.py](lines/randomc.py) makes C progr
 2. The microcontroller runs it under GDB. GDB stops once at a random byte (`awatch`), goes back to another one (`reverse-continue`), and then visits every byte with `reverse-stepi`.
 3. For each byte the direction, the address, the value, a counter in the program and the line of the call must be the true ones. sigrok must read the same bytes from the recorded wires.
 
-**3358 of 3364 bytes traced to the right line**, in 100 programs: seeds 1 to 100, no run left out. The seed also picks one of the four optimization settings that Zephyr offers.
+**3358 of 3364 bytes traced to the right line**, in 100 programs: seeds 1 to 100, no run left out. A program with fewer than 20 or more than 60 bytes on the bus is drawn again before the chip sees it. The seed also picks one of the four optimization settings that Zephyr offers.
 
 | Built with | Programs | Right line | Right call stack, all of it |
 |---|---|---|---|

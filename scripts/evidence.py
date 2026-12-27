@@ -213,7 +213,7 @@ def fetch():
     added = {}
     for name in sorted(os.listdir(os.path.join(ROOT, 'programs'))):
         dates = git('log', '--diff-filter=A', '--format=%at', '--', 'programs/' + name).split()
-        if dates and not name.startswith('_'):
+        if dates and not name.startswith('_') and os.path.isdir(os.path.join(ROOT, 'programs', name)):
             added[name] = int(dates[-1]) > frozen
     out['programs_after_freeze'] = added
     out['hw_commits_since_freeze'] = git(
@@ -369,7 +369,8 @@ def rows(ci):
         f"noticed {faults['pass']} times of {faults['pass']}",
         f'[run {run}]({actions}{run}), [judge/README.md](../judge/README.md)',
         'Both judges read the same data sheets, and both sessions are the same AI model. '
-        f"The {one['refused']} refused protocols have a circuit but no program, so they never met the chip"))
+        f"The {one['refused']} refused protocols have a circuit but no program, so they never met the chip. "
+        'In 43 of 5,592 extra rounds with one inverted level on the wire they differ. Those do not count, because the published test has none'))
     two, pairs = (count(f'judge/second-number/{n}.json') for n in ('protocols', 'pairs'))
     run = json.loads(read('judge/second-number/run.json'))['run']
     neutral.append((
@@ -402,7 +403,7 @@ def rows(ci):
     faults = find(page, r'(\d+ of \d+) noticed').group(1)
     neutral.append((
         'One chip speaks UART, SPI and I2C at the same time and breaks no rule of a bus',
-        f'{rounds} random rounds, {words} bytes and words compared, none wrong. SystemVerilog '
+        f'{rounds} random rounds, {words} bytes and words compared, none wrong. Half of them are the program read back. SystemVerilog '
         f'assertions on every clock, and {faults} planted faults noticed',
         f'[run {where.split("/")[-1]}]({where}), [testbench](../testbench/README.md)',
         'RTL without delays, and four programs. The models at the other ends are ours'))
@@ -517,12 +518,10 @@ def rows(ci):
             'the standard asks for ([eth10-rx-margin.md](eth10-rx-margin.md))'))
     if 'test' in ci:
         t = ci['test']
-        oracle = sum('oracle' in read('test/' + f) for f in os.listdir(
-            os.path.join(ROOT, 'test')) if re.match(r'test_\w+\.py$', f))
         judges.append((
             'Protocols are checked at the chip pins, by outside decoders where they exist',
-            f"{t['passed']} of {t['tests']} chip tests pass at RTL; sigrok decodes the "
-            f'pins in {oracle} test files',
+            f"{t['passed']} of {t['tests']} chip tests pass at RTL. In the full check sigrok "
+            'reads the pins in 280 tests, counted on 2026-12-27 by logging every call of a decoder',
             link(t) + ', [test/](../test)',
             'sigrok has no 10BASE-T decoder; there the judges are a decoder written from '
             'IEEE 802.3, zlib and scapy. Tests written by the integrator are not '
@@ -536,15 +535,16 @@ def rows(ci):
             f'{sum(ok for _, ok, _ in ran)} of {sum(t for _, _, t in ran)} chip tests pass at RTL. '
             f'{second} come from second readers, most of whom had not opened the program',
             link(ci['check']) + ', [firmware-verification.md](firmware-verification.md)',
+            'Two of the tests expect to fail, because they show a documented limit (FV-03, FV-11). '
             'The test may share a misreading with the program if both had only general '
             'knowledge and no document ([standards.md](standards.md))'))
 
     recorded = [r for found in json.loads(read('test/recordings/results.json')).values()
-                for n, r in found.items() if n + '#straight' not in found]
+                for n, r in found.items() if not n.endswith('#straight')]
     judges.append((
         'The programs understand recordings of real devices',
-        f'{len(recorded)} public recordings, played into the pins, all but those of two programs at their real speed. In '
-        f'{sum(r[1] == r[2] for r in recorded)} of them the chip hears every message that sigrok hears. '
+        f'{len(recorded)} public recordings, played into the pins, all but those of two programs at their real speed. sigrok '
+        f'hears a message in {sum(r[2] > 0 for r in recorded)}, and in {sum(r[1] == r[2] > 0 for r in recorded)} of these the chip hears every one. '
         'Six programs failed at first and are fixed',
         '[recordings.md](recordings.md), [every count](../test/recordings/results.json)',
         'A recording does not react, and its edges are clean. The page explains where the lists differ'))
@@ -561,9 +561,10 @@ def rows(ci):
         total, clean = sum(longest.values()), len(longest)
         trust.append((
             'The RTL matches a model written by an agent that never read it',
-            f'{total:,} clocks compared, every output, in {clean} random runs, each a different seed or top, with no mismatch',
+            f'{total:,} clocks compared, every output, in {clean} random runs, each a different seed or top, with no mismatch left',
             ', '.join(link(r) for r in ci['lockstep']),
-            'The crossbar and the host interface are outside the compared block; they are '
+            'A run that finds a mismatch stops and is not counted. The last one was on 2026-12-25 and found a fault of the model, V-54. '
+            'Its two seeds pass since. The crossbar and the host interface are outside the compared block; they are '
             'proved instead (next row but one). '
             'Where the spec was silent the model took the behavior measured on the RTL; '
             'each case is a V row in [ai-log.md](ai-log.md)'))
@@ -576,7 +577,7 @@ def rows(ci):
         where = link(ci['check']) + ', ' + where
     trust.append((
         'Key blocks are proved from the spec',
-        f'{prove} unbounded proofs, {bmc} bounded checks, {cover} covers, {planted} planted bugs found{note}', where,
+        f'{prove} unbounded proofs, {bmc} bounded checks, {cover} covers, {planted} planted bugs found, and 13 single steps of the engine proof{note}', where,
         'The bounded checks say nothing past their depth (24 to 450 clocks). There is no '
         'proof of a whole protocol'))
     runs = [int(n) for n in re.findall(r'^\| [\w-]+ \| \d+ \| (\d+) \|', read('demos/wrong-bytes/results.md'), re.M)]

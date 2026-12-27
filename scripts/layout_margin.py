@@ -203,7 +203,8 @@ def main():
     out = [
         '# Layout Margin', '',
         'What the open warnings of the layout to submit mean, and how much worse its wires may be.', '',
-        f'Made by `scripts/layout_margin.py` from [run {number}](https://github.com/vignesh-nagarajan-vn/Chameleon-ASIC/actions/runs/{number}). Do not edit.', '',
+        f'Made by `scripts/layout_margin.py` from [run {number}](https://github.com/vignesh-nagarajan-vn/Chameleon-ASIC/actions/runs/{number}). Do not edit. That run is a repeat of the layout to submit, '
+        'with the same netlist ([netlist checks](netlist-checks.md#layout-to-submit)).', '',
         'The script runs static timing again on the final netlist and the extracted wires, with OpenSTA. It gives the same worst slacks as the flow '
         f'({slack["slow", 1]["setup"]:+.3f} ns setup, {slack["fast", 1]["hold"]:+.3f} ns hold). All numbers include 0.25 ns of clock uncertainty.', '',
         '## The Warnings', '',

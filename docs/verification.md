@@ -22,7 +22,7 @@ No layer found all of them. That is the reason for having so many. Each fault ha
 | Check | What it compares | Result |
 |---|---|---|
 | Expect tests | Every opcode, condition, wait, timeout, stall and lane mode | 107 tests in `hw/test/` |
-| Lockstep | The RTL against a model whose author never read it, every output on every clock | 122.9 million clocks in 192 runs, no mismatch. New seeds every night (`test/lockstep/`) |
+| Lockstep | The RTL against a model whose author never read it, every output on every clock | 133.1 million clocks in 208 runs, no mismatch left. The last one found was on 2026-12-25, a fault of the model. New seeds every night (`test/lockstep/`) |
 | Engine proof | The RTL against the instruction set, written down a second time before the RTL was opened | All 2^32 instruction words, from every state, with no limit on time. It found B-04 and B-05, both harmless ([explainer 25](explainers/25-the-engine-proof.md)) |
 | Lane proof | One lane into itself: any number of bits, bit length, stuff length, CRC width and polynomial | Every bit comes back once, in order, with the right CRC ([formal/lane](../formal/lane/README.md)) |
 
@@ -33,11 +33,11 @@ The engine proof takes the lanes and the memory as free inputs. The model itself
 | Check | What it compares | Result |
 |---|---|---|
 | Proofs of the blocks | FIFO, crossbar, host SPI, and all of the chip outside the engine core, against the [host interface](host-interface.md) | Part of 30 unbounded proofs and 24 bounded checks (`formal/`) |
-| Chip tests | The whole chip through its pins, with a model of the SRAM and a host in Python | 817 of 817. They reach every line of the RTL |
+| Chip tests | The whole chip through its pins, with a model of the SRAM and a host in Python | 830 of 830. They reach every line of the RTL |
 | SystemVerilog testbench | Three protocols at once, with the rules of each bus as assertions | 2,000 random rounds, and 18 of 18 planted faults noticed ([testbench](../testbench/README.md)) |
 | The chip in the browser | The JavaScript of the website against Hardcaml's own simulator | 706,476 clocks, no mismatch ([playground](../playground/README.md)) |
 
-Of the 817, 443 come from the authors of the programs and 374 from second readers. Fifteen longer tests run on demand.
+Of the 830, 444 come from the authors of the programs and 386 from second readers. Fifteen longer tests run on demand.
 
 A bounded check says nothing past its depth. The FIFO, the crossbar and the host SPI are proved for all time, with two exceptions. The exact MISO bits are checked to 450 clocks. And input filters may change their length only right after a reset, because the specification does not say what a filter does in the middle of a count.
 
@@ -45,10 +45,10 @@ A bounded check says nothing past its depth. The FIFO, the crossbar and the host
 
 | Check | Who judges | Result |
 |---|---|---|
-| Decoders | sigrok reads the pins | In 61 test files ([protocols](protocols.md)) |
+| Decoders | sigrok reads the pins | In 280 of the 830 tests ([protocols](protocols.md)). Counted on 2026-12-27, by logging every call of a decoder |
 | Real software | Linux (USB, I2C, network), OpenOCD, GDB | [The digital bench](bench.md) |
 | Second judges | Linux's infrared decoders, pymodbus, python-dali, rtl_433, multimon-ng | 11 protocols, on demand ([second-judges.md](second-judges.md)) |
-| [Recordings of real devices](recordings.md) | sigrok reads the same recording | 416 recordings for 31 programs. In 383 the chip hears all that sigrok hears. Six programs failed at first and are fixed |
+| [Recordings of real devices](recordings.md) | sigrok reads the same recording | 416 recordings for 31 programs. sigrok hears a message in 407, and in 373 of these the chip hears every one. Six programs failed at first and are fixed |
 | Second readers | Mostly a session with the standard, but without the program or its test. Some faults came from data sheets, other judges and recordings | 77 faults, 75 fixed ([all of them](firmware-verification.md)) |
 | Real rate | sigrok, with the divider that a user would set | All 23 slow protocols of the sealed list, one message each ([real-rate.md](real-rate.md)) |
 | More seeds | The random tests of 31 sealed protocols, again | 1,704 passed. 2 failed, both from one fault ([seed-runs.md](seed-runs.md)) |

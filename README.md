@@ -34,9 +34,9 @@ A logic analyzer shows the 21 on the wire, but not the code behind it. A debugge
 | **37&nbsp;of&nbsp;37** | protocols from a sealed list pass. I opened the list after the hardware was frozen ([results](docs/prereg.md)) |
 | **0** | lines of hardware changed since that freeze: `git diff rtl-freeze-2 -- hw src` prints nothing |
 | **927&nbsp;of&nbsp;1,000** | one-wire protocols invented by a public random number run, sender and receiver. A compiler wrote the programs and refused the other 73 as too fast ([results](docs/random-protocols/README.md), [invent one](https://vigneshnagarajan.me/Chameleon-ASIC/#invent)). A [second judge](judge/README.md) agrees: for each protocol a Hardcaml circuit that speaks nothing else. A second number gave 938 of 1,000. The chip can also [translate](docs/translator/README.md) one such protocol into another |
-| **233** | instruction words make the debugger above. I had the idea a day after the freeze ([how it works](demos/wire-to-code/README.md)) |
+| **233** | instruction words make the debugger above, and a server on the computer answers GDB. I had the idea one day after the hardware was frozen, and it needed no change to it ([how it works](demos/wire-to-code/README.md)) |
 | **3,358&nbsp;of&nbsp;3,364** | bytes on the bus, in 100 random C programs, traced to the right line of code ([method](demos/wire-to-code/README.md#random-programs)) |
-| **4&nbsp;billion** | possible instruction words are proved to do what the specification says, from every state and for any length of time. There are two exceptions, both when a program overwrites one of its own instructions while that one waits. No program here does that ([proof](docs/explainers/25-the-engine-proof.md)) |
+| **4&nbsp;billion** | possible instruction words are proved to do what the specification says, from every state and for any length of time. There are two exceptions, both when somebody overwrites an instruction while an engine is stuck on it. No program and no host here does that ([proof](docs/explainers/25-the-engine-proof.md)) |
 | **527&nbsp;of&nbsp;527** | faults planted around the engines are caught by a second proof ([method](docs/mutation-chip.md)) |
 
 **Everything here is simulation.** Nothing is fabricated yet, and nobody has loaded the [FPGA build](fpga/README.md). For each claim, [claims and evidence](docs/evidence.md) links the run behind it, and says what that run does not show you.
@@ -135,10 +135,10 @@ A protocol is a program and a few register values. To transmit CAN takes a CRC p
 
 - **Built first:** UART, SPI and I2C in both roles, low-speed USB, CAN, Ethernet with ping, JTAG, SWD and PS/2.
 - **From the sealed list:** 37 more, from infrared remotes and RFID tags to LIN and USB Power Delivery.
-- **From the public draw:** 71 of the other 75 in sigrok's catalogue, from S/PDIF and FlexRay to SD cards.
+- **From the public draw:** 16 of 19 signal formats, such as S/PDIF, and 55 of 56 command sets, such as SD cards.
 - **Added last:** a pager transmitter, packet radio and the weather sensors of two makers.
 
-[Protocols](docs/protocols.md) lists the roles, program sizes and judges, and [rates](docs/rates.md) the fastest speed each one passes.
+[Protocols](docs/protocols.md) lists the roles, program sizes and judges, and [rates](docs/rates.md) the fastest speed of the common ones.
 
 **The sealed list.** sigrok has 130 decoders. By written rules, 9 had a program already, 84 were set aside for a second round, and 37 were left. I published a fingerprint of that list, froze the hardware, and only then opened it. All 37 pass, on the design and on the finished layout, each in at most 319 of the 1,024 words ([rules and results](docs/prereg.md)). Before you trust that number, you should know three things about the list, the chip and the tests:
 
@@ -171,12 +171,12 @@ sda_stable: assert property (start || stop |-> bits <= 1)
 | Check | Result |
 |---|---|
 | [Testbench](testbench/README.md) | 2,000 random rounds without an error, and each of 18 planted faults is noticed |
-| [Recordings](docs/recordings.md) | In 383 of 416, the chip hears all that sigrok hears. Six programs are fixed |
-| Engine&nbsp;against&nbsp;its&nbsp;spec | Proved for every instruction word, with two exceptions that no program here meets |
-| Engine&nbsp;against&nbsp;the&nbsp;model | 122.9 million random clocks, every output compared, no mismatch |
-| Chip&nbsp;tests&nbsp;at&nbsp;the&nbsp;pins | 456 of 456 on every push, 817 of 817 in the last full check |
+| [Recordings](docs/recordings.md) | In 373 of the 407 with a message, the chip hears all that sigrok hears |
+| Engine&nbsp;against&nbsp;its&nbsp;spec | Proved for every instruction word, with two exceptions that nothing here meets |
+| Engine&nbsp;against&nbsp;the&nbsp;model | 133.1 million random clocks, every output compared, no mismatch left |
+| Chip&nbsp;tests&nbsp;at&nbsp;the&nbsp;pins | 457 of 457 on every push, 830 of 830 in the last full check |
 | Formal&nbsp;tasks | 30 unbounded proofs, 24 bounded checks, 18 covers |
-| [Firmware&nbsp;proofs](formal/proofs.md) | On clean wires, the I2C breakpoint program loses or changes no data by itself |
+| [Firmware&nbsp;proofs](docs/explainers/21-proving-the-breakpoints.md) | On clean wires, the I2C breakpoint program loses or changes no data by itself |
 | Planted&nbsp;faults | Proofs catch [527 of 527](docs/mutation-chip.md) around the engines and [155 of 160](formal/isa/faults.md) inside |
 | Routed&nbsp;netlist | Proved equal to the RTL, around the SRAM. Passes 207 of 207 chip tests |
 | Layout | Meets 60 MHz in the slow corner with nominal wires. No DRC or LVS errors |

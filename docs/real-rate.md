@@ -53,6 +53,7 @@ python3 test/realrate/run.py --page
 | [sle44xx](../programs/sle44xx/README.md) | 50 kHz clock | `0x002580` | 8 times | unlocked, byte 0x81 becomes 0x4d | 7 ms | 7 s | reads it | reads it |
 | [swim](../programs/swim/README.md) | activation at 1 and 2 kHz | `0x000100` | 6.25 times | activation at 1 and 2 kHz, 2 bytes written and read | 8 ms | 42 s | reads it | reads it |
 | [morse](../programs/morse/README.md) | units of 60 ms | `0x927C00` | 33333 times | "CQ TE", 20 words a minute | 3366 ms | 216 s | reads it | reads it |
+| [dcf77](../programs/dcf77/README.md) | one bit a second | `0xEA6000` | 60000 times | 2079-12-31 02:04, after the end of another minute | 209639 ms | 10209 s | reads it | reads it |
 <!-- end -->
 
 The computer times come from different machines, with 3 runs at a time. All of
@@ -78,6 +79,14 @@ it.
 The other 12 came later, on 2026-12-27, after a reader asked why the speed of the
 tests was not on the first page. They found nothing new.
 
+**The DCF77 run failed first, through my script.** The script sends two minutes
+and expected the chip to hear both. But the receiver first has to hear the end of
+a minute, a line without a pulse for 1.35 s, and so does sigrok. In the fast chip
+test that time passes while the host still loads the programs. At the real rate
+the first pulse came at once. Both heard the second minute, as the table says
+([run](https://github.com/vignesh-nagarajan-vn/Chameleon-ASIC/actions/runs/52082866371)).
+The script now expects that, and the program is unchanged.
+
 ## The other 14
 
 Their chip tests already run at a rate that the standard allows. `dmx512`, for
@@ -92,3 +101,5 @@ or `mdio`, the standard gives only the highest rate, or none.
   rate.
 - The receivers were written together with the senders. sigrok is the judge
   from outside.
+- sigrok's decoder for NEC infrared sets a value that the Python package makes
+  read-only and the C library does not. The run makes it settable ([why](../programs/ir_nec/README.md)).

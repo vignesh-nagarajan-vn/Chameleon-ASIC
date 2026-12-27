@@ -34,7 +34,7 @@ The programs are short because the lanes and the ALU do most of the work.
 
 **Several at once.** One chip test runs four protocols on four engines and both lanes at the same time: USB transmit on lane 0, UART transmit from an engine, UART receive on lane 1, and WS2812 on a fourth pin ([test_concurrent_chip.py](../test/test_concurrent_chip.py)). Each line is decoded separately.
 
-**How fast.** A sweep reran the chip tests at faster and faster settings until the outside check failed, once on the bare RTL and once with 10 ns of assumed pad delay each way ([rates.md](rates.md)). The SPI controller reaches 5 Mbit/s, CAN transmit 3.16 Mbit/s, a full CAN node 1 Mbit/s, JTAG and SWD 3.75 MHz, and a UART through a lane 30 Mbit/s between two lanes on one clock. The I2C target is the slowest at 845 kHz, or 779 kHz with the pad delay. These are simulations, not silicon.
+**How fast.** A sweep reran the chip tests at faster and faster settings until the outside check failed, once on the bare RTL and once with 10 ns of assumed pad delay each way ([rates.md](rates.md)). The SPI controller reaches 5 Mbit/s, CAN transmit 3.16 Mbit/s, a full CAN node 1 Mbit/s, JTAG and SWD 3.75 MHz, and a UART through a lane 30 Mbit/s between two lanes on one clock. The I2C target is the slowest at 833 kHz, or 779 kHz with the pad delay. These are simulations, not silicon.
 
 **In the middle of a link.** The crossbar can forward one device's line to another while an engine listens. In [test_sniff_chip.py](../test/test_sniff_chip.py) the host reads `temp=21` from a UART link in passing. It then changes one crossbar register, and from then on the chip rewrites the field in transit: sigrok reads `temp=91` at the far end. With `ST`, a 12-word program records 8 pins into memory, and a 14-word program plays them back.
 
@@ -46,7 +46,7 @@ The programs are short because the lanes and the ALU do most of the work.
 
 On 2026-12-20 I froze the RTL with the tag `rtl-freeze`. In the hours that followed, five new protocols and USB receive arrived as firmware, each with a program, a README and a chip test.
 
-![Timeline from git: the programs written after the first hardware freeze with the commit that added each, the second freeze, and the opening of the sealed list. The public draw came later and is not in it](images/timeline.svg)
+![Timeline from git: the programs written after the first hardware freeze with the commit that added each, the second freeze, and the opening of the sealed list. The programs of the sealed list and of the public draw have one row each](images/timeline.svg)
 
 | Protocol | What the chip had to offer |
 |---|---|

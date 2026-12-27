@@ -1,5 +1,7 @@
 # Chameleon architecture v1
 
+Four small engines run programs from one shared memory. Two lanes do the bit work: checksums, stuffing, line codes and clock recovery. A crossbar connects them to 19 pins, and a host loads and feeds everything over SPI. This page is the specification that the chip was built from. The chip is finished and frozen (tag `rtl-freeze-2`), and the measured sizes are in section 8.
+
 **Status: v1 baseline, accepted by the owner on 2026-12-14** (D-15, D-16), together with [isa.md](isa.md). **v1.4 changes accepted on 2026-12-20 (D-28):** engine loads and stores on the program memory (sections 2, 3.1 and 7) and a second CRC preset per lane (sections 3.1 and 4.5). Numbers marked "est." are estimates until the area study replaces them with synthesis results (rule: measure, do not guess).
 
 ## 1. Overview
@@ -24,7 +26,7 @@ Two levels of work:
 - **Engines** run the protocol's control flow: framing, addressing, handshakes, timing. They are programmed in the Chameleon ISA.
 - **Lanes** run the bit-level data path at up to the full clock rate: serializing, CRC, bit stuffing, line coding and clock recovery. They are configured, not programmed, and contain nothing specific to any one protocol.
 
-This split is what PIO lacks. A PIO state machine spends instructions on every bit, so CRC and stuffing at USB rates are out of reach. A PRU is a full CPU but has no bit-level hardware either.
+This split is what PIO lacks. A PIO state machine spends instructions on every bit and cannot add. Full-speed USB still runs on it, because the RP2040's processor computes the checksums and prepares the stuffed bits ([Pico-PIO-USB](https://github.com/sekigon-gonnoc/Pico-PIO-USB)). Chameleon has no processor next to its engines.
 
 ## 2. Execution model (decision D-15)
 

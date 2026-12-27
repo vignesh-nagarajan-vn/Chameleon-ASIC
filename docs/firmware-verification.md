@@ -1,5 +1,7 @@
 # Firmware Verification by a Second Session
 
+**77 faults found so far in programs that were believed to pass all their tests. 75 are fixed, and 2 are documented limits** ([the count](#recordings-of-real-devices)). This page has them in the order in which they were found, so it starts with the first two rounds.
+
 The session that wrote each protocol program also wrote the model of the device on the other side. One wrong reading of a standard could then sit in both and never show. So a second session wrote a second set of tests, from the standards and the program READMEs. It did not open the firmware, the RTL or the first tests. What it read is in [ai-log.md](ai-log.md), Notes on independence.
 
 In the first two rounds it found 11 problems. The first session then fixed 9 of them; FV-03 and FV-11 stay as documented limits. Three broke a CAN rule on a shared bus, one broke an ARP rule, three make a receiver weaker than it should be (one CAN, two USB), and four were small timing or line deviations. Most of what was tried passed.

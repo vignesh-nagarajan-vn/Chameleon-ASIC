@@ -9,7 +9,7 @@
   "roles": "power receiver (sends), power transmitter (receives); tested at 47 times the real rate"
  },
  "rc_encode": {
-  "roles": "encoder, decoder"
+  "roles": "encoder, decoder; tested at 656 times the nominal rate"
  },
  "morse": {
   "roles": "sender, receiver; tested at 33 333 times 20 words per minute (sender) and up to 30 000 times (receiver)"

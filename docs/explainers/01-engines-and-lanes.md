@@ -9,7 +9,7 @@ A protocol has two kinds of work.
 1. **Control flow**, which is slow and varied. "Send an address, wait for ACK, if NACK then stop, else send data." This changes from protocol to protocol, so it must be programmable.
 2. **Bit-level work**, which is fast and repetitive. Shift bits out at exactly the right moments, compute a CRC over them, insert a stuffed bit after six ones, turn 0s into line transitions (NRZI). This is the same handful of operations for nearly every serial protocol, with different parameters.
 
-The RP2040 PIO does both with tiny instructions: each bit costs at least one instruction. That is why PIO cannot do USB CRC or stuffing at speed. Chameleon splits the two: **engines** do control flow, **lanes** do the bit-level work in hardware that is configured, not programmed.
+The RP2040 PIO does both with tiny instructions: each bit costs at least one instruction. That is a real way to speak USB: in [Pico-PIO-USB](https://github.com/sekigon-gonnoc/Pico-PIO-USB) the state machines move and decode the bits, and a processor beside them computes the checksums and prepares what is sent. Chameleon's engines have no processor beside them, only a host behind an SPI link. So Chameleon splits the two: **engines** do control flow, **lanes** do the bit-level work in hardware that is configured, not programmed.
 
 ## Why the lanes are not "USB hardware"
 
@@ -38,6 +38,6 @@ Sharing one decoder and one ALU also saves area, which we can spend on lanes, FI
 
 ## What you might be asked
 
-- "Why not just use PIO's design?" PIO spends instructions on every bit and has only 32 instructions of memory. Our engines have 1024 words, an ALU, timeouts, and lanes for bit work.
+- "Why not just use PIO's design?" PIO spends instructions on every bit, has only 32 instructions of memory for four state machines, and leaves checksums to a processor next to it. We have no such processor. Our engines have 1024 words, an ALU, timeouts, and lanes for bit work.
 - "Why not a small CPU?" A CPU's timing depends on what it executes, so protocols need careful cycle counting. Our timing rule is one tick per instruction plus its delay, and the formal proofs check it.
 - "What does time-slicing cost?" Peak instruction rate per engine drops from 60 to 15 million per second. Protocols that need faster bit handling use a lane.

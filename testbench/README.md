@@ -48,7 +48,7 @@ A host loads the programs over the chip's SPI, reads them back and starts the en
 | [Run in CI](https://github.com/vignesh-nagarajan-vn/Chameleon-ASIC/actions/runs/52032013547), 2026-12-27 | |
 |---|---|
 | Random rounds, each from reset | 2,000 |
-| Bytes and words compared | 229,310, none wrong |
+| Bytes and words compared | 229,310, none wrong. 113,310 are traffic, the rest is the chip's ID and the program read back |
 | Assertions broken | 0 |
 | Clocks with all four engines in a transfer | 7,065,142 |
 | Planted faults | 18 of 18 noticed, each by the rule named above |
