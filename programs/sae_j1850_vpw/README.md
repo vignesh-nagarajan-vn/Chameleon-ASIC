@@ -38,7 +38,8 @@ the decoder scaled together, in
 - the bus read back 22 us late, as behind a transceiver.
 
 The negative control cuts one symbol short and checks the changed bit, the CRC
-and the timing check. The nominal rate was not simulated.
+and the timing check. One request also ran
+[at the real rate](../../docs/real-rate.md), outside the chip tests.
 
 ISA features used: timed waits, autopush, `LD` and `ST`, event flags, and the
 CRC in the ALU between two edges.

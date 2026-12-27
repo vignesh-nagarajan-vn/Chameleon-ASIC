@@ -47,7 +47,8 @@ ISA features used: `wait pattern` to see a change in either direction, `OSR`
 as a third counter, `ret t`.
 
 Limits: only the logic signal, not the load modulation. The chip tests do not
-run at the real rate, only the recordings do.
+run at the real rate. The recordings do, and one packet of `qi_tx` did
+([real rate](../../docs/real-rate.md)).
 
 Sources: the program was written without the WPC specification. Its physical
 layer was compared afterwards ([standards](../../docs/standards.md), number 3).

@@ -48,7 +48,8 @@ with a slow clock, raise `DIV` by n / 120.
 Tested: both speeds at the nominal rate, in
 [test_swim_chip.py](../../test/test_swim_chip.py), with a target model written
 from ST's UM0470. The activation sequence runs at 6.25 times the nominal rate
-(40 us in place of 250 us), because the real one takes 6 ms. The tests cover
+(40 us in place of 250 us), because the real one takes 6 ms. The real one
+also ran once, outside the chip tests ([real rate](../../docs/real-rate.md)). The tests cover
 queued transactions, refused frames, a parity error, the change to high
 speed, a line reset, SRST, and targets with clocks 5 % fast and 5 % slow that
 answer without any gap. They measure every low pulse and bit period. sigrok

@@ -42,8 +42,9 @@ after it.
 ## Tested
 
 At 200 times the nominal rate: `DIV` is 200 times smaller (0x146), and the
-sample rate given to sigrok is 200 times lower. A test at the real rate would
-simulate 116 ms per packet. In
+sample rate given to sigrok is 200 times lower. At the real rate a packet and
+its quiet time take 116 ms, so only one ran
+[at the real rate](../../docs/real-rate.md), outside the chip tests. In
 [test_caliper_chip.py](../../test/test_caliper_chip.py):
 
 - caliper: random readings in mm and inch, one negative, a repeat, clock and

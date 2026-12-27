@@ -24,6 +24,6 @@ Tested: reader at 60 times and tag at 30 times the nominal rate, with the sample
 
 ISA features used: side-set carrier in every instruction, `wait edge` with timeout, autopull and autopush, a counter in memory.
 
-Limits: the downlink only. The tag does not answer by load modulation and does not execute commands. The coil needs an outside driver, and the tag input an outside limiter. The tag host must read the RX FIFO at least every 32 bits. The nominal rate was not simulated: a 38-bit write takes about 19 ms.
+Limits: the downlink only. The tag does not answer by load modulation and does not execute commands. The coil needs an outside driver, and the tag input an outside limiter. The tag host must read the RX FIFO at least every 32 bits. The chip tests do not run at the nominal rate. One write ran [at the real rate](../../docs/real-rate.md) outside them.
 
 Source: Microchip ATA5577C data sheet DS70005357B, tables 4-4 and 4-5, normal downlink mode, in field clocks: start gap 8 to 50, write gap 8 to 20 (typical 10), 16 to 32 for a 0, 48 to 64 for a 1, and more than 64 ends the command. The program was first written from a search extract of the T5557 data sheet (write gap 8 to 30, nominal 24 and 54), which was not opened. Its first write gap of 24 was too long for the ATA5577C. The reader's times are inside both sets of limits. sigrok's default minimum of 20 for the write gap is above the typical gap of the data sheet, so the test sets it to 8.

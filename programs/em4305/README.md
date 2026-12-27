@@ -49,8 +49,8 @@ pin: command names, addresses, data, parities, the configuration word and the
 login password. The test also checks every envelope edge, the carrier during
 each field-on time, commands queued together, and the tag with a slow or a fast
 reader, a command that breaks off and a gap that is not a field stop. The
-negative control puts a field gap into one data bit. The nominal rate was not
-simulated.
+negative control puts a field gap into one data bit. One command
+also ran [at the real rate](../../docs/real-rate.md), outside the chip tests.
 
 ISA features used: side-set, `LD` and `ST` with a length table, timed waits,
 event flags, and a crossbar output enable from an input pin.

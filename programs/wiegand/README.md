@@ -37,7 +37,7 @@ the decoder scaled together, in
 frames queued together, every pulse width, interval and gap, the controller at
 the ends of its timing range, both error cases and the recovery after them. The
 negative control moves one pulse to the other line and puts one pulse on both.
-The nominal rate was not simulated.
+One card also ran [at the real rate](../../docs/real-rate.md), outside the chip tests.
 
 ISA features used: pattern waits with timeouts, `ST` and `LD`.
 

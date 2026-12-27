@@ -61,7 +61,8 @@ the same within 0.6 Te still look like one, because their pulses melt together.
 
 ISA features used: timed edge and level waits, `PULL` without blocking.
 
-Limits: not run at the real rate in simulation. The controller checks that the
+Limits: the chip tests do not run at the real rate. One query and its answer
+ran [at the real rate](../../docs/real-rate.md), outside them. The controller checks that the
 bus is free before a frame, but does not look for a collision while it sends.
 24-bit frames of IEC 62386-103 are not supported.
 

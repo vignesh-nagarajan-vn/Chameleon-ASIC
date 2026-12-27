@@ -48,9 +48,9 @@ Limits:
 - sigrok drops a frame with a missing edge only when the line stays low. With the
   line high it reads a 0. The gear program reports both.
 - The DSI voltage levels are not part of the test.
-- The committed tests run only at 100 times the nominal rate. By hand, one
-  controller frame was simulated at the nominal rate at RTL and sigrok read its
-  level. The gear was not simulated at the nominal rate.
+- The chip tests run only at 100 times the nominal rate. Two frames from the
+  controller to the gear ran [at the real rate](../../docs/real-rate.md),
+  outside the chip tests.
 
 Source: web search extracts of Tridonic's "DSI Spezifikation V2.0" (frame, 833 us
 line bits, 10 % tolerance, 5 ms settling time) and of Zilog's reference design

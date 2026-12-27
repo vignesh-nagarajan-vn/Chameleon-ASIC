@@ -41,7 +41,8 @@ the real rate.
 ISA features used: `wait ticks` for the programming time, side-set clock.
 
 Limits: total erase needs a level on the memory's test pin and is not
-built. A whole erase or write was not simulated at the real rate.
+built. One erase, write and read also ran [at the real rate](../../docs/real-rate.md),
+outside the chip tests.
 
 Source: Siemens Semiconductor Group, "Nonvolatile Memory 1-Kbit E2PROM SDA
 2506-5", 06.94.

@@ -34,8 +34,8 @@ ISA features used: timed waits with `TMO`, `jmp rxf`, `mov y, osr` to keep an
 address.
 
 Limits: the 3 and 5 bit period waits for a retry or a new initiator are not
-used, 7 is always safe. A follower does not signal line errors. The real rate
-was not simulated.
+used, 7 is always safe. A follower does not signal line errors. One frame
+also ran [at the real rate](../../docs/real-rate.md), outside the chip tests.
 
 Source: the Wikipedia article "Consumer Electronics Control", which gives the
 bit times, their tolerances, the sample point, the idle time and the frame

@@ -29,7 +29,8 @@ makes one pulse long. The tests run 656 times faster than real time.
 ISA features used: `mov osr, isr` to repeat a word, timed waits for the gap.
 
 Limits: a PT2272 acts only on two equal words in a row. The host does that
-comparison. The real rate was not simulated.
+comparison. One code word also ran
+[at the real rate](../../docs/real-rate.md), outside the chip tests.
 
 Sources: the Princeton PT2262 datasheet, V4.0, 07.2011. In the copy that was
 read the waveform page is a picture, so the pulse widths (4 and 12 oscillator
