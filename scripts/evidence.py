@@ -326,7 +326,8 @@ def rows(ci):
         '[prereg.md](prereg.md) section 6, written by `scripts/blind_score.py` from CI',
         'The judge is a sigrok decoder, which can be more tolerant than a standard. Most of the '
         'programs were written without the standard at hand (each README names its source), '
-        'and many slow protocols were tested faster than their real rate'))
+        'and many slow protocols were tested faster than their real rate, and once at it '
+        '([real-rate.md](real-rate.md))'))
     for group, what in (('a', 'new pin-level framing'), ('b', 'message formats and command sets')):
         g = find('docs/draw/README.md', rf'\*\*Group {group}, [^*]*\*\* (\d+) passed, (\d+) at a '
                  r'reduced rate, (\d+) failed, (\d+) unfinished, (\d+) not started, of (\d+)')
@@ -526,6 +527,17 @@ def rows(ci):
             'sigrok has no 10BASE-T decoder; there the judges are a decoder written from '
             'IEEE 802.3, zlib and scapy. Tests written by the integrator are not '
             'independent of the RTL ([ai-log.md](ai-log.md))'))
+    if 'check' in ci:
+        ran = [(j['name'], re.match(r'(\d+) of (\d+) tests', j['note'])) for j in ci['check']['jobs']]
+        ran = [(n, int(m[1]), int(m[2])) for n, m in ran if m and n.startswith('chip:')]
+        second = sum(ok for n, ok, _ in ran if re.search('test_(cross|indep|blind_tlc5620)_', n))
+        judges.append((
+            'The full check adds the long tests, and those of second readers',
+            f'{sum(ok for _, ok, _ in ran)} of {sum(t for _, _, t in ran)} chip tests pass at RTL. '
+            f'{second} come from second readers, most of whom had not opened the program',
+            link(ci['check']) + ', [firmware-verification.md](firmware-verification.md)',
+            'The test may share a misreading with the program if both had only general '
+            'knowledge and no document ([standards.md](standards.md))'))
 
     recorded = [r for found in json.loads(read('test/recordings/results.json')).values()
                 for n, r in found.items() if n + '#straight' not in found]
