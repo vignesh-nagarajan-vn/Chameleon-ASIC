@@ -1,0 +1,37 @@
+name: Slow protocols at their real rate
+
+# docs/real-rate.md: one message of each slow protocol of the sealed list, at the rate of its
+# standard. The minutes of dcf77 take hours, so it has a job of its own.
+on:
+  workflow_dispatch:
+  push:
+    paths:
+      - 'test/realrate/**'
+      - '.github/workflows/real-rate.yaml'
+
+permissions:
+  contents: read
+
+jobs:
+  run:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 340
+    strategy:
+      fail-fast: false
+      matrix:
+        what: ['--short', 'morse', 'dcf77']
+    env:
+      OSS_CAD: https://github.com/YosysHQ/oss-cad-suite-build/releases/download/2026-12-21/oss-cad-suite-linux-x64-20261221.tgz
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-python@v7
+        with:
+          python-version: '3.12'
+      - run: pip install -r test/requirements.txt
+      - name: Verilator from the OSS CAD Suite
+        run: |
+          curl -fsSL --retry 5 "$OSS_CAD" | tar -xz -C "$HOME"
+          echo "PATH=$PATH:$HOME/oss-cad-suite/bin" >> "$GITHUB_ENV"
+      - name: Each message has to arrive, for sigrok and for the chip
+        run: python3 test/realrate/run.py ${{ matrix.what }} | tee -a "$GITHUB_STEP_SUMMARY"
+        shell: bash

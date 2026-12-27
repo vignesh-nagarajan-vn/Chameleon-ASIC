@@ -236,3 +236,37 @@ class Board:
                     break
                 self.wait_us(poll_us)
         return words
+
+
+class Answering(Board):
+    """A board with a device on `pin` that answers. Once `device` is set, it is
+    called every `grain` clocks with the levels of all pins, and returns True
+    while it pulls the pin low. The host's SPI goes on beside it."""
+
+    device = None
+
+    def __init__(self, pin, grain, **more):
+        super().__init__(**more)
+        self.pin, self.grain, self.pins = pin, grain, 0
+
+    def step(self, spi=4, count=1):     # spi: CS_N, SCK and MOSI
+        for _ in range(count):
+            low = self.device(self.pins)
+            self.pins = int(super().ask('h %d %d %d %d' % (spi, self.pin, 0 if low else 2,
+                                                           self.grain)))
+
+    def ask(self, line):
+        if not self.device or line[0] not in 'is':
+            return super().ask(line)
+        if line[0] == 'i':
+            return self.step(count=-(-int(line[2:]) // self.grain))
+        half, answer = -(-6 // self.grain), 0
+        bits = '{:0{}b}'.format(int(line[2:], 16), 4 * len(line[2:]))
+        self.step(0, half)
+        for b in bits:
+            self.step(int(b), half)
+            answer = answer << 1 | self.pins >> 7 & 1
+            self.step(2 | int(b), half)
+        self.step(0, half)
+        self.step(4, 2 * half)
+        return '{:0{}x}'.format(answer, len(bits) // 4)

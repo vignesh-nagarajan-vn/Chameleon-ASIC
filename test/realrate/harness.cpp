@@ -12,6 +12,8 @@
 //   d PIN LEVEL     the outside drives a pin to 0 or 1, or lets go (2)
 //   e PIN LEVEL AT WAIT...   drives PIN to LEVEL at clock AT, then inverts it
 //                   after each WAIT. Runs in the background of the others
+//   h HOST PIN LEVEL N   sets ui_in[7:5] to HOST and PIN as in `d`, runs N
+//                   clocks and answers with the pins
 // Every change of the pins goes to the file argv[1] as "CLOCK PINS".
 
 #include <cstdint>
@@ -145,6 +147,14 @@ int main(int argc, char **argv) {
       int p, level;
       in >> p >> level;
       ext[p] = level;
+    } else if (cmd == "h") {
+      int host, p, level;
+      uint64_t n;
+      in >> host >> p >> level >> n;
+      top->ui_in = (top->ui_in & 31) | host << 5;
+      ext[p] = level;
+      run(n);
+      answer = std::to_string(pads());
     } else if (cmd == "e") {
       int p, level;
       uint64_t at, wait;

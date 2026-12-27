@@ -3,26 +3,32 @@
 
     python3 test/realrate/run.py                 # all of them, on 3 cores
     python3 test/realrate/run.py ir_nec morse    # some of them
-    python3 test/realrate/run.py --page          # and writes docs/real-rate.md
+    python3 test/realrate/run.py --short         # without the two that take minutes to hours
+    python3 test/realrate/run.py --page          # and writes their rows into docs/real-rate.md
 
 The protocol's chip tests run faster than the standard, because its messages
 take a tenth of a second or more. Here the divider is the one for the nominal
 rate, in the Verilator model of board.py. A program of the chip sends one real
 message. A sigrok decoder reads the pin at the nominal rate, and the chip's own
-receiver, if there is one, hears the same pin on a second engine.
+receiver hears the same pin on a second engine. Where the other side has to
+answer (sda2506, sle44xx, swim), a model of the device does, and the chip has to
+get its answer.
 SEED picks other messages. JOBS sets the number of simulations at a time.
 """
 
+import ast
+import datetime
 import os
 import re
 import sys
 import time
 from concurrent.futures import ThreadPoolExecutor
+from types import SimpleNamespace
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 sys.path.insert(0, HERE)
-from board import Board, bidir, build, out, rng, ui, ROOT  # noqa: E402
-from chameleon import oracle  # noqa: E402
+from board import Answering, Board, bidir, build, out, rng, ui, ROOT  # noqa: E402
+from chameleon import host, oracle  # noqa: E402
 
 PAGE = os.path.join(ROOT, 'docs', 'real-rate.md')
 TX, RX = out(0), ui(0)
@@ -276,6 +282,339 @@ def am230x(r):
          (got, [word, sum(data) & 255])]
 
 
+# The rest borrows data sheets, device models and sigrok calls from the chip tests.
+
+def borrow(name, **rates):
+    """The names of test/test_NAME_chip.py without its tests. `rates` replaces its
+    constants for the time, which are those of a faster run."""
+    with open(os.path.join(ROOT, 'test', 'test_%s_chip.py' % name), encoding='utf-8') as f:
+        tree = ast.parse(f.read())
+    tree.body = [n for n in tree.body if not getattr(n, 'decorator_list', None) and not
+                 (isinstance(n, (ast.Import, ast.ImportFrom)) and
+                  (getattr(n, 'module', None) or n.names[0].name).split('.')[0] in ('cocotb', 'test', 'blind_bench'))]
+    names = dict(ROOT=ROOT, oracle=oracle, CLOCK_HZ=60e6, __name__=name, out=out, ui=ui,
+                 bidir=bidir, annotations=lambda ann, row: [t[0] for _, _, (a, t) in ann if a == row])
+    exec(compile(tree, name, 'exec'), names)
+    names.update(rates)
+    return SimpleNamespace(**names)
+
+
+def talk(b, sender, words, receiver, count, timeout_us):
+    """Words into one engine while the words of another one come out."""
+    words, got, end = list(words), [], b.us() + timeout_us
+    while (words or len(got) < count) and b.us() < end:
+        if words and b.levels(sender)[0] < 2:
+            b.write(host.engine_addr(sender, host.TX_FIFO), [words.pop(0)])
+        got += b.get(receiver, 1, 0) if b.levels(receiver)[1] else []
+        b.wait_us(20)
+    return got
+
+
+def caliper(r):
+    """One reading, then the next one for its quiet time."""
+    t = borrow('caliper', RATE=1e6)
+    value = t.packet(-r.randrange(1, 15000))
+    b = Board()
+    b.wire(TX, RX)
+    b.wire(out(1), ui(1))
+    size = len(b.load(0, 'caliper/caliper.cham', 17, outs=[TX, out(1)], out_base=1).words)
+    b.load(1, 'caliper/caliper_reader.cham', 17, base=size, ins=[RX, ui(1)], in_base=1)
+    b.put(0, [value | 25 << 24])
+    b.start(1, 0)
+    got = b.get(1, 1, 60e3)
+    b.wait_us(105e3)
+    seen, _ = t.sigrok(b.samples([TX, out(1)], 1e6))
+    return b, t.reading(value), [(seen, [t.reading(value)]), (got, [value])]
+
+
+def dsi(r):
+    """Two dimming levels."""
+    levels = [r.randrange(256) for _ in range(2)]
+    t = borrow('dsi', RATE=1e5)
+    bit = 1e6 / 1200
+    b = Board()
+    b.wire(TX, RX)
+    size = len(b.load(0, 'dsi/dsi_controller.cham', bit / 8, outs=[TX], out_right=False,
+                      pull_bits=8).words)
+    b.load(1, 'dsi/dsi_gear.cham', bit / 16, base=size, ins=[RX], in_right=False)
+    b.start(1, 0)
+    b.wait_us(5 * bit)
+    b.put(0, levels)
+    got = b.get(1, 2, 80 * bit)
+    b.wait_us(10 * bit)
+    return b, 'levels %d and %d' % tuple(levels), \
+        [(t.decoded(b.samples([TX], 1e5)), [(t.START, v) for v in levels]), (got, levels)]
+
+
+def sae_j1850_vpw(r):
+    """An engine computer is asked for a value."""
+    data = [0x68, 0x6A, 0xF1, 0x01, r.randrange(256)]
+    t = borrow('sae_j1850_vpw', STEP=1, SPEEDUP=60, US=1)
+    b = Board()
+    b.wire(TX, RX)
+    size = len(b.load(0, 'sae_j1850_vpw/sae_j1850_vpw_tx.cham', 2, outs=[TX], ins=[RX],
+                      **LEFT).words)
+    b.load(1, 'sae_j1850_vpw/sae_j1850_vpw_rx.cham', 2, base=size, ins=[RX], autopush=True,
+           push_bits=8, **LEFT)
+    b.start(1, 0)
+    b.wait_us(400)
+    got = talk(b, 0, t.tx_words(data), 1, 7, 20e3)
+    sent = b.get(0, 1, 2e3)
+    b.wait_us(400)
+    want = t.with_crc(data)
+    return b, 'request ' + ' '.join('%02x' % v for v in data), \
+        [(t.sigrok(b.samples([TX], 1e6)), [want]), ((got, sent), (want + [t.GOOD], [t.SENT]))]
+
+
+def em4305(r):
+    """A word written to the tag, on a carrier of 125 kHz."""
+    t = borrow('em4305', STEP=1, SPEEDUP=60, P=8)
+    command = (t.WRITE, r.randrange(5, 14), r.getrandbits(32))
+    want = t.expected_bits(*command)
+    coil, envelope = bidir(0), bidir(1)
+    b = Board()
+    b.wire(envelope, RX)
+    size = len(b.load(0, 'em4305/em4305_reader.cham', 8, in_right=False).words)
+    more = len(b.load(1, 'em4305/em4305_tag.cham', 8, base=size, ins=[RX], in_right=False).words)
+    b.load(2, 'em4305/em4305_carrier.cham', 4, base=size + more, in_right=False)
+    field = host.src_engine(0, 0)
+    b.write(host.xbar_bidir_addr(0), [
+        host.route(host.src_engine(2, 0), host.src_pass(host.in_pin_uio(1))),
+        host.route(field, field)])
+    b.start(1, 2, 0)
+    b.wait_us(5e3)              # sigrok takes less than 300 periods for bits
+    b.put(0, t.host_words(*command))
+    got = b.get(1, 2, 60e3)
+    b.wait_us(3e3)
+    frames = t.sigrok(b.samples([coil], 1e6))
+    assert len(frames) == 1 and len(got) == 2, (frames, got)
+    t.check_decoded(frames[0], *command)
+    heard = '{:032b}{:0{}b}'.format(*got, len(want) - 32)
+    return b, 'word %d becomes %#010x' % command[1:], \
+        [(frames[0]['bits'], want), (heard, ''.join(map(str, want)))]
+
+
+def t55xx(r):
+    """A block written to the tag, on a carrier of 125 kHz."""
+    t = borrow('t55xx')
+    data, block = r.getrandbits(32), r.randrange(1, 8)
+    bits = t.write_bits(data, block)
+    b = Board()
+    b.wire(TX, RX)
+    size = len(b.load(0, 't55xx/t55xx_reader.cham', 4, outs=[TX], out_right=False,
+                      autopull=True, pull_bits=32).words)
+    b.load(1, 't55xx/t55xx_tag.cham', 2, base=size, ins=[RX], in_right=False, autopush=True,
+           push_bits=32)
+    b.start(1, 0)
+    b.wait_us(1000)
+    got = talk(b, 0, t.reader_words(bits), 1, 3, 60e3)
+    b.wait_us(1000)
+    seen, _ = t.sigrok(b.samples([TX], 1e6), 8)
+    heard = '{:032b}{:0{}b}'.format(*got[:2], len(bits) - 32), got[2:]
+    return b, 'block %d becomes %#010x' % (block, data), \
+        [(seen, t.expected(data, block)), (heard, (''.join(map(str, bits)), [len(bits)]))]
+
+
+def em4100(r):
+    """A tag that repeats its number."""
+    t = borrow('em4100', RATE=1e6)
+    tag = r.randrange(1 << 40)
+    b = Board()
+    b.wire(TX, RX)
+    size = len(b.load(0, 'em4100/em4100_tag.cham', 16, outs=[TX], **LEFT).words)
+    b.load(1, 'em4100/em4100_reader.cham', 8, base=size, ins=[RX], **LEFT)
+    b.start(1, 0)
+    b.put(0, [tag >> 32, tag & 0xFFFFFFFF])
+    got = b.get(1, 4, 120e3)
+    b.wait_us(20e3)
+    seen, rows, columns = t.sigrok(b.samples([TX], 1e6))
+    return b, 'tag %010x' % tag, \
+        [((set(seen), rows, columns), ({tag}, 0, 0)), (got, [tag >> 32, tag & 0xFFFFFFFF] * 2)]
+
+
+def dcf77(r):
+    """Two minutes. sigrok has to hear the end of one before it can read the next."""
+    t = borrow('dcf77', RATE=250)
+    first = t.moment(r)
+    times = [first, first + datetime.timedelta(minutes=1)]
+    b = Board()
+    b.wire(TX, RX)
+    size = len(b.load(0, 'dcf77/dcf77_source.cham', 4000, outs=[TX], autopull=True).words)
+    b.load(1, 'dcf77/dcf77_receiver.cham', 4000, base=size, ins=[RX])
+    b.start(1, 0)
+    got = []
+    for k, at in enumerate(times):
+        b.put(0, t.source_words(t.minute_bits(at)), poll_us=20e3)
+        if k:
+            got += b.get(1, 2, 90e6, poll_us=20e3)
+    got += b.get(1, 2, 90e6, poll_us=20e3)
+    seen, warnings = t.sigrok(b.samples([TX], 250))
+    want = t.expected(times[1])
+    heard = [t.receiver_minute(*got[k:k + 2])[:2] for k in range(0, len(got), 2)]
+    return b, f'{times[1]:%Y-%m-%d %H:%M}, and the minute before', \
+        [([{k: m.get(k) for k in want} for m in seen], [want]),
+         (heard, [(t.fields(at), True) for at in times])]
+
+
+def qi(r):
+    """A telephone reports how well it receives."""
+    t = borrow('qi')
+    value = r.randrange(256)
+    data = t.packet(0x01, value)
+    b = Board()
+    size = len(b.load(0, 'qi/qi_tx.cham', 25, outs=[t.TX], ins=[t.TX]).words)
+    b.load(1, 'qi/qi_rx.cham', 6.25, base=size, ins=[t.TX])
+    b.start(1, 0)
+    b.wait_us(1000)
+    got = talk(b, 0, t.words(data), 1, 4, 60e3)
+    b.wait_us(2000)
+    ann = oracle.decode('qi', b.samples([t.TX], t.RATE), t.RATE, {'qi': 0}, annotations=True)
+    return b, 'signal strength %d' % value, \
+        [([t.annotations(ann, k) for k in (5, 6, 1)],
+          [['Signal Strength: %d' % value], ['Checksum OK'], []]), (got, t.received(data))]
+
+
+def cec(r):
+    """One device asks another one for something on the HDMI cable."""
+    t = borrow('cec')
+    frame = [t.OWN, 0x44, r.randrange(256)]
+    pads, line = [bidir(0), bidir(1)], RX
+    b = Board(od=pads)
+    for p in pads:
+        b.wire(p, line)
+    size = len(b.load(0, 'cec/cec_tx.cham', 150, outs=pads[:1], ins=[line], od=pads,
+                      out_right=False, pull_bits=16).words)
+    b.load(1, 'cec/cec_rx.cham', 50, base=size, outs=pads[1:], ins=[line], od=pads,
+           in_right=False)
+    b.start(1, 0)
+    b.put(1, [t.OWN])
+    b.wait_us(5e3)
+    got = talk(b, 0, t.words(frame), 1, 3, 200e3)
+    sent = b.get(0, 1, 20e3)
+    b.wait_us(12e3)
+    ann = oracle.decode('cec', b.samples([line], t.RATE), t.RATE, {'cec': 0}, annotations=True)
+    return b, 'key %02x pressed, from 0 to 4' % frame[2], \
+        [([t.annotations(ann, 7), [x[-3:] for x in t.annotations(ann, 8)], t.annotations(ann, 9)],
+          [[t.text(frame)], ['ACK'], []]), ((got, sent), (t.blocks(frame), [0]))]
+
+
+class Eeprom:
+    """An SDA 2506 as its data sheet has it: 16 bits go in while CE is high. Then
+    one clock starts an erase or a write, which lasts until CE rises again, or
+    clocks move a byte out."""
+
+    def __init__(self, cells):
+        self.cells, self.bits, self.old = cells, [0] * 16, (0, 0, 0)
+        self.now, self.begin, self.reading, self.low, self.took = 0, None, None, False, []
+
+    def step(self, clk, ce, d, us):
+        self.now += us
+        was_clk, was_ce, _ = self.old
+        self.old = clk, ce, d
+        if ce and not was_ce:
+            address, data = (sum(v << k for k, v in enumerate(self.bits[a:z]))
+                             for a, z in ((8, 15), (0, 8)))
+            if self.begin:
+                start, erase = self.begin
+                self.took.append((self.now - start) / 1e3)
+                self.cells[address] = 0xFF if erase else self.cells[address] & data
+            self.begin, self.reading, self.low = None, None, False
+        if was_clk and not clk:
+            if ce:
+                self.bits = self.bits[1:] + [d]
+            elif self.bits[15]:
+                self.begin = self.begin or (self.now, d)
+            else:
+                if self.reading is None:
+                    byte = self.cells[sum(v << k for k, v in enumerate(self.bits[8:15]))]
+                    self.reading = [byte >> k & 1 for k in range(8)]
+                self.low = bool(self.reading) and not self.reading.pop(0)
+        return self.low
+
+
+def sda2506(r):
+    """The memory of a television: a cell is erased, written and read."""
+    t = borrow('sda2506')
+    address, value, grain = r.randrange(128), r.randrange(256), 15
+    part = Eeprom({address: r.randrange(256)})
+    b = Answering(t.D, grain, od=[t.D])
+    b.load(0, 'sda2506/sda2506.cham', 8 / 3, outs=[t.CLK, t.D, t.CE], ins=[None, t.D], out_base=1,
+           in_base=1)
+    b.start(0)
+    b.wait_us(10)
+    b.device = lambda pins: part.step(*(pins >> p & 1 for p in (t.CLK, t.CE, t.D)), grain / 60)
+    b.pins = 1 << t.D
+    got = talk(b, 0, [t.word(t.ERASE, address, value), t.word(t.WRITE_AGAIN),
+                      t.word(t.READ, address)], 0, 3, 40e3)
+    b.wait_us(50)
+    ann = t.decoded(SimpleNamespace(samples=lambda pins, rate, flip: b.samples(pins, rate)))
+    return b, 'cell %02x becomes %02x' % (address, value), \
+        [(t.annotations(ann, 2) + [x for x in t.annotations(ann, 3) if ':' not in x],
+          ['Erase: %02X' % address, 'Write to %02X: %02X' % (address, value), 'read',
+           '%02X' % value]),
+         ((got, [10 <= ms <= 20 for ms in part.took]), ([0x100, 0x100, value], [True] * 2))]
+
+
+def swim(r):
+    """The start of a debug session: the real activation, a write and a read."""
+    t = borrow('swim', THIN=1, CLOCK_HZ=12e6)
+    data, line = [r.randrange(256) for _ in range(2)], bidir(0)
+    b, target = Answering(line, 1, od=[line]), t.Target()
+    b.load(1, 'swim/swim_host.cham', 1 / 15, ins=[line], in_right=False)
+    b.start(1)
+    b.device = lambda pins: target.step(pins >> line & 1)
+    b.pins = 1 << line
+    b.put(1, [t.LINE, 3750])
+    got = b.get(1, 1, 20e3)
+    begin = got and abs((got[0] & 0x3FF) - 120) <= 2
+    got = talk(b, 1, t.wotf(0x01A5C3, data) + t.rotf(0x01A5C3, 2), 1, 4, 5e3)
+    b.wait_us(50)
+    sync = ('line', 'synchronization frame')
+    return b, 'activation at 1 and 2 kHz, 2 bytes written and read', \
+        [(t.decoded(b.samples([line], 12e6)), [sync, ('line', 'enter sequence'), sync]
+          + t.seen_write(0x01A5C3, data) + t.seen_read(0x01A5C3, data)),
+         ((begin, got), (True, [t.DONE] + data + [t.DONE]))]
+
+
+def sle44xx(r):
+    """The card is unlocked with its code, and one byte is written and read."""
+    grain, io = 8, bidir(1)
+    t = borrow('sle44xx')
+    card, value = t.Card(t.US / grain, seed=r.randrange(1000)), r.randrange(256)
+    b = Answering(io, grain, od=[io])
+    b.load(1, 'sle44xx/sle44xx_reader.cham', 2.5, ins=[None, io], side_base=0, out_base=1,
+           in_base=1)
+    b.start(1)
+    b.wait_us(10)
+
+    def device(pins):
+        lines = pins >> 8 & 7
+        return card.step(lines, not lines & t.IO and not card.low)
+    b.device, b.pins = device, 1 << io
+    want, got = [(t.ATR_ROW, 'Answer To Reset: ' + t.hexes(card.main[:4]))], []
+
+    def do(words, count):
+        b.write(host.engine_addr(1, host.TX_FIFO), words)
+        got.append(b.get(1, count, 20e3))
+        return got[-1]
+    good = [do([t.RESET | 4], 4) == card.main[:4]]
+    for ctrl, addr, data, text in (
+            (t.UPDATE_SEC, 0, 3, 'update security memory'),
+            *((t.COMPARE, k + 1, v, 'compare verification data') for k, v in enumerate(card.psc)),
+            (t.UPDATE_SEC, 0, 0xFF, 'update security memory'),
+            (t.UPDATE, 0x81, value, 'update main memory')):
+        good.append(do([0, ctrl | addr << 8 | data << 16], 1) == [card.busy - 1])
+        want += [(t.CMD_ROW, text + ', addr %02x, data %02x' % (addr, data)), (t.PROC_ROW, None)]
+    good.append(do([1, t.READ | 0x81 << 8 | t.BREAK_CMD], 1) == [value] == [card.main[0x81]])
+    want += [(t.CMD_ROW, 'read main memory, addr 81'), (t.OUT_ROW, 'Outgoing: %02x' % value),
+             (t.INTR_ROW, 'Interrupt')]
+    b.wait_us(60)
+    rows = [(d[0], None if d[0] == t.PROC_ROW else d[1][0]) for _, _, d in oracle.decode(
+        'sle44xx', b.samples([bidir(0), io, bidir(2)], 2e6), 2e6, {'clk': 0, 'io': 1, 'rst': 2},
+        annotations=True) if d[0] in (t.ATR_ROW, t.CMD_ROW, t.OUT_ROW, t.PROC_ROW, t.INTR_ROW)]
+    return b, 'unlocked, byte 0x81 becomes %#04x' % value, [(rows, want), (good, [True] * 8)]
+
+
 # name: (function, rate, how much faster the first chip test runs)
 RUNS = {
     'ir_nec': (ir_nec, 'bursts of 562.5 us', 500),
@@ -288,7 +627,19 @@ RUNS = {
     'dali': (dali, '1200 bit/s', 64),
     'rc_encode': (rc_encode, 'short pulse 375 us', 656),
     'am230x': (am230x, 'bits of 76 and 120 us', 7.5),
+    'sda2506': (sda2506, '12.8 ms for a write', 10),
+    'cec': (cec, 'bits of 2.4 ms', 250),
+    'qi': (qi, '2 kbit/s', 46.875),
+    'em4100': (em4100, 'bits of 512 us', 240),
+    'em4305': (em4305, '125 kHz field', 60),
+    't55xx': (t55xx, '125 kHz field', 60),
+    'caliper': (caliper, '24 bits in 8.5 ms', 200),
+    'dsi': (dsi, '1200 bit/s', 100),
+    'sae_j1850_vpw': (sae_j1850_vpw, '10.4 kbit/s', 15),
+    'sle44xx': (sle44xx, '50 kHz clock', 8),
+    'swim': (swim, 'activation at 1 and 2 kHz', 6.25),
     'morse': (morse, 'units of 60 ms', 33333),
+    'dcf77': (dcf77, 'one bit a second', 60000),
 }
 
 
@@ -300,9 +651,10 @@ def one(name):
 
 
 def main():
-    names = [a for a in sys.argv[1:] if a[0] != '-'] or list(RUNS)
+    names = [a for a in sys.argv[1:] if a[0] != '-'] or \
+        [n for n in RUNS if '--short' not in sys.argv or n not in ('morse', 'dcf77')]
     build()
-    failed, rows = 0, []
+    failed, rows = 0, {}
     with ThreadPoolExecutor(int(os.environ.get('JOBS', 3))) as pool:
         for name, job in [(n, pool.submit(one, n)) for n in names]:
             try:
@@ -320,17 +672,18 @@ def main():
                     print('     ', who, 'gives', got, 'and not', want)
             divs = ', '.join(dict.fromkeys(f'`0x{b.divs[e]:06X}`' for e in sorted(b.divs)))
             says = ['reads it' if g else 'WRONG' for g in good]
-            rows.append(f'| [{name}](../programs/{name}/README.md) | {RUNS[name][1]} | {divs} | '
-                        f'{RUNS[name][2]} times | {message} | {b.us() / 1e3:.0f} ms | '
-                        f'{max(seconds, 1):.0f} s | {says[0]} | {says[1]} |')
+            rows[name] = (f'| [{name}](../programs/{name}/README.md) | {RUNS[name][1]} | {divs} | '
+                          f'{RUNS[name][2]} times | {message} | {b.us() / 1e3:.0f} ms | '
+                          f'{max(seconds, 1):.0f} s | {says[0]} | {says[1]} |')
     if '--page' in sys.argv:
-        text = open(PAGE).read()
+        text = open(PAGE, encoding='utf-8').read()
         head, rest = text.split('<!-- table -->\n')[0], text.split('<!-- end -->')[1]
-        with open(PAGE, 'w') as f:
+        rows = dict(re.findall(r'^(?=\| \[(\w+)\])(.*)$', text, re.M)) | rows
+        with open(PAGE, 'w', encoding='utf-8', newline='\n') as f:
             f.write(head + '<!-- table -->\n' + '\n'.join(
                 ['| Protocol | Rate | `DIV` | Its chip test is faster by | Message | '
-                 'Simulated time | Computer time | sigrok | Receiver on the chip |',
-                 '|' + '---|' * 9] + rows) + '\n<!-- end -->' + rest)
+                 'Simulated time | Computer time | sigrok | The chip itself |',
+                 '|' + '---|' * 9] + [rows[n] for n in RUNS if n in rows]) + '\n<!-- end -->' + rest)
     return failed
 
 

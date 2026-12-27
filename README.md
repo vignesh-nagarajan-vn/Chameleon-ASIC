@@ -170,7 +170,7 @@ sda_stable: assert property (start || stop |-> bits <= 1)
 | Check | Result |
 |---|---|
 | [Testbench](testbench/README.md) | 2,000 random rounds without an error, and each of 18 planted faults is noticed |
-| [Recordings](docs/recordings.md) | 416 recordings of real devices, played into the pins. Six programs failed and are fixed |
+| [Recordings](docs/recordings.md) | In 383 of 416, the chip hears all that sigrok hears. Six programs are fixed |
 | Engine&nbsp;against&nbsp;its&nbsp;spec | Proved for every instruction word, except in two corners that no program reaches |
 | Engine&nbsp;against&nbsp;the&nbsp;model | 122.9 million random clocks, every output compared, no mismatch |
 | Chip&nbsp;tests&nbsp;at&nbsp;the&nbsp;pins | 456 of 456 on every push, 817 of 817 in the last full check |
