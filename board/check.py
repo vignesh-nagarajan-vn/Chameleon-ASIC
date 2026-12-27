@@ -38,6 +38,7 @@ def pad(n):
 
 
 NO_PROJECT = "AttributeError: What is 'tt_um_vignesh_nagarajan_vn_chameleon'?"
+STRIP = [0x002828, 0x141e00, 0x280000, 0x000028]          # the end of examples/strip.py: green, red, blue
 BROKEN = {  # what is broken: the rows that have to fail
     'uio3=0': pad(3),
     'uio3=1': pad(3),
@@ -98,14 +99,21 @@ def install(flash):
     return 'step 1: four files copied, the board finds the chip'
 
 
-def step(flash, broken=None, loop=False):
-    options = ['--flash', flash] + (['--stuck', broken] if broken else [])
+def example(name):
+    """A script of board/examples/, in place of the self-test call as well."""
+    head, _, _ = block(2).rsplit('\n', 2)
+    with open(os.path.join(HERE, 'examples', name + '.py'), encoding='utf-8') as f:
+        return head + '\n' + f.read()
+
+
+def step(flash, broken=None, code=None, header=()):
+    options = ['--flash', flash] + (['--stuck', broken] if broken else []) + list(header)
     with tempfile.TemporaryDirectory() as folder:
         report = os.path.join(folder, 'report.json')
         port = Port(*options, '--report', report)
         try:
             port.wait('>>> $', 300)
-            text = port.enter(uart_code() if loop else block(2), 600)
+            text = port.enter(code or block(2), 600)
         finally:
             port.close()
         with open(report, encoding='utf-8') as f:
@@ -130,8 +138,11 @@ def main():
         start = time.time()
         say(True, install(flash) + ' (%.0f s)' % (time.time() - start))
         broken = ['uio3=0'] if a.quick else list(BROKEN)
-        runs = [pool.submit(step, flash), pool.submit(step, flash, None, True)]
+        runs = [pool.submit(step, flash), pool.submit(step, flash, None, uart_code())]
         runs += [pool.submit(step, flash, b) for b in broken]
+        devices = [pool.submit(step, flash, None, example('thermometer'), ['--header', 'thermometer', '--celsius=-7.25']),
+                   pool.submit(step, flash, None, example('thermometer')),
+                   pool.submit(step, flash, None, example('strip'), ['--header', 'strip'])]
         text, times = runs[0].result()
         rows = table(text)
         print(text)
@@ -141,6 +152,15 @@ def main():
         text, times = runs[1].result()
         print(text)
         say(table(text) == {'UART engine': True, 'UART lane': True} and text.rstrip().endswith('True'), 'step 4: uart_loop')
+        text, times = devices[0].result()
+        say(text.count('-7.25 degrees') == 2 and times['header']['reads'] == 2 and not times['contention'],
+            'header: the chip reads -7.25 degrees from a thermometer on I2C')
+        text, _ = devices[1].result()
+        say('degrees' not in text, 'header: without the thermometer there is no reading')
+        text, times = devices[2].result()
+        found = times['header']
+        say(found['lights'] == STRIP and found['frames'] > 100 and not found['odd'],
+            'header: %d frames for four WS2812B, %d pulses outside the data sheet' % (found['frames'], found['odd']))
         for name, run in zip(broken, runs[2:]):
             text, _ = run.result()
             failed = {row for row, ok in table(text).items() if not ok}

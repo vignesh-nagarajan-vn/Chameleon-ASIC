@@ -1,6 +1,7 @@
 // The board runs here, so that the page stays quick. See board/board.mjs.
 import * as rp2040js from './rp2040js.mjs';
 import {createChip} from './chip.mjs';
+import {DEVICES} from './header.mjs';
 import {Board, uiOf, uoOf, uioOf} from './board.mjs';
 
 const fetched = Promise.all([
@@ -12,7 +13,7 @@ const fetched = Promise.all([
 ]);
 const EDGES = 1 << 18;                                  // the last changes of the pins that are kept
 const times = new Float64Array(EDGES), levels = new Int32Array(EDGES);
-let count = 0, board, chip, broken = null, pending = '', busy = false, epoch = 0;
+let device = null, count = 0, board, chip, broken = null, pending = '', busy = false, epoch = 0;
 const decoder = new TextDecoder();
 
 async function start() {
@@ -55,7 +56,7 @@ function report(now) {
   }
   postMessage({state: {
     now: board.now, levels: board.levels, selected: board.selected, speed,
-    clock: board.period ? 1e9 / board.period : 0, clocks: board.projectClocks, skipped: chip.skipped, epoch}});
+    lights: device?.lights, clock: board.period ? 1e9 / board.period : 0, clocks: board.projectClocks, skipped: chip.skipped, epoch}});
 }
 
 // The level of every pin in each column of the picture: a bit in low[k] if it was 0 at some
@@ -94,6 +95,8 @@ onmessage = async ({data}) => {
     else if (data.type !== undefined) board.type(data.type);
     else if (data.busy !== undefined) { busy = data.busy; anchor(); }
     else if (data.last !== undefined) postMessage({byte: lastByte(data.last)});
+    else if (data.attach !== undefined) board.attach(device = data.attach ? new DEVICES[data.attach]() : null);
+    else if (data.celsius !== undefined) { if (device) device.celsius = data.celsius; }
     else if (data.look) postMessage({picture: picture(data.look)});
     else if (data.stick) {
       if (broken) board?.stick(broken[0], null);

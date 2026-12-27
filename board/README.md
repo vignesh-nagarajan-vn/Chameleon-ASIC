@@ -45,11 +45,21 @@ That last point was missing in `bringup/README.md` and is now in its table of fa
 
 The run also shows how slow the driver is: **about 5 ms for a bit of SPI**, because every write to a port goes through MicroPython code of the board's software. Reading one word takes 0.38 s. Filling the whole program memory would take about three minutes.
 
+## Two devices on the header
+
+[header.mjs](header.mjs) has a TMP102 thermometer and four WS2812B lights. They see the levels of the pins and nothing else. Two scripts in [examples/](examples/) drive them from MicroPython, with programs that the chip already had:
+
+- [thermometer.py](examples/thermometer.py) reads the thermometer over I2C with `i2c_transfer`. It is set to -7.25 degrees and MicroPython prints `-7.25 degrees`. Without the thermometer the script ends without a reading.
+- [strip.py](examples/strip.py) puts `ws2812_framebuffer` and four colors into the chip's memory. The chip then repeats them by itself. MicroPython writes one word and one light changes its color. The model measures each pulse and finds none outside the times in the data sheet.
+
+The program words in both scripts are generated. `tools/tests/test_board_examples.py` compares them with the assembler's output.
+
 ## How it can fail
 
 | Check | What it compares | Planted fault |
 |---|---|---|
 | [check.py](check.py) | The printed table with the expected one | Eleven broken pins and wires |
+| [check.py](check.py), the header | The printed temperature with the one that was set, and the colors of the lights | No thermometer on the pins |
 | [test_burst.mjs](test_burst.mjs) | rp2040js with and without the faster path: registers, flags and cycles after every burst, then all of the memory. 2 s of the board, 155 million instructions | One bit in one register |
 | [test_chip.mjs](test_chip.mjs) | The chip with and without its shortcut: every register after every stretch, with random pins and bit rates | A bit rate that is 1/256 of a clock off |
 | [rom.mjs](rom.mjs) | The float routines gave the same bits as the real ROM for 571 calls. Done once by hand, not in CI | |

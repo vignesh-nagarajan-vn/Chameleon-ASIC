@@ -71,6 +71,9 @@ function show() {
 }
 
 // ---------------------------------------------------------------- running
+const TITLES = {selftest: 'Self-test', uart: 'UART', thermometer: 'Thermometer', strip: 'LEDs'};
+const SHOWN = {selftest: ['ui7', 'ui6', 'ui5', 'uo7'], uart: ['uio0', 'uo7'], thermometer: ['uio0', 'uio1', 'uo7'], strip: ['uio0', 'uo7']};
+const JOBS = Object.keys(TITLES);
 let worker = null, atPrompt = false, job = null, waiting = null;
 function turnOn() {
   if (worker) return;
@@ -91,7 +94,7 @@ function turnOn() {
 }
 function failed(why) {
   $('state').textContent = 'The board could not start: ' + why;
-  for (const id of ['selftest', 'uart', 'stop']) $(id).disabled = true;
+  for (const id of [...JOBS, 'stop']) $(id).disabled = true;
 }
 function busy(on) { worker.postMessage({busy: on}); }
 
@@ -110,7 +113,7 @@ function heard(text) {
 }
 function idle() {
   busy(false);
-  for (const id of ['selftest', 'uart']) $(id).disabled = false;
+  for (const id of JOBS) $(id).disabled = false;
   for (const e of $('prompt').elements) e.disabled = false;
   if (waiting) { const next = waiting; waiting = null; run(next); return; }
   $('state').textContent = job ? `${job.title}: done in ${((now - job.began) / 1e9).toFixed(0)} s of the board` : 'Ready';
@@ -118,13 +121,16 @@ function idle() {
   job = null;
 }
 let now = 0;
-const TITLES = {selftest: 'Self-test', uart: 'UART'};
 async function run(name) {
   turnOn();
-  $('selftest').disabled = $('uart').disabled = true;
+  for (const id of JOBS) $(id).disabled = true;
   if (!atPrompt) { waiting = name; return; }
   const code = (await steps)[name];
-  if (name === 'uart') { chosen = ['uio0', 'uo7']; mark(); } else { chosen = ['ui7', 'ui6', 'ui5', 'uo7']; mark(); }
+  chosen = SHOWN[name]; mark();
+  const devices = ['thermometer', 'strip'];
+  for (const device of devices) $('on-' + device).hidden = name !== device;
+  worker.postMessage({attach: devices.includes(name) ? name : ''});
+  if (name === 'thermometer') warm();
   if (held) hold(false);
   span = 2e8;
   job = {name, title: TITLES[name], began: now, from: terminal.lines.length};
@@ -133,8 +139,13 @@ async function run(name) {
   busy(true);
   worker.postMessage({type: '\x05' + code.replaceAll('\n', '\r') + '\x04'});
 }
-$('selftest').addEventListener('click', () => run('selftest'));
-$('uart').addEventListener('click', () => run('uart'));
+for (const id of JOBS) $(id).addEventListener('click', () => run(id));
+function warm() {
+  const celsius = +$('celsius').value;
+  $('degrees').textContent = celsius.toFixed(1) + ' °C';
+  worker?.postMessage({celsius});
+}
+$('celsius').addEventListener('input', warm);
 $('stop').addEventListener('click', () => { waiting = null; worker.postMessage({type: '\x03'}); });
 const past = [];
 let back = 0;
@@ -164,6 +175,12 @@ function state(s) {
   for (const p of PINS) p.button.classList.toggle('high', !!(s.levels >> p.gpio & 1));
   const digit = uoOf(s.levels);
   [...$('digit').children].forEach((e, k) => e.classList.toggle('on', !!(digit >> k & 1)));
+  if (s.lights) {
+    const colors = s.lights.map(v => [v >> 8 & 255, v >> 16, v & 255]);       // GRB on the wire
+    // The colors are dim so that a strip on USB is not too bright. On a screen they are not.
+    colors.forEach(([r, g, b], k) => { $('lights').children[k].style.background = r + g + b ? `rgb(${[r, g, b].map(x => Math.min(255, x * 6)).join()})` : ''; });
+    $('lights').setAttribute('aria-label', 'Four lights, red green blue: ' + colors.map(c => c.join(' ')).join(', '));
+  }
   $('heart').textContent = (s.now / 1e9).toFixed(1) + ' s';
   $('clock').textContent = s.clock ? (s.clock / 1e6).toFixed(1) + ' MHz' : 'no clock';
   $('chipstate').textContent = s.selected ? (s.clocks / 1e6).toFixed(0) + ' M clocks' : 'not selected';

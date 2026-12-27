@@ -31,6 +31,14 @@
 .b-pin.high i{background:var(--hit);border-color:var(--hit)}
 .b-pin.broken{text-decoration:line-through;border-color:var(--hit)}
 .b-pin[aria-pressed=true]{border-color:var(--ink);box-shadow:inset 0 -3px var(--ink)}
+.b-device{display:flex;flex-wrap:wrap;align-items:center;gap:10px 16px;margin-top:20px;border:1px solid var(--ink);background:#fff;padding:12px 16px;font-size:15px}
+.b-device[hidden]{display:none}
+.b-device>span:not(.b-lights){font:13px var(--mono);color:var(--muted)}
+.b-device label{margin:0 0 0 auto;font-size:15px}
+.b-device input{width:200px;padding:0;accent-color:var(--ink)}
+.b-device output{font:600 15px var(--mono);min-width:78px;text-align:right}
+.b-lights{margin-left:auto;display:flex;gap:12px}
+.b-lights i{width:26px;height:26px;border:1.5px solid var(--ink);border-radius:5px;background:#fff}
 .b-break{display:flex;flex-wrap:wrap;align-items:center;gap:8px 14px;margin-top:18px}
 .b-break label{margin:0;font-size:15px}
 .b-break select{width:auto;min-width:230px}
@@ -57,5 +65,5 @@
   .wrap{padding:0 16px}.b-top{padding:28px 0 22px}.b-top p{font-size:17px}
   .b-usb{display:none}.b-parts{gap:10px}.b-part{padding:10px}.b-part b{font-size:15px}.b-part span{font-size:12px}.b-digit svg{height:62px}
   .b-actions button{flex:1 1 100%}.b-facts dl{grid-template-columns:1fr;gap:4px}.b-facts dd{margin-bottom:12px}
-  #console{height:300px;font-size:13px}.b-break select{width:100%}
+  #console{height:300px;font-size:13px}.b-device label{margin-left:0}.b-device input{flex:1;min-width:120px}.b-lights{margin-left:0}.b-break select{width:100%}
 }

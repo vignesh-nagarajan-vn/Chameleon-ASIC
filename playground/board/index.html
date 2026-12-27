@@ -19,6 +19,8 @@
 <div class="b-actions">
   <button id="selftest" class="b-go" type="button">Run the self-test</button>
   <button id="uart" type="button">Send Hello over a UART</button>
+  <button id="thermometer" type="button">Read a thermometer over I2C</button>
+  <button id="strip" type="button">Light four LEDs</button>
   <button id="stop" type="button" disabled>Stop</button>
   <span id="state" role="status">Off. The first press loads <!-- size -->.</span>
 </div>
@@ -33,6 +35,9 @@
       <div class="b-part b-digit" aria-hidden="true"><svg viewBox="0 0 64 96" id="digit"></svg><span>uo_out</span></div>
     </div>
     <div class="b-headers" id="headers"></div>
+    <div class="b-device" id="on-thermometer" hidden><b>TMP102 thermometer</b><span>uio[0] SCL, uio[1] SDA</span>
+      <label for="celsius">It measures</label><input id="celsius" type="range" min="-40" max="125" step="0.5" value="21.5"><output id="degrees" for="celsius">21.5 &deg;C</output></div>
+    <div class="b-device" id="on-strip" hidden><b>Four WS2812B</b><span>uio[0] data</span><span class="b-lights" id="lights" role="img" aria-label="Four lights, all off"><i></i><i></i><i></i><i></i></span></div>
   </div>
   <div class="b-break">
     <label for="broken">Break the board</label>
@@ -57,10 +62,10 @@
 <section class="b-facts">
   <h2>What is real here</h2>
   <dl>
-    <dt>Real</dt><dd>MicroPython with Tiny Tapeout's board software v2.0.4, the file that people flash on their boards. The self-test, the driver and the UART example of <a href="https://github.com/vignesh-nagarajan-vn/Chameleon-ASIC/tree/main/bringup">bringup/</a>. The buttons type the commands of that page as they stand there. mpremote copied the files to the board when this page was built.</dd>
+    <dt>Real</dt><dd>MicroPython with Tiny Tapeout's board software v2.0.4, the file that people flash on their boards. The self-test, the driver and the UART example of <a href="https://github.com/vignesh-nagarajan-vn/Chameleon-ASIC/tree/main/bringup">bringup/</a>. The first two buttons type the commands of that page as they stand there. The other two type <a href="https://github.com/vignesh-nagarajan-vn/Chameleon-ASIC/tree/main/board/examples">scripts of their own</a> that load programs of the library. mpremote copied the files to the board when this page was built.</dd>
     <dt>Emulated</dt><dd>The microcontroller, by <a href="https://github.com/wokwi/rp2040js">rp2040js</a>, cycle by cycle. Its boot ROM runs too, but its float and flash routines are JavaScript.</dd>
     <dt>Simulated</dt><dd>The chip, compiled to JavaScript from the Hardcaml source that also makes its Verilog. The clock is the one the script asks for, 10 MHz, not the 60 MHz that the chip is built for.</dd>
-    <dt>Drawn</dt><dd>The board. The pins, their numbers and the digit follow Tiny Tapeout's RP2040 board. The lamps are ours: the real board has none on these pins.</dd>
+    <dt>Drawn</dt><dd>The board. The pins, their numbers and the digit follow Tiny Tapeout's RP2040 board. The lamps are ours: the real board has none on these pins. So are the thermometer and the four LEDs on the header, which are models that see the wires and nothing else.</dd>
     <dt>Not shown</dt><dd>The chip has not been made, and this is not its board. A board for a new chip carries an RP2350, for which no emulator runs this software. Voltages, contact faults and the speed of a real chip do not show up here.</dd>
   </dl>
   <p><a href="https://github.com/vignesh-nagarajan-vn/Chameleon-ASIC/tree/main/board">How the board is built and checked</a>. Licences and sources of the software in it: <a href="licences.txt">licences.txt</a>.</p>

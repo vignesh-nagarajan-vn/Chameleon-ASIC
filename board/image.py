@@ -12,7 +12,7 @@ import sys
 import tempfile
 from pathlib import Path
 
-from check import HERE, ROOT, README, block, install, uart_code
+from check import HERE, ROOT, README, block, example, install, uart_code
 
 out = Path(sys.argv[1])
 out.mkdir(parents=True, exist_ok=True)
@@ -21,11 +21,12 @@ with tempfile.TemporaryDirectory() as folder:
     print(install(str(flash)))
     data = flash.read_bytes().rstrip(b'\xff')
 (out / 'flash.gz').write_bytes(gzip.compress(data, 9, mtime=0))
-(out / 'steps.json').write_text(json.dumps({'selftest': block(2), 'uart': uart_code()}))
+(out / 'steps.json').write_text(json.dumps({
+    'selftest': block(2), 'uart': uart_code(), 'thermometer': example('thermometer'), 'strip': example('strip')}))
 build = Path(HERE, 'build')
 for name in ('chip.mjs', 'rp2040js.mjs', 'rom.bin', 'licences.txt'):
     shutil.copy2(build / name, out / name)
-for name in ('board.mjs', 'burst.mjs', 'rom.mjs'):
+for name in ('board.mjs', 'burst.mjs', 'header.mjs', 'rom.mjs'):
     shutil.copy2(Path(HERE, name), out / name)
 page = Path(ROOT, 'playground', 'board')
 for name in ('index.html', 'board.css', 'board.js', 'terminal.mjs', 'worker.js'):

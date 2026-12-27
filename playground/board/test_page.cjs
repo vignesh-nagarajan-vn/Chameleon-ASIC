@@ -1,7 +1,7 @@
 // The board's page in a browser: node playground/board/test_page.cjs URL
-// Needs playwright. A visitor sends Hello, types at the prompt with the keyboard, breaks
-// a pin and sends Hello again. Wide and narrow, without errors on the page.
-const {chromium} = require('playwright');
+// Needs playwright, or playwright-core and a browser in CHROME. A visitor sends Hello, types at the prompt with the keyboard, breaks
+// a pin and sends Hello again. Another reads the thermometer and lights the LEDs. Wide and narrow, without errors on the page.
+const {chromium} = require(process.env.CHROME ? 'playwright-core' : 'playwright');
 const url = process.argv[2] || 'http://127.0.0.1:8783/board/';
 
 async function visit(browser, width, broken) {
@@ -36,9 +36,29 @@ async function visit(browser, width, broken) {
   console.log(`${width} pixels${broken ? ', ' + broken : ''}: ${errors.join('; ') || 'ok'}`);
   return errors.length;
 }
+async function devices(browser) {
+  const page = await browser.newPage({viewport: {width: 390, height: 900}});
+  const errors = [];
+  page.on('pageerror', e => errors.push(e.message));
+  const done = (text) => page.waitForFunction(t => document.querySelector('#state').textContent.includes(t), text, {timeout: 400000});
+  await page.goto(url);
+  await page.click('#thermometer');
+  await page.waitForSelector('#celsius', {state: 'visible', timeout: 400000});
+  await page.focus('#celsius');               // before the script reads
+  await page.keyboard.press('End');
+  await done('Thermometer: done');
+  if (!(await page.textContent('#console')).includes('125.00 degrees')) errors.push('the thermometer does not say 125.00');
+  await page.click('#strip');
+  await done('LEDs: done');
+  const lights = await page.getAttribute('#lights', 'aria-label');
+  if (!lights.endsWith('40 0 40, 30 20 0, 0 40 0, 0 0 40')) errors.push(lights);
+  await page.close();
+  console.log(`the devices on the header: ${errors.join('; ') || 'ok'}`);
+  return errors.length;
+}
 (async () => {
-  const browser = await chromium.launch();
-  const bad = await Promise.all([visit(browser, 1280, ''), visit(browser, 390, 'uio0=0')]);
+  const browser = await chromium.launch(process.env.CHROME ? {executablePath: process.env.CHROME} : {});
+  const bad = await Promise.all([visit(browser, 1280, ''), visit(browser, 390, 'uio0=0'), devices(browser)]);
   await browser.close();
   process.exit(bad.some(Boolean) ? 1 : 0);
 })();

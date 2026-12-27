@@ -74,6 +74,7 @@ export class Board {
     this.position = 0;
     this.outside = {mask: 0, value: 0};      // what the header drives: GPIO bits
     this.contention = 0;                     // pads driven both ways at once
+    this.device = null;
     this.stuckMask = this.stuckValue = this.projectMask = this.projectValue = 0;
     this.levels = 0;
     this.out = 0;                            // the chip's outputs
@@ -220,6 +221,10 @@ export class Board {
     this.levels = levels;
     for (let k = 0; k <= 28; k++) if (changed >> k & 1) mcu.gpio[k].setInputValue(!!(levels >> k & 1));
     this.moved?.(when, levels, this);
+    if (this.device) {                           // something on the header may pull a wire low
+      const {mask, value} = this.device, low = this.device.watch(levels, when);
+      if (mask && (value & ~low) !== outside.value) { this.outside = {mask, value: value & ~low}; this.settle(when); }
+    }
     if (changed & toUi(255) && chip && !this.selected) this.settle(when);        // the ROM's answer
   }
 
@@ -243,6 +248,8 @@ export class Board {
 
   // Something on the header drives these GPIO bits.
   drive(mask, value) { this.sync(); this.outside = {mask, value}; this.settle(); }
+  // A device of header.mjs on the header, or null for nothing.
+  attach(device) { this.device = device; this.drive(device?.mask || 0, device?.value || 0); }
 
   // ---------------------------------------------------------------- running
   // Runs for a time in ns. Returns the time reached.

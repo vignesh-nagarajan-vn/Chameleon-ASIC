@@ -61,12 +61,14 @@ jobs:
           node board/test_chip.mjs page/board 4 & c=$!
           node board/test_chip.mjs page/board 1 --fault & d=$!
           for p in $a $b $c $d; do wait $p; done
+      # The runner's own Chrome. Playwright's installer hangs under this Node.
       - name: The page in a browser
+        timeout-minutes: 15
         run: |
-          mkdir browser && (cd browser && npm init -y > /dev/null && npm install --silent playwright@1.57.0 && npx playwright install --with-deps chromium)
+          mkdir browser && (cd browser && npm init -y > /dev/null && PLAYWRIGHT_SKIP_BROWSER_DOWNLOAD=1 npm install --silent playwright-core@1.57.0)
           python3 -m http.server 8783 --bind 127.0.0.1 --directory page > /dev/null 2>&1 &
           sleep 1
-          NODE_PATH=$PWD/browser/node_modules node playground/board/test_page.cjs http://127.0.0.1:8783/board/
+          CHROME=$(command -v google-chrome) NODE_PATH=$PWD/browser/node_modules node playground/board/test_page.cjs http://127.0.0.1:8783/board/
       - uses: actions/upload-artifact@v7
         with:
           name: board-page

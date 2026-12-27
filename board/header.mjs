@@ -1,0 +1,100 @@
+// Two things to put on the header of the virtual board. Each looks at the levels of the
+// wires and at nothing else. watch() gets the levels after every change, as a word of GPIO
+// bits, with the time in ns. It returns the wires that the device pulls low.
+import {GPIO} from './board.mjs';
+
+const wire = n => 1 << GPIO.uio[n];
+
+// A thermometer on I2C, with its two pull-up resistors: SCL on uio0, SDA on uio1. The
+// address, the register and the format are those of a TMP102 (TI, SBOS397). Reading
+// register 0 is all it can do.
+export class Thermometer {
+  static ADDRESS = 0x48;
+  constructor() {
+    this.mask = this.value = wire(0) | wire(1);          // released, both wires are high
+    this.celsius = 21.5;
+    this.scl = this.sda = 1;
+    this.low = 0;
+    this.reads = 0;                                      // complete readings
+    this.release();
+  }
+  release() { this.bits = 0; this.count = 0; this.state = 'idle'; this.low = 0; }
+
+  watch(levels) {
+    const scl = +!!(levels & wire(0)), sda = +!!(levels & wire(1)), was = this.scl, before = this.sda;
+    this.scl = scl; this.sda = sda;
+    if (scl && was && sda !== before) {                  // START or STOP
+      this.release();
+      if (!sda) this.state = 'address';
+    } else if (scl && !was) {
+      this.count++;
+      if (this.count <= 8) this.bits = this.bits << 1 | sda;
+      else this.acknowledged = !sda;
+    } else if (!scl && was && this.state !== 'idle') this.clockFell();
+    return this.low;
+  }
+
+  clockFell() {
+    const sending = this.state === 'send';
+    if (this.count === 8) {                              // the ninth bit is next
+      this.low = 0;
+      if (this.state === 'address') {
+        if (this.bits >> 1 & 0x7f ^ Thermometer.ADDRESS) { this.release(); return; }
+        this.next = this.bits & 1 ? 'send' : 'pointer';
+        this.low = wire(1);
+      } else if (!sending) this.low = wire(1);
+      return;
+    }
+    if (this.count === 9) {                              // a byte is over
+      this.count = 0;
+      this.low = 0;
+      if (this.state === 'address') {
+        this.state = this.next;
+        const sixteenths = Math.max(-2048, Math.min(2047, Math.round(this.celsius * 16)));
+        this.answer = [sixteenths >> 4 & 255, sixteenths << 4 & 255];
+        this.at = 0;
+      } else if (sending) {
+        if (!this.acknowledged) { this.reads += this.at === 1; this.state = 'idle'; return; }
+        this.at++;
+      }
+      this.bits = 0;
+    }
+    if (this.state === 'send') this.low = (this.answer[this.at] ?? 255) >> 7 - this.count & 1 ? 0 : wire(1);
+  }
+}
+
+// Four WS2812B in a row on uio0. A pulse is a 1 if it is longer than 0.6 us. The lights
+// change after 50 us of low, as the data sheet says (Worldsemi, WS2812B).
+export class Strip {
+  static COUNT = 4;
+  constructor() {
+    this.mask = this.value = 0;
+    this.lights = Array(Strip.COUNT).fill(0);            // GRB
+    this.frames = 0;                                     // whole frames of 96 bits
+    this.odd = 0;                                        // pulses or pauses outside the data sheet
+    this.bits = [];
+    this.level = 0; this.since = -Infinity;
+  }
+  watch(levels, when) {
+    const level = +!!(levels & wire(0));
+    if (level === this.level) return 0;
+    const length = when - this.since;
+    if (level) { if (length >= 50e3) this.latch(); }
+    else {
+      const one = length > 600;
+      if (Math.abs(length - (one ? 800 : 400)) > 150 + 1) this.odd++;
+      this.bits.push(+one);
+    }
+    this.level = level; this.since = when;
+    return 0;
+  }
+  latch() {
+    if (this.bits.length === 24 * Strip.COUNT) {
+      this.lights = this.lights.map((_, n) => parseInt(this.bits.slice(24 * n, 24 * n + 24).join(''), 2));
+      this.frames++;
+    }
+    this.bits = [];
+  }
+}
+
+export const DEVICES = {thermometer: Thermometer, strip: Strip};
