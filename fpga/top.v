@@ -26,7 +26,8 @@ module chameleon_ulx3s (
   reg rst_n = 0;
   always @(posedge clk) rst_n <= (&count) & btn[0];
 
-  wire [7:0] uio_out, uio_oe;
+  wire [7:0] uio_out;
+  (* keep *) wire [7:0] uio_oe;             // sim/board.v looks at it in the mapped netlist
   tt_um_vignesh_nagarajan_vn_chameleon chip (
       .ui_in(ui), .uo_out(uo), .uio_in(uio), .uio_out(uio_out), .uio_oe(uio_oe),
       .ena(1'b1), .clk(clk), .rst_n(rst_n));
