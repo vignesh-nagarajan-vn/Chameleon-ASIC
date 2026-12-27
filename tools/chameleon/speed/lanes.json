@@ -1,0 +1,120 @@
+{
+ "can_tx": {
+  "free": {
+   "ldiv": 2,
+   "late": null
+  },
+  "spi": {
+   "ldiv": 19,
+   "late": [
+    [
+     22,
+     "out lane, 19"
+    ],
+    [
+     26,
+     "out lane, 8"
+    ],
+    93
+   ]
+  },
+  "test": {
+   "ldiv": 19,
+   "late": [
+    [
+     22,
+     "out lane, 19"
+    ],
+    [
+     26,
+     "out lane, 8"
+    ],
+    93
+   ]
+  }
+ },
+ "usb_ls_tx": {
+  "free": {
+   "ldiv": 2,
+   "late": null
+  },
+  "spi": {
+   "ldiv": 24,
+   "late": [
+    [
+     16,
+     "out lane, 16"
+    ],
+    [
+     21,
+     "out lane, 8"
+    ],
+    95
+   ]
+  },
+  "test": {
+   "ldiv": 24,
+   "late": [
+    [
+     16,
+     "out lane, 16"
+    ],
+    [
+     21,
+     "out lane, 8"
+    ],
+    95
+   ]
+  }
+ },
+ "usb_ls_packets": {
+  "free": {
+   "ldiv": 2,
+   "late": null
+  },
+  "spi": {
+   "ldiv": 24,
+   "late": [
+    [
+     22,
+     "out lane, 16"
+    ],
+    [
+     36,
+     "out lane, 8"
+    ],
+    95
+   ]
+  },
+  "test": {
+   "ldiv": 24,
+   "late": [
+    [
+     22,
+     "out lane, 16"
+    ],
+    [
+     36,
+     "out lane, 8"
+    ],
+    95
+   ]
+  }
+ },
+ "eth10_tx": {
+  "free": {
+   "ldiv": 3,
+   "late": [
+    [
+     38,
+     "out lane, 3"
+    ],
+    [
+     42,
+     "out lane, 16"
+    ],
+    4
+   ]
+  }
+ }
+}

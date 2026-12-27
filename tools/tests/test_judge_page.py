@@ -17,3 +17,8 @@ def test_every_protocol_and_pair_is_there_once():
             rows = json.load(f)['rows']
         assert [r['index'] for r in rows] == list(range(1, count + 1))
         assert name == 'area' or all(r['result'] in ('pass', 'refused') for r in rows)
+
+
+def test_the_second_number_follows_from_its_rows():
+    """number.py also checks that the randomness is the hash of the beacon's signature."""
+    subprocess.run([sys.executable, os.path.join(JUDGE, 'second-number', 'number.py'), '--check'], check=True)

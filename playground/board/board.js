@@ -71,9 +71,10 @@ function show() {
 }
 
 // ---------------------------------------------------------------- running
-const TITLES = {selftest: 'Self-test', uart: 'UART', thermometer: 'Thermometer', strip: 'LEDs'};
-const SHOWN = {selftest: ['ui7', 'ui6', 'ui5', 'uo7'], uart: ['uio0', 'uo7'], thermometer: ['uio0', 'uio1', 'uo7'], strip: ['uio0', 'uo7']};
-const JOBS = Object.keys(TITLES);
+const TITLES = {protocol: 'Protocol', selftest: 'Self-test', uart: 'UART', thermometer: 'Thermometer', strip: 'LEDs'};
+const SHOWN = {protocol: ['uio0', 'uo7'], selftest: ['ui7', 'ui6', 'ui5', 'uo7'], uart: ['uio0', 'uo7'], thermometer: ['uio0', 'uio1', 'uo7'], strip: ['uio0', 'uo7']};
+const JOBS = ['selftest', 'uart', 'thermometer', 'strip', 'load'];           // the buttons
+let spoken = null;                                       // what the chip speaks: about in a file of p/
 let worker = null, atPrompt = false, job = null, waiting = null;
 function turnOn() {
   if (worker) return;
@@ -105,7 +106,7 @@ function heard(text) {
   const before = atPrompt;
   atPrompt = last === '>>> ';
   if (job) {
-    const rows = terminal.lines.slice(job.from).map(t => /^\S.*? +(PASS|FAIL)\b/.exec(t)?.[1]).filter(Boolean);
+    const rows = terminal.lines.slice(job.from).filter(t => !t.startsWith('===')).map(t => /^\S.*? +(PASS|FAIL)\b/.exec(t)?.[1]).filter(Boolean);
     const bad = rows.filter(r => r === 'FAIL').length;
     $('score').textContent = rows.length ? `${rows.length - bad} PASS, ${bad} FAIL` : '';
   }
@@ -125,11 +126,13 @@ async function run(name) {
   turnOn();
   for (const id of JOBS) $(id).disabled = true;
   if (!atPrompt) { waiting = name; return; }
-  const code = (await steps)[name];
+  const code = name === 'protocol' ? (await steps).start + spoken.code : (await steps)[name];
   chosen = SHOWN[name]; mark();
   const devices = ['thermometer', 'strip'];
+  $('on-reader').hidden = name !== 'protocol';
+  heardFrames([]);
   for (const device of devices) $('on-' + device).hidden = name !== device;
-  worker.postMessage({attach: devices.includes(name) ? name : ''});
+  worker.postMessage(name === 'protocol' ? {reader: spoken.name} : {attach: devices.includes(name) ? name : ''});
   if (name === 'thermometer') warm();
   if (held) hold(false);
   span = 2e8;
@@ -139,7 +142,39 @@ async function run(name) {
   busy(true);
   worker.postMessage({type: '\x05' + code.replaceAll('\n', '\r') + '\x04'});
 }
-for (const id of JOBS) $(id).addEventListener('click', () => run(id));
+for (const id of JOBS) if (id !== 'load') $(id).addEventListener('click', () => run(id));
+
+// ---------------------------------------------------------------- a protocol, and a circuit that reads it
+const pick = () => { $('number').hidden = $('number').disabled = $('protocol').value !== ''; };
+$('protocol').addEventListener('change', pick);
+pick();
+$('speak').addEventListener('submit', async event => {
+  event.preventDefault();
+  const name = $('protocol').value || String(+$('number').value);
+  let about;
+  try { ({about} = await import(`./p/${name}.mjs`)); }
+  catch { $('state').textContent = `Protocol ${name} could not be loaded`; return; }
+  if (about.refused) {
+    $('state').textContent = `${about.title}: the compiler refuses it, ${about.refused}. A circuit of its own could speak it. The chip cannot.`;
+    return;
+  }
+  spoken = about;
+  $('reader-title').textContent = 'A circuit that reads only: ' + about.title;
+  $('sheet').textContent = about.sheet;
+  run('protocol');
+});
+let shownFrames = '';
+function heardFrames(frames) {
+  const text = JSON.stringify(frames);
+  if (text === shownFrames) return;
+  shownFrames = text;
+  $('reads').replaceChildren(...(frames.length ? frames : [null]).map(f => {
+    const line = document.createElement('li');
+    line.className = !f ? '' : f.ok ? 'pass' : 'fail';
+    line.textContent = !f ? 'It has read nothing yet' : f.ok ? 'It reads ' + f.values.join(' ') : 'A frame with a mistake in it';
+    return line;
+  }));
+}
 function warm() {
   const celsius = +$('celsius').value;
   $('degrees').textContent = celsius.toFixed(1) + ' °C';
@@ -181,6 +216,7 @@ function state(s) {
     colors.forEach(([r, g, b], k) => { $('lights').children[k].style.background = r + g + b ? `rgb(${[r, g, b].map(x => Math.min(255, x * 6)).join()})` : ''; });
     $('lights').setAttribute('aria-label', 'Four lights, red green blue: ' + colors.map(c => c.join(' ')).join(', '));
   }
+  if (s.frames && spoken) heardFrames(s.frames.slice(-3));
   $('heart').textContent = (s.now / 1e9).toFixed(1) + ' s';
   $('clock').textContent = s.clock ? (s.clock / 1e6).toFixed(1) + ' MHz' : 'no clock';
   $('chipstate').textContent = s.selected ? (s.clocks / 1e6).toFixed(0) + ' M clocks' : 'not selected';

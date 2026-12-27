@@ -47,6 +47,23 @@ It does not show more than the first number about real protocols: the space is t
 
 <!-- results: written by number.py -->
 
-Not yet.
+Randomness of round 35182212: `cc66552241c427014cad21f1141e62f463cace35b38bdc8fb55c72d89e2b1c41`. Commit `798deb3`, [run 52059267601](https://github.com/vignesh-nagarajan-vn/Chameleon-ASIC/actions/runs/52059267601).
+
+| | Pass | Fail | Refused |
+|---|---|---|---|
+| 1,000 protocols | **938** | 0 | 62 |
+| 500 pairs | **456** | 0 | 44 |
+
+Wrong details noticed: 938 of 938.
+
+Afterwards I compared with the first judge. It reads a frame of protocol 270, 281 differently.
 
 <!-- end of results -->
+
+**No protocol fails, in either direction.** The expectation of section 5 was about 930 and 470. More pairs are refused than I expected: 44, and 29 for the first number. All 44 are refused by the compiler as too fast for one chip.
+
+**The two differences are the open question of the first thousand again.** In the protocols 270 and 281 the last bits of that frame make the count for a stuffed bit full. Noise inverted just this last bit. The circuit refuses the frame, and the first judge does not look at the bit any more. The sheet does not say who is right. All values are read alike.
+
+**Counted apart, and not to be added:** the first number has 927 of 1,000 and this one 938 of 1,000.
+
+What it does not show: nothing about protocols of another form than the sheet can describe, and nothing about real chips. The chip is the simulated RTL.

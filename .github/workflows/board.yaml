@@ -1,7 +1,8 @@
 name: virtual board
 
 # board/: the real MicroPython on an emulated microcontroller, wired to the simulated chip,
-# follows bringup/README.md word for word. Then the same with broken pins.
+# follows bringup/README.md word for word. Then the same with broken pins. Then it loads
+# a program for every protocol of the page, and a circuit made for only that protocol reads it.
 on:
   workflow_dispatch:
   push:
@@ -12,6 +13,7 @@ on:
       - playground/board/**
       - playground/js_backend.ml
       - tools/chameleon/host.py
+      - judge/src/**
       - .github/workflows/board.yaml
 
 permissions:
@@ -51,11 +53,10 @@ jobs:
       - name: bringup/README.md, word for word, and broken boards
         run: |
           set -o pipefail
-          python3 board/check.py | tee result.txt
+          python3 board/check.py --keep flash.bin | tee result.txt
           grep -E '^(ok|WRONG)' result.txt >> "$GITHUB_STEP_SUMMARY"
       - name: The shortcuts against the long way
         run: |
-          gunzip -c page/board/flash.gz > flash.bin
           node board/test_burst.mjs flash.bin 2 & a=$!
           node board/test_burst.mjs flash.bin 2 --fault & b=$!
           node board/test_chip.mjs page/board 4 & c=$!
@@ -73,3 +74,50 @@ jobs:
         with:
           name: board-page
           path: page
+      - run: tar czf board-build.tgz -C board build && mv flash.bin board-flash.bin
+      - uses: actions/upload-artifact@v7
+        with:
+          name: board-build
+          path: |
+            board-build.tgz
+            board-flash.bin
+          retention-days: 3
+
+  protocols:
+    needs: board
+    if: github.ref_name != 'main'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 120
+    strategy:
+      fail-fast: false
+      matrix:
+        part: [1, 2, 3, 4, 5, 6, 7, 8, 9, 10]
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-node@v7
+        with:
+          node-version: 26
+      - uses: actions/download-artifact@v7
+        with:
+          name: board-build
+      - run: |
+          tar xzf board-build.tgz -C board
+          python3 board/check_protocols.py board-flash.bin --part ${{ matrix.part }}/10 --out part-${{ matrix.part }}.json
+      - uses: actions/upload-artifact@v7
+        if: always()
+        with:
+          name: part-${{ matrix.part }}
+          path: part-*.json
+
+  together:
+    needs: protocols
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/download-artifact@v7
+        with:
+          pattern: part-*
+          merge-multiple: true
+      - run: |
+          set -o pipefail
+          python3 board/check_protocols.py merge part-*.json | tee -a "$GITHUB_STEP_SUMMARY"

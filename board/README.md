@@ -54,12 +54,26 @@ The run also shows how slow the driver is: **about 5 ms for a bit of SPI**, beca
 
 The program words in both scripts are generated. `tools/tests/test_board_examples.py` compares them with the assembler's output.
 
+## Any of 1,010 protocols
+
+The [page](../playground/board/) has a menu: ten protocols that exist, or a number from 1 to 1,000 for one that a [random number invented](../docs/random-protocols/README.md). MicroPython loads the program that the compiler wrote. A circuit of [judge/](../judge/README.md), made by Hardcaml for only this protocol, listens to the wire and reads the values. So does the chip's own receiver.
+
+[protocols.py](protocols.py) makes a file for each: the script for the board, and the circuit as JavaScript. The compiled program is unchanged except for its two pins, which are both `uio[0]` here. 73 numbers have no program, because the compiler refuses them as too fast. The page says so.
+
+```sh
+python3 board/check.py --quick --keep flash.bin
+python3 board/check_protocols.py flash.bin ir_nec lin 9 12      # without names: all 1,010
+```
+
+The first 32 were tried on my computer: 26 invented ones, one of them refused, and six that exist. All 31 programs were read right by both. The [workflow](../.github/workflows/board.yaml) tries all of them.
+
 ## How it can fail
 
 | Check | What it compares | Planted fault |
 |---|---|---|
 | [check.py](check.py) | The printed table with the expected one | Eleven broken pins and wires |
 | [check.py](check.py), the header | The printed temperature with the one that was set, and the colors of the lights | No thermometer on the pins |
+| [check_protocols.py](check_protocols.py) | What the script sent with what the circuit and the chip's receiver read | The pin held at 0 V, once for every 12 protocols |
 | [test_burst.mjs](test_burst.mjs) | rp2040js with and without the faster path: registers, flags and cycles after every burst, then all of the memory. 2 s of the board, 155 million instructions | One bit in one register |
 | [test_chip.mjs](test_chip.mjs) | The chip with and without its shortcut: every register after every stretch, with random pins and bit rates | A bit rate that is 1/256 of a clock off |
 | [rom.mjs](rom.mjs) | The float routines gave the same bits as the real ROM for 571 calls. Done once by hand, not in CI | |

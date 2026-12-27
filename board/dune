@@ -1,3 +1,0 @@
-(executable
- (name to_js)
- (libraries chameleon_hw hardcaml))

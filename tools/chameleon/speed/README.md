@@ -138,12 +138,78 @@ The first small run of this trial had two false "fine", both `mdio_sta`. The sec
 
 A changed instruction mostly sends wrong data with right timing. The tool says nothing about data. `python3 -m chameleon.speed.mutants` prints the list.
 
+## Programs that follow a clock from outside
+
+A target does not make the clock. Its limit is how fast the other side may go. The other side is free to be slow at any place, so there is no single timing to try. [targets.py](targets.py) tries them all: it runs the program on the golden engine together with [every timing that a bus allows](buses.py), each part at least as long as asked, and any of it longer. Each way that both can go is followed once, 14,000 to 130,000 states for each row. The time is made shorter until a bit is wrong. A longest way through the code gives the lines.
+
+<!-- targets: written by targets.py -->
+
+| Program | Low and high at least | So the clock may be | Low alone | High alone | One clock less, and it | Too long between |
+|---|---|---|---|---|---|---|
+| `spi_target`, one byte in a selection, receives | 200 ns (12 clocks) | 2.50 MHz | 67 ns | 200 ns | gives the host 0x3 and not 0x1 | 9: `wait 0 pin 3` and 18: `wait 0 pattern` |
+| `spi_target`, one byte in a selection, sends | 283 ns (17 clocks) | 1.76 MHz | 283 ns | 67 ns | does not have bit 6 on the wire | 21: `wait 0 pin 0` and 18: `wait 0 pattern` |
+| `spi_target`, two bytes in a selection, receives | 333 ns (20 clocks) | 1.50 MHz | 67 ns | 200 ns | gives the host 0xc0 and not 0x40 | 21: `wait 0 pin 0` and 18: `wait 0 pattern` |
+| `spi_target`, two bytes in a selection, sends | 550 ns (33 clocks) | 0.91 MHz | 550 ns | 67 ns | does not have bit 7 on the wire | 21: `wait 0 pin 0` and 18: `wait 0 pattern` |
+| `i2c_target`, written to | 467 ns (28 clocks) | 1.07 MHz | 467 ns | 133 ns | has pin 1 at 1 | 24: `wait 0 pin 0` and 35: `wait 1 pin 0` |
+| `i2c_target`, read from | 600 ns (36 clocks) | 0.83 MHz | 600 ns | 133 ns | has pin 1 at 1 | 24: `wait 0 pin 0` and 78: `mov isr, null` |
+| `i2s_target`, receives | 233 ns (14 clocks) | 2.14 MHz | 67 ns | 200 ns | gives the host 0xc0 and not 0x40 | 41: `wait 1 pin 0` and 17: `wait 0 pin 0` |
+| `i2s_target`, sends | 283 ns (17 clocks) | 1.76 MHz | 217 ns | 200 ns | does not have bit 31 on the wire | 39: `wait 0 pin 0` and 41: `wait 1 pin 0` |
+| `tdm_target`, receives | 233 ns (14 clocks) | 2.14 MHz | 67 ns | 200 ns | gives the host 0x0 and not 0x80000000 | 43: `wait 0 pin 0` and 46: `wait 1 pin 0` |
+| `tdm_target`, sends | 317 ns (19 clocks) | 1.58 MHz | 217 ns | 200 ns | does not have bit 31 on the wire | 24: `wait 0 pin 0` and 26: `wait 1 pin 0` |
+| `microwire_eeprom`, READ | 400 ns (24 clocks) | 1.25 MHz | 67 ns | 133 ns | has pin 2 at 0 | 35: `wait 0 pattern` and 45: `wait 0 pin 0` |
+
+<!-- end of targets -->
+
+"Alone" means that the other half is 100 clocks long. The wires are ideal: a pull-up, a cable or the 100 ns that Fast-mode I2C wants before SCL rises come on top.
+
+**The same limit on the chip.** Two of these programs have a sweep in [rates.md](../../../docs/rates.md): 16 clocks for `spi_target` and 35 for `i2c_target`. I had seen both numbers before. The tool says 17 and 36. An engine looks at the wires every 4 clocks, so it matters where in these 4 a run starts, and the published sweep starts every run at the same place. [chip_limits.py](chip_limits.py) runs the same two chip tests from all four:
+
+| Program | At the limit of the tool | One clock less |
+|---|---|---|
+| `spi_target` | 17 clocks: passes from 4 of 4 places | 16 clocks: 3 of 4 |
+| `i2c_target`, read from | 36 clocks: 4 of 4 | 35 clocks: 3 of 4 |
+
+So **both published rates are one clock too good**, and safe ones are 1.76 MHz and 833 kHz. The README of `i2s_target` measured data up to 217 ns after the falling clock. The tool finds the same 217 ns.
+
+**Planted delays.** `targets.py --trial 12` puts one or two `nop` at a random line, 132 programs. 31 get slower, and the tool says the other 101 do not. At each limit, random timings on the whole golden model find no fault, in 129 of 129. One clock below, the timing that the tool names goes wrong in 132 of 132. Three programs do not work at any speed asked for.
+
+**What this does not show.** The bus gives the program one kind of transfer for each row, and data with a single 1 or a single 0 in it. The host takes and brings words at once. Chip select, START and STOP keep the times written in `buses.py`.
+
+## Programs that send with a lane
+
+A lane takes bits from a queue of 32 and has a clock of its own. The program must bring the next bits before the queue is empty. [lanes.py](lanes.py) runs whole frames on the golden model at every speed, from every place in the lane's clock, and compares each with the same frame sent slowly.
+
+<!-- lanes: written by lanes.py -->
+
+| Program | Host never late | Too long between, one `LDIV` lower | Words by SPI, any frame | Words by SPI, the frame of the chip test |
+|---|---|---|---|---|
+| `can_tx` | 2 | nothing: 2 is the smallest | 19 | 19 |
+| `usb_ls_tx` | 2 | nothing: 2 is the smallest | 24 | 24 |
+| `usb_ls_packets` | 2 | nothing: 2 is the smallest | 24 | 24 |
+| `eth10_tx` | 3 | 38: `out lane, 3` and 42: `out lane, 16`, 4 ticks | needs no words | needs no words |
+
+<!-- end of lanes -->
+
+**The programs are never the limit for CAN and USB, the host is.** With words that are always there, both keep up with the fastest lane there is, 30 Mbit/s. In the chip tests the words come over SPI at 5 MHz, one every 384 clocks, and the first word holds only 16 to 19 bits for the line. That sets 19 and 24.
+
+| Program | Predicted | [rates.md](../../../docs/rates.md) |
+|---|---|---|
+| `can_tx` | 19 | 19 |
+| `usb_ls_packets` | 24 | 24 |
+| `eth10_tx` | 3 | 3 |
+| `usb_ls_tx` | 24 | 23 |
+
+I had seen the measured numbers. At 23 the frame of `usb_ls_tx` is whole from 11 of 23 places, and the chip test starts at one of them. At 22 it is whole from none.
+
+`eth10_tx` reads its frame from the chip's memory, and there the program is the limit. It meets the 10 Mbit/s of the standard at `LDIV` 3 and nothing faster: four instructions at the start of a frame are one too many.
+
 ## Which programs are not covered
 
 | Programs | Why |
 |---|---|
-| Receivers and targets | Their limit is how late they may look at a line. [formal/timing](../../../formal/timing/) proves some of these |
-| Everything with a lane: CAN, USB, 10BASE-T, LIN | The lane has its own clock. This reading follows engines only |
+| Receivers without a clock line: UART, USB, 10BASE-T | Their limit is a sender with a wrong clock. [formal/timing](../../../formal/timing/) proves it for some |
+| CAN with arbitration, LIN | The two programs of a CAN node are written for one ratio of engine and lane clock. LIN is far slower than any limit here |
+| `tlc5620_dac`, `mdio_phy` | Targets that need the glitch filter of the pins, which `targets.py` does not have |
 | NEC, RC-5, SIRC | I found no document that gives a tolerance |
 | I2S | Its rules are ratios of the clock period |
 | The rest | No time yet |
@@ -163,5 +229,8 @@ cd tools
 python3 -m chameleon.speed --check            # the table is what the tool says today
 python3 -m chameleon.speed.compare            # prediction and measurement
 python3 -m chameleon.speed.trial --count 10   # planted delays, about 14 minutes on 4 cores
-python3 -m pytest tests/test_speed.py
+python3 -m chameleon.speed.targets --check    # targets, 40 seconds on 4 cores
+python3 -m chameleon.speed.targets --trial 12 # planted delays in targets, 3 minutes
+python3 -m chameleon.speed.lanes --check      # lanes, 15 seconds
+python3 -m pytest tests/test_speed.py tests/test_speed_targets.py
 ```

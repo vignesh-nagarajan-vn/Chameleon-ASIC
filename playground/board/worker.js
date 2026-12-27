@@ -1,7 +1,7 @@
 // The board runs here, so that the page stays quick. See board/board.mjs.
 import * as rp2040js from './rp2040js.mjs';
 import {createChip} from './chip.mjs';
-import {DEVICES} from './header.mjs';
+import {DEVICES, Reader} from './header.mjs';
 import {Board, uiOf, uoOf, uioOf} from './board.mjs';
 
 const fetched = Promise.all([
@@ -56,7 +56,7 @@ function report(now) {
   }
   postMessage({state: {
     now: board.now, levels: board.levels, selected: board.selected, speed,
-    lights: device?.lights, clock: board.period ? 1e9 / board.period : 0, clocks: board.projectClocks, skipped: chip.skipped, epoch}});
+    lights: device?.lights, frames: device?.frames, clock: board.period ? 1e9 / board.period : 0, clocks: board.projectClocks, skipped: chip.skipped, epoch}});
 }
 
 // The level of every pin in each column of the picture: a bit in low[k] if it was 0 at some
@@ -96,6 +96,7 @@ onmessage = async ({data}) => {
     else if (data.busy !== undefined) { busy = data.busy; anchor(); }
     else if (data.last !== undefined) postMessage({byte: lastByte(data.last)});
     else if (data.attach !== undefined) board.attach(device = data.attach ? new DEVICES[data.attach]() : null);
+    else if (data.reader !== undefined) board.attach(device = new Reader(await import(`./p/${data.reader}.mjs`)));
     else if (data.celsius !== undefined) { if (device) device.celsius = data.celsius; }
     else if (data.look) postMessage({picture: picture(data.look)});
     else if (data.stick) {

@@ -1,4 +1,4 @@
-// Two things to put on the header of the virtual board. Each looks at the levels of the
+// Things to put on the header of the virtual board. Each looks at the levels of the
 // wires and at nothing else. watch() gets the levels after every change, as a word of GPIO
 // bits, with the time in ns. It returns the wires that the device pulls low.
 import {GPIO} from './board.mjs';
@@ -95,6 +95,41 @@ export class Strip {
     }
     this.bits = [];
   }
+}
+
+// A circuit of judge/ that knows one protocol and nothing else, listening to uio0. Its clock
+// has 16 periods for each chip of the protocol, and has nothing to do with the chip's clock.
+// protocol is a file that protocols.py made.
+export class Reader {
+  constructor({about, reader}) {
+    this.mask = this.value = 0;
+    this.period = 1e9 / 16 / about.rate;
+    this.next = null;
+    this.level = 0;
+    this.frames = [];                                    // {values, ok, errors}
+    this.values = [];
+    this.run = reader((o, errors) => {
+      if (o >> 16 & 1) this.values.push(o & 0xFFFF);
+      if (!(o >> 17 & 1)) return;
+      this.frames.push({values: this.values, ok: !!(o >> 18 & 1), errors});
+      this.values = [];
+    });
+  }
+  watch(levels, when) {
+    this.next ??= when;
+    const count = Math.max(0, Math.ceil((when - this.next) / this.period));
+    this.run(count, this.level);
+    this.next += count * this.period;
+    this.level = +!!(levels & wire(0));
+    return 0;
+  }
+}
+
+// Many circuits on the same wire
+export class Readers {
+  constructor(files) { this.mask = this.value = 0; this.all = files.map(f => new Reader(f)); }
+  watch(levels, when) { for (const r of this.all) r.watch(levels, when); return 0; }
+  get readers() { return this.all.map(r => r.frames); }
 }
 
 export const DEVICES = {thermometer: Thermometer, strip: Strip};

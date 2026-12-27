@@ -1,6 +1,6 @@
 // The board's page in a browser: node playground/board/test_page.cjs URL
 // Needs playwright, or playwright-core and a browser in CHROME. A visitor sends Hello, types at the prompt with the keyboard, breaks
-// a pin and sends Hello again. Another reads the thermometer and lights the LEDs. Wide and narrow, without errors on the page.
+// a pin and sends Hello again. Another reads the thermometer and lights the LEDs. A third loads protocols. Wide and narrow, without errors on the page.
 const {chromium} = require(process.env.CHROME ? 'playwright-core' : 'playwright');
 const url = process.argv[2] || 'http://127.0.0.1:8783/board/';
 
@@ -56,9 +56,39 @@ async function devices(browser) {
   console.log(`the devices on the header: ${errors.join('; ') || 'ok'}`);
   return errors.length;
 }
+// Two protocols that MicroPython loads, one that the compiler refuses, and one with a broken pin.
+async function protocols(browser) {
+  const page = await browser.newPage({viewport: {width: 390, height: 900}});
+  const errors = [];
+  page.on('pageerror', e => errors.push(e.message));
+  const says = text => page.waitForFunction(t => document.querySelector('#state').textContent.includes(t), text, {timeout: 400000});
+  const load = async (known, number) => {
+    await page.selectOption('#protocol', known);
+    if (number) await page.fill('#number', String(number));
+    await page.click('#load');
+  };
+  const read = () => page.$$eval('#reads .pass', rows => rows.length);
+  await page.goto(url);
+  await load('', 7);
+  await says('refuses it');
+  await load('', 9);
+  await says('Protocol: done');
+  if (await read() !== 3) errors.push('protocol 9: the circuit reads ' + await page.textContent('#reads'));
+  if (await page.textContent('#score') !== '3 PASS, 0 FAIL') errors.push('protocol 9: ' + await page.textContent('#score'));
+  if (!(await page.textContent('#sheet')).includes('whitened')) errors.push('no data sheet');
+  await page.selectOption('#broken', 'uio0=0');
+  await load('lin');
+  await page.waitForFunction(() => !document.querySelector('#state').textContent.includes('done'));
+  await says('Protocol: done');
+  if (await read() !== 0) errors.push('LIN on a broken pin: the circuit reads ' + await page.textContent('#reads'));
+  if (await page.textContent('#score') !== '0 PASS, 3 FAIL') errors.push('LIN on a broken pin: ' + await page.textContent('#score'));
+  await page.close();
+  console.log(`protocols: ${errors.join('; ') || 'ok'}`);
+  return errors.length;
+}
 (async () => {
   const browser = await chromium.launch(process.env.CHROME ? {executablePath: process.env.CHROME} : {});
-  const bad = await Promise.all([visit(browser, 1280, ''), visit(browser, 390, 'uio0=0'), devices(browser)]);
+  const bad = await Promise.all([visit(browser, 1280, ''), visit(browser, 390, 'uio0=0'), devices(browser), protocols(browser)]);
   await browser.close();
   process.exit(bad.some(Boolean) ? 1 : 0);
 })();

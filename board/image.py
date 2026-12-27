@@ -3,7 +3,8 @@
 
 The flash of the board as it is after step 1 of bringup/README.md, with the files that the
 real mpremote copied (flash.gz), the commands of steps 2 and 4 as the page types them
-(steps.json), the emulator, the chip and the licences. Needs board/build.sh and
+(steps.json), the emulator, the chip, a script and a reader for every protocol (p/), and the
+licences. Needs board/build.sh and
 board/fetch.sh first, node, and mpremote."""
 import gzip
 import json
@@ -12,6 +13,7 @@ import sys
 import tempfile
 from pathlib import Path
 
+import protocols
 from check import HERE, ROOT, README, block, example, install, uart_code
 
 out = Path(sys.argv[1])
@@ -22,7 +24,9 @@ with tempfile.TemporaryDirectory() as folder:
     data = flash.read_bytes().rstrip(b'\xff')
 (out / 'flash.gz').write_bytes(gzip.compress(data, 9, mtime=0))
 (out / 'steps.json').write_text(json.dumps({
-    'selftest': block(2), 'uart': uart_code(), 'thermometer': example('thermometer'), 'strip': example('strip')}))
+    'selftest': block(2), 'uart': uart_code(), 'thermometer': example('thermometer'), 'strip': example('strip'),
+    'start': block(2).rsplit('\n', 2)[0] + '\n'}))
+protocols.main(str(out / 'p'))
 build = Path(HERE, 'build')
 for name in ('chip.mjs', 'rp2040js.mjs', 'rom.bin', 'licences.txt'):
     shutil.copy2(build / name, out / name)

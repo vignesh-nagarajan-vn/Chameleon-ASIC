@@ -22,6 +22,20 @@
   <button id="thermometer" type="button">Read a thermometer over I2C</button>
   <button id="strip" type="button">Light four LEDs</button>
   <button id="stop" type="button" disabled>Stop</button>
+  <form id="speak">
+    <label for="protocol">or speak</label>
+    <select id="protocol">
+      <optgroup label="Protocols that exist">
+        <option value="ir_nec">NEC infrared</option><option value="ir_sirc">Sony SIRC infrared</option><option value="ir_rc5">RC-5 infrared</option>
+        <option value="dali">DALI lighting</option><option value="dsi">DSI lighting</option><option value="lin">LIN, cars</option>
+        <option value="dmx512">DMX512, stage lights</option><option value="sbus_futaba">S.Bus, model aircraft</option>
+        <option value="cec">HDMI CEC</option><option value="qi">Qi wireless charging</option>
+      </optgroup>
+      <optgroup label="Invented by a random number"><option value="" selected>Protocol number</option></optgroup>
+    </select>
+    <input id="number" type="number" min="1" max="1000" value="9" required aria-label="Number of the invented protocol, 1 to 1000">
+    <button id="load" type="submit">Load it</button>
+  </form>
   <span id="state" role="status">Off. The first press loads <!-- size -->.</span>
 </div>
 </section>
@@ -37,6 +51,9 @@
     <div class="b-headers" id="headers"></div>
     <div class="b-device" id="on-thermometer" hidden><b>TMP102 thermometer</b><span>uio[0] SCL, uio[1] SDA</span>
       <label for="celsius">It measures</label><input id="celsius" type="range" min="-40" max="125" step="0.5" value="21.5"><output id="degrees" for="celsius">21.5 &deg;C</output></div>
+    <div class="b-device" id="on-reader" hidden><b id="reader-title">A circuit for one protocol</b><span>uio[0], it only listens</span>
+      <ol id="reads" role="status"></ol>
+      <details><summary>The data sheet</summary><pre id="sheet"></pre></details></div>
     <div class="b-device" id="on-strip" hidden><b>Four WS2812B</b><span>uio[0] data</span><span class="b-lights" id="lights" role="img" aria-label="Four lights, all off"><i></i><i></i><i></i><i></i></span></div>
   </div>
   <div class="b-break">
@@ -62,10 +79,10 @@
 <section class="b-facts">
   <h2>What is real here</h2>
   <dl>
-    <dt>Real</dt><dd>MicroPython with Tiny Tapeout's board software v2.0.4, the file that people flash on their boards. The self-test, the driver and the UART example of <a href="https://github.com/vignesh-nagarajan-vn/Chameleon-ASIC/tree/main/bringup">bringup/</a>. The first two buttons type the commands of that page as they stand there. The other two type <a href="https://github.com/vignesh-nagarajan-vn/Chameleon-ASIC/tree/main/board/examples">scripts of their own</a> that load programs of the library. mpremote copied the files to the board when this page was built.</dd>
+    <dt>Real</dt><dd>MicroPython with Tiny Tapeout's board software v2.0.4, the file that people flash on their boards. The self-test, the driver and the UART example of <a href="https://github.com/vignesh-nagarajan-vn/Chameleon-ASIC/tree/main/bringup">bringup/</a>. The first two buttons type the commands of that page as they stand there. The others type <a href="https://github.com/vignesh-nagarajan-vn/Chameleon-ASIC/tree/main/board/examples">scripts of their own</a> that load programs of the library, or programs that a compiler wrote from a data sheet. mpremote copied the files to the board when this page was built.</dd>
     <dt>Emulated</dt><dd>The microcontroller, by <a href="https://github.com/wokwi/rp2040js">rp2040js</a>, cycle by cycle. Its boot ROM runs too, but its float and flash routines are JavaScript.</dd>
-    <dt>Simulated</dt><dd>The chip, compiled to JavaScript from the Hardcaml source that also makes its Verilog. The clock is the one the script asks for, 10 MHz, not the 60 MHz that the chip is built for.</dd>
-    <dt>Drawn</dt><dd>The board. The pins, their numbers and the digit follow Tiny Tapeout's RP2040 board. The lamps are ours: the real board has none on these pins. So are the thermometer and the four LEDs on the header, which are models that see the wires and nothing else.</dd>
+    <dt>Simulated</dt><dd>The chip, compiled to JavaScript from the Hardcaml source that also makes its Verilog. The clock is the one the script asks for: 10 MHz, or 60 MHz for the protocols you can load.</dd>
+    <dt>Drawn</dt><dd>The board. The pins, their numbers and the digit follow Tiny Tapeout's RP2040 board. The lamps are ours: the real board has none on these pins. So are the thermometer and the four LEDs on the header, which are models that see the wires and nothing else. The circuit that listens to a protocol is not drawn by hand: Hardcaml made it from the data sheet, <a href="https://github.com/vignesh-nagarajan-vn/Chameleon-ASIC/tree/main/judge">one for each</a>.</dd>
     <dt>Not shown</dt><dd>The chip has not been made, and this is not its board. A board for a new chip carries an RP2350, for which no emulator runs this software. Voltages, contact faults and the speed of a real chip do not show up here.</dd>
   </dl>
   <p><a href="https://github.com/vignesh-nagarajan-vn/Chameleon-ASIC/tree/main/board">How the board is built and checked</a>. Licences and sources of the software in it: <a href="licences.txt">licences.txt</a>.</p>
