@@ -177,8 +177,9 @@ let create ?(reading = Reading.first) (sheet : Sheet.t) (i : _ I.t) : _ O.t =
       let bit = if reading.parity_whitened then lsb symbol else lsb plain in
       let use = if reading.parity_covers_wrap then ~:(place.is_parity) else place.is_data in
       let q =
-        reg_fb spec ~enable:valid ~width:1 ~f:(fun q ->
-          mux2 place.last gnd (mux2 use (q ^: bit) q))
+        (* [start]: a frame that was given up can leave a unit half read *)
+        reg_fb spec ~enable:(start |: valid) ~width:1 ~f:(fun q ->
+          mux2 (start |: place.last) gnd (mux2 use (q ^: bit) q))
       in
       let odd = [%equal: Sheet.Parity.t] parity Odd in
       valid &: place.is_parity &: (lsb symbol ^: q ^: of_bool odd)

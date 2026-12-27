@@ -205,3 +205,27 @@ let%expect_test "a slow and a fast clock, moved edges" =
     usb    clock +10%, edges 0.0 chips: 44 of 50
     |}]
 ;;
+
+(* A receiver that gives a frame up in the middle of a unit has to forget the parity of
+   that unit. It did not at first: the comparison with the first judge showed it
+   (README.md, "Where the judges differed"). *)
+let%expect_test "a good frame right behind one that was given up" =
+  let sheet =
+    { Example.uart with
+      name = "parity"
+    ; code = Example.small.code
+    ; wrap = Some { before = ""; after = ""; parity = Some Even }
+    }
+  in
+  let good = Definition.chips sheet ~users:[] ~payload:[ 0x41; 0x07 ] in
+  let gap = Bench.idle sheet sheet.gap in
+  (* The second bit of the payload is no symbol. The first, a 1, is already counted. *)
+  let broken =
+    String.mapi good ~f:(fun i c -> if i = String.length sheet.head + 3 then good.[i - 1] else c)
+  in
+  print_s [%sexp (Bench.receive (rng ()) sheet (gap ^ broken ^ gap ^ good ^ gap) : Bench.Frame.t list)];
+  [%expect {|
+    (((values ()) (ok false) (errors (symbol)))
+     ((values (65 7)) (ok true) (errors ())))
+    |}]
+;;

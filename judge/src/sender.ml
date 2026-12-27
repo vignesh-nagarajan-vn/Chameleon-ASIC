@@ -12,6 +12,7 @@ module I = struct
     ; start : 'a (* when [ready]: send a frame *)
     ; units : 'a [@bits 6] (* units of payload; not used if the sheet fixes them *)
     ; word : 'a [@bits 16] (* the host value or unit of payload number [index] *)
+    ; flip : 'a (* for tests: send the last bit of this symbol of payload wrong *)
     }
   [@@deriving sexp_of, hardcaml]
 end
@@ -21,6 +22,7 @@ module O = struct
     { line : 'a
     ; ready : 'a
     ; index : 'a [@bits 6]
+    ; payload : 'a (* a symbol of payload is taken in this clock *)
     }
   [@@deriving sexp_of, hardcaml]
 end
@@ -124,6 +126,9 @@ let create ?(reading = Reading.first) (sheet : Sheet.t) (i : _ I.t) : _ O.t =
             (mux2 begin_ (of_int ~width:w.width w.seed) next);
       data ^: mux2 in_payload out (zero k)
   in
+  (* After the check and the parity, which stay those of the right data *)
+  let payload_now = data_valid &: in_payload in
+  let damaged = on_wire ^: uresize (i.flip &: in_payload) k in
   let () =
     match
       Array.find_map l.fields ~f:(fun f ->
@@ -172,8 +177,8 @@ let create ?(reading = Reading.first) (sheet : Sheet.t) (i : _ I.t) : _ O.t =
   in
   let bit_of_unit =
     if Option.is_none sheet.wrap
-    then on_wire
-    else mux2 place.is_data on_wire (mux2 place.is_parity parity_bit place.fixed_bit)
+    then damaged
+    else mux2 place.is_data damaged (mux2 place.is_parity parity_bit place.fixed_bit)
   in
   symbol <== mux2 stuffing.due (repeat ~:(stuffing.last_bit) k) bit_of_unit;
   let fields_done =
@@ -226,12 +231,13 @@ let create ?(reading = Reading.first) (sheet : Sheet.t) (i : _ I.t) : _ O.t =
   chips <== reg spec (mux2 taken (shifted (select entry (longest - 1) 0)) (shifted chips));
   let body_chip = mux2 taken (bit entry (longest - 1)) (msb chips) in
   body_ends <== (take &: exhausted);
-  (* The gap *)
+  (* The gap. From [start] to the first chip it is two clocks more *)
+  let rest_chips = sheet.gap - 2 in
   let resting =
-    reg_fb spec ~enable:vdd ~width:(num_bits_to_represent sheet.gap) ~f:(fun q ->
-      mux2 (in_head |: in_body |: begin_) (zero (width q)) (mux2 (q ==:. sheet.gap) q (q +:. 1)))
+    reg_fb spec ~enable:vdd ~width:(num_bits_to_represent rest_chips) ~f:(fun q ->
+      mux2 (in_head |: in_body |: begin_) (zero (width q)) (mux2 (q ==:. rest_chips) q (q +:. 1)))
   in
-  let ready = resting ==:. sheet.gap in
+  let ready = resting ==:. rest_chips in
   begin_ <== (i.start &: ready);
   let idle = of_int ~width:1 sheet.idle in
   let line =
@@ -239,5 +245,5 @@ let create ?(reading = Reading.first) (sheet : Sheet.t) (i : _ I.t) : _ O.t =
       (Reg_spec.override spec ~clear_to:idle)
       (mux2 in_head head_chip (mux2 (in_body &: ~:body_ends) body_chip idle))
   in
-  { line; ready; index }
+  { line; ready; index; payload = payload_now }
 ;;

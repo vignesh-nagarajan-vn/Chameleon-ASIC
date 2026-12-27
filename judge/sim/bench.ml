@@ -61,6 +61,7 @@ let send ?reading (sheet : Sheet.t) ~users ~payload =
   step ();
   let ready = ref false in
   while not !ready do
+    (* the last of these clocks shows the line one clock before the end of the gap *)
     step ();
     Buffer.add_char chips (if Bits.to_bool !(o.line) then '1' else '0');
     ready := Bits.to_bool !(o.ready)
@@ -126,8 +127,7 @@ let check_frame ?reading ?receive_with ?(jitter = 0.) ?(drift = 0.) rng (sheet :
     match String.chop_prefix sent ~prefix:chips with
     | None -> false
     | Some rest ->
-      String.length rest >= sheet.gap
-      && String.length rest <= sheet.gap + 2
+      String.length rest = sheet.gap - 1
       && String.for_all rest ~f:(Char.equal (Sheet.idle_char sheet))
   in
   let frames =
