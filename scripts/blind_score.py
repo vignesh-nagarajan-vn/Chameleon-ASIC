@@ -120,6 +120,15 @@ def fetch(branch='main'):
                     for mod, tests in cases(z.read(file)).items():
                         if mod in wanted:
                             out[level].setdefault(mod, dict(evidence.head(run), tests=tests))
+    # A run on another branch is not found again later. Its saved result stays
+    # while it is for the present files and the one found now is for older ones.
+    for level, saved in load(CI).items():
+        for mod, was in saved.items():
+            inputs = [f'test/{mod}.py', 'programs/' + mod[5:-5]] + SHARED
+            now = out[level].get(mod)
+            if mod in wanted and same_since(was['sha'], inputs) and not (
+                    now and same_since(now['sha'], inputs)):
+                out[level][mod] = was
     with open(CI, 'w', newline='\n') as f:
         json.dump(out, f, indent=1, sort_keys=True)
         f.write('\n')

@@ -8,7 +8,7 @@ The gray blocks are the answers, as plain text, because the form shows no Markdo
 
 The project is still changing, so the version is left open. `{TAG}` stands for the tag to judge and `{RUN}` for the number of its `gds` run. Both get their values at the very end:
 
-1. **Refresh the numbers and the text.** From [evidence.md](evidence.md): 37 of 37, 927 of 1,000, 16 of 19, 55 of 56, 122.9 million, 817, 30 and 24 formal, 527 of 527, 207 of 207, 57, 75, 508 of 508. From the [wire-to-code demo](../demos/wire-to-code/README.md#random-programs): 3,358 of 3,364. From section 7 of the [write-up](writeup.md): slack, maximum clock and open warnings. Check that the answers still describe the project.
+1. **Refresh the numbers and the text.** From [evidence.md](evidence.md): 37 of 37, 927 of 1,000, 16 of 19, 55 of 56, 122.9 million, 817, 30 and 24 formal, 527 of 527, 416 recordings, 207 of 207, 57, 77, 508 of 508. From the [wire-to-code demo](../demos/wire-to-code/README.md#random-programs): 3,358 of 3,364. From section 7 of the [write-up](writeup.md): slack, maximum clock and open warnings. Check that the answers still describe the project.
 2. **Tag the final commit.** The form asks for one commit, and for the GitHub Actions run of that same version. A tag whose name starts with `harden-` starts the `gds` workflow on exactly that commit. Any such name works.
 3. **Wait for the run**, about 4 hours. The jobs `gds`, `precheck` and `gl_test` must be green.
 4. **Make a filled copy** and paste from it. Do not commit it: a new commit would come after the tag.
@@ -127,7 +127,7 @@ The form adds: Describe any unusual techniques and point us to instructions for 
 ```text
 RTL and an independent Python model agree on every output for 122.9 million random clocks. 817 tests drive the chip's pins, and sigrok decodes most of them. 30 unbounded proofs and 24 bounded checks pass. The routed netlist is proved equivalent to the RTL and passes 207 of 207 chip tests.
 
-Unusual: a script broke every operator outside the engine core, one at a time. A proof catches 527 of 527. The I2C and serial breakpoints are proved to lose no byte on clean wires.
+Unusual: a script broke every operator outside the engine core, one at a time. A proof catches 527 of 527. I played 416 public recordings of real devices into the pins. Six programs failed that had passed every test. They are fixed.
 
 Rerun: scripts/check.sh, setup in https://github.com/vignesh-nagarajan-vn/Chameleon-ASIC/blob/{TAG}/README.md#run-it
 Details: https://github.com/vignesh-nagarajan-vn/Chameleon-ASIC/blob/{TAG}/docs/verification.md
@@ -138,7 +138,7 @@ Details: https://github.com/vignesh-nagarajan-vn/Chameleon-ASIC/blob/{TAG}/docs/
 The form adds: For example, formal verification, testbenches, hardware testing, etc.
 
 ```text
-AI agents wrote the RTL, tools and tests. I made the design decisions. No agent was trusted to check itself. One wrote the reference model without reading the RTL, and 57 disagreements became written rulings. Later sessions checked the finished firmware and found 75 faults in programs that had passed: 73 are fixed, 2 documented.
+AI agents wrote the RTL, tools and tests. I made the design decisions. No agent was trusted to check itself. One wrote the reference model without reading the RTL, and 57 disagreements became written rulings. Later sessions checked the finished firmware and found 77 faults in programs that had passed: 75 are fixed, 2 documented.
 
 No hardware testing: as a first-year student I could not pay for a lab bench. Software I did not write took its place. Linux, GDB, OpenOCD and sigrok judge the pins. Remaining risk: similar models can misread a sentence the same way.
 

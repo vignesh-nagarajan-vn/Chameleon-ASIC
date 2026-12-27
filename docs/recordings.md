@@ -19,7 +19,7 @@ A tester who writes both sides of a bus from one standard gets two sides that fi
 | [dmx512](../programs/dmx512/README.md) | stage lighting desks of five makers | 17 | 2.1 s | 32,031 | 23,525 |
 | [dali](../programs/dali/README.md) | a Rako lighting controller with its ballasts | 1 | 0.4 s | 9 | 9 |
 | [dsi](../programs/dsi/README.md) | a Rako dimmer | 1 | 1.0 s | 39 | 39 |
-| [em4100](../programs/em4100/README.md) | cards and key fobs. The file name has the number | 16 | 6.4 s | 170 | 169 |
+| [em4100](../programs/em4100/README.md) | cards and key fobs. The file name has the number | 16 | 6.4 s | 170 | 170 |
 | [wiegand](../programs/wiegand/README.md) | a card reader | 1 | 0.3 s | 2 | 2 |
 | [miller](../programs/miller/README.md) | an MFRC522 card reader | 1 | 0.0 s | 2 | 2 |
 | [dcf77](../programs/dcf77/README.md) | the time signal of Germany, off the air | 6 | 50 min | 34 | 15 |
@@ -42,9 +42,9 @@ A tester who writes both sides of a bus from one standard gets two sides that fi
 | [mdio](../programs/mdio/README.md) | the station that asks a LAN8720A network transceiver. The chip answers in its place | 3 | 0.0 s | 67 | 67 |
 | [spi_target](../programs/spi_target/README.md) | two microcontrollers, one with a display driver and one with a synthesizer. The chip answers in place of the device | 2 | 0.0 s | 82 | 82 |
 | [i2s](../programs/i2s/README.md) | an audio stream | 1 | 0.2 s | 3,198 | 3,198 |
-| **31 programs** | | **416** | **52 min** | **53,211** | **44,117** |
+| **31 programs** | | **416** | **52 min** | **53,211** | **44,118** |
 
-**In 363 of 416 recordings the two lists are the same, message for message.**
+**In 383 of 416 recordings the chip hears every message that sigrok hears.** In 357 of them the two lists are the same, and in the others the chip hears more.
 <!-- end -->
 
 In the table, "the same" counts messages that agree in content and order. A message is whatever the protocol has: a byte, a frame, a key press, a measurement.
@@ -77,6 +77,24 @@ All six are fixed in the program. The chip did not change. Each has a new test t
 
 The first one comes from a rule of the hardware. A lane ignores an edge that is more than a quarter of a period away from the expected place, unless the line was quiet before. That protects it from spikes. After a long first bit every later edge is far away, so it never recovers. The program now sets the quiet time to two half bits, and the first bit without an edge in its middle puts the lane right.
 
+## With Edges That Are a Little Off
+
+A receiver can read a recording and still be close to missing it. So [bent.py](../test/recordings/bent.py) moves the edges of 30 recordings of 20 programs, and counts how many of the original messages the chip and sigrok still find:
+
+<!-- bent -->
+| Change | Messages | Read by the chip | Read by sigrok | Programs that lose one |
+|---|---|---|---|---|
+| The sender is 2% fast | 1151 | 1151 | 1144 |  |
+| The sender is 2% slow | 1151 | 1151 | 1151 |  |
+| Every rising edge comes late by 0.15 of the shortest pulse | 1151 | 1151 | 1147 |  |
+| Every falling edge comes late by 0.15 | 1151 | 1151 | 1141 |  |
+| Every edge moves by up to 0.1, at random | 1151 | 1148 | 1140 | usb_power_delivery |
+| The first edge after a pause comes late by 0.2 | 1151 | 1151 | 1151 |  |
+| The first edge after a pause comes early by 0.2 | 1151 | 1151 | 1151 |  |
+<!-- end of bent -->
+
+The first run found two receivers with less margin than they should have. Both are fixed, and the table is from after that (FV-82, FV-83). [ir_nec](../programs/ir_nec/README.md) looked at each pulse later than its own comments say. [em4100](../programs/em4100/README.md) looked at 62% of a bit instead of 75%, and a real card reader makes levels that last almost that long.
+
 ## Where the Lists Differ
 
 | Program | What is missing or different | Why |
@@ -90,6 +108,7 @@ The first one comes from a rule of the hardware. A lane ignores an edge that is 
 | rc_encode | 7 of 32 codes in one recording | Somebody let go of the button, and the pulses run down. sigrok marks bits as unclear. The chip reads the same code all 7 times |
 | i2c_target | 414 of 4,881 transfers, in nine recordings of five devices | The real device was busy and did not acknowledge. The program is never busy. It acknowledges, and the conversation goes another way |
 | i2c_target | 5 transfers in two other recordings | They have one or two samples in half a clock, so clock and data change at the same moment |
+| em4100 | Nothing missing, 11 more | The recording stops just before the last card reading ends. sigrok waits for the edge that never comes |
 | am230x | Nothing missing, 26 more | The request was shorter than sigrok wants, and the sensor answered anyway |
 | uart | 7 of 8,926 bytes | Three have only three samples in a bit. The rest are cut off by the end of a recording |
 

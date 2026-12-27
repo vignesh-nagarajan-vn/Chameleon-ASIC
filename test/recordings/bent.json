@@ -1,0 +1,1346 @@
+{
+ "rate:0.98": {
+  "am230x": {
+   "am230x/am2302/tests/am2302_1mhz_3samples.sr": [
+    3,
+    3,
+    3
+   ],
+   "am230x/am2302/tests/am2302_1mhz_delay2000us_1ms_low.sr": [
+    3,
+    3,
+    3
+   ]
+  },
+  "can": {
+   "can/microchip_mcp2515dm-bm/mcp2515dm-bm-125kbits_bus_load_25percent.sr": [
+    7,
+    7,
+    7
+   ],
+   "can/microchip_mcp2515dm-bm/mcp2515dm-bm-125kbits_bus_load_50percent.sr": [
+    13,
+    13,
+    13
+   ]
+  },
+  "cec": {
+   "cec/tv_sony_amp_yamaha_switch_off_seq.sr": [
+    3,
+    3,
+    3
+   ]
+  },
+  "dali": {
+   "dali/rako_rsrdali/rako_rsrdali_query_ballast.sr": [
+    9,
+    9,
+    9
+   ]
+  },
+  "dmx512": {
+   "dmx512/dmx4all_mini_usb_dmx/12mhz_all_255.sr": [
+    299,
+    299,
+    299
+   ],
+   "dmx512/dmx4all_mini_usb_dmx/1mhz_all_255.sr": [
+    461,
+    461,
+    461
+   ]
+  },
+  "dsi": {
+   "dsi/rako_wda-600/rako_wda-600_dsi.sr": [
+    39,
+    39,
+    39
+   ]
+  },
+  "em4100": {
+   "rfid/em4100/rdm630/em4100_29000c2c34_glass.sr": [
+    7,
+    7,
+    7
+   ],
+   "rfid/em4100/rdm630/em4100_3b00344ce7_keyfob.sr": [
+    6,
+    6,
+    6
+   ]
+  },
+  "flexray": {
+   "flexray/arbitrary_traffic/flexray_2s16_0d_one_cycle.sr": [
+    2,
+    2,
+    2
+   ],
+   "flexray/arbitrary_traffic/flexray_2s16_1d2_one_cycle.sr": [
+    3,
+    3,
+    3
+   ]
+  },
+  "ir_nec": {
+   "ir/nec/hama_8in1/tv_matsui_0001/tv_matsui_0001_button_av_hold.sr": [
+    7,
+    7,
+    7
+   ],
+   "ir/nec/hama_8in1/tv_matsui_0001/tv_matsui_0001_button_onetwodigits_hold.sr": [
+    7,
+    7,
+    7
+   ]
+  },
+  "ir_rc5": {
+   "ir/rc-5/hama_8in1/vcr_philips_0082_button1_hold_one_bogus_packet.sr": [
+    4,
+    4,
+    4
+   ]
+  },
+  "ir_rc6": {
+   "ir/rc-6/philips/philips_rc2143604_numbers.sr": [
+    23,
+    23,
+    23
+   ]
+  },
+  "ir_sirc": {
+   "ir/sirc/sirc-1.sr": [
+    4,
+    4,
+    4
+   ]
+  },
+  "miller": {
+   "miller/mfrc522/mfrc522-1gs.sr": [
+    2,
+    2,
+    2
+   ]
+  },
+  "ook_oregon": {
+   "ook/oregon/thgn800/oregon_thgn800.sr": [
+    1,
+    1,
+    1
+   ],
+   "ook/oregon/wgr800/oregon_wgr800.sr": [
+    1,
+    1,
+    1
+   ]
+  },
+  "pjdl": {
+   "pjon/pjdl/pjon-pjdl-glitch-and-ack-and-failed-ack.sr": [
+    6,
+    6,
+    6
+   ]
+  },
+  "qi": {
+   "qi/noname-samsung5/noname-samsung5.sr": [
+    18,
+    18,
+    18
+   ]
+  },
+  "rc_encode": {
+   "rc/pt2262/maplin_l95ar/maplin_l95ar_single_a.sr": [
+    1,
+    1,
+    1
+   ],
+   "rc/pt2262/maplin_l95ar/maplin_l95ar_three_a.sr": [
+    3,
+    3,
+    3
+   ]
+  },
+  "sae_j1850_vpw": {
+   "sae-j1850/vpw/P01_bench_by_itself/P01_bench_by_itself.sr#straight": [
+    191,
+    191,
+    191
+   ]
+  },
+  "uart": {
+   "uart/panasonic_pan1321/sender_and_receiver/pan1321_JRBD.sr": [
+    9,
+    9,
+    9
+   ],
+   "uart/panasonic_pan1321/sender_and_receiver/pan1321_JRES.sr": [
+    9,
+    9,
+    9
+   ]
+  },
+  "usb_power_delivery": {
+   "usb_power_delivery/thinkpad_yoga_370/thinkpad_yoga_370-aukey_45w.sr": [
+    4,
+    4,
+    1
+   ],
+   "usb_power_delivery/zy12pds_sink_module/zy12pds_sink_module-65w_noname_supply.sr": [
+    6,
+    6,
+    2
+   ]
+  }
+ },
+ "rate:1.02": {
+  "am230x": {
+   "am230x/am2302/tests/am2302_1mhz_3samples.sr": [
+    3,
+    3,
+    3
+   ],
+   "am230x/am2302/tests/am2302_1mhz_delay2000us_1ms_low.sr": [
+    3,
+    3,
+    3
+   ]
+  },
+  "can": {
+   "can/microchip_mcp2515dm-bm/mcp2515dm-bm-125kbits_bus_load_25percent.sr": [
+    7,
+    7,
+    7
+   ],
+   "can/microchip_mcp2515dm-bm/mcp2515dm-bm-125kbits_bus_load_50percent.sr": [
+    13,
+    13,
+    13
+   ]
+  },
+  "cec": {
+   "cec/tv_sony_amp_yamaha_switch_off_seq.sr": [
+    3,
+    3,
+    3
+   ]
+  },
+  "dali": {
+   "dali/rako_rsrdali/rako_rsrdali_query_ballast.sr": [
+    9,
+    9,
+    9
+   ]
+  },
+  "dmx512": {
+   "dmx512/dmx4all_mini_usb_dmx/12mhz_all_255.sr": [
+    299,
+    299,
+    299
+   ],
+   "dmx512/dmx4all_mini_usb_dmx/1mhz_all_255.sr": [
+    461,
+    461,
+    461
+   ]
+  },
+  "dsi": {
+   "dsi/rako_wda-600/rako_wda-600_dsi.sr": [
+    39,
+    39,
+    39
+   ]
+  },
+  "em4100": {
+   "rfid/em4100/rdm630/em4100_29000c2c34_glass.sr": [
+    7,
+    7,
+    7
+   ],
+   "rfid/em4100/rdm630/em4100_3b00344ce7_keyfob.sr": [
+    6,
+    6,
+    6
+   ]
+  },
+  "flexray": {
+   "flexray/arbitrary_traffic/flexray_2s16_0d_one_cycle.sr": [
+    2,
+    2,
+    2
+   ],
+   "flexray/arbitrary_traffic/flexray_2s16_1d2_one_cycle.sr": [
+    3,
+    3,
+    3
+   ]
+  },
+  "ir_nec": {
+   "ir/nec/hama_8in1/tv_matsui_0001/tv_matsui_0001_button_av_hold.sr": [
+    7,
+    7,
+    7
+   ],
+   "ir/nec/hama_8in1/tv_matsui_0001/tv_matsui_0001_button_onetwodigits_hold.sr": [
+    7,
+    7,
+    7
+   ]
+  },
+  "ir_rc5": {
+   "ir/rc-5/hama_8in1/vcr_philips_0082_button1_hold_one_bogus_packet.sr": [
+    4,
+    4,
+    4
+   ]
+  },
+  "ir_rc6": {
+   "ir/rc-6/philips/philips_rc2143604_numbers.sr": [
+    23,
+    23,
+    23
+   ]
+  },
+  "ir_sirc": {
+   "ir/sirc/sirc-1.sr": [
+    4,
+    4,
+    4
+   ]
+  },
+  "miller": {
+   "miller/mfrc522/mfrc522-1gs.sr": [
+    2,
+    2,
+    2
+   ]
+  },
+  "ook_oregon": {
+   "ook/oregon/thgn800/oregon_thgn800.sr": [
+    1,
+    1,
+    1
+   ],
+   "ook/oregon/wgr800/oregon_wgr800.sr": [
+    1,
+    1,
+    1
+   ]
+  },
+  "pjdl": {
+   "pjon/pjdl/pjon-pjdl-glitch-and-ack-and-failed-ack.sr": [
+    6,
+    6,
+    6
+   ]
+  },
+  "qi": {
+   "qi/noname-samsung5/noname-samsung5.sr": [
+    18,
+    18,
+    18
+   ]
+  },
+  "rc_encode": {
+   "rc/pt2262/maplin_l95ar/maplin_l95ar_single_a.sr": [
+    1,
+    1,
+    1
+   ],
+   "rc/pt2262/maplin_l95ar/maplin_l95ar_three_a.sr": [
+    3,
+    3,
+    3
+   ]
+  },
+  "sae_j1850_vpw": {
+   "sae-j1850/vpw/P01_bench_by_itself/P01_bench_by_itself.sr#straight": [
+    191,
+    191,
+    191
+   ]
+  },
+  "uart": {
+   "uart/panasonic_pan1321/sender_and_receiver/pan1321_JRBD.sr": [
+    9,
+    9,
+    9
+   ],
+   "uart/panasonic_pan1321/sender_and_receiver/pan1321_JRES.sr": [
+    9,
+    9,
+    9
+   ]
+  },
+  "usb_power_delivery": {
+   "usb_power_delivery/thinkpad_yoga_370/thinkpad_yoga_370-aukey_45w.sr": [
+    4,
+    4,
+    4
+   ],
+   "usb_power_delivery/zy12pds_sink_module/zy12pds_sink_module-65w_noname_supply.sr": [
+    6,
+    6,
+    6
+   ]
+  }
+ },
+ "rise:0.15": {
+  "am230x": {
+   "am230x/am2302/tests/am2302_1mhz_3samples.sr": [
+    3,
+    3,
+    3
+   ],
+   "am230x/am2302/tests/am2302_1mhz_delay2000us_1ms_low.sr": [
+    3,
+    3,
+    3
+   ]
+  },
+  "can": {
+   "can/microchip_mcp2515dm-bm/mcp2515dm-bm-125kbits_bus_load_25percent.sr": [
+    7,
+    7,
+    7
+   ],
+   "can/microchip_mcp2515dm-bm/mcp2515dm-bm-125kbits_bus_load_50percent.sr": [
+    13,
+    13,
+    13
+   ]
+  },
+  "cec": {
+   "cec/tv_sony_amp_yamaha_switch_off_seq.sr": [
+    3,
+    3,
+    3
+   ]
+  },
+  "dali": {
+   "dali/rako_rsrdali/rako_rsrdali_query_ballast.sr": [
+    9,
+    9,
+    9
+   ]
+  },
+  "dmx512": {
+   "dmx512/dmx4all_mini_usb_dmx/12mhz_all_255.sr": [
+    299,
+    299,
+    299
+   ],
+   "dmx512/dmx4all_mini_usb_dmx/1mhz_all_255.sr": [
+    461,
+    461,
+    461
+   ]
+  },
+  "dsi": {
+   "dsi/rako_wda-600/rako_wda-600_dsi.sr": [
+    39,
+    39,
+    39
+   ]
+  },
+  "em4100": {
+   "rfid/em4100/rdm630/em4100_29000c2c34_glass.sr": [
+    7,
+    7,
+    7
+   ],
+   "rfid/em4100/rdm630/em4100_3b00344ce7_keyfob.sr": [
+    6,
+    6,
+    6
+   ]
+  },
+  "flexray": {
+   "flexray/arbitrary_traffic/flexray_2s16_0d_one_cycle.sr": [
+    2,
+    2,
+    2
+   ],
+   "flexray/arbitrary_traffic/flexray_2s16_1d2_one_cycle.sr": [
+    3,
+    3,
+    3
+   ]
+  },
+  "ir_nec": {
+   "ir/nec/hama_8in1/tv_matsui_0001/tv_matsui_0001_button_av_hold.sr": [
+    7,
+    7,
+    7
+   ],
+   "ir/nec/hama_8in1/tv_matsui_0001/tv_matsui_0001_button_onetwodigits_hold.sr": [
+    7,
+    7,
+    7
+   ]
+  },
+  "ir_rc5": {
+   "ir/rc-5/hama_8in1/vcr_philips_0082_button1_hold_one_bogus_packet.sr": [
+    4,
+    4,
+    4
+   ]
+  },
+  "ir_rc6": {
+   "ir/rc-6/philips/philips_rc2143604_numbers.sr": [
+    23,
+    23,
+    23
+   ]
+  },
+  "ir_sirc": {
+   "ir/sirc/sirc-1.sr": [
+    4,
+    4,
+    4
+   ]
+  },
+  "miller": {
+   "miller/mfrc522/mfrc522-1gs.sr": [
+    2,
+    2,
+    2
+   ]
+  },
+  "ook_oregon": {
+   "ook/oregon/thgn800/oregon_thgn800.sr": [
+    1,
+    1,
+    1
+   ],
+   "ook/oregon/wgr800/oregon_wgr800.sr": [
+    1,
+    1,
+    1
+   ]
+  },
+  "pjdl": {
+   "pjon/pjdl/pjon-pjdl-glitch-and-ack-and-failed-ack.sr": [
+    6,
+    6,
+    6
+   ]
+  },
+  "qi": {
+   "qi/noname-samsung5/noname-samsung5.sr": [
+    18,
+    18,
+    18
+   ]
+  },
+  "rc_encode": {
+   "rc/pt2262/maplin_l95ar/maplin_l95ar_single_a.sr": [
+    1,
+    1,
+    0
+   ],
+   "rc/pt2262/maplin_l95ar/maplin_l95ar_three_a.sr": [
+    3,
+    3,
+    0
+   ]
+  },
+  "sae_j1850_vpw": {
+   "sae-j1850/vpw/P01_bench_by_itself/P01_bench_by_itself.sr#straight": [
+    191,
+    191,
+    191
+   ]
+  },
+  "uart": {
+   "uart/panasonic_pan1321/sender_and_receiver/pan1321_JRBD.sr": [
+    9,
+    9,
+    9
+   ],
+   "uart/panasonic_pan1321/sender_and_receiver/pan1321_JRES.sr": [
+    9,
+    9,
+    9
+   ]
+  },
+  "usb_power_delivery": {
+   "usb_power_delivery/thinkpad_yoga_370/thinkpad_yoga_370-aukey_45w.sr": [
+    4,
+    4,
+    4
+   ],
+   "usb_power_delivery/zy12pds_sink_module/zy12pds_sink_module-65w_noname_supply.sr": [
+    6,
+    6,
+    6
+   ]
+  }
+ },
+ "fall:0.15": {
+  "am230x": {
+   "am230x/am2302/tests/am2302_1mhz_3samples.sr": [
+    3,
+    3,
+    3
+   ],
+   "am230x/am2302/tests/am2302_1mhz_delay2000us_1ms_low.sr": [
+    3,
+    3,
+    3
+   ]
+  },
+  "can": {
+   "can/microchip_mcp2515dm-bm/mcp2515dm-bm-125kbits_bus_load_25percent.sr": [
+    7,
+    7,
+    7
+   ],
+   "can/microchip_mcp2515dm-bm/mcp2515dm-bm-125kbits_bus_load_50percent.sr": [
+    13,
+    13,
+    13
+   ]
+  },
+  "cec": {
+   "cec/tv_sony_amp_yamaha_switch_off_seq.sr": [
+    3,
+    3,
+    3
+   ]
+  },
+  "dali": {
+   "dali/rako_rsrdali/rako_rsrdali_query_ballast.sr": [
+    9,
+    9,
+    9
+   ]
+  },
+  "dmx512": {
+   "dmx512/dmx4all_mini_usb_dmx/12mhz_all_255.sr": [
+    299,
+    299,
+    299
+   ],
+   "dmx512/dmx4all_mini_usb_dmx/1mhz_all_255.sr": [
+    461,
+    461,
+    461
+   ]
+  },
+  "dsi": {
+   "dsi/rako_wda-600/rako_wda-600_dsi.sr": [
+    39,
+    39,
+    39
+   ]
+  },
+  "em4100": {
+   "rfid/em4100/rdm630/em4100_29000c2c34_glass.sr": [
+    7,
+    7,
+    7
+   ],
+   "rfid/em4100/rdm630/em4100_3b00344ce7_keyfob.sr": [
+    6,
+    6,
+    6
+   ]
+  },
+  "flexray": {
+   "flexray/arbitrary_traffic/flexray_2s16_0d_one_cycle.sr": [
+    2,
+    2,
+    2
+   ],
+   "flexray/arbitrary_traffic/flexray_2s16_1d2_one_cycle.sr": [
+    3,
+    3,
+    3
+   ]
+  },
+  "ir_nec": {
+   "ir/nec/hama_8in1/tv_matsui_0001/tv_matsui_0001_button_av_hold.sr": [
+    7,
+    7,
+    7
+   ],
+   "ir/nec/hama_8in1/tv_matsui_0001/tv_matsui_0001_button_onetwodigits_hold.sr": [
+    7,
+    7,
+    7
+   ]
+  },
+  "ir_rc5": {
+   "ir/rc-5/hama_8in1/vcr_philips_0082_button1_hold_one_bogus_packet.sr": [
+    4,
+    4,
+    4
+   ]
+  },
+  "ir_rc6": {
+   "ir/rc-6/philips/philips_rc2143604_numbers.sr": [
+    23,
+    23,
+    23
+   ]
+  },
+  "ir_sirc": {
+   "ir/sirc/sirc-1.sr": [
+    4,
+    4,
+    4
+   ]
+  },
+  "miller": {
+   "miller/mfrc522/mfrc522-1gs.sr": [
+    2,
+    2,
+    2
+   ]
+  },
+  "ook_oregon": {
+   "ook/oregon/thgn800/oregon_thgn800.sr": [
+    1,
+    1,
+    1
+   ],
+   "ook/oregon/wgr800/oregon_wgr800.sr": [
+    1,
+    1,
+    1
+   ]
+  },
+  "pjdl": {
+   "pjon/pjdl/pjon-pjdl-glitch-and-ack-and-failed-ack.sr": [
+    6,
+    6,
+    6
+   ]
+  },
+  "qi": {
+   "qi/noname-samsung5/noname-samsung5.sr": [
+    18,
+    18,
+    16
+   ]
+  },
+  "rc_encode": {
+   "rc/pt2262/maplin_l95ar/maplin_l95ar_single_a.sr": [
+    1,
+    1,
+    1
+   ],
+   "rc/pt2262/maplin_l95ar/maplin_l95ar_three_a.sr": [
+    3,
+    3,
+    3
+   ]
+  },
+  "sae_j1850_vpw": {
+   "sae-j1850/vpw/P01_bench_by_itself/P01_bench_by_itself.sr#straight": [
+    191,
+    191,
+    191
+   ]
+  },
+  "uart": {
+   "uart/panasonic_pan1321/sender_and_receiver/pan1321_JRBD.sr": [
+    9,
+    9,
+    9
+   ],
+   "uart/panasonic_pan1321/sender_and_receiver/pan1321_JRES.sr": [
+    9,
+    9,
+    9
+   ]
+  },
+  "usb_power_delivery": {
+   "usb_power_delivery/thinkpad_yoga_370/thinkpad_yoga_370-aukey_45w.sr": [
+    4,
+    4,
+    0
+   ],
+   "usb_power_delivery/zy12pds_sink_module/zy12pds_sink_module-65w_noname_supply.sr": [
+    6,
+    6,
+    2
+   ]
+  }
+ },
+ "noise:0.1": {
+  "am230x": {
+   "am230x/am2302/tests/am2302_1mhz_3samples.sr": [
+    3,
+    3,
+    3
+   ],
+   "am230x/am2302/tests/am2302_1mhz_delay2000us_1ms_low.sr": [
+    3,
+    3,
+    3
+   ]
+  },
+  "can": {
+   "can/microchip_mcp2515dm-bm/mcp2515dm-bm-125kbits_bus_load_25percent.sr": [
+    7,
+    7,
+    7
+   ],
+   "can/microchip_mcp2515dm-bm/mcp2515dm-bm-125kbits_bus_load_50percent.sr": [
+    13,
+    13,
+    13
+   ]
+  },
+  "cec": {
+   "cec/tv_sony_amp_yamaha_switch_off_seq.sr": [
+    3,
+    3,
+    3
+   ]
+  },
+  "dali": {
+   "dali/rako_rsrdali/rako_rsrdali_query_ballast.sr": [
+    9,
+    9,
+    9
+   ]
+  },
+  "dmx512": {
+   "dmx512/dmx4all_mini_usb_dmx/12mhz_all_255.sr": [
+    299,
+    299,
+    299
+   ],
+   "dmx512/dmx4all_mini_usb_dmx/1mhz_all_255.sr": [
+    461,
+    461,
+    461
+   ]
+  },
+  "dsi": {
+   "dsi/rako_wda-600/rako_wda-600_dsi.sr": [
+    39,
+    39,
+    39
+   ]
+  },
+  "em4100": {
+   "rfid/em4100/rdm630/em4100_29000c2c34_glass.sr": [
+    7,
+    7,
+    7
+   ],
+   "rfid/em4100/rdm630/em4100_3b00344ce7_keyfob.sr": [
+    6,
+    6,
+    6
+   ]
+  },
+  "flexray": {
+   "flexray/arbitrary_traffic/flexray_2s16_0d_one_cycle.sr": [
+    2,
+    2,
+    2
+   ],
+   "flexray/arbitrary_traffic/flexray_2s16_1d2_one_cycle.sr": [
+    3,
+    3,
+    3
+   ]
+  },
+  "ir_nec": {
+   "ir/nec/hama_8in1/tv_matsui_0001/tv_matsui_0001_button_av_hold.sr": [
+    7,
+    7,
+    6
+   ],
+   "ir/nec/hama_8in1/tv_matsui_0001/tv_matsui_0001_button_onetwodigits_hold.sr": [
+    7,
+    7,
+    7
+   ]
+  },
+  "ir_rc5": {
+   "ir/rc-5/hama_8in1/vcr_philips_0082_button1_hold_one_bogus_packet.sr": [
+    4,
+    4,
+    4
+   ]
+  },
+  "ir_rc6": {
+   "ir/rc-6/philips/philips_rc2143604_numbers.sr": [
+    23,
+    23,
+    23
+   ]
+  },
+  "ir_sirc": {
+   "ir/sirc/sirc-1.sr": [
+    4,
+    4,
+    4
+   ]
+  },
+  "miller": {
+   "miller/mfrc522/mfrc522-1gs.sr": [
+    2,
+    2,
+    2
+   ]
+  },
+  "ook_oregon": {
+   "ook/oregon/thgn800/oregon_thgn800.sr": [
+    1,
+    1,
+    1
+   ],
+   "ook/oregon/wgr800/oregon_wgr800.sr": [
+    1,
+    1,
+    1
+   ]
+  },
+  "pjdl": {
+   "pjon/pjdl/pjon-pjdl-glitch-and-ack-and-failed-ack.sr": [
+    6,
+    6,
+    6
+   ]
+  },
+  "qi": {
+   "qi/noname-samsung5/noname-samsung5.sr": [
+    18,
+    18,
+    18
+   ]
+  },
+  "rc_encode": {
+   "rc/pt2262/maplin_l95ar/maplin_l95ar_single_a.sr": [
+    1,
+    1,
+    0
+   ],
+   "rc/pt2262/maplin_l95ar/maplin_l95ar_three_a.sr": [
+    3,
+    3,
+    1
+   ]
+  },
+  "sae_j1850_vpw": {
+   "sae-j1850/vpw/P01_bench_by_itself/P01_bench_by_itself.sr#straight": [
+    191,
+    191,
+    191
+   ]
+  },
+  "uart": {
+   "uart/panasonic_pan1321/sender_and_receiver/pan1321_JRBD.sr": [
+    9,
+    9,
+    9
+   ],
+   "uart/panasonic_pan1321/sender_and_receiver/pan1321_JRES.sr": [
+    9,
+    9,
+    9
+   ]
+  },
+  "usb_power_delivery": {
+   "usb_power_delivery/thinkpad_yoga_370/thinkpad_yoga_370-aukey_45w.sr": [
+    4,
+    4,
+    1
+   ],
+   "usb_power_delivery/zy12pds_sink_module/zy12pds_sink_module-65w_noname_supply.sr": [
+    6,
+    3,
+    2
+   ]
+  }
+ },
+ "first:0.2": {
+  "am230x": {
+   "am230x/am2302/tests/am2302_1mhz_3samples.sr": [
+    3,
+    3,
+    3
+   ],
+   "am230x/am2302/tests/am2302_1mhz_delay2000us_1ms_low.sr": [
+    3,
+    3,
+    3
+   ]
+  },
+  "can": {
+   "can/microchip_mcp2515dm-bm/mcp2515dm-bm-125kbits_bus_load_25percent.sr": [
+    7,
+    7,
+    7
+   ],
+   "can/microchip_mcp2515dm-bm/mcp2515dm-bm-125kbits_bus_load_50percent.sr": [
+    13,
+    13,
+    13
+   ]
+  },
+  "cec": {
+   "cec/tv_sony_amp_yamaha_switch_off_seq.sr": [
+    3,
+    3,
+    3
+   ]
+  },
+  "dali": {
+   "dali/rako_rsrdali/rako_rsrdali_query_ballast.sr": [
+    9,
+    9,
+    9
+   ]
+  },
+  "dmx512": {
+   "dmx512/dmx4all_mini_usb_dmx/12mhz_all_255.sr": [
+    299,
+    299,
+    299
+   ],
+   "dmx512/dmx4all_mini_usb_dmx/1mhz_all_255.sr": [
+    461,
+    461,
+    461
+   ]
+  },
+  "dsi": {
+   "dsi/rako_wda-600/rako_wda-600_dsi.sr": [
+    39,
+    39,
+    39
+   ]
+  },
+  "em4100": {
+   "rfid/em4100/rdm630/em4100_29000c2c34_glass.sr": [
+    7,
+    7,
+    7
+   ],
+   "rfid/em4100/rdm630/em4100_3b00344ce7_keyfob.sr": [
+    6,
+    6,
+    6
+   ]
+  },
+  "flexray": {
+   "flexray/arbitrary_traffic/flexray_2s16_0d_one_cycle.sr": [
+    2,
+    2,
+    2
+   ],
+   "flexray/arbitrary_traffic/flexray_2s16_1d2_one_cycle.sr": [
+    3,
+    3,
+    3
+   ]
+  },
+  "ir_nec": {
+   "ir/nec/hama_8in1/tv_matsui_0001/tv_matsui_0001_button_av_hold.sr": [
+    7,
+    7,
+    7
+   ],
+   "ir/nec/hama_8in1/tv_matsui_0001/tv_matsui_0001_button_onetwodigits_hold.sr": [
+    7,
+    7,
+    7
+   ]
+  },
+  "ir_rc5": {
+   "ir/rc-5/hama_8in1/vcr_philips_0082_button1_hold_one_bogus_packet.sr": [
+    4,
+    4,
+    4
+   ]
+  },
+  "ir_rc6": {
+   "ir/rc-6/philips/philips_rc2143604_numbers.sr": [
+    23,
+    23,
+    23
+   ]
+  },
+  "ir_sirc": {
+   "ir/sirc/sirc-1.sr": [
+    4,
+    4,
+    4
+   ]
+  },
+  "miller": {
+   "miller/mfrc522/mfrc522-1gs.sr": [
+    2,
+    2,
+    2
+   ]
+  },
+  "ook_oregon": {
+   "ook/oregon/thgn800/oregon_thgn800.sr": [
+    1,
+    1,
+    1
+   ],
+   "ook/oregon/wgr800/oregon_wgr800.sr": [
+    1,
+    1,
+    1
+   ]
+  },
+  "pjdl": {
+   "pjon/pjdl/pjon-pjdl-glitch-and-ack-and-failed-ack.sr": [
+    6,
+    6,
+    6
+   ]
+  },
+  "qi": {
+   "qi/noname-samsung5/noname-samsung5.sr": [
+    18,
+    18,
+    18
+   ]
+  },
+  "rc_encode": {
+   "rc/pt2262/maplin_l95ar/maplin_l95ar_single_a.sr": [
+    1,
+    1,
+    1
+   ],
+   "rc/pt2262/maplin_l95ar/maplin_l95ar_three_a.sr": [
+    3,
+    3,
+    3
+   ]
+  },
+  "sae_j1850_vpw": {
+   "sae-j1850/vpw/P01_bench_by_itself/P01_bench_by_itself.sr#straight": [
+    191,
+    191,
+    191
+   ]
+  },
+  "uart": {
+   "uart/panasonic_pan1321/sender_and_receiver/pan1321_JRBD.sr": [
+    9,
+    9,
+    9
+   ],
+   "uart/panasonic_pan1321/sender_and_receiver/pan1321_JRES.sr": [
+    9,
+    9,
+    9
+   ]
+  },
+  "usb_power_delivery": {
+   "usb_power_delivery/thinkpad_yoga_370/thinkpad_yoga_370-aukey_45w.sr": [
+    4,
+    4,
+    4
+   ],
+   "usb_power_delivery/zy12pds_sink_module/zy12pds_sink_module-65w_noname_supply.sr": [
+    6,
+    6,
+    6
+   ]
+  }
+ },
+ "first:-0.2": {
+  "am230x": {
+   "am230x/am2302/tests/am2302_1mhz_3samples.sr": [
+    3,
+    3,
+    3
+   ],
+   "am230x/am2302/tests/am2302_1mhz_delay2000us_1ms_low.sr": [
+    3,
+    3,
+    3
+   ]
+  },
+  "can": {
+   "can/microchip_mcp2515dm-bm/mcp2515dm-bm-125kbits_bus_load_25percent.sr": [
+    7,
+    7,
+    7
+   ],
+   "can/microchip_mcp2515dm-bm/mcp2515dm-bm-125kbits_bus_load_50percent.sr": [
+    13,
+    13,
+    13
+   ]
+  },
+  "cec": {
+   "cec/tv_sony_amp_yamaha_switch_off_seq.sr": [
+    3,
+    3,
+    3
+   ]
+  },
+  "dali": {
+   "dali/rako_rsrdali/rako_rsrdali_query_ballast.sr": [
+    9,
+    9,
+    9
+   ]
+  },
+  "dmx512": {
+   "dmx512/dmx4all_mini_usb_dmx/12mhz_all_255.sr": [
+    299,
+    299,
+    299
+   ],
+   "dmx512/dmx4all_mini_usb_dmx/1mhz_all_255.sr": [
+    461,
+    461,
+    461
+   ]
+  },
+  "dsi": {
+   "dsi/rako_wda-600/rako_wda-600_dsi.sr": [
+    39,
+    39,
+    39
+   ]
+  },
+  "em4100": {
+   "rfid/em4100/rdm630/em4100_29000c2c34_glass.sr": [
+    7,
+    7,
+    7
+   ],
+   "rfid/em4100/rdm630/em4100_3b00344ce7_keyfob.sr": [
+    6,
+    6,
+    6
+   ]
+  },
+  "flexray": {
+   "flexray/arbitrary_traffic/flexray_2s16_0d_one_cycle.sr": [
+    2,
+    2,
+    2
+   ],
+   "flexray/arbitrary_traffic/flexray_2s16_1d2_one_cycle.sr": [
+    3,
+    3,
+    3
+   ]
+  },
+  "ir_nec": {
+   "ir/nec/hama_8in1/tv_matsui_0001/tv_matsui_0001_button_av_hold.sr": [
+    7,
+    7,
+    7
+   ],
+   "ir/nec/hama_8in1/tv_matsui_0001/tv_matsui_0001_button_onetwodigits_hold.sr": [
+    7,
+    7,
+    7
+   ]
+  },
+  "ir_rc5": {
+   "ir/rc-5/hama_8in1/vcr_philips_0082_button1_hold_one_bogus_packet.sr": [
+    4,
+    4,
+    4
+   ]
+  },
+  "ir_rc6": {
+   "ir/rc-6/philips/philips_rc2143604_numbers.sr": [
+    23,
+    23,
+    23
+   ]
+  },
+  "ir_sirc": {
+   "ir/sirc/sirc-1.sr": [
+    4,
+    4,
+    4
+   ]
+  },
+  "miller": {
+   "miller/mfrc522/mfrc522-1gs.sr": [
+    2,
+    2,
+    2
+   ]
+  },
+  "ook_oregon": {
+   "ook/oregon/thgn800/oregon_thgn800.sr": [
+    1,
+    1,
+    1
+   ],
+   "ook/oregon/wgr800/oregon_wgr800.sr": [
+    1,
+    1,
+    1
+   ]
+  },
+  "pjdl": {
+   "pjon/pjdl/pjon-pjdl-glitch-and-ack-and-failed-ack.sr": [
+    6,
+    6,
+    6
+   ]
+  },
+  "qi": {
+   "qi/noname-samsung5/noname-samsung5.sr": [
+    18,
+    18,
+    18
+   ]
+  },
+  "rc_encode": {
+   "rc/pt2262/maplin_l95ar/maplin_l95ar_single_a.sr": [
+    1,
+    1,
+    1
+   ],
+   "rc/pt2262/maplin_l95ar/maplin_l95ar_three_a.sr": [
+    3,
+    3,
+    3
+   ]
+  },
+  "sae_j1850_vpw": {
+   "sae-j1850/vpw/P01_bench_by_itself/P01_bench_by_itself.sr#straight": [
+    191,
+    191,
+    191
+   ]
+  },
+  "uart": {
+   "uart/panasonic_pan1321/sender_and_receiver/pan1321_JRBD.sr": [
+    9,
+    9,
+    9
+   ],
+   "uart/panasonic_pan1321/sender_and_receiver/pan1321_JRES.sr": [
+    9,
+    9,
+    9
+   ]
+  },
+  "usb_power_delivery": {
+   "usb_power_delivery/thinkpad_yoga_370/thinkpad_yoga_370-aukey_45w.sr": [
+    4,
+    4,
+    4
+   ],
+   "usb_power_delivery/zy12pds_sink_module/zy12pds_sink_module-65w_noname_supply.sr": [
+    6,
+    6,
+    6
+   ]
+  }
+ }
+}

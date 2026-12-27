@@ -156,9 +156,9 @@ No single check was enough. Each of these three caught something that the others
 - **A protocol** found a lost word in USB receive. RTL and model had agreed, because the fault sat outside the block they compare.
 - **A second reader** found that the chip sent its Ethernet address replies to the wrong field of the request. A real Linux kernel had accepted them, because on an ordinary host the two fields are equal. No test against that kernel would have shown it.
 
-That last kind paid off most. Agents that had not opened the firmware wrote new tests for programs that had already passed. With data sheets and other judges, they have found **75 faults. 73 are fixed, and 2 are documented limits** ([all of them](firmware-verification.md)).
+That last kind paid off most. Agents that had not opened the firmware wrote new tests for programs that had already passed. With data sheets and other judges, they have found **77 faults. 75 are fixed, and 2 are documented limits** ([all of them](firmware-verification.md)).
 
-But a test and a program written from the same standard fit each other, and real devices do not always follow it. So I played 416 recordings of real ones into the simulated chip, from phone chargers to a mouse, all from sigrok's public collection. **Six programs failed that had passed every test.** One held the bus for good, because a USB thermometer ends its reads in a way that I2C does not allow. All six are fixed. In 363 recordings the chip now hears the same as sigrok, message for message, and [a page](recordings.md) explains the rest.
+But a test and a program written from the same standard fit each other, and real devices do not always follow it. So I played 416 recordings of real ones into the simulated chip, from phone chargers to a mouse, all from sigrok's public collection. **Six programs failed that had passed every test.** One held the bus for good, because a USB thermometer ends its reads in a way that I2C does not allow. All six are fixed. In 383 recordings the chip now hears every message that sigrok hears, and [a page](recordings.md) explains what the others miss.
 
 [verification.md](verification.md) goes through the layers one by one. [Claims and evidence](evidence.md) links every number to its run and says what it does not show.
 

@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Writes the table of docs/recordings.md from test/recordings/results.json.
+"""Writes the tables of docs/recordings.md from results.json and bent.json.
 
     python3 test/recordings/page.py            # writes it
     python3 test/recordings/page.py --check    # fails if it is stale
@@ -31,11 +31,12 @@ def span(ms):
 
 
 def counts():
-    """(recordings, those where the chip and sigrok agree in every message)."""
+    """(recordings, those where the chip has every message of sigrok, those where
+    the two lists are the same)."""
     with open(os.path.join(HERE, 'results.json')) as f:
         results = json.load(f)
     rows = [r for found in results.values() for n, r in found.items() if n + '#straight' not in found]
-    return len(rows), sum(r[1] == r[2] == r[3] for r in rows)
+    return len(rows), sum(r[1] == r[2] for r in rows), sum(r[1] == r[2] == r[3] for r in rows)
 
 
 def table():
@@ -55,7 +56,27 @@ def table():
                     f'{span(sums[1])} | {sums[2]:,} | {sums[3]:,} |')
     rows.append(f'| **{len(devices())} programs** | | **{total[0]}** | **{span(total[1])}** | '
                 f'**{total[2]:,}** | **{total[3]:,}** |')
-    rows += ['', '**In %d of %d recordings the two lists are the same, message for message.**' % counts()[::-1]]
+    count, whole, same = counts()
+    rows += ['', f'**In {whole} of {count} recordings the chip hears every message that sigrok hears.** '
+             f'In {same} of them the two lists are the same, and in the others the chip hears more.']
+    return '\n'.join(rows)
+
+
+def bent():
+    """What is still read when the edges are moved (bent.py)."""
+    with open(os.path.join(HERE, 'bent.json')) as f:
+        saved = json.load(f)
+    words = {'rate': lambda v: f'The sender is {abs(1 - v):.0%} {"fast" if v < 1 else "slow"}',
+             'rise': lambda v: f'Every rising edge comes late by {v:g} of the shortest pulse',
+             'fall': lambda v: f'Every falling edge comes late by {v:g}',
+             'noise': lambda v: f'Every edge moves by up to {v:g}, at random',
+             'first': lambda v: f'The first edge after a pause comes {"late" if v > 0 else "early"} by {abs(v):g}'}
+    rows = ['| Change | Messages | Read by the chip | Read by sigrok | Programs that lose one |', '|---|---|---|---|---|']
+    for change, programs in saved.items():
+        kind, part = change.split(':')
+        sums = [sum(r[k] for found in programs.values() for r in found.values()) for k in range(3)]
+        lost = [p for p, found in programs.items() if any(r[1] < r[0] for r in found.values())]
+        rows.append(f'| {words[kind](float(part))} | {sums[0]} | {sums[1]} | {sums[2]} | {", ".join(lost)} |')
     return '\n'.join(rows)
 
 
@@ -64,6 +85,8 @@ def main():
         old = f.read()
     new = re.sub(r'(<!-- table -->\n).*?(\n<!-- end -->)',
                  lambda m: m[1] + table() + m[2], old, flags=re.S)
+    new = re.sub(r'(<!-- bent -->\n).*?(<!-- end of bent -->)',
+                 lambda m: m[1] + bent() + '\n' + m[2], new, flags=re.S)
     if '--check' in sys.argv:
         if new != old:
             sys.exit('docs/recordings.md is stale: run python3 test/recordings/page.py')

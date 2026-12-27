@@ -8,6 +8,7 @@ The files are public domain. They are not in this repository: fetch() gets the
 commit below once. DUMPS names another copy."""
 
 import os
+import random
 import re
 import subprocess
 import zipfile
@@ -35,6 +36,32 @@ class Line:
 
     def inverted(self):
         return Line(1 - self.first, self.edges, self.length)
+
+
+def bent(line):
+    """The line with every edge as recorded, or changed as the variable BEND
+    says (test/recordings/bent.py): `rate:0.97` plays 3 % faster. The other
+    changes are in parts of the shortest pulse: `rise:0.1` delays every rising
+    edge, `fall:0.1` every falling one, `noise:0.1` moves each edge by up to
+    that much, and `first:0.2` delays the first edge after a pause."""
+    how, e = os.environ.get('BEND', ''), line.edges
+    if not how or len(e) < 4:
+        return line
+    kind, part = how.split(':')[0], float(how.split(':')[1])
+    if kind == 'rate':
+        return Line(line.first, [t * part for t in e], line.length * part)
+    widths = sorted(b - a for a, b in zip(e, e[1:]))
+    pulse = widths[len(widths) // 200]
+    rng, out = random.Random(1), []
+    for k, t in enumerate(e):
+        rises = line.first ^ k & 1 == 0
+        if kind == 'noise':
+            t += rng.uniform(-part, part) * pulse
+        elif (kind == 'rise' and rises or kind == 'fall' and not rises
+              or kind == 'first' and (k == 0 or t - e[k - 1] > 20 * pulse)):
+            t += part * pulse
+        out.append(max(t, out[-1] + .001) if out else t)
+    return Line(line.first, out, line.length)
 
 
 class Recording:
@@ -66,7 +93,7 @@ class Recording:
         while (at := plane.find(1 - level, at)) >= 0:
             edges.append(at * us)
             level = 1 - level
-        return Line(first, edges, self.length * us)
+        return bent(Line(first, edges, self.length * us))
 
 
 def cut(lines, begin, end):

@@ -127,3 +127,28 @@ async def cross_em4100_reader_errors(dut):
     assert status[1] == 0b1010 << 1, status      # columns 1 and 3, rows right
     assert status[3] == 0x80, status
     assert data[0] == data[2] == data[3] == data[4] == tag[1], data
+
+
+@cocotb.test()
+async def cross_em4100_reader_uneven(dut):
+    """A demodulator that makes every high level longer, or every low level.
+    The one of the RDM630 module in sigrok's collection gives 320 us and 190 us
+    where the tag sends 256 us twice."""
+    b, r = await receiver(dut), rng('cross em uneven')
+
+    async def tag(line, shift):
+        """Every fall comes `shift` us late, or every rise if it is negative."""
+        t, start = 0, b.us()
+        for lv, after in zip(line, line[1:] + [0]):
+            b.drive(RX, lv)
+            t += HALF
+            late = max(shift, 0) if lv and not after else max(-shift, 0) if after and not lv else 0
+            await b.wait(start + t + late - b.us())
+        b.drive(RX, 0)
+    for shift in (75, -75, 65):
+        for tag_number in ((r.randrange(256), r.randrange(1 << 32)), (0xFF, 0xFFFFFFFF), (0, 0)):
+            line = halves(frame(*tag_number)) * 3
+            got = await collect(b, cocotb.start_soon(tag(line[-40:] + line[:-100], shift)))
+            assert got and set(zip(got[::2], got[1::2])) == {tag_number} and len(got) >= 4, (
+                shift, tag_number, [hex(w) for w in got])
+            await b.wait(3 * HALF)

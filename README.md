@@ -150,7 +150,7 @@ A protocol is a program and a few register values. To transmit CAN takes a CRC p
 
 ## Verification
 
-AI agents wrote the code, so other agents checked it. One wrote the reference model and never read the RTL. Others went over firmware that had already passed. With data sheets and other judges, they found 75 faults. 73 are fixed, and 2 are limits that the pages of those programs name ([every fault and how it was found](docs/firmware-verification.md)).
+AI agents wrote the code, so other agents checked it. One wrote the reference model and never read the RTL. Others went over firmware that had already passed. With data sheets and other judges, they found 77 faults. 75 are fixed, and 2 are limits that the pages of those programs name ([every fault and how it was found](docs/firmware-verification.md)).
 
 The rules of each bus are written as assertions in SystemVerilog. They watch the pins on every clock while one chip speaks UART, SPI and I2C at once, with random traffic. This one, from [i2c_rules.sv](testbench/i2c_rules.sv), is the basic rule of I2C:
 

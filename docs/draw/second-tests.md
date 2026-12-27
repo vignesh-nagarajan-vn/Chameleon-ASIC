@@ -51,24 +51,24 @@ For FV-66, FV-69, FV-70, FV-71 and FV-73 the program does what it can do and its
 
 These were not counted as findings: ideal line levels everywhere, 5 Mbit/s for `lfast`, one block from memory for `spdif`, one frame at a time for `flexray`, Manchester only for `ook`, and 1 us per change for `gray_in`.
 
-## Needs Scoring
+## Changed Programs Are Scored Again
 
-The rules of the draw want a scored run of the present version. These `.cham` files changed after it, some only in a comment:
+The rules of the draw want a scored run of the present version. These programs changed after the first one, some only in a comment, and each has been scored again:
 
 | Protocol | Changed |
 |---|---|
 | `stepper_motor` | `stepper_count.cham` |
 | `maple_bus` | `maple_tx.cham`, `maple_rx.cham` |
 | `lfast`, `sipi` | `lfast_rx.cham` |
-| `ook`, `ook_oregon` | `ook_tx.cham`, `ook_rx.cham` (comment) |
+| `ook`, `ook_oregon` | `ook_tx.cham`, `ook_rx.cham` (FV-80) |
 | `xy2_100` | `xy2_100_rx.cham` |
 | `graycode` | `gray_out.cham` (comment) |
+| `signature` | `sig_analyser.cham` (FV-79) |
+| `spdif`, `flexray` | `spdif_rx.cham`: the host word also has the place in memory |
+| `eeprom24xx` | `eeprom24xx.cham` (FV-81) |
+| `ds1307`, `edid`, `hdcp`, `lm75`, `ltc26x7`, `nunchuk`, `pca9571`, `rtc8564`, `tca6408a`, `xfp` | `i2c_target.cham` (FV-81) |
 
-On 2026-12-27 more changed: `signature` (`sig_analyser.cham`, FV-79), `ook` and `ook_oregon` (`ook_rx.cham`, FV-80), and `spdif` and `flexray` (`spdif_rx.cham`, which now also takes the place in memory from the host), and FV-81 changed `eeprom24xx` and `i2c_target`. Ten drawn devices run on the second one: `ds1307`, `edid`, `hdcp`, `lm75`, `ltc26x7`, `nunchuk`, `pca9571`, `rtc8564`, `tca6408a` and `xfp`.
-
-Until they are scored, `scripts/draw_score.py --check` calls them unfinished. `docs/lane-matrix.md` needs `python scripts/lane_matrix.py`, because `spdif_rx` now also runs with a pattern of 4 bits.
-
-Their first tests pass on this computer, and so do the back-to-back tests of `maple_bus`, `lfast` and `ook` in `test/attack_pairs.py`.
+The [table of the draw](README.md) links to the last run of each. `scripts/draw_score.py --check` calls a protocol unfinished when its files change again.
 
 ## Repeat It
 

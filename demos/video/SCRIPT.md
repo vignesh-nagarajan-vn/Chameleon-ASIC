@@ -44,7 +44,7 @@ Say the last two groups apart, never as one number.
 
 ## 7. Agents that check each other
 
-> AI agents wrote the code, and I made the decisions. So who checks the AI? My rule was: whoever builds a part does not get to approve it. One agent wrote the hardware. A second wrote a model of the same chip, and never read the hardware. They agree on a hundred and twenty-two million random clocks **(n)**. Then a script broke the hardware around the engines, in five hundred and twenty-seven places, one at a time. A proof caught every one **(n)**. And agents who had not opened the finished programs wrote new tests for them. Together with data sheets and other judges, they found sixty-nine mistakes **(n)**. One was in a program that Linux had been happy with. Sixty-seven are fixed, and two are written down as limits.
+> AI agents wrote the code, and I made the decisions. So who checks the AI? My rule was: whoever builds a part does not get to approve it. One agent wrote the hardware. A second wrote a model of the same chip, and never read the hardware. They agree on a hundred and twenty-two million random clocks **(n)**. Then a script broke the hardware around the engines, in five hundred and twenty-seven places, one at a time. A proof caught every one **(n)**. And agents who had not opened the finished programs wrote new tests for them. Together with data sheets, other judges and recordings of real devices, they found seventy-seven mistakes **(n)**. One was in a program that Linux had been happy with. Seventy-five are fixed, and two are written down as limits.
 
 ## 8. Try it
 

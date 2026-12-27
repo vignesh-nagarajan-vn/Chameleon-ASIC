@@ -492,8 +492,8 @@ def rows(ci):
     judges.append((
         'The programs understand recordings of real devices',
         f'{len(recorded)} public recordings, played into the pins at their real speed. In '
-        f'{sum(r[1] == r[2] == r[3] for r in recorded)} of them the chip and sigrok give the same list of '
-        'messages. Six programs failed at first and are fixed',
+        f'{sum(r[1] == r[2] for r in recorded)} of them the chip hears every message that sigrok hears. '
+        'Six programs failed at first and are fixed',
         '[recordings.md](recordings.md), [every count](../test/recordings/results.json)',
         'A recording does not react, and its edges are clean. The page explains where the lists differ'))
 

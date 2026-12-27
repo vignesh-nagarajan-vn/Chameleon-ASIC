@@ -29,7 +29,9 @@ Tested, in [test_em4100_chip.py](../../test/test_em4100_chip.py), with the clock
 divider scaled: the tag at 240 times, the reader at 120 times the rate of 64
 field clocks per bit. sigrok reads three tag numbers from the tag, and the test
 checks every half bit of three frames. The reader reads tags that start in the
-middle of a frame, at bit rates 5 % off, among them all zeros and all ones.
+middle of a frame, at bit rates 5 % off, among them all zeros and all ones. It
+also reads a signal in which one level is up to 75 us longer than the other
+(FV-83, `cross_em4100_reader_uneven`). A real card reader makes such a signal.
 Negative control: the reader flags a flipped data bit, column bit and stop bit
 and drops a frame with a missing edge; sigrok reports the parity errors of a
 flipped bit and gives no tag.

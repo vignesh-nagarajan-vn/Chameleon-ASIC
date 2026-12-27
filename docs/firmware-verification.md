@@ -367,7 +367,14 @@ On 2026-12-27 a session played recordings of real devices into the chip and comp
 | FV-80 | `ook_rx` | Wrong bits from a rain sensor. Its radio receiver makes highs of 340 us and lows of 620 us, where 488 is right. The program found each edge up to 2/16 bit late, and that used up the margin | Recording of an Oregon Scientific PCR800 | `cross_ook_receive_uneven` | Fixed: an edge is found within 1/16 bit, and the sample is in the middle of what is left |
 | FV-81 | `i2c_target`, `eeprom24xx` | The bus hung when a controller ended a read with an acknowledge and then STOP. The program looked for STOP in writes only, so it went on with the next byte and held SCL or SDA low | UM10204 asks the controller for a NACK there. Recordings of a USB thermometer and of two USB devices that read their memory at power-up do not send one | `chip_i2c_target_read_without_nack`, `cross_eeprom24xx_read_without_nack` | Fixed: both see STOP and START in every bit of a read in which SDA is high |
 
-**The count.** With FV-01 to FV-61, seven of the second tests and FV-75 to FV-81 that makes 75 faults. 73 are fixed, and FV-03 and FV-11 stay as documented limits. The five wrong texts of the second tests are not in that number.
+The recordings were also played with edges that are a little off ([recordings.md](recordings.md#with-edges-that-are-a-little-off)). That showed two receivers with less margin than they should have:
+
+| Nr | Program | What happened | Source | Test | State |
+|---|---|---|---|---|---|
+| FV-82 | `nec_rx` | A mark shorter than 0.65 T was a timing error, and so was a space shorter than 0.5 T. The comments in the program say a third of T for both. The marks of a real remote control are 0.83 T | Recording of a universal remote control, with its marks 112 us shorter | `cross_nec_rx_short_marks` | Fixed: it looks 0.4 T after the start of a mark, and 0.3 T after the start of a space |
+| FV-83 | `em4100_reader` | A tag was not read if the receiver in front makes one level much longer than the other. The program looked 320 us after the middle of a bit, and the best place is 384 us. The levels of a real card reader last up to 330 us instead of 256 us | Recordings of an RDM630 card reader, with edges moved by 50 us | `cross_em4100_reader_uneven` | Fixed: it looks in the middle, at 0.75 bits |
+
+**The count.** With FV-01 to FV-61, seven of the second tests and FV-75 to FV-83 that makes 77 faults. 75 are fixed, and FV-03 and FV-11 stay as documented limits. The five wrong texts of the second tests are not in that number.
 
 ## What This Does Not Show
 

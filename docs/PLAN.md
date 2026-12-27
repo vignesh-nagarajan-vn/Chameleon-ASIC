@@ -955,13 +955,13 @@ What Claude Code cannot do: test real silicon or physical boards, make the judgm
 
 ## 16. Status
 
-**Recordings of real devices, 2026-12-27 (D-62).** No change to `hw/` or `src/`. `test/recordings/run.py` plays 416 public recordings into the chip's pins, and the list of messages is the same as sigrok's in 363 ([recordings.md](recordings.md)). Six programs failed that had passed every test: `usb_power_delivery`, `qi`, `dmx512`, `signature`, `ook` and `i2c_target`. All are fixed, each with a test that fails before the fix. `eeprom24xx` had the last fault too. `spdif_rx` changed for `flexray`. All of these need a scored run again.
+**Recordings of real devices, 2026-12-27 (D-62).** No change to `hw/` or `src/`. `test/recordings/run.py` plays 416 public recordings into the chip's pins, and in 383 of them the chip hears every message that sigrok hears ([recordings.md](recordings.md)). Six programs failed that had passed every test: `usb_power_delivery`, `qi`, `dmx512`, `signature`, `ook` and `i2c_target`. All are fixed, each with a test that fails before the fix. `eeprom24xx` had the last fault too. `spdif_rx` changed for `flexray`. Then 30 of the recordings were played again with edges that are a little off, and `ir_nec` and `em4100` got more margin (FV-82, FV-83). All of these are scored again, at RTL and on the netlist.
 
 **The write-up after two rounds of readers, and the faults of the judge, 2026-12-27 (D-60, D-61).** No change to `hw/` or `src/`.
 
 - **[Write-up](writeup.md) and README** changed after six AI readers who saw nothing but the page ([what they said](first-look.md#two-more-rounds-2026-12-27)).
 - **Faults in seven of sigrok's decoders** are shown from the documents of the parts ([decoder-faults.md](decoder-faults.md)), and `scripts/decoder_faults.py` repeats it. Reports are drafted. Nobody has sent one.
-- **Five more programs against the makers' own documents** ([standards.md](standards.md)): one fault, FV-75 in `ir_nec`, fixed. That program needs both levels again before it counts ([HANDOFF.md](HANDOFF.md), section 1).
+- **Five more programs against the makers' own documents** ([standards.md](standards.md)): one fault, FV-75 in `ir_nec`, fixed, and the program is scored again.
 
 **A new opening, 2026-12-26 (D-59).** No change to `hw/` or `src/`. Every page starts with the wrong byte and the line of code behind it, with a thermostat that is explained first. The film's first scene follows the new text.
 

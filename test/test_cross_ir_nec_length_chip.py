@@ -47,3 +47,22 @@ async def cross_nec_rx_oscillator(dut):
         for _ in range(2):
             await play(b, REPEAT, 12000, 455 / khz)
             assert await b.get(1, 1) == [0x01000000], khz
+
+
+@cocotb.test()
+async def cross_nec_rx_short_marks(dut):
+    """An infrared receiver module changes the length of every mark, and gives
+    the difference to the space behind it. Marks of half and of one and a half
+    times their length, in front of ones and of zeros, then a repeat code."""
+    b = await start(dut, 'nec_rx', 1, ins=[RX])
+    r = rng('nec marks')
+    await b.wait(5000)
+    for change in (-281, 281, -240):
+        def module(pulses):
+            return [(lv, us + (change if lv == 0 else -change)) for lv, us in pulses]
+        for data in (0xFFFF, 0, r.randrange(1 << 16)):
+            good = code(data, r.randrange(256))
+            await play(b, module(levels(good)), 12000)
+            assert await b.get(1, 1) == [good & 0xFFFFFF], (change, hex(good))
+        await play(b, module(REPEAT), 12000)
+        assert await b.get(1, 1) == [0x01000000], change
