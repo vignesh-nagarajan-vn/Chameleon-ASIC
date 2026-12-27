@@ -1,7 +1,8 @@
 // The virtual board in a terminal: node board/run.mjs [options]
 //   --flash FILE       start from a saved flash, not from the firmware as downloaded
 //   --save FILE        save the flash at the end, with the files that were copied
-//   --stuck uio3=0     a pad that nobody can move (more than one: separate with commas)
+//   --stuck uio3=0     a pin that nobody can move, or project.uo2=1 for the wire behind the pin
+//                      (more than one: separate with commas)
 //   --report FILE      times, clocks and pin conflicts as JSON, at the end
 //   --exact            compute every clock of the chip, also those in which nothing happens
 // Standard input and output are the USB serial port of the board. The end of the

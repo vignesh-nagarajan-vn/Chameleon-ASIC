@@ -48,7 +48,7 @@ jobs:
           opam exec -- board/build.sh
           python3 board/image.py page/board
           cp playground/web/style.css docs/logo.svg page/
-      - name: bringup/README.md, word for word, and nine broken boards
+      - name: bringup/README.md, word for word, and broken boards
         run: |
           set -o pipefail
           python3 board/check.py | tee result.txt

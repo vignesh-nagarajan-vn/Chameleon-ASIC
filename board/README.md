@@ -38,15 +38,18 @@ On a cloud machine with other work, 48 seconds of the board took 51 seconds in N
 - Step 1: `mpremote` copies four files, and after a soft reboot `tt.shuttle.find('chameleon')` finds the chip.
 - Step 2: the self-test ends with **38 of 38 rows PASS** and `True`. The commands are taken from the page, word for word.
 - Step 4: `uart_loop.py` sends `Hello` and gets it back twice.
-- With one pin held at 0 V or 3.3 V, the rows that need this pin fail, and no other. Nine such faults are in [check.py](check.py).
+- With one pin of `uio` held at 0 V or 3.3 V, or one wire between a `ui` or `uo` pin and the project, the rows that need it fail, and no other. The host's own pins fail `HOST ID`, where the test stops.
+- With a `ui` or `uo` pin of the board itself held, the self-test does not start. All projects of a shuttle share these pins, and the board reads the name of the shuttle over them. The commands end with an `AttributeError` that does not mention a pin.
 
-It found no fault in `bringup/`. It found out how slow the driver is: **about 5 ms for a bit of SPI**, because every write to a port goes through MicroPython code of the board software. Reading one word takes 0.38 s. Filling the whole program memory would take about three minutes.
+That last point was missing in `bringup/README.md` and is now in its table of failures. I found no fault in the scripts of `bringup/`.
+
+The run also shows how slow the driver is: **about 5 ms for a bit of SPI**, because every write to a port goes through MicroPython code of the board's software. Reading one word takes 0.38 s. Filling the whole program memory would take about three minutes.
 
 ## How it can fail
 
 | Check | What it compares | Planted fault |
 |---|---|---|
-| [check.py](check.py) | The printed table with the expected one | Nine broken pins |
+| [check.py](check.py) | The printed table with the expected one | Eleven broken pins and wires |
 | [test_burst.mjs](test_burst.mjs) | rp2040js with and without the faster path: registers, flags and cycles after every burst, then all of the memory. 2 s of the board, 155 million instructions | One bit in one register |
 | [test_chip.mjs](test_chip.mjs) | The chip with and without its shortcut: every register after every stretch, with random pins and bit rates | A bit rate that is 1/256 of a clock off |
 | [rom.mjs](rom.mjs) | The float routines gave the same bits as the real ROM for 571 calls. Done once by hand, not in CI | |

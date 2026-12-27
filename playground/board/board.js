@@ -47,10 +47,13 @@ for (const [level, label] of [[0, '0 V'], [1, '3.3 V']]) {
   for (const p of PINS) group.append(new Option(`${p.name.slice(0, -1)}[${p.name.slice(-1)}] at ${label}`, `${p.name}=${level}`));
   $('broken').append(group);
 }
+// All projects share the ui and uo pins, and the board needs them to find this one. So the
+// break is behind the pin, on the project's side. See board/README.md.
+const wire = name => name.startsWith('uio') || !name ? name : 'project.' + name;
 $('broken').addEventListener('change', () => {
   const [name, level] = $('broken').value.split('=');
   for (const p of PINS) p.button.classList.toggle('broken', p.name === name);
-  worker?.postMessage({stick: [name, +level]});
+  worker?.postMessage({stick: [wire(name), +level]});
 });
 
 // ---------------------------------------------------------------- the console
@@ -83,7 +86,7 @@ function turnOn() {
   };
   worker.onerror = event => failed(event.message || 'this browser cannot run it');
   const [name, level] = $('broken').value.split('=');
-  if (name) worker.postMessage({stick: [name, +level]});
+  if (name) worker.postMessage({stick: [wire(name), +level]});
   worker.postMessage({start: true});
 }
 function failed(why) {

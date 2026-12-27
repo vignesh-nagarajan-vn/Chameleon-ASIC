@@ -37,16 +37,21 @@ def pad(n):
     return {'UIO%d -> UO0' % n, 'UI0 -> UIO%d' % n, 'UIO%d pad loop' % n}
 
 
+NO_PROJECT = "AttributeError: What is 'tt_um_vignesh_nagarajan_vn_chameleon'?"
 BROKEN = {  # what is broken: the rows that have to fail
     'uio3=0': pad(3),
     'uio3=1': pad(3),
     'uio7=1': pad(7),
-    'uo2=0': {'UI2 -> UO2'},
-    'uo4=1': {'UI4 -> UO4'},
-    'ui1=1': {'UI1 -> UO1'},
-    'uo6=0': {'engine %d + IRQ' % e for e in range(4)},          # the IRQ pin
+    'project.uo2=0': {'UI2 -> UO2'},
+    'project.uo4=1': {'UI4 -> UO4'},
+    'project.ui1=1': {'UI1 -> UO1'},
+    'project.uo6=0': {'engine %d + IRQ' % e for e in range(4)},          # the IRQ pin
     'uo7=0': {'HOST ID'},                                       # MISO: the test stops at once
     'ui6=0': {'HOST ID'},                                       # SCK
+    # The board reads the shuttle's name over these pins. Without it the project has no name,
+    # and the commands of step 2 stop before the self-test.
+    'uo2=0': NO_PROJECT,
+    'ui1=1': NO_PROJECT,
 }
 
 
@@ -139,6 +144,10 @@ def main():
         for name, run in zip(broken, runs[2:]):
             text, _ = run.result()
             failed = {row for row, ok in table(text).items() if not ok}
+            if BROKEN[name] == NO_PROJECT:
+                say(NO_PROJECT[:28] in README, 'bringup/README.md says what that error means')
+                say(NO_PROJECT in text and not table(text), '%s broken: the project is not found' % name)
+                continue
             say(failed == BROKEN[name] and text.rstrip().endswith('False'),
                 '%s broken: fails %s' % (name, ', '.join(sorted(failed)) or 'nothing'))
     return bad > 0

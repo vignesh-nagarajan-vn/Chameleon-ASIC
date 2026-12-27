@@ -74,7 +74,7 @@ export class Board {
     this.position = 0;
     this.outside = {mask: 0, value: 0};      // what the header drives: GPIO bits
     this.contention = 0;                     // pads driven both ways at once
-    this.stuckMask = this.stuckValue = 0;
+    this.stuckMask = this.stuckValue = this.projectMask = this.projectValue = 0;
     this.levels = 0;
     this.out = 0;                            // the chip's outputs
     this.hookPins();
@@ -147,6 +147,11 @@ export class Board {
     if (this.selected) this.tick(count, first);
   }
 
+  // Eight bits with the broken wires of the project put in.
+  broken(value, port) {
+    return value & ~(this.projectMask >> port) & 255 | this.projectValue >> port & 255;
+  }
+
   tick(count, first) {
     let at = 0;
     while (at < count) {
@@ -154,7 +159,7 @@ export class Board {
       const uio = uioOf(levels);
       // An output that comes back as an input has to be seen by the next clock.
       let again = false;
-      const reached = this.chip.run(count - at, uiOf(levels), uio, levels >> GPIO.reset & 1, (k, out) => {
+      const reached = this.chip.run(count - at, this.broken(uiOf(levels), 0), uio, levels >> GPIO.reset & 1, (k, out) => {
         this.out = out;
         this.settle(first + (base + k - 1) * this.period);
         again = uioOf(this.levels) !== uio;
@@ -198,7 +203,7 @@ export class Board {
     let chip = 0, chipValue = 0;
     if (this.selected) {
       chip = toUo(255) | toUio(this.out >> 16 & 255);
-      chipValue = toUo(this.out & 255) | toUio(this.out >> 8 & 255);
+      chipValue = toUo(this.broken(this.out & 255, 8)) | toUio(this.out >> 8 & 255);
     } else if (value >> GPIO.muxEnable & 1 && this.position === 0) {
       chip = toUo(255);
       chipValue = toUo(ROM[uiOf(this.levels)]);
@@ -218,9 +223,18 @@ export class Board {
     if (changed & toUi(255) && chip && !this.selected) this.settle(when);        // the ROM's answer
   }
 
-  // A pad that nobody can move from now on, or one that works again (level null).
+  // A pin that nobody can move from now on, or one that works again (level null).
+  // 'uo2' is the pin of the board. All projects of a shuttle share it, and the board reads the
+  // shuttle's name there. 'project.uo2' is the wire between the pin and this project alone.
   stick(name, level) {
     this.sync();
+    if (name.startsWith('project.')) {
+      const port = {ui: 0, uo: 8}[name.slice(8, -1)], pin = 1 << port + +name.slice(-1);
+      this.projectMask = level === null ? this.projectMask & ~pin : this.projectMask | pin;
+      this.projectValue = level ? this.projectValue | pin : this.projectValue & ~pin;
+      this.settle();
+      return;
+    }
     const pin = bit(GPIO[name.slice(0, -1)][+name.slice(-1)]);
     this.stuckMask = level === null ? this.stuckMask & ~pin : this.stuckMask | pin;
     this.stuckValue = level ? this.stuckValue | pin : this.stuckValue & ~pin;
