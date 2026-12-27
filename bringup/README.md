@@ -62,6 +62,7 @@ Always reload code and configuration after selection.
 
 | Row | What to check |
 | --- | --- |
+| `AttributeError: What is 'tt_um_...'` in step 2, or an empty list in step 1 | The board reads the name of the shuttle over the UI and UO pins before anything else. One stuck pin there, or a wrong switch, and it finds no project. Check UI0 to UI4 and UO0 to UO6 for shorts. |
 | HOST ID | Check project, reset and clock. The test stops before writing on an unexpected ID. UI5 carries MOSI, UI6 SCK and UI7 active-low CS. UO7 carries MISO. |
 | UI to UO | The crossbar forwards low, high, low. UO5 inverts UI0. Check input switches and the listed pins. |
 | UIO to UO0 | The RP2350 drives just that input. Check UO0 first if many rows fail. |
