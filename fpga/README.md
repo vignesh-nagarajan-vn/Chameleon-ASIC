@@ -1,6 +1,6 @@
 # The chip on an FPGA board, without an FPGA board
 
-**This design has never run on a board.** I do not own one. The file is built, its timing is computed and its netlist is tested in simulation. If you load it, you are the first.
+**This design has never run on a board.** I do not own one. The file is built, its timing is computed and its netlist is tested in simulation. Nobody has loaded it yet.
 
 It is made for a [ULX3S](https://github.com/emard/ulx3s) with a Lattice ECP5-85F, by Yosys and nextpnr. `src/chameleon.v` goes in as it is. Around it are a clock, a reset, the pads and a memory.
 

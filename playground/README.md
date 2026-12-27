@@ -182,7 +182,7 @@ host. A pin that nobody drives reads as the chosen pull.
 
 The first page load does not include the editor. [try.js](web/try.js) fetches it
 when the visitor scrolls near it, or at once for a link that carries a program.
-In Chromium with an empty cache and gzip, the first load is 155 KB in 31 requests.
+In Chromium with an empty cache and gzip, the first load is 159 KB in 34 requests.
 It was 149 KB in 30 before the page opened with the recorded program. The editor is another 32 KB, and a recorded protocol
 about 20 KB without it.
 

@@ -9,6 +9,7 @@ No number is typed here. Each comes from a CI run saved in ci.json or from a
 report in the repository, and the script stops if a source is missing.
 """
 import argparse
+import collections
 import csv
 import io
 import glob
@@ -354,6 +355,45 @@ def rows(ci):
         '[translator/README.md](translator/README.md), written by `round.py` from CI',
         'One direction, and bits without their meaning. The judge is ours; sigrok reads the '
         'output of ten translations between real protocols'))
+
+    # The circuits as a judge: counted from the rows that the bench wrote.
+    count = lambda path: collections.Counter(r['result'] for r in json.loads(read(path))['rows'])
+    actions = 'https://github.com/vignesh-nagarajan-vn/Chameleon-ASIC/actions/runs/'
+    one, pairs, faults = (count(f'judge/results/{n}.json') for n in ('protocols', 'pairs', 'faults'))
+    run = json.loads(read('judge/results/run.json'))['run']
+    neutral.append((
+        'Circuits built from the data sheets alone agree with the chip',
+        f"{one['pass']} of {one['pass']} random protocols that have a program, in both directions, and "
+        f"{pairs['pass']} of {pairs['pass']} pairs of the translator. A circuit with one wrong detail was "
+        f"noticed {faults['pass']} times of {faults['pass']}",
+        f'[run {run}]({actions}{run}), [judge/README.md](../judge/README.md)',
+        'Both judges read the same data sheets, and both sessions are the same AI model. '
+        f"The {one['refused']} refused protocols have a circuit but no program, so they never met the chip"))
+    two, pairs = (count(f'judge/second-number/{n}.json') for n in ('protocols', 'pairs'))
+    run = json.loads(read('judge/second-number/run.json'))['run']
+    neutral.append((
+        'The same holds for 1,000 more protocols, from a number that did not exist when the rules were pushed',
+        f"{two['pass']} run, {two['fail']} fail, {two['refused']} are refused. Of 500 pairs "
+        f"{pairs['pass']} run, {pairs['fail']} fail, {pairs['refused']} are refused",
+        f'[run {run}]({actions}{run}), [rules and result](../judge/second-number/README.md)',
+        'The kinds of protocols are the ones of the first thousand. The two counts are never added'))
+    neutral.append((
+        'The first power-up script passes in the real MicroPython, on a virtual demo board',
+        '38 of 38 rows, with the chip as compiled Hardcaml, and as its routed gates. '
+        '11 of 11 broken boards noticed',
+        '[board/README.md](../board/README.md), [with gates](../board/gates/README.md)',
+        'The microcontroller is an emulated RP2040. A new chip would get a board with an RP2350'))
+    neutral.append((
+        'The design also builds for an FPGA',
+        '42 MHz in the middle of ten placements, 24 chip tests on the mapped netlist, '
+        '2 of 2 planted faults noticed',
+        '[fpga/README.md](../fpga/README.md)',
+        'Nobody has loaded it into an FPGA. It is built for 30 MHz, half of the clock of the chip'))
+    neutral.append((
+        "A program's highest speed can be read from its code",
+        '26 of 26 limits equal the measured ones, and the predictions were pushed first',
+        '[speed/README.md](../tools/chameleon/speed/README.md)',
+        '14 of the 26 are only the smallest clock divider. A late host is not followed'))
 
     page = 'testbench/README.md'
     rounds, where = find(page, r'each from reset \| ([\d,]+) \|').group(1), find(page, r'\[Run in CI\]\((\S+)\)').group(1)

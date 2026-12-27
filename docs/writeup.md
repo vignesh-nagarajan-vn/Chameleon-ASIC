@@ -50,7 +50,7 @@ A **crossbar** connects engines and lanes to 19 pins, and a host loads the progr
 
 ## 3. No Lab, So I Built One
 
-I am a first-year college student, and I could not pay for a lab bench: no FPGA board, no logic analyzer, no drawer of parts to test against. What I had was a laptop. But a simulation with only my own tests proves little, because the tests can be wrong in the same way as the chip. So I looked for software that has never heard of my chip, and wired it to the pins of the simulated chip:
+I am a first-year college student, and I could not pay for a lab bench: no FPGA board, no logic analyzer, no drawer of parts to test against. What I had was a laptop. But a simulation with only my own tests proves little, because my tests can be wrong in the same way as my chip. So I looked for software that has never heard of my chip, and wired it to the pins of the simulated chip:
 
 | At the other end of the wires | What it had to accept |
 |---|---|
@@ -63,9 +63,9 @@ The bridges between these programs and the pins are mine, and [the digital bench
 
 ## 4. The Exam
 
-Flexibility is easy to claim and hard to check. If I choose the protocols, I will choose the ones that work, and that is just as true once the design is finished and frozen. So I needed an exam whose questions I could neither pick myself nor see in advance.
+Flexibility is easy to claim. If I choose the protocols, I will choose the ones that work. So I needed an exam with questions I could not pick.
 
-**First, a sealed list.** sigrok knows 130 protocols. An AI session sorted them by written rules. It took out 9 that I had already built, 59 that only add meaning to another protocol, 13 that are no protocol, 7 that looked too fast and 5 more. 37 were left. I published its fingerprint, a SHA-256 hash, so that nobody could change a letter of it later. Then I froze the hardware, for the second time (section 8 says why), and opened the list.
+**First, a sealed list.** sigrok knows 130 protocols. An AI session sorted them by written rules. It took out 9 that I had already built, 59 that only add meaning to another protocol, 13 that are no protocol, 7 that looked too fast and 5 more, which left 37. I published the list's fingerprint, a SHA-256 hash, so that nobody could change it later. Then I froze the hardware, for the second time (section 8 says why), and opened the list.
 
 ![The sealed list: 37 of 37 protocols passed, in list order](images/sealed.svg)
 
@@ -80,13 +80,17 @@ Flexibility is easy to claim and hard to check. If I choose the protocols, I wil
 | New signal formats, such as FlexRay, S/PDIF or the Z80 bus | 16 of 19 |
 | Command sets on a link that had a program, such as an SD card or a temperature sensor | 55 of 56 |
 
-**Then I took the choice away from people.** A catalogue holds only protocols that somebody wrote down. So a public random number invented 1,000 that never existed, each with its own line code, framing, checksum and speed. A compiler turns each one into a sender and a receiver. I pushed the rules and the compiler 17 minutes before the number existed. **927 of the 1,000 run without an error.** The compiler refuses the other 73 as too fast ([rules and results](random-protocols/README.md)). You can [invent one](https://vigneshnagarajan.me/Chameleon-ASIC/#invent) in your browser. The chip can also [translate](translator/README.md) one into another.
+**Then I took the choice away from people.** A catalogue holds only protocols that somebody wrote down. So a public random number invented 1,000 that never existed, each with its own line code, framing, checksum and speed. A compiler turns each one into a sender and a receiver. The rules and the compiler were public 17 minutes before the number. **927 of the 1,000 run without an error.** The compiler refuses the other 73 as too fast ([rules and results](random-protocols/README.md)). You can [invent one](https://vigneshnagarajan.me/Chameleon-ASIC/#invent) in your browser. The chip can also [translate](translator/README.md) one into another.
+
+But the judge came from the same session as the compiler. So a second AI session, which had seen neither, turned each data sheet into hardware. Its generator, in Hardcaml, builds a circuit that speaks only that one protocol. The chip talks to the circuits of all 927, in both directions. Then a second public number invented 1,000 more, with the circuits as the judge. **938 run**, and the other 62 are too fast ([second judge](../judge/README.md)). The circuits also show what a program saves. All of the first 1,000 together are 24 times as large as the chip's logic:
+
+![The chip as one dark square next to 1,000 small squares, one circuit for each protocol, drawn to scale](../judge/circuits.svg)
 
 **What a pass does not mean.** Four things weaken these numbers, and you should know them first:
 
 - **Part of the chip came after the hash.** 19 of the 37 programs use loads or stores, which were specified before the hash and built right after it. The AI sessions that built them were not given the list. For that, you have nothing but my word.
 - **Most programs were written without the standard.** Only 6 of the 37 had it open. 30 were [compared later](standards.md).
-- **The random protocols break my first rule.** Nobody else can judge a protocol that was invented a second ago. So the space, the compiler and the judge are mine, and the result shows how far the chip bends, not that it meets a standard.
+- **The random protocols break my first rule.** Compiler and judges are mine. They show how far the chip bends, not that it meets a standard.
 - **A judge can be wrong.** When sigrok and a program disagreed, I opened the document of the part. Sometimes the program was wrong. For [seven decoders](decoder-faults.md) I can show that the judge was. I changed no result because of it, in either direction.
 
 ## 5. A Breakpoint on a Wire
@@ -105,7 +109,7 @@ This is the run I trust most. Linux asks a monitor for its name. Linux makes the
 
 Other buses can wait too. A [serial line](../demos/serial-break/README.md) has a wire that says "not now". One Linux machine types `rm -rf /data` to another, GDB changes three letters, and the other runs `ls -rl /data`. A USB device may say "nothing yet", so in the [cable of a keyboard](../demos/usb-break/README.md) GDB turns Enter into Ctrl+C.
 
-Changing a byte is good for more than tricks. It shows what a program really does when a wire lies to it. In [one run](../demos/wrong-bytes/README.md) a single wrong bit made Zephyr's own, unmodified driver for a current sensor report zero from then on, without any error.
+Changing a byte also tests a program. In [one run](../demos/wrong-bytes/README.md) one wrong bit made Zephyr's driver for a current sensor report zero from then on.
 
 ### From the wire to the line of code
 
@@ -135,7 +139,7 @@ The design started as text: a specification of instructions and timing. One agen
 
 Random tests find most faults, but they can never show that none is left. For one rule at a time, a **formal proof** can. A solver looks at every possible input and state at once, and finds a case that breaks the rule or shows that there is none. In the strongest one here, the engine follows its instruction set for each of the four billion possible instruction words, from every state, with no limit on time ([proof](explainers/25-the-engine-proof.md)). It found two exceptions, both when a program overwrites an instruction that is already stuck. No program here does that, so they stay, [written down](isa.md#where-the-frozen-chip-differs).
 
-I also had to find out whether the checks themselves work. So a script breaks the chip on purpose, one small change at a time, and sees which check notices. This is called **mutation testing**. A check that stays green on a broken chip is worth nothing.
+Do the checks themselves work? A script breaks the chip, one small change at a time, and sees which check notices (**mutation testing**).
 
 | Check | Result |
 |---|---|
@@ -192,11 +196,11 @@ I designed Chameleon and directed its construction. AI coding agents, mostly Cla
 | Second freeze | Reopen once, for loads and stores | Keeping the first one. Safer, but no tables on the chip |
 | Protocols | A sealed list drawn by a rule | Choosing them myself |
 
-Two things I got wrong. I thought that the layout would be quick, and it took a new pipeline. And the random comparison ran too short for too long. Run for longer, the same test found four more errors in the model. Now it runs every night.
+I got two things wrong. The layout was not quick, but took a new pipeline. And longer random runs found four more errors in the model.
 
 ## 9. Limits
 
-- **No hardware.** Nothing has run on an FPGA or silicon, or met a device, only recordings. A [self-test for the demo board](../bringup/README.md) waits for the chip.
+- **No hardware.** Nothing has run on silicon or an FPGA ([build](../fpga/README.md)), or met a device. The [self-test](../bringup/README.md) passes on a [virtual board](../board/README.md).
 - **Functional, not compliant.** USB and Ethernet have had no electrical or compliance testing. My 10BASE-T receiver is proved to accept edges that move by [8.3 ns](../formal/timing/README.md), and the standard allows 13.5 ns. So a very noisy line can still defeat it.
 - **Pin delays are not known.** I know of no measurement of how evenly the pins pass both edges. A few ns hurt [only 10BASE-T](pin-delay.md).
 - **Similar models on both sides.** Agents that are kept apart can still misread a sentence in the same way. So I trust the outside judges most.

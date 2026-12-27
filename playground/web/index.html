@@ -40,6 +40,7 @@
     <a href="#stop">Pause a bus</a>
     <a href="#try">Write a program</a>
     <a href="#chip">Run the chip</a>
+    <a href="board/">Virtual board</a>
     <a href="#exam">37 protocols</a>
     <a href="https://github.com/vignesh-nagarajan-vn/Chameleon-ASIC/blob/main/docs/writeup.md">Write-up</a>
     <a href="https://github.com/vignesh-nagarajan-vn/Chameleon-ASIC/blob/main/docs/evidence.md">Evidence</a>
@@ -126,7 +127,7 @@
   <section id="invent">
     <h2 class="big">Invent a protocol</h2>
     <p>Type any words. Their hash picks a line code, a frame, a checksum and a speed, so you most likely get a protocol that nobody has ever used. The page compiles its data sheet into two programs. One engine of the chip sends, another one listens.</p>
-    <p>A public random number drew 1,000 such protocols after the chip was frozen: 927 run, 0 fail and 73 are too fast. Type a number from 1 to 1000 to meet one of them.</p>
+    <p>A public random number drew 1,000 such protocols after the chip was frozen: 927 run, 0 fail and 73 are too fast. A second judge agrees: <a href="https://github.com/vignesh-nagarajan-vn/Chameleon-ASIC/blob/main/judge/README.md">a circuit for each protocol</a>, built from its data sheet alone. Type a number from 1 to 1000 to meet one of them.</p>
     <div class="stage">
       <div class="stagehead">
         <form id="inventform" class="edit"><label for="inventwords">Words</label> <input id="inventwords" value="hello jane street" maxlength="40" spellcheck="false" autocomplete="off" autocapitalize="off" required> <button type="submit">Invent</button> <button id="inventany" type="button">Any other</button></form>
@@ -163,6 +164,11 @@
     <p>A protocol on this chip is a short text. Change one of these, or start from nothing, and press Run. The page assembles the text, loads it into the Hardcaml chip through the chip's own host pins, and shows what the pins do. There is nothing to install.</p>
     <div id="editor" class="stage"><p class="examline">Loading the editor</p></div>
     <p class="note">A simulation of the hardware description at 60 MHz, clock by clock. Your program runs on engine 0, and its eight pins are the pads uio[0] to uio[7]. A run lasts at most 5 ms of the chip's time. The program stays in your browser, or in the link if you share it. <a href="https://github.com/vignesh-nagarajan-vn/Chameleon-ASIC/blob/main/docs/isa.md">The instructions</a>, <a href="https://github.com/vignesh-nagarajan-vn/Chameleon-ASIC/tree/main/programs">more programs</a>, <a href="https://github.com/vignesh-nagarajan-vn/Chameleon-ASIC/tree/main/playground#write-your-own">how this is tested</a></p>
+  </section>
+  <section id="board">
+    <h2 class="big">The day a chip arrives</h2>
+    <p>If this chip is made, it comes on a small board with a microcontroller, and a script tests every pin. The script is written, and it already runs: the real MicroPython on an emulated microcontroller, wired to the simulated chip. Break a pin, and the rows that need it fail.</p>
+    <p><a class="go" href="board/">Switch on the virtual board</a></p>
   </section>
   <div class="intro" id="chip">
     <div><span class="over">Live, in this browser</span><h2 id="title">UART transmitter</h2>

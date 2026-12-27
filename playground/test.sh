@@ -1,7 +1,7 @@
 #!/usr/bin/env bash
 # Every check of the playground, after playground/build.sh. The checks do not
-# depend on each other, so they run at the same time. Each writes a log to
-# playground/.build, and the logs are printed in order.
+# depend on each other, so JOBS of them (4) run at the same time. Each writes a
+# log to playground/.build, and the logs are printed in order.
 set -euo pipefail
 cd "$(dirname "$0")/.."
 if ! command -v node >/dev/null && [[ -x "$HOME/asic/g5/bin/node" ]]; then
@@ -34,6 +34,7 @@ board() {
 names=(fuzz chip trace examples opening hero assembler editor replays exam invent translate devices board)
 pids=()
 for name in "${names[@]}"; do
+  while (( $(jobs -rp | wc -l) >= ${JOBS:-4} )); do sleep .2; done
   bash -euo pipefail -c "$(declare -f "$name"); $name" > "playground/.build/test_$name.log" 2>&1 &
   pids+=($!)
 done

@@ -4,13 +4,14 @@ What Chameleon does not do, and what its checks do not show. The [write-up](writ
 
 **Nothing here has run on real hardware.** The evidence is simulation of the RTL, of the netlist, and of the netlist with delays. The simulated chip has heard [recordings of real devices](recordings.md), with clean edges and nobody who reacts. A self-test for the demo board is ready for the day the chip arrives.
 
-## The Three Counts of Protocols
+## The Counts of Protocols
 
 | Count | What it does not say |
 |---|---|
 | **Sealed list**, 37 | sigrok's decoders are the judge. 6 programs were written with the standard or the maker's document open. 30 were compared with a document afterwards, many of them README against document, and 1 never ([standards.md](standards.md)). Most slow protocols were tested faster than their real rate. Eleven also ran once at the real one, with one message each ([real-rate.md](real-rate.md)) |
 | **Public draw**, 16 formats and 55 command sets | sigrok is the judge, and the device models have the same author as the programs. Data sheets showed faults in five programs that had passed. Some protocols had only a substitute or a partial document, and the PAN1321 had none. Most command sets run on a program that existed. AC'97 runs at 750 kHz, not at 12.288 MHz. The MCS-48 memory works for a 3.6 MHz processor, not for 6 MHz ([draw/README.md](draw/README.md)) |
-| **Random protocols**, 927 of 1,000 | The kinds of protocols are mine, and the number picks among them. One wire, one direction, no answer inside a frame, no collision. Draw, compiler and judge have one author. sigrok reads ten real protocols from the same compiler, not the random ones. The compiler refuses more than half of those above 2,000,000 chips a second ([random-protocols/README.md](random-protocols/README.md)) |
+| **Random protocols**, 927 of 1,000 | The kinds of protocols are mine, and the number picks among them. One wire, one direction, no answer inside a frame, no collision. Draw, compiler and first judge have one author. The [second judge](../judge/README.md) comes from a session that had seen neither compiler nor judge, but it reads the same data sheets, and it is the same AI model. The compiled receivers do not look at the lane's flag for a wrong stuffed bit, so they accept some frames that both judges refuse. The compiler refuses more than half of those above 2,000,000 chips a second ([random-protocols/README.md](random-protocols/README.md)) |
+| **Second number**, 938 of 1,000 | The same kinds of protocols and the same compiler as the first thousand, so it is never added to them ([second-number](../judge/second-number/README.md)) |
 | **Translator**, 471 of 500 pairs | One direction. The bits come across, not their meaning. The chip holds two frames, so it loses some if the first protocol stays faster for longer ([translator/README.md](translator/README.md)) |
 
 ## Breakpoints
@@ -42,6 +43,9 @@ What Chameleon does not do, and what its checks do not show. The [write-up](writ
 | FIFOs | 2 entries deep (D-20), so the host refills often at high rates |
 | Host link | No filter and no checksum on the host's SPI. One spike on SCK spoils a frame, and can turn a read into a write of zeros. A host that reads back what it loads notices ([bad wires](bad-wires.md)) |
 | Lanes | Their configuration is write-only. The host keeps its own copy. An edge more than a quarter of a period from its place is ignored unless the line was quiet before, so a long first bit can cost a packet. USB Power Delivery needed another setting for that ([recordings](recordings.md)) |
+| Virtual board | An emulated RP2040, and a new chip would get a board with an RP2350. No voltages, no contacts ([board/README.md](../board/README.md)) |
+| FPGA build | Nobody has loaded it into an FPGA. It is built for 30 MHz, half of the chip's clock ([fpga/README.md](../fpga/README.md)) |
+| Speed limits from code | A late host is not followed, and neither is a second engine on the same pin. Most numbers of the rules come from memory of the data sheets ([speed/README.md](../tools/chameleon/speed/README.md)) |
 | Known faults | Eight reserved addresses read a status register (B-03). Two corners of the engine differ from the text, both only when a program word is replaced under a waiting or faulted engine (B-04, B-05). All three are harmless and stay |
 | Pin delays | I know of no measured figure for the input pins of this process. 5 ns between rising and falling edges would take 2.5 of the 8.3 ns that 10BASE-T has ([pin-delay.md](pin-delay.md)) |
 | Layout | Open warnings: 32 slew, 7 capacitance, 5 fanout, and 23 Magic overlaps at the SRAM ([each one explained](layout-margin.md)). Timing uses nominal wires, the only set the flow has. In the slow corner 60 MHz is missed if all wires are 10% worse. No crosstalk analysis and no dynamic IR drop. The static drop is my own estimate, with an assumption about how the shuttle feeds the stripes |

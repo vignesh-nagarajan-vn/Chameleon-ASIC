@@ -12,6 +12,7 @@ python3 board/check.py --quick --gates board/build/fpga.gates
 
 | The chip as | Cells | The self-test in MicroPython | One run takes |
 |---|---|---|---|
+| The routed netlist of the frozen chip ([run 52066398151](https://github.com/vignesh-nagarajan-vn/Chameleon-ASIC/actions/runs/52066398151)) | 34,918 gates, 4,414 flip-flops, the SRAM | 38 of 38 rows PASS | 105 s |
 | The design mapped to an ECP5-85F ([fpga/](../../fpga/README.md)) | 16,022 gates, 4,430 flip-flops, 2 block RAMs | 38 of 38 rows PASS | 70 s |
 
 The thermometer of [board/examples/](../examples/) works with these gates too: the chip reads -7.25 degrees over I2C.

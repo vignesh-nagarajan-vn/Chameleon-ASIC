@@ -19,6 +19,11 @@ direction on every data pin, 20 ns for a round trip. Tiny Tapeout
 Tiny Tapeout 3.5 silicon. That chip is SKY130. No figure for the IHP shuttle
 was found, so this is an assumption for Chameleon.
 
+**Two rows are one clock too good.** An engine looks at a pin every 4 clocks,
+and each run here starts at the same place in these 4. [speed](../tools/chameleon/speed/README.md)
+ran two of the tests from all four places. The safe settings are 17 clocks per
+SCK half for `spi_target` (1.76 MHz) and 36 per SCL half for `i2c_target` (833 kHz).
+
 The derated runs do not model everything:
 
 - The test partners look at the pins once per chip clock. Each 10 ns delay

@@ -30,13 +30,14 @@ def main():
     listed = re.findall(r"^\d+ \| (\w+) \| ", Path("docs/prereg/list.txt").read_text(), re.M)
     assert list(record.TESTS) == listed and {p.stem for p in files} == set(listed), "the list, record.TESTS and the files"
     assert not [t for t in record.TESTS.values() if "negative" in t], "a negative control is no exchange to show"
-    parts = [files[k::max(2, os.cpu_count())] for k in range(max(2, os.cpu_count()))]
+    jobs = min(4, os.cpu_count() or 1)          # each takes some hundred MB
+    parts = [files[k::jobs] for k in range(jobs)]
 
     def node(part):
         return subprocess.run(["node", "playground/replay_run.mjs", *map(str, part)], check=True, capture_output=True,
                               text=True).stdout.splitlines()
 
-    with ThreadPoolExecutor() as pool:
+    with ThreadPoolExecutor(jobs) as pool:
         runs = [json.loads(line) for lines in pool.map(node, parts) for line in lines]
     assert len(runs) == len(files)
     total = 0

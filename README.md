@@ -33,13 +33,13 @@ A logic analyzer shows the 21 on the wire, but not the code behind it. A debugge
 |---|---|
 | **37&nbsp;of&nbsp;37** | protocols from a sealed list pass. I opened the list after the hardware was frozen ([results](docs/prereg.md)) |
 | **0** | lines of hardware changed since that freeze: `git diff rtl-freeze-2 -- hw src` prints nothing |
-| **927&nbsp;of&nbsp;1,000** | protocols invented by a public random number run, sender and receiver. A compiler wrote the programs and refused the other 73 as too fast ([results](docs/random-protocols/README.md), [invent one](https://vigneshnagarajan.me/Chameleon-ASIC/#invent)). The chip also [translates](docs/translator/README.md) between two of them, for 471 of 500 random pairs that the compiler was given |
+| **927&nbsp;of&nbsp;1,000** | protocols invented by a public random number run, sender and receiver. A compiler wrote the programs and refused the other 73 as too fast ([results](docs/random-protocols/README.md), [invent one](https://vigneshnagarajan.me/Chameleon-ASIC/#invent)). A [second judge](judge/README.md) agrees: one Hardcaml circuit for each protocol, built from its data sheet alone. A second number gave 938 of 1,000. The chip can also [translate](docs/translator/README.md) one such protocol into another |
 | **233** | instruction words make the debugger above. I had the idea a day after the freeze ([how it works](demos/wire-to-code/README.md)) |
 | **3,358&nbsp;of&nbsp;3,364** | bytes on the bus, in 100 random C programs, traced to the right line of code ([method](demos/wire-to-code/README.md#random-programs)) |
 | **4&nbsp;billion** | possible instruction words are proved to do what the specification says, from every state and for any length of time, except in two corners that no program here reaches ([proof](docs/explainers/25-the-engine-proof.md)) |
 | **527&nbsp;of&nbsp;527** | faults planted around the engines are caught by a second proof ([method](docs/mutation-chip.md)) |
 
-**Everything here is simulation.** Nothing is fabricated yet, and nothing has run on an FPGA. For every number, [claims and evidence](docs/evidence.md) links the run behind it, and says what that run does not show you.
+**Everything here is simulation.** Nothing is fabricated yet, and nobody has loaded the [FPGA build](fpga/README.md). For every number, [claims and evidence](docs/evidence.md) links the run behind it, and says what that run does not show you.
 
 ## For Judges
 
@@ -55,7 +55,7 @@ A logic analyzer shows the 21 on the wire, but not the code behind it. A debugge
 | Use of AI | [Section 8 of the write-up](docs/writeup.md#8-who-decided-and-who-built), [log of every session](docs/ai-log.md) |
 | Decisions and limits | [Plan and decision log](docs/PLAN.md), [limitations](docs/limitations.md) |
 | One subsystem at a time, in plain words | [Explainers](docs/explainers) |
-| The day a chip arrives | [Self-test for the demo board](bringup/README.md) |
+| The day a chip arrives | [Self-test for the demo board](bringup/README.md), [the same on a virtual board](https://vigneshnagarajan.me/Chameleon-ASIC/board/) |
 
 ## Judged by Software I Did Not Write
 

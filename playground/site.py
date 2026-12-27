@@ -108,6 +108,7 @@ def header(here="images"):
     page = (ROOT / "playground" / "web" / "index.html").read_text(encoding="utf-8")
     bar = re.search(r"<header>.*?</header>", page, re.S)[0]
     bar = re.sub(r'href="#', 'href="../#', bar).replace('href="images/"', 'href="./"' if here == "images" else 'href="../images/"')
+    bar = bar.replace('href="board/"', 'href="../board/"' if here == "images" else 'href="./"')
     return re.sub(r'<div class="brand">(.*?)</div>', r'<a class="brand" href="../">\1</a>', bar, count=1, flags=re.S)
 
 
