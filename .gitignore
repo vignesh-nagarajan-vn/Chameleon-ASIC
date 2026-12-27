@@ -47,3 +47,4 @@ demos/video/out/
 demos/video/voice/
 demos/breakpoints/build/
 demos/serial-break/build/
+demos/wrong-bytes/build/

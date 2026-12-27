@@ -1,0 +1,9 @@
+/* One measurement for each reading. This is where the driver waits for a bit. */
+#define CASE "ens210-single"
+#define ADDRESS 0x43
+#define CONFIG_ENS210_TEMPERATURE_SINGLE 1
+#define CONFIG_ENS210_HUMIDITY_SINGLE 1
+#define CONFIG_ENS210_CRC_CHECK 1
+#define CONFIG_ENS210_MAX_STAT_RETRIES 4
+#define CONFIG_ENS210_MAX_READ_RETRIES 4
+#define CHANNELS SENSOR_CHAN_AMBIENT_TEMP, SENSOR_CHAN_HUMIDITY

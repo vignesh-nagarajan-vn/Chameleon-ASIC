@@ -1,0 +1,5 @@
+#define CASE "dht20-crc"
+#define ADDRESS 0x38
+#define HAS_aosong_dht20 1
+#define CONFIG_DHT20_CRC 1
+#define CHANNELS SENSOR_CHAN_AMBIENT_TEMP, SENSOR_CHAN_HUMIDITY
