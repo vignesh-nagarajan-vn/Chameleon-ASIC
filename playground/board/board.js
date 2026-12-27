@@ -73,7 +73,7 @@ function show() {
 // ---------------------------------------------------------------- running
 const TITLES = {protocol: 'Protocol', selftest: 'Self-test', uart: 'UART', thermometer: 'Thermometer', stopbus: 'Breakpoint', strip: 'LEDs'};
 const SHOWN = {protocol: ['uio0', 'uo7'], selftest: ['ui7', 'ui6', 'ui5', 'uo7'], uart: ['uio0', 'uo7'], thermometer: ['uio0', 'uio1', 'uo7'], stopbus: ['uio0', 'uio1', 'uio2', 'uio3', 'uo6'], strip: ['uio0', 'uo7']};
-const LAST = {protocol: 'uio0', selftest: 'ui6', thermometer: 'uio0', stopbus: 'uio0', strip: 'uio0'};     // the pin to look at afterwards
+const LAST = {protocol: 'uio0', selftest: 'ui6', thermometer: 'uio0', strip: 'uio0'};     // the pin to look at afterwards
 const ROWS = 38;                                         // of the self-test
 const typists = document.querySelectorAll('.b-type button');  // each types what is written on it
 const JOBS = ['selftest', 'uart', 'thermometer', 'stopbus', 'strip', 'load'];           // the buttons
@@ -125,8 +125,10 @@ function idle() {
   $('stop').disabled = true;
   const well = job?.name === 'uart' && $('score').textContent === '2 PASS, 0 FAIL' ? '. The chip sent Hello and read it back' : '';
   $('state').textContent = job ? `${job.title}: done in ${((now - job.began) / 1e9).toFixed(0)} s of the board${well}` : 'Ready';
-  if (job?.name === 'uart') worker.postMessage({last: pinOf('uio0').gpio});       // show its last letter
+  const last = {uart: 'uio0', stopbus: 'uio2'}[job?.name];
+  if (last) worker.postMessage({last: pinOf(last).gpio});         // show the last letter, or how the bus stopped
   else if (job) worker.postMessage({busiest: pinOf(LAST[job.name]).gpio});        // or the last thing that moved
+  else if (!$('on-stopbus').hidden) worker.postMessage({busiest: pinOf('uio0').gpio});        // what MicroPython reads after go(91)
   job = null;
 }
 let now = 0;
@@ -196,6 +198,7 @@ $('stop').addEventListener('click', () => { waiting = null; worker.postMessage({
 const past = [];
 let back = 0;
 for (const b of typists) b.addEventListener('click', () => {
+  if (held) hold(false);
   if (atPrompt) { $('command').value = b.textContent; $('prompt').requestSubmit(); }
 });
 $('prompt').addEventListener('submit', event => {
@@ -324,3 +327,5 @@ canvas.addEventListener('pointerdown', event => {
 });
 addEventListener('resize', () => { draw(); look(); });
 mark();
+
+if (TITLES[location.hash.slice(1)] && location.hash !== '#protocol') run(location.hash.slice(1));    // a link such as #stopbus runs by itself

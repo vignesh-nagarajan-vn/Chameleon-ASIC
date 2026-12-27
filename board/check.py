@@ -19,6 +19,7 @@ Exit code 0 only if all of it is as expected.
 import argparse
 import json
 import os
+import random
 import re
 import shutil
 import sys
@@ -112,7 +113,9 @@ def example(name):
         return head + '\n' + f.read()
 
 
-GO = ('import time; time.sleep(5)', 'go(91)', 'read()', 'go()', 'clear()', 'read()')        # typed while the bus of stopbus.py stands still
+OTHER = random.Random(1).sample(range(256), 16)          # what stopbus.py puts on the wire instead of 21
+GO = ('import time; time.sleep(5)', 'go(91)', 'read()', 'go()', 'clear()', 'read()',        # typed while its bus stands still
+      'stop()', *(line for byte in OTHER for line in ('read()', 'go(%d)' % byte)))
 
 
 def on_the_wires(path, scl, sda):
@@ -228,7 +231,8 @@ def main():
         say('degrees' not in text, 'header: without the thermometer there is no reading')
         text, times = stopped.result()
         said = re.findall(r'The controller reads (.*) degrees|stands (still)', text)
-        say([a or b for a, b in said] == ['21.50', 'still', '91.50', 'still', '21.50', '21.50'] and not times['contention'],
+        say([a or b for a, b in said] == ['21.50', 'still', '91.50', 'still', '21.50', '21.50',
+                                       *(x for b in OTHER for x in ('still', '%.2f' % (b + .5 - 256 * (b > 127))))] and not times['contention'],
             'stopbus: the bus stands still at the prompt, and go(91) changes the byte')
         try:
             upper, lower = on_the_wires(wires, 0, 1), on_the_wires(wires, 2, 3)
@@ -238,8 +242,8 @@ def main():
             def readings(first):
                 return [x for b in first for x in (('WRITE', 0x48, [0]), ('READ', 0x48, [b, 0x80]))]
             held = standstill(wires)
-            say(upper == readings([21, 91, 21, 21]) and lower == readings([21] * 4) and 5 < held < 7,
-                'stopbus: sigrok reads 21, 91, 21, 21 on the side of the controller and 21 four times on the other. '
+            say(upper == readings([21, 91, 21, 21, *OTHER]) and lower == readings([21] * (4 + len(OTHER))) and 5 < held < 7,
+                'stopbus: sigrok reads 21, 91, 21, 21 and 16 random bytes on the side of the controller, and 21 on the other. '
                 'The clock was low for %.1f s while the prompt slept for 5' % held)
         text, _ = nobody.result()
         say(text.count('Nobody answers.') == 2 and 'degrees' not in text and 'prompt' not in text and 'stands' not in text,

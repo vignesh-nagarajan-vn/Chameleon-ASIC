@@ -1,0 +1,28 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 960 430" font-family="Arial, sans-serif" fill="#172d46">
+<title>Stuck gates that a first-day test notices: 84 % after 54 blocks, against 21 % for the self-test</title>
+<rect width="960" height="430" fill="#ffffff"/>
+<text x="28" y="36" font-size="20" font-weight="bold">Which broken gates does a first-day test notice?</text>
+<text x="28" y="60" font-size="14" fill="#5b6b7c">One gate of the routed chip stuck at 0 or 1, in simulation. Share of the faults that a test notices</text>
+<path d="M64 372.0H700" stroke="#dfe5ec"/>
+<text x="56" y="376.0" font-size="13" text-anchor="end" fill="#5b6b7c">0 %</text>
+<path d="M64 302.0H700" stroke="#dfe5ec"/>
+<text x="56" y="306.0" font-size="13" text-anchor="end" fill="#5b6b7c">25 %</text>
+<path d="M64 232.0H700" stroke="#dfe5ec"/>
+<text x="56" y="236.0" font-size="13" text-anchor="end" fill="#5b6b7c">50 %</text>
+<path d="M64 162.0H700" stroke="#dfe5ec"/>
+<text x="56" y="166.0" font-size="13" text-anchor="end" fill="#5b6b7c">75 %</text>
+<path d="M64 92.0H700" stroke="#dfe5ec"/>
+<text x="56" y="96.0" font-size="13" text-anchor="end" fill="#5b6b7c">100 %</text>
+<text x="64.0" y="394" font-size="13" text-anchor="middle" fill="#5b6b7c">0</text>
+<text x="299.6" y="394" font-size="13" text-anchor="middle" fill="#5b6b7c">20</text>
+<text x="535.1" y="394" font-size="13" text-anchor="middle" fill="#5b6b7c">40</text>
+<text x="700.0" y="394" font-size="13" text-anchor="middle" fill="#5b6b7c">54</text>
+<text x="64" y="416" font-size="13" fill="#5b6b7c">Blocks of random programs</text>
+<path d="M64 312.9H700" stroke="#5b6b7c" stroke-width="2" stroke-dasharray="6 5"/>
+<path d="M64.0 372.0L75.8 282.7L87.6 260.3L99.3 249.3L111.1 211.6L122.9 203.7L134.7 198.0L146.4 192.9L158.2 181.8L170.0 180.0L181.8 179.3L193.6 170.7L205.3 169.4L217.1 168.6L228.9 163.9L240.7 163.2L252.4 159.3L264.2 158.7L276.0 157.7L287.8 157.2L299.6 155.8L311.3 154.8L323.1 153.3L334.9 152.3L346.7 151.8L358.4 151.7L370.2 150.2L382.0 148.1L393.8 147.7L405.6 146.9L417.3 145.8L429.1 145.2L440.9 144.9L452.7 144.7L464.4 143.7L476.2 143.5L488.0 143.0L499.8 142.6L511.6 141.8L523.3 140.9L535.1 140.0L546.9 139.3L558.7 139.2L570.4 139.1L582.2 138.8L594.0 138.6L605.8 138.4L617.6 138.3L629.3 137.9L641.1 137.7L652.9 137.2L664.7 137.0L676.4 136.9L688.2 136.9L700.0 136.8" fill="none" stroke="#2f6db5" stroke-width="2.5" stroke-linejoin="round"/>
+<circle cx="700" cy="136.8" r="5" fill="#2f6db5"/>
+<text x="716" y="137.8" font-size="15" font-weight="bold">84 %: random programs</text>
+<text x="716" y="155.8" font-size="13" fill="#5b6b7c">78,664 faults tried</text>
+<text x="716" y="313.9" font-size="15" font-weight="bold">21 %: the self-test</text>
+<text x="716" y="331.9" font-size="13" fill="#5b6b7c">1,000 faults tried</text>
+</svg>

@@ -56,7 +56,7 @@ The program words in both scripts are generated. `tools/tests/test_board_example
 
 ## A breakpoint on an I2C bus, at the Python prompt
 
-The [breakpoint on a live bus](../demos/breakpoints/README.md) needs Linux, QEMU and GDB in its big demo. On the board it needs a thermometer and a paste. [stopbus.py](examples/stopbus.py) makes the microcontroller the controller of a bus on `uio[0]` and `uio[1]`. The thermometer is on `uio[2]` and `uio[3]`. Only the chip joins the two, with the program `i2c_break` from the library, unchanged.
+The [breakpoint on a live bus](../demos/breakpoints/README.md) needs Linux, QEMU and GDB in its big demo. On the board it needs a thermometer and a paste. [stopbus.py](examples/stopbus.py) makes the microcontroller the controller of a bus on `uio[0]` and `uio[1]`. The thermometer is on `uio[2]` and `uio[3]`. Only the chip joins the two, with the program `i2c_break` from the library, unchanged. In a browser: [board/#stopbus](https://vigneshnagarajan.me/Chameleon-ASIC/board/#stopbus) runs it by itself.
 
 ```text
 The controller reads 21.50 degrees.
@@ -67,7 +67,7 @@ This is the prompt, and the bus still waits. Now go() lets it run, go(91) change
 The controller reads 91.50 degrees.
 ```
 
-While the prompt waits, both sides wait too. The chip holds the clock wire low, which I2C allows. `check.py` types five commands, records the four wires and gives them to sigrok's I2C decoder. **On the side of the controller it reads 21, 91, 21, 21. On the side of the thermometer it reads 21 four times.** The first of the commands is a sleep of 5 seconds, and the bus stood still for 5.7.
+While the prompt waits, both sides wait too. The chip holds the clock wire low, which I2C allows. `check.py` types the commands, records the four wires and gives them to sigrok's I2C decoder. **On the side of the controller it reads 21, 91, 21, 21. On the side of the thermometer it reads 21 four times.** Then 16 random bytes go the same way: all 16 arrive, and the thermometer still sent 21 each time. The first of the commands is a sleep of 5 seconds, and the bus stood still for 5.7.
 
 ![The thermometer sends 21. The clock stands still for 5.7 seconds. MicroPython reads 91.](breakpoint.svg)
 
@@ -88,7 +88,7 @@ The [workflow](../.github/workflows/board.yaml) tried all of them ([run 52076787
 
 ## A longer first-day test
 
-The self-test of `bringup/` looks at every pin and little else. [deeptest.py](examples/deeptest.py) runs random programs on all four engines and both lanes, and reads everything back. How many broken gates each of the two sees is in [gates/](gates/README.md#a-longer-first-day-test).
+The self-test of `bringup/` looks at every pin and little else. [deeptest.py](examples/deeptest.py) runs random programs on all four engines and both lanes, and reads everything back. The self-test notices 21 % of the routed chip's stuck gates, and this test 84 %, in 52 seconds of the board's time. How that was counted is in [gates/](gates/README.md#a-longer-first-day-test).
 
 ## How it can fail
 
@@ -96,7 +96,7 @@ The self-test of `bringup/` looks at every pin and little else. [deeptest.py](ex
 |---|---|---|
 | [check.py](check.py) | The printed table with the expected one | Eleven broken pins and wires |
 | [check.py](check.py), the header | The printed temperature with the one that was set, and the colors of the lights | No thermometer on the pins |
-| [check.py](check.py), the breakpoint | What sigrok reads on both sides of the chip with the bytes that were typed | No thermometer behind the chip |
+| [check.py](check.py), the breakpoint | What sigrok reads on both sides of the chip with the bytes that were typed | No thermometer behind the chip. And two readings that nobody changes, which have to be the same on both sides |
 | [check_protocols.py](check_protocols.py) | What the script sent with what the circuit and the chip's receiver read | The pin held at 0 V, once for every 12 protocols |
 | [test_burst.mjs](test_burst.mjs) | rp2040js with and without the faster path: registers, flags and cycles after every burst, then all of the memory. 2 s of the board, 155 million instructions | One bit in one register |
 | [test_chip.mjs](test_chip.mjs) | The chip with and without its shortcut: every register after every stretch, with random pins and bit rates | A bit rate that is 1/256 of a clock off |

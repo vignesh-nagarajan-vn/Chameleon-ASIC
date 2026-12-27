@@ -2,11 +2,16 @@ name: virtual board, routed gates
 
 # The routed netlist of the frozen chip on the virtual board (board/gates/): the same as the
 # RTL after every clock, the self-test of bringup/ in MicroPython, and the longer test of
-# board/examples/deeptest.py. Then every gate stuck at 0 and at 1: which ones does the longer
-# test notice? On request (a manual run): 1,000 random gates for the self-test, about a
-# hundred hours of computer time.
+# board/examples/deeptest.py. On request (a manual run), how many broken gates a test notices:
+# every gate stuck at 0 and at 1 for the longer test, about twelve hours of computer time, or
+# 1,000 random ones for the self-test, about a hundred.
 on:
   workflow_dispatch:
+    inputs:
+      count:
+        description: Whose broken gates to count
+        type: choice
+        options: [none, deeptest, selftest]
   push:
     branches: [main, night-build]
     paths:
@@ -61,6 +66,7 @@ jobs:
           node board/gates/test.mjs board/build/chip.gates 600 late
           net=$(awk '$2 == 1' board/build/chip.gates.names | sed -n 5p | cut -d' ' -f1)
           node board/gates/test.mjs board/build/chip.gates 600 stuck $net 0
+          python3 board/gates/picture.py --check
       - name: The blocks of the longer test on the Verilog, and the simulator of 512 chips
         run: |
           set -o pipefail
@@ -80,7 +86,7 @@ jobs:
 
   faults:
     needs: netlist
-    if: github.event_name == 'workflow_dispatch'
+    if: inputs.count == 'selftest'
     runs-on: ubuntu-24.04
     timeout-minutes: 340
     strategy:
@@ -124,7 +130,7 @@ jobs:
 
   coverage:
     needs: netlist
-    if: github.ref_name != 'main'
+    if: inputs.count == 'deeptest'
     runs-on: ubuntu-24.04
     timeout-minutes: 340
     strategy:

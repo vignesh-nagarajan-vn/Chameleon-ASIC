@@ -17,7 +17,7 @@ python3 board/check.py --quick --gates board/build/fpga.gates
 
 The second row is from [run 52066398151](https://github.com/vignesh-nagarajan-vn/Chameleon-ASIC/actions/runs/52066398151). The file is the netlist of the harden that the project submits, from its own CI run.
 
-The thermometer of [board/examples/](../examples/) works with both: the chip reads -7.25 degrees over I2C.
+The thermometer of [board/examples/](../examples/) works with both: the chip reads -7.25 degrees over I2C. So does [the breakpoint at the Python prompt](../README.md#a-breakpoint-on-an-i2c-bus-at-the-python-prompt) with the routed gates: the thermometer sends 21, and MicroPython reads 91 ([run 52105412809](https://github.com/vignesh-nagarajan-vn/Chameleon-ASIC/actions/runs/52105412809)).
 
 ## How many broken gates does the self-test notice?
 
@@ -44,7 +44,11 @@ A self-test with 38 rows cannot look at 35,000 gates. [deeptest.py](../examples/
 - Random programs often depend on when the host does something. [choose.py](choose.py) plays each block 64 times on the Verilog, with random registers at power-up and hosts of different speed: 4 to 750 clocks between two edges, and pauses. It keeps the blocks that always answer the same: 60 of the first 462 numbers.
 - [cover.cpp](cover.cpp) then breaks 511 gates at a time, one in each copy of the chip, and says which block sees which. Blocks that see nothing new are left out.
 
-**54 blocks noticed 1,710 of 2,044 random stuck gates, 84 %.** That is the sample that chose the blocks, on a netlist that Yosys made before any layout. The count that matters is every possible fault of the routed chip, which chose nothing. The [workflow](../../.github/workflows/board-gates.yaml) does that.
+**The 54 blocks notice 66,089 of all 78,664 faults, 84 %** ([run 52105412809](https://github.com/vignesh-nagarajan-vn/Chameleon-ASIC/actions/runs/52105412809)). No sample this time: every output of every gate, stuck at 0 and stuck at 1. The self-test noticed 21 % of a random sample. The first block alone notices 32 %. For this count [cover.cpp](cover.cpp) drives the pins as the script does, without the microcontroller. MicroPython ran all 54 blocks on a good chip, and one of them on the routed gates.
+
+![Which broken gates does a first-day test notice?](coverage.svg)
+
+The script takes 52 seconds of the board's own time. The blocks were chosen with 2,044 random faults of another netlist, one that Yosys made before any layout. There they noticed 84 %, and 83 % of 2,044 others.
 
 ## How it works
 
@@ -58,6 +62,7 @@ A self-test with 38 rows cannot look at 35,000 gates. [deeptest.py](../examples/
 | [cover.cpp](cover.cpp) | 511 broken chips and a good one side by side, one bit of a machine word for each. Only the pins count |
 | [choose.py](choose.py), [rtl.cpp](rtl.cpp) | Pick the blocks of the longer test, and check them again on the Verilog |
 | [coverage.py](coverage.py) | Every fault against all blocks |
+| [picture.py](picture.py) | Draws [results.json](results.json) |
 
 The board needs 400 million clocks of the chip for one self-test. Verilator runs a netlist like this at fewer than 10,000 clocks a second, which would take half a day. The chip waits most of that time, so this takes about a minute.
 

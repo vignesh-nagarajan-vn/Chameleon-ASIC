@@ -41,8 +41,7 @@ async function devices(browser) {
   const errors = [];
   page.on('pageerror', e => errors.push(e.message));
   const done = (text) => page.waitForFunction(t => document.querySelector('#state').textContent.includes(t), text, {timeout: 400000});
-  await page.goto(url);
-  await page.click('#thermometer');
+  await page.goto(url + '#thermometer');       // a link that runs by itself
   await page.waitForSelector('#celsius', {state: 'visible', timeout: 400000});
   await page.focus('#celsius');               // before the script reads
   await page.keyboard.press('End');
