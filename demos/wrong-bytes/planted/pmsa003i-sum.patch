@@ -1,0 +1,13 @@
+diff --git a/drivers/sensor/plantower/pmsa003i/pmsa003i.c b/drivers/sensor/plantower/pmsa003i/pmsa003i.c
+index 8c33425d..b009e1ca 100644
+--- a/drivers/sensor/plantower/pmsa003i/pmsa003i.c
++++ b/drivers/sensor/plantower/pmsa003i/pmsa003i.c
+@@ -146,7 +146,7 @@ static int pmsa003i_sample_fetch(const struct device *dev, enum sensor_channel c
+ 
+ 	received_checksum = sys_get_be16(&pmsa003i_receive_buffer[PMSA003I_CHECKSUM_OFFSET]);
+ 
+-	if (calculated_checksum != received_checksum) {
++	if (0) {
+ 		LOG_ERR("invalid checksum: calculated 0x%04x, received 0x%04x", calculated_checksum,
+ 			received_checksum);
+ 

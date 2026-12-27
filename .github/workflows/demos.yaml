@@ -15,6 +15,8 @@ name: demos
 #   And both halves at once: from a byte on the bus to the line of C that sent
 #       it, on a RISC-V microcontroller, also when Zephyr's I2C driver makes the
 #       bus (demos/wire-to-code).
+#   And real sensor drivers from Zephyr with one wrong byte in each run
+#       (demos/wrong-bytes, the short form).
 # Each job runs the demo's own launcher, which fails unless the outside
 # program saw the exact result, and keeps the transcript.
 on:
@@ -34,6 +36,7 @@ on:
       - demos/serial-break/**
       - demos/usb-break/**
       - demos/wire-to-code/**
+      - demos/wrong-bytes/**
       - playground/web/code.json
       - programs/i2c_break/**
       - programs/uart_break/**
@@ -295,3 +298,25 @@ jobs:
             demos/wire-to-code/build/*/*.txt
             lines.txt
             demos/wire-to-code/build/lines/*/
+
+  drivers:
+    name: Real sensor drivers with one wrong byte
+    runs-on: ubuntu-26.04
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v7
+      - name: Install the RISC-V compiler and Verilator
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y --no-install-recommends gcc-riscv64-unknown-elf verilator g++ make patch
+      - name: Run the short form
+        run: bash demos/wrong-bytes/run.sh --short | tee drivers.txt
+      - name: Show the table
+        if: always()
+        run: |
+          { grep '^|' drivers.txt; echo; echo '```text'; grep '^judge:\|^beside:' drivers.txt; echo '```'; } >> "$GITHUB_STEP_SUMMARY"
+      - uses: actions/upload-artifact@v7
+        if: always()
+        with:
+          name: demo-drivers
+          path: drivers.txt

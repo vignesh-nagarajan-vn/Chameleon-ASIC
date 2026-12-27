@@ -1,0 +1,19 @@
+diff --git a/drivers/sensor/plantower/pmsa003i/pmsa003i.c b/drivers/sensor/plantower/pmsa003i/pmsa003i.c
+index 8c33425d..5235a44d 100644
+--- a/drivers/sensor/plantower/pmsa003i/pmsa003i.c
++++ b/drivers/sensor/plantower/pmsa003i/pmsa003i.c
+@@ -135,12 +135,12 @@ static int pmsa003i_sample_fetch(const struct device *dev, enum sensor_channel c
+ 
+ 	frame_length = sys_get_be16(&pmsa003i_receive_buffer[2]);
+ 
+-	if (frame_length != PMSA003I_FRAME_LENGTH) {
++	if (frame_length == 0U) {
+ 		LOG_ERR("invalid frame length: %u", frame_length);
+ 		return -EIO;
+ 	}
+ 
+-	for (size_t i = 0U; i < PMSA003I_CHECKSUM_OFFSET; i++) {
++	for (size_t i = 0U; i < frame_length + 2U; i++) {
+ 		calculated_checksum += pmsa003i_receive_buffer[i];
+ 	}
+ 

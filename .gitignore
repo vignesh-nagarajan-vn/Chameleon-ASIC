@@ -51,3 +51,4 @@ demos/serial-break/build/
 # Random protocols: the simulator (tools/chameleon/protogen/bench.py)
 tools/chameleon/protogen/build/
 tools/out/
+demos/wrong-bytes/build/
