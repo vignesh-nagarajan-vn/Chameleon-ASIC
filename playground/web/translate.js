@@ -32,7 +32,7 @@ function start() {
     if (data.done) {
       draw($('transout'), {...last.said[0], chips: data.line ?? ''}, true);
       say(data.right ? 'Translated' : 'The chip got it wrong', !data.right);
-      out.append(line('Wire', data.right ? 'every chip as the second data sheet wants it' : 'differs from the data sheet'));
+      out.append(line('Wire', data.right ? 'every level as the second data sheet wants it' : 'differs from the data sheet'));
       return;
     }
     last = data;

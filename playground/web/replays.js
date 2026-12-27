@@ -132,7 +132,7 @@ function show(run, without) {
     ? `${subject}${without ? 'the' : 'The'} chip differs from the recording on ${count(run.wrong, 'clock')}, first at ${us(run.first - begin)}. `
       + (pins.join() === 'MISO' ? 'Only MISO differs: the host reads other words.' : `Pins: ${pins.join(', ')}.`)
     : without ? `${subject}all 24 output pins still equal the recording on ${count(run.compared, 'clock')}.`
-    : `All 24 output pins equal the recording on ${count(run.compared, 'clock')}.`;
+    : `The chip sends what its test recorded: all 24 output pins are equal on ${count(run.compared, 'clock')}.`;
   $('note').textContent = `${us(run.clocks)} on the chip, ${run.seconds.toFixed(1)} s here.` + masked
     + (without && !run.wrong ? ' This test does not need that line.' : '');
   const shift = ([t, v]) => [Math.max(t - begin, 0), v], clocks = run.clocks - begin;

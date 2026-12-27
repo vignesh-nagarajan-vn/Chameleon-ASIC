@@ -89,12 +89,25 @@ function lastByte(gpio) {
   return null;
 }
 
+// The last 40 changes of a pin, or fewer: where they end and how long they took.
+function lastMoves(gpio) {
+  let end = null, begin = null;
+  for (let k = count - 1, n = 0; k > Math.max(0, count - EDGES + 1) && n < 40; k--) {
+    if (!((levels[k % EDGES] ^ levels[(k - 1) % EDGES]) >> gpio & 1)) continue;
+    end ??= times[k % EDGES];
+    begin = times[k % EDGES];
+    n++;
+  }
+  return end === null ? null : {end, span: end - begin};
+}
+
 onmessage = async ({data}) => {
   try {
     if (data.start) { await start(); anchor(); postMessage({ready: true}); turn(); }
     else if (data.type !== undefined) board.type(data.type);
     else if (data.busy !== undefined) { busy = data.busy; anchor(); }
     else if (data.last !== undefined) postMessage({byte: lastByte(data.last)});
+    else if (data.busiest !== undefined) postMessage({moved: lastMoves(data.busiest)});
     else if (data.attach !== undefined) board.attach(device = data.attach ? new DEVICES[data.attach]() : null);
     else if (data.reader !== undefined) board.attach(device = new Reader(await import(`./p/${data.reader}.mjs`)));
     else if (data.celsius !== undefined) { if (device) device.celsius = data.celsius; }

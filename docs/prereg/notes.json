@@ -1,12 +1,12 @@
 {
  "sda2506": {
-  "roles": "controller"
+  "roles": "controller; tested at 10 times the real rate"
  },
  "cec": {
-  "roles": "initiator, follower"
+  "roles": "initiator, follower; tested at 250 times the real rate"
  },
  "qi": {
-  "roles": "power receiver (sends), power transmitter (receives)"
+  "roles": "power receiver (sends), power transmitter (receives); tested at 47 times the real rate"
  },
  "rc_encode": {
   "roles": "encoder, decoder"

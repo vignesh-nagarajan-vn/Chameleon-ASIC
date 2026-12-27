@@ -206,13 +206,13 @@ async function sealed(browser, name, options, some) {
   const after = async action => {
     await p.evaluate(() => { const s = document.getElementById('rp-state'); if (s) s.textContent = '-'; });
     await action();
-    await p.waitForFunction(() => /recording on|did not|loads nothing/.test(document.getElementById('rp-state')?.textContent), null, {timeout: 60_000});
+    await p.waitForFunction(() => /recording on|are equal on|did not|loads nothing/.test(document.getElementById('rp-state')?.textContent), null, {timeout: 60_000});
     return p.textContent('#rp-state');
   };
   const times = [];
   for (const id of names) {
     const link = p.locator('#names').getByRole('link', {name: id, exact: true});
-    assert.match(await after(() => link.click()), /^All 24 output pins equal the recording on [\d,]+ clocks\.$/, id);
+    assert.match(await after(() => link.click()), /^The chip sends what its test recorded: all 24 output pins are equal on [\d,]+ clocks\.$/, id);
     assert.equal(await link.getAttribute('aria-current'), 'true');
     times.push([Number(/([\d.]+) s here/.exec(await p.textContent('#rp-note'))[1]), id]);
     await p.fits();
@@ -335,7 +335,7 @@ async function invented(browser, name, options) {
     const fits = words !== TOO_FAST && words !== '7';       // 7 and 8 as in docs/random-protocols/results.json
     assert.equal(await state(), fits ? 'Sent and heard, twice' : 'Does not fit this chip', words);
     const facts = await p.textContent('#inventresult');
-    assert.match(facts, fits ? /every chip as the data sheet wants it/ : /^Reasonspeed: /);
+    assert.match(facts, fits ? /every level as the data sheet wants it/ : /^Reasonspeed: /);
     seen[await p.textContent('#inventsheet')] = true;
     await p.fits();
   }
@@ -381,7 +381,7 @@ async function translated(browser, name, options) {
     }
     const fits = from !== TOO_FAST;
     assert.equal(await p.textContent('#transstate'), fits ? 'Translated' : 'Does not fit this chip', from);
-    assert.match(await p.textContent('#transresult'), fits ? /every chip as the second data sheet wants it/ : /Reasonspeed: /);
+    assert.match(await p.textContent('#transresult'), fits ? /every level as the second data sheet wants it/ : /Reasonspeed: /);
     said.add(await p.getAttribute('#transout path', 'd'));
     await p.fits();
   }

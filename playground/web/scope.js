@@ -92,7 +92,7 @@ function draw() {
       ctx.fillRect(a,24,b-a,h-46);
       line(a,22,a,h-22,'#d5d9de');
       for (let j=1; j<4; j++) line(a+(b-a)*j/4,24,a+(b-a)*j/4,h-22,'#eceef0');
-      const name = k===0 ? (small?'S':'Start') : k===9 ? (small?'P':'Stop') : 'D'+(k-1);
+      const name = k===0 ? (small?'St':'Start') : k===9 ? (small?'Sp':'Stop') : 'D'+(k-1);
       text(name,mid,10,special?amber:gray,small?11:13);
       ctx.fillStyle = special ? '#fdf0e7' : '#eceef0';
       ctx.fillRect(a+2,h-54,b-a-4,26);

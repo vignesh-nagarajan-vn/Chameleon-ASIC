@@ -29,7 +29,7 @@ TIMEOUT_S = 400
 
 def programs():
     """Every program in programs/, as folder/name."""
-    return sorted(str(p.relative_to(ROOT / 'programs').with_suffix(''))
+    return sorted(p.relative_to(ROOT / 'programs').with_suffix('').as_posix()
                   for p in ROOT.glob('programs/*/*.cham') if p.parent.name != '_template')
 
 
@@ -60,6 +60,11 @@ direction on every data pin, {trip} ns for a round trip. Tiny Tapeout
 Tiny Tapeout 3.5 silicon. That chip is SKY130. No figure for the IHP shuttle
 was found, so this is an assumption for Chameleon.
 
+**Passing is not the same as legal.** A test reads bits and rarely measures
+times. By the times of the standard, `i2c_transfer` is limited to 625 kHz in
+Fast-mode Plus and to 312 kHz in Fast-mode, although its test passes at 1.67 MHz.
+[speed](../tools/chameleon/speed/README.md) gives the legal limits of 20 programs.
+
 **Two rows are one clock too good.** An engine looks at a pin every 4 clocks,
 and each run here starts at the same place in these 4. [speed](../tools/chameleon/speed/README.md)
 ran two of the tests from all four places. The safe settings are 17 clocks per
@@ -81,8 +86,7 @@ The derated runs do not model everything:
 - These are simulations of the RTL. They are not silicon measurements.
 """
 
-MIDDLE = """A row without numbers is a program that has no entry in the sweep.
-"Lowest setting" means the divider or the bus model has no faster setting.
+MIDDLE = """"Lowest setting" means the divider or the bus model has no faster setting.
 For a controller the rate is the most common clock period seen at the pin.
 
 ## Rates fixed by a standard
@@ -239,8 +243,8 @@ def main():
         sweep(args.entries)
     else:                  # new programs get a row without a new sweep
         data = json.loads(DATA.read_text())
-        DATA.write_text(json.dumps({**data, 'programs': programs()}, indent=1) + '\n')
-    REPORT.write_text(render(json.loads(DATA.read_text())))
+        DATA.write_text(json.dumps({**data, 'programs': programs()}, indent=1) + '\n', newline='\n')
+    REPORT.write_text(render(json.loads(DATA.read_text())), newline='\n')
 
 
 def rate(clocks):
@@ -292,11 +296,13 @@ def render(data):
             end = e[cond]['fast']
             cells += [rate(end['clocks']), setting(e, end['value']), reason(end)]
         out.append('| ' + ' | '.join(cells) + ' |')
-    for p in listed:
-        if p not in covered:
-            why = (f'measured in [{CITED[p]}]({CITED[p]})' if p in CITED
-                   else 'no sweep is defined in `test/rate_sweep.py`')
-            out.append(f'| `{p}` | {why} |' + ' |' * 6)
+    rest = [p for p in listed if p not in covered]
+    for p in rest:
+        if p in CITED:
+            out.append(f'| `{p}` | measured in [{CITED[p]}]({CITED[p]}) |' + ' |' * 6)
+    out += ['', f'The other {sum(p not in CITED for p in rest)} programs have no sweep in '
+            '`test/rate_sweep.py`. Their chip', 'tests run at the rate that '
+            'the README of each program names.']
     out += ['', MIDDLE, '',
             '| Program | Standard rate | Chip runs at | Fastest passing run, RTL only '
             '| Fastest passing run, derated for pads |',

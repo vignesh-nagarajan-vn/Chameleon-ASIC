@@ -248,8 +248,8 @@ const NAMES = {nrz: 'NRZ', nrzi: 'NRZI', manchester: 'Manchester', biphase: 'Bip
 // [name, words] rows for people.
 export function describe(s) {
   const {code, stuff, wrap, whiten} = s, rows = [];
-  rows.push(['Speed', `${s.chip_rate.toLocaleString('en-US')} chips a second`]);
-  rows.push(['Idle line', `${s.idle ? 'high' : 'low'}, ${s.gap} chips after a frame`]);
+  rows.push(['Speed', `${s.chip_rate.toLocaleString('en-US')} symbols a second`]);
+  rows.push(['Idle line', `${s.idle ? 'high' : 'low'}, ${s.gap} symbols after a frame`]);
   rows.push(['Head', s.head]);
   const symbols = code.table.map((row, state) => (code.table.length > 1 ? `state ${state}: ` : '')
     + row.map(([c, n], v) => `${v.toString(2).padStart(code.bits, '0')} is ${c}${code.table.length > 1 ? ` then ${n}` : ''}`).join(', '));

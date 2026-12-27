@@ -1,6 +1,6 @@
 # How fast can a program go, read from its code
 
-Every instruction of an engine takes a known time. So the time between two edges of a pin can be computed for every path through a program, and compared with the rules of the bus. The result is the highest legal clock, the rule that breaks first, and the line of the program that breaks it.
+Every instruction of an engine takes a known time. So the time between two edges of a pin can be computed for every path through a program, and compared with the rules of the bus. The result is the highest legal clock, the rule that breaks first, and the line of the program that breaks it. The short version is in [explainer 29](../../../docs/explainers/29-speed-read-from-the-code.md).
 
 ```sh
 cd tools && python3 -m chameleon.speed i2c_transfer

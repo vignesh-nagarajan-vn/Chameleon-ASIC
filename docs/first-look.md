@@ -86,3 +86,18 @@ Two AI readers: a tired chip engineer with the write-up, and a verification lead
 | "No breakpoint program loses data" is proved like that only for I2C. The README had an old program size, 314 instead of 319 words | Corrected |
 
 Asked whether the entry would be among the best four of thirty, the engineer said yes, "probably third or fourth", and that an entry of the same flexibility on an FPGA would beat it.
+
+## A fifth round, on the corrected text
+
+One AI reader had only the write-up, as a judge who reads the ninth one that day.
+
+| Found | Changed |
+|---|---|
+| "What is the fastest rate of each protocol? This is my first question, and there is no table" | Section 2 has one. For I2C it does not give the 1.67 MHz at which the chip test still passes, but the 625 kHz up to which the program keeps the times of the standard |
+| The page said "all 23" before it had said that 23 protocols were tested fast | It says both in one sentence |
+| It did not become clear that loads and stores came between the hash and the freeze | The story of the sealed list tells it in that order |
+| The table against PIO is unfair without the processors next to it | A sentence under the table names them |
+| "Unchanged, on a stand-in for its kernel": is it Zephyr or not? | "The few kernel functions that it calls are mine" |
+| Too many numbers in section 4 | One table became a sentence |
+
+It put the entry between third and sixth of thirty, and missed an FPGA run most.

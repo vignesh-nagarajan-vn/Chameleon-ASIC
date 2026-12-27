@@ -38,13 +38,13 @@
   </div>
   <nav class="links">
     <a href="#stop">Pause a bus</a>
+    <a href="#inside">What is inside</a>
     <a href="#try">Write a program</a>
     <a href="#chip">Run the chip</a>
     <a href="board/">Virtual board</a>
     <a href="#exam">37 protocols</a>
     <a href="https://github.com/vignesh-nagarajan-vn/Chameleon-ASIC/blob/main/docs/writeup.md">Write-up</a>
     <a href="https://github.com/vignesh-nagarajan-vn/Chameleon-ASIC/blob/main/docs/evidence.md">Evidence</a>
-    <a href="images/">Figures</a>
     <a href="https://github.com/vignesh-nagarajan-vn/Chameleon-ASIC">Source</a>
   </nav>
 </div></header>
@@ -65,7 +65,7 @@
         <div><h2>Call stack <span>(gdb) <span id="gdbdid">backtrace</span></span></h2><ol id="stack"></ol><h2>Variables</h2><dl id="variables"></dl></div>
       </div>
     </div>
-    <p class="note"><span id="recorded">Recorded</span> from the pins of the chip's RTL, in simulation, and from GDB. The pauses between the bytes are cut. The I2C driver is Zephyr's, unchanged, on a small stand-in for its kernel. GDB and the processor core are not mine either. The program with the bug, the shim under the driver and the model of the memory chip are mine. <a href="https://github.com/vignesh-nagarajan-vn/Chameleon-ASIC/tree/main/demos/wire-to-code#on-a-driver-we-did-not-write">How the demo works</a></p>
+    <p class="note"><span id="recorded">Recorded</span> from the pins of the chip's RTL, in simulation, and from GDB. The pauses between the bytes are cut. The I2C driver is Zephyr's, unchanged. GDB and the processor core are not mine either. The program with the bug, the few kernel functions that the driver calls and the model of the memory chip are mine. The README tells this story with a smaller driver and another bug. <a href="https://github.com/vignesh-nagarajan-vn/Chameleon-ASIC/tree/main/demos/wire-to-code#on-a-driver-we-did-not-write">How the demo works</a></p>
     <p>One bug is one example. So a script wrote 100 random C programs for the same setup. GDB named the right line for <a href="https://github.com/vignesh-nagarajan-vn/Chameleon-ASIC/tree/main/demos/wire-to-code#random-programs">3358 of 3364 bytes</a>. In the other six, the compiler had removed the function from the call stack.</p>
     <p>A logic analyzer shows the 21 on the wire, but not the code behind it. A debugger shows the code, but not the wire. Chameleon sits on both. It pauses the wires with the 21 still on them and halts the processor. GDB shows the code that asked for the limit, then goes back to the line that wrote the 21. The chip is laid out for fabrication but not made yet, so everything here is a simulation of its hardware description.</p>
     <h2 class="big" id="stop">Pause a bus yourself</h2>
@@ -91,7 +91,7 @@
       <div class="wires"><svg id="linewires" role="img" aria-label="A serial line before and after the chip"></svg></div>
       <div class="screens">
         <div><h2>What GDB does, done by this page</h2><div class="screen"><div id="linelog"></div><form id="change" class="edit" hidden><label for="changed">Let this out instead:</label> <input id="changed" spellcheck="false" autocomplete="off" autocapitalize="off" pattern="[ -~]*" required> <button type="submit">Set and continue</button></form></div></div>
-        <div><h2>The server gets</h2><div class="screen"><div id="got"></div><small>The number of letters stays the same. A shorter command is filled up with spaces.</small></div></div>
+        <div><h2>The server gets</h2><div class="screen"><div id="got"></div><div id="typedline"></div><small>The number of letters stays the same. A shorter command is filled up with spaces.</small></div></div>
       </div>
     </div>
     <p class="note">The Hardcaml chip in this page, between models of two UARTs at 460,800 baud. In <a href="https://github.com/vignesh-nagarajan-vn/Chameleon-ASIC/tree/main/demos/serial-break">the full demo</a> they are two Linux machines, and GDB makes the change.</p>
@@ -102,6 +102,14 @@
     <a href="images/usb.svg"><img class="record" src="images/usb.svg" width="800" height="270" loading="lazy" alt="Both cables around the stop: the report with Enter stays in the chip for 0.48 ms while Linux asks and gets NAK, then Linux gets Ctrl+C"></a>
     <p class="note">Recorded from the pins of the chip's RTL in simulation, with Linux and the keyboard in QEMU and a standard GDB. <a href="https://github.com/vignesh-nagarajan-vn/Chameleon-ASIC/tree/main/demos/usb-break">How the demo works</a></p>
   </section>
+  <section id="inside">
+    <h2 class="big">What is inside</h2>
+    <p>No protocol. Four small engines run the programs. Each instruction takes a known time, so a program knows exactly when an edge appears on a pin. Two lanes do the work that would take an engine too long: checksums, extra bits after a run of equal ones, and line codes such as Manchester. A crossbar connects them to 19 pins.</p>
+    <a href="images/chameleon-block.svg"><img class="record" src="images/chameleon-block.svg" width="1040" height="620" loading="lazy" alt="Block diagram: a host interface, one program memory, four engines on one pipeline, two lanes and a crossbar to 19 pins"></a>
+    <p>The best-known chip of this kind is the PIO of the RP2040. Its four state machines share 32 words, have no data memory and can only count down. The engines here share 1,024 words, add and compare, and end a wait when a bus hangs. PIO is faster: up to 133 million instructions per second for each, and 15 million here.</p>
+    <p>That is enough for a UART at 7.5 Mbit/s, SPI at 5 MHz, I2C at 625 kHz, CAN at 1 Mbit/s, low-speed USB, and Ethernet at 10 Mbit/s, where the lanes help.</p>
+    <p class="note">Rates from simulation. <a href="https://github.com/vignesh-nagarajan-vn/Chameleon-ASIC/blob/main/docs/rates.md">How each was found</a>, <a href="https://github.com/vignesh-nagarajan-vn/Chameleon-ASIC/blob/main/docs/questions.md">questions a hardware engineer asks</a>, <a href="images/floorplan.svg">the finished layout</a>, <a href="images/">all figures</a></p>
+  </section>
   <section id="exam">
     <h2 class="big">37 protocols I did not pick</h2>
     <p>A chip like this should speak protocols that nobody planned for. So I took a catalogue of 130 decoders, let written rules decide which ones count, published the hash of the result and froze the hardware. Then I opened the list. Every protocol on it is a program.</p>
@@ -111,7 +119,7 @@
       <ul id="names" class="names"><!-- exam: names --></ul>
     </div>
     <p>The rules struck out the other names. Three days after the freeze I tried those too, in an order set by a public random number. Of 19 new signal formats 16 pass, and of 56 command sets for real parts 55 do. <a href="https://github.com/vignesh-nagarajan-vn/Chameleon-ASIC/blob/main/docs/draw/README.md">The public draw</a></p>
-    <p class="note">“Passed” means: a test through the pins of the RTL and of the routed netlist, both in simulation, with a sigrok decoder as the judge and a damaged signal that it must reject. A decoder can be more tolerant than a standard, and many slow protocols ran faster than their real rate. A name runs its program on the chip in this page, a simulation too, with the input pins recorded from its RTL test. <a href="https://github.com/vignesh-nagarajan-vn/Chameleon-ASIC/blob/main/docs/prereg.md">Rules, hash and results</a></p>
+    <p class="note">“Passed” means: a test through the pins of the RTL and of the routed netlist, both in simulation, with a sigrok decoder as the judge and a damaged signal that it must reject. A decoder can be more tolerant than a standard. 23 slow protocols were tested faster than in life, and each also ran once at its real rate. A name runs its program on the chip in this page, a simulation too, with the input pins recorded from its RTL test. <a href="https://github.com/vignesh-nagarajan-vn/Chameleon-ASIC/blob/main/docs/prereg.md">Rules, hash and results</a></p>
   </section>
   <section id="devices">
     <h2 class="big">Listen to real devices</h2>
@@ -139,7 +147,7 @@
         <div><h2>The chip</h2><dl id="inventresult" class="facts"></dl></div>
       </div>
     </div>
-    <p class="note">The Hardcaml chip in this page, a simulation. Lines slower than 400,000 chips a second play at that speed. <a href="https://github.com/vignesh-nagarajan-vn/Chameleon-ASIC/blob/main/docs/random-protocols/README.md">Rules and results</a></p>
+    <p class="note">The Hardcaml chip in this page, a simulation. A slow line plays faster here than in life, at 400,000 symbols a second. <a href="https://github.com/vignesh-nagarajan-vn/Chameleon-ASIC/blob/main/docs/random-protocols/README.md">Rules and results</a></p>
   </section>
 
   <section id="translate">
@@ -177,9 +185,9 @@
   </div>
   <nav class="tabs" id="tabs" aria-label="Examples">
     <button data-example="uart" aria-pressed="true">UART TX</button>
-    <button data-example="hex" aria-pressed="false">Hex table <span>LD, ST</span></button>
+    <button data-example="hex" aria-pressed="false">Hex table <span>from memory</span></button>
     <button data-example="i2c" aria-pressed="false">I2C read</button>
-    <button data-example="capture" aria-pressed="false">Capture, replay <span>LD, ST</span></button>
+    <button data-example="capture" aria-pressed="false">Capture, replay <span>through memory</span></button>
   </nav>
   <section class="bench">
     <form id="settings" class="panel">

@@ -261,7 +261,7 @@ Reads an HX711 load cell converter, channel A, gain 128.
 END
 python3 scripts/evidence.py          # two generated pages count the programs and tests
 python3 scripts/lane_matrix.py
-python3 scripts/check_jobs.py --no-ocaml --only 'hx711|lint|evidence|blind|pytest'
+python3 scripts/check_jobs.py --no-ocaml --only 'hx711|^(lint|evidence|blind|pytest)$'
 ```
 
 The last command must say `5 of 5 jobs passed`. It takes about a minute, and covers all that a new program and its test can break. The script starts one job per core. `--jobs 2` limits that.
@@ -351,7 +351,7 @@ python3 -c "from importlib.metadata import entry_points as e; print(*sorted(x.na
 
 ### Around the frame
 
-Test what happens around a frame too. The PS/2 program passed its first test and still broke two timing rules. Most of the [11 faults](firmware-verification.md) that a second session found in this library were outside the frame:
+Test what happens around a frame too. The PS/2 program passed its first test and still broke two timing rules. Many of the [77 faults](firmware-verification.md) that later checks found in this library were outside the frame:
 
 - two frames queued together: is the gap between them long enough;
 - a slow host: does the program stall where the bus may rest;

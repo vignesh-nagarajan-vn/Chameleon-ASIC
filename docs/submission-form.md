@@ -112,11 +112,11 @@ All results are simulation.
 The form adds: For each, point us to a test or result at the submitted commit. Tell us what you tested, under what conditions and what's still untested.
 
 ```text
-1. New protocols. After the freeze I opened a sealed list of 37. All pass at RTL and gate level; sigrok judges: https://github.com/vignesh-nagarajan-vn/Chameleon-ASIC/blob/{TAG}/docs/prereg.md Then a random number invented 1,000 more: a compiler makes 927 run, refuses 73. https://github.com/vignesh-nagarajan-vn/Chameleon-ASIC/blob/{TAG}/docs/random-protocols/README.md
+1. After the freeze I opened a sealed list of 37 protocols. All pass at RTL and gate level; sigrok judges: https://github.com/vignesh-nagarajan-vn/Chameleon-ASIC/blob/{TAG}/docs/prereg.md Then a random number invented 1,000 more: a compiler makes 927 run, refuses 73. https://github.com/vignesh-nagarajan-vn/Chameleon-ASIC/blob/{TAG}/docs/random-protocols/README.md
 2. GDB goes from a wrong byte on a bus to the line of C that wrote it, through Zephyr's unmodified driver. In 100 random programs: right for 3,358 of 3,364 bytes. https://github.com/vignesh-nagarajan-vn/Chameleon-ASIC/blob/{TAG}/demos/wire-to-code/README.md
 3. GDB edits an I2C bus between Linux and QEMU's monitor. https://github.com/vignesh-nagarajan-vn/Chameleon-ASIC/blob/{TAG}/demos/breakpoints/README.md#nothing-of-ours-on-the-bus
 
-Conditions: simulation, ideal wires; in 2, programs and EEPROM are mine. Untested: silicon, FPGA.
+Conditions: simulation, ideal wires; in 2, programs, EEPROM and kernel stubs are mine. Untested: silicon, FPGA.
 Gaps: https://github.com/vignesh-nagarajan-vn/Chameleon-ASIC/blob/{TAG}/docs/evidence.md
 ```
 
@@ -155,6 +155,7 @@ Architecture: https://github.com/vignesh-nagarajan-vn/Chameleon-ASIC/blob/{TAG}/
 Instruction set and assembler syntax: https://github.com/vignesh-nagarajan-vn/Chameleon-ASIC/blob/{TAG}/docs/isa.md
 Host interface and register map: https://github.com/vignesh-nagarajan-vn/Chameleon-ASIC/blob/{TAG}/docs/host-interface.md
 Unusual techniques, one plain-language note each: https://github.com/vignesh-nagarajan-vn/Chameleon-ASIC/tree/{TAG}/docs/explainers
+Rates, lanes, memory, power, pins, in short answers: https://github.com/vignesh-nagarajan-vn/Chameleon-ASIC/blob/{TAG}/docs/questions.md
 Known limits: https://github.com/vignesh-nagarajan-vn/Chameleon-ASIC/blob/{TAG}/docs/limitations.md
 The chip in a browser: https://vigneshnagarajan.me/Chameleon-ASIC/
 ```
@@ -225,7 +226,7 @@ Optional.
 
 ```text
 One clock, 60 MHz (16.667 ns), from the standard clk pin. No custom SDC, no extra clocks.
-Setup slack at 60 MHz is +0.890 ns in the slow corner, so 63.4 MHz is the maximum there. Hold slack is +0.091 ns in the fast corner. Wires are nominal, the only set the flow has; in the slow corner they may be 9% worse (docs/layout-margin.md). These are static timing results, not silicon.
+Setup slack at 60 MHz is +0.890 ns in the slow corner, so 63.4 MHz is the maximum there. Hold slack is +0.091 ns in the fast corner. Wires are nominal, the only set the flow has; in the slow corner 60 MHz still holds with wires 5% worse, and fails at 10% (docs/layout-margin.md). These are static timing results, not silicon.
 Host SPI: mode 0, SCK at most 5 MHz, high and low for at least 50 ns each. SCK is sampled by the 60 MHz clock and is not a clock in the design. Protocol inputs pass 2-flop synchronizers.
 ```
 
@@ -262,6 +263,8 @@ Or in a minute, with Python 3 and nothing else: python3 scripts/quickstart.py
 The hardware was frozen on 2026-12-22 at tag rtl-freeze-2. To see that only firmware, tests, tools and documents came after it, this prints nothing: git diff rtl-freeze-2 {TAG} -- hw src
 
 On the sealed list: loads, stores and a second CRC setting were specified before the list was hashed, and built after it. 19 of the 37 programs use loads or stores. The sessions that built them were not given the list. docs/prereg.md has the rules. The second round (docs/draw/README.md) has no such gap: the hardware had been frozen for three days, and a public random number set the order. In both rounds later checks found faults in programs that had passed. They are fixed and listed.
+
+On speed: 23 of the 37 are slow protocols, and their scored tests run faster than in life. Each also ran once at its real rate (docs/real-rate.md).
 
 On the board: the program memory is SRAM, so the host must load the programs again each time the design is selected. bringup/README.md has a self-test for the demo board, so far tested only in simulation.
 ```

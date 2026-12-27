@@ -73,6 +73,8 @@ function show() {
 // ---------------------------------------------------------------- running
 const TITLES = {protocol: 'Protocol', selftest: 'Self-test', uart: 'UART', thermometer: 'Thermometer', strip: 'LEDs'};
 const SHOWN = {protocol: ['uio0', 'uo7'], selftest: ['ui7', 'ui6', 'ui5', 'uo7'], uart: ['uio0', 'uo7'], thermometer: ['uio0', 'uio1', 'uo7'], strip: ['uio0', 'uo7']};
+const LAST = {protocol: 'uio0', selftest: 'ui6', thermometer: 'uio0', strip: 'uio0'};     // the pin to look at afterwards
+const ROWS = 38;                                         // of the self-test
 const JOBS = ['selftest', 'uart', 'thermometer', 'strip', 'load'];           // the buttons
 let spoken = null;                                       // what the chip speaks: about in a file of p/
 let worker = null, atPrompt = false, job = null, waiting = null;
@@ -84,6 +86,7 @@ function turnOn() {
     if (data.serial) heard(data.serial);
     if (data.state) state(data.state);
     if (data.picture) { picture = data.picture; asked = false; draw(); if (again) { again = false; look(); } }
+    if (data.moved) { span = SPANS.find(s => s >= data.moved.span * 1.15) ?? SPANS.at(-1); hold(true); end = data.moved.end + span * .06; look(); }
     if (data.byte) { span = 2e5; hold(true); end = data.byte + 4e4; look(); }
     if (data.ready) { $('state').textContent = 'MicroPython starts'; $('stop').disabled = false; busy(true); }
     if (data.error) failed(data.error);
@@ -108,6 +111,7 @@ function heard(text) {
   if (job) {
     const rows = terminal.lines.slice(job.from).filter(t => !t.startsWith('===')).map(t => /^\S.*? +(PASS|FAIL)\b/.exec(t)?.[1]).filter(Boolean);
     const bad = rows.filter(r => r === 'FAIL').length;
+    job.rows = rows.length;
     $('score').textContent = rows.length ? `${rows.length - bad} PASS, ${bad} FAIL` : '';
   }
   if (atPrompt && !before) idle();
@@ -117,8 +121,11 @@ function idle() {
   for (const id of JOBS) $(id).disabled = false;
   for (const e of $('prompt').elements) e.disabled = false;
   if (waiting) { const next = waiting; waiting = null; run(next); return; }
-  $('state').textContent = job ? `${job.title}: done in ${((now - job.began) / 1e9).toFixed(0)} s of the board` : 'Ready';
+  $('stop').disabled = true;
+  const well = job?.name === 'uart' && $('score').textContent === '2 PASS, 0 FAIL' ? '. The chip sent Hello and read it back' : '';
+  $('state').textContent = job ? `${job.title}: done in ${((now - job.began) / 1e9).toFixed(0)} s of the board${well}` : 'Ready';
   if (job?.name === 'uart') worker.postMessage({last: pinOf('uio0').gpio});       // show its last letter
+  else if (job) worker.postMessage({busiest: pinOf(LAST[job.name]).gpio});        // or the last thing that moved
   job = null;
 }
 let now = 0;
@@ -136,7 +143,8 @@ async function run(name) {
   if (name === 'thermometer') warm();
   if (held) hold(false);
   span = 2e8;
-  job = {name, title: TITLES[name], began: now, from: terminal.lines.length};
+  job = {name, title: TITLES[name], began: now, from: terminal.lines.length, rows: 0};
+  $('stop').disabled = false;
   $('score').textContent = '';
   atPrompt = false;
   busy(true);
@@ -191,6 +199,7 @@ $('prompt').addEventListener('submit', event => {
   back = past.length;
   $('command').value = '';
   atPrompt = false;
+  $('stop').disabled = false;
   worker.postMessage({type: text + '\r'});
 });
 $('command').addEventListener('keydown', event => {
@@ -221,7 +230,7 @@ function state(s) {
   $('clock').textContent = s.clock ? (s.clock / 1e6).toFixed(1) + ' MHz' : 'no clock';
   $('chipstate').textContent = s.selected ? (s.clocks / 1e6).toFixed(0) + ' M clocks' : 'not selected';
   $('asic').classList.toggle('on', s.selected);
-  if (s.speed && job) $('state').textContent = `${job.title} runs, at ${s.speed.toFixed(1)} times the speed of a real board`;
+  if (s.speed && job) $('state').textContent = `${job.title} runs${job.name === 'selftest' ? `, row ${Math.min(ROWS, job.rows + 1)} of ${ROWS}` : ''}, at ${s.speed.toFixed(1)} times the speed of a real board`;
   if (!held) look();
 }
 
@@ -229,6 +238,7 @@ function state(s) {
 const canvas = $('wave');
 let picture = null, asked = false, again = false, held = false, span = 2e8, end = 0;
 const LEFT = 58;
+const SPANS = [2e4, 5e4, 1e5, 2e5, 5e5, 1e6, 2e6, 5e6, 1e7, 2e7, 5e7, 1e8, 2e8, 5e8, 1e9, 2e9, 5e9, 1e10];
 function look() {
   if (!worker) return;
   if (asked) { again = true; return; }
@@ -276,9 +286,8 @@ function draw() {
   });
 }
 function zoom(by) {
-  const steps = [2e4, 5e4, 1e5, 2e5, 5e5, 1e6, 2e6, 5e6, 1e7, 2e7, 5e7, 1e8, 2e8, 5e8, 1e9, 2e9, 5e9, 1e10];
-  const k = Math.max(0, Math.min(steps.length - 1, steps.findIndex(s => s >= span) + by)), middle = end - span / 2;
-  span = steps[k];
+  const k = Math.max(0, Math.min(SPANS.length - 1, SPANS.findIndex(s => s >= span) + by)), middle = end - span / 2;
+  span = SPANS[k];
   if (held) end = middle + span / 2;
   look(); draw();
 }

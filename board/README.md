@@ -1,6 +1,6 @@
 # A virtual copy of the board
 
-If the chip is made, it will sit on a Tiny Tapeout demo board, next to a microcontroller with MicroPython. The files for that first day are in [bringup/](../bringup/README.md). Here they already run: the real MicroPython on an emulated microcontroller, wired to the simulated chip. All of it is simulation.
+If the chip is made, it will sit on a Tiny Tapeout demo board, next to a microcontroller with MicroPython. The files for that first day are in [bringup/](../bringup/README.md). Here they already run: the real MicroPython on an emulated microcontroller, wired to the simulated chip. All of it is simulation. The short version is in [explainer 28](../docs/explainers/28-the-first-day-rehearsed.md).
 
 ```sh
 board/fetch.sh && board/build.sh        # others' software by checksum, and the chip

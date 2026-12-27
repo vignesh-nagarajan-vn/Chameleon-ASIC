@@ -96,7 +96,7 @@ function start(program) {
     asked = byVisitor;
     send.disabled = true;
     log.replaceChildren();
-    $('got').textContent = '';
+    $('got').textContent = $('typedline').textContent = '';
     show('Line running');
     worker.postMessage({text});
   };
@@ -138,6 +138,9 @@ function start(program) {
       show('Line running');
       play(view, RIGHT, () => {
         $('got').textContent = got.trimEnd();
+        $('typedline').textContent = `The laptop typed ${text}`;
+        // On a narrow screen: the end of the one command and the start of the other.
+        pane.scrollLeft = (view.at.rest + view.at.again) / 2 / WIDTH * svg.clientWidth - pane.clientWidth / 2;
         show('Line idle, no error');
         send.disabled = false;
       });

@@ -33,10 +33,10 @@ A logic analyzer shows the 21 on the wire, but not the code behind it. A debugge
 |---|---|
 | **37&nbsp;of&nbsp;37** | protocols from a sealed list pass. I opened the list after the hardware was frozen ([results](docs/prereg.md)) |
 | **0** | lines of hardware changed since that freeze: `git diff rtl-freeze-2 -- hw src` prints nothing |
-| **927&nbsp;of&nbsp;1,000** | one-wire protocols invented by a public random number run, sender and receiver. A compiler wrote the programs and refused the other 73 as too fast ([results](docs/random-protocols/README.md), [invent one](https://vigneshnagarajan.me/Chameleon-ASIC/#invent)). A [second judge](judge/README.md) agrees: one Hardcaml circuit for each protocol, built from its data sheet alone. A second number gave 938 of 1,000. The chip can also [translate](docs/translator/README.md) one such protocol into another |
+| **927&nbsp;of&nbsp;1,000** | one-wire protocols invented by a public random number run, sender and receiver. A compiler wrote the programs and refused the other 73 as too fast ([results](docs/random-protocols/README.md), [invent one](https://vigneshnagarajan.me/Chameleon-ASIC/#invent)). A [second judge](judge/README.md) agrees: for each protocol a Hardcaml circuit that speaks nothing else. A second number gave 938 of 1,000. The chip can also [translate](docs/translator/README.md) one such protocol into another |
 | **233** | instruction words make the debugger above. I had the idea a day after the freeze ([how it works](demos/wire-to-code/README.md)) |
 | **3,358&nbsp;of&nbsp;3,364** | bytes on the bus, in 100 random C programs, traced to the right line of code ([method](demos/wire-to-code/README.md#random-programs)) |
-| **4&nbsp;billion** | possible instruction words are proved to do what the specification says, from every state and for any length of time, except in two corners that no program here reaches ([proof](docs/explainers/25-the-engine-proof.md)) |
+| **4&nbsp;billion** | possible instruction words are proved to do what the specification says, from every state and for any length of time. There are two exceptions, both when a program overwrites one of its own instructions while that one waits. No program here does that ([proof](docs/explainers/25-the-engine-proof.md)) |
 | **527&nbsp;of&nbsp;527** | faults planted around the engines are caught by a second proof ([method](docs/mutation-chip.md)) |
 
 **Everything here is simulation.** Nothing is fabricated yet, and nobody has loaded the [FPGA build](fpga/README.md). For each claim, [claims and evidence](docs/evidence.md) links the run behind it, and says what that run does not show you.
@@ -46,11 +46,12 @@ A logic analyzer shows the 21 on the wire, but not the code behind it. A debugge
 | To read about | Open |
 |---|---|
 | **The whole project** | **[The write-up](docs/writeup.md)**. Its first page is a summary |
+| Rates, lanes, memory, power, warnings | [Questions a hardware engineer asks](docs/questions.md) |
 | Each claim and the run behind it | [Claims and evidence](docs/evidence.md) |
 | Architecture and instruction set | [Architecture](docs/architecture.md), [instruction set](docs/isa.md), [host interface](docs/host-interface.md), [datasheet](docs/info.md) |
 | Toolchain and example programs | [Adding a protocol](docs/adding-a-protocol.md), [assembler and tools](tools/chameleon), [programs](programs) |
 | Verification | [How the chip is checked](docs/verification.md), [formal proofs](formal/proofs.md), [SystemVerilog testbench](testbench/README.md) |
-| Timing at the pins | [Limits of the receivers, proved](formal/timing/README.md), [cost of a slow pin](docs/pin-delay.md) |
+| Timing at the pins | [Fastest rates](docs/rates.md), [proved limits](formal/timing/README.md), [cost of a slow pin](docs/pin-delay.md) |
 | Layout | [Section 7 of the write-up](docs/writeup.md#7-the-layout), [every open warning](docs/layout-margin.md) |
 | Use of AI | [Section 8 of the write-up](docs/writeup.md#8-who-decided-and-who-built), [log of every session](docs/ai-log.md) |
 | Decisions and limits | [Plan and decision log](docs/PLAN.md), [limitations](docs/limitations.md) |
@@ -69,7 +70,7 @@ Linux asks a monitor for its name. GDB pauses the answer and changes it, and Lin
 
 In the thermostat run, the processor core and GDB are not mine, but the program and the memory chip are. So I asked the same question twice more, first on a driver that somebody else wrote and then on programs that nobody chose:
 
-- **Somebody else's driver.** The bus driver of [Zephyr](https://github.com/zephyrproject-rtos/zephyr), an operating system for small devices, runs unchanged, on a stand-in for its kernel. A write runs over the end of a page, and GDB still finds the line ([the run](demos/wire-to-code/README.md#on-a-driver-we-did-not-write)).
+- **Somebody else's driver.** The bus driver of [Zephyr](https://github.com/zephyrproject-rtos/zephyr), an operating system for small devices, runs unchanged. The few kernel functions that it calls are mine. A write runs over the end of a page, and GDB still finds the line ([the run](demos/wire-to-code/README.md#on-a-driver-we-did-not-write)).
 - **Programs nobody chose.** A script writes 100 random C programs, and the compiler notes the true line of each bus call. GDB names it for 3,358 of 3,364 bytes. In the other six, the optimizer had removed the function.
 
 ## The Project
@@ -119,7 +120,7 @@ Each demo is one command. The [packages](#run-it) are below, and [CI](https://gi
 </p>
 
 - **Four engines** run framing, addressing, handshakes and timeouts. They are small processors with exact timing. They share 1,024 words of memory and take turns, so each one runs 15 million instructions per second.
-- **Two lanes** do what comes back with every bit: checksums, extra bits and line codes, and the sender's clock.
+- **Two lanes** do what would take an engine too long: checksums, extra bits, line codes, the sender's clock.
 - **A crossbar** connects engines and lanes to 19 protocol pins, with open-drain outputs and glitch filters.
 
 A protocol is a program and a few register values. To transmit CAN takes a CRC polynomial, a stuffing rule and 13 words of program. [Adding a protocol](docs/adding-a-protocol.md) takes four steps, and the website lets you try one without installing anything.
@@ -143,9 +144,9 @@ A protocol is a program and a few register values. To transmit CAN takes a CRC p
 
 - It was the second freeze. Loads and stores were specified before the hash and built after it, and 19 of the 37 programs use them. The sessions that built them were not given the list. For that you have only my word.
 - A pass means that sigrok and the chip tests accept the pins. Only 6 programs were written with the standard open ([standards](docs/standards.md)). Eight have a [second judge](docs/second-judges.md), such as the Linux kernel or pymodbus.
-- Slow protocols were tested faster than in life, DCF77 60,000 times. Eleven also ran once at the [real rate](docs/real-rate.md).
+- 23 of them are slow and were tested faster than in life, DCF77 60,000 times. Each also ran once at its [real rate](docs/real-rate.md).
 
-**The public draw.** Three days after the freeze I took those 84. 8 only measure or display, and 1 had a program by then. A random number set the order of the other 75 ([rules, proof and results](docs/draw/README.md)). I never add its two groups into one number:
+**The public draw.** Three days after the freeze I tried the rest of the catalogue: 75 names that stand for something a chip can speak. A random number set their order ([rules, proof and results](docs/draw/README.md)). I never add its two groups into one number:
 
 - **New signal formats: 16 of 19 pass**, from FlexRay to S/PDIF. 8 of the 16 are simple, such as a pulse.
 - **Command sets for parts and links: 55 of 56 pass.** Most are new host data on a program that existed.
@@ -171,7 +172,7 @@ sda_stable: assert property (start || stop |-> bits <= 1)
 |---|---|
 | [Testbench](testbench/README.md) | 2,000 random rounds without an error, and each of 18 planted faults is noticed |
 | [Recordings](docs/recordings.md) | In 383 of 416, the chip hears all that sigrok hears. Six programs are fixed |
-| Engine&nbsp;against&nbsp;its&nbsp;spec | Proved for every instruction word, except in two corners that no program reaches |
+| Engine&nbsp;against&nbsp;its&nbsp;spec | Proved for every instruction word, with two exceptions that no program here meets |
 | Engine&nbsp;against&nbsp;the&nbsp;model | 122.9 million random clocks, every output compared, no mismatch |
 | Chip&nbsp;tests&nbsp;at&nbsp;the&nbsp;pins | 456 of 456 on every push, 817 of 817 in the last full check |
 | Formal&nbsp;tasks | 30 unbounded proofs, 24 bounded checks, 18 covers |

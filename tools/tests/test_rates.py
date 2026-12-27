@@ -1,6 +1,7 @@
 """docs/rates.md comes from docs/rates.json, and the search is sound."""
 
 import json
+import re
 import sys
 from pathlib import Path
 
@@ -22,9 +23,11 @@ def test_report_is_current():
         'run: python scripts/rates.py --render'
 
 
-def test_a_program_without_a_sweep_is_listed():
-    text = rates.render({**DATA, 'programs': DATA['programs'] + ['new/thing']})
-    assert '| `new/thing` | no sweep is defined' in text
+def test_a_program_without_a_sweep_is_counted():
+    def rest(programs):
+        text = rates.render({**DATA, 'programs': programs})
+        return int(re.search(r'The other (\d+) programs have no sweep', text)[1])
+    assert rest(DATA['programs'] + ['new/thing']) == rest(DATA['programs']) + 1
 
 
 def test_every_entry_passes_at_the_test_setting():
