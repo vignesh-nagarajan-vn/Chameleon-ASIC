@@ -136,7 +136,7 @@ Each demo is one command. The [packages](#run-it) are below, and [CI](https://gi
 - **Two lanes** do what would take an engine too long: checksums, extra bits, line codes, the sender's clock.
 - **A crossbar** connects engines and lanes to 19 protocol pins, with open-drain outputs and glitch filters.
 
-A protocol is a program and a few register values. To transmit CAN takes a CRC polynomial, a stuffing rule and 13 words of program. [Adding a protocol](docs/adding-a-protocol.md) takes four steps, and the website lets you try one without installing anything.
+A protocol is a program and a few register values. To transmit CAN takes a CRC polynomial, a stuffing rule and 13 words of program. [Adding a protocol](docs/adding-a-protocol.md) takes six steps, and the website lets you try one without installing anything.
 
 <p align="center">
   <img src="docs/images/floorplan.svg" width="900" alt="The routed chip layout. The program SRAM is the green block at the lower left. Red and purple rows of standard cells fill the rest.">

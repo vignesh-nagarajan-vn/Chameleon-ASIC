@@ -57,7 +57,7 @@ bitloop:
 | USB low speed | 1.5 Mbit/s, its only rate | 25 out, 24 in | Both |
 | 10BASE-T Ethernet | 10 Mbit/s, its only rate | 57 out, 69 in | Both |
 
-A **crossbar** connects engines and lanes to 19 pins, and a host loads the programs over SPI. The design is written in Hardcaml, for a Tiny Tapeout shuttle in IHP's 130 nm process, at the largest size it offers. More is in [architecture.md](architecture.md), [isa.md](isa.md) and [four steps to a new protocol](adding-a-protocol.md).
+A **crossbar** connects engines and lanes to 19 pins, and a host loads the programs over SPI. The design is written in Hardcaml, for a Tiny Tapeout shuttle in IHP's 130 nm process, at the largest size it offers. More is in [architecture.md](architecture.md), [isa.md](isa.md) and [six steps to a new protocol](adding-a-protocol.md).
 
 ## 3. No Lab, So I Built One
 

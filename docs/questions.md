@@ -18,6 +18,8 @@ Short answers, each with the page behind it. Several of these came from readers 
 
 **You wrote the program that it debugs, so does it work on real bugs?** I took 20 bugs that Zephyr had already fixed, by a rule that was public before the first run. 18 of them sent a wrong byte, and the chip stopped on each. In 6, the innermost line of the driver was in the code that the fix had changed, and in 14 some line of the call stack was. In the other 4 it was not. Somebody has to know which byte is wrong, and a stand-in takes the place of the kernel ([each bug](../demos/real-bugs/README.md)).
 
+**Is that better than reading the source?** Not shown. For nine of these bugs, AI agents got the symptom and the tool, and all nine named the right line. One more agent got the source and no tool, and named the same nine ([blind readers](../demos/real-bugs/blind.md)). What the tool adds is a way to test a guess: change a variable in GDB, and look at the byte on the bus.
+
 **Why does one byte take 42 ms in the debugger?** Most of it goes into reading the registers and the stack of the processor over JTAG, for every byte written ([demo](../demos/wire-to-code/README.md)). A breakpoint alone stops only at the bytes that it names.
 
 **Are 32 slew warnings safe?** The slowest edge takes 3.21 ns, and the cell library describes edges up to 2.51 ns. So the tool had to extrapolate the delay of those paths. It would have to be wrong by more than 1.17 ns to matter ([each warning](layout-margin.md)).

@@ -17,7 +17,7 @@ pip install -r test/requirements.txt hypothesis
 python3 scripts/check_jobs.py --no-ocaml --only uart_rx
 ```
 
-The path of the clone must have no spaces. The last command takes under a minute. It runs one protocol's test on the chip's Verilog and ends with `1 of 1 jobs passed`.
+The path of the clone must have no spaces, and the clone must be a full one: with `--depth 1` a check in step 6 fails. The last command takes under a minute. It runs one protocol's test on the chip's Verilog and ends with `1 of 1 jobs passed`.
 
 ## 2. Write the program
 
@@ -235,7 +235,7 @@ python3 scripts/check_jobs.py --no-ocaml --only hx711      # FAIL: 24 clock puls
 sed -i 's/set x, 22/set x, 23/' programs/hx711/hx711.cham
 ```
 
-`timeout_time` in the test matters here. With a broken program an edge may never come, and without a limit the run never ends. The limit is chip time: 1 ms takes about 15 seconds to simulate.
+`timeout_time` in the test matters here. With a broken program an edge may never come, and without a limit the run never ends. The limit is chip time: 1 ms takes 15 to 30 seconds to simulate.
 
 To see a failure as a waveform, run the module with `make` and open `test/tb.fst` in GTKWave (`sudo apt install gtkwave`):
 
@@ -259,12 +259,12 @@ Reads an HX711 load cell converter, channel A, gain 128.
 - **Tested in simulation:** `test/test_hx711_chip.py`, with a sensor model and sigrok's `spi` decoder.
 - **Limits:** no channel B, no power-down.
 END
-python3 scripts/evidence.py          # two generated pages count the programs and tests
+python3 scripts/evidence.py          # writes a generated page again, and so does the next
 python3 scripts/lane_matrix.py
 python3 scripts/check_jobs.py --no-ocaml --only 'hx711|^(lint|evidence|blind|pytest)$'
 ```
 
-The last command must say `5 of 5 jobs passed`. It takes about a minute, and covers all that a new program and its test can break. The script starts one job per core. `--jobs 2` limits that.
+The last command must say `5 of 5 jobs passed`. It takes 1 to 8 minutes, most of them in `pytest`, and covers all that a new program and its test can break. The script starts one job per core. `--jobs 2` limits that. Run one `check_jobs.py` at a time: each run deletes the logs of the one before in `.check/`.
 
 The full check also runs the tests of every other protocol. That is more than four hours of processor time, so well over an hour on four cores:
 
@@ -298,7 +298,7 @@ Then, in the test:
 - set `PROGRAM` to your file;
 - replace `skip=True` with `skip=oracle is None`, or drop it if you do not use sigrok, and add the time limit of the example;
 - rename the tests. Their names must start with `chip_`;
-- write the checks and the negative test. As copied, the first test passes without checking a value, and the negative one fails until you write it;
+- write the checks and the negative test. Choose a fault that still lets the frame end, or the test waits until its time limit. As copied, the first test passes without checking a value, and the negative one fails until you write it;
 - run it, make it fail once and finish as in steps 4 to 6, with your name in place of `hx711`.
 
 The template's README is about a list of protocols that was sealed before the chip was final. Ignore its steps and write your own README.
@@ -314,7 +314,8 @@ The template's README is about a list of protocols that was sealed before the ch
 - **Engine 1 drives `uio[0]` with its pin 0, but its input 0 reads `ui_in[0]`.** To read a `uio` pin, set the input select. If you forget it, the program waits for ever or reads 0, and there is no error.
 - `uio` pins need `set pindirs`. `uo_out` pins always drive. They are 0 from reset until the program sets them, so a select that is active when low starts active. Set it in the first instruction.
 - For an open-drain wire, keep the pin at 0 and switch its direction: `set pindirs` or `out pindirs`, where a 1 pulls the wire low. So invert the data before you send it with `out pindirs`: `mov osr, ~osr`. The test must then build the wire: low if either side pulls, else high. The function `bus()` in [test_ps2_chip.py](../test/test_ps2_chip.py) does this. The device model must let go of the wire after its last bit, or no stop can follow.
-- The template's `record` sees only `uo_out`. For a bus on `uio`, start from `bus()` in the same test.
+- The template's `record` sees only `uo_out`. For a bus on `uio`, start from `bus()` in the same test. That function gives the wire to the chip through `ui_in`. On `uio`, write it to `dut.uio_in`, and let the device that answers pull the wire low in the same loop.
+- On the model, `m.pad_out(engine)` returns the values and the output enables of the 8 pins. For an open-drain wire you need the second one.
 - In a test, drive `ui_in[4:0]` with `spi._pin(n, level)`. The other three `ui_in` pins are the host's SPI, so do not write `dut.ui_in`. `dut.uio_in` is free.
 
 ### Settings
@@ -346,7 +347,7 @@ python3 -c "from importlib.metadata import entry_points as e; print(*sorted(x.na
 - `oracle.decode` returns `(start, end, data)` tuples. Some decoders, such as `ps2` and `pwm`, give annotations only. Then the list is empty and there is no error: pass `annotations=True`. Each `data` is then `[class, [text, ...]]`, and the class is the index in the decoder's `annotations`.
 - Always check that the result is not empty, and compare values.
 - Record some idle time before and after the traffic. Many decoders need it.
-- A decoder for a similar bus can serve. sigrok's `i2c` reads any bus with a start, 8 bits, an acknowledge and a stop. If yours sends the lowest bit first, reverse the bits of each byte.
+- A decoder for a similar bus can serve. sigrok's `i2c` reads any bus with a start, 8 bits, an acknowledge and a stop. It splits the first byte into a 7-bit address and a direction, so put that byte together again: `address * 2 + read`. If yours sends the lowest bit first, then reverse the bits of each byte.
 - With no decoder for your protocol, decode the recorded pin in the test, from the document's timing. [test_ws2812_chip.py](../test/test_ws2812_chip.py) does this.
 
 ### Around the frame
@@ -354,6 +355,7 @@ python3 -c "from importlib.metadata import entry_points as e; print(*sorted(x.na
 Test what happens around a frame too. The PS/2 program passed its first test and still broke two timing rules. Many of the [77 faults](firmware-verification.md) that later checks found in this library were outside the frame:
 
 - two frames queued together: is the gap between them long enough;
+- a frame of several words: how does the program know the last one? A spare bit of the TX word can say so;
 - a slow host: does the program stall where the bus may rest;
 - the start after an error, a retry, or the other side letting go of the bus;
 - a frame that breaks off in the middle: does the next one still arrive. One SPI write of one word takes about 700 clocks (12 us), so a fast frame is over before the next write lands. Raise `div` in that test, and wait for an edge on the pin first;

@@ -187,3 +187,9 @@ Three new AI readers, the same roles and the same six questions. The write-up no
 - **Read twice, by all three:** the sentence with the 6 and the 14 of 18.
 
 Changed after that: the sentence says in plain words what was counted. The clause "built after the hash" stands right behind the 37. The hint for a reader's own work is a recipe now. No reader has seen these last changes.
+
+## A stranger with the guide
+
+An AI agent that had read nothing else got a fresh clone, [adding-a-protocol.md](adding-a-protocol.md) and the task to send to a TM1637 display, a two-wire bus that is not in the library. After 12 minutes its test passed at the chip's pins, 8 of them spent on the example of the guide. The program has 20 words. Its own decoder and sigrok's `i2c` with reversed bits read the same bytes, and a planted fault failed 4 of its 5 tests. It knew the bus from a description in the task and not from the data sheet. The program is not in the library.
+
+It had to guess five things, and the guide says them now: where an open-drain wire goes on `uio`, what `pad_out` returns, how sigrok splits the first byte, which fault to plant, and how to mark the last byte. Two times in the guide were too short, and a clone with `--depth 1` failed a check. No stranger has tried the guide since these changes.

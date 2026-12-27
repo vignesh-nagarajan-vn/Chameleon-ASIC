@@ -113,7 +113,7 @@ The form adds: For each, point us to a test or result at the submitted commit. T
 
 ```text
 1. After the freeze I opened a sealed list of 37 protocols. All pass at RTL and gate level; sigrok judges: https://github.com/vignesh-nagarajan-vn/Chameleon-ASIC/blob/{TAG}/docs/prereg.md Then a random number invented 1,000 more: a compiler makes 927 run, refuses 73. https://github.com/vignesh-nagarajan-vn/Chameleon-ASIC/blob/{TAG}/docs/random-protocols/README.md
-2. GDB goes from a wrong byte on a bus to the code behind it. For 18 repaired Zephyr bugs the call stack reached the repaired code 14 times, its innermost driver line 6 times: https://github.com/vignesh-nagarajan-vn/Chameleon-ASIC/blob/{TAG}/demos/real-bugs/README.md
+2. GDB goes from a wrong byte on a bus to the code behind it. In 18 known Zephyr bugs, the repaired function was among the calls 14 times, and sent the byte 6 times: https://github.com/vignesh-nagarajan-vn/Chameleon-ASIC/blob/{TAG}/demos/real-bugs/README.md
 3. GDB edits an I2C bus between Linux and QEMU's monitor. https://github.com/vignesh-nagarajan-vn/Chameleon-ASIC/blob/{TAG}/demos/breakpoints/README.md#nothing-of-ours-on-the-bus
 
 Conditions: simulation, ideal wires; devices in 2 are models. Untested: silicon, FPGA.
