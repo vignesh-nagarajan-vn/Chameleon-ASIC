@@ -115,6 +115,7 @@ QUIET = ['-Wno-fatal', '-Wno-lint', '-Wno-style', '-Wno-TIMESCALEMOD', '-Wno-MUL
 
 
 def build_chip():
+    os.makedirs(BUILD, exist_ok=True)
     out = os.path.join(BUILD, 'chip')
     lib = os.path.join(out, 'Vchip__ALL.a')
     sources = [os.path.join(ROOT, 'src', 'chameleon.v'),
