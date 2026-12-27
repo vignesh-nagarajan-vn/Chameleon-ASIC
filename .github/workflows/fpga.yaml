@@ -1,0 +1,97 @@
+name: fpga
+
+# fpga/: the chip for a Lattice ECP5-85F. Maps the design, proves the block RAM, places it with
+# ten seeds, runs chip tests on the mapped netlist, and keeps the bitstream. No board is involved.
+on:
+  workflow_dispatch:
+  push:
+    branches: [main, night-build]
+    paths:
+      - fpga/**
+      - src/chameleon.v
+      - .github/workflows/fpga.yaml
+
+permissions:
+  contents: read
+
+concurrency:
+  group: fpga-${{ github.ref }}
+  cancel-in-progress: true
+
+defaults:
+  run:
+    shell: bash
+
+env:
+  OSS_CAD: https://github.com/YosysHQ/oss-cad-suite-build/releases/download/2026-12-21/oss-cad-suite-linux-x64-20261221.tgz
+
+jobs:
+  map:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 60
+    steps:
+      - uses: actions/checkout@v7
+      - run: |
+          curl -fsSL --retry 3 "$OSS_CAD" | tar xz -C "$HOME"
+          echo "$HOME/oss-cad-suite/bin" >> "$GITHUB_PATH"
+      - run: |
+          fpga/build.sh synth
+          fpga/build.sh prove
+          mkdir -p fpga/build/share/ecp5
+          cp -L "$(yosys-config --datdir)"/ecp5/*.v* fpga/build/share/ecp5/
+          cp "$(yosys-config --datdir)/simcells.v" fpga/build/share/
+      - name: Ten seeds
+        run: |
+          seq 1 10 | xargs -P 4 -I{} fpga/build.sh place {}
+          python3 fpga/report.py --out fpga/build/speed.json | tee -a "$GITHUB_STEP_SUMMARY"
+      - name: The bitstream, for 30 MHz
+        run: |
+          fpga/build.sh bit 1
+          sha256sum fpga/build/chameleon.bit | tee -a "$GITHUB_STEP_SUMMARY"
+      - uses: actions/upload-artifact@v7
+        with:
+          name: chameleon-ulx3s-85f
+          path: |
+            fpga/build/chameleon.bit
+            fpga/build/speed.json
+            fpga/build/cells.txt
+      - uses: actions/upload-artifact@v7
+        with:
+          name: netlist
+          path: |
+            fpga/build/netlist.v
+            fpga/build/share
+          retention-days: 3
+
+  tests:
+    needs: map
+    runs-on: ubuntu-24.04
+    timeout-minutes: 90
+    strategy:
+      fail-fast: false
+      matrix:
+        part:
+          - --only test$|test_uart|test_spi|test_lane
+          - --only test_i2c_controller|test_i2c_target|test_can|test_mem
+          - --only test_usb|test_i2c_break|test_bringup
+          - --plant memory --only test$|test_mem
+          - --plant lut
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-python@v7
+        with:
+          python-version: '3.11'
+      - uses: actions/download-artifact@v7
+        with:
+          name: netlist
+          path: fpga/build
+      - run: |
+          sudo apt-get update -q && sudo apt-get install -y -q iverilog
+          pip install -q -r test/requirements.txt
+      - env:
+          PART: ${{ matrix.part }}
+        run: |
+          set -f -o pipefail
+          YOSYS_SHARE=$PWD/fpga/build/share python3 fpga/test.py $PART | tee result.txt || failed=1
+          { echo '```'; cat result.txt; echo '```'; } >> "$GITHUB_STEP_SUMMARY"
+          exit ${failed:-0}

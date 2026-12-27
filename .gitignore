@@ -57,3 +57,5 @@ testbench/build*/
 # The second judge (judge/)
 judge/_build
 judge/build/
+board/build/
+fpga/build/
