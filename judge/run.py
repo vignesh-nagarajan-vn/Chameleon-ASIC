@@ -27,8 +27,10 @@ Then the first judge (tools/chameleon/protogen/wire.py) looks at the same wires,
 frame: 'disagree' in a row says where the two judges differ.
 """
 import argparse
+import base64
 import collections
 import concurrent.futures
+import gzip
 import hashlib
 import json
 import os
@@ -425,7 +427,7 @@ def summary(what, rows):
 
 def main():
     a = argparse.ArgumentParser()
-    a.add_argument('what', choices=('protocols', 'pairs', 'faults', 'circuits', 'merge'))
+    a.add_argument('what', choices=('protocols', 'pairs', 'faults', 'circuits', 'merge', 'from-log'))
     a.add_argument('args', nargs='*')
     a.add_argument('--key')
     a.add_argument('--rounds', type=int, default=1)
@@ -438,6 +440,14 @@ def main():
         key = o.key or beacon('translator' if what == 'pairs' else 'random-protocols')
         generate(named_sheets(what, key, 1, 500 if what == 'pairs' else 1000), folder,
                  key if what == 'faults' else None)
+        return 0
+    if o.what == 'from-log':                            # the files that a CI job printed: LOG FOLDER
+        with open(o.args[0], encoding='utf-8') as f:
+            text = re.sub(r'(?m)^\S+Z ', '', f.read())
+        for name, body in re.findall(r'(?ms)^BEGIN ([\w.-]+)$\n(.*?)^END \1$', text):
+            with open(os.path.join(o.args[1], name), 'wb') as f:
+                f.write(gzip.decompress(base64.b64decode(body)))
+            print(name)
         return 0
     if o.what == 'merge':
         rows = []

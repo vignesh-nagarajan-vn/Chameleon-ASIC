@@ -103,14 +103,25 @@ let apply rng (sheet : Sheet.t) t =
          | 0 -> None
          | _ -> Some { sheet with wrap = Some { w with after = w.after ^ String.suffix w.after 1 } }))
   | Whitening ->
+    (* a short payload uses only the first bits of the register. A change that comes out
+       after them is no fault *)
     Option.map sheet.whiten ~f:(fun w ->
-      { sheet with
-        whiten =
-          Some
-            (if below 2 = 0
-             then { w with seed = flip w.width w.seed }
-             else { w with poly = flip w.width w.poly })
-      })
+      let used =
+        List.sum (module Int) sheet.fields ~f:(fun f ->
+          match f.kind with
+          | Payload { max; _ } -> max * f.bits
+          | _ -> 0)
+      in
+      let rec change () =
+        let changed =
+          if below 2 = 0
+          then { w with seed = flip w.width w.seed }
+          else { w with poly = flip w.width w.poly }
+        in
+        let stream w = Definition.keystream w used in
+        if List.equal Int.equal (stream w) (stream changed) then change () else changed
+      in
+      { sheet with whiten = Some (change ()) })
   | Constant | Length_offset ->
     let which =
       List.filter_mapi sheet.fields ~f:(fun i f ->

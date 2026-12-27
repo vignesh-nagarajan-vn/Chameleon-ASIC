@@ -125,6 +125,7 @@ jobs:
           judge/fetch_pdk.sh pdk
           yosys -V
           CIRCUITS=$PWD/circuits/protocols python3 judge/area.py 1 1000 --lib pdk --out area.json
+          echo "BEGIN area.json"; gzip -9n < area.json | base64 -w 160; echo "END area.json"
       - uses: actions/upload-artifact@v7
         with:
           name: area
@@ -148,6 +149,9 @@ jobs:
             python3 judge/run.py merge $what.json rows/$what-*.json | tee -a "$GITHUB_STEP_SUMMARY" || failed=1
           done
           exit $failed
+      # The artifact needs a login. The log does not: judge/run.py from-log reads this.
+      - if: always()
+        run: for f in *.json; do echo "BEGIN $f"; gzip -9n < $f | base64 -w 160; echo "END $f"; done
       - if: always()
         uses: actions/upload-artifact@v7
         with:
