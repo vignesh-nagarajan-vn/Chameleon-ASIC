@@ -1,0 +1,5 @@
+# Bugs of the list that send no wrong byte, found when they ran. bugs.toml stays as
+# it was. judge.py checks the claim: the call that shows the bug writes nothing there before the fix.
+
+icm40627 = "The driver sends nothing, so there is no byte to stop at ([why](#the-misses))"
+lsm9ds0_gyro = "The driver sends nothing, so there is no byte to stop at ([why](#the-misses))"

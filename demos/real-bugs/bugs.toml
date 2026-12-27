@@ -1,0 +1,269 @@
+# The 20 bugs of list.md, as data. The breakpoint of a bug comes from `at`, `right`
+# and `also`, and never from the fix. Written before any driver was run.
+#
+# at      device address, register, and which byte after that register
+# right   the byte that belongs there
+# wrong   the byte that the driver should send before the fix, worked out by reading
+# also    other bytes that this register rightly gets in the same run
+# from    "start": watch from reset. "call": watch from the call that shows the bug
+
+[[bug]]
+n = 1
+name = "mcp9600"
+commit = "0d103eaed4574fcb07f5205dceb63edf41ad96bb"
+file = "drivers/sensor/microchip/mcp9600/mcp9600.c"
+at = [0x60, 0x05, 0]
+right = 0x10
+wrong = 0x20
+from = "call"
+call = "sensor_attr_set, thermocouple type J"
+bug = "The thermocouple type is shifted by 5 bits instead of 4"
+source = "commit message; MCP9600 data sheet, register 0x05, type in bits 6:4"
+
+[[bug]]
+n = 8
+name = "pcal6524"
+commit = "06eca95404a7254c5d3f5be25339a27168dd868f"
+file = "drivers/gpio/gpio_pca_series.c"
+at = [0x22, 0x60, 0]
+right = 0x00
+wrong = 0x01
+from = "call"
+call = "gpio_pin_interrupt_configure, pin 16, rising edge"
+bug = "Two bits per pin, shifted in 32 bits: pin 16 needs bit 32. C leaves that undefined, and this processor shifts by 0"
+source = "commit message; PCAL6524 data sheet, interrupt edge registers"
+
+[[bug]]
+n = 10
+name = "max30210"
+commit = "8d271e9e27cf4f711ed659645de63656441eb2c5"
+file = "drivers/sensor/adi/max30210/max30210.c"
+at = [0x40, 0x26, 0]
+right = 0x64
+wrong = 0x00
+from = "call"
+call = "sensor_attr_set, fast increase threshold of 0.5 degrees"
+bug = "The fraction of a degree is lost in the conversion"
+source = "commit message; MAX30210 data sheet, 0.005 degrees per step"
+
+[[bug]]
+n = 16
+name = "adxl367"
+commit = "cf1d22070c555246849d1bdfa5159340d5fae4dd"
+file = "drivers/sensor/adi/adxl367/adxl367.c"
+at = [0x1D, 0x20, 0]
+right = 0x3E
+wrong = 0x00
+from = "call"
+call = "sensor_attr_set, upper threshold of 1 g"
+bug = "The threshold is converted with the wrong scale"
+source = "commit message; ADXL367 data sheet, 0.25 mg per step at 2 g"
+
+[[bug]]
+n = 22
+name = "2smpb_02e"
+commit = "a5f35984410a9970354d77740bfe264dee323eda"
+file = "drivers/sensor/omron/2smpb_02e/2smpb_02e.c"
+at = [0x70, 0xF4, 0]
+right = 0xB5
+wrong = 0x25
+from = "start"
+call = "sensor_sample_fetch"
+bug = "0x101 was written where binary 101 was meant"
+source = "commit message; 2SMPB-02E data sheet, CTRL_MEAS"
+
+[[bug]]
+n = 23
+name = "mmc56x3"
+commit = "863b9b035cd1d7f08adfbb2946a311e61a3f9f8b"
+file = "drivers/sensor/memsic/mmc56x3/mmc56x3.c"
+at = [0x30, 0x1C, 0]
+right = 0x00
+wrong = 0x01
+from = "call"
+call = "sensor_attr_set, bandwidth bit 0 to 0 after it was 1"
+bug = "The new bits are ORed into the old ones and never cleared"
+source = "commit message"
+
+[[bug]]
+n = 30
+name = "bmi270"
+commit = "cfa54f59e4a266adebc928327078294aae1ae4cd"
+file = "drivers/sensor/bosch/bmi270/bmi270.c"
+at = [0x68, 0x3E, 0]
+right = 0x99
+wrong = 0xCC
+from = "call"
+call = "sensor_trigger_set, motion, with a slope threshold of 0.2 g"
+bug = "The threshold is scaled with the wrong full scale"
+source = "commit message; BMI270 data sheet, any-motion threshold"
+
+[[bug]]
+n = 33
+name = "bma4xx"
+commit = "5d38922a5ccc12f02e5f4d123cf79101da5fc60e"
+file = "drivers/sensor/bosch/bma4xx/bma4xx.c"
+at = [0x18, 0x40, 0]
+right = 0x38
+also = [0x80]
+wrong = 0x08
+from = "call"
+call = "sensor_attr_set, bandwidth parameter 3 at 100 Hz"
+bug = "The bandwidth parameter is shifted twice"
+source = "commit message; BMA4xx data sheet, ACC_CONF"
+
+[[bug]]
+n = 36
+name = "lsm9ds0_mfd"
+commit = "4deb62cf196a54a4467ea59932946a56c2ea2978"
+file = "drivers/sensor/st/lsm9ds0_mfd/lsm9ds0_mfd.c"
+at = [0x1D, 0x24, 0]
+right = 0x10
+wrong = 0x14
+from = "call"
+call = "sensor_attr_set, magnetometer at 50 Hz"
+bug = "The rate is off by one step in the table of rates"
+source = "commit message; LSM9DS0 data sheet, CTRL_REG5_XM"
+
+[[bug]]
+n = 38
+name = "pac194x"
+commit = "1048d9d9fefafbf389d4f610c4469b1b8d23576d"
+file = "drivers/sensor/microchip/pac194x/pac194x.c"
+at = [0x10, 0x1D, 0]
+right = 0x00
+wrong = 0x40
+from = "start"
+call = "init, channel 1 with a bipolar bus voltage and a unipolar sense voltage"
+bug = "The fields for the bus and the sense voltage are swapped"
+source = "commit message; PAC194x data sheet, NEG_PWR_FSR"
+
+[[bug]]
+n = 42
+name = "icm40627"
+commit = "cc1effbeee5dc1d327bb01da1f3f46b227fa7adc"
+file = "drivers/sensor/tdk/icm40627/icm40627.c"
+at = [0x68, 0x50, 0]
+right = 0x26
+wrong = 0x06
+from = "call"
+call = "sensor_attr_set, accelerometer full scale of 8 g"
+bug = "The codes of the full scales are off by one step"
+source = "commit message; ICM-40627 data sheet, ACCEL_CONFIG0"
+
+[[bug]]
+n = 53
+name = "pcal9539"
+commit = "4ecf2a9f837c423b6dc22eb56d2f2d659693ce52"
+file = "drivers/gpio/gpio_pca_series.c"
+at = [0x74, 0x4A, 0]
+right = 0xF7
+wrong = 0x08
+from = "call"
+call = "gpio_pin_interrupt_configure, pin 3, both edges"
+bug = "The interrupt mask is inverted, so the wanted pin is the one that is masked"
+source = "commit message; PCAL9539A data sheet, section 6.2.10"
+
+[[bug]]
+n = 72
+name = "lp5562"
+commit = "7bdd9031b40fab4b8c8c77204b9fb8c016fabc8e"
+file = "drivers/led/lp5562.c"
+at = [0x30, 0x04, 0]
+right = 0x00
+wrong = 0xFF
+from = "call"
+call = "led_off on the red LED after led_on"
+bug = "Off is sent as full brightness"
+source = "commit message; LP5562 data sheet, R_PWM"
+
+[[bug]]
+n = 74
+name = "tmag5273"
+commit = "75f9205fcbaf3d07aaeaab3a5e936e9b05f5a1ec"
+file = "drivers/sensor/ti/tmag5273/tmag5273.c"
+at = [0x35, 0x03, 0]
+right = 0x00
+wrong = 0x02
+from = "start"
+call = "init, no angle, low magnetic range"
+bug = "The default angle setting lands in the field of the magnetic range"
+source = "commit message; TMAG5273 data sheet, SENSOR_CONFIG_2"
+
+[[bug]]
+n = 77
+name = "rv8263"
+commit = "afcddd0864e62586b8e1ddc9f825c21936820fb2"
+file = "drivers/rtc/rtc_rv8263.c"
+at = [0x51, 0x02, 0]
+right = 0x76
+wrong = 0xF6
+from = "call"
+call = "rtc_set_calibration, -43400 parts per billion"
+bug = "Bit 7 of a signed offset lands in the mode bit"
+source = "commit message; RV-8263-C8 data sheet, Offset register"
+
+[[bug]]
+n = 79
+name = "pcf8523"
+commit = "e41dcbe53294a988b82da427b220b8aa93ffa766"
+file = "drivers/rtc/rtc_pcf8523.c"
+at = [0x68, 0x0E, 0]
+right = 0x76
+wrong = 0xF6
+from = "call"
+call = "rtc_set_calibration, 43400 parts per billion"
+bug = "Bit 7 of a signed offset lands in the mode bit"
+source = "commit message; PCF8523 data sheet, Offset register"
+
+[[bug]]
+n = 89
+name = "lsm9ds0_gyro"
+commit = "adf539509a831764a6cd4259c6c72b7e4f1e5655"
+file = "drivers/sensor/st/lsm9ds0_gyro/lsm9ds0_gyro.c"
+at = [0x6B, 0x20, 0]
+right = 0xCF
+wrong = 0x0F
+from = "call"
+call = "sensor_attr_set, gyroscope at 760 Hz"
+bug = "The rate is shifted to the place of the bandwidth"
+source = "commit message; LSM9DS0 data sheet, CTRL_REG1_G"
+
+[[bug]]
+n = 95
+name = "tsl2540"
+commit = "0f2e48108e37680d78ab38edd93cd699f47fd006"
+file = "drivers/sensor/ams/tsl2540/tsl2540.c"
+at = [0x39, 0x9F, 0]
+right = 0x14
+wrong = 0x03
+from = "call"
+call = "sensor_attr_set, gain 128"
+bug = "The second gain register gets the value of the first"
+source = "commit message; the driver's own table of register values"
+
+[[bug]]
+n = 106
+name = "pcf8563"
+commit = "59b753094a8b47f9703ff19bb7d5fc922a489df7"
+file = "drivers/rtc/rtc_pcf8563.c"
+at = [0x51, 0x02, 6]
+right = 0x26
+wrong = 0xC6
+from = "call"
+call = "rtc_set_time, a day in 2026"
+bug = "The years since 1900 are sent where two decimal digits belong"
+source = "commit message; PCF8563 data sheet, table 17"
+
+[[bug]]
+n = 121
+name = "bq274xx"
+commit = "1c2d7f48eeed562b6ec8662c654619ce2967afd6"
+file = "drivers/sensor/ti/bq274xx/bq274xx.c"
+at = [0x55, 0x40, 13]
+right = 0xB8
+wrong = 0x04
+from = "start"
+call = "init, battery of 1800 mAh and 3800 mV"
+bug = "The design energy is worked out with 3.7 V instead of the voltage of the battery"
+source = "commit message; 1800 mAh x 3.8 V = 6840 mWh = 0x1AB8"

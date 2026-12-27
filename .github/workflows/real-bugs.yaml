@@ -1,0 +1,117 @@
+name: real bugs
+
+# Driver bugs that Zephyr had already fixed: GDB stops the simulated chip on the
+# wrong byte, and a script compares the call stack with the fix (demos/real-bugs).
+# Seven machines share the list. `together` puts the recordings side by side, and
+# fails if they say anything else than results.json and the page.
+# `plant` has faults in it that have to be noticed.
+on:
+  workflow_dispatch:
+  push:
+    branches: [main, real-bugs]
+    paths:
+      - src/chameleon.v
+      - demos/real-bugs/**
+      - demos/wire-to-code/**
+      - demos/wrong-bytes/**
+      - demos/breakpoints/**
+      - demos/jtag-gdb/**
+      - programs/i2c_break/**
+      - programs/jtag/**
+      - tools/chameleon/**
+      - .github/workflows/real-bugs.yaml
+
+permissions:
+  contents: read
+
+jobs:
+  find:
+    name: ${{ matrix.bugs }}
+    runs-on: ubuntu-26.04
+    timeout-minutes: 15
+    strategy:
+      fail-fast: false
+      matrix:
+        bugs:
+          - mcp9600 pcal6524 max30210
+          - adxl367 2smpb_02e mmc56x3
+          - bmi270 bma4xx lsm9ds0_mfd
+          - pac194x icm40627 pcal9539
+          - lp5562 tmag5273 rv8263
+          - pcf8523 lsm9ds0_gyro tsl2540
+          - pcf8563 bq274xx stmpe811 tcs37727
+    steps:
+      - uses: actions/checkout@v7
+      - name: Install OpenOCD, GDB, the RISC-V compiler and Verilator
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y --no-install-recommends \
+            openocd gdb-multiarch gcc-riscv64-unknown-elf verilator g++ make python3-venv
+          python3 -m venv "$HOME/venv"
+          "$HOME/venv/bin/pip" install -q -r test/requirements.txt
+          echo "$HOME/venv/bin" >> "$GITHUB_PATH"
+      - name: Find the bugs
+        run: bash demos/real-bugs/run.sh ${{ matrix.bugs }}
+      - uses: actions/upload-artifact@v7
+        if: always()
+        with:
+          name: found ${{ strategy.job-index }}
+          path: |
+            demos/real-bugs/build/*-before/
+            demos/real-bugs/build/*-after/
+            demos/real-bugs/build/src/
+
+  together:
+    name: All of them against the page
+    needs: find
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-python@v7
+        with:
+          python-version: '3.12'
+      - run: pip install -r test/requirements.txt
+      - uses: actions/download-artifact@v7
+        with:
+          path: demos/real-bugs/build
+          merge-multiple: true
+      - name: The list and the scoring are still those from before the runs
+        run: |
+          git fetch --depth 1 origin real-bugs-first
+          cd demos/real-bugs
+          git diff --exit-code FETCH_HEAD -- list.md bugs.toml score.py
+      - name: The scores and the page
+        shell: bash
+        run: |
+          python3 demos/real-bugs/judge.py --check | tee found.txt
+          python3 demos/real-bugs/judge.py --table
+      - name: Show the result
+        if: always()
+        run: |
+          { echo '```text'; cat found.txt; echo '```'; } >> "$GITHUB_STEP_SUMMARY"
+
+  plant:
+    name: Planted faults
+    runs-on: ubuntu-26.04
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v7
+      - name: Install OpenOCD, GDB, the RISC-V compiler and Verilator
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y --no-install-recommends \
+            openocd gdb-multiarch gcc-riscv64-unknown-elf verilator g++ make python3-venv
+          python3 -m venv "$HOME/venv"
+          "$HOME/venv/bin/pip" install -q -r test/requirements.txt
+          echo "$HOME/venv/bin" >> "$GITHUB_PATH"
+      - name: One bug as it is, and faults in its recordings
+        run: |
+          bash demos/real-bugs/run.sh pcf8563
+          python3 demos/real-bugs/plant.py pcf8563
+      - name: From a later read back to the write
+        run: |
+          python3 demos/real-bugs/run.py --back pcf8563
+          python3 demos/real-bugs/judge.py --back pcf8563
+      - name: The wrong expected byte in the list
+        run: python3 demos/real-bugs/plant.py --run pcf8563
