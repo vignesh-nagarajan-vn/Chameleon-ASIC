@@ -1,0 +1,1080 @@
+{
+ "mcp9600": {
+  "name": "mcp9600",
+  "checks": {
+   "GDB stopped, and the driver is in the call stack": true,
+   "it stopped at a byte written to the right place": true,
+   "the byte is not a right one": true,
+   "it is the wrong byte of the list": true,
+   "sigrok reads the same byte at the same place": true,
+   "after the fix: the program ran to its end with no stop": true,
+   "after the fix: sigrok reads the right byte there": true
+  },
+  "ended": [
+   0,
+   0,
+   0
+  ],
+  "score": "Elsewhere",
+  "best": "Elsewhere",
+  "up": 0,
+  "byte": 6,
+  "value": 32,
+  "named": [
+   [
+    "mcp9600_reg_write",
+    "drivers/sensor/microchip/mcp9600/mcp9600.c",
+    83,
+    "Elsewhere"
+   ],
+   [
+    "mcp9600_attr_set",
+    "drivers/sensor/microchip/mcp9600/mcp9600.c",
+    139,
+    "Elsewhere"
+   ]
+  ],
+  "fixed": {
+   "drivers/sensor/microchip/mcp9600/mcp9600.c": [
+    [
+     48
+    ],
+    []
+   ]
+  }
+ },
+ "pcal6524": {
+  "name": "pcal6524",
+  "checks": {
+   "GDB stopped, and the driver is in the call stack": true,
+   "it stopped at a byte written to the right place": true,
+   "the byte is not a right one": true,
+   "it is the wrong byte of the list": true,
+   "sigrok reads the same byte at the same place": true,
+   "after the fix: the program ran to its end with no stop": true,
+   "after the fix: sigrok reads the right byte there": true
+  },
+  "ended": [
+   0,
+   0,
+   0
+  ],
+  "away": 7,
+  "length": 112,
+  "score": "Elsewhere",
+  "best": "Function",
+  "up": 1,
+  "byte": 79,
+  "value": 1,
+  "named": [
+   [
+    "gpio_pca_series_reg_write",
+    "drivers/gpio/gpio_pca_series.c",
+    397,
+    "Elsewhere"
+   ],
+   [
+    "gpio_pca_series_pin_interrupt_configure_extended",
+    "drivers/gpio/gpio_pca_series.c",
+    1612,
+    "Function"
+   ]
+  ],
+  "fixed": {
+   "drivers/gpio/gpio_pca_series.c": [
+    [
+     1599,
+     1602,
+     1605
+    ],
+    []
+   ]
+  }
+ },
+ "max30210": {
+  "name": "max30210",
+  "checks": {
+   "GDB stopped, and the driver is in the call stack": true,
+   "it stopped at a byte written to the right place": true,
+   "the byte is not a right one": true,
+   "it is the wrong byte of the list": true,
+   "sigrok reads the same byte at the same place": true,
+   "after the fix: the program ran to its end with no stop": true,
+   "after the fix: sigrok reads the right byte there": true
+  },
+  "ended": [
+   0,
+   0,
+   0
+  ],
+  "away": 2,
+  "length": 26,
+  "score": "Elsewhere",
+  "best": "Function",
+  "up": 1,
+  "byte": 22,
+  "value": 0,
+  "named": [
+   [
+    "max30210_reg_write",
+    "drivers/sensor/adi/max30210/max30210.c",
+    49,
+    "Elsewhere"
+   ],
+   [
+    "max30210_attr_set_temp_inc_fast_thresh",
+    "drivers/sensor/adi/max30210/max30210.c",
+    343,
+    "Function"
+   ],
+   [
+    "max30210_attr_set",
+    "drivers/sensor/adi/max30210/max30210.c",
+    671,
+    "Elsewhere"
+   ]
+  ],
+  "fixed": {
+   "drivers/sensor/adi/max30210/max30210.c": [
+    [
+     333,
+     334,
+     337,
+     338,
+     339,
+     340,
+     341,
+     381,
+     382,
+     385,
+     386,
+     387,
+     388,
+     389
+    ],
+    [
+     331
+    ]
+   ]
+  }
+ },
+ "adxl367": {
+  "name": "adxl367",
+  "checks": {
+   "GDB stopped, and the driver is in the call stack": true,
+   "it stopped at a byte written to the right place": true,
+   "the byte is not a right one": true,
+   "it is the wrong byte of the list": true,
+   "sigrok reads the same byte at the same place": true,
+   "after the fix: the program ran to its end with no stop": true,
+   "after the fix: sigrok reads the right byte there": true
+  },
+  "ended": [
+   0,
+   0,
+   0
+  ],
+  "away": 17,
+  "length": 40,
+  "score": "Elsewhere",
+  "best": "Function",
+  "up": 4,
+  "byte": 47,
+  "value": 0,
+  "named": [
+   [
+    "adxl367_bus_access",
+    "drivers/sensor/adi/adxl367/adxl367_i2c.c",
+    33,
+    "Elsewhere"
+   ],
+   [
+    "adxl367_i2c_reg_write",
+    "drivers/sensor/adi/adxl367/adxl367_i2c.c",
+    58,
+    "Elsewhere"
+   ],
+   [
+    "adxl367_i2c_reg_write_mask",
+    "drivers/sensor/adi/adxl367/adxl367_i2c.c",
+    79,
+    "Elsewhere"
+   ],
+   [
+    "adxl367_setup_activity_detection",
+    "drivers/sensor/adi/adxl367/adxl367.c",
+    53,
+    "Elsewhere"
+   ],
+   [
+    "adxl367_attr_set_thresh",
+    "drivers/sensor/adi/adxl367/adxl367.c",
+    825,
+    "Function"
+   ],
+   [
+    "adxl367_attr_set",
+    "drivers/sensor/adi/adxl367/adxl367.c",
+    880,
+    "Elsewhere"
+   ]
+  ],
+  "fixed": {
+   "drivers/sensor/adi/adxl367/adxl367.c": [
+    [
+     806,
+     807,
+     808
+    ],
+    [
+     800,
+     803
+    ]
+   ]
+  }
+ },
+ "2smpb_02e": {
+  "name": "2smpb_02e",
+  "checks": {
+   "GDB stopped, and the driver is in the call stack": true,
+   "it stopped at a byte written to the right place": true,
+   "the byte is not a right one": true,
+   "it is the wrong byte of the list": true,
+   "sigrok reads the same byte at the same place": true,
+   "after the fix: the program ran to its end with no stop": true,
+   "after the fix: sigrok reads the right byte there": true
+  },
+  "ended": [
+   0,
+   0,
+   0
+  ],
+  "away": 1,
+  "length": 32,
+  "score": "Line",
+  "best": "Line",
+  "up": 0,
+  "byte": 28,
+  "value": 37,
+  "named": [
+   [
+    "o2smpb_02e_sample_fetch",
+    "drivers/sensor/omron/2smpb_02e/2smpb_02e.c",
+    134,
+    "Line"
+   ]
+  ],
+  "fixed": {
+   "drivers/sensor/omron/2smpb_02e/2smpb_02e.c": [
+    [
+     133,
+     135
+    ],
+    []
+   ]
+  }
+ },
+ "mmc56x3": {
+  "name": "mmc56x3",
+  "checks": {
+   "GDB stopped, and the driver is in the call stack": true,
+   "it stopped at a byte written to the right place": true,
+   "the byte is not a right one": true,
+   "it is the wrong byte of the list": true,
+   "sigrok reads the same byte at the same place": true,
+   "after the fix: the program ran to its end with no stop": true,
+   "after the fix: sigrok reads the right byte there": true
+  },
+  "ended": [
+   0,
+   0,
+   0
+  ],
+  "away": 0,
+  "length": 13,
+  "score": "Elsewhere",
+  "best": "Line",
+  "up": 2,
+  "byte": 11,
+  "value": 1,
+  "named": [
+   [
+    "mmc56x3_reg_write_i2c",
+    "drivers/sensor/memsic/mmc56x3/mmc56x3_i2c.c",
+    24,
+    "Elsewhere"
+   ],
+   [
+    "mmc56x3_reg_write",
+    "drivers/sensor/memsic/mmc56x3/mmc56x3.c",
+    45,
+    "Elsewhere"
+   ],
+   [
+    "mmc56x3_chip_set_decimation_filter",
+    "drivers/sensor/memsic/mmc56x3/mmc56x3.c",
+    147,
+    "Line"
+   ],
+   [
+    "mmc56x3_chip_configure",
+    "drivers/sensor/memsic/mmc56x3/mmc56x3.c",
+    356,
+    "Elsewhere"
+   ],
+   [
+    "mmc56x3_attr_set",
+    "drivers/sensor/memsic/mmc56x3/mmc56x3.c",
+    406,
+    "Elsewhere"
+   ]
+  ],
+  "fixed": {
+   "drivers/sensor/memsic/mmc56x3/mmc56x3.c": [
+    [
+     141,
+     142,
+     143,
+     144,
+     145,
+     146,
+     147
+    ],
+    []
+   ]
+  }
+ },
+ "bmi270": {
+  "name": "bmi270",
+  "checks": {
+   "GDB stopped, and the driver is in the call stack": true,
+   "it stopped at a byte written to the right place": true,
+   "the byte is not a right one": true,
+   "it is the wrong byte of the list": true,
+   "sigrok reads the same byte at the same place": true,
+   "after the fix: the program ran to its end with no stop": true,
+   "after the fix: sigrok reads the right byte there": true
+  },
+  "ended": [
+   0,
+   0,
+   0
+  ],
+  "score": "Elsewhere",
+  "best": "Elsewhere",
+  "up": 0,
+  "byte": 8724,
+  "value": 204,
+  "named": [
+   [
+    "bmi270_reg_write_i2c",
+    "drivers/sensor/bosch/bmi270/bmi270_i2c.c",
+    44,
+    "Elsewhere"
+   ],
+   [
+    "bmi270_reg_write",
+    "drivers/sensor/bosch/bmi270/bmi270.c",
+    51,
+    "Elsewhere"
+   ],
+   [
+    "bmi270_feature_reg_write",
+    "drivers/sensor/bosch/bmi270/bmi270_trigger.c",
+    171,
+    "Elsewhere"
+   ],
+   [
+    "bmi270_anymo_config",
+    "drivers/sensor/bosch/bmi270/bmi270_trigger.c",
+    329,
+    "Elsewhere"
+   ],
+   [
+    "bmi270_trigger_set",
+    "drivers/sensor/bosch/bmi270/bmi270_trigger.c",
+    384,
+    "Elsewhere"
+   ]
+  ],
+  "fixed": {
+   "drivers/sensor/bosch/bmi270/bmi270.c": [
+    [
+     635,
+     636
+    ],
+    []
+   ],
+   "drivers/sensor/bosch/bmi270/bmi270.h": [
+    [
+     114,
+     115
+    ],
+    []
+   ]
+  }
+ },
+ "bma4xx": {
+  "name": "bma4xx",
+  "checks": {
+   "GDB stopped, and the driver is in the call stack": true,
+   "it stopped at a byte written to the right place": true,
+   "the byte is not a right one": true,
+   "it is the wrong byte of the list": true,
+   "sigrok reads the same byte at the same place": true,
+   "after the fix: the program ran to its end with no stop": true,
+   "after the fix: sigrok reads the right byte there": true
+  },
+  "ended": [
+   0,
+   0,
+   0
+  ],
+  "score": "Elsewhere",
+  "best": "Elsewhere",
+  "up": 0,
+  "byte": 18,
+  "value": 8,
+  "named": [
+   [
+    "bma4xx_i2c_write_reg",
+    "drivers/sensor/bosch/bma4xx/bma4xx_i2c.c",
+    69,
+    "Elsewhere"
+   ],
+   [
+    "bma4xx_configure",
+    "drivers/sensor/bosch/bma4xx/bma4xx_common.c",
+    118,
+    "Elsewhere"
+   ],
+   [
+    "bma4xx_safely_configure",
+    "drivers/sensor/bosch/bma4xx/bma4xx_common.c",
+    189,
+    "Elsewhere"
+   ],
+   [
+    "bma4xx_attr_set",
+    "drivers/sensor/bosch/bma4xx/bma4xx.c",
+    251,
+    "Elsewhere"
+   ]
+  ],
+  "fixed": {
+   "drivers/sensor/bosch/bma4xx/bma4xx.c": [
+    [
+     193
+    ],
+    []
+   ]
+  }
+ },
+ "lsm9ds0_mfd": {
+  "name": "lsm9ds0_mfd",
+  "checks": {
+   "GDB stopped, and the driver is in the call stack": true,
+   "it stopped at a byte written to the right place": true,
+   "the byte is not a right one": true,
+   "it is the wrong byte of the list": true,
+   "sigrok reads the same byte at the same place": true,
+   "after the fix: the program ran to its end with no stop": true,
+   "after the fix: sigrok reads the right byte there": true
+  },
+  "ended": [
+   0,
+   0,
+   0
+  ],
+  "score": "Elsewhere",
+  "best": "Elsewhere",
+  "up": 0,
+  "byte": 10,
+  "value": 20,
+  "named": [
+   [
+    "lsm9ds0_mfd_magn_set_odr_raw",
+    "drivers/sensor/st/lsm9ds0_mfd/lsm9ds0_mfd.c",
+    134,
+    "Elsewhere"
+   ],
+   [
+    "lsm9ds0_mfd_magn_set_odr",
+    "drivers/sensor/st/lsm9ds0_mfd/lsm9ds0_mfd.c",
+    160,
+    "Elsewhere"
+   ],
+   [
+    "lsm9ds0_mfd_attr_set_magn",
+    "drivers/sensor/st/lsm9ds0_mfd/lsm9ds0_mfd.c",
+    603,
+    "Elsewhere"
+   ],
+   [
+    "lsm9ds0_mfd_attr_set",
+    "drivers/sensor/st/lsm9ds0_mfd/lsm9ds0_mfd.c",
+    637,
+    "Elsewhere"
+   ]
+  ],
+  "fixed": {
+   "drivers/sensor/st/lsm9ds0_mfd/lsm9ds0_mfd.c": [
+    [
+     143,
+     144
+    ],
+    []
+   ]
+  }
+ },
+ "pac194x": {
+  "name": "pac194x",
+  "checks": {
+   "GDB stopped, and the driver is in the call stack": true,
+   "it stopped at a byte written to the right place": true,
+   "the byte is not a right one": true,
+   "it is the wrong byte of the list": true,
+   "sigrok reads the same byte at the same place": true,
+   "after the fix: the program ran to its end with no stop": true,
+   "after the fix: sigrok reads the right byte there": true
+  },
+  "ended": [
+   0,
+   0,
+   0
+  ],
+  "away": 16,
+  "length": 104,
+  "score": "Function",
+  "best": "Function",
+  "up": 0,
+  "byte": 2,
+  "value": 64,
+  "named": [
+   [
+    "pac194x_configure_channels",
+    "drivers/sensor/microchip/pac194x/pac194x.c",
+    855,
+    "Function"
+   ],
+   [
+    "pac194x_init",
+    "drivers/sensor/microchip/pac194x/pac194x.c",
+    923,
+    "Elsewhere"
+   ]
+  ],
+  "fixed": {
+   "drivers/sensor/microchip/pac194x/pac194x.c": [
+    [
+     827,
+     839
+    ],
+    []
+   ]
+  }
+ },
+ "icm40627": {
+  "name": "icm40627",
+  "checks": {
+   "the program ran to its end with no stop": true,
+   "sigrok reads one write less there than after the fix, and it is the right byte that is missing": true,
+   "after the fix: the program ran to its end with no stop": true,
+   "after the fix: sigrok reads the right byte there": true
+  },
+  "ended": [
+   0,
+   0,
+   0
+  ]
+ },
+ "pcal9539": {
+  "name": "pcal9539",
+  "checks": {
+   "GDB stopped, and the driver is in the call stack": true,
+   "it stopped at a byte written to the right place": true,
+   "the byte is not a right one": true,
+   "it is the wrong byte of the list": true,
+   "sigrok reads the same byte at the same place": true,
+   "after the fix: the program ran to its end with no stop": true,
+   "after the fix: sigrok reads the right byte there": true
+  },
+  "ended": [
+   0,
+   0,
+   0
+  ],
+  "away": 34,
+  "length": 119,
+  "score": "Elsewhere",
+  "best": "Function",
+  "up": 1,
+  "byte": 39,
+  "value": 8,
+  "named": [
+   [
+    "gpio_pca_series_reg_write",
+    "drivers/gpio/gpio_pca_series.c",
+    396,
+    "Elsewhere"
+   ],
+   [
+    "gpio_pca_series_pin_interrupt_configure_standard",
+    "drivers/gpio/gpio_pca_series.c",
+    1482,
+    "Function"
+   ]
+  ],
+  "fixed": {
+   "drivers/gpio/gpio_pca_series.c": [
+    [
+     1447,
+     1448
+    ],
+    []
+   ]
+  }
+ },
+ "lp5562": {
+  "name": "lp5562",
+  "checks": {
+   "GDB stopped, and the driver is in the call stack": true,
+   "it stopped at a byte written to the right place": true,
+   "the byte is not a right one": true,
+   "it is the wrong byte of the list": true,
+   "sigrok reads the same byte at the same place": true,
+   "after the fix: the program ran to its end with no stop": true,
+   "after the fix: sigrok reads the right byte there": true
+  },
+  "ended": [
+   0,
+   0,
+   0
+  ],
+  "away": 0,
+  "length": 19,
+  "score": "Elsewhere",
+  "best": "Line",
+  "up": 1,
+  "byte": 15,
+  "value": 255,
+  "named": [
+   [
+    "lp5562_led_set_brightness",
+    "drivers/led/lp5562.c",
+    855,
+    "Elsewhere"
+   ],
+   [
+    "lp5562_led_off",
+    "drivers/led/lp5562.c",
+    885,
+    "Line"
+   ]
+  ],
+  "fixed": {
+   "drivers/led/lp5562.c": [
+    [
+     794,
+     795,
+     885
+    ],
+    []
+   ]
+  }
+ },
+ "tmag5273": {
+  "name": "tmag5273",
+  "checks": {
+   "GDB stopped, and the driver is in the call stack": true,
+   "it stopped at a byte written to the right place": true,
+   "the byte is not a right one": true,
+   "it is the wrong byte of the list": true,
+   "sigrok reads the same byte at the same place": true,
+   "after the fix: the program ran to its end with no stop": true,
+   "after the fix: sigrok reads the right byte there": true
+  },
+  "ended": [
+   0,
+   0,
+   0
+  ],
+  "away": 10,
+  "length": 78,
+  "score": "Function",
+  "best": "Function",
+  "up": 0,
+  "byte": 9,
+  "value": 2,
+  "named": [
+   [
+    "tmag5273_init_sensor_settings",
+    "drivers/sensor/ti/tmag5273/tmag5273.c",
+    1091,
+    "Function"
+   ],
+   [
+    "tmag5273_init",
+    "drivers/sensor/ti/tmag5273/tmag5273.c",
+    1282,
+    "Elsewhere"
+   ]
+  ],
+  "fixed": {
+   "drivers/sensor/ti/tmag5273/tmag5273.c": [
+    [
+     1081
+    ],
+    []
+   ]
+  }
+ },
+ "rv8263": {
+  "name": "rv8263",
+  "checks": {
+   "GDB stopped, and the driver is in the call stack": true,
+   "it stopped at a byte written to the right place": true,
+   "the byte is not a right one": true,
+   "it is the wrong byte of the list": true,
+   "sigrok reads the same byte at the same place": true,
+   "after the fix: the program ran to its end with no stop": true,
+   "after the fix: sigrok reads the right byte there": true
+  },
+  "ended": [
+   0,
+   0,
+   0
+  ],
+  "away": 5,
+  "length": 49,
+  "score": "Function",
+  "best": "Function",
+  "up": 0,
+  "byte": 5,
+  "value": 246,
+  "named": [
+   [
+    "rv8263c8_calibration_set",
+    "drivers/rtc/rtc_rv8263.c",
+    642,
+    "Function"
+   ]
+  ],
+  "fixed": {
+   "drivers/rtc/rtc_rv8263.c": [
+    [
+     597,
+     609,
+     615,
+     620,
+     622,
+     625,
+     628,
+     632,
+     637
+    ],
+    [
+     58,
+     602
+    ]
+   ]
+  }
+ },
+ "pcf8523": {
+  "name": "pcf8523",
+  "checks": {
+   "GDB stopped, and the driver is in the call stack": true,
+   "it stopped at a byte written to the right place": true,
+   "the byte is not a right one": true,
+   "it is the wrong byte of the list": true,
+   "sigrok reads the same byte at the same place": true,
+   "after the fix: the program ran to its end with no stop": true,
+   "after the fix: sigrok reads the right byte there": true
+  },
+  "ended": [
+   0,
+   0,
+   0
+  ],
+  "away": 8,
+  "length": 20,
+  "score": "Elsewhere",
+  "best": "Function",
+  "up": 2,
+  "byte": 8,
+  "value": 246,
+  "named": [
+   [
+    "pcf8523_write_regs",
+    "drivers/rtc/rtc_pcf8523.c",
+    178,
+    "Elsewhere"
+   ],
+   [
+    "pcf8523_write_reg8",
+    "drivers/rtc/rtc_pcf8523.c",
+    189,
+    "Elsewhere"
+   ],
+   [
+    "pcf8523_set_calibration",
+    "drivers/rtc/rtc_pcf8523.c",
+    736,
+    "Function"
+   ]
+  ],
+  "fixed": {
+   "drivers/rtc/rtc_pcf8523.c": [
+    [
+     721,
+     728
+    ],
+    []
+   ]
+  }
+ },
+ "lsm9ds0_gyro": {
+  "name": "lsm9ds0_gyro",
+  "checks": {
+   "the program ran to its end with no stop": true,
+   "sigrok reads one write less there than after the fix, and it is the right byte that is missing": true,
+   "after the fix: the program ran to its end with no stop": true,
+   "after the fix: sigrok reads the right byte there": true
+  },
+  "ended": [
+   0,
+   0,
+   0
+  ]
+ },
+ "tsl2540": {
+  "name": "tsl2540",
+  "checks": {
+   "GDB stopped, and the driver is in the call stack": true,
+   "it stopped at a byte written to the right place": true,
+   "the byte is not a right one": true,
+   "it is the wrong byte of the list": true,
+   "sigrok reads the same byte at the same place": true,
+   "after the fix: the program ran to its end with no stop": true,
+   "after the fix: sigrok reads the right byte there": true
+  },
+  "ended": [
+   0,
+   0,
+   0
+  ],
+  "away": 0,
+  "length": 46,
+  "score": "Line",
+  "best": "Line",
+  "up": 0,
+  "byte": 12,
+  "value": 3,
+  "named": [
+   [
+    "tsl2540_attr_set_gain",
+    "drivers/sensor/ams/tsl2540/tsl2540.c",
+    141,
+    "Line"
+   ],
+   [
+    "tsl2540_attr_set",
+    "drivers/sensor/ams/tsl2540/tsl2540.c",
+    215,
+    "Elsewhere"
+   ]
+  ],
+  "fixed": {
+   "drivers/sensor/ams/tsl2540/tsl2540.c": [
+    [
+     133,
+     141
+    ],
+    [
+     107,
+     112,
+     116,
+     120,
+     124,
+     128
+    ]
+   ]
+  }
+ },
+ "pcf8563": {
+  "name": "pcf8563",
+  "checks": {
+   "GDB stopped, and the driver is in the call stack": true,
+   "it stopped at a byte written to the right place": true,
+   "the byte is not a right one": true,
+   "it is the wrong byte of the list": true,
+   "sigrok reads the same byte at the same place": true,
+   "after the fix: the program ran to its end with no stop": true,
+   "after the fix: sigrok reads the right byte there": true
+  },
+  "ended": [
+   0,
+   0,
+   0
+  ],
+  "away": 3,
+  "length": 44,
+  "score": "Function",
+  "best": "Function",
+  "up": 0,
+  "byte": 8,
+  "value": 198,
+  "named": [
+   [
+    "pcf8563_set_time",
+    "drivers/rtc/rtc_pcf8563.c",
+    142,
+    "Function"
+   ]
+  ],
+  "fixed": {
+   "drivers/rtc/rtc_pcf8563.c": [
+    [
+     139
+    ],
+    [
+     192
+    ]
+   ]
+  }
+ },
+ "bq274xx": {
+  "name": "bq274xx",
+  "checks": {
+   "GDB stopped, and the driver is in the call stack": true,
+   "it stopped at a byte written to the right place": true,
+   "the byte is not a right one": true,
+   "it is the wrong byte of the list": true,
+   "sigrok reads the same byte at the same place": true,
+   "after the fix: the program ran to its end with no stop": true,
+   "after the fix: sigrok reads the right byte there": true
+  },
+  "ended": [
+   0,
+   0,
+   0
+  ],
+  "away": 47,
+  "length": 117,
+  "score": "Elsewhere",
+  "best": "Function",
+  "up": 1,
+  "byte": 61,
+  "value": 4,
+  "named": [
+   [
+    "bq274xx_write_block",
+    "drivers/sensor/ti/bq274xx/bq274xx.c",
+    182,
+    "Elsewhere"
+   ],
+   [
+    "bq274xx_gauge_configure",
+    "drivers/sensor/ti/bq274xx/bq274xx.c",
+    468,
+    "Function"
+   ],
+   [
+    "bq274xx_gauge_init",
+    "drivers/sensor/ti/bq274xx/bq274xx.c",
+    743,
+    "Elsewhere"
+   ]
+  ],
+  "fixed": {
+   "drivers/sensor/ti/bq274xx/bq274xx.c": [
+    [
+     421
+    ],
+    []
+   ]
+  }
+ },
+ "stmpe811": {
+  "name": "stmpe811",
+  "checks": {
+   "GDB stopped, and the driver is in the call stack": true,
+   "it stopped at a byte written to the right place": true,
+   "the byte is not a right one": true,
+   "it is the wrong byte of the list": true,
+   "sigrok reads the same byte at the same place": true,
+   "after the fix: the program ran to its end with no stop": true,
+   "after the fix: sigrok reads the right byte there": true
+  },
+  "ended": [
+   0,
+   0,
+   0
+  ],
+  "away": 1,
+  "length": 120,
+  "score": "Line",
+  "best": "Line",
+  "up": 0,
+  "byte": 21,
+  "value": 1,
+  "named": [
+   [
+    "stmpe811_init",
+    "drivers/stmpe811/stmpe811.c",
+    172,
+    "Line"
+   ]
+  ],
+  "fixed": {
+   "drivers/stmpe811/stmpe811.c": [
+    [
+     165,
+     173
+    ],
+    []
+   ]
+  }
+ },
+ "tcs37727": {
+  "name": "tcs37727",
+  "checks": {
+   "GDB stopped, and the driver is in the call stack": true,
+   "it stopped at a byte written to the right place": true,
+   "the byte is not a right one": true,
+   "it is the wrong byte of the list": true,
+   "sigrok reads the same byte at the same place": true,
+   "after the fix: the program ran to its end with no stop": true,
+   "after the fix: sigrok reads the right byte there": true
+  },
+  "ended": [
+   0,
+   0,
+   0
+  ],
+  "away": 0,
+  "length": 42,
+  "score": "Line",
+  "best": "Line",
+  "up": 0,
+  "byte": 3,
+  "value": 0,
+  "named": [
+   [
+    "tcs37727_init",
+    "drivers/tcs37727/tcs37727.c",
+    84,
+    "Line"
+   ]
+  ],
+  "fixed": {
+   "drivers/tcs37727/tcs37727.c": [
+    [
+     84,
+     85
+    ],
+    []
+   ]
+  }
+ }
+}

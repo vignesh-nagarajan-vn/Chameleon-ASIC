@@ -106,16 +106,27 @@ def judge(bug):
         checks = {
             'the program ran to its end with no stop': bool(stop) and not stopped and end == [0, 0, 0]
             and stop['stack'][0][0] == 'finished',
-            'sigrok reads no byte written to the place': bool(sent) and all(b[:4] != (True, *where) for b in sent),
+            'sigrok reads one write less there than after the fix, and it is the right byte that is missing':
+            [b[4] for b in sent if b[:4] == (True, *where)] + [bug['right']] ==
+            [b[4] for b in fixed if b[:4] == (True, *where)],
             **dict(list(checks.items())[-2:])}
     out = dict(name=bug['name'], checks={text: bool(ok) for text, ok in checks.items()}, ended=end)
     if all(checks.values()) and stopped:
         strict, (best, up) = named[0], score.best(named)
+        if best != 'Elsewhere':
+            out['away'], out['length'] = away(*frames[up][1:3], old, changes)
         out.update(
             score=strict, best=best, up=up, byte=n, value=stop['value'],
             named=[[name, path, line, result] for (name, path, line, _), result in zip(frames, named)],
             fixed={path: [sorted(c.lines), sorted(c.gaps)] for path, c in changes.items()})
     return out
+
+
+def away(path, line, old, changes):
+    """(lines from here to the nearest changed line in the same function, lines of the function)"""
+    first, last = score.Source(old[path]).function(line)[1]
+    change = changes[path]
+    return min(abs(n - line) for n in change.lines | change.gaps if first <= n <= last), last - first + 1
 
 
 def judge_back(bug):
@@ -181,10 +192,15 @@ def table(results, project):
         rows.append('| %s | `0x%02X` | %s | `%s`, %s:%d | %s | **%s** | %s |' % (
             link, r['value'], right, function, path.rpartition('/')[2], line, '; '.join(changed), r['score'],
             'none' if r['best'] == 'Elsewhere' else up))
+    near = sorted(r['away'] for r in done if 'away' in r)
+    long = sorted(r['length'] for r in done if 'away' in r)
     strict = sum(r['score'] != 'Elsewhere' for r in done)
     wide = sum(r['best'] != 'Elsewhere' for r in done)
-    return '\n'.join([*rows, '', '%d bugs on the list, %d ran. The innermost line of the driver is in the code that the fix changed in **%d of %d**. '
-                      'Some line of the call stack is in **%d of %d**.' % (len(listed), len(done), strict, len(done), wide, len(done))])
+    return '\n'.join([*rows, '', '%d bugs on the list, %d with a wrong byte on the bus. The innermost line of the driver is in the code that the fix '
+                      'changed in **%d of %d**. Some line of the call stack is in **%d of %d**. There, the nearest changed line is %d to %d lines '
+                      'away, and %d or less in half of them. The functions have %d to %d lines.' % (
+                          len(listed), len(done), strict, len(done), wide, len(done), near[0], near[-1],
+                          near[(len(near) - 1) // 2], long[0], long[-1])])
 
 
 def paged(text, results):
@@ -229,7 +245,7 @@ def main(arguments):
     if '--check' in arguments:
         kept = json.loads(RESULTS.read_text())
         for name, r in results.items():
-            keys = 'score', 'best', 'up', 'value', 'named', 'fixed'
+            keys = 'score', 'best', 'up', 'value', 'named', 'fixed', 'away', 'length'
             if any(r.get(key) != kept.get(name, {}).get(key) for key in keys):
                 print('%s: results.json says something else' % name)
                 failed = True

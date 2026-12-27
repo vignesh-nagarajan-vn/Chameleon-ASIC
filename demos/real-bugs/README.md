@@ -1,6 +1,6 @@
 # Real Driver Bugs, Found on the Wire
 
-RESULT_LINES
+I took 20 bugs that Zephyr had already fixed, from its public history, by a rule that was written down first. 18 of them sent a wrong byte over I2C, and Chameleon stopped on that byte in **all 18**. In **14 of the 18**, the call stack named the function that the fix changed. In **6 of the 18**, that was already the innermost line of the driver.
 
 Everything here is simulation: the chip, the microcontroller, and the devices on the bus.
 
@@ -33,7 +33,30 @@ Zephyr is an operating system for microcontrollers. Its history is public. Each 
 **Line**: the fix changes the very statement. **Function**: another line of the same function. **Definition**: a macro or a table that the statement uses. **Elsewhere**: something else, which is a miss. Line numbers are those of the file before the fix.
 
 <!-- table zephyr: judge.py --write -->
+| Driver and fix | Wrong byte | Right byte | Chameleon named | The fix changed | Score | Best line in the call stack |
+|---|---|---|---|---|---|---|
+| [`mcp9600`](https://github.com/zephyrproject-rtos/zephyr/commit/0d103eaed4574fcb07f5205dceb63edf41ad96bb) | `0x20` | `0x10` | `mcp9600_reg_write`, mcp9600.c:83 | mcp9600.c: 48 | **Elsewhere** | none |
+| [`pcal6524`](https://github.com/zephyrproject-rtos/zephyr/commit/06eca95404a7254c5d3f5be25339a27168dd868f) | `0x01` | `0x00` | `gpio_pca_series_reg_write`, gpio_pca_series.c:397 | gpio_pca_series.c: 1599, 1602, 1605 | **Elsewhere** | **Function**, 1 call up: `gpio_pca_series_pin_interrupt_configure_extended`, line 1612 |
+| [`max30210`](https://github.com/zephyrproject-rtos/zephyr/commit/8d271e9e27cf4f711ed659645de63656441eb2c5) | `0x00` | `0x64` | `max30210_reg_write`, max30210.c:49 | max30210.c: 333-334, 337-341, 381-382, 385-389, new lines after 331 | **Elsewhere** | **Function**, 1 call up: `max30210_attr_set_temp_inc_fast_thresh`, line 343 |
+| [`adxl367`](https://github.com/zephyrproject-rtos/zephyr/commit/cf1d22070c555246849d1bdfa5159340d5fae4dd) | `0x00` | `0x3E` | `adxl367_bus_access`, adxl367_i2c.c:33 | adxl367.c: 806-808, new lines after 800, 803 | **Elsewhere** | **Function**, 4 calls up: `adxl367_attr_set_thresh`, line 825 |
+| [`2smpb_02e`](https://github.com/zephyrproject-rtos/zephyr/commit/a5f35984410a9970354d77740bfe264dee323eda) | `0x25` | `0xB5` | `o2smpb_02e_sample_fetch`, 2smpb_02e.c:134 | 2smpb_02e.c: 133, 135 | **Line** | the same |
+| [`mmc56x3`](https://github.com/zephyrproject-rtos/zephyr/commit/863b9b035cd1d7f08adfbb2946a311e61a3f9f8b) | `0x01` | `0x00` | `mmc56x3_reg_write_i2c`, mmc56x3_i2c.c:24 | mmc56x3.c: 141-147 | **Elsewhere** | **Line**, 2 calls up: `mmc56x3_chip_set_decimation_filter`, line 147 |
+| [`bmi270`](https://github.com/zephyrproject-rtos/zephyr/commit/cfa54f59e4a266adebc928327078294aae1ae4cd) | `0xCC` | `0x99` | `bmi270_reg_write_i2c`, bmi270_i2c.c:44 | bmi270.c: 635-636; bmi270.h: 114-115 | **Elsewhere** | none |
+| [`bma4xx`](https://github.com/zephyrproject-rtos/zephyr/commit/5d38922a5ccc12f02e5f4d123cf79101da5fc60e) | `0x08` | `0x38` | `bma4xx_i2c_write_reg`, bma4xx_i2c.c:69 | bma4xx.c: 193 | **Elsewhere** | none |
+| [`lsm9ds0_mfd`](https://github.com/zephyrproject-rtos/zephyr/commit/4deb62cf196a54a4467ea59932946a56c2ea2978) | `0x14` | `0x10` | `lsm9ds0_mfd_magn_set_odr_raw`, lsm9ds0_mfd.c:134 | lsm9ds0_mfd.c: 143-144 | **Elsewhere** | none |
+| [`pac194x`](https://github.com/zephyrproject-rtos/zephyr/commit/1048d9d9fefafbf389d4f610c4469b1b8d23576d) | `0x40` | `0x00` | `pac194x_configure_channels`, pac194x.c:855 | pac194x.c: 827, 839 | **Function** | the same |
+| [`icm40627`](https://github.com/zephyrproject-rtos/zephyr/commit/cc1effbeee5dc1d327bb01da1f3f46b227fa7adc) | `0x06` | `0x26` | | | **Not run** | The driver sends nothing, so there is no byte to stop at ([why](#the-misses)) |
+| [`pcal9539`](https://github.com/zephyrproject-rtos/zephyr/commit/4ecf2a9f837c423b6dc22eb56d2f2d659693ce52) | `0x08` | `0xF7` | `gpio_pca_series_reg_write`, gpio_pca_series.c:396 | gpio_pca_series.c: 1447-1448 | **Elsewhere** | **Function**, 1 call up: `gpio_pca_series_pin_interrupt_configure_standard`, line 1482 |
+| [`lp5562`](https://github.com/zephyrproject-rtos/zephyr/commit/7bdd9031b40fab4b8c8c77204b9fb8c016fabc8e) | `0xFF` | `0x00` | `lp5562_led_set_brightness`, lp5562.c:855 | lp5562.c: 794-795, 885 | **Elsewhere** | **Line**, 1 call up: `lp5562_led_off`, line 885 |
+| [`tmag5273`](https://github.com/zephyrproject-rtos/zephyr/commit/75f9205fcbaf3d07aaeaab3a5e936e9b05f5a1ec) | `0x02` | `0x00` | `tmag5273_init_sensor_settings`, tmag5273.c:1091 | tmag5273.c: 1081 | **Function** | the same |
+| [`rv8263`](https://github.com/zephyrproject-rtos/zephyr/commit/afcddd0864e62586b8e1ddc9f825c21936820fb2) | `0xF6` | `0x76` | `rv8263c8_calibration_set`, rtc_rv8263.c:642 | rtc_rv8263.c: 597, 609, 615, 620, 622, 625, 628, 632, 637, new lines after 58, 602 | **Function** | the same |
+| [`pcf8523`](https://github.com/zephyrproject-rtos/zephyr/commit/e41dcbe53294a988b82da427b220b8aa93ffa766) | `0xF6` | `0x76` | `pcf8523_write_regs`, rtc_pcf8523.c:178 | rtc_pcf8523.c: 721, 728 | **Elsewhere** | **Function**, 2 calls up: `pcf8523_set_calibration`, line 736 |
+| [`lsm9ds0_gyro`](https://github.com/zephyrproject-rtos/zephyr/commit/adf539509a831764a6cd4259c6c72b7e4f1e5655) | `0x0F` | `0xCF` | | | **Not run** | The driver sends nothing, so there is no byte to stop at ([why](#the-misses)) |
+| [`tsl2540`](https://github.com/zephyrproject-rtos/zephyr/commit/0f2e48108e37680d78ab38edd93cd699f47fd006) | `0x03` | `0x14` | `tsl2540_attr_set_gain`, tsl2540.c:141 | tsl2540.c: 133, 141, new lines after 107, 112, 116, 120, 124, 128 | **Line** | the same |
+| [`pcf8563`](https://github.com/zephyrproject-rtos/zephyr/commit/59b753094a8b47f9703ff19bb7d5fc922a489df7) | `0xC6` | `0x26` | `pcf8563_set_time`, rtc_pcf8563.c:142 | rtc_pcf8563.c: 139, new lines after 192 | **Function** | the same |
+| [`bq274xx`](https://github.com/zephyrproject-rtos/zephyr/commit/1c2d7f48eeed562b6ec8662c654619ce2967afd6) | `0x04` | `0xB8` | `bq274xx_write_block`, bq274xx.c:182 | bq274xx.c: 421 | **Elsewhere** | **Function**, 1 call up: `bq274xx_gauge_configure`, line 468 |
 
+20 bugs on the list, 18 with a wrong byte on the bus. The innermost line of the driver is in the code that the fix changed in **6 of 18**. Some line of the call stack is in **14 of 18**. There, the nearest changed line is 0 to 47 lines away, and 5 or less in half of them. The functions have 13 to 119 lines.
 <!-- end of table -->
 
 ## A Second Project
@@ -41,20 +64,127 @@ Zephyr is an operating system for microcontrollers. Its history is public. Each 
 Does it only work on Zephyr? The same rule, applied to [RIOT](https://github.com/RIOT-OS/RIOT), another operating system for microcontrollers, finds two bugs. [Their list](riot.md) was also pushed before they ran. The drivers are RIOT's, unchanged. The bus below them is still made by Zephyr's I2C driver.
 
 <!-- table riot: judge.py --write -->
+| Driver and fix | Wrong byte | Right byte | Chameleon named | The fix changed | Score | Best line in the call stack |
+|---|---|---|---|---|---|---|
+| [`stmpe811`](https://github.com/RIOT-OS/RIOT/commit/cbae0186ca69ccff988bca3e3edea8088eb94c52) | `0x01` | `0x03` | `stmpe811_init`, stmpe811.c:172 | stmpe811.c: 165, 173 | **Line** | the same |
+| [`tcs37727`](https://github.com/RIOT-OS/RIOT/commit/d188293b15cdfbe26390bf4475d553d6794584b2) | `0x00` | `0xAD` in register `0x81` | `tcs37727_init`, tcs37727.c:84 | tcs37727.c: 84-85 | **Line** | the same |
 
+2 bugs on the list, 2 with a wrong byte on the bus. The innermost line of the driver is in the code that the fix changed in **2 of 2**. Some line of the call stack is in **2 of 2**. There, the nearest changed line is 0 to 1 lines away, and 0 or less in half of them. The functions have 42 to 120 lines.
 <!-- end of table -->
 
 ## The Misses
 
-MISSES
+Most drivers send everything through one small function that writes a register. The innermost line of the driver is then in that function, and the strict score is Elsewhere, even when the next line of the call stack is the wrong one. That is why the table has two results. Both were fixed before the runs.
+
+In four cases no line of the call stack is in the code that was fixed:
+
+- **`mcp9600`.** The fix changes a macro, the number of bits to shift. The driver uses it a few lines above the line that GDB names, in the same function, and keeps the result in a variable. GDB prints it: `register_value = 32`, where 16 is right. A reader is close. The rule only counts a macro in the named statement itself, so this is a miss.
+- **`lsm9ds0_mfd`.** The fix takes one row out of a table. The function one call up walks through the table and hands over the number of the row. The table is outside of every function, so this is a miss too.
+- **`bma4xx`** and **`bmi270`.** One function of the driver works out the value and stores it. Another one sends it later. The call stack shows who sends it, and nothing in it points back to the first one. This is the real limit of the method: it finds the code that is on the wire at that moment. The next step is a watchpoint in the memory of the processor, and that is not part of the score.
+
+Two bugs of the list sent no wrong byte at all:
+
+- **`icm40627`** and **`lsm9ds0_gyro`.** Both shift a value to the wrong place and then cut it off with the right mask. So the new byte is the old one. Zephyr's function `i2c_reg_update_byte` leaves out a write that changes nothing, and the setting is silently not made. There is no byte to stop at. The list expected the old byte to be sent again. That was a mistake in reading the code, and the two should not have passed point 5 of the rule. They stay on the list. For them the judge checks something else: the repaired driver writes to that register once more than the old one, and this byte is the right one.
 
 ## Going Back in Time
 
-BACK
+The other way round: nobody looks at the write. The program sets a clock with the driver of the PCF8563 to 27 December 2026, and reads it later. The year comes back wrong. Who wrote it?
+
+GDB stops at the read. `reverse-continue` goes back to the write that put the byte there, with the registers and the stack that the program had at that moment. This is the whole session, as `python3 demos/real-bugs/run.py --back pcf8563` types it:
+
+```text
+(gdb) load
+Loading section .text, size 0x910 lma 0x0
+Loading section .data, size 0xc lma 0x910
+Start address 0x00000000, load size 2332
+Transfer rate: 247 bytes/sec, 1166 bytes/write.
+(gdb) monitor record writes
+The program halts for a moment at every byte it writes to a device.
+(gdb) rwatch *(unsigned char *) 0xc0510206 if *(unsigned char *) 0xc0510206 != 0x26
+Hardware read watchpoint 1: *(unsigned char *) 0xc0510206
+(gdb) tbreak finished
+Temporary breakpoint 2 at 0x494: file demos/wrong-bytes/target.c, line 82.
+(gdb) continue
+Hardware read watchpoint 1: *(unsigned char *) 0xc0510206
+Value = 198 '\306'
+k_cycle_get_32 () at demos/wrong-bytes/target.c:43
+43		return now;
+(gdb) backtrace
+#0  k_cycle_get_32 () at demos/wrong-bytes/target.c:43
+#1  0x00000512 in i2c_set_scl (context=context@entry=0x91c <bitbang>, state=state@entry=1) at drivers/i2c/i2c_bitbang.c:86
+#2  0x000005d2 in i2c_read_bit (context=context@entry=0x91c <bitbang>) at drivers/i2c/i2c_bitbang.c:171
+#3  0x00000606 in i2c_read_byte (context=context@entry=0x91c <bitbang>) at drivers/i2c/i2c_bitbang.c:199
+#4  0x00000744 in i2c_bitbang_transfer (context=0x91c <bitbang>, msgs=0xff14, num_msgs=1 '\001', target_address=81) at drivers/i2c/i2c_bitbang.c:256
+#5  0x00000488 in transfer (dev=<optimized out>, msgs=<optimized out>, num=<optimized out>, address=<optimized out>) at demos/wrong-bytes/target.c:32
+#6  0x00000080 in z_impl_i2c_transfer (dev=<optimized out>, msgs=msgs@entry=0xff08, num_msgs=num_msgs@entry=2 '\002', addr=<optimized out>) at include/zephyr/drivers/i2c.h:1020
+#7  0x00000090 in i2c_transfer (dev=<optimized out>, msgs=msgs@entry=0xff08, num_msgs=num_msgs@entry=2 '\002', addr=<optimized out>) at generated/zephyr/syscalls/i2c.h:36
+#8  0x000000b4 in i2c_write_read (dev=<optimized out>, addr=<optimized out>, write_buf=write_buf@entry=0xff3f, num_write=num_write@entry=1, read_buf=read_buf@entry=0xff68, num_read=num_read@entry=7) at include/zephyr/drivers/i2c.h:1642
+#9  0x000000ce in i2c_burst_read (dev=<optimized out>, dev_addr=<optimized out>, start_addr=<optimized out>, start_addr@entry=2 '\002', buf=buf@entry=0xff68 "V4\022'", num_bytes=num_bytes@entry=7) at include/zephyr/drivers/i2c.h:1695
+#10 0x000000e6 in i2c_burst_read_dt (spec=<optimized out>, start_addr=start_addr@entry=2 '\002', buf=buf@entry=0xff68 "V4\022'", num_bytes=num_bytes@entry=7) at include/zephyr/drivers/i2c.h:1719
+#11 0x0000015c in pcf8563_get_time (dev=<optimized out>, timeptr=0xffa8) at drivers/rtc/rtc_pcf8563.c:157
+#12 0x00000384 in z_impl_rtc_get_time (dev=<optimized out>, timeptr=timeptr@entry=0xffa8) at include/zephyr/drivers/rtc.h:266
+#13 0x0000039c in rtc_get_time (dev=<optimized out>, timeptr=timeptr@entry=0xffa8) at generated/zephyr/syscalls/rtc.h:17
+#14 0x000003cc in later () at demos/real-bugs/cases/pcf8563.c:21
+#15 0x0000041e in app () at demos/real-bugs/board.c:23
+#16 0x000004b6 in main () at demos/wrong-bytes/target.c:88
+(gdb) delete
+(gdb) watch *(unsigned char *) 0xc0510206
+Hardware watchpoint 3: *(unsigned char *) 0xc0510206
+(gdb) reverse-continue
+The bus stays held. This is the past: it can be read, not changed.
+Hardware watchpoint 3: *(unsigned char *) 0xc0510206
+Old value = 198 '\306'
+New value = <unreadable>
+0x0000046c in get_scl (context=0x0 <_start>) at demos/wrong-bytes/target.c:22
+22	static int get_scl(void *context) { return (PINS & SCL) != 0; }
+(gdb) monitor here
+in the past, byte 8 of 15: write 0x510206, 198
+(gdb) backtrace
+#0  0x0000046c in get_scl (context=0x0 <_start>) at demos/wrong-bytes/target.c:22
+#1  0x0000052e in i2c_set_scl (context=context@entry=0x91c <bitbang>, state=state@entry=1) at drivers/i2c/i2c_bitbang.c:86
+#2  0x000005d2 in i2c_read_bit (context=context@entry=0x91c <bitbang>) at drivers/i2c/i2c_bitbang.c:171
+#3  0x00000664 in i2c_write_byte (context=context@entry=0x91c <bitbang>, byte=198 '\306') at drivers/i2c/i2c_bitbang.c:190
+#4  0x000007aa in i2c_bitbang_transfer (context=0x91c <bitbang>, msgs=0xff64, num_msgs=1 '\001', target_address=81) at drivers/i2c/i2c_bitbang.c:263
+#5  0x00000488 in transfer (dev=<optimized out>, msgs=<optimized out>, num=<optimized out>, address=<optimized out>) at demos/wrong-bytes/target.c:32
+#6  0x00000080 in z_impl_i2c_transfer (dev=<optimized out>, msgs=msgs@entry=0xff64, num_msgs=num_msgs@entry=1 '\001', addr=<optimized out>) at include/zephyr/drivers/i2c.h:1020
+#7  0x00000090 in i2c_transfer (dev=<optimized out>, msgs=msgs@entry=0xff64, num_msgs=num_msgs@entry=1 '\001', addr=<optimized out>) at generated/zephyr/syscalls/i2c.h:36
+#8  0x00000130 in i2c_write (dev=<optimized out>, buf=buf@entry=0xff98 "\002V4\022'", num_bytes=num_bytes@entry=8, addr=<optimized out>) at include/zephyr/drivers/i2c.h:1544
+#9  0x00000142 in i2c_write_dt (spec=spec@entry=0x900 <pcf8563_config_0>, buf=buf@entry=0xff98 "\002V4\022'", num_bytes=num_bytes@entry=8) at include/zephyr/drivers/i2c.h:1563
+#10 0x00000286 in pcf8563_set_time (dev=<optimized out>, timeptr=0x89c <now>) at drivers/rtc/rtc_pcf8563.c:142
+#11 0x00000374 in z_impl_rtc_set_time (dev=<optimized out>, timeptr=timeptr@entry=0x89c <now>) at include/zephyr/drivers/rtc.h:249
+#12 0x00000390 in rtc_set_time (dev=<optimized out>, timeptr=timeptr@entry=0x89c <now>) at generated/zephyr/syscalls/rtc.h:12
+#13 0x000003b8 in call () at demos/real-bugs/cases/pcf8563.c:14
+#14 0x00000414 in app () at demos/real-bugs/board.c:20
+#15 0x000004b6 in main () at demos/wrong-bytes/target.c:88
+(gdb) frame function pcf8563_set_time
+#10 0x00000286 in pcf8563_set_time (dev=<optimized out>, timeptr=0x89c <now>) at drivers/rtc/rtc_pcf8563.c:142
+142		ret = i2c_write_dt(&config->i2c, raw_time, sizeof(raw_time));
+(gdb) print timeptr->tm_year
+$1 = 126
+(gdb) print/x raw_time
+$2 = {0x2, 0x56, 0x34, 0x12, 0x27, 0x0, 0x11, 0xc6}
+(gdb) monitor history 0x510206
+byte 8: write 0x510206, 198
+byte 15, on the live bus: read 0x510206, 198
+```
+
+`tm_year` counts from 1900, so 2026 is 126. The driver turns 126 into two decimal digits, and the clock gets `0xC6`. [The fix](https://github.com/zephyrproject-rtos/zephyr/commit/59b753094a8b47f9703ff19bb7d5fc922a489df7) writes `tm_year % 100`, three lines above the line that GDB names. The month next to it, `0x11`, is one too low. That was another fault of this old driver, and Zephyr [repaired it later](https://github.com/zephyrproject-rtos/zephyr/commit/0f4cc3fb135).
+
+`python3 demos/real-bugs/judge.py --back pcf8563` compares this with sigrok's reading of the wires: the read is byte 15, the last write to this place is byte 8.
 
 ## What a Person Sees Further Up
 
-VARIABLES
+GDB can also print what the driver held when the byte left. In [`pcal9539`](https://github.com/zephyrproject-rtos/zephyr/commit/4ecf2a9f837c423b6dc22eb56d2f2d659693ce52), a program asks for an interrupt from pin 3. The byte `0x08` goes into the mask register, where a 1 means *no interrupt*. One call up, the names tell the story:
+
+```text
+(gdb) frame function gpio_pca_series_pin_interrupt_configure_standard
+(gdb) print int_mask
+$1 = 8
+(gdb) print/x input_latch
+$2 = 0xfffffff7
+```
+
+The two values belong to each other's registers. The fix swaps them.
 
 ## How It Is Checked
 
@@ -89,4 +219,5 @@ Zephyr is under the Apache License 2.0, copyright of its authors. [The list](lis
 - **All of Zephyr's bugs.** The rule asks for a wrong byte on an I2C bus with register addresses of one byte. Bugs in readings, locks, interrupts and power are out.
 - **Real hardware.** There is no chip and no board yet. The devices are tables, and the kernel is a stand-in. A bug that needs two threads would not show.
 - **A bus made by hardware.** The processor makes the bus with its own instructions here. With an I2C block, interrupts or DMA the processor has moved on when the byte is on the wire ([limitations](../../docs/limitations.md)).
+- **The exact line.** "Function" says that the fix is somewhere in the function that GDB names. The sentence below the table says how far away.
 - **A judge without a judgement.** A script applies the first two points of the rule. Whether a wrong byte goes over the bus was decided by reading, by an AI, before the runs.

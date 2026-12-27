@@ -1,6 +1,6 @@
 """The drivers before and after each fix, from the public repositories of Zephyr and RIOT.
 
-    python3 fetch.py BUILD_FOLDER            into BUILD_FOLDER/src/NAME/{before,after}
+    python3 fetch.py BUILD_FOLDER [NAME...]  into BUILD_FOLDER/src/NAME/{before,after}
     python3 fetch.py --lock ZEPHYR_CLONE RIOT_CLONE     writes files.lock again
 
 files.lock names each file with its commit and its SHA-256. A file with another
@@ -62,7 +62,7 @@ def get(task):
     name, side, commit, digest, path = row.split()
     place = build / 'src' / name / side / path
     if not place.exists() or hashlib.sha256(place.read_bytes()).hexdigest() != digest:
-        for wait in 1, 4, 16, None:
+        for wait in 2, 8, 30, 60, 60, None:
             try:
                 with urllib.request.urlopen(URL % (repositories[name], commit, path), timeout=60) as answer:
                     data = answer.read()
@@ -78,13 +78,13 @@ def get(task):
     return place
 
 
-def main(build):
-    rows = LOCK.read_text().splitlines()
+def main(build, names):
+    rows = [row for row in LOCK.read_text().splitlines() if not names or row.split()[0] in names]
     repositories = {bug['name']: REPOSITORY[bug['project']] for bug in bugs()}
-    with ThreadPoolExecutor(8) as pool:
+    with ThreadPoolExecutor(4) as pool:
         print('fetch.py: %d files, as in files.lock' % len(
             list(pool.map(get, [(row, pathlib.Path(build), repositories) for row in rows]))))
 
 
 if __name__ == '__main__':
-    lock(sys.argv[2:]) if sys.argv[1] == '--lock' else main(sys.argv[1])
+    lock(sys.argv[2:]) if sys.argv[1] == '--lock' else main(sys.argv[1], sys.argv[2:])

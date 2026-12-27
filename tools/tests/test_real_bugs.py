@@ -1,6 +1,8 @@
 """The scoring of demos/real-bugs, on a small file where the answers are plain."""
 
 import difflib
+import importlib.util
+import json
 import pathlib
 import re
 import sys
@@ -91,3 +93,39 @@ def test_list_and_data_agree():
             for n, commit, name, a, r, i, wrong, right in page] == \
         [(b['n'], b['commit'], b['name'], b['at'], b['wrong'], b['right']) for b in bugs]
     assert all(b['right'] != b['wrong'] and b['from'] in ('start', 'call') for b in bugs)
+
+
+def test_the_table_of_the_page_is_the_one_from_the_results():
+    pytest.importorskip('sigrokdecode')
+    spec = importlib.util.spec_from_file_location('real_bugs_judge', HERE / 'judge.py')    # another demo has a judge too
+    judge = importlib.util.module_from_spec(spec)
+    spec.loader.exec_module(judge)
+    results = json.loads((HERE / 'results.json').read_text())
+    text = (HERE / 'README.md').read_text()
+    assert text == judge.paged(text, results)
+    other = json.loads(json.dumps(results))
+    other['pcf8563']['score'] = 'Elsewhere'
+    assert text != judge.paged(text, other)
+
+
+def test_every_result_is_on_the_list():
+    results = json.loads((HERE / 'results.json').read_text())
+    names = [bug['name'] for file in ('bugs.toml', 'riot.toml') for bug in tomllib.loads((HERE / file).read_text())['bug']]
+    assert list(results) == names
+    for name, r in results.items():
+        assert all(r['checks'].values()), name
+
+
+@pytest.mark.parametrize('path', sorted((HERE / 'web').glob('*.json')), ids=lambda p: p.stem)
+def test_the_file_for_the_website_tells_the_same_as_the_results(path):
+    page, r = json.loads(path.read_text()), json.loads((HERE / 'results.json').read_text())[path.stem]
+    assert (page['score'], page['best'], page['up'], page['wrong']) == (r['score'], r['best'], r['up'], r['value'])
+    assert [[p['function'], p['file'], p['line'], p['result']] for p in page['excerpts']] == r['named']
+    for run, wanted in ('bug', page['wrong']), ('fixed', page['right']):
+        data = [part for part in page['runs'][run]['parts'] if part[2] == 'data']
+        assert data[page['runs'][run]['at'] - 1][3] == wanted
+        assert all(0 <= first <= last < len(page['runs'][run]['edges'])
+                   for first, last, _, _ in page['runs'][run]['parts'])
+    for piece in page['excerpts']:
+        rows = piece['source'].split('\n')
+        assert 0 <= piece['line'] - piece['first'] < len(rows)

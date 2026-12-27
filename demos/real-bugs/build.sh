@@ -23,7 +23,7 @@ declare -A MORE=(
 )
 
 # The drivers, as files.lock names them, and one Zephyr for the headers and the I2C driver
-"$PYTHON" "$HERE/fetch.py" "$B"
+"$PYTHON" "$HERE/fetch.py" "$B" ${CASES:-}
 URL=https://github.com/zephyrproject-rtos/zephyr.git
 REV=475e36234317f55d8366e2942d2480e5bebf1ac1            # main on 2026-12-27
 Z="$B/zephyr-src"
