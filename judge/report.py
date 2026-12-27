@@ -97,7 +97,7 @@ def text(data):
 
     chip, rows = area['chip'], area['rows']
     rx, tx, both = ([r['receiver'] for r in rows], [r['sender'] for r in rows], [r['receiver'] + r['sender'] for r in rows])
-    out += ['**Area.** Yosys, the cells of the chip\'s process, no layout. The chip is counted the same way, without its SRAM macro.', '']
+    out += ['**Area.** Yosys, the cells of the chip\'s process, no layout. The chip is counted the same way, with its SRAM macro (140,000 µm²).', '']
     out += table(('', 'Smallest', 'Half are below', 'Largest'), [
         (name, *('{:,.0f} µm²'.format(v) for v in (min(a), statistics.median(a), max(a))))
         for name, a in (('Receiver', rx), ('Sender', tx), ('Both', both))])
@@ -134,7 +134,7 @@ def picture(data):
                 SOFT, '{:,}'.format(len(talks)), '. The %d hollow ones are for protocols too fast for it' % none if none else ''),
             '<rect x="28" y="%d" width="%.1f" height="%.1f" fill="%s"/>' % (top, side, side, INK),
             '<text x="28" y="%.0f" font-size="14" font-weight="bold">Chameleon</text>' % (top + side + 20),
-            '<text x="28" y="%.0f" font-size="13" fill="%s">without its memory</text>' % (top + side + 38, SOFT)]
+            '<text x="28" y="%.0f" font-size="13" fill="%s">with its memory</text>' % (top + side + 38, SOFT)]
     return '\n'.join(head + out + ['</svg>', ''])
 
 

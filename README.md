@@ -33,13 +33,13 @@ A logic analyzer shows the 21 on the wire, but not the code behind it. A debugge
 |---|---|
 | **37&nbsp;of&nbsp;37** | protocols from a sealed list pass. I opened the list after the hardware was frozen ([results](docs/prereg.md)) |
 | **0** | lines of hardware changed since that freeze: `git diff rtl-freeze-2 -- hw src` prints nothing |
-| **927&nbsp;of&nbsp;1,000** | protocols invented by a public random number run, sender and receiver. A compiler wrote the programs and refused the other 73 as too fast ([results](docs/random-protocols/README.md), [invent one](https://vigneshnagarajan.me/Chameleon-ASIC/#invent)). A [second judge](judge/README.md) agrees: one Hardcaml circuit for each protocol, built from its data sheet alone. A second number gave 938 of 1,000. The chip can also [translate](docs/translator/README.md) one such protocol into another |
+| **927&nbsp;of&nbsp;1,000** | one-wire protocols invented by a public random number run, sender and receiver. A compiler wrote the programs and refused the other 73 as too fast ([results](docs/random-protocols/README.md), [invent one](https://vigneshnagarajan.me/Chameleon-ASIC/#invent)). A [second judge](judge/README.md) agrees: one Hardcaml circuit for each protocol, built from its data sheet alone. A second number gave 938 of 1,000. The chip can also [translate](docs/translator/README.md) one such protocol into another |
 | **233** | instruction words make the debugger above. I had the idea a day after the freeze ([how it works](demos/wire-to-code/README.md)) |
 | **3,358&nbsp;of&nbsp;3,364** | bytes on the bus, in 100 random C programs, traced to the right line of code ([method](demos/wire-to-code/README.md#random-programs)) |
 | **4&nbsp;billion** | possible instruction words are proved to do what the specification says, from every state and for any length of time, except in two corners that no program here reaches ([proof](docs/explainers/25-the-engine-proof.md)) |
 | **527&nbsp;of&nbsp;527** | faults planted around the engines are caught by a second proof ([method](docs/mutation-chip.md)) |
 
-**Everything here is simulation.** Nothing is fabricated yet, and nobody has loaded the [FPGA build](fpga/README.md). For every number, [claims and evidence](docs/evidence.md) links the run behind it, and says what that run does not show you.
+**Everything here is simulation.** Nothing is fabricated yet, and nobody has loaded the [FPGA build](fpga/README.md). For each claim, [claims and evidence](docs/evidence.md) links the run behind it, and says what that run does not show you.
 
 ## For Judges
 
@@ -69,7 +69,7 @@ Linux asks a monitor for its name. GDB pauses the answer and changes it, and Lin
 
 In the thermostat run, the processor core and GDB are not mine, but the program and the memory chip are. So I asked the same question twice more, first on a driver that somebody else wrote and then on programs that nobody chose:
 
-- **Somebody else's driver.** The bus driver of [Zephyr](https://github.com/zephyrproject-rtos/zephyr), an operating system for small devices, runs unchanged. A write runs over the end of a memory page, and GDB still finds the line behind the wrong byte ([the run](demos/wire-to-code/README.md#on-a-driver-we-did-not-write)).
+- **Somebody else's driver.** The bus driver of [Zephyr](https://github.com/zephyrproject-rtos/zephyr), an operating system for small devices, runs unchanged, on a stand-in for its kernel. A write runs over the end of a page, and GDB still finds the line ([the run](demos/wire-to-code/README.md#on-a-driver-we-did-not-write)).
 - **Programs nobody chose.** A script writes 100 random C programs, and the compiler notes the true line of each bus call. GDB names it for 3,358 of 3,364 bytes. In the other six, the optimizer had removed the function.
 
 ## The Project
@@ -134,15 +134,16 @@ A protocol is a program and a few register values. To transmit CAN takes a CRC p
 
 - **Built first:** UART, SPI and I2C in both roles, low-speed USB, CAN, Ethernet with ping, JTAG, SWD and PS/2.
 - **From the sealed list:** 37 more, from infrared remotes and RFID tags to LIN and USB Power Delivery.
-- **From the public draw:** the rest of sigrok's catalogue, from S/PDIF and FlexRay to SD cards.
+- **From the public draw:** 71 of the other 75 in sigrok's catalogue, from S/PDIF and FlexRay to SD cards.
 - **Added last:** a pager transmitter, packet radio and the weather sensors of two makers.
 
 [Protocols](docs/protocols.md) lists the roles, program sizes and judges, and [rates](docs/rates.md) the fastest speed each one passes.
 
-**The sealed list.** sigrok has 130 decoders. By written rules, 9 had a program already, 84 were set aside for a second round, and 37 were left. I published a fingerprint of that list, froze the hardware, and only then opened it. All 37 pass, on the design and on the finished layout, each in at most 314 of the 1,024 words ([rules and results](docs/prereg.md)). Before you trust that number, you should know two things about how the list and the chip were made:
+**The sealed list.** sigrok has 130 decoders. By written rules, 9 had a program already, 84 were set aside for a second round, and 37 were left. I published a fingerprint of that list, froze the hardware, and only then opened it. All 37 pass, on the design and on the finished layout, each in at most 319 of the 1,024 words ([rules and results](docs/prereg.md)). Before you trust that number, you should know three things about the list, the chip and the tests:
 
 - It was the second freeze. Loads and stores were specified before the hash and built after it, and 19 of the 37 programs use them. The sessions that built them were not given the list. For that you have only my word.
 - A pass means that sigrok and the chip tests accept the pins. Only 6 programs were written with the standard open ([standards](docs/standards.md)). Eight have a [second judge](docs/second-judges.md), such as the Linux kernel or pymodbus.
+- Slow protocols were tested faster than in life, DCF77 60,000 times. Eleven also ran once at the [real rate](docs/real-rate.md).
 
 **The public draw.** Three days after the freeze I took those 84. 8 only measure or display, and 1 had a program by then. A random number set the order of the other 75 ([rules, proof and results](docs/draw/README.md)). I never add its two groups into one number:
 
@@ -151,7 +152,7 @@ A protocol is a program and a few register values. To transmit CAN takes a CRC p
 
 ## Verification
 
-AI agents wrote the code, so other agents checked it. One wrote the reference model and never read the RTL. Others went over firmware that had already passed. With data sheets and other judges, they found 77 faults. 75 are fixed, and 2 are limits that the pages of those programs name ([every fault and how it was found](docs/firmware-verification.md)).
+AI agents wrote the code, so other agents checked it. One wrote the reference model and never read the RTL. Others went over firmware that had already passed. With data sheets, other judges and recordings of real devices, they found 77 faults. 75 are fixed, and 2 are limits that the pages of those programs name ([every fault and how it was found](docs/firmware-verification.md)).
 
 The rules of each bus are written as assertions in SystemVerilog. They watch the pins on every clock while one chip speaks UART, SPI and I2C at once, with random traffic. This one, from [i2c_rules.sv](testbench/i2c_rules.sv), is the basic rule of I2C:
 
@@ -174,9 +175,9 @@ sda_stable: assert property (start || stop |-> bits <= 1)
 | Engine&nbsp;against&nbsp;the&nbsp;model | 122.9 million random clocks, every output compared, no mismatch |
 | Chip&nbsp;tests&nbsp;at&nbsp;the&nbsp;pins | 456 of 456 on every push, 817 of 817 in the last full check |
 | Formal&nbsp;tasks | 30 unbounded proofs, 24 bounded checks, 18 covers |
-| [Firmware&nbsp;proofs](formal/proofs.md) | On clean wires, no breakpoint program loses or changes data by itself |
+| [Firmware&nbsp;proofs](formal/proofs.md) | On clean wires, the I2C breakpoint program loses or changes no data by itself |
 | Planted&nbsp;faults | Proofs catch [527 of 527](docs/mutation-chip.md) around the engines and [155 of 160](formal/isa/faults.md) inside |
-| Routed&nbsp;netlist | Proved equal to the RTL. Passes 207 of 207 chip tests |
+| Routed&nbsp;netlist | Proved equal to the RTL, around the SRAM. Passes 207 of 207 chip tests |
 | Layout | Meets 60 MHz in the slow corner with nominal wires. No DRC or LVS errors |
 
 The Tiny Tapeout precheck passes too, and every open warning of the layout is [explained](docs/layout-margin.md). The 5 faults inside the engines that slip through change nothing that a program can see. [Limitations](docs/limitations.md) lists what is known not to work.

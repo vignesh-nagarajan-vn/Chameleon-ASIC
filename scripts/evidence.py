@@ -531,7 +531,7 @@ def rows(ci):
                 for n, r in found.items() if n + '#straight' not in found]
     judges.append((
         'The programs understand recordings of real devices',
-        f'{len(recorded)} public recordings, played into the pins at their real speed. In '
+        f'{len(recorded)} public recordings, played into the pins, all but those of two programs at their real speed. In '
         f'{sum(r[1] == r[2] for r in recorded)} of them the chip hears every message that sigrok hears. '
         'Six programs failed at first and are fixed',
         '[recordings.md](recordings.md), [every count](../test/recordings/results.json)',

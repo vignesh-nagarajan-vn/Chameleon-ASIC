@@ -7,6 +7,7 @@ on:
   push:
     paths:
       - 'tools/chameleon/speed/**'
+      - 'programs/**/*.cham'
       - '.github/workflows/speed.yaml'
 
 permissions:

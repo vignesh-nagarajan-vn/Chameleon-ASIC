@@ -65,7 +65,7 @@ The bridges between these programs and the pins are mine, and [the digital bench
 
 Flexibility is easy to claim. If I choose the protocols, I will choose the ones that work. So I needed an exam with questions I could not pick.
 
-**First, a sealed list.** sigrok knows 130 protocols. An AI session sorted them by written rules. It took out 9 that I had already built, 59 that only add meaning to another protocol, 13 that are no protocol, 7 that looked too fast and 5 more, which left 37. I published the list's fingerprint, a SHA-256 hash, so that nobody could change it later. Then I froze the hardware, for the second time (section 8 says why), and opened the list.
+**First, a sealed list.** sigrok knows 130 protocols. An AI session sorted them by written rules. Out went 9 I had built, 59 that only add meaning to another protocol, 13 that are no protocol, 7 that looked too fast and 5 for other reasons ([all 130](prereg/list.txt)). 37 were left. I published the list's fingerprint, a SHA-256 hash, so nobody could change it. Then I froze the hardware, for the second time (section 8 says why), and opened the list.
 
 ![The sealed list: 37 of 37 protocols passed, in list order](images/sealed.svg)
 
@@ -73,23 +73,24 @@ Flexibility is easy to claim. If I choose the protocols, I will choose the ones 
 
 **All 37 pass, with new programs and no change to the chip.** They run from infrared remotes and RFID tags to LIN, DALI, HDMI-CEC and USB Power Delivery, and the largest takes 319 of the 1,024 words. A pass needs a program, a test on the design and on the finished layout, a sigrok decode of the pins, and a check that must fail. A script applies the rules, not a person ([rules and results](prereg.md)).
 
-**Then the rest of the catalogue,** in an order set by a public random number ([proof of order](draw/README.md#7-proof-of-order)). Even 5 of those 7 pass. But this round is easier, so I never add it to the 37. Half of the formats that passed are as simple as a pulse, and most command sets run on a program that existed:
+**Then the rest of the catalogue,** in an order set by a public random number ([proof of order](draw/README.md#7-proof-of-order)). Of the 7 that looked too fast, 5 pass. But this round is easier, so I never add it to the 37. Half of the formats are as simple as a pulse, and most command sets run on an old program:
 
 | Group | Passed |
 |---|---|
 | New signal formats, such as FlexRay, S/PDIF or the Z80 bus | 16 of 19 |
 | Command sets on a link that had a program, such as an SD card or a temperature sensor | 55 of 56 |
 
-**Then I took the choice away from people.** A catalogue holds only protocols that somebody wrote down. So a public random number invented 1,000 that never existed, each with its own line code, framing, checksum and speed. A compiler turns each one into a sender and a receiver. The rules and the compiler were public 17 minutes before the number. **927 of the 1,000 run without an error.** The compiler refuses the other 73 as too fast ([rules and results](random-protocols/README.md)). You can [invent one](https://vigneshnagarajan.me/Chameleon-ASIC/#invent) in your browser. The chip can also [translate](translator/README.md) one into another.
+**Then I took the choice away from people.** A catalogue holds only protocols that somebody wrote down. So a public random number invented 1,000 one-wire protocols that never existed, each with its own line code, framing, checksum and speed. A compiler turns each one into a sender and a receiver. The rules and the compiler were public 17 minutes before the number. **927 of the 1,000 run without an error.** The compiler refuses the other 73 as too fast ([rules and results](random-protocols/README.md)). You can [invent one](https://vigneshnagarajan.me/Chameleon-ASIC/#invent) in your browser. The chip can also [translate](translator/README.md) one into another.
 
-But the judge came from the same session as the compiler. So a second AI session, which had seen neither, turned each data sheet into hardware. Its generator, in Hardcaml, builds a circuit that speaks only that one protocol. The chip talks to the circuits of all 927, in both directions. Then a second public number invented 1,000 more, with the circuits as the judge. **938 run**, and the other 62 are too fast ([second judge](../judge/README.md)). The circuits also show what a program saves. All of the first 1,000 together are 24 times as large as the chip's logic:
+One AI session had written both the compiler and the test that judged it. So a second session, which had seen neither, built a judge from the data sheets alone: for each protocol a Hardcaml circuit that speaks nothing else. All 927 pass there too, in both directions. Then a second public number invented 1,000 more, and the circuits judged. **938 run**, and the other 62 are too fast ([second judge](../judge/README.md)). They also show the price of flexibility. The whole chip, memory included, is as large as 41 average circuits, and it can speak 927:
 
 ![The chip as one dark square next to 1,000 small squares, one circuit for each protocol, drawn to scale](../judge/circuits.svg)
 
-**What a pass does not mean.** Four things weaken these numbers, and you should know them first:
+**What a pass does not mean.** Five things weaken these numbers, and you should know them first:
 
 - **Part of the chip came after the hash.** 19 of the 37 programs use loads or stores, which were specified before the hash and built right after it. The AI sessions that built them were not given the list. For that, you have nothing but my word.
 - **Most programs were written without the standard.** Only 6 of the 37 had it open. 30 were [compared later](standards.md).
+- **Slow protocols ran fast.** The radio clock DCF77 was tested at 60,000 times its speed. Eleven also ran [at the real rate](real-rate.md).
 - **The random protocols break my first rule.** Compiler and judges are mine. They show how far the chip bends, not that it meets a standard.
 - **A judge can be wrong.** When sigrok and a program disagreed, I opened the document of the part. Sometimes the program was wrong. For [seven decoders](decoder-faults.md) I can show that the judge was. I changed no result because of it, in either direction.
 
@@ -122,11 +123,11 @@ Here it pays off that four engines can do several things at once. One program si
 3. The chip halts the processor over JTAG, and GDB reads the call stack.
 4. The chip lets go of both. For the processor, the memory was a little slow.
 
-To know the past, the chip does this at every byte written, and the host copies the stack. That holds the bus for 42 ms, where the byte itself takes 0.1 ms. A program with a deadline would notice, and an SMBus part may give up. Without the hold, the answer was wrong.
+To know the past, the chip does this at every byte written, and the host copies the stack. That holds the bus for 42 ms, where the byte itself takes 0.1 ms. A program with a deadline would notice, and an SMBus part may give up. If the byte goes first, GDB shows a later call.
 
 **Does it only work because I wrote the program?** I asked twice more, with somebody else's driver and with programs nobody chose:
 
-- **Somebody else's driver.** The I2C driver of [Zephyr](https://github.com/zephyrproject-rtos/zephyr), a small operating system, runs unchanged. A four-byte write runs over the end of a memory page and lands on the alarm limit. Nothing reports an error. GDB still goes back to the line. [The website](https://vigneshnagarajan.me/Chameleon-ASIC/) opens with this run.
+- **Somebody else's driver.** The I2C driver of [Zephyr](https://github.com/zephyrproject-rtos/zephyr), a small operating system, runs unchanged, on a stand-in for its kernel. A write runs over the end of a memory page onto the alarm limit. Nothing reports an error. GDB still finds the line. [The website](https://vigneshnagarajan.me/Chameleon-ASIC/) opens with this run.
 - **Programs nobody chose.** A script wrote 100 random C programs, and a compiler noted the true line of every bus call. GDB named the same line for **3,358 of 3,364 bytes**. In the other six, the optimizer had removed the function from the call stack ([method and every seed](../demos/wire-to-code/README.md#random-programs)).
 
 **What is new.** Holding a bus, changing bytes in flight and running a debugger backwards are all known ideas. [Commercial trace tools](https://repo.lauterbach.com/publications/advanced_debug_with_powerintegrator.pdf) can already line up pins and code by time, if the processor records its steps. Another entry in this competition stops an I2C read from GDB, with its chip as one end of the bus. Chameleon stops a conversation between two devices that it does not play, and needs only an ordinary debug port to follow the byte into the code. I have looked, and I have not found another tool that does this.
@@ -135,7 +136,7 @@ It needs a bus that may wait and a program that waits with it. That rules out CA
 
 ## 6. Agents That Check Each Other
 
-The design started as text: a specification of instructions and timing. One agent wrote the **RTL** from it, the description that becomes hardware. A second wrote a model in Python from the same text, and never read the RTL. The two are compared on every output and every clock. Each disagreement becomes a numbered ruling, 57 so far, and the side that lost has to change. Sometimes that is the specification.
+The design started as text: a specification of instructions and timing. One agent wrote the **RTL** from it, the description that becomes hardware. A second wrote a model in Python from the same text, and never read the RTL. The two are compared on every output and every clock. Each disagreement becomes a numbered ruling, 57 so far, and the loser has to change. Where the text was silent, the RTL decided.
 
 Random tests find most faults, but they can never show that none is left. For one rule at a time, a **formal proof** can. A solver looks at every possible input and state at once, and finds a case that breaks the rule or shows that there is none. In the strongest one here, the engine follows its instruction set for each of the four billion possible instruction words, from every state, with no limit on time ([proof](explainers/25-the-engine-proof.md)). It found two exceptions, both when a program overwrites an instruction that is already stuck. No program here does that, so they stay, [written down](isa.md#where-the-frozen-chip-differs).
 
@@ -144,10 +145,10 @@ Do the checks themselves work? A script breaks the chip, one small change at a t
 | Check | Result |
 |---|---|
 | The engine against its rules | Proved for every instruction word, from every state, with the two exceptions above |
-| The RTL against the model | 122.9 million random clocks, no mismatch |
+| Engines and lanes against the model | 122.9 million random clocks, no mismatch |
 | Faults planted on purpose | Proofs catch 527 of 527 around the engines and 155 of 160 inside. The other 5 are harmless |
 | Tests through the chip's pins | 817 of 817, reaching every line of the RTL. Second readers wrote 374 |
-| The breakpoint program | On clean wires, no byte is lost or changed unless the host asks, in up to 90 million states ([proof](explainers/21-proving-the-breakpoints.md)) |
+| The I2C breakpoint program | On clean wires, no byte is lost or changed unless the host asks, in up to 90 million states ([proof](explainers/21-proving-the-breakpoints.md)) |
 | The netlist, after layout | Proved equal to the RTL. 207 chip tests ran on it too, and all pass |
 
 One chip speaks three protocols at once, while **assertions** watch every wire. These are rules in the design language itself, such as "SDA may only move while SCL is low". In 2,000 random rounds none broke, and they noticed all 18 planted faults ([testbench](../testbench/README.md)):
@@ -160,11 +161,11 @@ No single check was enough. Each of these three caught something that the others
 - **A protocol** found a lost word in USB receive. RTL and model had agreed, because the fault sat outside the block they compare.
 - **A second reader** found that the chip sent its Ethernet address replies to the wrong field of the request. A real Linux kernel had accepted them, because on an ordinary host the two fields are equal. No test against that kernel would have shown it.
 
-That last kind paid off most. Agents that had not opened the firmware wrote new tests for programs that had already passed. With data sheets and other judges, they have found **77 faults. 75 are fixed, and 2 are documented limits** ([all of them](firmware-verification.md)).
+That last kind paid off most. Agents that had not opened the firmware wrote new tests for programs that had already passed. Data sheets, other judges and the recordings below found more. So far that makes **77 faults. 75 are fixed, and 2 are documented limits** ([all of them](firmware-verification.md)).
 
 But a test and a program written from the same standard fit each other, and real devices do not always follow it. So I played 416 recordings of real ones into the simulated chip, from phone chargers to a mouse, all from sigrok's public collection. [Five of them](https://vigneshnagarajan.me/Chameleon-ASIC/#devices) play in your browser. **Six programs failed that had passed every test.** One held the bus for good, because a USB thermometer ends its reads in a way that I2C does not allow. All six are fixed. In 383 recordings the chip now hears every message that sigrok hears, and [a page](recordings.md) explains what the others miss.
 
-[verification.md](verification.md) goes through the layers one by one. [Claims and evidence](evidence.md) links every number to its run and says what it does not show.
+[verification.md](verification.md) goes through the layers one by one. [Claims and evidence](evidence.md) links each claim to its run and says what it does not show.
 
 ## 7. The Layout
 
@@ -172,7 +173,7 @@ A design that works can still fail as a layout: the wires may not fit, or a sign
 
 ![The routed layout: the program SRAM at the lower left, logic above it and across the rest of the 8x4 tiles, and vertical power stripes extended over the SRAM](images/floorplan.svg)
 
-Mine did not fit. The first full layout had 13,764 places on one metal layer with more wires than room. Default settings had built large trees of buffers, and a setting that saves area removed them. Then I changed how the engines share their pipeline: their registers became a ring that moves one stage per clock. That cut the logic area by 19%. And fetching each instruction ahead of its turn made the chip meet 60 MHz.
+Mine did not fit. The first full layout had 13,764 places with more wires than room. A setting that saves area helped. Then I changed how the engines share their pipeline, which cut the logic area by 19%. The chip met 60 MHz once it fetched each instruction ahead of its turn.
 
 **Slack** is the time that is left when a signal arrives. It has to be positive even in the worst corners, such as a slow chip on a hot day at low voltage:
 
@@ -195,8 +196,6 @@ I designed Chameleon and directed its construction. AI coding agents, mostly Cla
 | Bit-level work | Two identical lanes | A free pool of blocks: more flexible, harder to route and to verify |
 | Second freeze | Reopen once, for loads and stores | Keeping the first one. Safer, but no tables on the chip |
 | Protocols | A sealed list drawn by a rule | Choosing them myself |
-
-I got two things wrong. The layout was not quick, but took a new pipeline. And longer random runs found four more errors in the model.
 
 ## 9. Limits
 

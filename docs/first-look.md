@@ -71,3 +71,18 @@ Three more AI readers: a tired chip engineer with the write-up, a verification l
 | The website's intro pushed the code below the fold, and never said that 21 is a temperature | Two sentences less, and the answer says it |
 
 All three asked for a run on real hardware. That is still the largest hole.
+
+## A fourth round, after the second judge came in
+
+Two AI readers: a tired chip engineer with the write-up, and a verification lead who compared both pages with everything they link to. The second one found more than any reader before.
+
+| Found | Changed |
+|---|---|
+| The sealed list's weakest point stood only on the evidence page: slow protocols were tested faster than in life, one of them 60,000 times | It is one of the five things to know before trusting the 37, on both pages |
+| "1,000 circuits are 24 times as large as the chip" is unfair, because nobody would build them all | The sentence is the other way around: the chip is as large as 41 of them. Checking it showed a wrong label. The chip's number includes its memory, and the page said that it did not |
+| The 77 faults were all credited to agents that had not opened the firmware. Some were found by sessions that had, and nine by data sheets and recordings | Both pages name all the sources |
+| "The model's author never read the RTL" is true, but where the text was silent the model took over what the RTL did | The write-up says so |
+| "Unchanged Zephyr driver" hides that a small stand-in replaces the kernel | Both pages and the limitations say so |
+| "No breakpoint program loses data" is proved like that only for I2C. The README had an old program size, 314 instead of 319 words | Corrected |
+
+Asked whether the entry would be among the best four of thirty, the engineer said yes, "probably third or fourth", and that an entry of the same flexibility on an FPGA would beat it.

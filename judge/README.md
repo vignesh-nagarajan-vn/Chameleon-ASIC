@@ -2,7 +2,7 @@
 
 The chip learned 927 of 1,000 random protocols. The judge that says so was written in the same session as the compiler. This folder is a second judge, written by a session that had seen neither. From the data sheet of a protocol, a Hardcaml generator builds two circuits that speak only that protocol: a receiver and a sender.
 
-Everything here is simulation.
+Everything here is simulation. The short version is in [explainer 26](../docs/explainers/26-a-judge-made-of-circuits.md).
 
 ## 1. What Was Read Before Writing It
 
@@ -138,7 +138,7 @@ From [run 52057692598](https://github.com/vignesh-nagarajan-vn/Chameleon-ASIC/ac
 | misses the good frame behind | 8 | 8 |
 | reads something else | 9 | 8 |
 
-**Area.** Yosys, the cells of the chip's process, no layout. The chip is counted the same way, without its SRAM macro.
+**Area.** Yosys, the cells of the chip's process, no layout. The chip is counted the same way, with its SRAM macro (140,000 µm²).
 
 |  | Smallest | Half are below | Largest |
 |---|---|---|---|

@@ -5,7 +5,7 @@
 <text x="28" y="60" font-size="14" fill="#5b6b7c">Every square has the area of its cells. 927 circuits speak with the chip. The 73 hollow ones are for protocols too fast for it</text>
 <rect x="28" y="92" width="116.6" height="116.6" fill="#172d46"/>
 <text x="28" y="229" font-size="14" font-weight="bold">Chameleon</text>
-<text x="28" y="247" font-size="13" fill="#5b6b7c">without its memory</text>
+<text x="28" y="247" font-size="13" fill="#5b6b7c">with its memory</text>
 <rect x="180.6" y="92.0" width="23.0" height="23.0" fill="#7f9fc4"/>
 <rect x="206.6" y="92.0" width="22.3" height="22.3" fill="#7f9fc4"/>
 <rect x="232.4" y="92.5" width="21.2" height="21.2" fill="#ffffff" stroke="#5b6b7c" stroke-width="1"/>
