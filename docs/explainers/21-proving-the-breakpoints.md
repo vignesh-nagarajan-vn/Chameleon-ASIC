@@ -38,8 +38,9 @@ hurt. The GDB bridge now refuses that breakpoint.
 
 - It assumes clean wires that change at once. Noise is measured, not proved
   ([bad wires](../bad-wires.md)).
-- It is about the program on the reference model. That the RTL does the same is
-  checked by lockstep on random programs.
+- It is about the program on a C++ copy of one engine. Another proof shows that
+  the RTL's engine does nothing that this copy does not try
+  ([explainer 25](25-the-engine-proof.md)). The bus is a model.
 
 **The serial program** has two halves, and each has a proof. The receiving half
 gets every byte if the sender's clock is close enough. The sending half gives

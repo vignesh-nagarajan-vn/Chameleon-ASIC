@@ -256,6 +256,8 @@ def formal_tasks():
             m = re.search(rf'^{name}: mode (\w+)', text, re.M)
             if not m:
                 m = re.search(r'^(?:~\w+: )?mode (\w+)', text, re.M)
+            if m[1] == 'bmc' and path.endswith('isa.sby'):
+                continue                    # one clock from any state: a step of an induction, with no bound
             kinds[m[1]] += 1
     return tuple(kinds.values())
 
@@ -504,6 +506,16 @@ def rows(ci):
         f'{prove} unbounded proofs, {bmc} bounded checks, {cover} covers, {planted} planted bugs found{note}', where,
         'The bounded checks say nothing past their depth (24 to 450 clocks). There is no '
         'proof of a whole protocol'))
+    faults = find('formal/isa/faults.md', r'(\d+) of (\d+)')
+    trust.append((
+        'The engine on the chip does what the instruction set says',
+        'every one of the 2^32 instruction words, from every state, with no limit on time: '
+        f'all 241 registers of the RTL block; {faults[1]} of {faults[2]} planted faults rejected, the others '
+        'change nothing that a program can see',
+        '[formal/isa](../formal/isa/README.md), [faults](../formal/isa/faults.md), '
+        '[explainer 25](explainers/25-the-engine-proof.md)',
+        'The lanes and the memory are free inputs. One author wrote the reference, before '
+        'opening the RTL, and the proof. Two listed differences between chip and text: B-04 and B-05'))
     trust.append((
         'Everything on the chip outside the engine core is the chip in the spec',
         'every pin and every command to the core, in every clock, for any input: 5 unbounded '
