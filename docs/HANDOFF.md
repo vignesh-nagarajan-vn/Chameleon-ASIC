@@ -1,6 +1,6 @@
 # Handoff
 
-For an agent session that starts with no memory of this project. Written 2026-12-22 by the coordinator session, updated 2026-12-23. Read this page, then `CLAUDE.md`, then [PLAN.md](PLAN.md) sections 14 and 16. If this page and PLAN disagree, PLAN is right.
+For an agent session that starts with no memory of this project. Written 2026-12-22 by the coordinator session, updated 2026-12-27. Read this page, then `CLAUDE.md`, then [PLAN.md](PLAN.md) sections 14 and 16. If this page and PLAN disagree, PLAN is right.
 
 ## Where It Stands
 
@@ -28,7 +28,7 @@ For an agent session that starts with no memory of this project. Written 2026-12
 
 ### 1. After a change to a sealed-list program: score it again
 
-Nothing is open here on 2026-12-23: all 37 pass with the fixes in. The fifteen faults found after the scoring (FV-12 to FV-26 in [firmware-verification.md](firmware-verification.md)) are fixed. If [prereg.md](prereg.md) section 6 shows a protocol as unfinished, these are the steps.
+Nothing is open here: all 37 pass with every fix in (up to FV-83 in [firmware-verification.md](firmware-verification.md)). If [prereg.md](prereg.md) section 6 shows a protocol as unfinished, these are the steps.
 
 **A change to a program folder or to its test voids that protocol's pass**, a README change included. So collect the fixes in one push, then run both levels again and score:
 
@@ -39,6 +39,8 @@ gh api -X POST repos/vignesh-nagarajan-vn/Chameleon-ASIC/actions/workflows/blind
 ```bash
 python3 scripts/blind_score.py --fetch
 ```
+
+To test before the push to `main`, push to another branch, start both workflows there, and add `--branch NAME`. The saved result stays valid after that branch is gone.
 
 The RTL level needs nothing: `test.yaml` runs on every push to `main`. The example names the eight modules of this change; list every one you changed. A gate-level job takes 5 to 20 minutes. Before the push, run `python3 scripts/blind_score.py` and `python3 scripts/evidence.py`: they mark the changed protocols unfinished until the new runs are in. Without that the `check` workflow is red, because the pages are stale. Run `scripts/check.sh` before the push.
 
@@ -54,6 +56,7 @@ The breakpoint demo with the USB keyboard (`demos/usb-break`) can fail on a busy
 
 - Update the counts in `README.md`, `docs/writeup.md` (summary, section on the sealed list, protocol table, section on limits), `CLAUDE.md` and `AGENTS.md` (the two mirror each other), `demos/video/SCRIPT.md` (marked **(n)**) and PLAN section 16.
 - A changed program of the sealed list: `PYTHONPATH=tools python3 playground/record.py ID`. The website replays that recording and is not built with an old one.
+- A changed receiver: `python3 test/recordings/run.py PROGRAM` plays the recordings of real devices again ([recordings.md](recordings.md)). If a count changed for a good reason, `--save` and then `python3 test/recordings/page.py`. Five programs also have a recording on the website: `PYTHONPATH=tools python3 playground/devices.py`.
 - `python3 scripts/evidence.py --fetch`, then `--check`.
 - `python3 scripts/figures/history.py` for the timeline and the picture of the sealed list. Run it after `blind_score.py`.
 - The write-up that is judged is `docs/writeup.md`, at the submitted commit. The post on the owner's site is only a copy. Rebuild it after a change. It is made from `docs/writeup.md` by `scripts/build_blog.py` in the owner's site repository, which has its own rules.

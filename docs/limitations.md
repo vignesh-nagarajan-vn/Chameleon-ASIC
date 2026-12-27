@@ -30,6 +30,8 @@ What Chameleon does not do, and what its checks do not show. The [write-up](writ
 | CAN | No CAN FD, no error flags and no error counters: after an error the node stays silent, as an error-passive node does. Clocks up to 0.6% apart work in arbitration, and crystals are far closer. A glitch right before a frame can cost that frame (FV-03) |
 | 10BASE-T | The receiver takes 8.3 ns of edge jitter ([proved](../formal/timing/README.md) for the lane, without noise). The standard asks for 13.5 ns. No address filter, and never tried with a real transceiver |
 | Ping | Answers only: no fragments, no IP options, no ICMP errors. One answer waits at a time, so short requests right behind a long one can be lost |
+| I2C controller | Both halves of the clock are equally long. At the setting called 400 kHz the clock is low for 1.20 µs, and Fast-mode wants 1.30. Nine tests of the public draw use it. The fastest legal settings are 312 kHz (`DIV` 6), and 94 kHz (`DIV` 20) in Standard-mode. No test noticed, because sigrok reads levels and not times |
+| WS2812 from memory | `ws2812_framebuffer` holds the line low for 1.13 µs after each word of data. The data sheet allows 1.0 |
 | PS/2, SWD, JTAG | PS/2 is device to host only, and checks for an inhibit only before a frame. SWD has no overrun detection and does not retry. For JTAG the host builds every TAP sequence |
 | Radio, pagers, weather sensors | Transmit only, and there is no radio: the pin is the signal that would key a transmitter. The formats come from general knowledge, checked by rtl_433 and multimon-ng, not against a document |
 

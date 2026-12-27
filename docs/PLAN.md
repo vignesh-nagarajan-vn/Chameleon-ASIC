@@ -955,7 +955,7 @@ What Claude Code cannot do: test real silicon or physical boards, make the judgm
 
 ## 16. Status
 
-**Recordings of real devices, 2026-12-27 (D-62).** No change to `hw/` or `src/`. `test/recordings/run.py` plays 416 public recordings into the chip's pins, and in 383 of them the chip hears every message that sigrok hears ([recordings.md](recordings.md)). Six programs failed that had passed every test: `usb_power_delivery`, `qi`, `dmx512`, `signature`, `ook` and `i2c_target`. All are fixed, each with a test that fails before the fix. `eeprom24xx` had the last fault too. `spdif_rx` changed for `flexray`. Then 30 of the recordings were played again with edges that are a little off, and `ir_nec` and `em4100` got more margin (FV-82, FV-83). All of these are scored again, at RTL and on the netlist.
+**Recordings of real devices, 2026-12-27 (D-62).** No change to `hw/` or `src/`. `test/recordings/run.py` plays 416 public recordings into the chip's pins, and in 383 of them the chip hears every message that sigrok hears ([recordings.md](recordings.md)). Six programs failed that had passed every test: `usb_power_delivery`, `qi`, `dmx512`, `signature`, `ook` and `i2c_target`. All are fixed, each with a test that fails before the fix. `eeprom24xx` had the last fault too. `spdif_rx` changed for `flexray`. Then 30 of the recordings were played again with edges that are a little off, and `ir_nec` and `em4100` got more margin (FV-82, FV-83). All of these are scored again, at RTL and on the netlist. The website plays five of them (**Listen to real devices**), and `playground/test_devices.mjs` compares the words with the RTL's.
 
 **The write-up after two rounds of readers, and the faults of the judge, 2026-12-27 (D-60, D-61).** No change to `hw/` or `src/`.
 
