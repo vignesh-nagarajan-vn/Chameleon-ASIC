@@ -39,6 +39,10 @@
 .b-device{display:flex;flex-wrap:wrap;align-items:center;gap:10px 16px;margin-top:20px;border:1px solid var(--ink);background:#fff;padding:12px 16px;font-size:15px}
 .b-device[hidden]{display:none}
 .b-device>span:not(.b-lights){font:13px var(--mono);color:var(--muted)}
+.b-type{display:flex;flex-wrap:wrap;align-items:center;gap:8px}
+.b-type button{height:36px;padding:0 12px;border:1px solid var(--ink);font:14px var(--mono)}
+.b-type button:disabled{cursor:default;opacity:.45}
+.b-device p{flex:1 1 100%;margin:0;font-size:15px}
 .b-device label{margin:0 0 0 auto;font-size:15px}
 .b-device input{width:200px;padding:0;accent-color:var(--ink)}
 .b-device output{font:600 15px var(--mono);min-width:78px;text-align:right}

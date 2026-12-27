@@ -5,13 +5,14 @@ import {GPIO} from './board.mjs';
 
 const wire = n => 1 << GPIO.uio[n];
 
-// A thermometer on I2C, with its two pull-up resistors: SCL on uio0, SDA on uio1. The
-// address, the register and the format are those of a TMP102 (TI, SBOS397). Reading
+// A thermometer on I2C, with its two pull-up resistors: SCL on uio0, SDA on uio1, or on
+// two other wires. The address, the register and the format are those of a TMP102 (TI, SBOS397). Reading
 // register 0 is all it can do.
 export class Thermometer {
   static ADDRESS = 0x48;
-  constructor() {
-    this.mask = this.value = wire(0) | wire(1);          // released, both wires are high
+  constructor(scl = 0, sda = 1) {
+    this.clock = wire(scl); this.data = wire(sda);
+    this.mask = this.value = this.clock | this.data;     // released, both wires are high
     this.celsius = 21.5;
     this.scl = this.sda = 1;
     this.low = 0;
@@ -21,7 +22,7 @@ export class Thermometer {
   release() { this.bits = 0; this.count = 0; this.state = 'idle'; this.low = 0; }
 
   watch(levels) {
-    const scl = +!!(levels & wire(0)), sda = +!!(levels & wire(1)), was = this.scl, before = this.sda;
+    const scl = +!!(levels & this.clock), sda = +!!(levels & this.data), was = this.scl, before = this.sda;
     this.scl = scl; this.sda = sda;
     if (scl && was && sda !== before) {                  // START or STOP
       this.release();
@@ -41,8 +42,8 @@ export class Thermometer {
       if (this.state === 'address') {
         if (this.bits >> 1 & 0x7f ^ Thermometer.ADDRESS) { this.release(); return; }
         this.next = this.bits & 1 ? 'send' : 'pointer';
-        this.low = wire(1);
-      } else if (!sending) this.low = wire(1);
+        this.low = this.data;
+      } else if (!sending) this.low = this.data;
       return;
     }
     if (this.count === 9) {                              // a byte is over
@@ -59,7 +60,7 @@ export class Thermometer {
       }
       this.bits = 0;
     }
-    if (this.state === 'send') this.low = (this.answer[this.at] ?? 255) >> 7 - this.count & 1 ? 0 : wire(1);
+    if (this.state === 'send') this.low = (this.answer[this.at] ?? 255) >> 7 - this.count & 1 ? 0 : this.data;
   }
 }
 
@@ -132,4 +133,7 @@ export class Readers {
   get readers() { return this.all.map(r => r.frames); }
 }
 
-export const DEVICES = {thermometer: Thermometer, strip: Strip};
+// The same thermometer on uio2 and uio3, so that the chip sits between it and the board
+export class Behind extends Thermometer { constructor() { super(2, 3); } }
+
+export const DEVICES = {thermometer: Thermometer, behind: Behind, strip: Strip};

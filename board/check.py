@@ -6,7 +6,8 @@
 1. The real mpremote copies the four files of step 1 to the board, through a serial port.
    After a soft reboot the board finds the chip.
 2. The commands of step 2 and of step 4 are typed as they stand on the page. The self-test
-   has to print a table of PASS and True, uart_loop two rows of PASS.
+   has to print a table of PASS and True, uart_loop two rows of PASS. examples/deeptest.py
+   has to agree with all its checksums, and to find a wrong one.
 3. The same with a broken pad, a broken pin or no project clock, one at a time. The rows
    that are named here have to fail, and only they. --quick leaves these out but one.
 
@@ -27,7 +28,7 @@ from concurrent.futures import ThreadPoolExecutor
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 ROOT = os.path.dirname(HERE)
-sys.path.insert(0, HERE)
+sys.path[:0] = [HERE, os.path.join(HERE, '..', 'tools')]
 from serial_port import Port                                                             # noqa: E402
 
 README = open(os.path.join(ROOT, 'bringup', 'README.md'), encoding='utf-8').read()
@@ -111,7 +112,40 @@ def example(name):
         return head + '\n' + f.read()
 
 
-def step(flash, broken=None, code=None, header=(), seconds=600):
+GO = ('import time; time.sleep(5)', 'go(91)', 'read()', 'go()', 'clear()', 'read()')        # typed while the bus of stopbus.py stands still
+
+
+def on_the_wires(path, scl, sda):
+    """What sigrok's I2C decoder reads on two of the uio wires: a list of (address, bytes)"""
+    from chameleon import oracle
+    with open(path, encoding='utf-8') as f:
+        levels = [int(line.split()[1]) for line in f]
+    out = []
+    for _, _, (kind, value) in oracle.decode('i2c', levels, 1000000, {'scl': scl, 'sda': sda}):
+        if kind.startswith('ADDRESS'):
+            out.append((kind.split()[1], value, []))
+        elif kind.startswith('DATA'):
+            out[-1][2].append(value)
+    return out
+
+
+def standstill(path):
+    """The longest time that SCL of the controller was low, in s, after the bus was idle for the first time"""
+    with open(path, encoding='utf-8') as f:
+        rows = [tuple(map(float, line.split())) for line in f]
+    idle = next(k for k, (_, levels) in enumerate(rows) if int(levels) & 3 == 3)
+    return max(b[0] - a[0] for a, b in zip(rows[idle:], rows[idle + 1:]) if not int(a[1]) & 1) / 1e9
+
+
+def one_wrong(code):
+    """The first block of examples/deeptest.py, and the script with a wrong checksum for it,
+    cut to three blocks."""
+    m = re.search(r'\((\d+), 0x([0-9a-f]{8})\)', code)
+    code = code[:m.start(2)] + '%08x' % (int(m[2], 16) ^ 1) + code[m.end(2):]
+    return int(m[1]), code.replace('print(run(tt))', 'print(run(tt, SEEDS[:3]))')
+
+
+def step(flash, broken=None, code=None, header=(), seconds=600, more=()):
     options = ['--flash', flash] + (['--stuck', broken] if broken else []) + list(header)
     with tempfile.TemporaryDirectory() as folder:
         report = os.path.join(folder, 'report.json')
@@ -119,6 +153,8 @@ def step(flash, broken=None, code=None, header=(), seconds=600):
         try:
             port.wait('>>> $', seconds)
             text = port.enter(code or block(2), seconds)
+            for line in more:
+                text += port.enter(line + '\n', seconds)
         finally:
             port.close()
         with open(report, encoding='utf-8') as f:
@@ -149,13 +185,20 @@ def main():
             shutil.copy(flash, a.keep)
         broken = ['uio3=0'] if a.quick else list(BROKEN)
 
-        def begin(broken=None, code=None, header=()):
-            return pool.submit(step, flash, broken, code, gates + list(header), 6000)
+        def begin(broken=None, code=None, header=(), more=()):
+            return pool.submit(step, flash, broken, code, gates + list(header), 6000, more)
         runs = [begin(), None if gates else begin(None, uart_code())]
         runs += [begin(b) for b in broken]
         devices = [begin(None, example('thermometer'), ['--header', 'thermometer', '--celsius=-7.25']),
                    begin(None, example('thermometer')),
                    None if gates else begin(None, example('strip'), ['--header', 'strip'])]
+        wires = os.path.join(folder, 'wires.txt')
+        stopped = begin(None, example('stopbus'), ['--header', 'behind', '--celsius=21.5', '--wires', wires], GO)
+        nobody = begin(None, example('stopbus'))
+        deep = begin(None, example('deeptest').replace('print(run(tt))', 'print(run(tt, SEEDS[:1]))')   # gates are slow
+                     if gates else example('deeptest'))
+        first, changed = one_wrong(example('deeptest'))
+        deep_wrong = None if gates else begin(None, changed)
         text, times = runs[0].result()
         rows = table(text)
         print(text)
@@ -167,11 +210,40 @@ def main():
             print(text)
             say(table(text) == {'UART engine': True, 'UART lane': True} and text.rstrip().endswith('True'),
                 'step 4: uart_loop')
+        text, times = deep.result()
+        done = re.search(r'^(\d+) of (\d+) blocks PASS', text, re.M)
+        print(*re.findall(r'^FAIL .*$', text, re.M))
+        many = 1 if gates else len(re.findall(r'\(\d+, 0x', example('deeptest')))
+        say(done and int(done[1]) == int(done[2]) == many and text.rstrip().endswith('True') and not times['contention'],
+            'deeptest: %s of %s blocks of random programs PASS. %.0f s of the board took %.0f s'
+            % (*(done.groups() if done else ('?', '?')), times['simulated'], times['real']))
+        if deep_wrong:
+            text, _ = deep_wrong.result()
+            say('2 of 3 blocks' in text and 'FAIL [%d]' % first in text and text.rstrip().endswith('False'),
+                'deeptest: one wrong checksum is found, and no other')
         text, times = devices[0].result()
         say(text.count('-7.25 degrees') == 2 and times['header']['reads'] == 2 and not times['contention'],
             'header: the chip reads -7.25 degrees from a thermometer on I2C')
         text, _ = devices[1].result()
         say('degrees' not in text, 'header: without the thermometer there is no reading')
+        text, times = stopped.result()
+        said = re.findall(r'The controller reads (.*) degrees|stands (still)', text)
+        say([a or b for a, b in said] == ['21.50', 'still', '91.50', 'still', '21.50', '21.50'] and not times['contention'],
+            'stopbus: the bus stands still at the prompt, and go(91) changes the byte')
+        try:
+            upper, lower = on_the_wires(wires, 0, 1), on_the_wires(wires, 2, 3)
+        except ImportError:
+            say(not os.environ.get('CI'), 'stopbus: sigrok is not installed, so nobody else reads the two buses')
+        else:
+            def readings(first):
+                return [x for b in first for x in (('WRITE', 0x48, [0]), ('READ', 0x48, [b, 0x80]))]
+            held = standstill(wires)
+            say(upper == readings([21, 91, 21, 21]) and lower == readings([21] * 4) and 5 < held < 7,
+                'stopbus: sigrok reads 21, 91, 21, 21 on the side of the controller and 21 four times on the other. '
+                'The clock was low for %.1f s while the prompt slept for 5' % held)
+        text, _ = nobody.result()
+        say(text.count('Nobody answers.') == 2 and 'degrees' not in text and 'prompt' not in text and 'stands' not in text,
+            'stopbus: without the thermometer nobody answers, and nothing stops')
         if not gates:
             text, times = devices[2].result()
             found = times['header']

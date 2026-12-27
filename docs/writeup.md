@@ -210,11 +210,11 @@ I designed Chameleon and directed its construction. AI coding agents, mostly Cla
 - **Similar models on both sides.** Agents that are kept apart can still misread a sentence in the same way. So I trust the outside judges most.
 - **More faults are likely.** Almost every new kind of check found some, and I have no reason to think that they found all.
 
-The full list is longer, with one row for each part of the project and what it cannot do: [limitations.md](limitations.md).
+The full list, [limitations.md](limitations.md), has one row for each part of the project and says plainly what it cannot do.
 
 ## 10. Try It
 
-- **In a browser:** [find the line behind a byte](https://vigneshnagarajan.me/Chameleon-ASIC/), [pause a bus](https://vigneshnagarajan.me/Chameleon-ASIC/#stop) or [write your own protocol](https://vigneshnagarajan.me/Chameleon-ASIC/#try). The last two run the Hardcaml chip as JavaScript.
+- **In a browser:** [find the line behind a byte](https://vigneshnagarajan.me/Chameleon-ASIC/), [pause a bus](https://vigneshnagarajan.me/Chameleon-ASIC/#stop), [write a protocol](https://vigneshnagarajan.me/Chameleon-ASIC/#try) or [type at the board's Python prompt](https://vigneshnagarajan.me/Chameleon-ASIC/board/)
 - **In a minute, with only Python:** `python3 scripts/quickstart.py`
 - **The debugger, on Linux:** `bash demos/wire-to-code/run.sh play`
 - **Every check:** `bash scripts/check.sh`

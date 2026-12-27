@@ -56,7 +56,7 @@ A logic analyzer shows the 21 on the wire, but not the code behind it. A debugge
 | Use of AI | [Section 8 of the write-up](docs/writeup.md#8-who-decided-and-who-built), [log of every session](docs/ai-log.md) |
 | Decisions and limits | [Plan and decision log](docs/PLAN.md), [limitations](docs/limitations.md) |
 | One subsystem at a time, in plain words | [Explainers](docs/explainers) |
-| The day a chip arrives | [Self-test for the demo board](bringup/README.md), [the same on a virtual board](https://vigneshnagarajan.me/Chameleon-ASIC/board/) |
+| The day a chip arrives | [Self-test for the demo board](bringup/README.md), [a breakpoint on a virtual board](https://vigneshnagarajan.me/Chameleon-ASIC/board/) |
 
 ## Judged by Software I Did Not Write
 

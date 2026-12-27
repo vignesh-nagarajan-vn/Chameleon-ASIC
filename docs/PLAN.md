@@ -937,6 +937,8 @@ For any Claude Code session working in this repo.
 | D-64 | **A second public random number, never added to the first** ([rules and result](../judge/second-number/README.md)): 938 of 1,000 run, 0 fail. Pairs: 456 of 500 | Decided, by delegation | 2026-12-27 | The first thousand were known when the second judge was built. Nobody could prepare for a new number |
 | D-65 | **The virtual board is the one with an RP2040** ([board/](../board/README.md)) | Decided, by delegation | 2026-12-27 | No emulator of the RP2350 was found that runs the board's firmware. The Python that drives the chip is the same |
 | D-66 | **The FPGA build is published with "never run on a board" in its first lines** ([fpga/](../fpga/README.md)) | Decided, by delegation | 2026-12-27 | No hardware is bought or rented. A file that somebody can load is worth more than none, if it says what it is |
+| D-67 | **The breakpoint also runs from the Python prompt of the demo board** ([stopbus.py](../board/examples/stopbus.py)) | Decided, by delegation | 2026-12-27 | It needs one sensor and no Linux, so it can be repeated on the first day with a real chip. Rejected: a second Linux machine on the virtual board |
+| D-68 | **A longer first-day test, made of random programs with a checksum each** ([gates/](../board/gates/README.md#a-longer-first-day-test)) | Decided, by delegation | 2026-12-27 | The self-test notices 21% of stuck gates. Rejected: scan chains, because the hardware is frozen |
 
 ---
 

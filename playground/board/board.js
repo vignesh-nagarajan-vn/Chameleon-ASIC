@@ -71,11 +71,12 @@ function show() {
 }
 
 // ---------------------------------------------------------------- running
-const TITLES = {protocol: 'Protocol', selftest: 'Self-test', uart: 'UART', thermometer: 'Thermometer', strip: 'LEDs'};
-const SHOWN = {protocol: ['uio0', 'uo7'], selftest: ['ui7', 'ui6', 'ui5', 'uo7'], uart: ['uio0', 'uo7'], thermometer: ['uio0', 'uio1', 'uo7'], strip: ['uio0', 'uo7']};
-const LAST = {protocol: 'uio0', selftest: 'ui6', thermometer: 'uio0', strip: 'uio0'};     // the pin to look at afterwards
+const TITLES = {protocol: 'Protocol', selftest: 'Self-test', uart: 'UART', thermometer: 'Thermometer', stopbus: 'Breakpoint', strip: 'LEDs'};
+const SHOWN = {protocol: ['uio0', 'uo7'], selftest: ['ui7', 'ui6', 'ui5', 'uo7'], uart: ['uio0', 'uo7'], thermometer: ['uio0', 'uio1', 'uo7'], stopbus: ['uio0', 'uio1', 'uio2', 'uio3', 'uo6'], strip: ['uio0', 'uo7']};
+const LAST = {protocol: 'uio0', selftest: 'ui6', thermometer: 'uio0', stopbus: 'uio0', strip: 'uio0'};     // the pin to look at afterwards
 const ROWS = 38;                                         // of the self-test
-const JOBS = ['selftest', 'uart', 'thermometer', 'strip', 'load'];           // the buttons
+const typists = document.querySelectorAll('.b-type button');  // each types what is written on it
+const JOBS = ['selftest', 'uart', 'thermometer', 'stopbus', 'strip', 'load'];           // the buttons
 let spoken = null;                                       // what the chip speaks: about in a file of p/
 let worker = null, atPrompt = false, job = null, waiting = null;
 function turnOn() {
@@ -119,7 +120,7 @@ function heard(text) {
 function idle() {
   busy(false);
   for (const id of JOBS) $(id).disabled = false;
-  for (const e of $('prompt').elements) e.disabled = false;
+  for (const e of [...$('prompt').elements, ...typists]) e.disabled = false;
   if (waiting) { const next = waiting; waiting = null; run(next); return; }
   $('stop').disabled = true;
   const well = job?.name === 'uart' && $('score').textContent === '2 PASS, 0 FAIL' ? '. The chip sent Hello and read it back' : '';
@@ -135,12 +136,14 @@ async function run(name) {
   if (!atPrompt) { waiting = name; return; }
   const code = name === 'protocol' ? (await steps).start + spoken.code : (await steps)[name];
   chosen = SHOWN[name]; mark();
-  const devices = ['thermometer', 'strip'];
+  const device = {thermometer: 'thermometer', stopbus: 'behind', strip: 'strip'}[name] || '';
   $('on-reader').hidden = name !== 'protocol';
   heardFrames([]);
-  for (const device of devices) $('on-' + device).hidden = name !== device;
-  worker.postMessage(name === 'protocol' ? {reader: spoken.name} : {attach: devices.includes(name) ? name : ''});
-  if (name === 'thermometer') warm();
+  $('on-thermometer').hidden = name !== 'thermometer' && name !== 'stopbus';
+  $('its-wires').textContent = name === 'stopbus' ? 'uio[2] SCL, uio[3] SDA' : 'uio[0] SCL, uio[1] SDA';
+  for (const id of ['strip', 'stopbus']) $('on-' + id).hidden = name !== id;
+  worker.postMessage(name === 'protocol' ? {reader: spoken.name} : {attach: device});
+  if (name === 'thermometer' || name === 'stopbus') warm();
   if (held) hold(false);
   span = 2e8;
   job = {name, title: TITLES[name], began: now, from: terminal.lines.length, rows: 0};
@@ -192,6 +195,9 @@ $('celsius').addEventListener('input', warm);
 $('stop').addEventListener('click', () => { waiting = null; worker.postMessage({type: '\x03'}); });
 const past = [];
 let back = 0;
+for (const b of typists) b.addEventListener('click', () => {
+  if (atPrompt) { $('command').value = b.textContent; $('prompt').requestSubmit(); }
+});
 $('prompt').addEventListener('submit', event => {
   event.preventDefault();
   const text = $('command').value;
@@ -199,6 +205,7 @@ $('prompt').addEventListener('submit', event => {
   back = past.length;
   $('command').value = '';
   atPrompt = false;
+  for (const b of typists) b.disabled = true;            // until the prompt is back
   $('stop').disabled = false;
   worker.postMessage({type: text + '\r'});
 });

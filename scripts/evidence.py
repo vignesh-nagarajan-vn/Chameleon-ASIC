@@ -397,6 +397,13 @@ def rows(ci):
         '[speed/README.md](../tools/chameleon/speed/README.md)',
         '14 of the 26 are only the smallest clock divider. A late host is not followed'))
 
+    neutral.append((
+        "A breakpoint stops an I2C bus from the Python prompt of the demo board",
+        'sigrok reads 91 on the side of the controller and 21 on the side of the thermometer, after a stop of 5.7 seconds',
+        '[workflow `virtual board`](https://github.com/vignesh-nagarajan-vn/Chameleon-ASIC/actions/workflows/board.yaml), '
+        '[board/README.md](../board/README.md#a-breakpoint-on-an-i2c-bus-at-the-python-prompt)',
+        'An emulated RP2040. The thermometer and the controller are ours'))
+
     page = 'testbench/README.md'
     rounds, where = find(page, r'each from reset \| ([\d,]+) \|').group(1), find(page, r'\[Run in CI\]\((\S+)\)').group(1)
     words = find(page, r'compared \| ([\d,]+), none wrong').group(1)

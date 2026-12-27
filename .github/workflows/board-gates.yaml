@@ -1,14 +1,17 @@
 name: virtual board, routed gates
 
 # The routed netlist of the frozen chip on the virtual board (board/gates/): the same as the
-# RTL after every clock, the self-test of bringup/ in MicroPython, and then 1,000 random
-# gates stuck, one at a time, to see how many the self-test notices.
+# RTL after every clock, the self-test of bringup/ in MicroPython, and the longer test of
+# board/examples/deeptest.py. Then every gate stuck at 0 and at 1: which ones does the longer
+# test notice? On request (a manual run): 1,000 random gates for the self-test, about a
+# hundred hours of computer time.
 on:
   workflow_dispatch:
   push:
     branches: [main, night-build]
     paths:
       - board/gates/**
+      - board/examples/deeptest.py
       - bringup/selftest/**
       - .github/workflows/board-gates.yaml
 
@@ -17,7 +20,7 @@ permissions:
   actions: read
 
 concurrency:
-  group: board-gates-${{ github.ref }}
+  group: board-gates-2-${{ github.ref }}
   cancel-in-progress: true
 
 defaults:
@@ -27,7 +30,7 @@ defaults:
 jobs:
   netlist:
     runs-on: ubuntu-24.04
-    timeout-minutes: 60
+    timeout-minutes: 150
     steps:
       - uses: actions/checkout@v7
         with:
@@ -43,13 +46,13 @@ jobs:
         env:
           GH_TOKEN: ${{ github.token }}
         run: |
-          sudo apt-get update -q && sudo apt-get install -y -q yosys
+          sudo apt-get update -q && sudo apt-get install -y -q yosys verilator
           bash scripts/frozen_netlist.sh
           cat out/source.txt >> "$GITHUB_STEP_SUMMARY"
           judge/fetch_pdk.sh pdk
           board/fetch.sh
           opam exec -- board/build.sh
-          g++ -O3 -o board/build/gates board/gates/sim.cpp
+          board/gates/build.sh
           python3 board/gates/compile.py out/gate_level_netlist.v board/build/chip.gates pdk/sg13cmos5l_stdcell_typ_1p20V_25C.lib | tee -a "$GITHUB_STEP_SUMMARY"
       - name: The same as the RTL, and two planted faults
         run: |
@@ -58,10 +61,15 @@ jobs:
           node board/gates/test.mjs board/build/chip.gates 600 late
           net=$(awk '$2 == 1' board/build/chip.gates.names | sed -n 5p | cut -d' ' -f1)
           node board/gates/test.mjs board/build/chip.gates 600 stuck $net 0
+      - name: The blocks of the longer test on the Verilog, and the simulator of 512 chips
+        run: |
+          set -o pipefail
+          python3 board/gates/choose.py --check | tee -a "$GITHUB_STEP_SUMMARY"
+          python3 board/gates/check_cover.py board/build/chip.gates --count 40 | tee -a "$GITHUB_STEP_SUMMARY"
       - name: bringup/README.md with the routed gates as the chip
         run: |
           set -o pipefail
-          pip install -q mpremote==1.29.0
+          pip install -q mpremote==1.29.0 pysigrok==0.4.2 pysigrok-libsigrokdecode==0.0.2
           python3 board/check.py --quick --gates board/build/chip.gates --keep board/build/flash.bin | tee result.txt
           grep -E '^(ok|WRONG)' result.txt >> "$GITHUB_STEP_SUMMARY"
       - uses: actions/upload-artifact@v7
@@ -72,7 +80,7 @@ jobs:
 
   faults:
     needs: netlist
-    if: github.ref_name != 'main'
+    if: github.event_name == 'workflow_dispatch'
     runs-on: ubuntu-24.04
     timeout-minutes: 340
     strategy:
@@ -113,3 +121,42 @@ jobs:
         with:
           name: faults
           path: faults.json
+
+  coverage:
+    needs: netlist
+    if: github.ref_name != 'main'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 340
+    strategy:
+      fail-fast: false
+      matrix:
+        part: [1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12]
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/download-artifact@v7
+        with:
+          name: board-build
+          path: board/build
+      - run: |
+          g++ -O3 -march=native -pthread -o board/build/cover board/gates/cover.cpp    # for this machine
+          python3 board/gates/coverage.py board/build/chip.gates --part ${{ matrix.part }}/12 --out coverage-${{ matrix.part }}.json
+      - uses: actions/upload-artifact@v7
+        with:
+          name: coverage-${{ matrix.part }}
+          path: coverage-*.json
+
+  coverage-together:
+    needs: coverage
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/download-artifact@v7
+        with:
+          pattern: coverage-*
+          merge-multiple: true
+      - run: python3 board/gates/coverage.py merge coverage.json coverage-*.json | tee -a "$GITHUB_STEP_SUMMARY"
+        shell: bash -eo pipefail {0}
+      - uses: actions/upload-artifact@v7
+        with:
+          name: coverage
+          path: coverage.json

@@ -46,7 +46,7 @@ scene() {   # NAME PORT
     fixed) program=fixed ;;
     zephyr-fixed | export-fixed) program=zephyr-fixed ;;
     zephyr* | export) program=zephyr ;;
-    play) program=${PROGRAM:-thermostat} arguments=(-ex load) ;;
+    play) program=${PROGRAM:-thermostat} arguments=(-ex load -ex 'monitor record writes') ;;
   esac
   case "$1" in
     *letgo) let_go=1 ;;

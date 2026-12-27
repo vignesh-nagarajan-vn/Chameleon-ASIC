@@ -45,7 +45,7 @@ jobs:
       - run: opam install -y dune.3.25.0 hardcaml.v0.17.1 core.v0.17.2 ppx_jane.v0.17.0 ppx_hardcaml.v0.17.1
       - name: The chip, others' software and the page
         run: |
-          pip install -q mpremote==1.29.0
+          pip install -q mpremote==1.29.0 pysigrok==0.4.2 pysigrok-libsigrokdecode==0.0.2
           board/fetch.sh
           opam exec -- board/build.sh
           python3 board/image.py page/board

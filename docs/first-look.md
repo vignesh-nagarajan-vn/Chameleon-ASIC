@@ -156,3 +156,5 @@ An eighth reader followed the links of the README, the form and the website, whi
 | The I2C target at 845 kHz on one page and 833 on another | 833, the rate that holds for every start |
 | The PIO of the RP2040 "has 32 words". It has two blocks of that kind | The write-up and the website say so |
 | Three links of the README open a bare list of files | Each folder has a short index |
+
+Then the session typed the transcript of [the demo](../demos/wire-to-code/README.md#what-gdb-shows) into `run.sh play`, as a visitor would. The stop on the wire worked, and the step back did not: the page never said that the command `monitor record writes` has to come first. `play` now types it, and the page says so.

@@ -22,7 +22,7 @@ The wrong value never was in the memory of the processor before it came in over 
 
 ## What GDB Shows
 
-The registers of the devices on the bus are memory for GDB, from `0xc0000000` up: `0xc0500020` is register 0x20 of the EEPROM at device address 0x50. GDB loads the program through the chip and waits for a limit that is not 80:
+The registers of the devices on the bus are memory for GDB, from `0xc0000000` up: `0xc0500020` is register 0x20 of the EEPROM at device address 0x50. GDB loads the program through the chip and waits for a limit that is not 80. With `run.sh play` you can type the same. It has already typed `load` and `monitor record writes`, which the step back in time needs:
 
 ```text
 (gdb) rwatch *(unsigned char *) 0xc0500020 if *(unsigned char *) 0xc0500020 != 80
