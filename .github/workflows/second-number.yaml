@@ -1,0 +1,114 @@
+name: second number
+
+# judge/second-number/: 1,000 new protocols and 500 new pairs from a public random number,
+# judged by the circuits only. Started by the push that fixes the rules. The first job shows
+# that the number does not exist yet, waits for it and hands it on.
+on:
+  workflow_dispatch:
+  push:
+    branches: [second-number]
+
+permissions:
+  contents: read
+
+defaults:
+  run:
+    shell: bash
+
+jobs:
+  number:
+    name: Wait for the number, then build the circuits
+    runs-on: ubuntu-24.04
+    timeout-minutes: 120
+    outputs:
+      key: ${{ steps.wait.outputs.key }}
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          fetch-depth: 0
+      - run: |
+          git log -1 --format='commit %H, committed %cI'
+          git diff --exit-code rtl-freeze-2 -- hw src && echo 'hw/ and src/ are the frozen ones'
+          git ls-files src/chameleon.v tools/chameleon/protogen judge docs/draw/draw.py | xargs -d '\n' sha256sum
+      - uses: ocaml/setup-ocaml@v3
+        with:
+          ocaml-compiler: 5.3.0
+      - run: |
+          sudo apt-get update -q && sudo apt-get install -y -q minisat
+          opam install -y dune.3.25.0 hardcaml.v0.17.1 hardcaml_waveterm.v0.17.0 hardcaml_verify.v0.17.0 hardcaml_circuits.v0.17.0 core.v0.17.2 core_unix.v0.17.1 ppx_jane.v0.17.0 ppx_expect.v0.17.3 ppx_hardcaml.v0.17.1
+          cd judge && opam exec -- dune build --root .
+      - id: wait
+        run: |
+          python3 -u judge/second-number/number.py --wait
+          cat judge/second-number/beacon.json
+          echo "key=$(python3 -c 'import json; print(json.load(open("judge/second-number/beacon.json"))["randomness"])')" >> "$GITHUB_OUTPUT"
+      - env:
+          KEY: ${{ steps.wait.outputs.key }}
+        run: |
+          python3 judge/run.py circuits protocols circuits/protocols --key "$KEY"
+          python3 judge/run.py circuits pairs circuits/pairs --key "$KEY/pairs"
+          python3 judge/run.py circuits faults circuits/faults --key "$KEY"
+          tar czf circuits.tgz circuits
+      - uses: actions/upload-artifact@v7
+        with:
+          name: circuits
+          path: circuits.tgz
+
+  run:
+    needs: number
+    name: ${{ matrix.part }}
+    runs-on: ubuntu-24.04
+    timeout-minutes: 340
+    strategy:
+      fail-fast: false
+      matrix:
+        part: [protocols 1 100, protocols 101 200, protocols 201 300, protocols 301 400, protocols 401 500,
+               protocols 501 600, protocols 601 700, protocols 701 800, protocols 801 900, protocols 901 1000,
+               pairs 1 100, pairs 101 200, pairs 201 300, pairs 301 400, pairs 401 500,
+               faults 1 200, faults 201 400, faults 401 600, faults 601 800, faults 801 1000]
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/download-artifact@v7
+        with:
+          name: circuits
+      - run: sudo apt-get update -q && sudo apt-get install -y -q verilator && tar xzf circuits.tgz
+      - env:
+          PART: ${{ matrix.part }}
+          KEY: ${{ needs.number.outputs.key }}
+        run: |
+          set -- $PART
+          case $1 in
+            pairs) more="--rounds 4 --key $KEY/pairs" ;;
+            protocols) more="--rounds 4 --key $KEY" ;;
+            faults) more="--key $KEY" ;;
+          esac
+          name=$1-$(printf %04d $2)
+          echo "name=$name" >> "$GITHUB_ENV"
+          CIRCUITS=$PWD/circuits/$1 python3 judge/run.py $1 $2 $3 $more --out $name.json
+      - if: always()
+        uses: actions/upload-artifact@v7
+        with:
+          name: rows-${{ env.name }}
+          path: ${{ env.name }}.json
+
+  together:
+    needs: run
+    if: always()
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/download-artifact@v7
+        with:
+          pattern: rows-*
+          merge-multiple: true
+          path: rows
+      - run: |
+          set -o pipefail
+          failed=0
+          for what in protocols pairs faults; do
+            python3 judge/run.py merge $what.json rows/$what-*.json | tee -a "$GITHUB_STEP_SUMMARY" || failed=1
+          done
+          exit $failed
+      # judge/run.py from-log reads this without a login.
+      - if: always()
+        run: for f in *.json; do echo "BEGIN $f"; gzip -9n < $f | base64 -w 160; echo "END $f"; done
