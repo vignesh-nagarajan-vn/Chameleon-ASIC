@@ -54,6 +54,25 @@ The run also shows how slow the driver is: **about 5 ms for a bit of SPI**, beca
 
 The program words in both scripts are generated. `tools/tests/test_board_examples.py` compares them with the assembler's output.
 
+## A breakpoint on an I2C bus, at the Python prompt
+
+The [breakpoint on a live bus](../demos/breakpoints/README.md) needs Linux, QEMU and GDB in its big demo. On the board it needs a thermometer and a paste. [stopbus.py](examples/stopbus.py) makes the microcontroller the controller of a bus on `uio[0]` and `uio[1]`. The thermometer is on `uio[2]` and `uio[3]`. Only the chip joins the two, with the program `i2c_break` from the library, unchanged.
+
+```text
+The controller reads 21.50 degrees.
+Breakpoint: device 0x48, register 0, byte 0 of a reading.
+The bus stands still, SCL is low. Device 0x48, register 0: the byte is 21.
+This is the prompt, and the bus still waits. Now go() lets it run, go(91) changes the byte.
+>>> go(91)
+The controller reads 91.50 degrees.
+```
+
+While the prompt waits, both sides wait too. The chip holds the clock wire low, which I2C allows. `check.py` types five commands, records the four wires and gives them to sigrok's I2C decoder. **On the side of the controller it reads 21, 91, 21, 21. On the side of the thermometer it reads 21 four times.** The first of the commands is a sleep of 5 seconds, and the bus stood still for 5.7.
+
+![The thermometer sends 21. The clock stands still for 5.7 seconds. MicroPython reads 91.](breakpoint.svg)
+
+[picture.py](picture.py) draws this from the recorded wires. The controller is about 50 lines of Python, because the ones of MicroPython give up after 50 ms by default, and because the script has to look at the chip while the bus waits.
+
 ## Any of 1,010 protocols
 
 The [page](../playground/board/) has a menu: ten protocols that exist, or a number from 1 to 1,000 for one that a [random number invented](../docs/random-protocols/README.md). MicroPython loads the program that the compiler wrote. A circuit of [judge/](../judge/README.md), made by Hardcaml for only this protocol, listens to the wire and reads the values. So does the chip's own receiver.
@@ -65,7 +84,11 @@ python3 board/check.py --quick --keep flash.bin
 python3 board/check_protocols.py flash.bin ir_nec lin 9 12      # without names: all 1,010
 ```
 
-The first 32 were tried on my computer: 26 invented ones, one of them refused, and six that exist. All 31 programs were read right by both. The [workflow](../.github/workflows/board.yaml) tries all of them.
+The [workflow](../.github/workflows/board.yaml) tried all of them ([run 52076787614](https://github.com/vignesh-nagarajan-vn/Chameleon-ASIC/actions/runs/52076787614)). **MicroPython loaded 937 programs, and all 937 were read right twice**: by the circuit made from the data sheet, and by the chip's own receiver. The other 73 are the ones that the compiler refused. For 82 programs a pin was broken as well. All 82 were noticed.
+
+## A longer first-day test
+
+The self-test of `bringup/` looks at every pin and little else. [deeptest.py](examples/deeptest.py) runs random programs on all four engines and both lanes, and reads everything back. How many broken gates each of the two sees is in [gates/](gates/README.md#a-longer-first-day-test).
 
 ## How it can fail
 
@@ -73,6 +96,7 @@ The first 32 were tried on my computer: 26 invented ones, one of them refused, a
 |---|---|---|
 | [check.py](check.py) | The printed table with the expected one | Eleven broken pins and wires |
 | [check.py](check.py), the header | The printed temperature with the one that was set, and the colors of the lights | No thermometer on the pins |
+| [check.py](check.py), the breakpoint | What sigrok reads on both sides of the chip with the bytes that were typed | No thermometer behind the chip |
 | [check_protocols.py](check_protocols.py) | What the script sent with what the circuit and the chip's receiver read | The pin held at 0 V, once for every 12 protocols |
 | [test_burst.mjs](test_burst.mjs) | rp2040js with and without the faster path: registers, flags and cycles after every burst, then all of the memory. 2 s of the board, 155 million instructions | One bit in one register |
 | [test_chip.mjs](test_chip.mjs) | The chip with and without its shortcut: every register after every stretch, with random pins and bit rates | A bit rate that is 1/256 of a clock off |

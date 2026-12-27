@@ -87,7 +87,7 @@
  "i2c_target, read from": {
   "program": "i2c_target/i2c_target.cham",
   "half": 36,
-  "states": 25871,
+  "states": 25937,
   "wrong": "has pin 1 at 1",
   "ticks": 8,
   "from": [

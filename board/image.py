@@ -24,7 +24,7 @@ with tempfile.TemporaryDirectory() as folder:
     data = flash.read_bytes().rstrip(b'\xff')
 (out / 'flash.gz').write_bytes(gzip.compress(data, 9, mtime=0))
 (out / 'steps.json').write_text(json.dumps({
-    'selftest': block(2), 'uart': uart_code(), 'thermometer': example('thermometer'), 'strip': example('strip'),
+    'selftest': block(2), 'uart': uart_code(), 'thermometer': example('thermometer'), 'stopbus': example('stopbus'), 'strip': example('strip'),
     'start': block(2).rsplit('\n', 2)[0] + '\n'}))
 protocols.main(str(out / 'p'))
 build = Path(HERE, 'build')

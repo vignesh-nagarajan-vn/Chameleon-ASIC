@@ -1,6 +1,6 @@
 // The board's page in a browser: node playground/board/test_page.cjs URL
 // Needs playwright, or playwright-core and a browser in CHROME. A visitor sends Hello, types at the prompt with the keyboard, breaks
-// a pin and sends Hello again. Another reads the thermometer and lights the LEDs. A third loads protocols. Wide and narrow, without errors on the page.
+// a pin and sends Hello again. Another reads the thermometer, stops its bus and lights the LEDs. A third loads protocols. Wide and narrow, without errors on the page.
 const {chromium} = require(process.env.CHROME ? 'playwright-core' : 'playwright');
 const url = process.argv[2] || 'http://127.0.0.1:8783/board/';
 
@@ -48,6 +48,19 @@ async function devices(browser) {
   await page.keyboard.press('End');
   await done('Thermometer: done');
   if (!(await page.textContent('#console')).includes('125.00 degrees')) errors.push('the thermometer does not say 125.00');
+  await page.click('#stopbus');
+  await done('Breakpoint: done');
+  const press = async (command, answer) => {
+    await page.click(`.b-type button:text-is("${command}")`);
+    await page.waitForFunction(t => document.querySelector('#console').textContent.includes(t), answer, {timeout: 100000})
+      .catch(() => errors.push(command + ' did not print ' + answer));
+  };
+  if (!(await page.textContent('#console')).includes('The bus stands still')) errors.push('the bus did not stop');
+  await page.focus('#celsius');
+  await page.keyboard.press('Home');
+  await press('go(91)', 'The controller reads 91.');
+  await press('clear()', '>>> clear()');
+  await press('read()', 'The controller reads -40.00');
   await page.click('#strip');
   await done('LEDs: done');
   const lights = await page.getAttribute('#lights', 'aria-label');

@@ -1,13 +1,15 @@
 """The words in board/examples/ are those of the programs in the library."""
 import binascii
+import importlib.util
 import re
 import struct
 import sys
+import zlib
 from pathlib import Path
 
 import pytest
 
-from chameleon import asm
+from chameleon import asm, host, wirebreak
 from chameleon.protogen import compiler
 
 ROOT = Path(__file__).resolve().parents[2]
@@ -23,6 +25,23 @@ def test_words(script, program, table):
     assert words == prog.words[:len(prog.words) - table]        # the table at its end is the script's own
     config = eval(re.search(r'^CONFIG = (\{.*\})$', text, re.M)[1])
     assert config == prog.config()
+
+
+def test_stopbus():
+    """The program, its labels, its settings and its breakpoints are those of the library."""
+    text = (ROOT / 'board' / 'examples' / 'stopbus.py').read_text(encoding='utf-8')
+    prog = asm.assemble_file(str(ROOT / 'programs' / 'i2c_break' / 'i2c_break.cham'))[0]
+    data = {}
+    exec(text[:text.index('scl, sda =')], data)
+    exec(text[text.index('def rule('):text.index('async def begin')], data)
+    assert data['WORDS'] == prog.words
+    assert [data[k.upper()] for k in ('slot', 'hit', 'key', 'byte', 'halfbit')] == [
+        prog.labels[k] for k in ('slot0', 'hit', 'key', 'byte', 'halfbit')]
+    assert list(data['CONFIG']) == list(host.cfg_words(prog.config(), 0x100, in_base=1, in_right=False,
+                                                       out_base=3, out_right=False))
+    for place in ((0x48, 0, 1, 0), (0x29, 0xD2, 0, 7)):
+        device, register, read, index = place
+        assert data['rule'](*place) == wirebreak.breakpoint(prog, 0, device, register, read, index)[1]
 
 
 def protocol(name):
@@ -54,3 +73,19 @@ def test_refused_protocol():
     _, about, sheet = protocol('7')
     assert about['refused'].startswith('speed') and sheet is None and 'code' not in about
 
+
+def test_deeptest_blocks():
+    """The blocks stay inside the chip's memory and map, and do not depend on who makes them."""
+    spec = importlib.util.spec_from_file_location('deeptest', ROOT / 'board' / 'examples' / 'deeptest.py')
+    deep = importlib.util.module_from_spec(spec)
+    spec.loader.exec_module(deep)
+    assert len({seed for seed, _ in deep.SEEDS}) == len(deep.SEEDS) > 10
+    for seed, _ in deep.SEEDS:
+        rounds = deep.block(seed)
+        assert all(0 <= level < 512 and level & 0xE0 == 0 for _, levels, _ in rounds for level in levels)
+        base, code = rounds[0][0][0]
+        assert 0 <= base and base + len(code) <= 1024 and len(code) == deep.WORDS
+        assert all(0 <= w < 1 << 32 for writes, _, _ in rounds for _, words in writes for w in words)
+        assert (base, deep.WORDS) in rounds[0][2]
+    first = deep.block(1)
+    assert zlib.crc32(repr(first).encode()) == zlib.crc32(repr(deep.block(1)).encode()) and first != deep.block(2)

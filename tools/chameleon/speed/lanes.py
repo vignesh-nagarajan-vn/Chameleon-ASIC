@@ -154,7 +154,7 @@ def main():
         PAGE.write_text(new, encoding='utf-8', newline='\n')
         ROWS.write_text(json.dumps(rows, indent=1) + '\n', encoding='utf-8', newline='\n')
     if o.check:
-        return (page != new or json.loads(ROWS.read_text(encoding='utf-8')) != rows) and 'lanes.json or README.md is stale'
+        return (page != new or json.loads(ROWS.read_text(encoding='utf-8')) != rows) and 'lanes.json or README.md is stale: run it with --write'
 
 
 if __name__ == '__main__':

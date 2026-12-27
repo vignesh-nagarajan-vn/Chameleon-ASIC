@@ -20,6 +20,7 @@
   <button id="selftest" class="b-go" type="button">Run the self-test</button>
   <button id="uart" type="button">Send Hello over a UART</button>
   <button id="thermometer" type="button">Read a thermometer over I2C</button>
+  <button id="stopbus" type="button">Stop a live I2C bus</button>
   <button id="strip" type="button">Light four LEDs</button>
   <button id="stop" type="button" disabled>Stop</button>
   <form id="speak">
@@ -49,8 +50,11 @@
       <div class="b-part b-digit" aria-hidden="true"><svg viewBox="0 0 64 96" id="digit"></svg><span>uo_out</span></div>
     </div>
     <div class="b-headers" id="headers"></div>
-    <div class="b-device" id="on-thermometer" hidden><b>TMP102 thermometer</b><span>uio[0] SCL, uio[1] SDA</span>
+    <div class="b-device" id="on-thermometer" hidden><b>TMP102 thermometer</b><span id="its-wires">uio[0] SCL, uio[1] SDA</span>
       <label for="celsius">It measures</label><input id="celsius" type="range" min="-40" max="125" step="0.5" value="21.5"><output id="degrees" for="celsius">21.5 &deg;C</output></div>
+    <div class="b-device" id="on-stopbus" hidden><b>The bus is cut, and the chip joins it</b><span>MicroPython reads on uio[0] and uio[1]</span>
+      <div class="b-type"><span>Type for me</span><button type="button">go()</button><button type="button">go(91)</button><button type="button">read()</button><button type="button">stop()</button><button type="button">clear()</button></div>
+      <p>At the breakpoint the chip holds the clock wire low, for as long as you like. Both sides wait, as I2C allows. <code>go(91)</code> puts another byte on the wire.</p></div>
     <div class="b-device" id="on-reader" hidden><b id="reader-title">A circuit for one protocol</b><span>uio[0], it only listens</span>
       <ol id="reads" role="status"></ol>
       <details><summary>The data sheet</summary><pre id="sheet"></pre></details></div>
