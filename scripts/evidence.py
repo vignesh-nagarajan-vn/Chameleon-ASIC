@@ -483,6 +483,22 @@ def rows(ci):
         + '[method](../demos/wire-to-code/README.md#random-programs)',
         f'The {int(total) - int(right)} misses are in optimized programs, where the compiler had removed the '
         'function from the call stack. The generator, the sensor and the EEPROM are from this project'))
+    real = json.loads(read('demos/real-bugs/results.json'))
+    riot = set(re.findall(r'^name = "(\w+)"', read('demos/real-bugs/riot.toml'), re.M))
+    ran = {name: bug for name, bug in real.items() if 'score' in bug}
+    ours = [bug for name, bug in ran.items() if name not in riot]
+    other = [bug for name, bug in ran.items() if name in riot]
+    hit = lambda bugs, key: sum(bug[key] != 'Elsewhere' for bug in bugs)  # noqa: E731
+    judges.append((
+        'It leads to the code behind bugs that others made and repaired',
+        f'{len(real) - len(riot)} bugs that Zephyr had fixed, chosen by a rule that was public before the first run. '
+        f'{len(ours)} sent a wrong byte, and GDB stopped at each. The innermost line of the driver is in the code '
+        f'that the fix changed in {hit(ours, "score")}, and some line of the call stack is in {hit(ours, "best")}. '
+        f'From RIOT: {hit(other, "score")} of {len(riot)}. The repaired drivers do not stop',
+        '[workflow `real bugs`](https://github.com/vignesh-nagarajan-vn/Chameleon-ASIC/actions/workflows/real-bugs.yaml), '
+        '[demos/real-bugs](../demos/real-bugs/README.md)',
+        'RTL in simulation. The bugs were known, and the breakpoint needs somebody who knows the wrong byte. The '
+        'right code can be up to 47 lines away in the same function. The devices and the kernel are stand-ins from this project'))
     if demo and 'serial_checks' in demo:
         ok, bad = demo['serial_checks']
         judges.append((

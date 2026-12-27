@@ -11,13 +11,14 @@ AI builds, the owner decides. Claude Code writes all RTL, tools, tests and docs.
 
 [docs/PLAN.md](docs/PLAN.md) is the single source of truth: architecture, ISA draft, verification plan, schedule, risks and the decision log. Read its Status (section 16) and Decision log (section 14) before any task. Decided items are binding; do not reopen one without new evidence.
 
-**Current state:** the hardware is frozen (tag `rtl-freeze-2` on `4f2eff7`, D-39): ISA v1.4, four engines, two lanes, host SPI, register map, pin crossbar and the program SRAM (`hw/src/chip.ml`). The sealed list is public now, so no session changes `hw/` or `src/`; a real hardware bug goes to the owner. The work left for the owner is in [docs/TODO.md](docs/TODO.md). An agent starts with [docs/HANDOFF.md](docs/HANDOFF.md), then PLAN sections 14 (D-29 to D-68) and 16. Hard deadline 2027-01-18 AoE, planned 2027-01-16.
+**Current state:** the hardware is frozen (tag `rtl-freeze-2` on `4f2eff7`, D-39): ISA v1.4, four engines, two lanes, host SPI, register map, pin crossbar and the program SRAM (`hw/src/chip.ml`). The sealed list is public now, so no session changes `hw/` or `src/`; a real hardware bug goes to the owner. The work left for the owner is in [docs/TODO.md](docs/TODO.md). An agent starts with [docs/HANDOFF.md](docs/HANDOFF.md), then PLAN sections 14 (D-29 to D-71) and 16. Hard deadline 2027-01-18 AoE, planned 2027-01-16.
 
 **The story, in the order of every page (D-59):** a wrong byte crosses a wire, and Chameleon finds the line of code that wrote it (`demos/wire-to-code`). The hardware was frozen, and then it learned 37 protocols the owner did not pick. Then the proofs, each with its own page:
 
 - **Flexibility:** 37 of 37 sealed protocols ([prereg](docs/prereg.md)), 75 more of sigrok's catalogue in two groups that are never added together ([draw](docs/draw/README.md)), 1,000 protocols made up by a public random number ([random protocols](docs/random-protocols/README.md), D-56), and a translator between two of them (D-57).
+- **Bugs that others made** (D-69, D-71): 20 driver bugs that Zephyr had already fixed, by a rule pushed first (`demos/real-bugs`). 18 send a wrong byte; the innermost line of the driver is in the repaired code in 6, some line of the call stack in 14. Always give both numbers.
 - **A second judge** (D-63): Hardcaml circuits built from the data sheets alone, by a session that had read neither the compiler nor the first judge (`judge/`).
-- **Real devices** (D-62): 416 public recordings played into the pins ([recordings](docs/recordings.md)). Five of them run on the website.
+- **Real devices** (D-62): 416 public recordings played into the pins ([recordings](docs/recordings.md)). Five of them run on the website. The website and the README also have a film of 52 seconds without sound (D-70, `scripts/video/minute.cjs`).
 - **Demos H1 to H5**, all in simulation: the vocabulary below lists them.
 - **Numbers are counted strictly.** Say what a count leaves out. `docs/first-look.md` lists what readers found, and `docs/questions.md` answers a hardware engineer's first questions.
 - **Everything is simulation.** There is no board and no FPGA. `board/` and `fpga/` are prepared, not run on hardware.
@@ -103,6 +104,7 @@ Scripts:
 | `demos/breakpoints/wires.py` | The breakpoint demo on bad wires; writes `docs/bad-wires.md`, `--check` is the short run in CI |
 | `demos/wire-to-code/run.sh` | From a byte on the bus to the line of C: nine scenes, judged, five of them on Zephyr's I2C driver. `play` gives a GDB prompt |
 | `demos/wire-to-code/lines/lines.py` | The same on random C programs, against the line the compiler notes. `--short` is the run in CI |
+| `demos/real-bugs/run.sh [NAME]` | Real driver bugs, before and after their fix, judged; 3 minutes each. `playground/realbugs.py` makes the files of the website |
 | `scripts/video/assemble.py` | Makes the video: renders the film (`demos/video/film/`), times each picture to the sentence it belongs to, adds the owner's voice and captions. `--guide` uses a computer voice, `--stills` gives single pictures |
 | `scripts/video/render.sh` | Records the demos, the playground and the layout into `demos/video/out/`, for the README and for the data of the film (`scripts/video/film_data.py`) |
 | `scripts/harden.sh` | Local LibreLane harden (Docker or udocker), then warnings and stats |

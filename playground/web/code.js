@@ -167,7 +167,7 @@ function start(data) {
     $('ask').onclick = ask;
     $('bus').onclick = choose;
     $('bus').onkeydown = step;
-    $('file').textContent = data.file;
+    $('cfile').textContent = data.file;
     $('recorded').textContent = `Recorded on ${data.recorded}`;
     stage.classList.remove('real');
     $('listing-c').onclick = $('listing-c').onkeydown = null;

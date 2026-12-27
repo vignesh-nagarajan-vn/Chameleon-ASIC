@@ -301,6 +301,49 @@ async function opening(browser, name, options) {
   pass(`${name}: the opening names the right line for 7 bytes, by tap and by keyboard, and shows a picture without JavaScript`);
 }
 
+// The bugs of others: the wrong byte first, then a guess, the line, the fix, and back to the thermostat.
+async function bugs(browser, name, options) {
+  const p = await page(browser, options), files = [];
+  p.on('request', r => files.push(r.url()));
+  await p.waitForSelector('#bus button');
+  const cases = await p.$$eval('#cases [data-case]', all => all.map(b => b.dataset.case).filter(Boolean));
+  assert.deepEqual(files.filter(f => /bug/.test(f)), [], 'a visitor who does not ask loads no bug');
+  for (const [k, bug] of cases.entries()) {
+    const button = p.locator(`#cases [data-case="${bug}"]`);
+    if (k) await button.click();
+    else { await button.focus(); await p.keyboard.press('Enter'); }
+    await p.waitForFunction(() => document.querySelector('#code.real #bus .bad') && document.getElementById('ask').textContent === 'Ask Chameleon');
+    assert.equal(await p.locator('#cases [aria-pressed=true]').count(), 1);
+    assert.match(await p.textContent('#bus .bad b'), /^0x[0-9A-F]{2}$/);
+    assert.equal(await p.locator('#listing-c .on').count(), 0, 'the answer is on the page before the question');
+    await p.fits();
+    if (k === 1) await p.click('#ask');
+    else {                                                    // a guess: two lines down
+      await p.focus('#listing-c [tabindex="0"]');
+      await p.keyboard.press('ArrowDown');
+      await p.keyboard.press('ArrowDown');
+      await p.keyboard.press('Enter');
+      assert.match(await p.textContent('#says'), /^You chose line \d+\. /);
+      assert.equal(await p.evaluate(() => document.activeElement.id), 'ask');
+    }
+    const line = await p.textContent('#listing-c .on i');
+    assert.equal(await p.textContent('#theline i'), line);
+    assert.ok((await p.textContent('#stack .on a')).endsWith(':' + line));
+    await p.fits();
+    await p.click('#ask');
+    assert.ok(await p.locator('#listing-c .new').count());
+    assert.match(await p.getAttribute('#theline a', 'href'), /^https:\/\/github\.com\/zephyrproject-rtos\/zephyr\/commit\/[0-9a-f]{40}$/);
+    assert.equal(await p.locator('#bus .bad, #bus .held').count(), 0);
+    await p.fits();
+  }
+  await p.click('#cases [data-case=""]');
+  assert.equal(await p.textContent('#ask'), 'Who wrote the 21?');
+  await p.click('#ask');
+  assert.match(await p.textContent('#says'), /^save_reading\(\) did/);
+  await p.close2();
+  pass(`${name}: ${cases.length} bugs of others, a guess, the line and the fix, and back`);
+}
+
 // The sections that were there before.
 async function others(browser, name, options) {
   const p = await page(browser, options);
@@ -404,6 +447,7 @@ async function translated(browser, name, options) {
   const all = {
     load: () => load(browser), opening: () => opening(browser, 'desktop', DESK),
     openingPhone: () => opening(browser, 'phone, reduced motion', {...PHONE, reducedMotion: 'reduce'}),
+    bugs: () => bugs(browser, 'desktop', DESK), bugsPhone: () => bugs(browser, 'phone, reduced motion', {...PHONE, reducedMotion: 'reduce'}),
     desk: () => everyStart(browser, 'desktop', DESK), phone: () => everyStart(browser, 'phone', PHONE),
     mistakes: () => mistakes(browser), links: () => links(browser), keyboard: () => keyboard(browser),
     sealed: () => sealed(browser, 'desktop', DESK),

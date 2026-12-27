@@ -3,7 +3,8 @@
 // (code.json) and what the page makes of it both have to agree with it.
 import assert from 'node:assert/strict';
 import {readFileSync} from 'node:fs';
-import {behind, busHtml, device, lineHtml, register, sentence, sourceHtml, stackHtml, transfers, variablesHtml} from './web/code.js';
+import {changes, rows, sentence as said, textOf, wire} from './web/bugs.js';
+import {behind, busHtml, device, hex, lineHtml, register, sentence, sourceHtml, stackHtml, transfers, variablesHtml} from './web/code.js';
 
 const read = path => readFileSync(new URL(path, import.meta.url));
 const data = JSON.parse(read('./web/code.json'));
@@ -82,6 +83,29 @@ for (const run of [bug, fixed]) {
       assert.equal(end, begin, `${line} jumps between two pieces`);
     }
 }
+// Bugs that others made: the page against the recording of demos/real-bugs, which GDB, sigrok and a script judged
+const names = [...String(read('./web/index.html')).matchAll(/data-case="(\w+)"/g)].map(m => m[1]);
+assert.equal(names.length, 3);
+for (const name of names) {
+  const bug = JSON.parse(read(`./web/bug-${name}.json`)), raw = JSON.parse(read(`../demos/real-bugs/web/${name}.json`));
+  for (const key of ['driver', 'file', 'line', 'register', 'right', 'wrong', 'score', 'best', 'up']) assert.deepEqual(bug[key], raw[key], `${name}: ${key}`);
+  assert.deepEqual(bug.stack, raw.runs.bug.places[0].stack.map(frame => frame.slice(0, 4)));
+  assert.deepEqual([bug.fix.url, bug.fix.diff], [raw.fix.url, raw.fix.diff]);
+  const shown = new Map(rows(bug).map(row => [row.n, row.text]));
+  raw.source.split('\n').forEach((text, k) => { if (shown.has(raw.first + k)) assert.equal(shown.get(raw.first + k), text, `${name}: line ${raw.first + k}`); });
+  for (const [, path, line, whose] of bug.stack) if (whose === 'driver' && path === bug.file) assert.ok(textOf(bug, line), `${name}: line ${line} is not on the page`);
+  for (const row of changes(bug.fix.diff)) if (row.sign === '-' && shown.has(row.n)) assert.equal(shown.get(row.n), row.text);
+  for (const [side, value] of [['bug', bug.wrong], ['fixed', bug.right]]) {
+    const {run, names: who} = wire(bug, side), at = run.places[bug.runs[side].at - 1];
+    assert.deepEqual([at.kind, at.address >> 16, at.value], ['write', bug.device.address, value], `${name}, ${side}`);
+    assert.deepEqual(levels(run.edges), run.parts.filter(p => ['to', 'from', 'pointer', 'data'].includes(p[2]))
+      .map(p => p[2] === 'to' ? p[3] << 1 : p[2] === 'from' ? p[3] << 1 | 1 : p[3]), `${name}: the levels are not the bytes`);
+    assert.equal([...busHtml(run, who, a => a.address & 255).matchAll(/part held/g)].length, side === 'bug' ? 1 : 0);
+  }
+  assert.ok(said(bug, 'guess').includes(hex(bug.wrong)) && said(bug, 'guess').includes(hex(bug.right)));
+  assert.match(said(bug, 'named', bug.line), /^Right\. /);
+  assert.equal(/miss/.test(said(bug, 'fix')), bug.score === 'Elsewhere' && bug.best !== 'Elsewhere');
+}
 // A shared link shows the picture, and so does a page without JavaScript
 const html = String(read('./web/index.html')), png = read('./web/preview.png');
 assert.deepEqual([png.readUInt32BE(16), png.readUInt32BE(20)], [1200, 630]);
@@ -89,8 +113,11 @@ assert.match(html, /property="og:image" content="https:\/\/vigneshnagarajan\.me\
 assert.match(html, /<noscript><style>#codepicture\{display:block!important\}/);
 assert.match(html, /<img id="codepicture"[^>]* src="preview\.png"[^>]* alt="[^"]{40,}/);
 assert.match(html.replace(/<[^>]+>/g, ' '), /Recorded .*in simulation/);
+// app.js and code.js each fill elements by their id
+const ids = [...html.matchAll(/\bid="([^"]+)"/g)].map(m => m[1]);
+assert.deepEqual(ids.filter((id, k) => ids.indexOf(id) !== k), [], 'an id twice');
 // The film without sound: nothing moves or loads before the visitor presses play
 const film = html.match(/<video [^>]*>/)?.[0] ?? '';
 for (const word of ['controls', 'muted', 'playsinline', 'preload="none"', 'poster="minute.png"']) assert.ok(film.includes(` ${word}`), `the film: ${word}`);
 assert.doesNotMatch(film, /autoplay|loop/);
-console.log(`opening: ${TRUTH.bug.length + TRUTH.fixed.length} bytes of 2 recorded runs, each with its line of C in the file and on the page`);
+console.log(`opening: ${TRUTH.bug.length + TRUTH.fixed.length} bytes of 2 recorded runs, each with its line of C in the file and on the page, and ${names.length} bugs of others`);

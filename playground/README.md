@@ -70,6 +70,17 @@ The first command is part of the `demos` workflow. It fails if GDB names another
 
 [code.js](web/code.js) makes the text of the page without a browser, so [test_code.mjs](test_code.mjs) can check it for every byte. [preview.png](web/preview.png) is drawn from the same recording by the same code. It is what a shared link shows, and what the page shows without JavaScript.
 
+### Bugs that others made
+
+Above the picture, a visitor can choose one of three bugs that Zephyr had already fixed: an LED that stays on, a sensor that does not average, a clock with a wrong year. The wrong byte comes first. Then the visitor may guess the line, Chameleon names it, and the last step shows what the real fix changed, with a link. The LED is a miss by the strict score of [demos/real-bugs](../demos/real-bugs/README.md), and the page says so.
+
+[bugs.js](web/bugs.js) and one file for each bug load on the click. [realbugs.py](realbugs.py) makes the files from the recordings of the demo and adds the whole function around each line. Its sentences about what the user saw are written by hand, from the message of each fix. [test_code.mjs](test_code.mjs) compares every line, level and byte with the recording.
+
+```sh
+bash demos/real-bugs/run.sh lp5562 2smpb_02e pcf8563 && python3 demos/real-bugs/export.py lp5562 2smpb_02e pcf8563
+python3 playground/realbugs.py demos/real-bugs/build      # needs gh, for the subject of each fix
+```
+
 ### The film without sound
 
 [minute.js](../demos/video/film/minute.js) draws the same run as a film of 52 seconds, from the same `code.json`. [minute.cjs](../scripts/video/minute.cjs) renders it: `minute.mp4` and its still for the website, and [minute.gif](../docs/images/minute.gif) for the README. The page loads the film only when a visitor presses play.

@@ -8,6 +8,8 @@ A logic analyzer shows the 21 on the wire, but not the code behind it. A debugge
 
 ![Three steps. On the wire, the memory chip answers 21 where 80 should be, and the chip holds the clock. Now, update_alarm at thermostat.c line 37 reads it. Before, log_reading at line 30 wrote it: a third reading in a log for two, and right behind that log sits the limit](images/wire-to-code.svg)
 
+This bug is my own. In 18 that others had made and repaired in Zephyr, a small operating system, the chip stopped on the wrong byte each time. The innermost line of the driver was in the repaired code 6 times, some line of the call stack 14 times ([each one](../demos/real-bugs/README.md)).
+
 The debugger came last. What I built is a chip that can be taught a protocol. The debugger is two programs for it, and a server on the host that answers GDB. One program has 3 words. The other has 230, and was written the day after the hardware was frozen. This page tells what the chip is, how it was examined, where its limits are, and why you can believe any of it. **Everything here is simulation.**
 
 ## 1. What a Protocol Is
@@ -21,7 +23,6 @@ The best-known answer is the PIO of the RP2040 microcontroller: tiny state machi
 | Program memory | 32 words for four state machines, twice | 1,024 words for four engines |
 | Data memory | None | The same 1,024 words |
 | Arithmetic | Counts down, inverts, tests if equal | Adds, subtracts, masks, compares |
-| A bus that hangs | Hangs the state machine | Ends a wait after a set time |
 | Checksums, line codes | By instruction, bit by bit | Two lanes do them in hardware |
 | Instructions per second | Up to 200 million each | 15 million each |
 | Help from beside it | Two processors and a DMA | None. The host is behind an SPI link |
@@ -97,19 +98,19 @@ Compiler and test came from one AI session. So a second session, which had seen 
 - **Most programs were written without the standard.** Only 6 of the 37 had it open. 30 were [compared later](standards.md).
 - **Slow protocols ran fast.** The extreme is the radio clock DCF77, at 60,000 times its speed. Each of the 23 also ran once [at the real rate](real-rate.md).
 - **The random protocols break my first rule.** Compiler and judges are mine. They show how far the chip bends, not that it meets a standard.
-- **A judge can be wrong.** When sigrok and a program disagreed, I opened the document of the part. Sometimes the program was wrong. For [seven decoders](decoder-faults.md) I can show that the judge was. I changed no result because of it, in either direction.
+- **A judge can be wrong.** When sigrok and a program disagreed, I opened the document of the part. Sometimes the program was wrong, and for [seven decoders](decoder-faults.md) the judge was. I have changed no result because of it, in either direction.
 
 ## 5. A Breakpoint on a Wire
 
 With no lab, I kept wanting one tool in particular. In a program you can set a **breakpoint**: stop here, look at the values, change one, go on. I wanted that for the wire itself. But a wire does not wait. If you stop one side of a conversation, the other side talks on or gives up.
 
-I2C has a way out. A slow device may hold the clock line low, and the controller has to wait until it lets go. This **clock stretching** is an ordinary part of the protocol. So Chameleon goes in between and passes every byte on. When a byte matches a breakpoint, it holds the clock low for the controller and gives the device no new one. Linux's own driver would wait for a whole second.
+I2C has a way out. A slow device may hold the clock line low, and the controller has to wait until it lets go. This is called **clock stretching**, and every chip may do it. So Chameleon goes in between and passes every byte on. When a byte matches a breakpoint, it holds the clock low for the controller and gives the device no new one. Linux's own driver would wait for a whole second.
 
 To set the breakpoint, the host writes four instructions into the program while it runs. The server on the host shows the bus to GDB as memory, so a standard GDB works without a plugin: `rwatch` stops on a read, `set var` changes the byte on the wire, and `continue` lets it go.
 
 ### Nothing of mine at either end
 
-This is the run I trust most. Linux asks a monitor for its name. Linux makes the edges with its own driver, and the monitor is part of QEMU, a machine emulator. Only the bridge between the two is mine. GDB stops the bus at each letter and changes it, and Linux reads `GDB was here`:
+This is the run I trust most. Linux asks a monitor for its name. Linux makes the edges with its own driver, and the monitor is part of QEMU, an emulator. Only the bridge between the two is mine. GDB stops the bus at each letter and changes it, and Linux reads `GDB was here`:
 
 ![Linux on the left, GDB on the right. The bus stops at each of twelve letters, GDB changes them and the checksum, and Linux reads GDB was here](images/monitor.gif)
 
@@ -130,14 +131,14 @@ To know the past, the chip does this at every byte written. Reading the stack ov
 
 **Why this needs the chip.** The host is too slow to catch a byte. The chip compares each one while the clock is low, holds both sides of the bus, and drives JTAG at the same time. Keeping the history and answering GDB is software on the host.
 
-**What you can use without it.** Holding a bus keeps the software inside the call that belongs to the byte. Any chip that can pull a wire low can do that, a spare microcontroller too, if the program waits for this wire and a debugger can halt its processor.
+**What you can use without it.** A spare microcontroller can hold a bus too, and any debugger then sees the call behind the byte.
 
-**Does it only work because I wrote the program?** I asked twice more, with somebody else's driver and with programs nobody chose:
+**Does it only work because I wrote the program?** I asked twice more, with bugs that others had made and with programs nobody chose:
 
-- **Somebody else's driver.** The I2C driver of [Zephyr](https://github.com/zephyrproject-rtos/zephyr), a small operating system, runs unchanged. The few kernel functions that it calls are mine. A write runs over the end of a memory page onto the alarm limit, without an error. GDB still finds the line. [The website](https://vigneshnagarajan.me/Chameleon-ASIC/) opens with this run.
+- **Bugs that others made.** I took 20 that [Zephyr](https://github.com/zephyrproject-rtos/zephyr) had already fixed, by a rule that was public before the first run. The drivers are unchanged, the kernel is a stand-in of mine. Two sent no wrong byte. In the other 18 the fix is the answer key, and it gives the 6 and the 14 above. Somebody has to know which byte is wrong. On [the website](https://vigneshnagarajan.me/Chameleon-ASIC/) you can guess the line in three of them.
 - **Programs nobody chose.** A script wrote 100 random C programs, and a compiler noted the true line of every bus call. GDB named the same line for **3,358 of 3,364 bytes**. In the other six, the optimizer had removed the function from the call stack ([method and every seed](../demos/wire-to-code/README.md#random-programs)).
 
-**What is new.** Holding a bus, changing bytes in flight and running a debugger backwards are all known ideas. [Commercial trace tools](https://repo.lauterbach.com/publications/advanced_debug_with_powerintegrator.pdf) can already line up pins and code by time, if the processor records its steps. Another entry in this competition stops an I2C read from GDB, with its chip as one end of the bus. Chameleon stops a conversation between two devices that it does not play, and needs only an ordinary debug port to follow the byte into the code. I have looked, among the public entries and on the web, and I have not found another tool that does this.
+**What is new.** Holding a bus, changing bytes in flight and running a debugger backwards are all known ideas. [Commercial trace tools](https://repo.lauterbach.com/publications/advanced_debug_with_powerintegrator.pdf) can already line up pins and code by time, if the processor records its steps. Another entry stops an I2C read from GDB, with its chip as one end of the bus. Chameleon stops a conversation between two devices that it does not play, and needs only an ordinary debug port to follow the byte into the code. I have looked, among the public entries and on the web, and I have not found another tool that does this.
 
 It needs a bus and a program that can wait. That rules out CAN, Ethernet, and an I2C block that works without the processor.
 
@@ -145,7 +146,7 @@ It needs a bus and a program that can wait. That rules out CAN, Ethernet, and an
 
 The design started as text: a specification of instructions and timing. One agent wrote the **RTL** from it, the description that becomes hardware. A second wrote a model in Python from the same text, and never read the RTL. The two are compared on every output and every clock. Each disagreement becomes a numbered ruling, 57 so far, and whichever side is wrong has to change.
 
-Random tests find most faults, but they can never show that none is left. For one rule at a time, a **formal proof** can. A solver looks at every possible input and state at once, and finds a case that breaks the rule or shows that there is none. In the strongest one here, the engine follows its instruction set for each of the four billion possible instruction words, from every state, with no limit on time ([proof](explainers/25-the-engine-proof.md)). It found two exceptions, both when an instruction is overwritten while an engine is stuck on it. Nothing here does that, so [both stay](isa.md#where-the-frozen-chip-differs).
+Random tests find most faults, but they can never show that none is left. For one rule at a time, a **formal proof** can. A solver looks at every possible input and state at once, and finds a case that breaks the rule or shows that there is none. In the strongest one here, the engine follows its instruction set for all four billion possible instruction words, from every state, with no limit on time ([proof](explainers/25-the-engine-proof.md)). It found two exceptions, both when an instruction is overwritten while an engine is stuck on it. Nothing here does that, so [both stay](isa.md#where-the-frozen-chip-differs).
 
 Do the checks themselves work? A script breaks the chip, one small change at a time, and sees which check notices (**mutation testing**).
 
@@ -156,19 +157,18 @@ Do the checks themselves work? A script breaks the chip, one small change at a t
 | Faults planted on purpose | Proofs catch 527 of 527 around the engines and 155 of 160 inside. The other 5 are harmless |
 | Tests through the chip's pins | 830 of 830, reaching every line of the RTL. Second readers wrote 386 |
 | The I2C breakpoint program | On clean wires, no byte is lost or changed unless the host asks, in any of 13 million states ([proof](explainers/21-proving-the-breakpoints.md)) |
-| The netlist, after layout | Proved equal to the RTL. 207 chip tests ran on it too, and all pass |
+| The netlist, after layout | Proved equal to the RTL. All 207 chip tests pass on it too |
 
 One chip can speak several protocols at the same time. In 2,000 random rounds of three, no rule of the buses, such as "SDA may only move while SCL is low", was ever broken. The same rules noticed all 18 faults that I had planted ([testbench](../testbench/README.md)):
 
 ![UART, SPI and I2C at the same time: 100 microseconds of eight recorded wires, with the bytes that each carries](images/buses.svg)
 
-No single check was enough. Each of these three caught something that the others had let through:
+No single check was enough. Each of these two caught something that the others had let through:
 
 - **The model** found a wrong checksum after two "send" commands in a row.
-- **A protocol** found a lost word in USB receive. RTL and model had agreed, because the fault sat outside the block they compare.
 - **A second reader** found that the chip sent its Ethernet address replies to the wrong field of the request. A real Linux kernel had accepted them, because on an ordinary host the two fields are equal. No test against that kernel would have shown it.
 
-Agents that had not opened the firmware wrote new tests for programs that had already passed. Data sheets, other judges and the recordings below found more. So far that makes **77 faults. 75 are fixed, and 2 are documented limits** ([all of them](firmware-verification.md)).
+Agents that had not opened the firmware wrote new tests for programs that had already passed. Data sheets, other judges and the recordings below found more. That makes **77 faults. 75 are fixed, and 2 are documented limits** ([all of them](firmware-verification.md)).
 
 But a test and a program written from the same standard fit each other, and real devices do not always follow it. So I played 416 recordings of them into the simulated chip, from phone chargers to a mouse, all from sigrok's public collection. [Five of them](https://vigneshnagarajan.me/Chameleon-ASIC/#devices) play in your browser. **Six programs failed that had passed every test.** One held the bus forever, because a USB thermometer ends its reads in a way that I2C does not allow. All six are fixed. In 373 of the 407 with a message, the chip hears everything that sigrok hears. Most of what it misses comes from one stage lighting adapter, which pauses for 55 µs where the DMX512 standard asks for 88 ([all results](recordings.md)).
 
