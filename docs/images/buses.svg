@@ -1,0 +1,33 @@
+<svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" viewBox="0 0 800 478" font-family="Arial, sans-serif" fill="#172d46">
+<title>One chip, three protocols at the same time</title><rect width="800" height="478" fill="white"/>
+<text x="24" y="34" text-anchor="start" fill="#172d46" font-size="22" font-weight="bold">One chip, three protocols at the same time</text>
+<text x="24" y="58" text-anchor="start" fill="#46596d" font-size="15" font-weight="normal">Recorded in testbench/   ·   RTL in simulation   ·   random bytes in both directions, 100 µs</text>
+<text x="24" y="97" text-anchor="start" fill="#255aa1" font-size="17" font-weight="bold">UART</text>
+<text x="118" y="96" text-anchor="end" fill="#172d46" font-size="13" font-weight="normal">TX</text>
+<path d="M128 98H147.1V80H177.1V98H207.1V80H387.1V98H417.1V80H780" stroke="#172d46" stroke-width="1.2" fill="none"/>
+<text x="327.0773333333333" y="114" text-anchor="middle" fill="#255aa1" font-size="13" font-weight="bold">BF</text>
+<text x="118" y="136" text-anchor="end" fill="#172d46" font-size="13" font-weight="normal">RX</text>
+<path d="M128 138H145.3V120H175.5V138H326.6V120H356.9V138H387.1V120H447.5V138H477.7V120H507.9V138H538.1V120H568.3V138H628.7V120H689.2V138H719.4V120H780" stroke="#172d46" stroke-width="1.2" fill="none"/>
+<text x="266.1153333333333" y="154" text-anchor="middle" fill="#255aa1" font-size="13" font-weight="bold">41</text>
+<text x="598.5266666666666" y="154" text-anchor="middle" fill="#255aa1" font-size="13" font-weight="bold">65</text>
+<text x="24" y="199" text-anchor="start" fill="#007666" font-size="17" font-weight="bold">SPI</text>
+<text x="118" y="198" text-anchor="end" fill="#172d46" font-size="13" font-weight="normal">CS</text>
+<path d="M128 200H780" stroke="#172d46" stroke-width="1.2" fill="none"/>
+<text x="118" y="228" text-anchor="end" fill="#172d46" font-size="13" font-weight="normal">SCK</text>
+<path d="M128 230H419.4V212H424.7V230H435.1V212H440.3V230H450.7V212H456.0V230H466.4V212H471.6V230H482.0V212H487.3V230H497.7V212H502.9V230H513.3V212H518.5V230H529.0V212H534.2V230H560.3V212H565.5V230H575.9V212H581.1V230H591.6V212H596.8V230H607.2V212H612.4V230H622.9V212H628.1V230H638.5V212H643.7V230H654.2V212H659.4V230H669.8V212H675.0V230H780" stroke="#172d46" stroke-width="1.2" fill="none"/>
+<text x="118" y="258" text-anchor="end" fill="#172d46" font-size="13" font-weight="normal">MOSI</text>
+<path d="M128 260H476.8V242H492.5V260H523.8V242H586.4V260H617.7V242H648.9V260H664.6V242H780" stroke="#172d46" stroke-width="1.2" fill="none"/>
+<text x="474.212" y="276" text-anchor="middle" fill="#007666" font-size="13" font-weight="bold">09</text>
+<text x="615.044" y="276" text-anchor="middle" fill="#007666" font-size="13" font-weight="bold">CD</text>
+<text x="118" y="298" text-anchor="end" fill="#172d46" font-size="13" font-weight="normal">MISO</text>
+<path d="M128 300H456.0V282H534.2V300H596.8V282H628.1V300H659.4V282H675.0V300H780" stroke="#172d46" stroke-width="1.2" fill="none"/>
+<text x="474.212" y="316" text-anchor="middle" fill="#007666" font-size="13" font-weight="bold">1F</text>
+<text x="615.044" y="316" text-anchor="middle" fill="#007666" font-size="13" font-weight="bold">19</text>
+<text x="24" y="361" text-anchor="start" fill="#a04b11" font-size="17" font-weight="bold">I²C</text>
+<text x="118" y="360" text-anchor="end" fill="#172d46" font-size="13" font-weight="normal">SCL</text>
+<path d="M128 362H233.1V344H271.3V362H309.6V344H347.8V362H386.1V344H424.3V362H462.6V344H500.8V362H539.1V344H577.3V362H615.6V344H653.8V362H692.1V344H730.3V362H768.6V344H780" stroke="#172d46" stroke-width="1.2" fill="none"/>
+<text x="118" y="390" text-anchor="end" fill="#172d46" font-size="13" font-weight="normal">SDA</text>
+<path d="M128 392H347.8V374H500.8V392H780" stroke="#172d46" stroke-width="1.2" fill="none"/>
+<text x="500.8353333333333" y="408" text-anchor="middle" fill="#a04b11" font-size="13" font-weight="bold">30</text>
+<text x="128" y="434" text-anchor="start" fill="#46596d" font-size="13" font-weight="normal">Four programs share one memory. Assertions check the rules of each bus on every clock.</text>
+</svg>

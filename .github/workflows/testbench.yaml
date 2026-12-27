@@ -1,0 +1,42 @@
+name: SystemVerilog testbench
+
+# UART, SPI and I2C at the same time with random traffic, assertions on every bus, and
+# planted faults that the assertions have to notice (testbench/README.md).
+on:
+  workflow_dispatch:
+  push:
+    branches: [main, random-protocols]
+    paths:
+      - 'testbench/**'
+      - 'src/chameleon.v'
+      - 'programs/uart_tx/**'
+      - 'programs/uart_rx/**'
+      - 'programs/spi_controller/**'
+      - 'programs/i2c_controller/**'
+      - '.github/workflows/testbench.yaml'
+
+permissions:
+  contents: read
+
+jobs:
+  testbench:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 40
+    env:
+      OSS_CAD: https://github.com/YosysHQ/oss-cad-suite-build/releases/download/2026-12-21/oss-cad-suite-linux-x64-20261221.tgz
+    steps:
+      - uses: actions/checkout@v7
+      - name: Verilator from the OSS CAD Suite
+        run: |
+          curl -fsSL --retry 5 "$OSS_CAD" | tar -xz -C "$HOME"
+          echo "PATH=$HOME/oss-cad-suite/bin:$PATH" >> "$GITHUB_ENV"
+      - run: verilator --version
+      - run: bash testbench/run.sh 200 | tee -a "$GITHUB_STEP_SUMMARY"
+        shell: bash
+      # Verilator 5.020, as Ubuntu 24.04 has it
+      - if: always()
+        continue-on-error: true
+        shell: bash
+        run: |
+          sudo apt-get update -q && sudo apt-get install -y -q --no-install-recommends verilator
+          PATH=/usr/bin:/bin BUILD=testbench/build-old bash testbench/run.sh 4

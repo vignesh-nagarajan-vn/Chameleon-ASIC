@@ -52,3 +52,4 @@ demos/serial-break/build/
 tools/chameleon/protogen/build/
 tools/out/
 demos/wrong-bytes/build/
+testbench/build*/
