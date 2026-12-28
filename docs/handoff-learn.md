@@ -14,6 +14,7 @@ Always next to it: it is a simulation, the learner is software on the host, and 
 - [The figure](learning/figure.svg)
 - [Every protocol with its learned data sheet](learning/results.json)
 - [How good the learned sheets are beyond the exam](learning/README.md#9-the-misses): 873 of 875 read 200 more frames each like the inventor
+- [Protocols that exist](learning/README.md#10-protocols-that-exist-after-the-run): 7 of 10 learned, with sigrok as the judge. From a public recording of a real remote control the chip learned to send key codes that nobody had pressed, and sigrok reads them. These add nothing to the 1,000
 - [The run that counts](https://github.com/vignesh-nagarajan-vn/Chameleon-ASIC/actions/runs/52216741353)
 - Branch `learn-first` (`1b8601d`): rules and learner as they were before the number. **It must stay as it is.** GitHub's log of the run says at 03:25:38 UTC that the round does not exist yet, and round 35208672 was due at 03:43:00 UTC on 2026-12-28
 - Code: `tools/chameleon/learn/`. Tests: `tools/tests/test_learn.py`, `tools/tests/test_learn_chip.py`

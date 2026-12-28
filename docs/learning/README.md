@@ -197,8 +197,50 @@ Line code: machine, 1 bit a symbol
 These tests add nothing to the 1,000. Their job broke in the run that counts, because two programs built the same simulator at once. The job was repaired and ran again later, with the same learner. The job for the 1,000 was not touched.
 
 <!-- real protocols: written by round.py -->
+
+From [run 52221248152](https://github.com/vignesh-nagarajan-vn/Chameleon-ASIC/actions/runs/52221248152), commit `557a0d3`:
+
+| Real protocol | Result | What sigrok or the exam has against it |
+|---|---|---|
+| `cec` | Wrong | accepts 6 frames, the inventor 8 |
+| `dali` | Learned | Nothing |
+| `dmx512` | Learned | Nothing |
+| `dsi` | Learned | Nothing |
+| `ir_nec` | Wrong | sigrok reads [104, 147, 37736, 136, 115, 29576, 252, 214, 55036, 2, 40, 10242, 210, 22, 58 ...; accepts 4 frames, the inventor 8 |
+| `ir_rc5` | Learned | Nothing |
+| `ir_sirc` | Learned | Nothing |
+| `lin` | Wrong | sigrok reads [41, True, 75, 15, 177, 40, 100, 123, 225, 225, 94, 123, 221, 83, 155, 9, 173 ... |
+| `qi` | Learned | Nothing |
+| `sbus_futaba` | Learned | Nothing |
+
+The remote control: 1,602 edges, 24 frames, 11 of them different. What sigrok reads in the recording, and the values that the chip reads with the learned sheet, once for each message:
+
+```text
+Field: 6 Toggle: 0 Address: 8046 Data: 800C                0 3
+Field: 6 Toggle: 0 Address: 8046 Data: 1                   1 E
+Field: 6 Toggle: 0 Address: 8046 Data: 8002                0 D
+Field: 6 Toggle: 0 Address: 8046 Data: 3                   1 C
+Field: 6 Toggle: 0 Address: 8046 Data: 8004                0 B
+Field: 6 Toggle: 0 Address: 8046 Data: 5                   1 A
+Field: 6 Toggle: 0 Address: 8046 Data: 8006                0 9
+Field: 6 Toggle: 0 Address: 8046 Data: 7                   1 8
+Field: 6 Toggle: 0 Address: 8046 Data: 8008                0 7
+Field: 6 Toggle: 0 Address: 8046 Data: 9                   1 6
+Field: 6 Toggle: 0 Address: 8046 Data: 8000                0 F
+```
+
+What the host told the chip to send, and what sigrok reads on the wire:
+
+```text
+0 4              Field: 6 Toggle: 0 Address: 8046 Data: 800B
+1 2              Field: 6 Toggle: 0 Address: 8046 Data: D
+1 5              Field: 6 Toggle: 0 Address: 8046 Data: A
+0 1              Field: 6 Toggle: 0 Address: 8046 Data: 800E
+```
+
 <!-- end of the real protocols -->
 
+- **The remote control:** the four new messages have the key codes B, D, A and E, which nobody pressed. sigrok shows the toggle bit as the highest bit of `Data`. The learned sheet has it as a value of its own, and counts the keys backwards.
 - **NEC:** the learner took the two inverse bytes for one check over the message. The host then sent addresses that are not followed by their inverse, and sigrok reads those as NEC messages with a 16-bit address.
 - **LIN:** the sum adds its own carry, which no part of a data sheet describes. The learned sheet has no check, so the chip sends checksums that do not fit, and sigrok does not read back what was sent.
 - **CEC:** the chip speaks it and sigrok reads every message. But two bits of each block were the same in all frames, and the learned sheet insists on them. The inventor also accepts frames where they are damaged.
