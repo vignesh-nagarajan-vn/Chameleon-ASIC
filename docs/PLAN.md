@@ -968,7 +968,7 @@ What Claude Code cannot do: test real silicon or physical boards, make the judgm
 
 ## 16. Status
 
-**Learning a protocol from the wire, 2026-12-28 (D-72).** No change to `hw/` or `src/`, and no hardware bug was found. The chip records the edges of an unknown line, software on the host writes a data sheet, and the chip speaks the protocol. 875 of 1,000 random protocols pass, by rules that were pushed before the number ([learning/README.md](learning/README.md)). It is in both versions of the write-up, right after the random protocols, and not in the opening.
+**Learning a protocol from the wire, 2026-12-28 (D-72).** No change to `hw/` or `src/`, and no hardware bug was found. The chip records the edges of an unknown line, software on the host writes a data sheet, and the chip speaks the protocol. 875 of 1,000 random protocols pass, by rules that were pushed before the number ([learning/README.md](learning/README.md)). It is in both versions of the write-up, right after the random protocols, and not in the opening. Since the afternoon it is also one of the eight numbers of the README and in the answers for the [form](submission-form.md).
 
 **A shorter write-up, 2026-12-27 (D-75).** No change to `hw/` or `src/`. The [write-up](writeup.md) is half as long, and the longer one is behind it as the [full version](writeup-full.md). Every number in the short one is also in the long one, compared by a script. No reader from outside the session has seen it yet.
 

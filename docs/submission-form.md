@@ -8,7 +8,7 @@ The gray blocks are the answers, as plain text, because the form shows no Markdo
 
 The project is still changing, so the version is left open. `{TAG}` stands for the tag to judge and `{RUN}` for the number of its `gds` run. Both get their values at the very end:
 
-1. **Refresh the numbers and the text.** From [evidence.md](evidence.md): 37 of 37, 927 of 1,000, 16 of 19, 55 of 56, 133.1 million, 830, 30 and 24 formal, 527 of 527, 416 recordings, 207 of 207, 57, 77, 508 of 508. From the [real bugs](../demos/real-bugs/README.md#the-result): 6 and 14 of 18. From section 5 of the [write-up](writeup.md) and section 7 of its [full version](writeup-full.md): slack, maximum clock and open warnings. Check that the answers still describe the project.
+1. **Refresh the numbers and the text.** From [evidence.md](evidence.md): 37 of 37, 927 of 1,000, 875 of 1,000, 16 of 19, 55 of 56, 133.1 million, 830, 30 and 24 formal, 527 of 527, 416 recordings, 207 of 207, 57, 77, 508 of 508. From the [real bugs](../demos/real-bugs/README.md#the-result): 6 and 14 of 18. From section 5 of the [write-up](writeup.md) and section 7 of its [full version](writeup-full.md): slack, maximum clock and open warnings. Check that the answers still describe the project.
 2. **Tag the final commit.** The form asks for one commit, and for the GitHub Actions run of that same version. A tag whose name starts with `harden-` starts the `gds` workflow on exactly that commit. Any such name works.
 3. **Wait for the run**, about 4 hours. The jobs `gds`, `precheck` and `gl_test` must be green.
 4. **Make a filled copy** and paste from it. Do not commit it: a new commit would come after the tag.
@@ -112,8 +112,8 @@ All results are simulation.
 The form adds: For each, point us to a test or result at the submitted commit. Tell us what you tested, under what conditions and what's still untested.
 
 ```text
-1. After the freeze I opened a sealed list of 37 protocols. All pass at RTL and gate level; sigrok judges: https://github.com/vignesh-nagarajan-vn/Chameleon-ASIC/blob/{TAG}/docs/prereg.md Then a random number invented 1,000 more: a compiler makes 927 run, refuses 73. https://github.com/vignesh-nagarajan-vn/Chameleon-ASIC/blob/{TAG}/docs/random-protocols/README.md
-2. GDB goes from a wrong byte on a bus to the code behind it. In 18 known Zephyr bugs, the repaired function was among the calls 14 times, and sent the byte 6 times: https://github.com/vignesh-nagarajan-vn/Chameleon-ASIC/blob/{TAG}/demos/real-bugs/README.md
+1. A sealed list, opened after the freeze: 37 of 37 pass at RTL and gate level; sigrok judges: https://github.com/vignesh-nagarajan-vn/Chameleon-ASIC/blob/{TAG}/docs/prereg.md Random protocols: 927 of 1,000 run: https://github.com/vignesh-nagarajan-vn/Chameleon-ASIC/blob/{TAG}/docs/random-protocols/README.md Learned from the wire by host software: 875 of 1,000: https://github.com/vignesh-nagarajan-vn/Chameleon-ASIC/blob/{TAG}/docs/learning/README.md
+2. GDB goes from a wrong byte on a bus to the code behind it. In 18 known Zephyr bugs, the repaired function was among the calls 14 times and sent the byte 6 times: https://github.com/vignesh-nagarajan-vn/Chameleon-ASIC/blob/{TAG}/demos/real-bugs/README.md
 3. GDB edits an I2C bus between Linux and QEMU's monitor. https://github.com/vignesh-nagarajan-vn/Chameleon-ASIC/blob/{TAG}/demos/breakpoints/README.md#nothing-of-ours-on-the-bus
 
 Conditions: simulation, ideal wires; devices in 2 are models. Untested: silicon, FPGA.

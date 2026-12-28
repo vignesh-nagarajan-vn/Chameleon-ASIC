@@ -41,13 +41,14 @@ A logic analyzer shows the 21 on the wire, but not the code behind it. A debugge
 
 **[Find the line in your browser](https://vigneshnagarajan.me/Chameleon-ASIC/)** · **[Pause a bus](https://vigneshnagarajan.me/Chameleon-ASIC/#stop)** · **[Invent a protocol](https://vigneshnagarajan.me/Chameleon-ASIC/#invent)** · **[Write a protocol for the chip](https://vigneshnagarajan.me/Chameleon-ASIC/#try)** · **[Check the claims](docs/evidence.md)**
 
-## In Seven Numbers
+## In Eight Numbers
 
 | | |
 |---|---|
 | **37&nbsp;of&nbsp;37** | protocols from a sealed list pass. I opened the list after the hardware was frozen ([results](docs/prereg.md)) |
 | **0** | lines of hardware changed since that freeze: `git diff rtl-freeze-2 -- hw src` prints nothing |
 | **927&nbsp;of&nbsp;1,000** | one-wire protocols invented by a public random number run, sender and receiver. A compiler wrote the programs and refused the other 73 as too fast ([results](docs/random-protocols/README.md), [invent one](https://vigneshnagarajan.me/Chameleon-ASIC/#invent)). A [second judge](judge/README.md) agrees: for each protocol a Hardcaml circuit that speaks nothing else. A second number gave 938 of 1,000. The chip can also [translate](docs/translator/README.md) one such protocol into another |
+| **875&nbsp;of&nbsp;1,000** | other random protocols learned from the wire alone. The chip records the edges, and software on the computer writes a data sheet. The inventor's receiver then accepts the chip's new messages. The software gave up on 64 and was wrong on 7, and 54 were too fast ([results](docs/learning/README.md)) |
 | **233** | instruction words make the debugger above, and a server on the computer answers GDB. I had the idea one day after the hardware was frozen, and it needed no change to it ([how it works](demos/wire-to-code/README.md)) |
 | **3,358&nbsp;of&nbsp;3,364** | bytes on the bus, in 100 random C programs, traced to the right line of code ([method](demos/wire-to-code/README.md#random-programs)) |
 | **4&nbsp;billion** | possible instruction words are proved to do what the specification says, from every state and for any length of time. There are two exceptions, both when somebody overwrites an instruction while an engine is stuck on it. No program and no host here does that ([proof](docs/explainers/25-the-engine-proof.md)) |
