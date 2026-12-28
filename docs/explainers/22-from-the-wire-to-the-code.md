@@ -52,6 +52,14 @@ covers public pages only.
 `i2c_break` 230. They run next to each other on the frozen hardware, which has
 four engines.
 
-Files: [demos/wire-to-code](../../demos/wire-to-code/README.md) (`debugger.py`,
+## Without the chip
+
+Let a spare microcontroller hold the clock line as soon as it sees the byte, and halt
+your processor with any debugger. If the program waits for that line, then it is still
+inside the call that sent the byte, or asked for it. Nobody has tried this here.
+
+## Files
+
+[demos/wire-to-code](../../demos/wire-to-code/README.md) (`debugger.py`,
 `judge.py`). Try it with `bash demos/wire-to-code/run.sh play`. The same on code
 that is not ours: [explainer 23](23-code-we-did-not-write.md).

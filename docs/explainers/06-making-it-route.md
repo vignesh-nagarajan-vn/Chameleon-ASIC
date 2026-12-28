@@ -18,6 +18,13 @@ Two things, found by asking which cells drive the long wires in the failed layou
 - **Reset uses the flops' own reset pin.** Before, that pin was tied off with one extra cell per flop, and the reset was rebuilt in logic.
 - **The instruction is fetched one clock earlier and held in a register.** Reading the SRAM takes 4.6 ns of a 16.7 ns clock. With the register, that time no longer adds to the execute path. Before this, the slow corner missed 60 MHz.
 
+## Getting to 60 MHz
+
+Two steps, one after the other:
+
+1. **Fetch ahead.** The register for the fetched instruction, the last point above. Without it, the slow corner missed 60 MHz.
+2. **Keep time in reserve.** After routing, the slow corner was still 2.3 ns short, because the finished wires came out slower than the estimate. Now the tool repairs timing with a margin of 6 ns before it draws the wires. That gave +1.44 ns after routing. The layout to submit has +0.890 ns.
+
 ## Results
 
 | | Before | After |

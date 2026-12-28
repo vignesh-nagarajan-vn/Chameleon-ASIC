@@ -271,7 +271,7 @@ On the board: the program memory is SRAM, so the host must load the programs aga
 Thank you, Ben and Anish, for organizing this and for answering my questions by email. I learned a lot.
 ```
 
-Add the link to the video when it is published, here and in the badge at the top of the [write-up](writeup.md).
+Add the link to the video when it is published, here and in the YouTube button at the top of the [write-up](writeup.md).
 
 ### Do you agree to the Tiny Tapeout terms?
 
