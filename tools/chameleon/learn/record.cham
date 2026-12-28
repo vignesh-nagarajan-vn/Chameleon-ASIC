@@ -1,0 +1,27 @@
+; Record: the time of every edge of one wire, into the shared memory.
+; Word 0 of the buffer is the level when the program starts, word 1 the time,
+; then one word for each edge, in clocks (CYCLES).
+; Input 0 is the wire. X counts the edges, and the host reads it at the debug
+; port while the program runs.
+; An edge is stamped at the first tick at or after it, if edges are at least
+; 3 ticks (12 clocks) apart. The host stops the engine before X reaches the
+; end of the memory.
+.program record
+    st pins, [level]
+    st cycles, [began]
+    jmp !pin 0, low
+    jmp high
+.wrap_target
+low:
+    wait 1 pin 0
+    st cycles, [x++ + stamps]
+high:
+    wait 0 pin 0
+    st cycles, [x++ + stamps]
+.wrap
+level:
+    .word 0
+began:
+    .word 0
+stamps:
+    .word 0
