@@ -54,12 +54,12 @@ One sealed program was never compared with a document: `caliper`. No maker's doc
 
 The breakpoint demo with the USB keyboard (`demos/usb-break`) can fail on a busy machine, because the simulation falls behind Linux. Run it alone.
 
-- Update the counts in `README.md`, `docs/writeup.md` (summary, section on the sealed list, protocol table, section on limits), `CLAUDE.md` and `AGENTS.md` (the two mirror each other), `demos/video/SCRIPT.md` (marked **(n)**) and PLAN section 16.
+- Update the counts in `README.md`, `docs/writeup.md` and `docs/writeup-full.md` (summary, section on the sealed list, protocol table, section on limits), `CLAUDE.md` and `AGENTS.md` (the two mirror each other), `demos/video/SCRIPT.md` (marked **(n)**) and PLAN section 16.
 - A changed program of the sealed list: `PYTHONPATH=tools python3 playground/record.py ID`. The website replays that recording and is not built with an old one.
 - A changed receiver: `python3 test/recordings/run.py PROGRAM` plays the recordings of real devices again ([recordings.md](recordings.md)). If a count changed for a good reason, `--save` and then `python3 test/recordings/page.py`. Five programs also have a recording on the website: `PYTHONPATH=tools python3 playground/devices.py`.
 - `python3 scripts/evidence.py --fetch`, then `--check`.
 - `python3 scripts/figures/history.py` for the timeline and the picture of the sealed list. Run it after `blind_score.py`.
-- The write-up that is judged is `docs/writeup.md`, at the submitted commit. The post on the owner's site is only a copy. Rebuild it after a change. It is made from `docs/writeup.md` by `scripts/build_blog.py` in the owner's site repository, which has its own rules.
+- The write-up that is judged is `docs/writeup.md`, at the submitted commit. `docs/writeup-full.md` is the longer version behind it (D-75): a number that changes in one has to change in the other. The post on the owner's site is only a copy. Rebuild it after a change. It is made from `docs/writeup.md` by `scripts/build_blog.py` in the owner's site repository, which has its own rules.
 
 ### 4. The owner's part
 

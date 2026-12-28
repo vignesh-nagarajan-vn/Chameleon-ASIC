@@ -8,7 +8,7 @@ Short answers, each with the page behind it. Several of these came from readers 
 
 **What if the memory is full?** The four engines share 1,024 words. Half of all programs have 33 words or fewer, and the largest, a USB keyboard, has 397. The host can load a new program while up to three engines run. If all four run, a write is dropped and a status bit says so ([host interface](host-interface.md)).
 
-**How fast is each protocol?** The write-up has a [table](writeup.md#2-a-chip-that-knows-no-protocol) of the common ones. [rates.md](rates.md) says what stops each one, also with 10 ns of delay in every pad.
+**How fast is each protocol?** The write-up has a [table](writeup.md#1-a-chip-that-knows-no-protocol) of the common ones. [rates.md](rates.md) says what stops each one, also with 10 ns of delay in every pad.
 
 **How long does a pin take to react?** An input is seen three clocks after it changes at the pad, 50 ns, because it passes two flip-flops against metastability and one register. An output changes two clocks after its instruction. An engine looks every fourth clock ([architecture](architecture.md)).
 

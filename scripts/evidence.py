@@ -349,6 +349,17 @@ def rows(ci):
         '[random-protocols/README.md](random-protocols/README.md), written by `round.py` from CI',
         'One wire, one direction, no answer inside a frame. The space of protocols, the compiler '
         'and the judge are ours; sigrok reads ten real protocols from the same compiler'))
+    good, of, gave_up, wrong, no = find('docs/learning/README.md',
+        r"\*\*([\d,]+) of ([\d,]+) learned\. The learner gave up on (\d+)\. (\d+) are wrong\. "
+        r"The compiler refuses (\d+) even with the inventor's data sheet\.\*\*").groups()
+    neutral.append((
+        'The chip speaks protocols that it was never told about',
+        f'{good} of {of} random protocols: up to 24 frames recorded, a data sheet written by software on the host, '
+        "4 new messages accepted by the inventor's receiver, 8 fresh frames judged the same. "
+        f'The learner gave up on {gave_up}, {wrong} are wrong, {no} are refused as too fast',
+        '[learning/README.md](learning/README.md), written by `round.py` from CI',
+        'The learner is not on the chip, and it knows the family of protocols. One wire, one direction. '
+        'In 70 of them no check covers the damage'))
     good, bad, no = find('docs/translator/README.md', r'\*\*(\d+) of 500 pairs pass\. (\d+) fail\. (\d+) are refused\.\*\*').groups()
     neutral.append((
         'The chip translates between two protocols that a public random number invented',

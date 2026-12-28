@@ -15,7 +15,7 @@ AI builds, the owner decides. Codex writes all RTL, tools, tests and docs. The o
 
 **The story, in the order of every page (D-59):** a wrong byte crosses a wire, and Chameleon finds the line of code that wrote it (`demos/wire-to-code`). The hardware was frozen, and then it learned 37 protocols the owner did not pick. Then the proofs, each with its own page:
 
-- **Flexibility:** 37 of 37 sealed protocols ([prereg](docs/prereg.md)), 75 more of sigrok's catalogue in two groups that are never added together ([draw](docs/draw/README.md)), 1,000 protocols made up by a public random number ([random protocols](docs/random-protocols/README.md), D-56), and a translator between two of them (D-57).
+- **Flexibility:** 37 of 37 sealed protocols ([prereg](docs/prereg.md)), 75 more of sigrok's catalogue in two groups that are never added together ([draw](docs/draw/README.md)), 1,000 protocols made up by a public random number ([random protocols](docs/random-protocols/README.md), D-56), and a translator between two of them (D-57). The chip also learned 875 of 1,000 random protocols from the wire, with the learner on the host ([learning](docs/learning/README.md), D-72). Say both together.
 - **Bugs that others made** (D-69, D-71): 20 driver bugs that Zephyr had already fixed, by a rule pushed first (`demos/real-bugs`). 18 send a wrong byte; the innermost line of the driver is in the repaired code in 6, some line of the call stack in 14. Always give both numbers.
 - **A second judge** (D-63): Hardcaml circuits built from the data sheets alone, by a session that had read neither the compiler nor the first judge (`judge/`).
 - **Real devices** (D-62): 416 public recordings played into the pins ([recordings](docs/recordings.md)). Five of them run on the website. The website and the README also have a film of 52 seconds without sound (D-70, `scripts/video/minute.cjs`).
@@ -54,7 +54,7 @@ board/         A virtual demo board: real MicroPython on an emulated RP2040, wir
 fpga/          Build for a ULX3S board (ECP5). Never run on one
 formal/        SymbiYosys .sby files, one folder per proof; timing/ proves a receiver's timing in Python
 scripts/       setup, generation, checks, harden, area, lockstep, formal (table below)
-docs/          PLAN.md, isa.md, architecture.md, host-interface.md, writeup.md, protocols.md, verification.md, limitations.md, evidence.md (generated), ai-log.md, area/, explainers/
+docs/          PLAN.md, isa.md, architecture.md, host-interface.md, writeup.md (judged) and writeup-full.md, protocols.md, verification.md, limitations.md, evidence.md (generated), ai-log.md, area/, explainers/
 info.yaml      Tiny Tapeout metadata: 8x4, 60 MHz, top module, pinout
 ```
 
@@ -123,6 +123,7 @@ Scripts:
 | `playground/devices.py` | The five recordings on the website. Run it when one of their programs changes |
 | `scripts/draw_score.py` | The same for the public draw: reads the runs of the workflow `draw` and writes section 6 of `docs/draw/README.md` |
 | `docs/random-protocols/round.py` | The 1,000 random protocols: waits for the beacon, collects the runs of the workflow `random protocols`, writes section 7 of the page. `--check` fails if it is stale. One protocol: `cd tools && python3 -m chameleon.protogen.bench KEY FIRST LAST` |
+| `docs/learning/round.py` | The same for the 1,000 protocols learned from the wire: writes the results of `docs/learning/README.md`. `--check` fails if it is stale. The branch `learn-first` proves the order and must not move |
 | `scripts/gl.sh` | Gate-level simulation of the last hardened netlist |
 | `scripts/precheck.sh` | Tiny Tapeout precheck on the last local harden (KLayout venv, magic through udocker) |
 | `scripts/mutate.py` | Mutation testing: one operator change at a time in the engine block, killed or not by lockstep; report in `docs/mutation.md` |

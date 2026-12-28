@@ -1,6 +1,6 @@
 # Handover: Learning a Protocol From the Wire
 
-For the session that owns the README, the write-up and the plan. Nothing in those files was changed. The rows below are ready to paste, and D-72 is provisional until the owner decides.
+**Taken over on 2026-12-28:** both versions of the write-up, the plan, the log, the limits and the evidence page have it, and the owner decided D-72. What follows is the handover as it was written.
 
 ## The Sentence
 

@@ -59,15 +59,15 @@ A logic analyzer shows the 21 on the wire, but not the code behind it. A debugge
 
 | To read about | Open |
 |---|---|
-| **The whole project** | **[The write-up](docs/writeup.md)**. Its first page is a summary |
+| **The whole project** | **[The write-up](docs/writeup.md)**, ten minutes. The [full version](docs/writeup-full.md) is twice as long |
 | Rates, lanes, memory, power, warnings | [Questions a hardware engineer asks](docs/questions.md) |
 | Each claim and the run behind it | [Claims and evidence](docs/evidence.md) |
 | Architecture and instruction set | [Architecture](docs/architecture.md), [instruction set](docs/isa.md), [host interface](docs/host-interface.md), [datasheet](docs/info.md) |
 | Toolchain and example programs | [Adding a protocol](docs/adding-a-protocol.md), [assembler and tools](tools/chameleon), [programs](programs) |
 | Verification | [How the chip is checked](docs/verification.md), [formal proofs](formal/proofs.md), [SystemVerilog testbench](testbench/README.md) |
 | Timing at the pins | [Fastest rates](docs/rates.md), [proved limits](formal/timing/README.md), [cost of a slow pin](docs/pin-delay.md) |
-| Layout | [Section 7 of the write-up](docs/writeup.md#7-the-layout), [every open warning](docs/layout-margin.md) |
-| Use of AI | [Section 8 of the write-up](docs/writeup.md#8-who-decided-and-who-built), [log of every session](docs/ai-log.md) |
+| Layout | [Section 5 of the write-up](docs/writeup.md#5-the-layout), [every open warning](docs/layout-margin.md) |
+| Use of AI | [Section 6 of the write-up](docs/writeup.md#6-who-decided-and-who-built), [log of every session](docs/ai-log.md) |
 | Decisions and limits | [Plan and decision log](docs/PLAN.md), [limitations](docs/limitations.md) |
 | One subsystem at a time, in plain words | [Explainers](docs/explainers) |
 | The day a chip arrives | [Self-test for the demo board](bringup/README.md), [a breakpoint on a virtual board](https://vigneshnagarajan.me/Chameleon-ASIC/board/#stopbus) |
