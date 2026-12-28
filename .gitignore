@@ -59,3 +59,4 @@ judge/_build
 judge/build/
 board/build/
 fpga/build/
+fpga/acorn/build/
