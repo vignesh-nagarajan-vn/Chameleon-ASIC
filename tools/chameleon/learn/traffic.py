@@ -33,7 +33,7 @@ def traffic(sheet, seed, values=bench.values):
     return frames, talk(sheet, frames, rng)
 
 
-def recorded(edges, frames=2, most=1000):
+def recorded(edges, most=900):
     """What record.cham would keep of the edges, without the chip: the first tick at or
     after each edge."""
     takes, level = [], edges[0][1]
@@ -59,9 +59,8 @@ def news(sheet, heard, rng):
     heard."""
     p = sheets.payload(sheet)
     text = lambda pay: ''.join(wire.wire_order(v, p['bits'], p['order']) for v in pay)
-    idle = str(sheet['idle'])
-    payloads = [wire.receive(sheet, idle * 20 + f + idle * 400)[1] for f in heard]
-    old, sizes = {text(p) for p in payloads}, sorted({len(p) for p in payloads})
+    payloads = [r[1] for r in (reading(sheet, f) for f in heard) if r]
+    old, sizes = {text(p) for p in payloads}, sorted({len(p) for p in payloads} or {p['max']})
     out = []
     for _ in range(SAID):
         best = None

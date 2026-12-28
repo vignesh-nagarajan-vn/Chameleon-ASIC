@@ -1,0 +1,152 @@
+name: learning
+
+# docs/learning: protocols from a public random number, heard by the frozen chip
+# without their data sheets, learned by the host, and spoken by the chip. Started by the
+# push that fixes the rules and the learner: the first job shows that the number does not
+# exist yet, waits for it and hands it on.
+on:
+  workflow_dispatch:
+    inputs:
+      key:
+        description: 'another key, for a rehearsal. Empty: the public number'
+        default: ''
+  push:
+    branches: [main, learn, learn-first]
+    paths:
+      - tools/chameleon/learn/**
+      - docs/learning/**
+      - .github/workflows/learning.yaml
+
+permissions:
+  contents: read
+
+defaults:
+  run:
+    shell: bash
+
+jobs:
+  # Every push: the learner's own tests, with the chip, and the page
+  test:
+    if: ${{ github.ref_name != 'learn-first' }}
+    runs-on: ubuntu-24.04
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          fetch-depth: 0
+      - run: git diff --exit-code rtl-freeze-2 -- hw src && echo 'hw/ and src/ are the frozen ones'
+      - run: python3 docs/learning/round.py --check
+      - run: |
+          sudo apt-get update -q && sudo apt-get install -y -q --no-install-recommends verilator g++ make
+          pip install -q --break-system-packages pytest
+      - run: python3 -m pytest -q tools/tests/test_learn.py tools/tests/test_learn_chip.py
+
+  # Only the branch learn-first, or a start by hand: the run that counts. A commit
+  # that begins with "Rehearse" runs all of it with a key of its own
+  number:
+    if: >-
+      github.ref_name == 'learn-first' || github.event_name == 'workflow_dispatch' ||
+      github.ref_name == 'learn' && startsWith(github.event.head_commit.message, 'Rehearse')
+    name: Wait for the number
+    runs-on: ubuntu-24.04
+    timeout-minutes: 90
+    outputs:
+      key: ${{ steps.wait.outputs.key }}
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          fetch-depth: 0
+      - run: |
+          git log -1 --format='commit %H, committed %cI'
+          git diff --exit-code rtl-freeze-2 -- hw src && echo 'hw/ and src/ are the frozen ones'
+          sha256sum docs/learning/*.* tools/chameleon/learn/*.* tools/chameleon/protogen/*.*
+      - id: wait
+        env:
+          KEY: ${{ inputs.key || github.ref_name == 'learn' && 'rehearsal-learn-1' || '' }}
+        run: |
+          if [ -z "$KEY" ]; then
+            python3 -u docs/learning/round.py --wait
+            KEY=$(python3 -c 'import json; print(json.load(open("docs/learning/beacon.json"))["randomness"])')
+          else
+            echo '{}' > docs/learning/beacon.json
+          fi
+          echo "key=$KEY" >> "$GITHUB_OUTPUT"
+      - uses: actions/upload-artifact@v7
+        with:
+          name: beacon
+          path: docs/learning/beacon.json
+
+  protocols:
+    needs: number
+    name: Protocols from ${{ matrix.first }}
+    runs-on: ubuntu-24.04
+    timeout-minutes: 90
+    strategy:
+      fail-fast: false
+      matrix:
+        first: [1, 51, 101, 151, 201, 251, 301, 351, 401, 451, 501, 551, 601, 651, 701, 751, 801, 851, 901, 951]
+    steps:
+      - uses: actions/checkout@v7
+      - run: sudo apt-get update -q && sudo apt-get install -y -q --no-install-recommends verilator g++ make
+      - name: 50 protocols, then the controls on the first 10
+        working-directory: tools
+        env:
+          KEY: ${{ needs.number.outputs.key }}
+          FIRST: ${{ matrix.first }}
+        run: |
+          mkdir out
+          python3 -m chameleon.learn.bench "$KEY" "$FIRST" $((FIRST + 49)) --out "out/part-$FIRST.json"
+          python3 -m chameleon.learn.bench "$KEY" "$FIRST" $((FIRST + 9)) --control "out/part-$FIRST.json" --out "out/control-$FIRST.json"
+      - uses: actions/upload-artifact@v7
+        if: always()
+        with:
+          name: part-${{ matrix.first }}
+          path: tools/out/
+
+  known:
+    needs: number
+    name: Ten real protocols, read by sigrok
+    runs-on: ubuntu-24.04
+    timeout-minutes: 60
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-python@v7
+        with:
+          python-version: '3.11'
+      - run: |
+          sudo apt-get update -q && sudo apt-get install -y -q --no-install-recommends verilator g++ make
+          pip install -q -r test/requirements.txt
+      - working-directory: tools
+        run: |
+          mkdir out
+          python3 -m chameleon.learn.known --out out/known.json | tee -a "$GITHUB_STEP_SUMMARY"
+      - uses: actions/upload-artifact@v7
+        with:
+          name: part-known
+          path: tools/out/
+
+  results:
+    needs: [number, protocols, known]
+    if: ${{ !cancelled() && needs.number.result == 'success' }}
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/download-artifact@v7
+        with:
+          name: beacon
+          path: docs/learning
+      - uses: actions/download-artifact@v7
+        with:
+          pattern: part-*
+          path: parts
+      - env:
+          KEY: ${{ inputs.key || github.ref_name == 'learn' && 'rehearsal-learn-1' || '' }}
+        run: |
+          python3 docs/learning/round.py --collect parts
+          python3 docs/learning/round.py
+          sed -n '/results: written by/,/end of the results/p' docs/learning/README.md | tee -a "$GITHUB_STEP_SUMMARY"
+          python3 docs/learning/round.py --pack
+      - uses: actions/upload-artifact@v7
+        with:
+          name: results
+          path: docs/learning/

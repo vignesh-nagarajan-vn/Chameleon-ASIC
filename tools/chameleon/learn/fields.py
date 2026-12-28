@@ -40,12 +40,12 @@ class Layout:
 
 
 class Answer:
-    """What solve() finds: fields and whitening as in sheet.py. bits_checked: how much
-    evidence the check gives."""
+    """Fields and whitening as in sheet.py. check: its type. evidence: how many bits
+    of the recording speak for it. behind: how many bits follow the payload."""
 
-    def __init__(self, fields, whiten=None, check=None, evidence=0, wrap=None, skip=0):
+    def __init__(self, fields, whiten=None, check=None, evidence=0, behind=0):
         self.fields, self.whiten, self.check, self.evidence = fields, whiten, check, evidence
-        self.wrap, self.skip = wrap, skip
+        self.behind, self.wrap, self.skip = behind, None, 0
 
 
 def number(bits, order):
@@ -286,7 +286,7 @@ def assemble(layout, k, start, unit, order, tail, check=None, covers=None, white
         for i in range(0, tail, 16 - 16 % k):
             part = layout.bits[0][layout.total[0] - tail:][i:i + 16 - 16 % k]
             fields.append(dict(type='const', bits=len(part), order='msb', value=int(part, 2)))
-    return Answer(fields, whiten, check and check['type'], evidence)
+    return Answer(fields, whiten, check and check['type'], evidence, size + tail)
 
 
 def units_for(layout, first, end, k):
@@ -435,8 +435,8 @@ def sums(layout, k, whitened=False):
     for size in sorted(sizes, reverse=True):
         for tail in tails:
             ends = [t - tail - size for t in layout.total]
-            if min(ends) < 4:
-                continue
+            if min(ends) < 4 or len({b[e:e + size] for b, e in zip(frames, ends)}) == 1:
+                continue                            # what is always the same checks nothing
             for start, unit in payload_places(layout, k, ends):
                 if min(ends) - start < unit:
                     continue
@@ -614,7 +614,7 @@ def wrapped_layouts(bits, total, size, wrap, over, most):
             stop = [e - (check + over if check else 0) for e in end]
             for start, unit in wrapped_payload(bits, stop, size, over, most, good, wrap):
                 many = [(s - start) // (unit + over) for s in stop]
-                for before in itertools.islice(front(bits, start, wrap, over, most, size.window), 6):
+                for before in itertools.islice(front(bits, start, wrap, over, most, size.window), 16):
                     first = before[0][0] if before else start
                     clean, units, place = [], [], 0
                     for a, w in before:
@@ -673,16 +673,20 @@ def wrapped_payload(bits, stop, size, over, most, good, wrap):
 
 def front(bits, start, wrap, over, most, window):
     """The units before the payload, from the last one back to the first bit that
-    changes. Yields every way with at most three."""
-    todo = [(start, [])]
+    changes. Yields the ways with at most three units that differ in more than how they
+    cut the constants. The fewest units come first."""
+    todo, told = [(start, [])], []
     while todo:
-        place, units = todo.pop()
+        place, units = todo.pop(0)
         if all(constant(bits, p) for p in range(place)):
-            yield units
+            key = tuple(u for u in units if not all(constant(bits, p) for p in range(u[0], u[0] + u[1] + over)))
+            if told.count(key) < 3:
+                told.append(key)
+                yield units
             continue
         if len(units) == 3:
             continue
-        for width in range(min(12, most), 0, -1):       # the narrowest is taken first
+        for width in range(1, min(12, most) + 1):
             a = place - width - over
             if a < 0 or not all(fits(b, a, width, wrap) for b in bits):
                 continue
