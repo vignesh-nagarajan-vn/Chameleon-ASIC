@@ -49,7 +49,7 @@ case "${1:-}" in
     PYTHONHOME="$X/usr" PYTHONPATH="$X/usr/lib/python3/dist-packages:$X/lib/python3.8/site-packages:$X/opt/prjxray" \
       old python3.8 "$X/opt/prjxray/utils/fasm2frames.py" \
       --part $PART --db-root "$DB" "build/$name.fasm" > "build/$name.frames"
-    old xc7frames2bit --part_file "$DB/$PART/part.yaml" --part_name $PART --compressed \
+    old xc7frames2bit --part_file "$DB/$PART/part.yaml" --part_name $PART \
       --frm_file "build/$name.frames" --output_file "build/$name.bit"
     rm "build/$name.json" "build/$name.frames"
     sha256sum "build/$name.bit" ;;
