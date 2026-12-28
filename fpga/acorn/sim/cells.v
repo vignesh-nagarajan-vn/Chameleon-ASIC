@@ -7,10 +7,10 @@ endmodule
 module BUFG (input wire I, output wire O);
   assign O = I;
 endmodule
-module BUFGCE (input wire I, CE, output wire O);
+module BUFGCTRL (input wire I0, I1, CE0, CE1, S0, S1, IGNORE0, IGNORE1, output wire O);
   reg en;
-  always @* if (!I) en = CE;
-  assign O = I && en;
+  always @* if (!I0) en = CE0 && S0;
+  assign O = I0 && en;
 endmodule
 module IOBUF (inout wire IO, input wire I, T, output wire O);
   assign IO = T ? 1'bz : I;

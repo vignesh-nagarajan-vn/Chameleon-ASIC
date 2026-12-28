@@ -7,9 +7,12 @@
  *   tie N                 1: uio[2] and uio[6] are one wire, uio[3] and uio[7] another
  *   w ADDR WORD...        the chip's SPI port: write words (hex)
  *   r ADDR COUNT          read words
+ *   g N                   read register N of top.v
  *   pins                  uio_oe, uio, uo, the four wires
  *   ticks                 the free clock, and the time of this computer in ns
  *   play FILE             every recording of a file; one line each, then "end"
+ *
+ *   load FILE.bit         configure the FPGA (its memory cells, not the flash memory), in seconds
  *
  * With -DSIM the same program drives the Verilator model of top.v. */
 #include <fcntl.h>
@@ -172,6 +175,33 @@ static void play(const char *path) {
   printf("end\n");
 }
 
+#ifndef SIM
+/* Configuration through JTAG: 7 Series FPGAs Configuration User Guide (UG470), table 6-5 */
+static void load(const char *path) {
+  FILE *f = fopen(path, "rb");
+  static uint8_t buf[1 << 24];
+  size_t n = f ? fread(buf, 1, sizeof buf, f) : 0, k = 0;
+  double t0 = now();
+  if (f) fclose(f);
+  while (k + 4 < n && memcmp(buf + k, "\xff\xff\xff\xff", 4)) k++; /* behind the header of the file */
+  if (k + 4 >= n) { printf("no bitstream"); return; }
+  walk("111110");
+  ir(0x0b); /* JPROGRAM: clear */
+  walk("0");
+  idle(100000);
+  ir(0x05); /* CFG_IN */
+  walk("100");
+  for (; k < n; k++)
+    for (int b = 7; b >= 0; b--) bit(k == n - 1 && b == 0, buf[k] >> b & 1, 0);
+  walk("10");
+  ir(0x0c); /* JSTART */
+  for (int j = 0; j < 4000; j++) bit(0, 0, 0);
+  walk("111110");
+  ir(2);
+  printf("loaded in %.1f s, %08x", now() - t0, get(0x10));
+}
+#endif
+
 int main(int argc, char **argv) {
   static char line[1 << 16];
   open_pins();
@@ -204,13 +234,16 @@ int main(int argc, char **argv) {
         printf("%08x ", get(0x12));
         if (!fixed(n)) n++;
       }
-    } else if (!strcmp(c, "pins")) printf("%08x", get(0x1a));
+    } else if (!strcmp(c, "g")) printf("%08x", get(n));
+    else if (!strcmp(c, "pins")) printf("%08x", get(0x1a));
     else if (!strcmp(c, "ticks")) {
       uint32_t t = again(0x1b);
       printf("%u %.0f", t, now() * 1e9);
     } else if (!strcmp(c, "idle")) idle(n);
 #ifdef SIM
     else if (!strcmp(c, "wires")) { a = strtok(NULL, " \n"); sim_wires(n, strtoul(a, NULL, 16)); }
+#else
+    else if (!strcmp(c, "load")) load(a);
 #endif
     else if (!strcmp(c, "play")) play(a);
     else printf("? %s", c);

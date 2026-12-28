@@ -34,7 +34,10 @@ module chameleon_acorn #(
       .RST(1'b0), .PWRDWN(1'b0), .LOCKED(locked),
       .DADDR(7'd0), .DCLK(1'b0), .DEN(1'b0), .DI(16'd0), .DWE(1'b0));
   BUFG buf_clk (.I(pll_out), .O(clk));
-  BUFGCE buf_cclk (.I(pll_out), .CE(run), .O(cclk));
+  // This is a BUFGCE, written out. nextpnr-xilinx 0.8.2 ties IGNORE0 of a BUFGCE to 1, and on the
+  // board the gate then never closed.
+  BUFGCTRL buf_cclk (
+      .I0(pll_out), .CE0(run), .S0(1'b1), .IGNORE0(1'b0), .CE1(1'b0), .S1(1'b0), .IGNORE1(1'b1), .I1(), .O(cclk));
 
   // JTAG. A scan of USER1 is one command of 40 bits, {address, data}, and brings back
   // {address of the last command, what is there}. After the command BULK the next N scans
