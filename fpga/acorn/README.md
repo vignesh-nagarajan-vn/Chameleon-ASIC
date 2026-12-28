@@ -1,0 +1,86 @@
+# The chip on real FPGA boards
+
+The frozen chip (`src/chameleon.v`, tag `rtl-freeze-2`) on SQRL Acorn CLE-215+ cards. They are
+M.2 cards with a Xilinx Artix-7 200T, each in its own Raspberry Pi 5, and
+[fpgas.online](https://fpgas.online/) lends them to anybody over the internet. Four wires go
+from the header of the Pi to pins of the FPGA. The tools are free: Yosys, nextpnr-xilinx and
+Project X-Ray, in the workflow `fpga acorn`.
+
+`hw/` and `src/` do not change for this. [top.v](top.v) puts the chip into the FPGA with a clock
+and two ways to use it:
+
+- **Live.** The four wires go to any four pins of the chip. The host port of the chip is driven
+  through JTAG, so the wires stay free for the protocol. The Pi is the other end, with the
+  drivers of its own Linux kernel.
+- **Replay.** A recording of all 24 pins of a simulation is played into the chip. On every clock
+  all 24 output bits (8 outputs, 8 bidirectional pins and their 8 directions) are compared.
+
+## What counts, written before the first board was touched
+
+This part was pushed before the chip was loaded into any board. Results go below it, also the
+bad ones.
+
+**1. Self-test.** `bringup/selftest/selftest.py`, the self-test for the fabricated chip, runs
+unchanged. A board passes if every line says PASS.
+
+**2. Linux drivers** ([pi/drivers.py](pi/drivers.py)). A stock kernel driver of the Pi talks over
+the wires to a program of `programs/`. The values are random, from the seed 20270118.
+
+| Test | Driver | Passes if |
+| --- | --- | --- |
+| serial | `pl011` | Random bytes go out on one wire and come back on the other, all of them, at 9600, 115200, 230400 and 460800 baud |
+| eeprom | `at24` | Linux reads the 256 bytes in the chip, writes 256 others, and reads those |
+| clock | `rtc-ds1307` | Linux sets the time, and 3 seconds later reads a time that is at most 1.1 s off |
+| thermometer | `lm75` | Linux reads the exact temperature, and the limit it sets arrives |
+| expander | `pca953x` | Linux reads eight inputs and sets four outputs |
+| onewire | `w1_therm` | Linux finds the ROM code by its search. At least 4 of 5 readings have a good CRC, and each of those is right |
+| humidity | `dht11` | At least 5 of 10 readings arrive, and each of those is right. Linux times this bus in software and misses some |
+| infrared | `gpio-ir-recv` | Linux decodes four keys each of NEC, RC-5, RC-6 and Sony |
+| flash | `spi-nor` | Linux finds the flash memory by its ID and reads the 256 bytes in the chip |
+
+**3. GDB on a live bus** ([pi/debug.py](pi/debug.py)).
+
+- `i2c`: GDB stops the bus while `at24` reads, and changes a byte. Linux gets the new byte, the
+  memory keeps the old one, and the next read is right.
+- `history`: GDB stops at a wrong byte and goes back to the write that put it there.
+- `serial`: a shell gets a command over a serial line. GDB turns `rm -rf` into `ls -rl` on the wire.
+
+**4. Replay.** The recordings come from the workflow `fpga pins`. Each one was first judged by its
+own bench in simulation, and only those that passed there are played.
+
+| Group | What |
+| --- | --- |
+| Sealed | The 37 test modules of the sealed protocols |
+| Draw | The test modules of the public draw |
+| Base | The other test modules of the chip |
+| Random | The 927 random protocols that passed in simulation |
+| Recordings | The 416 recordings of real devices |
+
+A recording passes on a board if every clock of it was compared and none differs. A protocol or
+module passes if all its recordings pass. A difference stays in the table, with the first clock
+where it happened, also if a second run is good.
+
+**Control.** Before and after the replay each board gets 20 recordings with one output bit
+changed at a random place. The board has to report each of them, at that clock. If it misses
+one, the replay of that board does not count.
+
+**5. Boards.** Every board that is free gets the self-test, the drivers, and the sealed group. The
+rest of the replay is divided between them. The clock is 60 MHz, the clock of the chip. If a board
+fails at 60 MHz, that is a result too, and a lower clock is a separate row.
+
+**What this cannot show.** An FPGA is not the fabricated chip. A replay shows that the hardware
+does what the simulation did, clock for clock. It is not a meeting with 416 real devices.
+The devices of parts 2 and 3 are played by the chip, and the computer at the other end is one
+Raspberry Pi.
+
+## Results
+
+None yet.
+
+## Run it
+
+```bash
+fpga/acorn/build.sh sim          # the same host program on a Verilator model of all this
+CHAMHOST=~/.cache/chameleon/acorn/sim python3 fpga/acorn/pi/selftest.py
+fpga/acorn/build.sh              # lists the steps of the real build
+```

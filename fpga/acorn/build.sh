@@ -43,7 +43,7 @@ case "${1:-}" in
   bit)
     seed=$2 mhz=$3 name=chameleon-$3-$2
     yosys -q -p "read_json build/top.json; setparam -set CLKOUT0_DIVIDE $((1200 / mhz)) t:PLLE2_ADV; write_json build/$name.json"
-    old nextpnr-xilinx --chipdb "$TOOLS/$PART.bin" --xdc acorn.xdc --json "build/$name.json" --freq 60 --seed "$seed" \
+    old nextpnr-xilinx --chipdb "$TOOLS/$PART.bin" --xdc acorn.xdc --json "build/$name.json" --freq 75 --seed "$seed" \
       --timing-allow-fail --fasm "build/$name.fasm" > "build/$name.log" 2>&1 || { tail -30 "build/$name.log"; exit 1; }
     grep "Max frequency" "build/$name.log" | tail -3 | tee "build/$name.txt"
     PYTHONHOME="$X/usr" PYTHONPATH="$X/usr/lib/python3/dist-packages:$X/lib/python3.8/site-packages:$X/opt/prjxray" \
@@ -59,11 +59,12 @@ case "${1:-}" in
   sim)
     out=${ACORN_SIM:-$HOME/.cache/chameleon/acorn}  # make cannot work in a folder with a space
     mkdir -p "$out"
-    cp sim/sim.cpp "$out/"
+    cp sim/sim.cpp sim/cells.v top.v ../sram_ecp5.v ../../src/chameleon.v "$out/"
     gcc -O2 -DSIM -c host.c -o "$out/host.o"
+    cd "$out"
     verilator --cc --exe --build -j 4 -O3 --x-initial 0 --x-assign 0 -Wno-fatal -Wno-lint -Wno-style -Wno-TIMESCALEMOD \
-      -Wno-MULTIDRIVEN --top-module board -Mdir "$out" -CFLAGS "-O2" -o sim ${DEPTH:+-DDEPTH=$DEPTH} \
-      sim/cells.v top.v ../sram_ecp5.v ../../src/chameleon.v "$out/sim.cpp" "$out/host.o" > "$out/log" 2>&1 || { tail -20 "$out/log"; exit 1; }
+      -Wno-MULTIDRIVEN --top-module board -Mdir . -CFLAGS "-O2" -o sim ${DEPTH:+-DDEPTH=$DEPTH} \
+      cells.v top.v sram_ecp5.v chameleon.v sim.cpp host.o > log 2>&1 || { tail -20 log; exit 1; }
     echo "$out/sim" ;;
   *) sed -n '2,10s/^# \?//p' "$0"; exit 2 ;;
 esac
