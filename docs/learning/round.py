@@ -3,7 +3,8 @@
     python3 docs/learning/round.py --wait            # for CI: show that the round does not
                                                      # exist yet, wait, save beacon.json
     python3 docs/learning/round.py --collect DIR     # results.json from the parts of a run
-    python3 docs/learning/round.py --pack            # print both files as text for the log
+    python3 docs/learning/round.py --real DIR        # real.json: known protocols, remote control
+    python3 docs/learning/round.py --pack            # print these files as text for the log
     python3 docs/learning/round.py --unpack FILE     # and read them back from a log
     python3 docs/learning/round.py                   # write the results into README.md
     python3 docs/learning/round.py --check           # fail if anything saved is stale
@@ -32,8 +33,10 @@ COUNT = 1000
 REPO = 'https://github.com/vignesh-nagarajan-vn/Chameleon-ASIC'
 SAVED = os.path.join(HERE, 'beacon.json')
 RESULTS = os.path.join(HERE, 'results.json')
+REAL = os.path.join(HERE, 'real.json')
 PAGE = os.path.join(HERE, 'README.md')
 START, END = '<!-- results: written by round.py -->', '<!-- end of the results -->'
+REAL_START, REAL_END = '<!-- real protocols: written by round.py -->', '<!-- end of the real protocols -->'
 STEPS = 'learned', 'gave up', 'wrong', 'refused'
 
 
@@ -72,13 +75,23 @@ def collect(folder):
     about = dict(key=key(), run=os.environ.get('GITHUB_RUN_ID', ''), commit=os.environ.get('GITHUB_SHA', ''))
     with open(RESULTS, 'w', newline='\n') as f:
         f.write('{"about": %s,\n' % json.dumps(about))
-        for name in 'known', 'remote', 'control':
-            f.write('"%s": [\n%s\n],\n' % (name, ',\n'.join(json.dumps(r) for r in kinds[name])))
+        f.write('"control": [\n%s\n],\n' % ',\n'.join(json.dumps(r) for r in kinds['control']))
         f.write('"rows": [\n%s\n]}\n' % ',\n'.join(json.dumps(r) for r in rows))
 
 
+def real(folder):
+    """The protocols that exist, in a file of their own: they add nothing to the count."""
+    out = dict(run=os.environ.get('GITHUB_RUN_ID', ''), commit=os.environ.get('GITHUB_SHA', ''))
+    for name in 'known', 'remote':
+        with open(os.path.join(folder, name + '.json')) as f:
+            out[name] = json.load(f)
+    with open(REAL, 'w', newline='\n') as f:
+        json.dump(out, f, indent=1)
+        f.write('\n')
+
+
 def pack():
-    for path in SAVED, RESULTS:
+    for path in filter(os.path.exists, (SAVED, RESULTS, REAL)):
         with open(path, 'rb') as f:
             text = base64.b64encode(lzma.compress(f.read())).decode()
         for n in range(0, len(text), 2000):
@@ -89,7 +102,7 @@ def unpack(log):
     parts = collections.defaultdict(dict)
     with open(log, encoding='utf-8') as f:
         for name, n, text in re.findall(r'PACK (\S+) (\d+) (\S+)', f.read()):
-            if name in ('beacon.json', 'results.json'):
+            if name in ('beacon.json', 'results.json', 'real.json'):
                 parts[name][int(n)] = text
     for name, p in parts.items():
         with open(os.path.join(HERE, name), 'wb') as f:
@@ -115,7 +128,7 @@ def table(name, groups, rows):
 def section():
     from chameleon.learn import bench
     s = saved()
-    about, rows, control, known = s['about'], s['rows'], s['control'], s['known']
+    about, rows, control = s['about'], s['rows'], s['control']
     c = collections.Counter(r['result'] for r in rows)
     learned = [r for r in rows if r['result'] == 'learned']
     out = ['**%d of %s learned. The learner gave up on %d. %d are wrong. The compiler refuses %d even with the '
@@ -153,12 +166,19 @@ def section():
             why[r['result'], what.replace('speaks: ', '').replace('listens: ', '')].append(r['index'])
     for (result, what), who in sorted(why.items(), key=lambda w: (w[0][0], -len(w[1]))):
         out.append('| %d | %s: %s. Protocols %s |' % (len(who), result[0].upper() + result[1:], what, ', '.join(map(str, who))))
-    if known:
-        out += ['', '| Real protocol | Result | What sigrok or the exam says |', '|---|---|---|']
-        for r in sorted(known, key=lambda r: r['name']):
-            out.append('| %s | %s | %s |' % (r['name'], r['result'], '; '.join(
-                '%s: %s' % (k, r[k][:120]) for k in ('why', 'speaks', 'listens') if k in r) or 'nothing against it'))
-    for r in s.get('remote', []):
+    return '\n'.join(out)
+
+
+def others():
+    """The table of the protocols that exist, and the remote control."""
+    with open(REAL) as f:
+        s = json.load(f)
+    out = ['From [run %s](%s/actions/runs/%s), commit `%s`:' % (s['run'], REPO, s['run'], s['commit'][:7]), '',
+           '| Real protocol | Result | What sigrok or the exam has against it |', '|---|---|---|']
+    for r in sorted(s['known'], key=lambda r: r['name']):
+        out.append('| `%s` | %s | %s |' % (r['name'], r['result'].capitalize(), '; '.join(
+            r[k] if len(r[k]) < 90 else r[k][:90] + ' ...' for k in ('why', 'speaks', 'listens') if k in r) or 'Nothing'))
+    for r in s['remote']:
         pairs = list(dict.fromkeys(zip(r['recorded'], (' '.join('%X' % w for w in m) for m in r['received']))))
         out += ['', 'The remote control: %s edges, %d frames, %d of them different. What sigrok reads in the recording, and the '
                 'values that the chip reads with the learned sheet, once for each message:' % (
@@ -171,10 +191,12 @@ def section():
 def page():
     with open(PAGE, encoding='utf-8') as f:
         text = f.read()
-    if not os.path.exists(RESULTS):         # before the run
-        return text, text
-    before, rest = text.split(START)
-    return text, before + START + '\n\n' + section() + '\n\n' + END + rest.split(END)[1]
+    new = text
+    for start, end, what in (START, END, section), (REAL_START, REAL_END, others):
+        if start in new and os.path.exists(RESULTS if what is section else REAL):
+            before, rest = new.split(start)
+            new = before + start + '\n\n' + what() + '\n\n' + end + rest.split(end)[1]
+    return text, new
 
 
 def main(args):
@@ -182,6 +204,8 @@ def main(args):
         wait()
     elif args[:1] == ['--collect']:
         collect(args[1])
+    elif args[:1] == ['--real']:
+        real(args[1])
     elif args == ['--pack']:
         pack()
     elif args[:1] == ['--unpack']:
