@@ -46,6 +46,23 @@ async function load(browser) {
   pass(`the first load fetches ${files.length} files and nothing of the editor or the recordings`);
 }
 
+// The menu next to the name, or below it, and never into it or out of the page.
+async function header(browser) {
+  const context = await browser.newContext(DESK), p = await context.newPage();
+  await p.goto(URL);
+  for (const width of [390, 600, 760, 761, 800, 900, 930, 931, 960, 1000, 1024, 1060, 1100, 1101, 1150, 1280, 1440]) {
+    await p.setViewportSize({width, height: 800});
+    const [side, space, below] = await p.evaluate(() => {
+      const [name, menu] = ['.brand', '.links'].map(s => document.querySelector(s).getBoundingClientRect());
+      return [document.documentElement.scrollWidth - innerWidth, menu.left - name.right, menu.top >= name.bottom];
+    });
+    assert.ok(side <= 0, `${width}: the page scrolls sideways`);
+    assert.ok(below || space >= 20, `${width}: the menu is ${space} pixels from the name`);
+  }
+  await context.close();
+  pass('the menu keeps its distance from the name at 17 widths');
+}
+
 async function everyStart(browser, name, options) {
   const p = await page(browser, options, '#try');
   await p.done();
@@ -445,7 +462,7 @@ async function translated(browser, name, options) {
 (async () => {
   const browser = await engine.launch(), only = process.argv[3];
   const all = {
-    load: () => load(browser), opening: () => opening(browser, 'desktop', DESK),
+    load: () => load(browser), header: () => header(browser), opening: () => opening(browser, 'desktop', DESK),
     openingPhone: () => opening(browser, 'phone, reduced motion', {...PHONE, reducedMotion: 'reduce'}),
     bugs: () => bugs(browser, 'desktop', DESK), bugsPhone: () => bugs(browser, 'phone, reduced motion', {...PHONE, reducedMotion: 'reduce'}),
     desk: () => everyStart(browser, 'desktop', DESK), phone: () => everyStart(browser, 'phone', PHONE),

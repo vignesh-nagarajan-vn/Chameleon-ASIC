@@ -362,7 +362,7 @@ node playground/test_page.cjs http://127.0.0.1:8783/
 BROWSER=firefox node playground/test_page.cjs http://127.0.0.1:8783/      # or webkit
 ```
 
-It covers the first load, all starting programs and edits at desktop and phone
+It covers the first load, the menu at 17 widths, all starting programs and edits at desktop and phone
 width, mistakes, the longest run, **Stop**, links, a pass by keyboard only with
 reduced motion, all 37 recorded protocols, and the older sections of the page. It
 passed in Chromium, Firefox 162 and WebKit (Safari's engine) on 2026-12-27, and so did
