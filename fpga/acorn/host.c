@@ -4,6 +4,7 @@
  *
  *   id                    what is there: magic, status
  *   ctrl N, map N, level N   registers of top.v
+ *   tie N                 1: uio[2] and uio[6] are one wire, uio[3] and uio[7] another
  *   w ADDR WORD...        the chip's SPI port: write words (hex)
  *   r ADDR COUNT          read words
  *   pins                  uio_oe, uio, uo, the four wires
@@ -122,6 +123,7 @@ static int play_one(const char *name, const uint8_t *p, uint32_t n, uint32_t siz
   cmd(2, 1);
   cmd(4, 0x80);
   cmd(3, 0xfffff);
+  cmd(10, 0);
   cmd(2, 0);
   for (int a = 0; a < 1024; a++) { cmd(5, a); cmd(6, 0); spi_wait(); }
   cmd(2, 1);
@@ -185,6 +187,7 @@ int main(int argc, char **argv) {
     else if (!strcmp(c, "map")) cmd(3, n);
     else if (!strcmp(c, "level")) cmd(4, n);
     else if (!strcmp(c, "limit")) cmd(1, n);
+    else if (!strcmp(c, "tie")) cmd(10, n);
     else if (!strcmp(c, "w")) {
       while ((a = strtok(NULL, " \n"))) {
         cmd(5, n);
