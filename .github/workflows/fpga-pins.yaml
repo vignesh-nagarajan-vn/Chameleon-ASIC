@@ -1,0 +1,59 @@
+name: fpga pins
+
+# Records all pins of the chip in simulation, for the replay on real FPGA boards (fpga/acorn/).
+# Every run is judged by its own bench first. The artifacts are what the boards get.
+on:
+  workflow_dispatch:
+  push:
+    branches: [acorn]
+    paths:
+      - fpga/acorn/record.py
+      - fpga/acorn/trace.h
+      - fpga/acorn/sim/pins.v
+      - .github/workflows/fpga-pins.yaml
+
+permissions:
+  contents: read
+
+concurrency:
+  group: fpga-pins-${{ github.ref }}
+  cancel-in-progress: true
+
+env:
+  OSS_CAD: https://github.com/YosysHQ/oss-cad-suite-build/releases/download/2026-12-21/oss-cad-suite-linux-x64-20261221.tgz
+
+jobs:
+  record:
+    runs-on: ubuntu-26.04
+    timeout-minutes: 180
+    strategy:
+      fail-fast: false
+      matrix:
+        what: [random-1, random-251, random-501, random-751, recordings-0, recordings-1, recordings-2, recordings-3,
+               tests-0, tests-1, tests-2, tests-3]
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-python@v7
+        with:
+          python-version: '3.12'
+      - run: pip install -r test/requirements.txt
+      - run: sudo apt-get update -q && sudo apt-get install -yq iverilog zstd
+      - run: |
+          curl -fsSL --retry 5 "$OSS_CAD" | tar -xz -C "$HOME"
+          echo "PATH=$PATH:$HOME/oss-cad-suite/bin" >> "$GITHUB_ENV"
+      - shell: bash
+        run: |
+          what=${{ matrix.what }}; n=${what#*-}; mkdir packs
+          case $what in
+            random-*) python3 fpga/acorn/record.py random $n $((n + 249)) packs/$what ;;
+            recordings-*) SHARD=$n/4 python3 fpga/acorn/record.py recordings packs/$what ;;
+            tests-*) python3 fpga/acorn/record.py tests packs/$what \
+              $(python3 scripts/chip_modules.py | tr ',' '\n' | awk "NR % 4 == $n") ;;
+          esac | tee packs/$what.log
+          tail -1 packs/$what.log >> "$GITHUB_STEP_SUMMARY"
+          zstd -q --rm -10 -T0 packs/$what
+          ls -l packs
+      - uses: actions/upload-artifact@v7
+        with:
+          name: pins-${{ matrix.what }}
+          path: packs/
