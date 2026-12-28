@@ -5,7 +5,7 @@
 
 **A wrong byte crosses a wire. Chameleon finds the line of code that wrote it.** It is a protocol emulator, a chip whose pins speak whatever protocol a small program describes. Its hardware was frozen, and then it learned 37 protocols I did not pick. **Everything here is simulation.**
 
-Picture a thermostat. It should sound an alarm at 80 degrees, and it keeps that limit in a small memory chip. One day it asks for the limit, and the memory answers 21. The memory is not broken: it returns what it was told. So somewhere, a line of code wrote a 21 over the 80. Which?
+Picture a thermostat. It should sound an alarm at 80 degrees, and it keeps that limit in a memory chip. One day it asks for the limit, and the memory answers 21. The memory is fine: it returns what it was told. So somewhere, a line of code wrote a 21 over the 80. Which?
 
 A logic analyzer shows the 21, but not the code. A debugger shows the code, but not the wire. Chameleon sits on both. It holds the wires with the 21 on them, and halts the processor through its debug port. Then GDB, the standard debugger, goes back to the write that caused it. The program logs temperatures just in front of the limit. The log has room for two, and this was the third:
 
@@ -15,11 +15,11 @@ This bug is my own. What I built is a chip that can be taught a protocol. The de
 
 ## 1. A Chip That Knows No Protocol
 
-A **protocol** is the grammar of the talk between chips: who speaks when, and how long a bit lasts. Usually each one is fixed hardware. A **protocol emulator** loads a program instead. The hard part is time. A processor interrupted for a microsecond misses a whole bit of slow USB.
+A **protocol** is the grammar of the talk between chips: who speaks when, and how long a bit lasts. Usually each is fixed hardware. A **protocol emulator** loads a program instead. The hard part is time. A processor interrupted for a microsecond misses a bit of slow USB.
 
 ![Chameleon block diagram: host SPI interface, shared program SRAM, four engines on one pipeline, two lanes for bit-level work, and a crossbar to 19 pins](images/chameleon-block.svg)
 
-**Four engines make the decisions.** An engine is a small processor in which each instruction takes a known time. This is a UART sending a byte:
+**Four engines make the decisions.** An engine is a small processor where each instruction takes a known time. Here a UART sends a byte:
 
 ```
     pull block      side 1     ; the line rests high until a byte arrives
@@ -32,7 +32,7 @@ bitloop:
 
 **One memory feeds all four.** The engines take turns on a single pipeline, so 1,024 words of memory hold every program, table and packet.
 
-**Two lanes do the work on every bit**, such as checksums, extra bits after a run of equal ones, and line codes. A lane does all this from register settings alone, and no protocol is in there by name. So a slow engine can still speak a fast protocol ([measured](rates.md), and [read from the code](../tools/chameleon/speed/README.md)):
+**Two lanes do the work on every bit**, such as checksums, extra bits after a run of equal ones, and line codes. A lane does this from register settings alone, and no protocol is in there by name. So a slow engine can still speak a fast protocol ([measured](rates.md), [read from the code](../tools/chameleon/speed/README.md)):
 
 | Protocol | Fastest rate that passes in simulation | Words of program | Lanes |
 |---|---|---|---|
@@ -57,7 +57,7 @@ If I choose the protocols, I will choose the ones that work. **So I used a seale
 
 **All 37 pass, with new programs and no change to the chip.** Each one needs a test on the design and one on the finished layout, a sigrok decode of the chip's pins, and a check that must fail. A script applies [the rules](prereg.md), not a person.
 
-**Then a public random number invented 1,000 more**, each with its own line code, framing, checksum and speed. A compiler, public before the number was, turns each one into a sender and a receiver. **927 run without an error**, and the other 73 are refused as too fast ([results](random-protocols/README.md)). A second AI session, which had not seen the compiler, built [a circuit for each protocol](../judge/README.md) from its data sheet alone. All 927 pass against those too.
+**Then a public random number invented 1,000 more**, each with its own line code, framing, checksum and speed. A compiler, public before the number was, turns each one into a sender and a receiver. **927 run without an error**, and the other 73 are refused as too fast ([results](random-protocols/README.md)). A second AI session, which had not seen the compiler, built [a circuit for each protocol](../judge/README.md) from its data sheet alone. All 927 pass there too.
 
 **Then the chip got no data sheet at all.** Another public number invented 1,000 protocols. The chip recorded up to 24 frames of each, and a learner, software on the host, wrote a data sheet from the times of the edges. **For 875 of the 1,000, the chip then sent new messages that the inventor's receiver accepted.** It also refused the same damaged frames as the inventor ([results](learning/README.md)):
 
@@ -84,7 +84,7 @@ Other buses can wait too. On a [serial line](../demos/serial-break/README.md), o
 
 **Simulated wires are too kind.** The I2C demo first ran with the chip's glitch filter switched off, and nobody noticed. On a real bus the clock rises slowly, and a little noise on the way up looks like several clocks. I only saw that when I made the simulated wires worse on purpose. Now the demo runs with the filter, and a separate test runs on [bad wires](bad-wires.md), with noise, slow edges and short spikes.
 
-A byte does not carry the name of its sender. To find it, one program holds the bus, and another drives the JTAG port of the processor behind it:
+A byte does not carry the name of its sender. So one program holds the bus, and another drives the JTAG port of the processor behind it:
 
 1. The byte arrives, and the chip holds the clock line low.
 2. The processor waits for the clock. So it cannot leave the call that moves this byte.
@@ -95,7 +95,7 @@ The chip does this at every byte written, so the host has the call stack of each
 
 **Does it work on code that I did not write?**
 
-- **Bugs that others made.** A rule published before the first run chose 20 that the [Zephyr](https://github.com/zephyrproject-rtos/zephyr) operating system had already repaired. The kernel is a stand-in of mine. The chip stopped at all 18 that send a wrong byte. In 14, the repaired function was among the calls behind it. In 6, it was the one that sent it ([each one](../demos/real-bugs/README.md)). You must know which byte is wrong, and on nine bugs an AI with only the source did [as well](../demos/real-bugs/blind.md).
+- **Bugs that others made.** A rule published before the first run chose 20 that the [Zephyr](https://github.com/zephyrproject-rtos/zephyr) operating system had repaired. The kernel is my stand-in. The chip stopped at all 18 that send a wrong byte. In 14, the repaired function was among the calls behind it. In 6, it was the one that sent it ([each one](../demos/real-bugs/README.md)). You must know which byte is wrong, and on nine bugs an AI with only the source did [as well](../demos/real-bugs/blind.md).
 - **Programs nobody chose.** In 100 random C programs, GDB named the line the compiler noted for **3,358 of 3,364 bytes** ([method](../demos/wire-to-code/README.md#random-programs)).
 
 **What is new.** Each part is a known idea. Another entry stops an I2C read from GDB, with its chip as one end of the bus. [Trace tools](https://repo.lauterbach.com/publications/advanced_debug_with_powerintegrator.pdf) line up pins and code, if the processor records its steps. Chameleon stops a conversation between two other devices, and needs only an ordinary debug port to follow the byte into the code. I have found no other tool that does this. It needs a bus that can wait, so not CAN or Ethernet.
@@ -131,7 +131,7 @@ All six are fixed. Of the 407 recordings with a message that sigrok can read, th
 
 ![The routed layout: the program SRAM at the lower left, logic above it and across the rest of the 8x4 tiles, and vertical power stripes extended over the SRAM](images/floorplan.svg)
 
-An early layout was short of 13,764 wire tracks. I spread the cells out, and it got worse, because every wire got longer. Most long wires came from buffers that the tool added for speed, before any cell had a place. I changed one setting, to save area instead of time, and all wires fit.
+An early layout was short of 13,764 wire tracks. I spread the cells out, and it got worse, because every wire got longer. Most long wires came from buffers the tool added for speed, before any cell had a place. I changed one setting, to save area and not time, and all wires fit.
 
 I had thought of a chip as cells to count. Here the wires decided ([the whole story](explainers/06-making-it-route.md)).
 
@@ -157,4 +157,4 @@ I designed Chameleon and directed its construction. AI coding agents, mostly Cla
 - **In a minute, with only Python:** `python3 scripts/quickstart.py`
 - **The debugger, on Linux:** `bash demos/wire-to-code/run.sh play`
 
-Thank you to Ben Devlin and Anish Singhani, who organized this competition and answered my questions, and to the whole FPGA hardware team at Jane Street. I could not buy a lab, so Linux and GDB have only ever met this chip in simulation. I would like it to meet a real wire.
+Thank you to Ben Devlin and Anish Singhani, who organized this competition and answered my questions, and to the whole FPGA hardware team at Jane Street. I could not buy a lab, so Linux and GDB have only met this chip in simulation. I want it to meet a real wire.
