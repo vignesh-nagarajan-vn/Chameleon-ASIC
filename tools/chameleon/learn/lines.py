@@ -1,6 +1,8 @@
 """Chips to bits: the line codes that the learner knows, and how it finds out which one
 it hears."""
 import itertools
+
+from . import checks
 IDLE = 48                           # chips of idle that may belong to the last symbols
 
 
@@ -71,7 +73,7 @@ def read_all(frames, idle, cut, table, state):
 
 def cuts(common, most):
     """The places where the fields may begin, the last one first."""
-    return range(common, max(7, common - most), -1)
+    return range(common, max(7 if common > 7 else 0, common - most), -1)
 
 
 def rotated(table, state):
@@ -164,7 +166,7 @@ def stuffed(frames, idle, common):
     saw the most stuffed bits first."""
     found = []
     for code in (NRZ, NRZI):
-        for cut in cuts(common, 24):
+        for cut in cuts(common, 24) if common > 7 else ():
             level = int(frames[0][cut - 1])
             raw = read_all(frames, idle, cut, code['table'], level if code.get('level') else 0)
             before = frames[0][cut - 2:cut]
@@ -240,6 +242,56 @@ def namings(line):
     elif k == 2:
         for order in itertools.permutations(range(4)):
             yield renamed(line, [order])
+    elif k == 3:
+        for order in triples(line):
+            yield renamed(line, [order])
+
+
+def triples(line):
+    """The names of eight symbols that make some CRC divide the difference of any two frames of one
+    length. Changing the same bits in all names does not change a difference, so
+    7! names are tried, not 8!. Without a CRC nothing tells the names apart."""
+    words = [[int(b[i:i + 3], 2) for i in range(0, n, 3)] for b, n in zip(line.bits, line.least)]
+    groups = {}
+    for w in words:
+        groups.setdefault(len(w), []).append(w)
+    pairs = sorted(((g[0], w) for g in groups.values() for w in g[1:] if w != g[0]), key=lambda p: len(p[0]))
+    if len(pairs) < 5:
+        return
+    size = min(map(len, words))
+    tail = next((n for n in range(size) if len({w[-1 - n] for w in words}) > 1), size)
+    if tail > 5:
+        return
+    pairs = [p for p in pairs if len(p[0]) > 6 + tail][:9]
+    if len(pairs) < 5:
+        return
+    size = len(pairs[0][0])
+    firsts = [0] + [n for n in range(1, min(17, size - tail - 6)) if any(a[n - 1] != b[n - 1] for a, b in pairs)]
+    for first in firsts:
+        # where[pair][symbol]: a 1 at the lowest bit of each place that has it in one of the two
+        where = [[sum(1 << 3 * i for i, (x, y) in enumerate(zip(a[first:][::-1], b[first:][::-1]))
+                      if (x == s) != (y == s)) for s in range(8)] for a, b in pairs]
+        tries = [(None, 'msb')] + [(w, 'lsb') for w in range(6, min(32, 3 * (size - tail - first) - 3) + 1, 3)]
+        good = []
+        for order in itertools.permutations(range(1, 8)):
+            names = (0,) + order
+            same = []
+            for row in where:
+                d = 0
+                for bit in range(3):
+                    x = 0
+                    for s in range(1, 8):
+                        if names[s] >> bit & 1:
+                            x ^= row[s]
+                    d ^= x << bit
+                same.append(d)
+            if any(checks.crc_polys(same, w, o, 3 * tail) for w, o in tries):
+                good.append(names)
+        if 0 < len(good) <= 48:
+            for names in good:
+                for turn in range(8):
+                    yield tuple(sorted(range(8), key=lambda s: names[s] ^ turn))
+            return
 
 
 # ------------------------------------------------------------ codes that nobody knows

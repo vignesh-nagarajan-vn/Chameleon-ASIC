@@ -13,11 +13,11 @@ QUIET = 15, 30                      # chips without an edge that end a frame, to
 
 def fit(runs, chip):
     """The chip time nearest to `chip` that explains the runs, and how many runs are far
-    from a multiple of it."""
+    from a multiple of it. An edge may be 5 % of a chip early or late, and a stamp 4 clocks."""
     for _ in range(6):
         whole = [max(1, round(r / chip)) for r in runs]
         chip = sum(runs) / sum(whole)
-    return chip, sum(abs(r / chip - max(1, round(r / chip))) > .42 for r in runs)
+    return chip, sum(abs(r / chip - max(1, round(r / chip))) > .15 + 4 / chip for r in runs)
 
 
 def chip_time(takes):

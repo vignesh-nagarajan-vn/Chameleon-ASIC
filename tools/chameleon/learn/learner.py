@@ -161,7 +161,10 @@ def answers(line, before):
             longer = fields.lengths([start + b for b in line.bits], [n + len(start) for n in line.least], k)
             layouts += [(None, some, l) for l in longer if l.unit and l.window[0] < len(start)]
     for wrap, skip, layout in layouts:
-        for found in (fields.crc(layout, k), fields.sums(layout, k), fields.sums(layout, k, True)):
+        sums = [list(itertools.islice(fields.sums(layout, k, white), 24)) for white in (False, True)]
+        # A window with only a part of a sum can fit too. The best leave the least to the payload
+        sums = [sorted(found, key=lambda a: -a.behind) for found in sums]
+        for found in (fields.crc(layout, k), *sums):
             for a in itertools.islice(found, 3):
                 a.wrap, a.skip = wrap, skip
                 yield a
@@ -177,7 +180,9 @@ def candidates(heard):
     codes = itertools.chain(lines.fixed_codes(), lines.pulse_codes(heard.frames, heard.idle, common), [lines.NRZ])
     found = (lines.with_table(heard.frames, heard.idle, common, code) for code in codes)
     yield [line for line in found if line]
-    yield [*lines.machines(heard.frames, heard.idle, common), *lines.blocks(heard.frames, heard.idle, common)]
+    books = list(lines.blocks(heard.frames, heard.idle, common))
+    yield [*lines.machines(heard.frames, heard.idle, common), *(b for b in books if b.code['bits'] == 2)]
+    yield [b for b in books if b.code['bits'] == 3]
     yield list(lines.stuffed(heard.frames, heard.idle, common))
 
 
@@ -193,12 +198,28 @@ def cost(sheet, heard):
     return bits + 10 * len(sheet['fields']) + 10 * bool(sheet['wrap'])
 
 
+def checked(sheet):
+    return any(f['type'] in sheets.CHECKS for f in sheet['fields'])
+
+
+def nameless(heard):
+    """How many bits the recording has as a book of 8 or 16 words, or None. Without a CRC
+    nobody can tell which word means what."""
+    books = [b for b in lines.blocks(heard.frames, heard.idle, lines.prefix(heard.frames)) if b.code['bits'] > 2]
+    return min((sum(b.least) for b in books), default=None)
+
+
 def learn(takes):
     """The data sheet behind the takes. Raises GaveUp."""
+    why = GaveUp('no line code and no fields that explain the recording')
     for quiet in hear.QUIET:
-        heard = hear.frames(takes, quiet)
+        try:
+            heard = hear.frames(takes, quiet)
+        except GaveUp as e:
+            why = e
+            continue
+        found = []
         for group in candidates(heard):
-            found = []
             for line in group:
                 for named in lines.namings(line):
                     starts = []
@@ -209,8 +230,14 @@ def learn(takes):
                     for before in starts:
                         for answer in answers(named, before):
                             s = finished(heard, named, answer, before)
-                            if s:
+                            if s and (named.code['bits'] < 3 or checked(s)):
                                 found.append((cost(s, heard), len(found), s))
-            if found:
+            if found and checked(min(found)[2]):
                 return min(found)[2]
-    raise GaveUp('no line code and no fields that explain the recording')
+        # Without a check there is less evidence, so every group had its turn
+        book = nameless(heard)
+        if found and (book is None or min(found)[0] < book):
+            return min(found)[2]
+        if book:
+            raise GaveUp('a code with more than four words, and nothing tells what they mean')
+    raise why

@@ -1,6 +1,10 @@
 """The host that listens: it runs record.cham on the chip and reads the time stamps
-back over SPI. Its takes are all that the learner gets."""
+back over SPI. Its takes are all that the learner gets.
+
+    python3 -m chameleon.learn.record        # from tools/: how fast a line may be
+"""
 import os
+import random
 import subprocess
 
 from .. import asm, host
@@ -72,8 +76,11 @@ def record(wire, edges):
     over = False
 
     def calm():
-        """Clocks without an edge that are a pause between frames, longer than any gap."""
-        return max(QUIET, 200 * shortest) if shortest else 10 * QUIET
+        """Clocks without an edge after which the host starts over. On a slow line that
+        takes less than two chips, so any gap will do. On a fast line only the long pause."""
+        if shortest is None:
+            return 10 * QUIET
+        return 12 * shortest if shortest > 2000 else max(QUIET, 200 * shortest)
 
     def end(full):
         nonlocal kept
@@ -125,3 +132,26 @@ def record(wire, edges):
         wire.tell('T', min(100000, 10 * shortest) if shortest else 200)
     end(False)
     return takes
+
+
+def limit(wire, chip, edges=5000, burst=600):
+    """(edges lost, largest error of a time between two edges in clocks) for a line with
+    chips of so many clocks: random runs, in bursts that fit the memory."""
+    rng, time, line = random.Random('limit/%s' % chip), 1000.0, [(0, 0)]
+    for n in range(edges):
+        if n % burst == 0:
+            time += 500000
+        time += chip * rng.choice((1, 1, 1, 1, 2, 3, 5))
+        line.append((round(time), (n + 1) % 2))
+    stamps = [s for _, _, part, _ in record(wire, line) for s in part]
+    lost = edges - len(stamps)
+    sent = [c for c, _ in line[1:]]
+    return lost, None if lost else max(abs((b - a) - (d - c)) for a, b, c, d in zip(sent, sent[1:], stamps, stamps[1:]))
+
+
+if __name__ == '__main__':
+    here = Wire(verilate(os.path.join(HERE, 'build', 'record')))
+    print('clocks a chip | chips a second | edges lost of 5,000 | largest error, clocks')
+    for size in 16, 15, 14, 13, 12.5, 12, 11.5, 11, 10, 8:
+        print('%13s | %14s | %19s | %s' % (size, format(round(60e6 / size), ',d'), *limit(here, size)))
+    here.close()
