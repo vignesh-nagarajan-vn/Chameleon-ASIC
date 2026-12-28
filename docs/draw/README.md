@@ -2,7 +2,7 @@
 
 A second round of protocols on the frozen chip. A public random beacon draws the order, so nobody could choose or predict it.
 
-[Round one](../prereg.md) sealed its list by hash and passed 37 of 37. It has a known weakness: part of the hardware was built after the list was hashed, and the plaintext was on the owner's machine. This round has no such gap. The hardware has been frozen since 2026-12-22 (tag `rtl-freeze-2`), and the number that decides the order did not exist when these rules were pushed.
+[Round one](../prereg.md) sealed its list by hash and passed 37 of 37. It has a known weakness: part of the hardware was committed after the list was hashed, and the plaintext was on the owner's machine. This round has no such gap. The hardware has been frozen since 2026-12-22 (tag `rtl-freeze-2`), and the number that decides the order did not exist when these rules were pushed.
 
 Sections 1 to 5 were written before the draw. Section 6 on came after it.
 

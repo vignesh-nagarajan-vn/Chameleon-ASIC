@@ -11,7 +11,7 @@ AI builds, the owner decides. Claude Code writes all RTL, tools, tests and docs.
 
 [docs/PLAN.md](docs/PLAN.md) is the single source of truth: architecture, ISA draft, verification plan, schedule, risks and the decision log. Read its Status (section 16) and Decision log (section 14) before any task. Decided items are binding; do not reopen one without new evidence.
 
-**Current state:** the hardware is frozen (tag `rtl-freeze-2` on `4f2eff7`, D-39): ISA v1.4, four engines, two lanes, host SPI, register map, pin crossbar and the program SRAM (`hw/src/chip.ml`). The sealed list is public now, so no session changes `hw/` or `src/`; a real hardware bug goes to the owner. The work left for the owner is in [docs/TODO.md](docs/TODO.md). An agent starts with [docs/HANDOFF.md](docs/HANDOFF.md), then PLAN sections 14 (D-29 to D-71) and 16. Hard deadline 2027-01-18 AoE, planned 2027-01-16.
+**Current state:** the hardware is frozen (tag `rtl-freeze-2` on `4f2eff7`, D-39): ISA v1.4, four engines, two lanes, host SPI, register map, pin crossbar and the program SRAM (`hw/src/chip.ml`). The sealed list is public now, so no session changes `hw/` or `src/`; a real hardware bug goes to the owner. The work left for the owner is in [docs/TODO.md](docs/TODO.md). An agent starts with [docs/HANDOFF.md](docs/HANDOFF.md), then PLAN sections 14 (D-29 to D-73) and 16. Hard deadline 2027-01-18 AoE, planned 2027-01-16.
 
 **The story, in the order of every page (D-59):** a wrong byte crosses a wire, and Chameleon finds the line of code that wrote it (`demos/wire-to-code`). The hardware was frozen, and then it learned 37 protocols the owner did not pick. Then the proofs, each with its own page:
 

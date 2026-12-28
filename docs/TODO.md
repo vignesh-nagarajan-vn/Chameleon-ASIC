@@ -4,9 +4,9 @@ Written 2026-12-27. Everything else is done or runs by itself. This list has onl
 
 | # | What | Time |
 |---|---|---|
-| 1 | **Read the [write-up](writeup.md)** and change what does not sound like you. After a change: the last line of a paragraph should fill two thirds of the width, and the limit is 4,100 words | 45 min |
+| 1 | **Read the [write-up](writeup.md)** and change what does not sound like you. After a change: the last line of a paragraph should fill two thirds of the width, and the limit is 4,900 words. It now says in five places what went wrong and what you learned from it: check that you would say it so | 45 min |
 | 2 | **Record the voice** for the video, eight files, `demos/video/voice/1.wav` to `8.wav`, from the [script](../demos/video/SCRIPT.md). Then `python scripts/video/assemble.py` | 45 min |
-| 3 | **Watch the video, upload it**, and add the link to the README and to the comments of the [form](submission-form.md) | 30 min |
+| 3 | **Watch the video, upload it**, and add the link to the README, to the badge at the top of the write-up (a comment marks the place) and to the comments of the [form](submission-form.md) | 30 min |
 | 4 | **Send the seven sigrok reports**, or some of them, or decide not to. They are on your computer in `.bench/sigrok/`, with a page that gives the steps. [decoder-faults.md](decoder-faults.md) must say what was sent | 2 h |
 | 5 | **Rule on the provisional decisions** in [PLAN.md](PLAN.md) section 14: D-57, D-58, D-60 to D-62 and D-69 to D-71. The last three are new: bugs of Zephyr as the answer key, the film without sound, and the strict score of 6 of 18 on the first page | 20 min |
 | 6 | **Rebuild the blog post** from the final write-up, in the repository of your website. A small patch and the three commands are ready in `.bench/blog/README.md` | 15 min |

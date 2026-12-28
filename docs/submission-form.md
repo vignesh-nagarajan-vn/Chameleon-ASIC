@@ -85,7 +85,7 @@ A wrong byte crosses a wire. Chameleon finds the line of code that wrote it.
 
 It pauses the I2C bus with that byte on it and halts the processor over JTAG. Unmodified GDB shows the code that reads the byte, then goes back to the line that wrote it.
 
-That debugger is 233 program words on the chip. The hardware knows no protocol: four cycle-exact engines share one SRAM, and two lanes do CRC, stuffing, line coding and clock recovery. The hardware was frozen, and then it learned 37 protocols I did not pick, from a list sealed by hash.
+That debugger is 233 program words on the chip. The Hardcaml design knows no protocol: four cycle-exact engines share one SRAM, and two lanes do CRC, stuffing, line coding and clock recovery. Frozen, it then learned 37 protocols I did not pick, from a list sealed by hash.
 ```
 
 ### Which protocols have you demonstrated? (max 100 words)
@@ -125,9 +125,9 @@ Gaps: https://github.com/vignesh-nagarajan-vn/Chameleon-ASIC/blob/{TAG}/docs/evi
 The form adds: Describe any unusual techniques and point us to instructions for rerunning your tests.
 
 ```text
-RTL and an independent Python model agree on every output for 133.1 million random clocks. 830 tests drive the chip's pins, and sigrok reads them in 280. 30 unbounded proofs and 24 bounded checks pass. The routed netlist is proved equivalent to the RTL and passes 207 of 207 chip tests.
+RTL and an independent Python model agree on every output for 133.1 million random clocks. 830 tests drive the chip's pins, and sigrok reads them in 280. 30 unbounded proofs, one over every instruction word, and 24 bounded checks pass. The routed netlist is proved equivalent to the RTL and passes 207 of 207 chip tests.
 
-Unusual: a script broke every operator outside the engine core, one at a time. A proof catches 527 of 527. I played 416 public recordings of real devices into the pins. Six programs failed that had passed every test. They are fixed.
+Unusual: a script broke each operator outside the engine core. A proof catches 527 of 527. I played 416 public recordings of real devices into the pins. Six tested programs failed, and are fixed.
 
 Rerun: scripts/check.sh, setup in https://github.com/vignesh-nagarajan-vn/Chameleon-ASIC/blob/{TAG}/README.md#run-it
 Details: https://github.com/vignesh-nagarajan-vn/Chameleon-ASIC/blob/{TAG}/docs/verification.md
@@ -262,14 +262,16 @@ Or in a minute, with Python 3 and nothing else: python3 scripts/quickstart.py
 
 The hardware was frozen on 2026-12-22 at tag rtl-freeze-2. To see that only firmware, tests, tools and documents came after it, this prints nothing: git diff rtl-freeze-2 {TAG} -- hw src
 
-On the sealed list: loads, stores and a second CRC setting were specified before the list was hashed, and built after it. 19 of the 37 programs use loads or stores. The sessions that built them were not given the list. docs/prereg.md has the rules. The second round (docs/draw/README.md) has no such gap: the hardware had been frozen for three days, and a public random number set the order. In both rounds later checks found faults in programs that had passed. They are fixed and listed.
+On the sealed list: loads, stores and a second CRC setting were specified four hours before the list was hashed (commit 013606a, then d234a18), and their hardware was committed within two minutes after it, so both were made at the same time. 19 of the 37 programs use loads or stores. The sessions that built them were not given the list. docs/prereg.md has the rules. The second round (docs/draw/README.md) has no such gap: the hardware had been frozen for three days, and a public random number set the order. In both rounds later checks found faults in programs that had passed. They are fixed and listed.
 
-On speed: 23 of the 37 are slow protocols, and their scored tests run faster than in life. Each also ran once at its real rate (docs/real-rate.md).
+On speed: 23 of the 37 are slow protocols, and their scored tests run faster than in life. Each also ran at its real rate (docs/real-rate.md).
 
-On the board: the program memory is SRAM, so the host must load the programs again each time the design is selected. bringup/README.md has a self-test for the demo board, so far tested only in simulation.
+On the board: the program memory is SRAM, so the host must load the programs again each time the design is selected. bringup/README.md has a self-test for the demo board, and board/gates/README.md a longer one that notices 84% of stuck gates. Both have run only in simulation.
+
+Thank you, Ben and Anish, for organizing this and for answering my questions by email. I learned a lot.
 ```
 
-Add the link to the video when it is published.
+Add the link to the video when it is published, here and in the badge at the top of the [write-up](writeup.md).
 
 ### Do you agree to the Tiny Tapeout terms?
 

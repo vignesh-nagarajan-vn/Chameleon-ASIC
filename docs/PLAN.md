@@ -942,6 +942,7 @@ For any Claude Code session working in this repo.
 | D-69 | **Real driver bugs, with the fix as the answer key** ([demos/real-bugs](../demos/real-bugs/README.md)) | Provisional | 2026-12-27 | Readers said that the bug in the main demo is ours. So the bugs come from Zephyr's public history, by a rule that was pushed before the first run. Rejected: choosing the bugs that look best, and changing the scoring after the first misses |
 | D-70 | **The README keeps the still picture and folds the film of 52 seconds under it**; the website has the film with controls | Provisional | 2026-12-27 | Three readers got one version each or both. All could say what the project does. The one who compared wanted the still in its place, because a film in a loop is met in the middle ([first-look.md](first-look.md)). Rejected: the film instead of the picture |
 | D-71 | **The opening says that the first bug is the author's own, and gives the result on real bugs with the strict score next to it** | Provisional | 2026-12-27 | It answers the doubt that every round of readers had. 6 of 18 looks weak next to 14 of 18, but leaving it out would be the kind of count this project does not make. Three of the bugs are on the website, and one of them is a miss by the strict score |
+| D-73 | **The write-up tells what went wrong and what the author took from it, in a few places**, thanks the two organizers by name, starts with three badges and a line of links to its sections, and may have 4,900 words (was 4,100). D-72 is kept for work in another session | Decided | 2026-12-27 | Owner. The stories come from the log and the explainers: the layout that did not route, the glitch filter that was off, bus models of our own, short queues, the second freeze, a first-day test that noticed 21% of stuck gates. The badge for the video leads to the film of 52 seconds until the film with the voice is published |
 
 ---
 
@@ -963,6 +964,8 @@ What Claude Code cannot do: test real silicon or physical boards, make the judgm
 ---
 
 ## 16. Status
+
+**What went wrong, in the write-up, 2026-12-27 (D-73).** No change to `hw/` or `src/`. The [write-up](writeup.md) has the problems behind six decisions, Hardcaml, the first day with a chip, and a table of contents in one line. The [form](submission-form.md) follows it. Three more AI readers read it ([first-look.md](first-look.md#a-ninth-round-the-problems-behind-the-decisions)).
 
 **Bugs that others made, 2026-12-27 (D-69, D-71).** No change to `hw/` or `src/`. [demos/real-bugs](../demos/real-bugs/README.md) runs 20 driver bugs that Zephyr had already fixed, and two from RIOT. 18 of the 20 send a wrong byte. The strict score is 6 of 18, and in 14 of 18 some line of the call stack is in the repaired code. A second session ran three of them again and compared the lines with the fixes at Zephyr. The website lets a visitor guess the line for three.
 

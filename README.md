@@ -155,7 +155,7 @@ A protocol is a program and a few register values. To transmit CAN takes a CRC p
 
 **The sealed list.** sigrok has 130 decoders. By written rules, 9 had a program already, 84 were set aside for a second round, and 37 were left. I published a fingerprint of that list, froze the hardware, and only then opened it. All 37 pass, on the design and on the finished layout, each in at most 319 of the 1,024 words ([rules and results](docs/prereg.md)). Before you trust that number, you should know three things about the list, the chip and the tests:
 
-- It was the second freeze. Loads and stores were specified before the hash and built after it, and 19 of the 37 programs use them. The sessions that built them were not given the list. For that you have only my word.
+- It was the second freeze. That last change added loads and stores, which 19 of the 37 programs use. Git shows the order: their [specification](https://github.com/vignesh-nagarajan-vn/Chameleon-ASIC/commit/013606a) was committed four hours before the [hash](https://github.com/vignesh-nagarajan-vn/Chameleon-ASIC/commit/d234a18), and their hardware in the minute after it. So both were made at the same time, but the sessions that built the hardware were not given the list.
 - A pass means that sigrok and the chip tests accept the pins. Only 6 programs were written with the standard open ([standards](docs/standards.md)). Eight have a [second judge](docs/second-judges.md), such as the Linux kernel or pymodbus.
 - 23 of them are slow and were tested faster than in life, DCF77 60,000 times. Each also ran once at its [real rate](docs/real-rate.md).
 

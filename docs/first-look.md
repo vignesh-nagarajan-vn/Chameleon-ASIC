@@ -188,6 +188,27 @@ Three new AI readers, the same roles and the same six questions. The write-up no
 
 Changed after that: the sentence says in plain words what was counted. The clause "built after the hash" stands right behind the 37. The hint for a reader's own work is a recipe now. No reader has seen these last changes.
 
+## A ninth round, the problems behind the decisions
+
+The write-up now tells what went wrong on the way to six decisions. Three AI readers got it: a judge with thirty entries to read, a student who has never designed a chip, and one who could open every page behind it.
+
+- **Remembered by the judge and the student:** the 21 over the 80, 37 of 37, 927 of 1,000, and the thermometer that hung the bus. That last one is new in full length.
+- **The new stories:** both say that they help. Best: the thermometer and the layout. Weakest for both: the simulator for the website. It is two sentences now.
+- **Skimmed:** the judge from the table of checks in section 6 to the thermometer.
+- **Doubted:** still the title against 6 of 18, and that nothing has met a real wire.
+
+The third reader compared text and sources, and found mistakes, most of them older than this round:
+
+| The page said | What is true |
+|---|---|
+| The hardware for loads and stores was built after the hash | It was committed 48 seconds after it, so both were made at the same time. README, form and write-up say so now |
+| I2C passes at 625 kHz | That is the limit by its timing rules. The test passes up to 1.67 MHz |
+| A device may always hold the clock | Some controllers cannot wait |
+| One change made the chip meet 60 MHz | It took two |
+| The decisions are mine | Some were delegated, and the log marks them |
+
+It also missed a sentence that the limits page has: on nine bugs, an AI agent with only the source did as well as with the tool. The write-up has it now. No reader has seen these last changes.
+
 ## A stranger with the guide
 
 An AI agent that had read nothing else got a fresh clone, [adding-a-protocol.md](adding-a-protocol.md) and the task to send to a TM1637 display, a two-wire bus that is not in the library. After 12 minutes its test passed at the chip's pins, 8 of them spent on the example of the guide. The program has 20 words. Its own decoder and sigrok's `i2c` with reversed bits read the same bytes, and a planted fault failed 4 of its 5 tests. It knew the bus from a description in the task and not from the data sheet. The program is not in the library.
