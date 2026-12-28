@@ -35,7 +35,7 @@ jobs:
         with:
           fetch-depth: 0
       - run: git diff --exit-code rtl-freeze-2 -- hw src && echo 'hw/ and src/ are the frozen ones'
-      - run: python3 docs/learning/round.py --check
+      - run: python3 docs/learning/round.py --check && python3 docs/learning/figure.py --check
       - run: |
           sudo apt-get update -q && sudo apt-get install -y -q --no-install-recommends verilator g++ make
           pip install -q --break-system-packages pytest
@@ -103,9 +103,10 @@ jobs:
           name: part-${{ matrix.first }}
           path: tools/out/
 
+  # On every push but that of learn-first, whose own copy of this file ran it too. There
+  # it broke: two programs built the same simulator at once. Now one builds, then two run
   known:
-    needs: number
-    name: Ten real protocols, read by sigrok
+    name: Ten real protocols and a remote control, read by sigrok
     runs-on: ubuntu-24.04
     timeout-minutes: 60
     steps:
@@ -119,17 +120,15 @@ jobs:
       - working-directory: tools
         run: |
           mkdir out
+          python3 -c 'from chameleon.learn import bench; bench.simulators()'
           python3 -m chameleon.learn.remote --out out/remote.json > remote.txt &
           python3 -m chameleon.learn.known --jobs 3 --out out/known.json
           wait $!
           cat remote.txt
-      - uses: actions/upload-artifact@v7
-        with:
-          name: part-known
-          path: tools/out/
+      - run: python3 docs/learning/round.py --real tools/out && python3 docs/learning/round.py --pack
 
   results:
-    needs: [number, protocols, known]
+    needs: [number, protocols]
     if: ${{ !cancelled() && needs.number.result == 'success' }}
     runs-on: ubuntu-24.04
     steps:

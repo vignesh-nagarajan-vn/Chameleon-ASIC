@@ -1,0 +1,60 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 900 464" font-family="Arial, sans-serif">
+<title>Protocol 312, on one wire of the simulated chip: heard, understood, answered</title>
+<rect width="900" height="464" fill="white"/>
+<text x="30.0" y="36.0" font-size="22" fill="#172d46" font-weight="bold" text-anchor="start">Heard, understood, answered</text>
+<text x="360.0" y="36.0" font-size="13" fill="#46596d" font-weight="normal" text-anchor="start">Protocol 312, on one wire of the simulated chip</text>
+<text x="30.0" y="78.0" font-size="16" fill="#172d46" font-weight="bold" text-anchor="start">Heard</text>
+<text x="134.0" y="78.0" font-size="13" fill="#46596d" font-weight="normal" text-anchor="start">The chip stores only the times of the edges, here in clocks: 0 80 152 308 536 612 688 760 992 ...</text>
+<path d="M18.0 118H30.0V144H35.8V118H41.7V144H53.3V118H70.8V144H76.7V118H82.5V144H88.3V118H105.8V144H111.7V118H117.5V144H129.2V118H135.0V144H140.8V118H146.7V144H152.5V118H158.3V144H164.2V118H170.0V144H175.8V118H181.7V144H199.2V118H205.0V144H210.8V118H216.7V144H222.5V118H228.3V144H234.2V118H240.0V144H245.8V118H251.7V144H257.5V118H263.3V144H269.2V118H275.0V144H280.8V118H286.7V144H292.5V118H298.3V144H304.2V118H310.0V144H339.2V118H345.0V144H350.8V118H356.7V144H374.2V118H385.8V144H397.5V118H403.3V144H409.2V118H415.0V144H420.8V118H426.7V144H444.2V118H450.0V144H455.8V118H888" fill="none" stroke="#172d46" stroke-width="1.6"/>
+<text x="30.0" y="188.0" font-size="16" fill="#172d46" font-weight="bold" text-anchor="start">Understood</text>
+<text x="134.0" y="188.0" font-size="13" fill="#46596d" font-weight="normal" text-anchor="start">From 24 such frames the learner writes a data sheet: random state machine, a 13-bit CRC</text>
+<rect x="30.0" y="202" width="126.3" height="78" fill="#eef1f4"/>
+<rect x="30.0" y="202" width="126.3" height="3" fill="#46596d"/>
+<text x="93.2" y="220.0" font-size="12" fill="#46596d" font-weight="bold" text-anchor="middle">head</text>
+<rect x="158.3" y="202" width="56.3" height="78" fill="#fdf1df"/>
+<rect x="158.3" y="202" width="56.3" height="3" fill="#8a5300"/>
+<text x="186.5" y="220.0" font-size="12" fill="#8a5300" font-weight="bold" text-anchor="middle">length</text>
+<rect x="216.7" y="202" width="91.3" height="78" fill="#edf4fb"/>
+<rect x="216.7" y="202" width="91.3" height="3" fill="#255aa1"/>
+<text x="262.3" y="220.0" font-size="12" fill="#255aa1" font-weight="bold" text-anchor="middle">00</text>
+<rect x="310.0" y="202" width="149.7" height="78" fill="#e3f6f1"/>
+<rect x="310.0" y="202" width="149.7" height="3" fill="#007666"/>
+<text x="384.8" y="220.0" font-size="12" fill="#007666" font-weight="bold" text-anchor="middle">CRC</text>
+<path d="M18.0 240H30.0V268H35.8V240H41.7V268H53.3V240H70.8V268H76.7V240H82.5V268H88.3V240H105.8V268H111.7V240H117.5V268H129.2V240H135.0V268H140.8V240H146.7V268H152.5V240H158.3V268H164.2V240H170.0V268H175.8V240H181.7V268H199.2V240H205.0V268H210.8V240H216.7V268H222.5V240H228.3V268H234.2V240H240.0V268H245.8V240H251.7V268H257.5V240H263.3V268H269.2V240H275.0V268H280.8V240H286.7V268H292.5V240H298.3V268H304.2V240H310.0V268H339.2V240H345.0V268H350.8V240H356.7V268H374.2V240H385.8V268H397.5V240H403.3V268H409.2V240H415.0V268H420.8V240H426.7V268H444.2V240H450.0V268H455.8V240H888" fill="none" stroke="#172d46" stroke-width="1.6"/>
+<text x="30.0" y="312.0" font-size="16" fill="#172d46" font-weight="bold" text-anchor="start">Answered</text>
+<text x="134.0" y="312.0" font-size="13" fill="#46596d" font-weight="normal" text-anchor="start">The chip sends a new message in the same protocol</text>
+<rect x="30.0" y="326" width="126.3" height="78" fill="#eef1f4"/>
+<rect x="30.0" y="326" width="126.3" height="3" fill="#46596d"/>
+<text x="93.2" y="344.0" font-size="12" fill="#46596d" font-weight="bold" text-anchor="middle">head</text>
+<rect x="158.3" y="326" width="56.3" height="78" fill="#fdf1df"/>
+<rect x="158.3" y="326" width="56.3" height="3" fill="#8a5300"/>
+<text x="186.5" y="344.0" font-size="12" fill="#8a5300" font-weight="bold" text-anchor="middle">length</text>
+<rect x="216.7" y="326" width="91.3" height="78" fill="#edf4fb"/>
+<rect x="216.7" y="326" width="91.3" height="3" fill="#255aa1"/>
+<text x="262.3" y="344.0" font-size="12" fill="#255aa1" font-weight="bold" text-anchor="middle">B4</text>
+<rect x="310.0" y="326" width="91.3" height="78" fill="#edf4fb"/>
+<rect x="310.0" y="326" width="91.3" height="3" fill="#255aa1"/>
+<text x="355.7" y="344.0" font-size="12" fill="#255aa1" font-weight="bold" text-anchor="middle">17</text>
+<rect x="403.3" y="326" width="91.3" height="78" fill="#edf4fb"/>
+<rect x="403.3" y="326" width="91.3" height="3" fill="#255aa1"/>
+<text x="449.0" y="344.0" font-size="12" fill="#255aa1" font-weight="bold" text-anchor="middle">E4</text>
+<rect x="496.7" y="326" width="91.3" height="78" fill="#edf4fb"/>
+<rect x="496.7" y="326" width="91.3" height="3" fill="#255aa1"/>
+<text x="542.3" y="344.0" font-size="12" fill="#255aa1" font-weight="bold" text-anchor="middle">A2</text>
+<rect x="590.0" y="326" width="91.3" height="78" fill="#edf4fb"/>
+<rect x="590.0" y="326" width="91.3" height="3" fill="#255aa1"/>
+<text x="635.7" y="344.0" font-size="12" fill="#255aa1" font-weight="bold" text-anchor="middle">F7</text>
+<rect x="683.3" y="326" width="149.7" height="78" fill="#e3f6f1"/>
+<rect x="683.3" y="326" width="149.7" height="3" fill="#007666"/>
+<text x="758.2" y="344.0" font-size="12" fill="#007666" font-weight="bold" text-anchor="middle">CRC</text>
+<path d="M18.0 364H30.0V392H35.8V364H41.7V392H53.3V364H70.8V392H76.7V364H82.5V392H88.3V364H105.8V392H111.7V364H117.5V392H129.2V364H135.0V392H140.8V364H146.7V392H152.5V364H158.3V392H164.2V364H170.0V392H187.5V364H193.3V392H199.2V364H205.0V392H210.8V364H216.7V392H234.2V364H240.0V392H263.3V364H275.0V392H286.7V364H298.3V392H304.2V364H310.0V392H315.8V364H321.7V392H327.5V364H333.3V392H339.2V364H345.0V392H362.5V364H368.3V392H397.5V364H409.2V392H415.0V364H420.8V392H426.7V364H432.5V392H444.2V364H450.0V392H455.8V364H461.7V392H479.2V364H485.0V392H490.8V364H496.7V392H514.2V364H520.0V392H537.5V364H543.3V392H549.2V364H555.0V392H560.8V364H566.7V392H584.2V364H590.0V392H619.2V364H630.8V392H642.5V364H648.3V392H665.8V364H677.5V392H689.2V364H695.0V392H700.8V364H706.7V392H712.5V364H718.3V392H741.7V364H753.3V392H770.8V364H776.7V392H782.5V364H788.3V392H794.2V364H800.0V392H805.8V364H811.7V392H817.5V364H823.3V392H829.2V364H888" fill="none" stroke="#172d46" stroke-width="1.6"/>
+<rect x="30.0" y="410" width="12" height="12" fill="#edf4fb" stroke="#255aa1"/>
+<text x="48.0" y="420.0" font-size="12" fill="#46596d" font-weight="normal" text-anchor="start">payload</text>
+<rect x="113.0" y="410" width="12" height="12" fill="#fdf1df" stroke="#8a5300"/>
+<text x="131.0" y="420.0" font-size="12" fill="#46596d" font-weight="normal" text-anchor="start">length</text>
+<rect x="189.0" y="410" width="12" height="12" fill="#e3f6f1" stroke="#007666"/>
+<text x="207.0" y="420.0" font-size="12" fill="#46596d" font-weight="normal" text-anchor="start">check</text>
+<rect x="258.0" y="410" width="12" height="12" fill="#eef1f4" stroke="#46596d"/>
+<text x="276.0" y="420.0" font-size="12" fill="#46596d" font-weight="normal" text-anchor="start">always the same</text>
+<text x="30.0" y="444.0" font-size="14" fill="#007666" font-weight="bold" text-anchor="start">The inventor&#x27;s receiver accepts it and reads 2D E8 27 45 EF, which was never on the wire before.</text>
+</svg>
