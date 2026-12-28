@@ -1,8 +1,8 @@
 """The figure of docs/learning: one protocol heard, understood and answered.
 
     python3 docs/learning/figure.py --run KEY INDEX    # on the chip (Verilator), saves example.json
-    python3 docs/learning/figure.py                    # draws figure.svg from example.json
-    python3 docs/learning/figure.py --check            # fail if figure.svg is stale
+    python3 docs/learning/figure.py                    # from it: figure.svg, and the example in README.md
+    python3 docs/learning/figure.py --check            # fail if one of them is stale
 """
 import html
 import json
@@ -15,7 +15,9 @@ from chameleon.learn import bench, hear, learner, record, traffic  # noqa: E402
 from chameleon.protogen import draw, sheet as sheets, wire  # noqa: E402
 
 SAVED, FIGURE = os.path.join(HERE, 'example.json'), os.path.join(HERE, 'figure.svg')
-INK, SOFT, LINE = '#172d46', '#46596d', '#91a0af'
+PAGE = os.path.join(HERE, 'README.md')
+START, END = '<!-- example: written by figure.py -->', '<!-- end of the example -->'
+INK, SOFT = '#172d46', '#46596d'
 KINDS = dict(head=('#eef1f4', SOFT), const=('#eef1f4', SOFT), length=('#fdf1df', '#8a5300'), user=('#f3ecfa', '#6b3fa0'),
              payload=('#edf4fb', '#255aa1'), check=('#e3f6f1', '#007666'))
 
@@ -125,17 +127,41 @@ def draw_it():
     return '\n'.join(begin + out + ['</svg>']) + '\n'
 
 
+def example():
+    with open(SAVED) as f:
+        d = json.load(f)
+    values = lambda v: '`%s`' % ' '.join('%X' % x for x in v[0] + v[1])
+    gaps = [b - a for a, b in zip(d['stamps'], d['stamps'][1:])]
+    return '\n'.join([
+        '**What the chip heard.** %s edges in %d frames. The first times, in clocks of 16.7 ns: `%s ...`. The pauses between '
+        'them are `%s ...`. The learner finds that all of them are multiples of about %.1f clocks.' % (
+            format(d['edges'], ',d'), d['frames'], ' '.join(map(str, d['stamps'])), ' '.join(map(str, gaps)), d['chip']), '',
+        '**The data sheet that the learner wrote:**', '', '```text', sheets.text(d['mine']).rstrip(), '```', '',
+        '**The data sheet of the inventor,** which only the judge has:', '', '```text', sheets.text(d['truth']).rstrip(), '```', '',
+        '**The new message.** The host picked %s, in the terms of the learned sheet. The chip sent it. The inventor\'s receiver '
+        'accepts it and reads %s, in the terms of its own sheet. No recorded frame had this payload.' % (
+            values(d['new']), values(d['read']))])
+
+
+def put(path, new, check):
+    with open(path, encoding='utf-8') as f:
+        old = f.read()
+    if check and old != new:
+        sys.exit(path + ' is stale: run figure.py')
+    if old != new:
+        with open(path, 'w', encoding='utf-8', newline='\n') as f:
+            f.write(new)
+
+
 def main(args):
     if args[:1] == ['--run']:
         run(args[1], int(args[2]))
-    new = draw_it()
-    if args == ['--check']:
-        with open(FIGURE, encoding='utf-8') as f:
-            if f.read() != new:
-                sys.exit('docs/learning/figure.svg is stale: run figure.py')
-    else:
-        with open(FIGURE, 'w', encoding='utf-8', newline='\n') as f:
-            f.write(new)
+        open(FIGURE, 'a').close()
+    put(FIGURE, draw_it(), args == ['--check'])
+    with open(PAGE, encoding='utf-8') as f:
+        text = f.read()
+    before, rest = text.split(START)
+    put(PAGE, before + START + '\n\n' + example() + '\n\n' + END + rest.split(END)[1], args == ['--check'])
 
 
 if __name__ == '__main__':
