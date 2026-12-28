@@ -43,33 +43,32 @@ class Heard:
 
 def frames(takes, quiet=QUIET[0]):
     h = Heard()
-    levels = {level for _, level, _, _ in takes}
-    if len(levels) != 1:
-        raise GaveUp('hearing: no one idle level')
-    h.idle, h.chip = levels.pop(), chip_time(takes)
-    h.frames, gaps = [], []
-    for start, _, stamps, full in takes:
-        parts, last = [[]], start
+    h.chip = chip_time(takes)
+    h.frames, gaps, rests, whole = [], [], [0, 0], []
+    for start, level, stamps, full in takes:
+        parts, last = [], start             # (level before it, stamps), None: the end of a frame
         for i, t in enumerate(stamps):
             if t - last > quiet * h.chip:
-                if parts[-1]:
-                    parts.append([])
+                if parts:
                     gaps.append((t - last) / h.chip)
+                rests[level ^ i & 1] += 1
+                parts.append((level ^ i & 1, []))
             elif i == 0:
-                parts[0] = None     # it began in the middle of a frame
-            if parts[-1] is not None:
-                parts[-1].append(t)
+                parts.append((None, []))
+            parts[-1][1].append(t)
             last = t
-        if full:
-            parts.pop()
-        for part in parts:
-            if not part or len(part) % 2:
-                continue
-            level, text = 1 - h.idle, ''
-            for a, b in zip(part, part[1:]):
-                text += str(level) * max(1, round((b - a) / h.chip))
-                level = 1 - level
-            h.frames.append(text)
+        whole += parts[:-1] if full else parts
+    if min(rests) * 10 > sum(rests):
+        raise GaveUp('hearing: no one idle level')
+    h.idle = rests.index(max(rests))
+    for before, part in whole:
+        if before != h.idle or len(part) % 2:
+            continue
+        level, text = 1 - h.idle, ''
+        for a, b in zip(part, part[1:]):
+            text += str(level) * max(1, round((b - a) / h.chip))
+            level = 1 - level
+        h.frames.append(text)
     if len(h.frames) < 8:
         raise GaveUp('hearing: %d whole frames are too few' % len(h.frames))
     h.gap = int(min(gaps, default=40) + .5)

@@ -1,0 +1,127 @@
+"""The host that listens: it runs record.cham on the chip and reads the time stamps
+back over SPI. Its takes are all that the learner gets."""
+import os
+import subprocess
+
+from .. import asm, host
+from ..protogen import bench
+
+HERE = os.path.dirname(os.path.abspath(__file__))
+ENGINE = 2
+FULL = 900                          # edges after which the host stops the engine
+LAST = 980                          # and before it is written over
+QUIET = 20000                       # clocks without an edge before the host starts over
+WRAP = 1 << 32
+
+
+def verilate(build):
+    """The simulator of bench.cpp in this folder, from the frozen Verilog."""
+    exe = os.path.join(build, 'V' + bench.TOP)
+    sources = [os.path.join(bench.ROOT, 'src', 'chameleon.v'),
+               os.path.join(bench.ROOT, 'demos', 'jtag-gdb', 'rtl', 'sram_macro.v'), os.path.join(HERE, 'bench.cpp')]
+    if not os.path.exists(exe) or any(os.path.getmtime(f) > os.path.getmtime(exe) for f in sources):
+        os.makedirs(build, exist_ok=True)
+        run = subprocess.run(
+            ['verilator', '--cc', '--exe', '--build', '-j', str(min(8, os.cpu_count())), '-O3', '--x-assign', 'fast',
+             '--x-initial', 'fast', '-Wno-fatal', '-Wno-lint', '-Wno-style', '-Wno-TIMESCALEMOD', '-Wno-MULTIDRIVEN',
+             '--top-module', bench.TOP, '-Mdir', build, '-CFLAGS', '-O2'] + sources, capture_output=True, text=True)
+        if run.returncode:
+            raise RuntimeError((run.stdout + run.stderr)[-3000:])
+    return exe
+
+
+class Wire:
+    """The chip with a wire, seen from the host."""
+
+    def __init__(self, exe):
+        self.p = subprocess.Popen([exe], stdin=subprocess.PIPE, stdout=subprocess.PIPE, text=True)
+
+    def tell(self, *words):
+        self.p.stdin.write(' '.join(map(str, words)) + '\n')
+
+    def ask(self, *words):
+        self.tell(*words)
+        self.p.stdin.flush()
+        line = self.p.stdout.readline()
+        if not line:
+            raise RuntimeError('the simulator ended')
+        return [int(w) for w in line.split()]
+
+    def read(self, address, count=1):
+        return self.ask('R', address, count)
+
+    def close(self):
+        self.p.stdin.close()
+        self.p.wait()
+
+
+def record(wire, edges):
+    """Plays the edges to the chip and returns the takes of hear.py. The edges go to the
+    pin and nowhere else."""
+    with open(os.path.join(HERE, 'record.cham')) as f:
+        program = asm.assemble_one(f.read())
+    level, stamps = program.labels['level'], program.labels['stamps']
+    control, count = host.engine_addr(ENGINE, host.CONTROL), host.engine_addr(ENGINE, host.DEBUG0 + 1)
+    wire.tell('S', *(n for e in edges for n in e))
+    wire.tell('W', 0, *program.words)
+    wire.tell('W', host.engine_addr(ENGINE, host.CFG0), *host.cfg_words(program.config(), 0x100))
+    wire.tell('W', control, host.CTRL_START)
+    wire.tell('G')
+    clock = host.global_addr(host.G_CYCLES)
+    takes, kept, begun, idle, shortest = [], [], None, None, None
+    over = False
+
+    def calm():
+        """Clocks without an edge that are a pause between frames, longer than any gap."""
+        return max(QUIET, 200 * shortest) if shortest else 10 * QUIET
+
+    def end(full):
+        nonlocal kept
+        if kept or full:
+            takes.append((begun, idle, kept, full))
+        kept = []
+
+    def start(after=None):
+        """Starts the program again. after: the level that the line should have now."""
+        nonlocal begun, idle, got
+        wire.tell('W', control, host.CTRL_START)
+        here, time = wire.read(level, 2)
+        if here & 1 != after:                       # an edge came in between
+            end(False)
+            begun, idle = time, here & 1
+        got = 0
+
+    got = 0
+    here, begun = wire.read(level, 2)
+    idle = here & 1
+    seen, since = 0, begun                          # the last count, and when it was new
+    while not over:
+        n, now = wire.read(count)[0], wire.read(clock)[0]
+        if n != seen:
+            seen, since = n, now
+        if n >= FULL:
+            wire.tell('W', control, host.CTRL_STOP)
+            n = wire.read(count)[0]
+            kept += wire.read(stamps + got, n - got)
+            end(True)
+            start()
+            seen, since = 0, begun
+            continue
+        still = (now - since) % WRAP
+        if n > got:                                 # words to read, while the memory fills on
+            most = 8 if shortest is None else int((LAST - n) * shortest / 400)
+            new = wire.read(stamps + got, n - got if still > calm() else min(n - got, most) or 1)
+            for a, b in zip(kept[-1:] + new, new if kept else new[1:]):
+                if b > a and (shortest is None or b - a < shortest):
+                    shortest = b - a
+            kept += new
+            got += len(new)
+            continue
+        if got and still > calm():
+            start(idle ^ len(kept) & 1)
+            seen, since = 0, now
+        elif not got and still > 4 * calm() and not wire.ask('N')[1]:
+            over = True                             # the sender has said all it had to say
+        wire.tell('T', min(100000, 10 * shortest) if shortest else 200)
+    end(False)
+    return takes
