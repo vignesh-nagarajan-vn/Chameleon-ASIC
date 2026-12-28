@@ -9,7 +9,10 @@ docs/learning/README.md has the rules in words. From tools/:
   checks.py   the arithmetic: CRC polynomials, sums, whitening
   fields.py   bits to fields: units, length, payload, check
   learner.py  the search over all of it
-  bench.py    the exam, on the chip's Verilog. bench.cpp and record.cham serve it
+  record.py   the chip that listens, with record.cham and bench.cpp
+  traffic.py  the inventor: what it sends and what it accepts
+  bench.py    the exam, on the chip's Verilog, with its controls
+  known.py    ten real protocols, remote.py a real remote control, both read by sigrok
 
 The learner never sees the inventor's sheet. It shares sheet.py, the format of the
 answer, and tests an answer on the recording with wire.receive().

@@ -119,7 +119,10 @@ jobs:
       - working-directory: tools
         run: |
           mkdir out
-          python3 -m chameleon.learn.known --out out/known.json | tee -a "$GITHUB_STEP_SUMMARY"
+          python3 -m chameleon.learn.remote --out out/remote.json > remote.txt &
+          python3 -m chameleon.learn.known --jobs 3 --out out/known.json
+          wait $!
+          cat remote.txt
       - uses: actions/upload-artifact@v7
         with:
           name: part-known

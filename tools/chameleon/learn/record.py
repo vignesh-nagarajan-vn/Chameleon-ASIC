@@ -12,8 +12,8 @@ from ..protogen import bench
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 ENGINE = 2
-FULL = 900                          # edges after which the host stops the engine
-LAST = 980                          # and before it is written over
+ROOM = 1000                         # words for stamps in the shared memory, a few less than there are
+WORD, FRAME = 400, 1000             # clocks for a word over SPI, and for a frame around it
 QUIET = 20000                       # clocks without an edge before the host starts over
 WRAP = 1 << 32
 
@@ -106,7 +106,7 @@ def record(wire, edges):
         n, now = wire.read(count)[0], wire.read(clock)[0]
         if n != seen:
             seen, since = n, now
-        if n >= FULL:
+        if shortest is not None and (ROOM - n) * shortest < 4 * FRAME or n >= ROOM:
             wire.tell('W', control, host.CTRL_STOP)
             n = wire.read(count)[0]
             kept += wire.read(stamps + got, n - got)
@@ -116,8 +116,12 @@ def record(wire, edges):
             continue
         still = (now - since) % WRAP
         if n > got:                                 # words to read, while the memory fills on
-            most = 8 if shortest is None else int((LAST - n) * shortest / 400)
-            new = wire.read(stamps + got, n - got if still > calm() else min(n - got, most) or 1)
+            most = 8 if shortest is None else int(((ROOM - n) * shortest - 4 * FRAME) / WORD)
+            if still > calm():
+                most = n
+            if most < 1:
+                continue
+            new = wire.read(stamps + got, min(n - got, most))
             for a, b in zip(kept[-1:] + new, new if kept else new[1:]):
                 if b > a and (shortest is None or b - a < shortest):
                     shortest = b - a

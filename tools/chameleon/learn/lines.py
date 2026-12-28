@@ -22,7 +22,7 @@ class Line:
     are what they would mean."""
 
     def __init__(self, code, cut, read, stuff=None, seen=0):
-        self.code, self.cut, self.stuff, self.seen = code, cut, stuff, seen
+        self.code, self.cut, self.stuff, self.seen, self.risk = code, cut, stuff, seen, 0
         self.bits, self.least = [b for b, _ in read], [n for _, n in read]
 
 
@@ -196,7 +196,9 @@ def stuffed(frames, idle, common):
             continue
         if safe:
             done.add(key)
-        yield Line(code, cut, got, dict(n=n, kind=kind), seen)
+        line = Line(code, cut, got, dict(n=n, kind=kind), seen)
+        line.risk = 0 if safe else 15   # bits: a tie goes to the safe one
+        yield line
 
 
 def swapped(line):

@@ -71,5 +71,21 @@ def frames(takes, quiet=QUIET[0]):
         h.frames.append(text)
     if len(h.frames) < 8:
         raise GaveUp('hearing: %d whole frames are too few' % len(h.frames))
+    if len(set(h.frames)) < 4:
+        raise GaveUp('hearing: %d different frames are too few' % len(set(h.frames)))
     h.gap = int(min(gaps, default=40) + .5)
     return h
+
+
+def ways(takes):
+    """The recording with each idea of how long a silence ends a frame. Raises GaveUp if none
+    gives frames."""
+    found, why = [], None
+    for quiet in QUIET:
+        try:
+            found.append(frames(takes, quiet))
+        except GaveUp as e:
+            why = why or e
+    if not found:
+        raise why
+    return found

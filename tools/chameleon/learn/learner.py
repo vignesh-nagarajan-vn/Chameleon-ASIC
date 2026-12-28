@@ -143,8 +143,9 @@ def wrapped(line, before, nrz):
     return best
 
 
-def answers(line, before):
-    """Every reading of the bits as fields, with a check or without."""
+def answers(line, before, riddles):
+    """Every reading of the bits as fields, with a check or without. riddles: gets the
+    layouts that seem to have a CRC and no answer with one."""
     k = line.code['bits']
     layouts = []
     if k == 1 and not line.stuff:
@@ -168,6 +169,8 @@ def answers(line, before):
             for a in itertools.islice(found, 3):
                 a.wrap, a.skip = wrap, skip
                 yield a
+        if layout.riddle:
+            riddles.append(layout)
         a = fields.nothing(layout, k)
         if a:
             a.wrap, a.skip = wrap, skip
@@ -211,14 +214,8 @@ def nameless(heard):
 
 def learn(takes):
     """The data sheet behind the takes. Raises GaveUp."""
-    why = GaveUp('no line code and no fields that explain the recording')
-    for quiet in hear.QUIET:
-        try:
-            heard = hear.frames(takes, quiet)
-        except GaveUp as e:
-            why = e
-            continue
-        found = []
+    for heard in hear.ways(takes):
+        found, riddles = [], []
         for group in candidates(heard):
             for line in group:
                 for named in lines.namings(line):
@@ -228,16 +225,18 @@ def learn(takes):
                         if before not in starts:
                             starts.append(before)
                     for before in starts:
-                        for answer in answers(named, before):
+                        for answer in answers(named, before, riddles):
                             s = finished(heard, named, answer, before)
                             if s and (named.code['bits'] < 3 or checked(s)):
-                                found.append((cost(s, heard), len(found), s))
+                                found.append((cost(s, heard) + line.risk, len(found), s))
             if found and checked(min(found)[2]):
                 return min(found)[2]
         # Without a check there is less evidence, so every group had its turn
         book = nameless(heard)
+        if riddles:
+            raise GaveUp('a CRC that no start value explains')
         if found and (book is None or min(found)[0] < book):
             return min(found)[2]
         if book:
             raise GaveUp('a code with more than four words, and nothing tells what they mean')
-    raise why
+    raise GaveUp('no line code and no fields that explain the recording')
