@@ -156,7 +156,7 @@ class Target:
         while not self.stop:
             # First where the program is, then the FIFO. The other way round, a new pointer that comes
             # between the two is missed, and the read gets a byte of the register before (first run)
-            asks = board.pc(0) == self.prog.labels['read_load']
+            asks = board.pc(0) == self.prog.labels['read_empty'] + 1
             sending, waiting = board.level(0)
             if waiting:
                 word = board.read(host.engine_addr(0, host.RX_FIFO))[0]

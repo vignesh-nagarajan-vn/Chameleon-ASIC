@@ -87,12 +87,12 @@ read_push:
     wait 0 pin 0               ; end of the ACK clock, SDA still low
 read_byte:
     jmp txe, read_empty
-read_load:
     pull block
     mov osr, ~osr              ; a 0 bit pulls SDA low
     set y, 7
 read_bit:
     out pindirs, 1 [1]         ; SDA for this bit (OUT_BASE = 1)
+read_clock:
     set pindirs, 1, 0          ; release SCL if it was held
     wait 1 pin 0
     mov x, pins
@@ -113,7 +113,11 @@ read_cut:                      ; some controllers do not NACK the last byte
     jmp address                ; repeated START
 read_empty:
     set pindirs, 1, 1          ; hold SCL low until the host queues a byte
-    jmp read_load
+    pull block
+    mov osr, ~osr
+    set y, 7
+    out pindirs, 1 [20]        ; the first bit 1.4 us before SCL: SDA may
+    jmp read_clock             ; take 1 us to rise (UM10204, table 10)
 read_full:
     set pindirs, 1, 1          ; hold SCL low until the host drains RX
     jmp read_push

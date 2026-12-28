@@ -7,6 +7,7 @@ on:
   push:
     branches: [acorn]
     paths:
+      - programs/**
       - fpga/acorn/record.py
       - fpga/acorn/trace.h
       - fpga/acorn/sim/pins.v
