@@ -27,7 +27,7 @@ spec = importlib.util.spec_from_file_location('draw_beacon', os.path.join(ROOT, 
 beacon = importlib.util.module_from_spec(spec)
 spec.loader.exec_module(beacon)
 
-ROUND = beacon.ROUND = 0
+ROUND = beacon.ROUND = 35208672
 COUNT = 1000
 REPO = 'https://github.com/vignesh-nagarajan-vn/Chameleon-ASIC'
 SAVED = os.path.join(HERE, 'beacon.json')
@@ -72,7 +72,7 @@ def collect(folder):
     about = dict(key=key(), run=os.environ.get('GITHUB_RUN_ID', ''), commit=os.environ.get('GITHUB_SHA', ''))
     with open(RESULTS, 'w', newline='\n') as f:
         f.write('{"about": %s,\n' % json.dumps(about))
-        for name in 'known', 'control':
+        for name in 'known', 'remote', 'control':
             f.write('"%s": [\n%s\n],\n' % (name, ',\n'.join(json.dumps(r) for r in kinds[name])))
         f.write('"rows": [\n%s\n]}\n' % ',\n'.join(json.dumps(r) for r in rows))
 
@@ -149,7 +149,8 @@ def section():
     for r in rows:
         if r['result'] in ('gave up', 'wrong'):
             what = r.get('why') or '; '.join('%s: %s' % (k, r[k]) for k in ('speaks', 'listens') if k in r)
-            why[r['result'], re.sub(r'\d+(\.\d+)?', 'N', what)].append(r['index'])
+            what = re.sub(r'accepts \d+ frames, the inventor \d+', 'the chip accepts other frames than the inventor', what)
+            why[r['result'], what.replace('speaks: ', '').replace('listens: ', '')].append(r['index'])
     for (result, what), who in sorted(why.items(), key=lambda w: (w[0][0], -len(w[1]))):
         out.append('| %d | %s: %s. Protocols %s |' % (len(who), result[0].upper() + result[1:], what, ', '.join(map(str, who))))
     if known:
@@ -157,13 +158,20 @@ def section():
         for r in sorted(known, key=lambda r: r['name']):
             out.append('| %s | %s | %s |' % (r['name'], r['result'], '; '.join(
                 '%s: %s' % (k, r[k][:120]) for k in ('why', 'speaks', 'listens') if k in r) or 'nothing against it'))
+    for r in s.get('remote', []):
+        pairs = list(dict.fromkeys(zip(r['recorded'], (' '.join('%X' % w for w in m) for m in r['received']))))
+        out += ['', 'The remote control: %s edges, %d frames, %d of them different. What sigrok reads in the recording, and the '
+                'values that the chip reads with the learned sheet, once for each message:' % (
+                    format(r['edges'], ',d'), r['frames'], r['different']), '', '```text']
+        out += ['%-58s %s' % p for p in pairs] + ['```', '', 'What the host told the chip to send, and what sigrok reads on the wire:', '', '```text']
+        out += ['%-16s %s' % (' '.join('%X' % v for v in m[0] + m[1]), t) for m, t in zip(r['new'], r['said'])] + ['```']
     return '\n'.join(out)
 
 
 def page():
     with open(PAGE, encoding='utf-8') as f:
         text = f.read()
-    if START not in text or not os.path.exists(RESULTS):
+    if not os.path.exists(RESULTS):         # before the run
         return text, text
     before, rest = text.split(START)
     return text, before + START + '\n\n' + section() + '\n\n' + END + rest.split(END)[1]

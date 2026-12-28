@@ -21,6 +21,7 @@ class Layout:
         self.bits = [b[:t] for b, t in zip(bits, total)]
         self.total, self.unit, self.window, self.count = total, unit, window, count
         self.units = self.start = self.check = self.tail = None
+        self.riddle = False         # a CRC divides all differences, and no more is known
         self.__dict__.update(known)
         # A bit of a random value is the same in all frames once in 2 ** (frames - 1)
         # times. A stretch that short says nothing if there are many places for it
@@ -368,6 +369,8 @@ def crc(layout, k):
                     odd.append(answer)
         yield from odd
         odd = []
+    if any(size > 12 for _, _, _, size in plain):
+        layout.riddle = True
 
 
 def crc_rest(layout, k, first, order, g, size, end):

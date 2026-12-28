@@ -28,7 +28,7 @@ def main():
     print('%d edges recorded. The first of them, in clocks of 60 MHz: %s' % (
         sum(len(t[2]) for t in takes), ' '.join(str(s - takes[0][2][0]) for s in takes[0][2][:16])))
     try:
-        heard = hear.frames(takes)
+        heard = hear.ways(takes)[0]
         print('One chip lasts %.2f clocks. The first frame of %d:' % (heard.chip, len(heard.frames)))
         print(show(heard.frames[0]))
         mine = bench.learner.learn(takes)

@@ -33,7 +33,7 @@ def traffic(sheet, seed, values=bench.values):
     return frames, talk(sheet, frames, rng)
 
 
-def recorded(edges, most=900):
+def recorded(edges, most=800):
     """What record.cham would keep of the edges, without the chip: the first tick at or
     after each edge."""
     takes, level = [], edges[0][1]

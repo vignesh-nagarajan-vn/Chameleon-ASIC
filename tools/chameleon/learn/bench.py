@@ -114,7 +114,7 @@ def learned(recorder, truth, seed, values=bench.values):
     takes = record.record(recorder, traffic.traffic(truth, seed, values)[1])
     row = dict(edges=sum(len(t[2]) for t in takes))
     try:
-        row['frames'] = len(hear.frames(takes).frames)
+        row['frames'] = len(hear.ways(takes)[0].frames)
         mine = learner.learn(takes)
     except GaveUp as e:
         row.update(result='gave up', why=str(e))
@@ -140,12 +140,43 @@ def damaged(truth, row, rng):
     return refused, len(row['spoken'])
 
 
+def changed(sheet, rng):
+    """The sheet with one detail changed, and which. Only details that no other change can
+    make up for. The order of a field, say, without a check behind it is only another name for
+    the same wire."""
+    options = [(sheet, 'head')] + [(sheet['stuff'], 'n')] * bool(sheet['stuff'])
+    options += [(sheet['wrap'], 'parity')] * bool(sheet['wrap'] and sheet['wrap']['parity'])
+    for f in sheet['fields']:
+        options += [(f, name) for name in ('value', 'add', 'poly', 'init') if name in f]
+    rng.shuffle(options)
+    for part, name in options:
+        s = json.loads(json.dumps(sheet))
+        twin = s if part is sheet else s['fields'][sheet['fields'].index(part)] if part in sheet['fields'] else \
+            s[next(k for k in ('stuff', 'wrap') if sheet[k] is part)]
+        if name == 'head':
+            place = len(part['head']) - 1 - rng.randrange(min(len(part['head']), part['mark']) - 1)
+            twin['head'] = part['head'][:place] + '10'[int(part['head'][place])] + part['head'][place + 1:]
+        elif name == 'parity':
+            twin['parity'] = {'even': 'odd', 'odd': 'even'}[part['parity']]
+        elif name in ('n', 'add'):
+            twin[name] = part[name] + (1 if name == 'add' or part['n'] < 7 else -1)
+        elif name == 'poly':
+            twin['poly'] = part['poly'] ^ 2
+        else:
+            twin[name] = part[name] ^ 1 << rng.randrange(part['bits'])
+        try:
+            return sheets.check(s), '%s of %s' % (name, part.get('type', 'the line'))
+        except sheets.SheetError:
+            pass
+    return None, 'nothing'
+
+
 def control(chip, truth, mine, other, seed):
     """What has to fail: a changed learned sheet, the sheet of another protocol, and
     a judge of damaged frames. Only for sheets that passed the exam."""
     rng, row = random.Random(seed + '/control'), {}
-    changed, what = bench.changed(mine, rng)
-    for name, sheet in ('changed', changed), ('other', other):
+    wrong, what = changed(mine, rng)
+    for name, sheet in ('changed', wrong), ('other', other):
         if sheet:
             try:
                 compiler.build(sheet)

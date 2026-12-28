@@ -34,6 +34,12 @@ def test_recorder_keeps_every_edge(paths):
     recorder = record.Wire(paths[0])
     assert record.limit(recorder, 15, 1500)[0] == 0         # the fastest line of the family
     assert record.limit(recorder, 8, 1500)[0] > 0           # and one that is too fast
+    # Frames longer than the memory: the host stops in time, and what it has is right
+    edges = [(n * 15 + 1000 + n // 3000 * 500000, n % 2) for n in range(6000)]
+    takes = record.record(recorder, [(0, 1)] + edges)
+    assert any(full for _, _, _, full in takes) and sum(len(t[2]) for t in takes) > 1000
+    for _, _, stamps, _ in takes:
+        assert all(12 <= b - a <= 16 or b - a > 100000 for a, b in zip(stamps, stamps[1:]))
     recorder.close()
 
 
