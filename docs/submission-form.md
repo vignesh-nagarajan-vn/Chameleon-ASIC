@@ -129,7 +129,7 @@ RTL and an independent Python model agree on every output for 133.1 million rand
 
 Unusual: a script broke each operator outside the engine core. A proof catches 527 of 527. I played 416 public recordings of real devices into the pins. Six tested programs failed, and are fixed.
 
-Rerun: scripts/check.sh, setup in https://github.com/vignesh-nagarajan-vn/Chameleon-ASIC/blob/{TAG}/README.md#run-it
+Rerun: scripts/check.sh, setup in https://github.com/vignesh-nagarajan-vn/Chameleon-ASIC/blob/{TAG}/docs/running.md
 Details: https://github.com/vignesh-nagarajan-vn/Chameleon-ASIC/blob/{TAG}/docs/verification.md
 ```
 
