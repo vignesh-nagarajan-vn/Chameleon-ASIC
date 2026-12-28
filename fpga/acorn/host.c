@@ -12,7 +12,6 @@
  *   ticks                 the free clock, and the time of this computer in ns
  *   play FILE             every recording of a file; one line each, then "end"
  *
- *   load FILE.bit         configure the FPGA (its memory cells, not the flash memory), in seconds
  *
  * With -DSIM the same program drives the Verilator model of top.v. */
 #include <fcntl.h>
@@ -120,7 +119,12 @@ static double now(void) { struct timespec t; clock_gettime(CLOCK_MONOTONIC, &t);
 
 static int play_one(const char *name, const uint8_t *p, uint32_t n, uint32_t size) {
   uint32_t full, sent, pos, room, stalls = 0;
-  double t0 = now();
+  double t0 = now(), limit = t0 + 60;
+  for (uint32_t k = 0; k < n; k++) { /* twice the time at 30 MHz */
+    uint32_t c;
+    memcpy(&c, p + 9ull * k + 5, 4);
+    limit += (c >> 1) / 15e6;
+  }
   /* the memory of the chip is all zeros at the start, as in the simulation */
   cmd(1, 1u << 31);
   cmd(2, 1);
@@ -136,16 +140,16 @@ static int play_one(const char *name, const uint8_t *p, uint32_t n, uint32_t siz
   entries(p, sent);
   cmd(1, sent | (sent == n ? 1u << 31 : 0));
   cmd(2, 3);
-  double limit = now() + 600;
   while (!(get(0x11) & 16)) {
     if (now() > limit) { printf("%s timeout pos %u\n", name, get(0x13)); cmd(1, 1u << 31); cmd(2, 1); return 1; }
+    if (getenv("SHOW")) fprintf(stderr, "sent %u of %u, pos %u, status %x\n", sent, n, get(0x13), get(0x11));
     if (sent < n) {
       pos = get(0x13);
       while (get(0x13) != pos) pos = get(0x13);
       if (pos + 40 > sent) stalls++;
       room = pos + full - sent;
       if (room > n - sent) room = n - sent;
-      if (room >= 4096 || (room && room == n - sent)) {
+      if (room >= size / 8 || (room && room == n - sent)) {
         entries(p + 9ull * sent, room);
         sent += room;
         cmd(1, sent | (sent == n ? 1u << 31 : 0));
@@ -174,33 +178,6 @@ static void play(const char *path) {
   if (f != stdin) fclose(f);
   printf("end\n");
 }
-
-#ifndef SIM
-/* Configuration through JTAG: 7 Series FPGAs Configuration User Guide (UG470), table 6-5 */
-static void load(const char *path) {
-  FILE *f = fopen(path, "rb");
-  static uint8_t buf[1 << 24];
-  size_t n = f ? fread(buf, 1, sizeof buf, f) : 0, k = 0;
-  double t0 = now();
-  if (f) fclose(f);
-  while (k + 4 < n && memcmp(buf + k, "\xff\xff\xff\xff", 4)) k++; /* behind the header of the file */
-  if (k + 4 >= n) { printf("no bitstream"); return; }
-  walk("111110");
-  ir(0x0b); /* JPROGRAM: clear */
-  walk("0");
-  idle(100000);
-  ir(0x05); /* CFG_IN */
-  walk("100");
-  for (; k < n; k++)
-    for (int b = 7; b >= 0; b--) bit(k == n - 1 && b == 0, buf[k] >> b & 1, 0);
-  walk("10");
-  ir(0x0c); /* JSTART */
-  for (int j = 0; j < 4000; j++) bit(0, 0, 0);
-  walk("111110");
-  ir(2);
-  printf("loaded in %.1f s, %08x", now() - t0, get(0x10));
-}
-#endif
 
 int main(int argc, char **argv) {
   static char line[1 << 16];
@@ -242,8 +219,6 @@ int main(int argc, char **argv) {
     } else if (!strcmp(c, "idle")) idle(n);
 #ifdef SIM
     else if (!strcmp(c, "wires")) { a = strtok(NULL, " \n"); sim_wires(n, strtoul(a, NULL, 16)); }
-#else
-    else if (!strcmp(c, "load")) load(a);
 #endif
     else if (!strcmp(c, "play")) play(a);
     else printf("? %s", c);

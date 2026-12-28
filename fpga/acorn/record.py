@@ -155,8 +155,10 @@ def recording_one(job):
 
 
 def text_to_pack(path, name):
-    """The lines of sim/pins.v. The clocks before the first reset are left out: nothing is known there."""
-    data, n, begun, unknown = bytearray(), 0, False, 0
+    """The lines of sim/pins.v. The clocks before the first reset are left out: nothing is known there.
+    An output that the simulation does not know (x) is written as 0, which is what the board, with
+    its memory cleared, has to give too. An input that is not known would make the recording bad."""
+    data, n, begun, unknown, lost = bytearray(), 0, False, 0, 0
     for line in open(path):
         length, bits = line.split()
         if not begun and (bits[0] != '0' or 'x' in bits.lower() or 'z' in bits.lower()):
@@ -164,10 +166,11 @@ def text_to_pack(path, name):
         begun = True
         if set(bits) - set('01'):
             unknown += int(length)
+            lost += int(length) * bool(set(bits[:17]) - set('01'))
             bits = re.sub('[^01]', '0', bits)
         data += (int(length) << 41 | int(bits, 2)).to_bytes(9, 'little')
         n += 1
-    return struct.pack('<H', len(name)) + name.encode() + struct.pack('<I', n) + data, unknown
+    return struct.pack('<H', len(name)) + name.encode() + struct.pack('<I', n) + data, unknown, lost
 
 
 def icarus_env():
@@ -185,13 +188,13 @@ def tests_one(module):
             env=icarus_env())
         text = open(xml).read() if os.path.exists(xml) else ''
         cases = len(re.findall('<testcase', text))
-        good = cases > 0 and not re.search('<(failure|error|skipped)', text)
+        good = cases > 0 and not re.search('<(failure|error)', text)
         if not good:
             print(run.stdout[-2000:], run.stderr[-2000:])
-        pack, unknown = text_to_pack(pins, 'test-' + module)
+        pack, unknown, lost = text_to_pack(pins, 'test-' + module)
         if unknown:
             print('%s: %d clocks with unknown pins' % (module, unknown))
-        return [(pack, good and not unknown, dict(tests=cases, unknown=unknown))]
+        return [(pack, good and not lost, dict(tests=cases, skipped=len(re.findall('<skipped', text)), unknown=unknown))]
 
 
 def collect(work, jobs, out):

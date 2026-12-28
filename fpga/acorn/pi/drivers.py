@@ -27,7 +27,8 @@ import acorn
 from acorn import MHZ, Acorn, ui, uio, uo
 from chameleon import host, serialbreak
 
-TX, RX, A, B = 14, 15, 3, 4                 # the four wires, by GPIO of the Pi
+A, B = 3, 4                                 # the two wires of a bus, by GPIO of the Pi
+serialbreak.CLOCK = MHZ * 1000000
 
 
 def sh(*command, check=True):
@@ -47,17 +48,24 @@ def wait_for(find, seconds=8):
         time.sleep(0.05)
 
 
+def overlays():
+    return [line.split()[1] for line in sh('dtoverlay', '-l').splitlines() if line[:1].isdigit()]
+
+
 class Overlay:
-    """A device tree overlay while a test runs."""
+    """A device tree overlay while a test runs. The name can differ from the one asked for: the
+    Pi 5 has versions of its own. The overlays that were there before stay."""
 
     def __init__(self, *words):
         self.words = words
 
     def __enter__(self):
+        self.before = overlays()
         sh('dtoverlay', *self.words)
 
     def __exit__(self, *_):
-        sh('dtoverlay', '-r', self.words[0], check=False)
+        for name in [n for n in overlays() if n not in self.before]:
+            sh('dtoverlay', '-r', name)
         time.sleep(0.2)
 
 
@@ -79,6 +87,14 @@ SCL, SDA = uio(0), uio(1)
 def i2c_overlay(delay=2):
     sh('modprobe', 'i2c-dev')
     return Overlay('i2c-gpio', 'i2c_gpio_scl=%d' % A, 'i2c_gpio_sda=%d' % B, 'i2c_gpio_delay_us=%d' % delay, 'bus=%d' % BUS)
+
+
+def arrives(get, want, what):
+    """The last byte of a transfer is still on its way through the chip when Linux is done."""
+    end = time.time() + 0.5
+    while get() != want and time.time() < end:
+        time.sleep(0.005)
+    assert get() == want, '%s: %s, not %s' % (what, get(), want)
 
 
 class Device:
@@ -149,7 +165,7 @@ class Target:
                 else:
                     self.registers.put(word & 0xFF)
             elif reading and not sending and board.pc(0) == self.prog.labels['read_load']:
-                board.write(host.engine_addr(0, host.TX_FIFO), [self.registers.get() << 24])
+                board.write(host.engine_addr(0, host.TX_FIFO), [self.registers.get()])
 
     def __enter__(self):
         self.thread.start()
@@ -209,7 +225,7 @@ def clock(board, r):
             fcntl.ioctl(f, 0x4024700A, struct.pack('9i', want.second, want.minute, want.hour, want.day, want.month - 1,
                                                    want.year - 1900, 0, 0, 0))              # RTC_SET_TIME
             began = time.monotonic()
-            assert inside.time == want, 'the chip got %s' % inside.time
+            arrives(lambda: inside.time, want, 'the time in the chip')
             time.sleep(3.2)
             s, m, h, d, mo, y = struct.unpack('9i', fcntl.ioctl(f, 0x80247009, bytes(36)))[:6]     # RTC_RD_TIME
         got = datetime.datetime(y + 1900, mo + 1, d, h, m, s)
@@ -227,7 +243,7 @@ class Thermometer(Registers):
         self.half = 0
 
     def get(self):
-        value = self.values[self.pointer]
+        value = self.values.get(self.pointer, 0xFFFF)       # Linux asks for others, to tell parts apart
         if self.pointer != 1:
             value = value >> (0 if self.half & 1 else 8) & 0xFF
         self.half += 1
@@ -238,7 +254,7 @@ class Thermometer(Registers):
             self.values[1] = value
         else:
             shift = 0 if self.half & 1 else 8
-            self.values[self.pointer] = self.values[self.pointer] & ~(0xFF << shift) | value << shift
+            self.values[self.pointer] = self.values.get(self.pointer, 0) & ~(0xFF << shift) | value << shift
             self.half += 1
 
 
@@ -252,7 +268,7 @@ def thermometer(board, r):
             assert got == degrees, 'Linux read %s, not %s' % (got, degrees)
             limit = r.randrange(40, 120)
             write(folder + '/temp1_max', str(limit * 1000))
-            assert inside.values[3] == limit << 8, 'the chip got the limit %x' % inside.values[3]
+            arrives(lambda: inside.values[3], limit << 8, 'the limit in the chip')
     return dict(driver='lm75', degrees=got, limit=limit)
 
 
@@ -277,7 +293,7 @@ def expander(board, r):
         assert got == [inside.outside >> k & 1 for k in range(8)], 'inputs %s' % got
         level = r.randrange(16)
         sh('gpioset', chip, *('%d=%d' % (k, level >> k & 1) for k in range(4)))
-        assert inside.values[1] & 15 == level and inside.values[3] & 15 == 0, 'outputs %s' % inside.values
+        arrives(lambda: (inside.values[1] & 15, inside.values[3] & 15), (level, 0), 'the outputs')
     return dict(driver='pca953x', inputs=got, outputs=level)
 
 
@@ -413,14 +429,13 @@ def flash(board, r):
     sh('modprobe', 'mtdblock')
     board.wires(gpio14=sck, gpio15=mosi, gpio3=miso, gpio4=cs)
     board.start(0)
-    sh('dtoverlay', '/tmp/chameleon-flash.dtbo')
     try:
-        wait_for(lambda: os.path.exists('/dev/mtd0'))
-        size = int(read('/sys/class/mtd/mtd0/size'))
-        with open('/dev/mtd0', 'rb', buffering=0) as f:
-            assert f.read(256) == inside, 'the first page'
+        with Overlay('/tmp/chameleon-flash.dtbo'):
+            wait_for(lambda: os.path.exists('/dev/mtd0'))
+            size = int(read('/sys/class/mtd/mtd0/size'))
+            with open('/dev/mtd0', 'rb', buffering=0) as f:
+                assert f.read(256) == inside, 'the first page'
     finally:
-        sh('dtoverlay', '-r', 'chameleon-flash', check=False)
         sh('pinctrl', 'set', '14', 'a4', 'pn')
         sh('pinctrl', 'set', '15', 'a4', 'pu')
     return dict(driver='spi-nor', size=size, bytes_read=256)

@@ -81,12 +81,13 @@ class Eeprom:
             f.write(OVERLAY)
         drivers.sh('dtc', '-q', '-@', '-I', 'dts', '-O', 'dtb', '-o', '/tmp/chameleon-i2c.dtbo', '/tmp/chameleon-i2c.dts')
         drivers.sh('modprobe', 'at24')
-        drivers.sh('dtoverlay', '/tmp/chameleon-i2c.dtbo')
+        self.overlay = drivers.Overlay('/tmp/chameleon-i2c.dtbo')
+        self.overlay.__enter__()
         find = lambda: subprocess.getoutput('ls -d /sys/bus/i2c/devices/*-0050/eeprom 2>/dev/null').split()     # noqa: E731
         return drivers.wait_for(find)[0]
 
     def __exit__(self, *_):
-        drivers.sh('dtoverlay', '-r', 'chameleon-i2c', check=False)
+        self.overlay.__exit__()
 
 
 def gdb(port, script):

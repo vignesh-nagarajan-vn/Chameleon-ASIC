@@ -15,7 +15,7 @@ sys.path.insert(0, os.path.join(ROOT, 'tools'))
 
 from chameleon import asm, host  # noqa: E402
 
-MHZ = 60
+MHZ = int(os.environ.get('MHZ', 60))
 WIRES = {14: 0, 15: 1, 3: 2, 4: 3}      # GPIO of the Pi: wire of the card
 NOWHERE = 31
 
