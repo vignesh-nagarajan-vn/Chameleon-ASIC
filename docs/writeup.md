@@ -1,6 +1,7 @@
 # Chameleon: From a Wrong Byte to the Line That Wrote It
 
-<!-- The video badge: put the YouTube link here when the film with the voice is up, and change its text to watch the film -->
+<!-- The video badge: put the YouTube link here when the film with the voice is up, and change its text to watch the film.
+     After it: the badge of the Zenodo DOI (docs/TODO.md, step 7) -->
 [![Live demo: find the line](https://img.shields.io/badge/live_demo-find_the_line-1a5fb4.svg)](https://vigneshnagarajan.me/Chameleon-ASIC/) [![Video: 52 seconds](https://img.shields.io/badge/video-52_seconds-1a5fb4.svg)](https://vigneshnagarajan.me/Chameleon-ASIC/#minute) [![Hardware frozen: rtl-freeze-2](https://img.shields.io/badge/hardware_frozen-rtl--freeze--2-1a5fb4.svg)](https://github.com/vignesh-nagarajan-vn/Chameleon-ASIC/tree/rtl-freeze-2)
 
 **A wrong byte crosses a wire. Chameleon finds the line of code that wrote it.** It is a protocol emulator, a chip whose pins speak whatever protocol a small program describes. Its hardware was frozen, and then it learned 37 protocols I did not pick.
@@ -241,6 +242,6 @@ The full list, [limitations.md](limitations.md), has one row for each part of th
 
 ## 11. Thank You
 
-Thank you to Ben Devlin and Anish Singhani of Jane Street, who organized this competition and answered my questions by email. I learned a lot from it, about chips and about how to doubt my own results, and I am grateful for the experience.
+Thank you to Ben Devlin and Anish Singhani, who organized this competition and answered my questions by email, and to the whole FPGA hardware team at Jane Street. I learned a lot from it, about chips and about how to doubt my own results, and I am grateful for the experience.
 
 I could not buy a lab. So Linux and GDB have only ever met this chip in simulation. I would like to see it meet a real wire.

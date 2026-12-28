@@ -13,6 +13,7 @@
   <a href="https://github.com/vignesh-nagarajan-vn/Chameleon-ASIC/actions/workflows/gds.yaml"><img src="https://github.com/vignesh-nagarajan-vn/Chameleon-ASIC/actions/workflows/gds.yaml/badge.svg"></a>
   <a href="https://github.com/vignesh-nagarajan-vn/Chameleon-ASIC/actions/workflows/docs.yaml"><img src="https://github.com/vignesh-nagarajan-vn/Chameleon-ASIC/actions/workflows/docs.yaml/badge.svg"></a>
   <a href="LICENSE"><img src="https://img.shields.io/badge/license-Apache%202.0-1a5fb4.svg"></a>
+  <!-- The badge of the Zenodo DOI goes here (docs/TODO.md, step 7) -->
 </p>
 
 Chips talk to each other over wires, in protocols such as USB or I2C. Normally somebody picks a chip's protocols before it is made. This one takes a small program instead, and then its pins speak that protocol. The debugger that finds the line is two such programs, the larger one written after the freeze. So far, all of this is simulation.
