@@ -135,7 +135,7 @@ static int play_one(const char *name, const uint8_t *p, uint32_t n, uint32_t siz
   for (int a = 0; a < 1024; a++) { cmd(5, a); cmd(6, 0); spi_wait(); }
   cmd(2, 1);
   cmd(8, 0);
-  full = size - 64;
+  full = getenv("FULL") ? (uint32_t)atoi(getenv("FULL")) : size - 64;
   sent = n < full ? n : full;
   entries(p, sent);
   cmd(1, sent | (sent == n ? 1u << 31 : 0));

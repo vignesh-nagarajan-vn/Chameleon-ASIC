@@ -154,6 +154,9 @@ class Target:
     def serve(self):
         board, reading = self.board, False
         while not self.stop:
+            # First where the program is, then the FIFO. The other way round, a new pointer that comes
+            # between the two is missed, and the read gets a byte of the register before (first run)
+            asks = board.pc(0) == self.prog.labels['read_load']
             sending, waiting = board.level(0)
             if waiting:
                 word = board.read(host.engine_addr(0, host.RX_FIFO))[0]
@@ -164,7 +167,7 @@ class Target:
                     self.registers.point(word & 0xFF)
                 else:
                     self.registers.put(word & 0xFF)
-            elif reading and not sending and board.pc(0) == self.prog.labels['read_load']:
+            elif asks and reading and not sending:
                 board.write(host.engine_addr(0, host.TX_FIFO), [self.registers.get()])
 
     def __enter__(self):

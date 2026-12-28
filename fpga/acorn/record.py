@@ -14,7 +14,6 @@ chip, but would be most of the recording. So a run is made twice. The first time
 The second time does the same at the same clocks, but leaves those questions out, and is recorded.
 The benches themselves are not changed: this file adds a few lines to a copy of their C++.
 JOBS sets how many simulations run at a time."""
-import glob
 import json
 import os
 import re

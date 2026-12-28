@@ -120,7 +120,7 @@ async def i2c(r, back):
     ACORN.next = 256
     memory = ACORN.load(1, 'eeprom24xx/eeprom24xx.cham', 1, outs=(uio(6), uio(7)), ins=(uio(6), uio(7)),
                         open_drain=(uio(6), uio(7)), room=256, out_right=False, in_right=False, out_base=1, in_base=1)
-    text = ('serial number %05d' % r.randrange(100000)).encode()
+    text = ('serial number %06d' % r.randrange(1000000)).encode()
     ACORN.write(memory.labels['mem'], [v << 24 for v in text])
     ACORN.start(1)
     ACORN.wires(gpio3=uio(0), gpio4=uio(1))

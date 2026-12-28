@@ -84,8 +84,20 @@ module chameleon_acorn #(
   end
 
   // The recording: {31 bits: for how many clocks, rst_n, uio_in, ui_in, uio_oe, uio_out, uo_out}.
-  (* ram_style = "block" *) reg [71:0] mem[0:(1<<DEPTH)-1];
-  always @(posedge tck) if (we) mem[waddr] <= wdata;
+  // Nine memories of 8 bits. As one of 72 bits it uses the ninth bits (DIP, DOP) of the block RAMs,
+  // and with nextpnr-xilinx 0.8.2 those come back as 0 on the board.
+  wire [71:0] q;  // always the entry after the current one
+  wire [24:0] ahead_next;
+  genvar n;
+  generate
+    for (n = 0; n < 9; n = n + 1) begin : store
+      (* ram_style = "block" *) reg [7:0] mem[0:(1<<DEPTH)-1];
+      reg [7:0] out;
+      always @(posedge tck) if (we) mem[waddr] <= wdata[8*n+:8];
+      always @(posedge cclk) out <= mem[ahead_next[DEPTH-1:0]];
+      assign q[8*n+:8] = out;
+    end
+  endgenerate
 
   // Commands on the free clock: how far the recording is filled, and the gate.
   reg  [2:0] seen = 0;
@@ -218,8 +230,7 @@ module chameleon_acorn #(
     live_ui[7:5] = {csn, sck, sout[63]};
   end
 
-  // The replay. `q` is always the entry after the current one.
-  reg  [71:0] q;
+  // The replay.
   reg  [24:0] ahead = 0;
   reg  [30:0] count = 0;
   reg  [15:0] in = 0;
@@ -228,9 +239,8 @@ module chameleon_acorn #(
   reg  [ 1:0] warm = 0;
   wire        step = replay && one;
   wire        load = step || (warm == 2);
-  wire [24:0] ahead_next = ahead + load;
+  assign ahead_next = ahead + load;
   always @(posedge cclk) begin
-    q <= mem[ahead_next[DEPTH-1:0]];
     ahead <= ahead_next;
     pos <= ahead;
     pos_gray <= pos ^ (pos >> 1);
