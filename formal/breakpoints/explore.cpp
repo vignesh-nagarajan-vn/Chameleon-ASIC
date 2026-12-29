@@ -174,7 +174,8 @@ static void print_slot(const State &s, bool released, int byte_slot, const std::
 static int walk(System sys, State s, long slots, uint32_t seed) {
   auto random = [&]() { return seed = seed * 1664525u + 1013904223u, seed >> 16; };
   Engine loose = s.e;
-  Machine keep(sys.program);
+  const Program followed = sys.program;     // a copy: sys.program keeps every bit from here on
+  Machine keep(followed);
   Program copy = sys.program;
   copy.exact = true;
   sys.program = copy;

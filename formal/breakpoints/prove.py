@@ -57,12 +57,12 @@ class Case:
         if slots == 'every':
             base, words = wirebreak.every_byte(p, 0)
             self.words.update(enumerate(words, base))
-        kept = TABLE_DATA if positions else DATA
+        kept, table = TABLE_DATA if positions else DATA, p.base + len(p.words) + wirebreak.POSITIONS - 128
         if positions:
             for base, words in wirebreak.positions(p, p.base + len(p.words)):
                 self.words.update(enumerate(words, base))
         data = [p.labels[n] for n in DATA if n in p.labels]
-        dead = liveness.dead(self.words, p.base, data + [p.labels['halfbit']])
+        dead = liveness.dead(self.words, p.base, data + [p.labels['halfbit'], table])
         region = range(p.labels['slot0'], p.labels['miss']) if slots == 'any' else ()
         # What the search has to run through: all but the start-up and the slots.
         slots_at = range(p.labels['slot0'], p.labels['miss'])
@@ -74,7 +74,7 @@ class Case:
         lines += ['dead %x %x' % (a, sum(names.get(n, 0) for n in d)) for a, d in dead.items()]
         lines.append('byte %x 0' % p.labels['byte'])
         if positions:
-            lines.append('table %x 0' % (p.base + len(p.words) + wirebreak.POSITIONS - 128))
+            lines.append('table %x 0' % table)
         if slots == 'any':
             lines += ['slots %x %x' % (p.labels['slot0'], p.labels['miss']), 'hit %x 0' % p.labels['hit']]
         self.text = '\n'.join(lines) + '\n'
