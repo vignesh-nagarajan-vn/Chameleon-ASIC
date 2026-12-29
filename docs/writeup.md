@@ -63,6 +63,8 @@ If I choose the protocols, I will choose the ones that work. **So I used a seale
 
 ![Protocol 312 on one wire. The chip hears edges, the learner finds a head, a length, a payload and a CRC, and the chip sends a new message that is accepted](learning/figure.svg)
 
+**Then over real wires:** of 1,000 new ones from a Raspberry Pi, the design on FPGA boards learned **859**, and the simulation 864 ([results](../fpga/acorn/README.md#learning-from-a-real-wire)).
+
 **What softens these numbers:**
 
 - 19 of the 37 use loads and stores, specified four hours before the list was sealed. The sessions that built them were not given it.
@@ -97,7 +99,7 @@ The chip does this at every byte written, because a host behind SPI is too slow.
 
 - **Bugs that others made.** A rule published before the first run chose 20 that the [Zephyr](https://github.com/zephyrproject-rtos/zephyr) operating system had repaired. The kernel is my stand-in. The chip stopped at all 18 that send a wrong byte. In 14, the repaired function was among the calls behind it. In 6, it was the one that sent it ([each one](../demos/real-bugs/README.md)). You must know which byte is wrong, and on nine bugs an AI with only the source did [as well](../demos/real-bugs/blind.md).
 - **Programs nobody chose.** In 100 random C programs, GDB named the line the compiler noted for **3,358 of 3,364 bytes** ([method](../demos/wire-to-code/README.md#random-programs)).
-- **Linux, on a real wire.** 200 more ran as Linux processes on a Raspberry Pi, with the design on an FPGA board on its bus. GDB found the process and line behind **942 of 1,000** bytes, and after a firmware change behind **all 1,000** of 200 new ones ([rules and results](../fpga/acorn/README.md)).
+- **Linux, on a real wire.** 200 more ran as Linux processes on a Raspberry Pi, with the FPGA board on its bus. GDB found the process and line behind **942 of 1,000** bytes, and after a firmware change behind **all 1,000** of 200 new ones ([rules and results](../fpga/acorn/README.md)).
 
 **What is new.** Each part is a known idea. Another entry stops an I2C read from GDB, with its chip as one end of the bus. [Trace tools](https://repo.lauterbach.com/publications/advanced_debug_with_powerintegrator.pdf) line up pins and code, if the processor records its steps. Chameleon stops a conversation between two other devices, and needs only an ordinary debug port to follow the byte into the code. I have found no other tool that does this. It needs a bus that can wait, so not CAN or Ethernet.
 
@@ -126,7 +128,7 @@ I am a first-year college student, and I could not pay for a lab bench, so I sta
 
 **Then real devices proved me wrong.** I played 416 public recordings of them into the chip. **Six programs failed that had passed every test.** One hung the bus. A controller should refuse the last byte it reads, then stop. One in a USB thermometer accepts it, and stops anyway. My program believed the standard, and waited forever. All six are fixed. Of the 407 recordings with a message that sigrok can read, the chip hears everything in 373 ([results](recordings.md)). 78 faults turned up in programs that had passed, and [76 are fixed](firmware-verification.md).
 
-**Then the design met a real wire.** On FPGA boards from [fpgas.online](https://fpgas.online/), the frozen design runs at 60 MHz, and nine of Linux's own drivers work with it. **It also read its first real part, the flash memory of the board.** Five boards repeated 1,505 recordings of my tests and of devices. No output pin differed from the simulation on any clock. But the real wire found a fault on the first day. Linux read 255 from an I2C program that had passed every test. It let go of the clock 0.13 µs after the data. Simulated lines rise at once, but this one needs 0.4 µs ([all results](../fpga/acorn/README.md)).
+**Then the design met a real wire.** It runs at 60 MHz on FPGA boards from [fpgas.online](https://fpgas.online/), and nine of Linux's own drivers work with it. **It also read its first real part, the flash memory of a board.** On five boards, 1,505 recordings gave the same pins as the simulation on every clock. But Linux read 255 from an I2C program that had passed every test. It let go of the clock 0.13 µs after the data, and this wire needs 0.4 µs ([all results](../fpga/acorn/README.md)).
 
 [Claims and evidence](evidence.md) links each claim to its run and says what it does not show.
 

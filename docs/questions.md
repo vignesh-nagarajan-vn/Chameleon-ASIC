@@ -2,7 +2,7 @@
 
 Short answers, each with the page behind it. Several of these came from readers of the [write-up](writeup.md). The answers rest on simulation, on reports of the layout tools and, where they say so, on runs on [FPGA boards](../fpga/acorn/README.md).
 
-**Has it run on hardware?** Not as a chip. The frozen RTL has run at 60 MHz on real FPGA boards. Nine of Linux's own drivers used it over real wires, it read a real flash memory, and every recorded test gave the same pins as in simulation, on each clock ([rules and results](../fpga/acorn/README.md)).
+**Has it run on hardware?** Not as a chip. The frozen RTL has run at 60 MHz on real FPGA boards. Nine of Linux's own drivers used it over real wires, it read a real flash memory, it learned 859 of 1,000 invented protocols from a real wire, and every recorded test gave the same pins as in simulation, on each clock ([rules and results](../fpga/acorn/README.md)).
 
 **How can an engine with 15 million instructions per second receive 10 Mbit/s?** It does not look at the bits. A lane samples the pin at 60 MHz, three times for each half of a Manchester bit, and moves its sample point with every edge. It decodes, finds the start of the frame and computes the CRC. The engine takes the finished words, 32 bits at a time ([architecture](architecture.md)). The price is little room for edges that move: 8.3 ns, where the standard asks for 13.5 ([proof](../formal/timing/README.md)).
 

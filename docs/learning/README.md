@@ -2,6 +2,8 @@
 
 **A public random number invented 1,000 protocols. The chip heard each one on the wire, without its data sheet. For 875 of them it then sent new messages that the inventor's receiver accepted, and refused damaged ones.** The chip is simulated, and the learner is software on the host. In 70 of the 875 no check covers the damage. There the inventor accepts the damaged frames, and the chip has to do the same.
 
+**The same exam then ran over real wires,** with 1,000 new protocols and the frozen design on five FPGA boards: 859 were learned, and the simulation learns 864 of these ([section 13](#13-the-same-on-real-wires)).
+
 One protocol from start to end, in a simulation of the chip, in about a minute (needs Verilator):
 
 ```bash
@@ -262,7 +264,7 @@ What the host told the chip to send, and what sigrok reads on the wire:
 
 ## 12. What This Does Not Show
 
-- **It is a simulation** of the frozen Verilog, with clean levels. No wire, no noise, no chip.
+- **It is a simulation** of the frozen Verilog, with clean levels. No wire, no noise, no chip. Section 13 has real wires, but short ones.
 - **The learner is not on the chip.** The chip writes down edges, and later runs programs. All the thinking is Python on the host.
 - **The learner knows the family.** It was written by the same author as the draw, for the parts that the draw uses. A protocol with another kind of part is not learned, or is learned wrong: see NEC and LIN above, and the second remote control below.
 - **The traffic helps.** A quarter of the frames carry only zeros or only ones. The line rests for 7.5 ms after every second frame. Real traffic does not promise either.
@@ -272,3 +274,14 @@ What the host told the chip to send, and what sigrok reads on the wire:
 - **24 frames are few.** What did not happen in them cannot be known, and the learner does not warn about it.
 - **The exam is small:** 4 new messages and 8 fresh frames for each protocol. The 200 frames of [section 9](#9-the-misses) say that this is rare, but they did not run on the chip.
 - **A second remote control did not work.** In a [recording of a Philips remote](https://github.com/sigrokproject/sigrok-dumps/tree/master/ir/rc-6) one bit is twice as long as the others, which no part of the family describes. The learner did not say so. It wrote a sheet that reads the recording, and in what the chip then sends sigrok finds no address and no data (`python3 -m chameleon.learn.remote philips`).
+
+## 13. The Same on Real Wires
+
+On 2026-12-29 the exam of sections 1 to 3 ran on five borrowed FPGA boards that hold the frozen design. The inventor was a Raspberry Pi with its own clock, on two wires. The rules were pushed first, then a new public number drew 1,000 new protocols. Learner, compiler and judge were the files of the first run.
+
+| | Learned | Gave up | Wrong | Too fast |
+|---|---|---|---|---|
+| Five boards, real wires | **859** | 69 | 14 | 58 |
+| The same 1,000 in simulation | 864 | 67 | 12 | 57 |
+
+For 994 of the 1,000 both end the same way. The other six, the rules and what differs from the simulation are on the [page of the boards](../../fpga/acorn/README.md#what-counts-for-learning-from-a-real-wire-written-before-its-number). The two counts of learned protocols, 875 and 859, come from different numbers and are never added.

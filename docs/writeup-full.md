@@ -109,6 +109,8 @@ Compiler and test came from one AI session. So a second session, which had seen 
 
 The learner gave up on 64, was wrong on 7, and 54 were too fast. In 70 of the 875 no check covers the damage, so the inventor accepts the damaged frames too. And the learner was written for this family of protocols. Of ten that exist, it learned seven, but not NEC, LIN and CEC. From a public recording of one remote control, the chip learned to send four key codes that nobody had pressed, and sigrok reads them. From another remote, the learner wrote a wrong data sheet and did not notice.
 
+**Then the same exam ran over real wires.** A Raspberry Pi played the inventor, with a clock of its own, and the chip was the frozen design on five FPGA boards. A new public number drew 1,000 new protocols, after the rules were pushed. **It learned 859 of them.** The simulation learns 864 of the same ones, and 994 of the 1,000 end the same way in both. Of the six others, two had heard other frames than the simulation. The other four were learned in each of 5 to 14 later runs, but they still count as misses ([rules, results and the six](../fpga/acorn/README.md#learning-from-a-real-wire)).
+
 **What a pass does not mean.** Three more things weaken these numbers, and the second one goes against a rule of my own:
 
 - **Most programs were written without the standard.** Only 6 of the 37 had it open. 30 were [compared later](standards.md), 8 with a secondary source.

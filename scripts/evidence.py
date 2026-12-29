@@ -362,6 +362,16 @@ def rows(ci):
         '[learning/README.md](learning/README.md), written by `round.py` from CI',
         'The learner is not on the chip, and it knows the family of protocols. One wire, one direction. '
         'In 70 of them no check covers the damage'))
+    wire = acorn.learned()
+    ends = collections.Counter(r['result'] for r in wire['row'].values())
+    same = sum(r['result'] == wire['simulated'][k]['result'] for k, r in wire['row'].items())
+    neutral.append((
+        'It learns protocols over real wires too, on FPGA boards',
+        f"{ends['learned']} of {len(wire['row']):,} new random protocols on 5 boards, by the same exam. "
+        f"The learner gave up on {ends['gave up']}, {ends['wrong']} are wrong, {ends['refused']} are refused as too fast. "
+        f"The simulation learns {sum(r['result'] == 'learned' for r in wire['simulated'].values())} of the same ones, and {same} end the same way",
+        '[fpga/acorn/README.md](../fpga/acorn/README.md#what-counts-for-learning-from-a-real-wire-written-before-its-number), with the rule that was pushed first',
+        'The inventor is a Raspberry Pi on two short wires. The learner is not on the chip, and it knows the family of protocols'))
     good, bad, no = find('docs/translator/README.md', r'\*\*(\d+) of 500 pairs pass\. (\d+) fail\. (\d+) are refused\.\*\*').groups()
     neutral.append((
         'The chip translates between two protocols that a public random number invented',

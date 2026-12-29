@@ -293,6 +293,8 @@ Together 1000 of 1000 pieces, 61,885 bytes, are what openFPGALoader read.
 | p47 | 40 | 200 | 200 | 200 | 199 |
 | **Together** | 200 | 1000 | 1000 | 1000 | 985 |
 
+### Learning from a real wire
+
 **Learning 1,000 invented protocols from a real wire.** Learned: **859**. The learner gave up on 69, 14 are wrong, and the compiler refuses 58. The simulation learned 864 of the same ones ([run 52481170824](https://github.com/vignesh-nagarajan-vn/Chameleon-ASIC/actions/runs/52481170824)). Randomness of round 35243092: `97029c86a195cef7e6d942a32de0af68e97f4efb9c8abcf76cbbc6ea2c325ac9`.
 
 | Board | Learned | Gave up | Wrong | Refused | Of |
@@ -302,7 +304,7 @@ Together 1000 of 1000 pieces, 61,885 bytes, are what openFPGALoader read.
 | p44 | 174 | 15 | 1 | 10 | 200 |
 | p46 | 171 | 14 | 5 | 10 | 200 |
 | p47 | 172 | 16 | 1 | 11 | 200 |
-| **Together** | **859** | **69** | **14** | **58** | **1000** |
+| **Together** | **859** | **69** | **14** | **58** | **1,000** |
 
 | Line code | Of | Learned on the boards | Learned in the simulation |
 | --- | --- | --- | --- |
@@ -315,7 +317,7 @@ Together 1000 of 1000 pieces, 61,885 bytes, are what openFPGALoader read.
 | Random state machine | 198 | 190 | 190 |
 | Random block code | 159 | 91 | 91 |
 
-The boards and the simulation end the same way for **994 of 1000** protocols. The others:
+The boards and the simulation end the same way for **994 of 1,000** protocols. The others:
 
 | Protocol | On the board | In the simulation |
 | --- | --- | --- |
@@ -328,7 +330,8 @@ The boards and the simulation end the same way for **994 of 1000** protocols. Th
 
 - **Controls.** With one detail of the learned sheet changed the exam failed 168 of 168 times, and with the sheet of another protocol 168 of 168 times.
 - **Damaged frames of the chip.** One payload bit was inverted in each frame that it had sent. Of the 3,076 frames with a check, the inventor refused 3,006. In the others the check does not notice that bit.
-- **Done again because of the Pi:** 4 steps, in 4 protocols.
+- **No check.** For 84 of the 859 learned protocols no check covers the damage in the frames that the chip heard, so the inventor accepts them too. That half of the exam shows nothing there.
+- **Done again because of the Pi:** 4 times, and never more than 1 for one protocol.
 - **Edges** that the chip timed on the real wire: 3,763,022.
 <!-- end of results -->
 
@@ -360,6 +363,22 @@ right process and the right line each time.** In 15 bytes a call is missing furt
 The test is the same one, by the same author, and the cause was known when the program was
 changed. So this run shows that the cause was the right one. The first run shows what the test
 found before anybody had seen it, and it stays the number to judge that by.
+
+### The six protocols that differ
+
+The simulation learned 5 protocols more, and 6 ended in another way. After the run I looked at each,
+on its own board. **Nothing here changes the count.**
+
+- **14 and 609 come out the same each time,** in 5 of 5 more runs. The chip had heard other frames there than in the
+  simulation. The recorder for the boards stops after about 1,000 edges, and in protocol 14 one
+  pair of frames has more. So it heard 12 frames, and the simulated chip heard 24.
+- **402, 420 and 516 were learned in 5 of 5 more runs,** all on p44. There the host's fast way to read
+  the memory of the chip over JTAG gives a wrong word about once in a million: one of 277,018 edges
+  that were compared with the truth, and one of 1,085,000 words of a fixed pattern. Four other
+  boards had none in 5.5 million. One wrong time is enough for the learner to give up. So this is
+  probably a fault of my way to read the chip, and not of the wire or the chip. The slower way to read
+  had none in 170,000 words on that board, which is too few to say that it has none.
+- **921 was learned in 14 of 14 more runs.** In the run that counts, the host saw 7 of the 8 frames. I do not know why.
 
 ### A thermostat on a real wire
 

@@ -104,21 +104,21 @@ def learning(t):
     row, simulated, number = t['row'], t['simulated'], t['number']
     count = lambda some: [sum(r['result'] == k for r in some) for k in LEARN]
     every = count(row.values())
-    lines = ['**Learning %s invented protocols from a real wire.** Learned: **%d**. The learner gave up on %d, %d are wrong, and the compiler refuses %d. '
+    lines = ['### Learning from a real wire', '', '**Learning %s invented protocols from a real wire.** Learned: **%d**. The learner gave up on %d, %d are wrong, and the compiler refuses %d. '
              'The simulation learned %d of the same ones ([run %s](https://github.com/vignesh-nagarajan-vn/Chameleon-ASIC/actions/runs/%s)). Randomness of round %d: `%s`.' % (
                  format(NUMBER, ','), *every, count(simulated.values())[0], t['about']['run'], t['about']['run'], number['round'], number['randomness']), '',
              '| Board | Learned | Gave up | Wrong | Refused | Of |', '| --- | --- | --- | --- | --- | --- |']
     for b in sorted({r['board'] for r in row.values()}):
         some = [r for r in row.values() if r['board'] == b]
         lines.append('| %s | %s | %d |' % (b or 'not finished', ' | '.join(map(str, count(some))), len(some)))
-    lines += ['| **Together** | %s | **%d** |' % (' | '.join('**%d**' % n for n in every), len(row)), '',
+    lines += ['| **Together** | %s | **%s** |' % (' | '.join('**%d**' % n for n in every), format(len(row), ',')), '',
               '| Line code | Of | Learned on the boards | Learned in the simulation |', '| --- | --- | --- | --- |']
     for name in NAMES:
         some = [k for k in row if family(simulated[k]['code']) == name]
         lines.append('| %s | %d | %d | %d |' % (name, len(some), count(row[k] for k in some)[0], count(simulated[k] for k in some)[0]))
     differ = sorted(k for k in row if row[k]['result'] != simulated[k]['result'])
-    lines += ['', 'The boards and the simulation end the same way for **%d of %d** protocols.%s' % (
-        len(row) - len(differ), len(row), ' The others:' if differ else '')]
+    lines += ['', 'The boards and the simulation end the same way for **%d of %s** protocols.%s' % (
+        len(row) - len(differ), format(len(row), ','), ' The others:' if differ else '')]
     if differ:
         lines += ['', '| Protocol | On the board | In the simulation |', '| --- | --- | --- |']
         for k in differ:
@@ -132,7 +132,9 @@ def learning(t):
         tried['changed'].count('caught'), len(tried['changed']), tried['other'].count('caught'), len(tried['other'])),
         '- **Damaged frames of the chip.** One payload bit was inverted in each frame that it had sent. Of the %s frames with a check, the inventor refused %s. In the others the check does not notice that bit.' % (
             format(sent, ','), format(refused, ',')),
-        '- **Done again because of the Pi:** %d steps, in %d protocols.' % (sum(r['again'] for r in row.values()), sum(r['again'] > 0 for r in row.values())),
+        '- **No check.** For %d of the %d learned protocols no check covers the damage in the frames that the chip heard, so the inventor accepts them too. That half of the exam shows nothing there.' % (
+            sum(r['refuses'] == 0 for r in good), len(good)),
+        '- **Done again because of the Pi:** %d times, and never more than %s for one protocol.' % (sum(r['again'] for r in row.values()), max(r['again'] for r in row.values())),
         '- **Edges** that the chip timed on the real wire: %s.' % format(sum(r.get('edges', 0) for r in row.values()), ',')]
     return lines
 

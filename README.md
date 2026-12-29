@@ -32,7 +32,7 @@ It can also debug the devices around it. In this demo, with a bug of my own, a t
 |---|---|
 | **37&nbsp;of&nbsp;37** | protocols from the sealed list pass, on the design and on the finished layout ([rules and results](docs/prereg.md)) |
 | **927&nbsp;of&nbsp;1,000** | protocols invented by a public random number run. The other 73 are refused as too fast ([results](docs/random-protocols/README.md)) |
-| **875&nbsp;of&nbsp;1,000** | others were learned from the wire alone, with a learner that runs on the host computer ([results](docs/learning/README.md)) |
+| **859&nbsp;of&nbsp;1,000** | others were learned by listening on real wires, on five FPGA boards with a learner on the host computer ([boards](fpga/acorn/README.md#learning-from-a-real-wire)). An earlier 1,000 in simulation gave 875 ([rules and results](docs/learning/README.md)) |
 | **18&nbsp;of&nbsp;18** | wrong bytes from known driver bugs were stopped on the wire. In 14, the function that was later repaired was among the calls behind the byte. In 6, it was the one that sent it ([each bug](demos/real-bugs/README.md)) |
 | **508&nbsp;of&nbsp;508** | pings from Linux are answered over [10BASE-T Ethernet](demos/ping/README.md). Linux also takes the chip for a [USB keyboard](demos/usb/README.md), with its own driver, and reads the line that the chip types |
 | **1,505&nbsp;of&nbsp;1,505** | recordings ran on five real FPGA boards with no clock different from the simulation. Nine of Linux's own drivers work with the design there, and it reads a real flash memory ([boards](fpga/acorn/README.md)) |
