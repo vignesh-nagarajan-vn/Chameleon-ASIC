@@ -1,0 +1,31 @@
+cff-version: 1.2.0
+message: "If you use or discuss Chameleon, please cite it as below."
+type: software
+title: "Chameleon: A Chip That Learns New Protocols After It Is Made"
+authors:
+  - family-names: Nagarajan
+    given-names: Vignesh
+    affiliation: "Texas A&M University"
+version: "1.0"
+date-released: "2026-12-29"
+doi: 10.5281/zenodo.25703353
+license: Apache-2.0
+repository-code: "https://github.com/vignesh-nagarajan-vn/Chameleon-ASIC"
+url: "https://vigneshnagarajan.me/Chameleon-ASIC/"
+abstract: >-
+  Chameleon is a protocol emulator ASIC, written in Hardcaml: load a small
+  program, and its pins speak that protocol. Its hardware was frozen before a
+  sealed list of 37 protocols was opened, and it passes all 37. It can also
+  stop a wire between two devices and find the line of code behind a wrong
+  byte. No chip has been made yet. The frozen design ran on five FPGA boards.
+keywords:
+  - ASIC
+  - Hardcaml
+  - protocol emulator
+  - Tiny Tapeout
+  - FPGA
+  - open-source hardware
+  - hardware debugging
+  - formal verification
+  - I2C
+  - GDB
