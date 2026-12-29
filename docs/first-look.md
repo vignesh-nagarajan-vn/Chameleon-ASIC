@@ -209,6 +209,35 @@ The third reader compared text and sources, and found mistakes, most of them old
 
 It also missed a sentence that the limits page has: on nine bugs, an AI agent with only the source did as well as with the tool. The write-up has it now. No reader has seen these last changes.
 
+## A tenth round, flexibility first
+
+The write-up opens with the 37 protocols now, and the debugger comes second (D-79). Two rounds of three new AI readers got only the text as it looks on the page: a judge with five minutes, a chip designer who doubts everything, and a software engineer who has never seen a bus. They work inside this repository, so they may have seen the project's `CLAUDE.md` before the text. The places are guesses, because no reader has seen the other entries.
+
+| | Before, in the rounds above | First round | Second round |
+|---|---|---|---|
+| Remembered by all three | The 21 over the 80, 37 of 37 | 37 of 37 | 37 of 37, the 21 over the 80 |
+| Remembered by one or two | 927 of 1,000, "GDB was here", the thermometer | The 21, the fault that a real wire found, the 48 seconds | A fault or a match on the boards, 875 learned by listening |
+| Their guess of the place | Mostly third or fourth | Judge 2 to 3, designer 4 to 6, engineer 3 to 6 | Judge 2 to 3, designer about 4, engineer 2 to 3 |
+
+- **Changed after the first round:** a slip about when a processor can leave a call, the need for flow control on the serial line, and the words around the netlist tests.
+- **Changed after the second:** five exams in a row blurred into one, so they stand in one table with what each leaves out. Six sentences that two or three of them had to read twice are new. The page says that the runs with Linux's USB and Ethernet are simulation.
+- **Doubted in both, and not answered by words:** the learner is software on the host. The chip is slow for its size, and SPI as a target reaches 1.76 MHz. AI agents wrote the code and its tests. The debugger is mostly a program on the host.
+
+Two auditors then compared the text with its sources and with the scripts behind the numbers. They checked about 300 numbers and found mistakes, some of them older than this round:
+
+| The page said | What is true |
+|---|---|
+| 143.4 million random clocks | 71.7 million random ones, run once without and once with the lanes |
+| 37.4 billion clocks on the boards | The same 7.5 billion on each of five boards |
+| `i2c_target` has 93 words | 97, since the fix that the boards led to |
+| 527 of 527 faults around the engines, 155 of 160 inside | The host port, the register map and the crossbar, and the engines without the lanes |
+| The list has one weak spot | 23 slow protocols were also tested faster than in life, and a bug fix came after the hash |
+| The rules took out three kinds of protocol | Also what needs too many pins, which is a limit of the chip |
+| In the other 4 bugs the repaired function was not on the call stack | In two of them no function was repaired, but a macro and a table |
+| 57 disagreements became rulings | Most were open questions, and one of them is still open |
+
+The page also did not say that most runs of the debugger are simulation. All of this is corrected here, in the full version and in the form. No reader has seen the last changes.
+
 ## A stranger with the guide
 
 An AI agent that had read nothing else got a fresh clone, [adding-a-protocol.md](adding-a-protocol.md) and the task to send to a TM1637 display, a two-wire bus that is not in the library. After 12 minutes its test passed at the chip's pins, 8 of them spent on the example of the guide. The program has 20 words. Its own decoder and sigrok's `i2c` with reversed bits read the same bytes, and a planted fault failed 4 of its 5 tests. It knew the bus from a description in the task and not from the data sheet. The program is not in the library.

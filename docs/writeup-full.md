@@ -15,9 +15,9 @@ A logic analyzer shows the 21 on the wire, but not the code behind it. A debugge
 
 ![Three steps. On the wire, the memory chip answers 21 where 80 should be, and the chip holds the clock. Now, update_alarm at thermostat.c line 37 reads it. Before, log_reading at line 30 wrote it: a third reading in a log for two, and right behind that log sits the limit](images/wire-to-code.svg)
 
-This bug is my own. So I took 20 that others had made and repaired in Zephyr, a small operating system. 18 sent a wrong byte, and the chip stopped at each. In 14, the repaired function was among the calls behind that byte. In 6 of these, it was the one that sent it ([each one](../demos/real-bugs/README.md)).
+This bug is my own. So I took 20 that others had made and repaired in Zephyr, a small operating system. 18 sent a wrong byte, and the chip stopped at each. In 14, the repaired code was among the calls behind that byte. In 6 of these, it was in the function that sent it ([each one](../demos/real-bugs/README.md)).
 
-The debugger came last. It is two programs for the chip, and a server on the host that answers GDB. One program has 3 words. The other has 230, and was written the day after the hardware was frozen. **The hardware never changed, and it kept learning.**
+The debugger came last. It is two programs for the chip, and a server on the host that answers GDB. One program has 3 words. The other has 230. It first ran the day after the freeze, and was finished a day later. **The hardware never changed, and it kept learning.**
 
 ## 1. What a Protocol Is
 
@@ -59,7 +59,7 @@ bitloop:
 |---|---|---|---|
 | UART | 7.5 Mbit/s out, 3.75 Mbit/s in | 6 and 11 | None |
 | SPI | 5 MHz as controller, 1.76 MHz as target | 9 and 22 | None |
-| I2C | 625 kHz as controller, by the I2C timing rules, 833 kHz as target | 28 and 93 | None |
+| I2C | 625 kHz as controller, by the I2C timing rules, 833 kHz as target | 28 and 97 | None |
 | CAN, a full node | 1 Mbit/s, the highest of classic CAN | 71 and 88 | Both |
 | USB low speed | 1.5 Mbit/s, its only rate | 25 out, 24 in | Both |
 | 10BASE-T Ethernet | 10 Mbit/s, its only rate | 57 out, 69 in | Both |
@@ -85,7 +85,7 @@ The bridges between these programs and the pins are mine, and [the digital bench
 
 Flexibility is easy to claim. If I choose the protocols, I will choose the ones that work. So I needed an exam with questions I could not pick.
 
-**First, a sealed list.** sigrok knows 130 protocols. An AI session took out, by written rules, what I had built, what only adds meaning to another protocol, and what is too fast or no protocol ([all 130, with the reason](prereg/list.txt)). 37 were left. I published the list's fingerprint, a SHA-256 hash, so nobody could change it. The chip got loads and stores, its last change, and was frozen. After that, the list was opened.
+**First, a sealed list.** sigrok has 130 decoders. An AI session took out 93 by written rules, among them what I had built, what only adds meaning to another protocol, what is no protocol, what is too fast and what needs too many pins ([all 130, with the reason](prereg/list.txt)). 37 were left. I published the list's fingerprint, a SHA-256 hash, so nobody could change it. The chip got loads and stores, its last change, and was frozen. After that, the list was opened.
 
 ![The sealed list: 37 of 37 protocols passed, in list order](images/sealed.svg)
 
@@ -93,7 +93,7 @@ Flexibility is easy to claim. If I choose the protocols, I will choose the ones 
 
 **All 37 pass, with new programs and no change to the chip.** They run from infrared remotes and RFID tags to LIN, DALI, HDMI-CEC and USB Power Delivery, and the largest takes 319 of the 1,024 words. A pass needs a program, a test on the design and on the finished layout, a sigrok decode of the pins, and a check that must fail. A script applies the rules, not a person ([rules and results](prereg.md)).
 
-**Two things soften this number.** 19 of the 37 programs use those loads and stores. [Their specification](https://github.com/vignesh-nagarajan-vn/Chameleon-ASIC/commit/013606a) was committed four hours before the hash, and [their hardware](https://github.com/vignesh-nagarajan-vn/Chameleon-ASIC/commit/d921a96) 48 seconds after it. The sessions that built the hardware were not given the list. And 23 slow protocols ran faster than in life, the radio clock DCF77 by 60,000 times. Each also passed [at its real rate](real-rate.md).
+**Two things soften this number.** 19 of the 37 programs use those loads and stores. [Their specification](https://github.com/vignesh-nagarajan-vn/Chameleon-ASIC/commit/013606a) was committed four hours before the hash, and [their hardware](https://github.com/vignesh-nagarajan-vn/Chameleon-ASIC/commit/d921a96) 48 seconds after it. A second CRC setting followed 78 seconds after the hash, and a bug fix, B-02, six hours later. The sessions that built the hardware were not given the list. And 23 slow protocols ran faster than in life, the radio clock DCF77 by 60,000 times. Each also passed [at its real rate](real-rate.md).
 
 **So I took a second exam without that weak spot.** The chip had been frozen for three days when I pushed the rules for a [public draw](draw/README.md) of 75 more names from sigrok's catalogue. 41 minutes later, a public random number set their order. 16 of 19 signal formats pass, eight of them simple ones such as a pulse. Of the other three, one runs below its real rate, one is unfinished, and one is misread by its decoder. 55 of 56 command sets pass, most on a bus that the chip already spoke. I never add these groups to each other or to the 37.
 
@@ -109,7 +109,7 @@ Compiler and test came from one AI session. So a second session, which had seen 
 
 The learner gave up on 64, was wrong on 7, and 54 were too fast. In 70 of the 875 no check covers the damage, so the inventor accepts the damaged frames too. And the learner was written for this family of protocols. Of ten that exist, it learned seven, but not NEC, LIN and CEC. From a public recording of one remote control, the chip learned to send four key codes that nobody had pressed, and sigrok reads them. From another remote, the learner wrote a wrong data sheet and did not notice.
 
-**Then the same exam ran over real wires.** A Raspberry Pi played the inventor, with a clock of its own, and the chip was the frozen design on five FPGA boards. A new public number drew 1,000 new protocols, after the rules were pushed. **It learned 859 of them.** The simulation learns 864 of the same ones, and 994 of the 1,000 end the same way in both. Of the six others, two had heard other frames than the simulation. The other four were learned in each of 5 to 14 later runs, but they still count as misses ([rules, results and the six](../fpga/acorn/README.md#learning-from-a-real-wire)).
+**Then the same exam ran over real wires.** Five Raspberry Pis played the inventor, each with a clock of its own, and the chip was the frozen design on five FPGA boards. A new public number drew 1,000 new protocols, after the rules were pushed. **It learned 859 of them.** The simulation learns 864 of the same ones, and 994 of the 1,000 end the same way in both. Of the six others, two had heard other frames than the simulation. The other four were learned in each of 5 to 14 later runs, but they still count as misses ([rules, results and the six](../fpga/acorn/README.md#learning-from-a-real-wire)).
 
 **What a pass does not mean.** Three more things weaken these numbers, and the second one goes against a rule of my own:
 
@@ -154,7 +154,7 @@ To know the past, the chip does this at each byte written. Reading the stack ove
 
 **Does it only work because I wrote the program?** I asked twice more, with bugs that others had made and with programs nobody chose:
 
-- **Bugs that others made.** A rule that was public before the first run chose the 20 in [Zephyr](https://github.com/zephyrproject-rtos/zephyr), and the fix is the answer key. The kernel is a stand-in of mine. Somebody has to know which byte is wrong. I have not shown that this beats reading the source: on nine of the bugs, an AI agent with only the source did [as well](../demos/real-bugs/blind.md). On [the website](https://vigneshnagarajan.me/Chameleon-ASIC/) you can guess the line in three of them.
+- **Bugs that others made.** A rule that was public before the first run chose the 20 in [Zephyr](https://github.com/zephyrproject-rtos/zephyr), and the fix is the answer key. The kernel is a stand-in of mine. Somebody has to know which byte is wrong. I have not shown that this beats reading the source: on nine of the bugs, an AI agent with only the source and the symptom did [as well](../demos/real-bugs/blind.md). On [the website](https://vigneshnagarajan.me/Chameleon-ASIC/) you can guess the line in three of them.
 - **Programs nobody chose.** A script wrote 100 random C programs, and a compiler noted the true line of every bus call. GDB named the same line for **3,358 of 3,364 bytes**. In the other six, the optimizer had removed the function from the call stack ([method and every seed](../demos/wire-to-code/README.md#random-programs)).
 - **Linux, on a real wire.** 200 more random programs ran as processes of Linux on a Raspberry Pi, with an [FPGA board](#6-what-real-boards-added) on its bus. Two other processes used the same bus. GDB stopped the bus, found the process behind the byte, and named the right line for **942 of 1,000 bytes** ([rules and result](../fpga/acorn/README.md)). The misses came from reads that rely on an address sent in an earlier transfer, after another device was used in between. The program in the chip kept only one such address. Now it keeps one for each device, and in a second run, with 200 new programs and a rule pushed first, GDB named the right line for **all 1,000 bytes**. The hardware did not change.
 
@@ -170,7 +170,7 @@ I own no FPGA board, so I borrowed five from [fpgas.online](https://fpgas.online
 
 **A second limit was in the program that watches the bus.** I had written it down as an expected miss before the run, and the board showed what it costs: the 58 bytes that GDB missed in section 5. Both times I changed a program, and never the hardware.
 
-**The boards also make the simulation worth more.** They repeated 1,505 recordings of my tests and of devices, among them those of all 37 sealed protocols, of the public draw, and of all 927 random ones that run. No output pin differed from the simulation on any of 37.4 billion clocks, over all five boards. To test the comparison itself, I planted one error in each of 2,400 further replays, and the boards reported every one at the right clock. So the hardware does what the simulation did. A replay cannot show that my models of USB or Ethernet are right, and an FPGA is not the final chip. In all there were 11,759 recorded runs, and 9,925 of them are such replays, inside the FPGA and not over the wires.
+**The boards also make the simulation worth more.** They repeated 1,505 recordings of my tests and of devices, among them those of all 37 sealed protocols, of the public draw, and of all 927 random ones that run. No output pin differed from the simulation on any clock, 7.5 billion on each board and 37.4 billion in all. One recording differed at first, because the recorder had written its last line twice. To test the comparison itself, I planted one error in each of 2,400 further replays, and the boards reported every one at the right clock. So the hardware does what the simulation did. A replay cannot show that my models of USB or Ethernet are right, and an FPGA is not the final chip. In all there were 11,759 recorded runs, and 9,925 of them are such replays, inside the FPGA and not over the wires.
 
 **Live, over the wires,** nine of Linux's own drivers work with the chip. It also answered 1,000 requests of `pymodbus`, an industrial client that I did not write, and read 320 infrared keys that Linux sent.
 
@@ -178,7 +178,7 @@ I own no FPGA board, so I borrowed five from [fpgas.online](https://fpgas.online
 
 ## 7. Agents That Check Each Other
 
-The design started as text: a specification of instructions and timing. One agent wrote the **RTL** from it, the description that becomes hardware. A second wrote a model in Python from the same text, and never read the RTL. The two are compared on every output and every clock. Each disagreement becomes a numbered ruling, 57 so far, and whichever side is wrong has to change.
+The design started as text: a specification of instructions and timing. One agent wrote the **RTL** from it, the description that becomes hardware. A second wrote a model in Python from the same text, and never read the RTL. The two are compared on every output and every clock. Each open question becomes a numbered entry, 57 so far, and whichever side is wrong has to change.
 
 Random tests find most faults, but never show that none is left. For one rule at a time, a **formal proof** can. A solver looks at every possible input and state, and finds a case that breaks the rule or shows that there is none. In the strongest one here, the engine follows its instruction set for all four billion instruction words, from every state, with no limit on time ([proof](explainers/25-the-engine-proof.md)). Two exceptions that nothing here runs into [stay](isa.md#where-the-frozen-chip-differs).
 
@@ -187,9 +187,9 @@ Do the checks themselves work? A script breaks the chip, one small change at a t
 | Check | Result |
 |---|---|
 | The engine against its rules | Proved for every instruction word, from every state, with two exceptions |
-| Engines and lanes against the model | 143.4 million random clocks, no mismatch left |
-| Faults planted on purpose | Proofs catch 527 of 527 around the engines and 155 of 160 inside. The other 5 are harmless |
-| Tests through the chip's pins | 832 of 832, reaching every line of the RTL. Second readers wrote 386 |
+| Engines and lanes against the model | 71.7 million random clocks, run once without and once with the lanes, so 143.4 million compared. No mismatch left |
+| Faults planted on purpose | Proofs catch 527 of 527 in the host port, register map and crossbar, and 155 of 160 random ones in the engines. The other 5 are harmless. In the engine core with its lanes, the random runs above notice 148 of 150 |
+| Tests through the chip's pins | 832 of 832, reaching every line of the RTL. Two of them pass by showing a known limit. Second readers wrote 386 |
 | The I2C breakpoint program | On clean wires, no byte is lost or changed unless the host asks, in any of 13 million states ([proof](explainers/21-proving-the-breakpoints.md)) |
 | The netlist, after layout | Proved equal to the RTL. All 207 chip tests pass on it too |
 

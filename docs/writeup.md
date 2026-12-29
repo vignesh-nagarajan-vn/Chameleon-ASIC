@@ -37,14 +37,14 @@ bitloop:
 | UART, engine alone | 7.5 Mbit/s out, 3.75 in | 6 and 11 | None | sigrok |
 | UART, through lanes | 30 Mbit/s, the chip to itself, no framing check | 4 and 4 | Both | sigrok |
 | SPI | 5 MHz as controller, 1.76 as target | 9 and 22 | None | sigrok |
-| I2C | 625 kHz as controller, 833 as target | 28 and 93 | None | sigrok, Linux |
+| I2C | 625 kHz as controller, 833 as target | 28 and 97 | None | sigrok, Linux |
 | CAN, a full node | 1 Mbit/s, the highest of classic CAN | 71 and 88 | Both | sigrok |
 | USB low speed | 1.5 Mbit/s, its only rate | 25 and 24 | Both | sigrok, Linux |
 | 10BASE-T Ethernet | 10 Mbit/s, its only rate | 57 and 69 | Both | Linux |
 
-**A lane knows no protocol by name**, only settings. [134 of my 156 programs](lane-matrix.md) need none. UART, SPI and I2C [run at once](../testbench/README.md).
+**A lane knows no protocol by name**, only settings. [134 of the 156 programs](lane-matrix.md) in my library need none. UART, SPI and I2C [run at once](../testbench/README.md).
 
-**One memory holds everything.** The engines take fixed turns on a single pipeline, so one memory of 1,024 words feeds all four. Four separate ones would take 41% more memory area. A load or store [uses a turn](explainers/08-loads-and-stores.md) of its own engine, so no engine ever delays another. Three small programs leave room for a large one.
+**One memory holds everything.** The engines take fixed turns on a single pipeline, so one memory of 1,024 words feeds all four. Four separate ones would take 41% more memory area. A load or store [uses a turn](explainers/08-loads-and-stores.md) of its own engine, so it never delays another engine.
 
 The best-known answer, the PIO of the RP2040, chose speed: up to 200 million instructions per second for each state machine. But four of them share 32 words, and leave addition, tables and checksums to the processors beside them. I gave up speed to do all of this on the chip.
 
@@ -52,7 +52,7 @@ The chip is written in [Hardcaml](https://github.com/janestreet/hardcaml). One s
 
 ## 2. An Exam I Could Not Pick
 
-If I choose the protocols, I will choose the ones that work. **So I used a sealed list.** The logic analyzer software sigrok knows 130 protocols. Written rules took out three kinds: what I had already built, what is too fast or no protocol, and what only adds meaning on top of another one. 37 were left. I published the SHA-256 hash of that list, froze the chip for good, and only then opened it.
+If I choose the protocols, I will choose the ones that work. **So I used a sealed list.** The logic analyzer software sigrok has 130 decoders. Written rules took out 93, among them what I had already built, what is too fast or needs too many pins, and what only adds meaning on top of another protocol. I published the SHA-256 hash of the other 37, froze the chip for good, and only then opened it.
 
 ![The sealed list: 37 of 37 protocols passed, in list order](images/sealed.svg)
 
@@ -60,9 +60,9 @@ If I choose the protocols, I will choose the ones that work. **So I used a seale
 
 **All 37 pass**, from infrared remotes and RFID tags to LIN, HDMI-CEC and USB Power Delivery. A pass needs a test on the design and on the finished layout, a sigrok decode of the chip's pins, and a check that must fail ([rules and results](prereg.md)).
 
-**The list has one weak spot.** 19 of the 37 programs use loads and stores. I had specified those [four hours before the hash](https://github.com/vignesh-nagarajan-vn/Chameleon-ASIC/commit/013606a), but committed the hardware for them [48 seconds after it](https://github.com/vignesh-nagarajan-vn/Chameleon-ASIC/commit/d921a96). The sessions that built the hardware were not given the list.
+**The list has two weak spots.** 23 slow protocols were tested faster than in life, and ran one message each [at the real rate](real-rate.md). 19 programs use loads and stores. I specified those [four hours before the hash](https://github.com/vignesh-nagarajan-vn/Chameleon-ASIC/commit/013606a), and committed their hardware [48 seconds after it](https://github.com/vignesh-nagarajan-vn/Chameleon-ASIC/commit/d921a96). The sessions that built it were not given the list. A bug fix followed six hours later. All of this was before the list was opened.
 
-**So I took more exams without that weak spot.** The chip had been frozen for three days. I published the rules of each exam before its random number existed, and I never add the results up, because each asks something different:
+**So I took more exams, on frozen hardware.** I published the rules of each before its random number existed, and never add them up:
 
 | Exam | Who chose | Passed | The rest |
 |---|---|---|---|
@@ -72,7 +72,7 @@ If I choose the protocols, I will choose the ones that work. **So I used a seale
 | [Invented](random-protocols/README.md), data sheet given | A random number | **927 of 1,000** | 73 refused as too fast |
 | [Invented](learning/README.md), no data sheet | A random number | **875 of 1,000** | 64 given up, 7 wrong, 54 refused |
 
-**In the draw,** 8 of the 16 formats are simple ones such as a pulse, and most command sets use a bus that the chip already spoke.
+**In the draw,** the number set only the order. 8 of the 16 formats are simple ones such as a pulse, and most command sets use a known bus.
 
 **The invented protocols** each have their own line code, framing, checksum and speed. A compiler turns a data sheet into a sender and a receiver. A second AI session, which had not seen the compiler, built [a circuit for each](../judge/README.md) from its data sheet alone. All 927 pass there too.
 
@@ -80,15 +80,15 @@ If I choose the protocols, I will choose the ones that work. **So I used a seale
 
 ![The chip hears edges, the learner finds the fields, and the chip sends a new message](learning/figure.svg)
 
-Then a Raspberry Pi sent 1,000 others over real wires to the boards. They learned **859**, where the simulation learned 864 of the same ones ([results](../fpga/acorn/README.md#learning-from-a-real-wire)). The learner was written only for this family of protocols: one wire, in one direction.
+Then five Raspberry Pis sent 1,000 others over real wires to the boards. They learned **859**, where the simulation learned 864 of the same ones ([results](../fpga/acorn/README.md#learning-from-a-real-wire)). The learner was written only for this family of protocols: one wire, in one direction.
 
 **And it works without me.** An AI agent that had never seen the project got a copy of it, [the guide](adding-a-protocol.md) and a description of a two-wire display bus. 12 minutes later, its program of 20 words had passed its own test at the chip's pins ([notes](first-look.md#a-stranger-with-the-guide)).
 
 ## 3. From the Wire to the Line of Code
 
-Programs have **breakpoints**: stop here, look, change a value, go on. I wanted that for a wire. But if one side stops, the other talks on. I2C has a way out: a slow device may hold the clock line low, and the controller should wait. Chameleon goes in between, passes every byte on, and at a breakpoint holds both sides. GDB sees the bus as memory, so it can stop on a byte, change it and let it go.
+Programs have **breakpoints**: stop, look, change a value, go on. I wanted that for a wire. But if one side stops, the other talks on. I2C has a way out: a slow device may hold the clock line low, and the controller should wait. Chameleon goes in between, passes every byte on, and at a breakpoint holds both sides. GDB sees the bus as memory, so it can stop on a byte and change it. Only one test here had a real wire.
 
-In the run I trust most, Linux asks a monitor for its name with its own driver. The monitor is part of QEMU, an emulator, and only the bridge between the two is mine. GDB stops the bus at each letter of the name and changes it on its way:
+In the simulation I trust most, Linux asks a monitor for its name with its own driver. The monitor is part of QEMU, an emulator, and only the bridge between the two is mine. GDB stops the bus at each letter of the name and changes it on its way:
 
 ![GDB changes each of twelve letters on the bus, and Linux reads GDB was here](images/monitor.gif)
 
@@ -107,9 +107,9 @@ The chip does this at every byte written. So the host has each call stack, and G
 
 - **Programs nobody chose.** In 100 random C programs, GDB named the line the compiler noted for **3,358 of 3,364 bytes** ([method](../demos/wire-to-code/README.md#random-programs)).
 - **Linux, on a real wire.** 200 more ran as Linux processes on a Raspberry Pi, with an FPGA board on its bus. GDB named the right line for **942 of 1,000** bytes. I changed the program in the chip, and with 200 new C programs it was **all 1,000** ([rules and results](../fpga/acorn/README.md)).
-- **Bugs that others made.** A rule, public before the first run, chose 20 that [Zephyr](https://github.com/zephyrproject-rtos/zephyr), a small operating system, had repaired. 18 send a wrong byte, and the chip stopped at all 18. In 14, the function repaired later was in the call stack: 6 times it had sent the byte itself, and 8 times it stood further up. In the other 4 cases the call stack did not contain it ([each one](../demos/real-bugs/README.md)).
+- **Bugs that others made.** A rule, set before the first run, chose 20 that [Zephyr](https://github.com/zephyrproject-rtos/zephyr), a small operating system, had repaired. 18 send a wrong byte. The chip stopped at each. In 14, the repaired code was on the call stack: 6 times where the byte was sent, 8 further up ([each one](../demos/real-bugs/README.md)).
 
-**What it needs.** The bus must be able to wait, so not CAN or Ethernet, and the processor must drive it itself. You must know which byte is wrong. The history and GDB's answers are software on the host. For nine of the bugs, an AI with only the source found the line [too](../demos/real-bugs/blind.md).
+**What it needs.** The bus must be able to wait, so not CAN or Ethernet, and the processor must drive it itself. You must know which byte is wrong. The history and GDB's answers are host software. For nine of the bugs, an AI with the source and the symptom found the line [too](../demos/real-bugs/blind.md).
 
 **What is new.** Each part is known. [Trace tools](https://repo.lauterbach.com/publications/advanced_debug_with_powerintegrator.pdf) line up pins and code if the processor records its steps. Chameleon stops a conversation between two other devices, and follows the byte into the code through an ordinary debug port. I have found no other tool that does this.
 
@@ -119,9 +119,9 @@ I am a first-year college student, and I could not pay for a lab. So I started i
 
 **A real wire found a fault that every test had missed.** Linux read 255 from an I2C program that had passed them all. It let the clock go 0.13 µs after the data. A simulated line rises at once, and this one needs 0.4 µs. Now the program waits for it. The hardware needed no change.
 
-**The boards also make the simulation worth more.** They played 1,505 recordings of simulated tests, among them those of all 37 sealed protocols, of the public draw, and of all 927 random ones that run. All 24 output bits matched the simulation on each of 37.4 billion clocks. To test the comparison itself, I planted one error in each of 2,400 further replays, and the boards found every one. So the hardware does what the simulation did. A replay cannot show that my models of USB or Ethernet are right, and an FPGA is not the final chip.
+**The boards also make the simulation worth more.** They played 1,505 recordings of simulated tests, among them those of all 37 sealed protocols, of the public draw, and of all 927 random ones that run. All 24 output bits matched the simulation on every clock, 7.5 billion on each board. To test the comparison itself, I planted one error in each of 2,400 further replays, and the boards found every one. So the hardware does what the simulation did. A replay cannot show that my models of USB or Ethernet are right, and an FPGA is not the final chip.
 
-**Live, over the wires,** nine of Linux's own drivers work with it. It read its first real part, the flash memory of each board, without error ([results](../fpga/acorn/README.md)).
+**Live, over the wires,** nine of Linux's own drivers work with it. It read 1,000 random pieces of a real flash memory without error ([results](../fpga/acorn/README.md)).
 
 ## 5. Why You Can Believe It
 
@@ -129,13 +129,13 @@ My own tests can be wrong in the same way as my chip. So I made two rules.
 
 **Where I can, the judge is software I did not write.** In simulation, Linux sees a [USB keyboard](../demos/usb/README.md). Its network stack got [508 of 508 pings](../demos/ping/README.md) answered over 10BASE-T. GDB and OpenOCD debug a [RISC-V core](../demos/jtag-gdb/README.md) whose JTAG port the chip drives. sigrok reads the pins in 280 chip tests.
 
-**Whoever builds a part does not get to approve it.** One AI agent wrote the hardware from a specification. A second wrote a model from the same text, without reading the hardware. They agree on 143.4 million random clocks. Each disagreement became a written ruling, 57 in all.
+**Whoever builds a part does not get to approve it.** One AI agent wrote the hardware from a specification. A second wrote a model from the same text, without reading the hardware. They agree on 71.7 million random clocks. Each open question got a written entry, 57 in all.
 
 | Check | Result |
 |---|---|
 | The engine against its text | Proved for every instruction word and state, with [two exceptions](isa.md#where-the-frozen-chip-differs) that no program here meets |
-| Faults planted on purpose | Proofs catch 527 of 527 around the engines and 155 of 160 inside. The other 5 are harmless |
-| Tests at the chip's pins | 832 of 832, reaching every line of the hardware |
+| Faults planted on purpose | Proofs catch 527 of 527 in the host port and crossbar, 155 of 160 in the engines. 5 are harmless |
+| Tests at the chip's pins | 832 of 832, two of which show known limits. They reach every line of the hardware |
 | The netlist, after layout | Proved equal to the design, and it passes 207 chip tests |
 
 **Then real devices proved me wrong.** I played 416 public recordings into the chip. **Six programs failed that had passed every test.** One hung the bus. A controller should refuse the last byte, then stop. The one in a USB thermometer accepts it and stops. My program believed the standard, and waited forever. All six are fixed. The chip now hears everything in 373 of the 407 recordings with a message ([results](recordings.md)).

@@ -8,7 +8,7 @@ The gray blocks are the answers, as plain text, because the form shows no Markdo
 
 The project is still changing, so the version is left open. `{TAG}` stands for the tag to judge and `{RUN}` for the number of its `gds` run. Both get their values at the very end:
 
-1. **Refresh the numbers and the text.** From [evidence.md](evidence.md): 37 of 37, 927 of 1,000, 875 of 1,000, 16 of 19, 55 of 56, 143.4 million, 832, 30 and 24 formal, 527 of 527, 416 recordings, 207 of 207, 57, 78, 508 of 508. From [fpga/acorn](../fpga/acorn/README.md): 859 of 1,000 learned, 1,505 recordings, nine drivers, and the bytes traced to a line in a Linux process. From the [real bugs](../demos/real-bugs/README.md#the-result): 6 and 14 of 18. From section 6 of the [write-up](writeup.md) and section 8 of its [full version](writeup-full.md): slack, maximum clock and open warnings. Check that the answers still describe the project.
+1. **Refresh the numbers and the text.** From [evidence.md](evidence.md): 37 of 37, 927 of 1,000, 875 of 1,000, 16 of 19, 55 of 56, 71.7 million random clocks (half of the 143.4 million compared), 832, 30 and 24 formal, 527 of 527, 416 recordings, 207 of 207, 57, 78, 508 of 508. From [fpga/acorn](../fpga/acorn/README.md): 859 of 1,000 learned, 1,505 recordings, nine drivers, and the bytes traced to a line in a Linux process. From the [real bugs](../demos/real-bugs/README.md#the-result): 6 and 14 of 18. From section 6 of the [write-up](writeup.md) and section 8 of its [full version](writeup-full.md): slack, maximum clock and open warnings. Check that the answers still describe the project.
 2. **Tag the final commit.** The form asks for one commit, and for the GitHub Actions run of that same version. A tag whose name starts with `harden-` starts the `gds` workflow on exactly that commit. Any such name works.
 3. **Wait for the run**, about 4 hours. The jobs `gds`, `precheck` and `gl_test` must be green.
 4. **Make a filled copy** and paste from it. Do not commit it: a new commit would come after the tag.
@@ -125,7 +125,7 @@ Gaps: https://github.com/vignesh-nagarajan-vn/Chameleon-ASIC/blob/{TAG}/docs/evi
 The form adds: Describe any unusual techniques and point us to instructions for rerunning your tests.
 
 ```text
-RTL and an independent Python model agree for 143.4 million random clocks. 832 tests drive the pins. 30 unbounded proofs pass, one over all instruction words. The routed netlist is proved equivalent and passes 207 chip tests.
+RTL and an independent Python model agree for 71.7 million random clocks. 832 tests drive the pins. 30 unbounded proofs pass, one over all instruction words. The routed netlist is proved equivalent and passes 207 chip tests.
 
 Five borrowed FPGA boards ran the frozen RTL at 60 MHz, 11,759 runs. Nine Linux drivers use it, and it reads a real flash memory. 1,505 recordings match simulation: https://github.com/vignesh-nagarajan-vn/Chameleon-ASIC/blob/{TAG}/fpga/acorn/README.md
 
@@ -140,7 +140,7 @@ Details: https://github.com/vignesh-nagarajan-vn/Chameleon-ASIC/blob/{TAG}/docs/
 The form adds: For example, formal verification, testbenches, hardware testing, etc.
 
 ```text
-I designed Chameleon and directed its construction. AI agents wrote the RTL, tools and tests. No agent was trusted to check itself. One wrote the reference model without reading the RTL, and 57 disagreements became written rulings. Later sessions checked the finished firmware and found 78 faults in programs that had passed: 76 are fixed, 2 documented.
+I designed Chameleon and directed its construction. AI agents wrote the RTL, tools and tests. No agent was trusted to check itself. One wrote the reference model without reading the RTL, and 57 open questions got written entries. Later sessions checked the finished firmware and found 78 faults in programs that had passed: 76 are fixed, 2 documented.
 
 Software I did not write judges the pins: Linux, GDB, OpenOCD and sigrok. Hardware testing: on borrowed FPGA boards, Linux found one of those faults on the first day. Remaining risk: similar models can misread a sentence the same way.
 

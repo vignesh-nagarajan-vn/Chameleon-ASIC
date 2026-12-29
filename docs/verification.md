@@ -22,7 +22,7 @@ No layer found all of them. That is the reason for having so many. Each fault ha
 | Check | What it compares | Result |
 |---|---|---|
 | Expect tests | Every opcode, condition, wait, timeout, stall and lane mode | 107 tests in `hw/test/` |
-| Lockstep | The RTL against a model whose author never read it, every output on every clock | 143.4 million clocks in 224 runs, no mismatch left. The last one found was on 2026-12-25, a fault of the model. New seeds every night (`test/lockstep/`) |
+| Lockstep | The RTL against a model whose author never read it, every output on every clock | 143.4 million clocks in 224 runs, no mismatch left. They are 71.7 million random clocks, run once without and once with the lanes. The last one found was on 2026-12-25, a fault of the model. New seeds every night (`test/lockstep/`) |
 | Engine proof | The RTL against the instruction set, written down a second time before the RTL was opened | All 2^32 instruction words, from every state, with no limit on time. It found B-04 and B-05, both harmless ([explainer 25](explainers/25-the-engine-proof.md)) |
 | Lane proof | One lane into itself: any number of bits, bit length, stuff length, CRC width and polynomial | Every bit comes back once, in order, with the right CRC ([formal/lane](../formal/lane/README.md)) |
 
