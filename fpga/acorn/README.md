@@ -463,6 +463,10 @@ go of the wires first.
 `bash Chameleon-ASIC/fpga/acorn/pi/flash.sh` lets the chip read the flash memory of the card, in half
 a minute. It puts [the other bitstream](chameleon-flash.bit.xz) into the FPGA, so run all.sh again before the rest.
 
+`bash Chameleon-ASIC/fpga/acorn/pi/learn.sh WORD 10` invents ten protocols from any word that you
+type. The chip hears each one on the wire and has to speak it. [learn.sh](pi/learn.sh) takes about two minutes, and
+it loads the first bitstream by itself.
+
 After all.sh, `cd Chameleon-ASIC/fpga/acorn/pi` and `sudo python3 who.py 1 2 3` for three of the random
 programs. `sudo python3 sealed.py` runs the Modbus and infrared tests, if `python3-pymodbus` and
 `v4l-utils` are installed. [replay.py](replay.py) plays the recordings, from a computer that reaches the Pi over ssh.
