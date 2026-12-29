@@ -194,7 +194,9 @@ The one that taught me most held the bus forever. A controller that has read eno
 
 407 of the 416 recordings hold a message that sigrok can read. In 373 of these, the chip hears everything that sigrok hears. Most of what it misses comes from one stage lighting adapter, whose pauses are shorter than the DMX512 standard allows ([all results](recordings.md)).
 
-**Then the design met a real wire.** [fpgas.online](https://fpgas.online/) lends FPGA boards over the internet, for free. The frozen design runs on them at 60 MHz, and nine of Linux's own drivers worked with it over real wires. Four boards also repeated 1,505 recordings of my tests and of devices, and no output pin differed from the simulation on any of 29.9 billion clocks. The rules were pushed before the first board was loaded. The boards also got recordings with one planted error, and reported every one at the right clock.
+**Then the design met a real wire.** [fpgas.online](https://fpgas.online/) lends FPGA boards over the internet, for free. The frozen design runs on them at 60 MHz, and nine of Linux's own drivers worked with it over real wires. Five boards also repeated 1,505 recordings of my tests and of devices, and no output pin differed from the simulation on any of 37.4 billion clocks. The rules were pushed before the first board was loaded. The boards also got recordings with one planted error, and reported every one at the right clock.
+
+**And it met its first real part.** Each board has a flash memory, made by Spansion, from which its FPGA starts. My chip read it with a program from before the freeze: the maker, the type, and 1,000 of 1,000 random pieces on five boards, compared with what another tool had read. It never writes there. The boards are not mine, so a guard in the FPGA stops every command that is not a read. The chip also answered 1,000 requests of `pymodbus`, an industrial client that I did not write, and read 320 infrared keys that Linux sent.
 
 **The first day on a board found a fault too.** Linux read 255 from a program that had passed every test. It let the clock line go 0.13 µs after the data line. My simulated lines rise at once, but this real one needs 0.4 µs ([boards, rules and all results](../fpga/acorn/README.md)). That was one of the 78.
 
@@ -234,7 +236,7 @@ I designed Chameleon and directed its construction. AI coding agents, mostly Cla
 
 ## 9. Limits
 
-- **No silicon.** On the FPGA boards ([results](../fpga/acorn/README.md)) my chip plays the devices, and Linux is the other side. No real sensor or memory has been connected yet.
+- **No silicon.** On the FPGA boards ([results](../fpga/acorn/README.md)) my chip plays the devices, and Linux is the other side. The flash memory of those boards is the only real part that the chip has met, and it only read from it.
 - **Functional, not compliant.** USB and Ethernet have had no electrical or compliance testing. My 10BASE-T receiver is proved to accept edges that move by [8.3 ns](../formal/timing/README.md), and the standard allows 13.5 ns. So a noisy line could still defeat it.
 - **Similar models on both sides.** Agents that are kept apart can still misread a sentence in the same way. So I trust the outside judges most.
 - **More faults are likely.** Almost every new kind of check found some, and I doubt they found all.

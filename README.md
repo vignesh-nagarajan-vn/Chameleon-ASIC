@@ -35,7 +35,7 @@ It can also debug the devices around it. In this demo, with a bug of my own, a t
 | **875&nbsp;of&nbsp;1,000** | others were learned from the wire alone, with a learner that runs on the host computer ([results](docs/learning/README.md)) |
 | **18&nbsp;of&nbsp;18** | wrong bytes from known driver bugs were stopped on the wire. In 14, the function that was later repaired was among the calls behind the byte. In 6, it was the one that sent it ([each bug](demos/real-bugs/README.md)) |
 | **508&nbsp;of&nbsp;508** | pings from Linux are answered over [10BASE-T Ethernet](demos/ping/README.md). Linux also takes the chip for a [USB keyboard](demos/usb/README.md), with its own driver, and reads the line that the chip types |
-| **1,505&nbsp;of&nbsp;1,505** | recordings ran on four real FPGA boards with no clock different from the simulation. Nine of Linux's own drivers also work with the design over real wires ([boards](fpga/acorn/README.md)) |
+| **1,505&nbsp;of&nbsp;1,505** | recordings ran on five real FPGA boards with no clock different from the simulation. Nine of Linux's own drivers work with the design there, and it reads a real flash memory ([boards](fpga/acorn/README.md)) |
 | **4&nbsp;billion** | possible instruction words, all there are, are proved to do what the specification says, from every state and for any length of time, with two known exceptions ([proof](docs/explainers/25-the-engine-proof.md)) |
 | **60&nbsp;MHz** | is met by the routed layout, with 39,530 cells and a memory on 8x4 tiles, the largest size allowed. It has no design rule errors and passes the Tiny Tapeout precheck ([layout](docs/writeup.md#5-the-layout)) |
 

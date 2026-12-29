@@ -1,0 +1,2 @@
+{"test": "flash of the card", "speed": "1 MHz", "id": "010219", "sfdp": "00000000000000000000000000000000", "reads": 100, "right": 100, "bytes": 5997, "distinct": 117, "wrong": [], "seconds": 3.4, "result": "pass"}
+{"test": "flash of the card", "speed": "5 MHz", "id": "010219", "sfdp": "00000000000000000000000000000000", "reads": 100, "right": 100, "bytes": 6380, "distinct": 117, "wrong": [], "seconds": 3.5, "result": "pass"}

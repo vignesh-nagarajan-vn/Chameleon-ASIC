@@ -2,7 +2,7 @@
 
 What Chameleon does not do, and what its checks do not show. The [write-up](writeup.md) has the ones that matter most. Each row of [evidence.md](evidence.md) also says what its check leaves open.
 
-**No chip has been made.** The evidence is simulation of the RTL, of the netlist, and of the netlist with delays, and runs of the frozen RTL on [real FPGA boards](../fpga/acorn/README.md). There the chip plays the devices and one Raspberry Pi is the other side, over four wires. No other real device has been connected. The simulated chip has heard [recordings of real devices](recordings.md), with clean edges and nobody who reacts. A self-test for the demo board is ready for the day the chip arrives.
+**No chip has been made.** The evidence is simulation of the RTL, of the netlist, and of the netlist with delays, and runs of the frozen RTL on [real FPGA boards](../fpga/acorn/README.md). There the chip plays the devices and one Raspberry Pi is the other side, over four wires. It has met one real part, the flash memory of those boards, and only read from it. The simulated chip has heard [recordings of real devices](recordings.md), with clean edges and nobody who reacts. A self-test for the demo board is ready for the day the chip arrives.
 
 ## The Counts of Protocols
 

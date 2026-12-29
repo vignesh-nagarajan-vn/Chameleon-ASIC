@@ -152,28 +152,29 @@ seed 18). Its timing report says 61.4 MHz, and it runs at 60 MHz. The program SR
 the chip is a block memory of the FPGA here. In a replay the clock of the chip stands still while the
 next part of a recording is loaded. The chip cannot see that, and every clock that runs is compared. The tables are written by
 [results.py](results.py) from what the boards said ([results/](results)). Everything was first played with an
-earlier build (`5cae0657`), also on part of a fifth board, and no clock differed there either
-([results/first/replay](results/first/replay)).
+earlier build (`5cae0657`), on the fifth board only in part, and no clock differed there either
+([results/first/replay](results/first/replay)). The memory of the card needs the other build, `ae1df612`
+(run [52433427547](https://github.com/vignesh-nagarajan-vn/Chameleon-ASIC/actions/runs/52433427547), seed 38, 61.9 MHz).
 
 <!-- results -->
-**Linux and GDB**, the last of 5 runs, at 60 MHz:
+**Linux and GDB**, the last of 6 runs, at 60 MHz:
 
 | Test | p41 | p43 | p44 | p46 | p47 |
 | --- | --- | --- | --- | --- | --- |
-| self-test | pass | pass | pass | not run | pass |
-| serial | pass | pass | pass | not run | **fail** |
-| eeprom | pass | pass | pass | not run | pass |
-| clock | pass | pass | pass | not run | pass |
-| thermometer | pass | pass | pass | not run | pass |
-| expander | pass | pass | pass | not run | pass |
-| onewire | pass | pass | pass | not run | pass |
-| humidity | pass | pass | pass | not run | pass |
-| infrared | pass | pass | pass | not run | pass |
-| flash | pass | pass | pass | not run | pass |
-| gdb-i2c | pass | pass | pass | not run | pass |
-| gdb-history | pass | pass | pass | not run | pass |
-| gdb-serial | pass | pass | pass | not run | pass |
-| gdb-process | pass | pass | pass | not run | pass |
+| self-test | pass | pass | pass | pass | pass |
+| serial | pass | pass | pass | pass | pass |
+| eeprom | pass | pass | pass | pass | pass |
+| clock | pass | pass | pass | pass | pass |
+| thermometer | pass | pass | pass | pass | pass |
+| expander | pass | pass | pass | pass | pass |
+| onewire | pass | pass | pass | pass | pass |
+| humidity | pass | pass | pass | pass | pass |
+| infrared | pass | pass | pass | pass | pass |
+| flash | pass | pass | pass | pass | pass |
+| gdb-i2c | pass | pass | pass | pass | pass |
+| gdb-history | pass | pass | pass | pass | pass |
+| gdb-serial | pass | pass | pass | pass | pass |
+| gdb-process | pass | pass | pass | pass | pass |
 
 All runs, with the tests that failed:
 
@@ -184,19 +185,29 @@ All runs, with the tests that failed:
 | 3 | 69 of 70 on 5 boards | flash on p43 |
 | 4 | 60 of 60 on 4 boards | none |
 | 5 | 55 of 56 on 4 boards | serial on p47 |
+| 6 | 70 of 70 on 5 boards | none |
 
 **Replay.** Every clock of a recording is compared, on all 24 output bits:
 
-| Group | Recordings | No difference | p41 | p43 | p44 | p47 |
-| --- | --- | --- | --- | --- | --- | --- |
-| Sealed | 37 | 37 | 37 | 37 | 37 | 37 |
-| Draw | 75 | 75 | 75 | 75 | 75 | 75 |
-| Base | 48 | 48 | 48 | 48 | 48 | 48 |
-| Random | 927 | 927 | 927 | 927 | 927 | 927 |
-| Recordings | 418 | 418 | 418 | 418 | 418 | 418 |
-| **Together** | **1505** | **1505** | **1505** | **1505** | **1505** | **1505** |
+| Group | Recordings | No difference | p41 | p43 | p44 | p46 | p47 |
+| --- | --- | --- | --- | --- | --- | --- | --- |
+| Sealed | 37 | 37 | 37 | 37 | 37 | 37 | 37 |
+| Draw | 75 | 75 | 75 | 75 | 75 | 75 | 75 |
+| Base | 48 | 48 | 48 | 48 | 48 | 48 | 48 |
+| Random | 927 | 927 | 927 | 927 | 927 | 927 | 927 |
+| Recordings | 418 | 418 | 418 | 418 | 418 | 418 | 418 |
+| **Together** | **1505** | **1505** | **1505** | **1505** | **1505** | **1505** | **1505** |
 
-The columns of the boards say how many recordings each one played. Together they compared 29,881,255,872 clocks, and none differs. The 418 recordings of devices come from 416 files, because one long file is in two parts and one is there a second time with repaired pulses. The boards also got 1,920 recordings with one planted error, and reported every one at the right clock.
+The columns of the boards say how many recordings each one played. Together they compared 37,351,569,840 clocks, and none differs. The 418 recordings of devices come from 416 files, because one long file is in two parts and one is there a second time with repaired pulses. The boards also got 2,400 recordings with one planted error, and reported every one at the right clock.
+
+**The flash memory of the card**, a real part. Right pieces of 100:
+
+| Speed | Maker and type | p41 | p43 | p44 | p46 | p47 |
+| --- | --- | --- | --- | --- | --- | --- |
+| 1 MHz | `010219` | 100 | 100 | 100 | 100 | 100 |
+| 5 MHz | `010219` | 100 | 100 | 100 | 100 | 100 |
+
+Together 1000 of 1000 pieces, 61,885 bytes, are what openFPGALoader read.
 
 **Modbus and keys from Linux:**
 
@@ -215,6 +226,15 @@ The columns of the boards say how many recordings each one played. Together they
 | p47 | 50 | 250 | 241 | 241 | 238 |
 | **Together** | 200 | 1000 | 944 | 942 | 924 |
 <!-- end of results -->
+
+### The first real part
+
+The chip read a memory that somebody else made, on the first try, on all five boards. About a third of
+the bytes there are not zero. Of the 200 pieces that each board read, 189 hold more than one value,
+so they could not be right by luck. All five cards hold the same 64 KB. The answer to "read
+SFDP" was all zeros, so this part seems to have no such table.
+
+This is one kind of part, reached by a few short traces, and the chip only read from it.
 
 ### What the 58 misses are
 
@@ -298,7 +318,10 @@ and the thermostat, 14 tests in about three minutes. It uses `sudo`, because the
 to Linux. Nothing is written to the flash memory of the card. If you stop it with Ctrl+C, it lets
 go of the wires first.
 
-After it, `cd Chameleon-ASIC/fpga/acorn/pi` and `sudo python3 who.py 1 2 3` for three of the random
+`bash Chameleon-ASIC/fpga/acorn/pi/flash.sh` lets the chip read the flash memory of the card, in half
+a minute. It puts [the other bitstream](chameleon-flash.bit.xz) into the FPGA, so run all.sh again before the rest.
+
+After all.sh, `cd Chameleon-ASIC/fpga/acorn/pi` and `sudo python3 who.py 1 2 3` for three of the random
 programs. `sudo python3 sealed.py` runs the Modbus and infrared tests, if `python3-pymodbus` and
 `v4l-utils` are installed. [replay.py](replay.py) plays the recordings, from a computer that reaches the Pi over ssh.
 

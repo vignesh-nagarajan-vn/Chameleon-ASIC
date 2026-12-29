@@ -45,7 +45,7 @@ bitloop:
 
 The best-known answer is the PIO of the RP2040. It is faster: up to 200 million instructions per second for each state machine, against 15 million here. But four of them share 32 words of program, with no data memory, no addition and no hardware for checksums.
 
-The chip is written in [Hardcaml](https://github.com/janestreet/hardcaml), where a circuit is a value in an OCaml program. One source gives the Verilog for the layout and, through a small [backend](../playground/js_backend.ml) of mine, the chip that runs on the website. More is in [architecture.md](architecture.md) and [isa.md](isa.md).
+The chip is written in [Hardcaml](https://github.com/janestreet/hardcaml), where a circuit is a value in an OCaml program. One source gives the Verilog for the layout and, through a small [backend](../playground/js_backend.ml), the chip that runs on the website. More is in [architecture.md](architecture.md) and [isa.md](isa.md).
 
 ## 2. An Exam I Could Not Pick
 
@@ -103,7 +103,7 @@ The chip does this at every byte written, because a host behind SPI is too slow.
 
 ## 4. Why You Can Believe It
 
-I am a first-year college student, and I could not pay for a lab bench, so I started in simulation. With only my own tests that proves little, because they can be wrong in the same way as my chip. So I made two rules for myself.
+I am a first-year college student, and I could not pay for a lab bench, so I started in simulation. My own tests prove little, because they can be wrong in the same way as my chip. So I made two rules.
 
 **The judge is software I did not write.** I wired it to the pins of the simulated chip:
 
@@ -126,7 +126,7 @@ I am a first-year college student, and I could not pay for a lab bench, so I sta
 
 **Then real devices proved me wrong.** I played 416 public recordings of them into the chip. **Six programs failed that had passed every test.** One hung the bus. A controller should refuse the last byte it reads, then stop. One in a USB thermometer accepts it, and stops anyway. My program believed the standard, and waited forever. All six are fixed. Of the 407 recordings with a message that sigrok can read, the chip hears everything in 373 ([results](recordings.md)). 78 faults turned up in programs that had passed, and [76 are fixed](firmware-verification.md).
 
-**Then the design met a real wire.** [fpgas.online](https://fpgas.online/) lends FPGA boards over the internet. The frozen design runs there at 60 MHz, and nine of Linux's own drivers work with it. Four boards also repeated 1,505 recordings of my tests and of devices. No output pin differed from the simulation on any clock. But the real wire found a fault on the first day. Linux read 255 from an I2C program that had passed every test. It let go of the clock line 0.13 µs after the data. My simulated lines rise at once, but this one needs 0.4 µs ([all results](../fpga/acorn/README.md)).
+**Then the design met a real wire.** On FPGA boards from [fpgas.online](https://fpgas.online/), the frozen design runs at 60 MHz, and nine of Linux's own drivers work with it. **It also read its first real part, the flash memory of the board.** Five boards repeated 1,505 recordings of my tests and of devices. No output pin differed from the simulation on any clock. But the real wire found a fault on the first day. Linux read 255 from an I2C program that had passed every test. It let go of the clock 0.13 µs after the data. Simulated lines rise at once, but this one needs 0.4 µs ([all results](../fpga/acorn/README.md)).
 
 [Claims and evidence](evidence.md) links each claim to its run and says what it does not show.
 
@@ -136,7 +136,7 @@ I am a first-year college student, and I could not pay for a lab bench, so I sta
 
 An early layout was short of 13,764 wire tracks. I spread the cells out, and it got worse, because every wire got longer. Most long wires came from buffers the tool added for speed. I changed one setting, to save area and not time, and all wires fit.
 
-I had thought of a chip as cells to count. Here the wires decided ([the whole story](explainers/06-making-it-route.md)).
+I had thought of a chip as cells. Here the wires decided ([the whole story](explainers/06-making-it-route.md)).
 
 The [final layout](https://github.com/vignesh-nagarajan-vn/Chameleon-ASIC/actions/runs/51630964140) has 39,530 cells and the memory on 8x4 tiles. It meets 60 MHz with 0.890 ns to spare in the slowest corner, has no design rule errors, and passes the Tiny Tapeout precheck. Its 67 open warnings are [explained one by one](layout-margin.md).
 
@@ -149,7 +149,7 @@ I designed Chameleon and directed its construction. AI coding agents, mostly Cla
 
 ## 7. Limits
 
-- **No silicon.** On the FPGA boards my chip plays the devices, and Linux is the other side. No real sensor or memory has been connected yet.
+- **No silicon.** On the FPGA boards my chip plays the devices, and Linux is the other side. That flash memory is the only real part it has met.
 - **Functional, not compliant.** USB and Ethernet have had no electrical or compliance testing. My 10BASE-T receiver is proved to accept edges that move by [8.3 ns](../formal/timing/README.md), and the standard allows 13.5 ns. A noisy line could defeat it.
 - **Similar models on both sides.** Separate agents can misread a sentence in the same way. So I trust the outside judges most.
 - **More faults are likely.** Almost every new kind of check found some ([all limits](limitations.md)).

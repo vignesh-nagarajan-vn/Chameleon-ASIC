@@ -554,6 +554,20 @@ def rows(ci):
         f"{len(tests) - len(bad)} of {len(tests)} tests pass in the last run",
         '[fpga/acorn/README.md](../fpga/acorn/README.md), with the runs before it',
         'The devices are programs of the chip. The other side is one kind of computer, a Raspberry Pi, over short wires'))
+    card = [r for by in boards['card'].values() for r in by]
+    judges.append((
+        'The chip reads a real part, the flash memory of the FPGA cards',
+        f"{sum(r['right'] for r in card):,} of {sum(r['reads'] for r in card):,} random pieces, at 1 and 5 MHz on {len(boards['card'])} boards, are what "
+        'openFPGALoader read. The maker and type are right too',
+        '[fpga/acorn/README.md](../fpga/acorn/README.md#the-first-real-part), with the rule that was pushed first',
+        'One kind of part, over a few short traces. The chip only read it'))
+    others = [r for by in boards['others'].values() for r in by]
+    count = {k: sum(sum(r[k].values()) for r in others if r['result'] == 'pass' and k in r) for k in ('requests', 'keys')}
+    judges.append((
+        'Software of others works with the Modbus server and the infrared receivers over real wires',
+        f"{count['requests']:,} requests of `pymodbus` answered and {count['keys']} infrared keys of `ir-ctl` read, on {len(boards['others'])} boards",
+        '[fpga/acorn/README.md](../fpga/acorn/README.md#what-counts-for-modbus-and-for-keys-from-linux-written-before-their-run), with the rule that was pushed first',
+        'Added after the other results were known. The infrared line has no carrier'))
     if boards['lines']:
         traced = [r for by in boards['lines'].values() for r in by]
         judges.append((

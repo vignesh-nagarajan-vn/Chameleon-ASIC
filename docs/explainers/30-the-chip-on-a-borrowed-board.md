@@ -23,15 +23,20 @@ clock line. So Linux can be asked who is waiting, and a second GDB reads that pr
 For 942 of 1,000 random bytes this gave the right line of C. The other 58 come from one
 known limit: the chip remembers the address for one device, not for two.
 
+**The first real part.** Each board has a flash memory from which the FPGA starts. In every other
+test my chip plays the device, but here it is the reader, and the memory was made by a company
+that has never heard of it. The chip read it right on the first try, on all five boards. I borrowed
+them, so a small circuit stops any command that could write.
+
 **What a real wire taught me.** One wire goes up slowly, in 0.4 millionths of a second.
 A program of mine let the clock go 0.13 millionths after the data, and Linux read 255.
 In simulation the line rose at once, so no test had seen it.
 
 **What it does not show.** An FPGA is not my chip: other transistors, other wires, and
-a memory of its own kind. No real sensor was connected. And the repeated recordings
+a memory of its own kind. No real sensor was connected, only that one memory. And the repeated recordings
 say nothing new about a protocol. They only say that the simulation told the truth.
 
-**If somebody asks.** Why four boards? One good board can be luck. Why 60 MHz? It is the
+**If somebody asks.** Why five boards? One good board can be luck. Why 60 MHz? It is the
 clock of the chip, and the tools promise 61.4 for this build. Did the clock ever stop?
 Yes, in the second test, while the next part of a recording was loaded. The chip cannot
 see that, and each clock that did run was compared.

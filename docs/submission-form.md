@@ -125,11 +125,11 @@ Gaps: https://github.com/vignesh-nagarajan-vn/Chameleon-ASIC/blob/{TAG}/docs/evi
 The form adds: Describe any unusual techniques and point us to instructions for rerunning your tests.
 
 ```text
-RTL and an independent Python model agree on every output for 133.1 million random clocks. 830 tests drive the pins. 30 unbounded proofs pass, one over all instruction words. The routed netlist is proved equivalent and passes 207 of 207 chip tests.
+RTL and an independent Python model agree for 133.1 million random clocks. 830 tests drive the pins. 30 unbounded proofs pass, one over all instruction words. The routed netlist is proved equivalent and passes 207 chip tests.
 
-Real FPGA boards run the frozen RTL at 60 MHz. Nine Linux drivers use it over real wires. 1,505 recordings match simulation: https://github.com/vignesh-nagarajan-vn/Chameleon-ASIC/blob/{TAG}/fpga/acorn/README.md
+Real FPGA boards run the frozen RTL at 60 MHz. Nine Linux drivers use it over real wires, and it reads a real flash memory. 1,505 recordings match simulation: https://github.com/vignesh-nagarajan-vn/Chameleon-ASIC/blob/{TAG}/fpga/acorn/README.md
 
-Unusual: a script broke each operator outside the engine core. A proof catches 527 of 527. 416 public recordings of real devices broke six tested programs, now fixed.
+Unusual: a proof catches 527 of 527 faults planted outside the engine core. 416 public recordings of real devices broke six tested programs, now fixed.
 
 Rerun: scripts/check.sh, setup in https://github.com/vignesh-nagarajan-vn/Chameleon-ASIC/blob/{TAG}/docs/running.md
 Details: https://github.com/vignesh-nagarajan-vn/Chameleon-ASIC/blob/{TAG}/docs/verification.md

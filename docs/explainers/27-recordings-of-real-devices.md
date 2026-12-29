@@ -41,7 +41,7 @@ reading of a bent recording as the truth. But sigrok can be wrong about it too. 
 measure became the reading of the recording as it was made.
 
 **What can be said against it.** A recording is not a device. It cannot react, it has no
-voltages, and most have only a few messages. The chip is still a simulation, and it has
-still not met a real wire.
+voltages, and most have only a few messages. The chip here is a simulation. Its
+first real wire came a day later ([30](30-the-chip-on-a-borrowed-board.md)).
 
 **Try it.** Five of the recordings [play on the website](https://vigneshnagarajan.me/Chameleon-ASIC/#devices).

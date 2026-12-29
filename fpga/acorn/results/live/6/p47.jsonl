@@ -1,0 +1,14 @@
+{"test": "self-test", "result": "pass"}
+{"test": "serial", "driver": "pl011", "bytes": {"9600": 960, "115200": 8192, "230400": 8192, "460800": 8192}, "result": "pass", "seconds": 2.5}
+{"test": "eeprom", "driver": "at24", "bytes_read": 512, "bytes_written": 256, "result": "pass", "seconds": 1.2}
+{"test": "clock", "driver": "rtc-ds1307", "set": "2027-02-09 15:06:45", "read": "2027-02-09 15:06:48", "result": "pass", "seconds": 3.6}
+{"test": "thermometer", "driver": "lm75", "degrees": 78.0, "limit": 94, "result": "pass", "seconds": 0.7}
+{"test": "expander", "driver": "pca953x", "inputs": [0, 0, 1, 1, 1, 0, 1, 1], "outputs": 9, "result": "pass", "seconds": 0.4}
+{"test": "onewire", "driver": "w1_therm", "rom": "42-13a242a5e900", "thousandths": -22625, "good_reads": "5 of 5", "result": "pass", "seconds": 4.4}
+{"test": "humidity", "driver": "dht11", "humidity": 65.7, "degrees": -0.4, "good_reads": "10 of 10", "result": "pass", "seconds": 21.5}
+{"test": "infrared", "driver": "gpio-ir-recv", "keys": {"nec": 4, "rc-5": 4, "sony": 4, "rc-6": 4}, "result": "pass", "seconds": 7.1}
+{"test": "flash", "driver": "spi-nor", "size": 1048576, "bytes_read": 256, "result": "pass", "seconds": 0.5}
+{"test": "gdb-i2c", "driver": "at24", "memory": "serial number 712324", "linux_read": "serial number 712314", "result": "pass", "seconds": 0.7}
+{"test": "gdb-history", "driver": "at24", "found": "the write of 70 at 0x30, the fifth entry of a list for four", "result": "pass", "seconds": 0.7}
+{"test": "gdb-serial", "driver": "pl011", "typed": "rm -rf thesis-5798.txt", "shell_ran": "ls -rl thesis-5798.txt", "result": "pass", "seconds": 0.5}
+{"test": "gdb-process", "driver": "i2c-gpio", "process": "thermostat", "line": "thermostat.c:30", "source": "i2c_burst_write(bus, EEPROM, READING, reading, sizeof(reading));", "result": "pass"}

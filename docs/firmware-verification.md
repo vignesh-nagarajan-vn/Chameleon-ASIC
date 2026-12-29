@@ -390,7 +390,7 @@ On 2026-12-28 the chip ran in real FPGA boards, with the drivers of Linux at the
 
 - Both sessions are the same kind of model. They can still read a standard the same wrong way. FV-05 nearly was such a case.
 - RTL only. The new tests are skipped at gate level because of their length.
-- Noise and spikes were tried on the breakpoint programs ([bad wires](bad-wires.md)), pulses in FV-03, and little beyond that. The chip has heard [recordings](recordings.md) of real devices, but it has not met one.
+- Noise and spikes were tried on the breakpoint programs ([bad wires](bad-wires.md)), pulses in FV-03, and little beyond that. The chip has heard [recordings](recordings.md) of real devices, and it has met one real part, a [flash memory](../fpga/acorn/README.md#the-first-real-part).
 - Every program in `programs/` from before the opening of the sealed list and all 37 sealed ones have a second test. So do the firmware of the USB demo and the three breakpoint programs. The session that wrote `uart_break` also gave that one and `i2c_break` a random test with a predictor. It passes with three seeds and fails on six programs damaged on purpose, one of them only in a directed test. That finds slips, but not a misread standard.
 
 ## Run It
