@@ -1,0 +1,11 @@
+== p41
+107 recordings 285108 edges; bad 0
+== p43
+108 recordings 277380 edges; bad 0
+== p44
+108 recordings 277018 edges; bad 1
+  (410, 'time', 0, 1, [(79, 320, -3208434, '0x0')])
+== p46
+108 recordings 275274 edges; bad 0
+== p47
+108 recordings 280126 edges; bad 0

@@ -367,7 +367,7 @@ found before anybody had seen it, and it stays the number to judge that by.
 ### The six protocols that differ
 
 The simulation learned 5 protocols more, and 6 ended in another way. After the run I looked at each,
-on its own board. **Nothing here changes the count.**
+on its own board ([outputs](results/learn/after)). **Nothing here changes the count.**
 
 - **14 and 609 come out the same each time,** in 5 of 5 more runs. The chip had heard other frames there than in the
   simulation. The recorder for the boards stops after about 1,000 edges, and in protocol 14 one

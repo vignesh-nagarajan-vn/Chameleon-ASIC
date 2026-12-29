@@ -1,0 +1,10 @@
+== p41
+fast 1087000 bad 0 [] | slow 169200 bad 0
+== p43
+fast 1084000 bad 0 [] | slow 169800 bad 0
+== p44
+fast 1085000 bad 1 [(703000, 212, '0x58989008', '0x5b569643')] | slow 170000 bad 0
+== p46
+fast 1088000 bad 0 [] | slow 170200 bad 0
+== p47
+fast 1093000 bad 0 [] | slow 169600 bad 0

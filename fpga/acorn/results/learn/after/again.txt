@@ -1,0 +1,43 @@
+== p41
+{"index": 14, "code": "pulse", "chip_rate": 25480, "result": "wrong", "speaks": "the inventor refuses a frame", "edges": 12036, "frames": 12, "again": 0, "learner": 2.2}
+{"index": 14, "code": "pulse", "chip_rate": 25480, "result": "wrong", "speaks": "the inventor refuses a frame", "edges": 12036, "frames": 12, "again": 0, "learner": 2.3}
+{"index": 14, "code": "pulse", "chip_rate": 25480, "result": "wrong", "speaks": "the inventor refuses a frame", "edges": 12036, "frames": 12, "again": 0, "learner": 2.2}
+{"index": 14, "code": "pulse", "chip_rate": 25480, "result": "wrong", "speaks": "the inventor refuses a frame", "edges": 12036, "frames": 12, "again": 0, "learner": 2.3}
+{"index": 14, "code": "pulse", "chip_rate": 25480, "result": "wrong", "speaks": "the inventor refuses a frame", "edges": 12036, "frames": 12, "again": 0, "learner": 2.2}
+== p44
+{"index": 402, "code": "pulse", "chip_rate": 243913, "result": "learned", "edges": 12036, "frames": 12, "again": 0, "learner": 4.6}
+{"index": 420, "code": "miller", "chip_rate": 249265, "result": "learned", "edges": 3062, "frames": 24, "again": 0, "learner": 0.7}
+{"index": 516, "code": "miller", "chip_rate": 66363, "result": "learned", "edges": 4248, "frames": 24, "again": 0, "learner": 17.8}
+{"index": 402, "code": "pulse", "chip_rate": 243913, "result": "learned", "edges": 12036, "frames": 12, "again": 0, "learner": 4.6}
+{"index": 420, "code": "miller", "chip_rate": 249265, "result": "learned", "edges": 3062, "frames": 24, "again": 0, "learner": 0.7}
+{"index": 516, "code": "miller", "chip_rate": 66363, "result": "learned", "edges": 4248, "frames": 24, "again": 0, "learner": 17.9}
+{"index": 402, "code": "pulse", "chip_rate": 243913, "result": "learned", "edges": 12036, "frames": 12, "again": 0, "learner": 4.6}
+{"index": 420, "code": "miller", "chip_rate": 249265, "result": "learned", "edges": 3062, "frames": 24, "again": 0, "learner": 0.7}
+{"index": 516, "code": "miller", "chip_rate": 66363, "result": "learned", "edges": 4248, "frames": 24, "again": 0, "learner": 17.8}
+{"index": 402, "code": "pulse", "chip_rate": 243913, "result": "learned", "edges": 12036, "frames": 12, "again": 0, "learner": 4.7}
+{"index": 420, "code": "miller", "chip_rate": 249265, "result": "learned", "edges": 3062, "frames": 24, "again": 0, "learner": 0.7}
+{"index": 516, "code": "miller", "chip_rate": 66363, "result": "learned", "edges": 4248, "frames": 24, "again": 0, "learner": 17.9}
+{"index": 402, "code": "pulse", "chip_rate": 243913, "result": "learned", "edges": 12036, "frames": 12, "again": 0, "learner": 4.6}
+{"index": 420, "code": "miller", "chip_rate": 249265, "result": "learned", "edges": 3062, "frames": 24, "again": 0, "learner": 0.7}
+{"index": 516, "code": "miller", "chip_rate": 66363, "result": "learned", "edges": 4248, "frames": 24, "again": 0, "learner": 17.8}
+== p46
+{"index": 609, "code": "pulse", "chip_rate": 3236170, "result": "refused", "why": "speed: 30 chips would wait in the lane of the receiver", "edges": 8577, "frames": 21, "again": 0, "learner": 0.5}
+{"index": 609, "code": "pulse", "chip_rate": 3236170, "result": "refused", "why": "speed: 30 chips would wait in the lane of the receiver", "edges": 8577, "frames": 21, "again": 0, "learner": 0.5}
+{"index": 609, "code": "pulse", "chip_rate": 3236170, "result": "refused", "why": "speed: 30 chips would wait in the lane of the receiver", "edges": 8577, "frames": 21, "again": 0, "learner": 0.5}
+{"index": 609, "code": "pulse", "chip_rate": 3236170, "result": "refused", "why": "speed: 30 chips would wait in the lane of the receiver", "edges": 8577, "frames": 21, "again": 0, "learner": 0.5}
+{"index": 609, "code": "pulse", "chip_rate": 3236170, "result": "refused", "why": "speed: 30 chips would wait in the lane of the receiver", "edges": 8577, "frames": 21, "again": 0, "learner": 0.5}
+== p47
+{"index": 921, "code": "pulse", "chip_rate": 2041893, "result": "learned", "edges": 2406, "frames": 24, "again": 0, "learner": 1.0}
+{"index": 921, "code": "pulse", "chip_rate": 2041893, "result": "learned", "edges": 2406, "frames": 24, "again": 0, "learner": 1.0}
+{"index": 921, "code": "pulse", "chip_rate": 2041893, "result": "learned", "edges": 2406, "frames": 24, "again": 0, "learner": 1.0}
+{"index": 921, "code": "pulse", "chip_rate": 2041893, "result": "learned", "edges": 2406, "frames": 24, "again": 0, "learner": 1.0}
+{"index": 921, "code": "pulse", "chip_rate": 2041893, "result": "learned", "edges": 2406, "frames": 24, "again": 0, "learner": 1.0}
+{"index": 921, "code": "pulse", "chip_rate": 2041893, "result": "learned", "edges": 2406, "frames": 24, "again": 0, "learner": 1.0}
+{"index": 921, "code": "pulse", "chip_rate": 2041893, "result": "learned", "edges": 2406, "frames": 24, "again": 0, "learner": 1.0}
+{"index": 921, "code": "pulse", "chip_rate": 2041893, "result": "learned", "edges": 2406, "frames": 24, "again": 0, "learner": 1.0}
+{"index": 921, "code": "pulse", "chip_rate": 2041893, "result": "learned", "edges": 2406, "frames": 24, "again": 0, "learner": 1.0}
+{"index": 921, "code": "pulse", "chip_rate": 2041893, "result": "learned", "edges": 2406, "frames": 24, "again": 0, "learner": 1.0}
+{"index": 921, "code": "pulse", "chip_rate": 2041893, "result": "learned", "edges": 2406, "frames": 24, "again": 0, "learner": 1.0}
+{"index": 921, "code": "pulse", "chip_rate": 2041893, "result": "learned", "edges": 2406, "frames": 24, "again": 0, "learner": 1.0}
+{"index": 921, "code": "pulse", "chip_rate": 2041893, "result": "learned", "edges": 2406, "frames": 24, "again": 0, "learner": 1.0}
+{"index": 921, "code": "pulse", "chip_rate": 2041893, "result": "learned", "edges": 2406, "frames": 24, "again": 0, "learner": 1.0}
