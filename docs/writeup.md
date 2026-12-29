@@ -3,7 +3,7 @@
 <!-- The YouTube button: put the link of the video here -->
 [![YouTube Demo](https://img.shields.io/badge/YouTube_Demo-FF0000?style=for-the-badge&logo=youtube&logoColor=white)](https://vigneshnagarajan.me/Chameleon-ASIC/#minute) [![Live Website](https://img.shields.io/badge/Live_Website-1a5fb4?style=for-the-badge&logo=googlechrome&logoColor=white)](https://vigneshnagarajan.me/Chameleon-ASIC/) [![Frozen Hardware](https://img.shields.io/badge/Frozen_Hardware-24292f?style=for-the-badge&logo=github&logoColor=white)](https://github.com/vignesh-nagarajan-vn/Chameleon-ASIC/tree/rtl-freeze-2) [![DOI: 10.5281/zenodo.25703353](https://img.shields.io/badge/DOI-10.5281%2Fzenodo.25703353-1682D4?style=for-the-badge&logo=zenodo&logoColor=white)](https://doi.org/10.5281/zenodo.25703353)
 
-**A wrong byte crosses a wire. Chameleon finds the line of code that wrote it.** It is a protocol emulator, a chip whose pins speak whatever protocol a small program describes. Its hardware was frozen, and then it learned 37 protocols I did not pick. **No chip has been made yet, but the design runs on real FPGA boards, where Linux and GDB work with it over the real wires.**
+**A wrong byte crosses a wire. Chameleon finds the line of code that wrote it.** It is a protocol emulator, a chip whose pins speak whatever protocol a small program describes. Its hardware was frozen, and then it learned 37 protocols I did not pick. **No chip has been made yet, but the design runs on five real FPGA boards, where Linux and GDB work with it through real wires.**
 
 Picture a thermostat. It should sound an alarm at 80 degrees, and it keeps that limit in a memory chip. One day it asks for the limit, and the memory answers 21. The memory is fine: it returns what it was told. So somewhere, a line of code wrote a 21 over the 80. Which?
 
@@ -105,7 +105,7 @@ The chip does this at every byte written, because a host behind SPI is too slow.
 
 ## 4. Why You Can Believe It
 
-I am a first-year college student, and I could not pay for a lab bench, so I started in simulation. My own tests prove little, because they can be wrong in the same way as my chip. So I made two rules.
+I am a first-year college student, and I could not pay for a lab bench. So I started in simulation, and later borrowed five real FPGA boards. My own tests prove little, because they can be wrong in the same way as my chip. So I made two rules.
 
 **The judge is software I did not write.** I wired it to the pins of the simulated chip:
 
@@ -128,7 +128,7 @@ I am a first-year college student, and I could not pay for a lab bench, so I sta
 
 **Then real devices proved me wrong.** I played 416 public recordings of them into the chip. **Six programs failed that had passed every test.** One hung the bus. A controller should refuse the last byte it reads, then stop. One in a USB thermometer accepts it, and stops anyway. My program believed the standard, and waited forever. All six are fixed. Of the 407 recordings with a message that sigrok can read, the chip hears everything in 373 ([results](recordings.md)). 78 faults turned up in programs that had passed, and [76 are fixed](firmware-verification.md).
 
-**Then the design met a real wire.** It runs at 60 MHz on FPGA boards from [fpgas.online](https://fpgas.online/), and nine of Linux's own drivers work with it. **It also read its first real part, the flash memory of a board.** On five boards, 1,505 recordings gave the same pins as the simulation on every clock. But Linux read 255 from an I2C program that had passed every test. It let go of the clock 0.13 µs after the data, and this wire needs 0.4 µs ([all results](../fpga/acorn/README.md)).
+**Then the design met a real wire.** It ran 11,759 times at 60 MHz on boards that [fpgas.online](https://fpgas.online/) lent me, and nine of Linux's own drivers work with it. **It also read its first real part, the flash memory of a board.** 1,505 recordings gave the same pins as the simulation on every clock. But Linux read 255 from an I2C program that had passed every test. It let the clock go 0.13 µs after the data. This wire needs 0.4 ([all results](../fpga/acorn/README.md)).
 
 [Claims and evidence](evidence.md) links each claim to its run and says what it does not show.
 

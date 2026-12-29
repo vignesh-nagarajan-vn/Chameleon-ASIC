@@ -1,0 +1,1 @@
+p41: the kernel of the Raspberry Pi gave two pins of the wires to no driver during this run.

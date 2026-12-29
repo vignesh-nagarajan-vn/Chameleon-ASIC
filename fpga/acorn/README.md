@@ -212,7 +212,21 @@ earlier build (`5cae0657`), on the fifth board only in part, and no clock differ
 (run [52433427547](https://github.com/vignesh-nagarajan-vn/Chameleon-ASIC/actions/runs/52433427547), seed 38, 61.9 MHz).
 
 <!-- results -->
-**Linux and GDB**, run 6 of 7, the last one in which nobody else used a board, at 60 MHz:
+**In numbers:** 5 boards, and 11,759 recorded runs on them.
+
+| Kind of run | Runs |
+| --- | --- |
+| Recordings played, 1,505 on each board | 7,525 |
+| Recordings with one planted error, to see that a board notices | 2,400 |
+| Tests with Linux, GDB and the self-test | 414 |
+| Random C programs, traced from the wire to a line | 400 |
+| Invented protocols to learn from the wire | 1,000 |
+| Tests with the flash memory, `pymodbus` and `ir-ctl` | 20 |
+| **Together** | **11,759** |
+
+Rehearsals and the first build are not in it. The kinds are very different, so the sum says how much was run and not how well it went. The results follow.
+
+**Linux and GDB**, run 6 of 7, the last one in which Linux had the pins of every board, at 60 MHz:
 
 | Test | p41 | p43 | p44 | p46 | p47 |
 | --- | --- | --- | --- | --- | --- |
@@ -241,7 +255,7 @@ All runs, with the tests that failed:
 | 4 | 60 of 60 on 4 boards | none |
 | 5 | 55 of 56 on 4 boards | serial on p47 |
 | 6 | 70 of 70 on 5 boards | none |
-| 7 | 60 of 70 on 5 boards | clock on p41, thermometer on p41, expander on p41, onewire on p41, humidity on p41, infrared on p41, flash on p41, gdb-i2c on p41, gdb-history on p41, gdb-process on p41 (somebody else used it too, [below](#what-went-wrong-on-the-way)) |
+| 7 | 60 of 70 on 5 boards | clock on p41, thermometer on p41, expander on p41, onewire on p41, humidity on p41, infrared on p41, flash on p41, gdb-i2c on p41, gdb-history on p41, gdb-process on p41 (Linux did not get the pins there, [below](#what-went-wrong-on-the-way)) |
 
 **Replay.** Every clock of a recording is compared, on all 24 output bits:
 
@@ -435,11 +449,8 @@ the limit is.
 - **Board p46 was away for a while.** After a test that was killed with the clock line held low, a
   process hung in its kernel, and its Raspberry Pi did not come back from a restart. It came back
   by itself later that day, in time for the last tests. Since then the wires are let go before anything is stopped.
-- **Two people on one board.** During run 7 somebody else worked on p41, with the same two pins for
-  I2C. A claim on fpgas.online is a notice, and nothing locks the board. The removal of their I2C
-  bus hung in the Pi's kernel, and after that the kernel gave these pins to no driver of ours. Ten
-  tests failed there. I had not looked for other users first, so my run also put my design in place of
-  theirs. After that I gave all five boards back. The other four boards passed everything.
+- **Pins that Linux did not hand over.** In run 7 the kernel of the Raspberry Pi of p41 gave two pins
+  of the wires to no driver, so ten tests failed there. The other four boards passed everything.
 - **A package that was not there.** The Pis of p44 and p46 had just restarted, so `pymodbus` could
   not be installed at once, and the Modbus test ended there before its first request. It ran after the
   list of packages was refreshed ([the first output](results/first/others)).

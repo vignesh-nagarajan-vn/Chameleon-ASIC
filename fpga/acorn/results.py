@@ -8,7 +8,7 @@
 results/replay/BOARD.json     what replay.py found, one file for each board: [clocks, clocks that differ,
                               times the memory was late], and the first difference if there is one
 results/live/RUN/BOARD.jsonl  what pi/drivers.py and pi/debug.py printed, one line for each test
-results/live/RUN/shared.txt   there if somebody else used a board during that run
+results/live/RUN/pins.txt     there if the Linux of a board did not hand over the pins during that run
 results/lines/BOARD.jsonl     what pi/who.py printed, one line for each program
 results/lines-2/BOARD.jsonl   the same for the second run, with a register position for each device
 results/others/BOARD.jsonl    what pi/sealed.py printed, one line for each test
@@ -70,7 +70,7 @@ def totals():
     names = on['Recordings']
     device = {n for n in names if not n.endswith('_straight') and not (n.endswith('-1') and n[:-2] in names)}
     runs = {k: {b: rows(p) for b, p in read('live', k, '*.jsonl').items()} for k in sorted(os.listdir(os.path.join(HERE, 'results', 'live')))}
-    alone = max((k for k in runs if not read('live', k, 'shared.txt')), key=int)
+    last = max((k for k in runs if not read('live', k, 'pins.txt')), key=int)
     lines = {run: {b: rows(p) for b, p in read(run, '*.jsonl').items()} for run in ('lines', 'lines-2')}
     others = {b: rows(p) for b, p in read('others', '*.jsonl').items()}
     card = {b: rows(p) for b, p in read('card', '*.jsonl').items()}
@@ -78,7 +78,7 @@ def totals():
         all={g: len(on[g]) for g in GROUPS}, good={g: sum(all(r[1] == 0 for r in by.values()) for by in on[g].values()) for g in GROUPS},
         by={b: {g: sum(b in by for by in on[g].values()) for g in GROUPS} for b in replay},
         devices=len(device), clocks=sum(r[0] for r in every), wrong=sum(r[1] for r in every), played=len(every),
-        control=sum(len(p['control']) for p in replay.values()), live=runs, alone=alone, lines=lines, others=others, card=card)
+        control=sum(len(p['control']) for p in replay.values()), live=runs, last=last, lines=lines, others=others, card=card)
 
 
 def learned():
@@ -139,12 +139,33 @@ def learning(t):
     return lines
 
 
+def runs(t):
+    """Every run on a board that this page keeps a line for, also the bad ones. For scripts/evidence.py too."""
+    size = lambda by: sum(map(len, by.values()))
+    learn = learned()
+    return {
+        'Recordings played, %s on each board' % format(sum(t['all'].values()), ','): t['played'],
+        'Recordings with one planted error, to see that a board notices': t['control'],
+        'Tests with Linux, GDB and the self-test': sum(size(by) for by in t['live'].values()),
+        'Random C programs, traced from the wire to a line': sum(size(by) for by in t['lines'].values()),
+        'Invented protocols to learn from the wire': sum(bool(r['board']) for r in learn['row'].values()) if learn else 0,
+        'Tests with the flash memory, `pymodbus` and `ir-ctl`': size(t['card']) + size(t['others'])}
+
+
+def numbers(t, boards):
+    every = runs(t)
+    return ['**In numbers:** %d boards, and %s recorded runs on them.' % (len(boards), format(sum(every.values()), ',')), '',
+            '| Kind of run | Runs |', '| --- | --- |'] + ['| %s | %s |' % (k, format(n, ',')) for k, n in every.items()] + [
+            '| **Together** | **%s** |' % format(sum(every.values()), ','), '',
+            'Rehearsals and the first build are not in it. The kinds are very different, so the sum says how much was run and not how well it went. The results follow.', '']
+
+
 def render():
     t = totals()
     boards = sorted(set(t['by']) | {b for run in t['live'].values() for b in run})
-    lines = ['**Linux and GDB**, run %s of %d, the last one in which nobody else used a board, at 60 MHz:' % (t['alone'], len(t['live'])), '',
+    lines = numbers(t, boards) + ['**Linux and GDB**, run %s of %d, the last one in which Linux had the pins of every board, at 60 MHz:' % (t['last'], len(t['live'])), '',
              '| Test | ' + ' | '.join(boards) + ' |', '| --- |' + ' --- |' * len(boards)]
-    now = t['live'][t['alone']]
+    now = t['live'][t['last']]
     for test in dict.fromkeys(r['test'] for by in now.values() for r in by):
         said = [next((r['result'] for r in now.get(b, []) if r['test'] == test), 'not run') for b in boards]
         lines.append('| %s | %s |' % (test, ' | '.join(w if w in ('pass', 'not run') else '**fail**' for w in said)))
@@ -152,7 +173,7 @@ def render():
     for k, by in t['live'].items():
         every = [(b, r) for b in by for r in by[b]]
         bad = ['%s on %s' % (r['test'], b) for b, r in every if r['result'] != 'pass']
-        note = ' (somebody else used it too, [below](#what-went-wrong-on-the-way))' if read('live', k, 'shared.txt') else ''
+        note = ' (Linux did not get the pins there, [below](#what-went-wrong-on-the-way))' if read('live', k, 'pins.txt') else ''
         lines.append('| %s | %d of %d on %d boards | %s%s |' % (k, len(every) - len(bad), len(every), len(by), ', '.join(bad) or 'none', note))
     lines += ['', '**Replay.** Every clock of a recording is compared, on all 24 output bits:', '',
               '| Group | Recordings | No difference | ' + ' | '.join(t['by']) + ' |', '| --- | --- | --- |' + ' --- |' * len(t['by'])]

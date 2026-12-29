@@ -39,7 +39,7 @@ It can also debug the devices around it. In this demo, with a bug of my own, a t
 | **4&nbsp;billion** | possible instruction words, all there are, are proved to do what the specification says, from every state and for any length of time, with two known exceptions ([proof](docs/explainers/25-the-engine-proof.md)) |
 | **60&nbsp;MHz** | is met by the routed layout, with 39,530 cells and a memory on 8x4 tiles, the largest size allowed. It has no design rule errors and passes the Tiny Tapeout precheck ([layout](docs/writeup.md#5-the-layout)) |
 
-**No chip has been made yet.** The frozen design has run at 60 MHz on real FPGA boards, which [fpgas.online](https://fpgas.online/) lends over the internet for free. The other results on this page are simulation. For each claim, [claims and evidence](docs/evidence.md) links the run behind it, and says what that run does not show you about a real chip on a wire.
+**It runs on real hardware.** I own no FPGA board, so I borrowed five from [fpgas.online](https://fpgas.online/), which lends them over the internet for free. The frozen design ran on them at 60 MHz, [11,759 recorded runs](fpga/acorn/README.md#results) in all, and Linux and GDB work with it there over real wires. No chip has been made yet, and the other results on this page are simulation. For each claim, [claims and evidence](docs/evidence.md) links the run behind it, and says what that run does not show.
 
 ## Explore
 

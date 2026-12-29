@@ -70,7 +70,7 @@ A **crossbar** connects engines and lanes to 19 pins, and a host loads the progr
 
 ## 3. No Lab, So I Built One
 
-I am a first-year college student, and I could not pay for a lab bench: no FPGA board, no logic analyzer, no drawer of parts to test against. What I had was a laptop, so I started in simulation. But a simulation with only my own tests proves little, because my tests can be wrong in the same way as my chip. So I looked for software that has never heard of my chip, and wired it to the pins of the simulated chip:
+I am a first-year college student, and I could not pay for a lab bench: no FPGA board, no logic analyzer, no drawer of parts to test against. What I had was a laptop, so I started in simulation, and [borrowed real boards](#6-agents-that-check-each-other) later. But a simulation with only my own tests proves little, because my tests can be wrong in the same way as my chip. So I looked for software that has never heard of my chip, and wired it to the pins of the simulated chip:
 
 | At the other end of the wires | What it had to accept |
 |---|---|
@@ -196,7 +196,7 @@ The one that taught me most held the bus forever. A controller that has read eno
 
 407 of the 416 recordings hold a message that sigrok can read. In 373 of these, the chip hears everything that sigrok hears. Most of what it misses comes from one stage lighting adapter, whose pauses are shorter than the DMX512 standard allows ([all results](recordings.md)).
 
-**Then the design met a real wire.** [fpgas.online](https://fpgas.online/) lends FPGA boards over the internet, for free. The frozen design runs on them at 60 MHz, and nine of Linux's own drivers worked with it over real wires. Five boards also repeated 1,505 recordings of my tests and of devices, and no output pin differed from the simulation on any of 37.4 billion clocks. The rules were pushed before the first board was loaded. The boards also got recordings with one planted error, and reported every one at the right clock.
+**Then the design met a real wire.** I own no FPGA board, so I borrowed five from [fpgas.online](https://fpgas.online/), for free. The frozen design ran on them at 60 MHz, 11,759 recorded runs in all, and nine of Linux's own drivers worked with it over real wires. All five boards also repeated 1,505 recordings of my tests and of devices, and no output pin differed from the simulation on any of 37.4 billion clocks. The rules were pushed before the first board was loaded. The boards also got recordings with one planted error, and reported every one at the right clock.
 
 **And it met its first real part.** Each board has a flash memory, made by Spansion, from which its FPGA starts. My chip read it with a program from before the freeze: the maker, the type, and 1,000 of 1,000 random pieces on five boards, compared with what another tool had read. It never writes there. The boards are not mine, so a guard in the FPGA stops every command that is not a read. The chip also answered 1,000 requests of `pymodbus`, an industrial client that I did not write, and read 320 infrared keys that Linux sent.
 

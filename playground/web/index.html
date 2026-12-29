@@ -53,7 +53,7 @@
   <section class="hero">
     <a class="over" href="https://blog.janestreet.com/protocol-emulator-asic-competition/">An entry in Jane Street's protocol emulator ASIC competition</a>
     <h1>A wrong byte crosses a wire. Chameleon finds the line of code that wrote it</h1>
-    <p>It is a protocol emulator: load a small program, and the pins of this chip speak that protocol. Its hardware was frozen, and then it learned <a href="#exam">37 protocols I did not pick</a>. The debugger below is two more programs. This page is a simulation, and the design also runs on <a href="#boards">real FPGA boards</a>.</p>
+    <p>It is a protocol emulator: load a small program, and the pins of this chip speak that protocol. Its hardware was frozen, and then it learned <a href="#exam">37 protocols I did not pick</a>. The debugger below is two more programs. This page is a simulation, and the design also runs on <a href="#boards">five real FPGA boards</a>.</p>
     <p>Picture a thermostat. It should sound an alarm at 80 degrees, and it keeps that limit in a small memory chip. One day it asks for the limit, and the memory answers 21. <b>So a line of the program wrote a 21 over the 80. Which one?</b></p>
     <img id="codepicture" class="record" src="preview.png" width="1200" height="630" loading="lazy" hidden alt="On the bus, the fourth byte of a write is 21 and lands on the limit at 0x18. The line of C behind it is i2c_burst_write in save_reading, thermostat.c line 30">
     <noscript><style>#codepicture{display:block!important}#code{display:none}</style></noscript>
@@ -149,7 +149,7 @@
   </section>
   <section id="boards">
     <h2 class="big">And on real boards</h2>
-    <p>Everything else on this page is a simulation. An FPGA is a chip whose wiring is loaded like a file, so the frozen design can go into one. <a href="https://fpgas.online/">fpgas.online</a> lends such boards over the internet, each with four wires to a small Linux computer. There my chip plays the memory chip, the clock or the thermometer, and nine drivers that come with Linux work with it.</p>
+    <p>Everything else on this page is a simulation. An FPGA is a chip whose wiring is loaded like a file, so the frozen design can go into one. I own no such board, so I borrowed five from <a href="https://fpgas.online/">fpgas.online</a>, which lends them over the internet. Each has four wires to a small Linux computer. The design has <b>11,759 recorded runs</b> on them. For Linux my chip plays the memory chip, the clock or the thermometer, and nine drivers that come with Linux work with it.</p>
     <p>The thermostat runs there too, now as a process of Linux, and two other processes use the same bus. GDB stops the wire at the 21, and the process that sent it is stuck there. So software on the Linux computer can find it, and a second GDB reads its calls:</p>
     <div class="stage">
       <div class="stagehead"><span class="state">Recorded on a board at 60 MHz</span></div>

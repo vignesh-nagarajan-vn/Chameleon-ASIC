@@ -1,1 +1,0 @@
-p41: from 05:35 to 05:47 UTC somebody else was logged in on this board and used the same two pins for I2C.

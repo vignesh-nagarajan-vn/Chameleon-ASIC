@@ -414,6 +414,7 @@ def rows(ci):
         'The frozen design runs on real FPGA boards',
         f"{sum(boards['good'].values()):,} of {sum(boards['all'].values()):,} recordings match the simulation on every clock and "
         f"all 24 output bits, on {len(every)} boards at 60 MHz: {boards['clocks']:,} clocks. "
+        f"With the other tests, {sum(acorn.runs(boards).values()):,} recorded runs. "
         f"{boards['control']:,} of {boards['control']:,} planted errors noticed",
         '[fpga/acorn/README.md](../fpga/acorn/README.md)',
         'An FPGA is not the chip. A replay shows that the hardware does what the simulation did, and nothing new about a protocol'))
@@ -554,14 +555,14 @@ def rows(ci):
             'RTL in simulation, low speed only. The keyboard is QEMU\'s. The '
             'host port and what puts packets on the wires are models of this project'))
     boards = acorn.totals()
-    last = boards['live'][boards['alone']]
+    last = boards['live'][boards['last']]
     tests = [r for by in last.values() for r in by]
     names = [r['test'] for by in last.values() for r in by if r.get('driver') and not r['test'].startswith('gdb')]
     bad = [r for r in tests if r['result'] != 'pass']
     judges.append((
         "Linux's own drivers use the design over real wires, on FPGA boards",
         f"{len(set(names))} drivers (I2C, SPI, 1-Wire, a UART and infrared) and GDB on the bus, on {len(last)} boards: "
-        f"{len(tests) - len(bad)} of {len(tests)} tests pass in the last run in which nobody else used a board",
+        f"{len(tests) - len(bad)} of {len(tests)} tests pass in the last run in which Linux had the pins of every board",
         '[fpga/acorn/README.md](../fpga/acorn/README.md), with the runs before it',
         'The devices are programs of the chip. The other side is one kind of computer, a Raspberry Pi, over short wires'))
     card = [r for by in boards['card'].values() for r in by]
