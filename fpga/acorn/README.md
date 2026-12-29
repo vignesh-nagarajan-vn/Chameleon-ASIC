@@ -73,6 +73,38 @@ does what the simulation did, clock for clock. It is not a meeting with 416 real
 The devices of parts 2 and 3 are played by the chip, and the computer at the other end is one
 Raspberry Pi.
 
+## What counts for the lines of C, written before its run
+
+This test was added on the same day, after the results of parts 1 to 4 were known. These rules
+were pushed before the programs below ran on any board. The test was made with the seeds 1001 to
+1040, which do not count.
+
+The big claim of this project is that a byte on a wire leads to the line of C that sent it. Here
+the wire is real and the program is a process of Linux ([pi/who.py](pi/who.py)):
+
+- A seed makes a random C program, by the generator of
+  [demos/wire-to-code/lines](../../demos/wire-to-code/lines/randomc.py). It is compiled for the Pi
+  with -O0, -Og, -Os or -O2, and talks to the bus through the I2C driver of Linux.
+- The chip is in the middle of the bus. Behind it an EEPROM and a thermometer answer. The chip
+  plays them too, on two more engines.
+- Two other processes read the thermometer all the time. They are there to be blamed wrongly.
+- One GDB is connected to the bus. It stops at the byte, and the chip holds the clock line. So the
+  process that sent the byte is still inside its system call. `monitor who` finds that process, a
+  second GDB attaches to it, and its call stack is read.
+- The truth comes from a build of the same program in which the C compiler writes down its own
+  line numbers. The debugger and the chip do not see it.
+
+**The run.** Seeds 1 to 200, 50 on each of four boards, and five random bytes of each program. A
+byte that the other two processes read as well (register 0 of the thermometer) is not picked. Each
+byte is counted three times: the right process, the right line, and the whole call stack. A byte
+where GDB does not stop, or stops at another one, is a miss in all three. There is one run. If a
+board breaks off, its missing bytes are misses.
+
+**A miss that is expected.** The chip keeps the register position of one device. A program can
+send the address in one transfer and read in the next. If another process uses another device in
+between, the chip does not know the address of the read, and GDB does not stop
+([i2c_break](../../programs/i2c_break/README.md)).
+
 ## Results
 
 <!-- results -->

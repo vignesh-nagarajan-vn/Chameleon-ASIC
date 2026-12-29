@@ -39,11 +39,12 @@ import lines  # noqa: E402
 
 BUILD = '/tmp/chameleon-lines'
 DEVICE = '/dev/i2c-22'
+DEBUG = 'DEBUG' in os.environ
 OVERLAY = """/dts-v1/; /plugin/;
 / { compatible = "brcm,bcm2712";
   fragment@0 { target-path = "/"; __overlay__ {
     chameleon-i2c { compatible = "i2c-gpio"; reg = <22>; #address-cells = <1>; #size-cells = <0>;
-      scl-gpios = <&gpio 3 6>; sda-gpios = <&gpio 4 6>; i2c-gpio,delay-us = <5>; i2c-gpio,timeout-ms = <60000>;
+      scl-gpios = <&gpio 3 6>; sda-gpios = <&gpio 4 6>; i2c-gpio,delay-us = <5>; i2c-gpio,timeout-ms = <10000>;
     }; }; }; };
 """
 STACK = """python
@@ -116,7 +117,29 @@ class Wire:
     async def __aenter__(self):
         module = bench(BREAKPOINTS, 'i2c_bench')
 
+        class Byte(module.Byte):
+            """An EEPROM writes inside a page of 8 bytes, as in demos/wire-to-code/bench.py."""
+
+            def __init__(self, device, read, register, index, value, clock):
+                if device == 0x50 and not read and register is not None:
+                    register = (register - index & -8 | register & 7) & 0xFF
+                super().__init__(device, read, register, index, value, clock)
+        module.Byte = Byte
+
         class Bus(module.Bus):
+            every = wraps = False
+
+            def set_watches(self, wanted):
+                """The chip looks for the address it counted to. A write that wraps in a page gets to
+                the watched one by another way, so the chip stops at each byte and the host looks."""
+                self.wraps = any(not read and address >> 16 == 0x50 for address, read in wanted)
+                self.step(self.every)
+                return super().set_watches(wanted)
+
+            def step(self, on):
+                self.every = on
+                super().step(on or self.wraps)
+
             def monitor(self, command):
                 if command != 'who':
                     return super().monitor(command)
@@ -157,13 +180,14 @@ class Wire:
         return self
 
     async def __aexit__(self, *_):
+        loop = asyncio.get_running_loop()
+        for p in self.others:           # the chip still answers, so their last transfer ends
+            p.kill()
+            await loop.run_in_executor(None, p.wait)
+        await loop.run_in_executor(None, self.overlay.__exit__)
         self.pump.cancel()
         self.server.close()
-        ACORN.ask('map fffff')          # the wires are free, so a transfer that waits can end
-        for p in self.others:
-            p.kill()
-            p.wait()
-        self.overlay.__exit__()
+        ACORN.ask('map fffff')
 
     def erase(self, data=()):
         ACORN.write(self.memory.labels['mem'], [v << 24 for v in bytes(data).ljust(256, b'\xff')])
@@ -200,9 +224,9 @@ async def one(wire, folder, true, number):
     wire.erase()
     wire.sensor.registers.__init__()
     place = '*(unsigned char *) 0x%x' % entry['address']
-    outside = gdb(wire.port, ['awatch ' + place, 'ignore 1 %d' % before, 'continue', 'monitor here', 'monitor who', 'shell sleep 60'])
+    outside = gdb(wire.port, ['awatch ' + place, 'ignore 1 %d' % before, 'continue', 'monitor here', 'monitor who', 'python __import__("time").sleep(60)'])
     said, loop = [], asyncio.get_running_loop()
-    program = None
+    program, started = None, len(wire.bus.history.events)
     try:
         async def read():
             while line := await loop.run_in_executor(None, outside.stdout.readline):
@@ -224,7 +248,9 @@ async def one(wire, folder, true, number):
                     stack=int(pid) == program.pid and lines.same(mine, entry), said=mine, true=entry)
     except Exception as e:
         return dict(byte=number + 1, pid=False, line=False, stack=False, true=entry,
-                    error='%s: %s' % (type(e).__name__, e), said=''.join(said)[-400:])
+                    error='%s: %s' % (type(e).__name__, e), said=''.join(said)[-300:],
+                    program=program and program.poll(), expected=before,
+                    passed=[str(e) for e in list(wire.bus.history.events)[started:]] if DEBUG else None)
     finally:
         outside.kill()
         outside.wait()
