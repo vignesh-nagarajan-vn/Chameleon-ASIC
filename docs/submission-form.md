@@ -114,7 +114,7 @@ The form adds: For each, point us to a test or result at the submitted commit. T
 ```text
 1. Sealed list, opened after the freeze: 37 of 37 pass; sigrok judges: https://github.com/vignesh-nagarajan-vn/Chameleon-ASIC/blob/{TAG}/docs/prereg.md Random protocols: 927 of 1,000 run: https://github.com/vignesh-nagarajan-vn/Chameleon-ASIC/blob/{TAG}/docs/random-protocols/README.md Learned from the wire by host software: 875 of 1,000: https://github.com/vignesh-nagarajan-vn/Chameleon-ASIC/blob/{TAG}/docs/learning/README.md
 2. From a wrong byte on a bus to its code. In 18 known Zephyr bugs, the repaired function was among the calls 14 times and sent the byte 6 times: https://github.com/vignesh-nagarajan-vn/Chameleon-ASIC/blob/{TAG}/demos/real-bugs/README.md
-3. On FPGA boards, over real wires, GDB names the Linux process and line behind 942 of 1,000 bytes: https://github.com/vignesh-nagarajan-vn/Chameleon-ASIC/blob/{TAG}/fpga/acorn/README.md
+3. On FPGA boards, GDB names the Linux process and line behind 942 of 1,000 bytes, all 1,000 after a firmware change: https://github.com/vignesh-nagarajan-vn/Chameleon-ASIC/blob/{TAG}/fpga/acorn/README.md
 
 Conditions: 1 and 2 are simulation; devices are models. Untested: silicon.
 Gaps: https://github.com/vignesh-nagarajan-vn/Chameleon-ASIC/blob/{TAG}/docs/evidence.md

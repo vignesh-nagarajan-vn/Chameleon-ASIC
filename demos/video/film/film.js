@@ -624,9 +624,9 @@ scenes.push((s, at, end) => {
           node(x, 560, 290, 120, 'Linux', 'on a Raspberry Pi', C.data, 1);
         });
       }
-      [['9', 'drivers of Linux work'], ['1,505', 'recordings, every clock the same'], ['942 of 1,000', 'bytes traced to the line of C']].forEach(([n, what], i) =>
+      [['9', 'drivers of Linux work'], ['1,505', 'recordings, every clock the same'], ['942, then 1,000', 'of 1,000 bytes traced to the line of C']].forEach(([n, what], i) =>
         alpha(p(0, .5, step * (.7 + i * .6)), () => { const x = 380 + i * 580; text(n, x, 780, 84, C.good, { align: 'center', weight: 700 }); text(what, x, 835, 32, C.soft, { align: 'center' }); }));
-      source('fpga/acorn/README.md. The boards are lent by fpgas.online. The recordings ran on four of them.');
+      source('fpga/acorn/README.md. The boards are lent by fpgas.online. The recordings ran on five of them. 942 is the first run, 1,000 the one after a change to the firmware.');
     });
     alpha(p(1, .6), () => {
       // All 37 recorded waves run into the chip

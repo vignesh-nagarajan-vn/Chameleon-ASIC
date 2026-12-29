@@ -20,8 +20,10 @@ boards had to find each of them.
 **The hardest one.** Programs run on the Pi, and three processes share one bus. GDB
 stops the bus at a byte. The process that sent it is stuck, because the chip holds the
 clock line. So Linux can be asked who is waiting, and a second GDB reads that process.
-For 942 of 1,000 random bytes this gave the right line of C. The other 58 come from one
-known limit: the chip remembers the address for one device, not for two.
+For 942 of 1,000 random bytes this gave the right line of C. The other 58 came from one
+known limit: the program in the chip remembered the address for one device, not for two. The
+hardware is frozen, but the program is not. I had it keep a table, and in a second run with
+200 new programs it got all 1,000 bytes. That is what a programmable chip is for.
 
 **The first real part.** Each board has a flash memory from which the FPGA starts. In every other
 test my chip plays the device, but here it is the reader, and the memory was made by a company

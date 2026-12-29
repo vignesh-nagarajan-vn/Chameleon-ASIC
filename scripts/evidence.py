@@ -570,10 +570,13 @@ def rows(ci):
         'Added after the other results were known. The infrared line has no carrier'))
     if boards['lines']['lines']:
         traced = [r for by in boards['lines']['lines'].values() for r in by]
+        again = [r for by in boards['lines']['lines-2'].values() for r in by]
         judges.append((
             'GDB goes from a byte on a real wire to the line of C in a Linux process',
             '{line} of {bytes} random bytes of {n} random programs lead to the right line, {stack} with the whole call stack, '
-            '{pid} to the right process'.format(n=len(traced), **{k: sum(r[k] for r in traced) for k in ('bytes', 'line', 'stack', 'pid')}),
+            '{pid} to the right process'.format(n=len(traced), **{k: sum(r[k] for r in traced) for k in ('bytes', 'line', 'stack', 'pid')}) +
+            '. After a change to the firmware, a second run with {n} new programs: {line} of {bytes} to the right line, {stack} with the whole call stack'.format(
+                n=len(again), **{k: sum(r[k] for r in again) for k in ('bytes', 'line', 'stack')}),
             '[fpga/acorn/README.md](../fpga/acorn/README.md#what-counts-for-the-lines-of-c-written-before-its-run), with the rule that was pushed first',
             'The programs are made by our generator, and the two other processes on the bus are ours. The bus is the bit-banged one of Linux'))
     judges.append((

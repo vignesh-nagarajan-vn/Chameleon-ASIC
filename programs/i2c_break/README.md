@@ -89,5 +89,5 @@ direct bus.
 Tests: [test_i2c_break_chip.py](../../test/test_i2c_break_chip.py) through the
 chip pins. Each bus has its own sigrok decoder. With no breakpoint both decode
 the same transfers. With one, the device sends 21 on its bus and the
-controller reads 91 on the other. A random test mixes transfers, breakpoints,
+controller reads 91 on the other. A test with four devices compares the program with and without `positions`. A random test mixes transfers, breakpoints,
 edits, slow devices and bus speeds, and predicts every stop.

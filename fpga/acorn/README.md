@@ -238,6 +238,17 @@ Together 1000 of 1000 pieces, 61,885 bytes, are what openFPGALoader read.
 | p44 | 50 | 250 | 231 | 231 | 225 |
 | p47 | 50 | 250 | 241 | 241 | 238 |
 | **Together** | 200 | 1000 | 944 | 942 | 924 |
+
+**From a byte to the line of C, on Linux**, the second run, with a register position for each device:
+
+| Board | Programs | Bytes | Right process | Right line | Whole call stack |
+| --- | --- | --- | --- | --- | --- |
+| p41 | 40 | 200 | 200 | 200 | 192 |
+| p43 | 40 | 200 | 200 | 200 | 200 |
+| p44 | 40 | 200 | 200 | 200 | 197 |
+| p46 | 40 | 200 | 200 | 200 | 197 |
+| p47 | 40 | 200 | 200 | 200 | 199 |
+| **Together** | 200 | 1000 | 1000 | 1000 | 985 |
 <!-- end of results -->
 
 ### The first real part
@@ -256,6 +267,18 @@ another process has used the thermometer. The chip then shows the byte with an u
 GDB does not stop. In the other four such a read came earlier in the same program. It was not
 counted, so GDB waited for one byte too many at that address. **GDB never named another process.**
 When it stopped, it named the right line 942 of 944 times.
+
+### The second run
+
+The limit behind these misses was in the program, not in the hardware. So the program got a table
+with a register position for each device, and the rule for a second run was pushed (commit
+`c5e6fb9`) before the run. **GDB stopped at all 1,000 bytes of 200 new programs and named the
+right process and the right line each time.** In 15 bytes a call is missing further up the stack. All
+15 are in programs built with -O2 or -Os, where the compiler removes calls.
+
+The test is the same one, by the same author, and the cause was known when the program was
+changed. So this run shows that the cause was the right one. The first run shows what the test
+found before anybody had seen it, and it stays the number to judge that by.
 
 ### A thermostat on a real wire
 

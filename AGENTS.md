@@ -21,7 +21,7 @@ AI builds, the owner decides. Codex writes all RTL, tools, tests and docs. The o
 - **Real devices** (D-62): 416 public recordings played into the pins ([recordings](docs/recordings.md)). Five of them run on the website. The website also has a film of 52 seconds without sound (D-70, `scripts/video/minute.cjs`).
 - **Demos H1 to H5**, all in simulation: the vocabulary below lists them.
 - **Numbers are counted strictly.** Say what a count leaves out. `docs/first-look.md` lists what readers found, and `docs/questions.md` answers a hardware engineer's first questions.
-- **Real FPGA boards** (D-77, `fpga/acorn/`): the frozen RTL ran at 60 MHz on boards of fpgas.online. Nine Linux drivers over real wires, 1,505 recordings with no clock different on five boards, a real flash memory read (`pi/flash.sh`), and 942 of 1,000 bytes traced to the right line of C in a Linux process. Its results are written by `fpga/acorn/results.py`.
+- **Real FPGA boards** (D-77, `fpga/acorn/`): the frozen RTL ran at 60 MHz on boards of fpgas.online. Nine Linux drivers over real wires, 1,505 recordings with no clock different on five boards, a real flash memory read (`pi/flash.sh`), and bytes traced to the right line of C in a Linux process: 942 of 1,000, then 1,000 of 1,000 with new programs after a change to the firmware. Always give both. Its results are written by `fpga/acorn/results.py`.
 - **There is no chip.** All else is simulation. The ULX3S build in `fpga/` and the virtual board in `board/` never ran on hardware.
 
 ## Vocabulary
