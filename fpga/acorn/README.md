@@ -111,16 +111,17 @@ between, the chip does not know the address of the read, and GDB does not stop
 seed 18). Its timing report says 61.4 MHz, and it runs at 60 MHz. The program SRAM of
 the chip is a block memory of the FPGA here. In a replay the clock of the chip stands still while the
 next part of a recording is loaded. The chip cannot see that, and every clock that runs is compared. The tables are written by
-[results.py](results.py) from what the boards said ([results/](results)).
+[results.py](results.py) from what the boards said ([results/](results)). Everything was first played with an
+earlier build (`5cae0657`), also on part of a fifth board, and no clock differed there either
+([results/first/replay](results/first/replay)).
 
 <!-- results -->
-**Linux and GDB**, the last of 4 runs, at 60 MHz:
+**Linux and GDB**, the last of 5 runs, at 60 MHz:
 
 | Test | p41 | p43 | p44 | p46 | p47 |
 | --- | --- | --- | --- | --- | --- |
 | self-test | pass | pass | pass | not run | pass |
-| clock rate | pass | pass | pass | not run | pass |
-| serial | pass | pass | pass | not run | pass |
+| serial | pass | pass | pass | not run | **fail** |
 | eeprom | pass | pass | pass | not run | pass |
 | clock | pass | pass | pass | not run | pass |
 | thermometer | pass | pass | pass | not run | pass |
@@ -142,19 +143,20 @@ All runs, with the tests that failed:
 | 2 | 44 of 44 on 4 boards | none |
 | 3 | 69 of 70 on 5 boards | flash on p43 |
 | 4 | 60 of 60 on 4 boards | none |
+| 5 | 55 of 56 on 4 boards | serial on p47 |
 
 **Replay.** Every clock of a recording is compared, on all 24 output bits:
 
-| Group | Recordings | No difference | p41 | p43 | p44 | p46 | p47 |
-| --- | --- | --- | --- | --- | --- | --- | --- |
-| Sealed | 37 | 37 | 37 | 37 | 37 | 0 | 37 |
-| Draw | 75 | 75 | 75 | 75 | 75 | 0 | 75 |
-| Base | 48 | 48 | 48 | 48 | 48 | 0 | 48 |
-| Random | 927 | 927 | 927 | 927 | 927 | 0 | 927 |
-| Recordings | 418 | 418 | 418 | 418 | 418 | 313 | 418 |
-| **Together** | **1505** | **1505** | **1505** | **1505** | **1505** | **313** | **1505** |
+| Group | Recordings | No difference | p41 | p43 | p44 | p47 |
+| --- | --- | --- | --- | --- | --- | --- |
+| Sealed | 37 | 37 | 37 | 37 | 37 | 37 |
+| Draw | 75 | 75 | 75 | 75 | 75 | 75 |
+| Base | 48 | 48 | 48 | 48 | 48 | 48 |
+| Random | 927 | 927 | 927 | 927 | 927 | 927 |
+| Recordings | 418 | 418 | 418 | 418 | 418 | 418 |
+| **Together** | **1505** | **1505** | **1505** | **1505** | **1505** | **1505** |
 
-The columns of the boards say how many recordings each one played. Together they compared 33,869,885,664 clocks, and none differs. The 418 recordings of devices come from 416 files, because one long file is in two parts and one is there a second time with repaired pulses. The boards also got 2,040 recordings with one planted error, and reported every one at the right clock.
+The columns of the boards say how many recordings each one played. Together they compared 29,881,255,872 clocks, and none differs. The 418 recordings of devices come from 416 files, because one long file is in two parts and one is there a second time with repaired pulses. The boards also got 1,920 recordings with one planted error, and reported every one at the right clock.
 
 **From a byte to the line of C, on Linux:**
 
@@ -215,6 +217,11 @@ the limit is.
 - **Noise on one board.** The wires of p43 have short spikes. Without the glitch filter of the chip
   6 of 24 reads of the EEPROM were wrong, and with it none. The first flash test there failed too
   (run 3). The wires of the flash have had the filter since then.
+- **Lost bytes that were not the chip's.** In run 5 the serial test failed on p47: 15 of 8,192 bytes
+  at 230,400 baud were missing. The chip had not received them. So [loopback.py](pi/loopback.py) sent
+  bytes through the loopback inside the Pi's own serial port, with no chip and no wire. The same
+  15 bytes got lost there in 10 runs, on all four boards ([output](results/loopback)). Linux counts no error.
+  The test keeps its rule, and it fails about once in 700 tries.
 - **Two faults of the free tools.** nextpnr-xilinx 0.8.2 left out the ninth bits of the block
   memories, and one address bit of another shape of them. They held the recordings, not the
   chip's program, and [top.v](top.v) avoids both shapes.
@@ -224,7 +231,7 @@ the limit is.
   of that part were made again. The first result is in [results/first](results/first).
 - **Board p46 is missing in the last runs.** After a test that was killed with the clock line held
   low, a process hung in its kernel. Its Raspberry Pi was restarted and did not come back.
-  It had played 313 recordings and passed run 3. Since then the wires are let go before
+  It had played 313 recordings with the earlier build and passed run 3. Since then the wires are let go before
   anything is stopped.
 
 ## Run it yourself

@@ -47,7 +47,7 @@ It can also debug the devices around it. In this demo, with a bug of my own, a t
 |---|---|
 | **Read the whole story** | **[The final write-up](docs/writeup.md)**, ten minutes, or its [full version](docs/writeup-full.md) |
 | **Play with it** | [Find the line](https://vigneshnagarajan.me/Chameleon-ASIC/), [pause a bus](https://vigneshnagarajan.me/Chameleon-ASIC/#stop), [invent a protocol](https://vigneshnagarajan.me/Chameleon-ASIC/#invent) or [write one](https://vigneshnagarajan.me/Chameleon-ASIC/#try), all in the browser |
-| **Run it yourself** | [One minute with only Python](docs/running.md), then the [tests, demos and layout](docs/running.md#tests-demos-and-the-layout) |
+| **Run it yourself** | [One minute with only Python](docs/running.md), then the [tests, demos and layout](docs/running.md#tests-demos-and-the-layout), then a [borrowed board](fpga/acorn/README.md#run-it-yourself) |
 | **See the demos** | [Wire to code](demos/wire-to-code/README.md), [I2C breakpoints](demos/breakpoints/README.md), [a serial line](demos/serial-break/README.md), [a USB cable](demos/usb-break/README.md), [a RISC-V core](demos/jtag-gdb/README.md) |
 | **Understand the chip** | [Architecture](docs/architecture.md), [instruction set](docs/isa.md), [host interface](docs/host-interface.md), [datasheet](docs/info.md), [explainers](docs/explainers) |
 | **Add a protocol** | [Step by step](docs/adding-a-protocol.md), [assembler and tools](tools/chameleon), [example programs](programs), [all protocols](docs/protocols.md) |

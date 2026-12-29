@@ -1,0 +1,4 @@
+{"first": 6677, "missing": 15, "one_gap": true, "counts": [8177, 8192, 0, 0, 0, 0, 0]}
+{"first": 1059, "missing": 15, "one_gap": true, "counts": [8177, 8192, 0, 0, 0, 0, 0]}
+{"first": 6232, "missing": 15, "one_gap": true, "counts": [8177, 8192, 0, 0, 0, 0, 0]}
+loopback runs 561 bad 3

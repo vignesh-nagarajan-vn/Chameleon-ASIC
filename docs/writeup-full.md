@@ -194,7 +194,7 @@ The one that taught me most held the bus forever. A controller that has read eno
 
 407 of the 416 recordings hold a message that sigrok can read. In 373 of these, the chip hears everything that sigrok hears. Most of what it misses comes from one stage lighting adapter, whose pauses are shorter than the DMX512 standard allows ([all results](recordings.md)).
 
-**Then the design met a real wire.** [fpgas.online](https://fpgas.online/) lends FPGA boards over the internet, for free. The frozen design runs on them at 60 MHz, and nine of Linux's own drivers worked with it over real wires. Four boards also repeated 1,505 recordings of my tests and of devices, and no output pin differed from the simulation on any of 33.9 billion clocks. The rules were pushed before the first board was loaded. The boards also got recordings with one planted error, and reported every one at the right clock.
+**Then the design met a real wire.** [fpgas.online](https://fpgas.online/) lends FPGA boards over the internet, for free. The frozen design runs on them at 60 MHz, and nine of Linux's own drivers worked with it over real wires. Four boards also repeated 1,505 recordings of my tests and of devices, and no output pin differed from the simulation on any of 29.9 billion clocks. The rules were pushed before the first board was loaded. The boards also got recordings with one planted error, and reported every one at the right clock.
 
 **The first day on a board found a fault too.** Linux read 255 from a program that had passed every test. It let the clock line go 0.13 µs after the data line. My simulated lines rise at once, but this real one needs 0.4 µs ([boards, rules and all results](../fpga/acorn/README.md)). That was one of the 78.
 
@@ -246,6 +246,7 @@ The full list, [limitations.md](limitations.md), has one row for each part of th
 - **In a browser:** [find the line behind a byte](https://vigneshnagarajan.me/Chameleon-ASIC/), [pause a bus](https://vigneshnagarajan.me/Chameleon-ASIC/#stop), [write a protocol](https://vigneshnagarajan.me/Chameleon-ASIC/#try) or [type at the board's Python prompt](https://vigneshnagarajan.me/Chameleon-ASIC/board/#stopbus)
 - **In a minute, with only Python:** `python3 scripts/quickstart.py`
 - **The debugger, on Linux:** `bash demos/wire-to-code/run.sh play`
+- **On a borrowed FPGA board:** [one script](../fpga/acorn/README.md#run-it-yourself) loads the design and runs 14 tests
 - **Every check:** `bash scripts/check.sh`
 
 ## 11. Thank You

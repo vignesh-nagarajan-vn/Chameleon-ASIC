@@ -37,3 +37,12 @@ bash scripts/harden.sh      # LibreLane flow to GDS
 ```
 
 [The digital bench](bench.md) lists every demo, and `python3 scripts/bench.py` shows the ones that run on your machine.
+
+## On a Real Board That You Borrow
+
+[fpgas.online](https://fpgas.online/) lends FPGA boards over the internet for free. On the Raspberry Pi of an Acorn board, this loads the design into the FPGA and runs 14 tests with the drivers of Linux and GDB, in three minutes ([more](../fpga/acorn/README.md#run-it-yourself)):
+
+```bash
+git clone --depth 1 https://github.com/vignesh-nagarajan-vn/Chameleon-ASIC
+bash Chameleon-ASIC/fpga/acorn/pi/all.sh
+```

@@ -151,13 +151,14 @@ I designed Chameleon and directed its construction. AI coding agents, mostly Cla
 
 - **No silicon.** On the FPGA boards my chip plays the devices, and Linux is the other side. No real sensor or memory has been connected yet.
 - **Functional, not compliant.** USB and Ethernet have had no electrical or compliance testing. My 10BASE-T receiver is proved to accept edges that move by [8.3 ns](../formal/timing/README.md), and the standard allows 13.5 ns. A noisy line could defeat it.
-- **Similar models on both sides.** Agents that are kept apart can misread a sentence in the same way. So I trust the outside judges most.
-- **More faults are likely.** Almost every new kind of check found some. The full list is in [limitations.md](limitations.md).
+- **Similar models on both sides.** Separate agents can misread a sentence in the same way. So I trust the outside judges most.
+- **More faults are likely.** Almost every new kind of check found some ([all limits](limitations.md)).
 
 ## 8. Try It
 
 - **In a browser:** [find the line](https://vigneshnagarajan.me/Chameleon-ASIC/), [pause a bus](https://vigneshnagarajan.me/Chameleon-ASIC/#stop) or [invent a protocol](https://vigneshnagarajan.me/Chameleon-ASIC/#invent)
 - **In a minute, with only Python:** `python3 scripts/quickstart.py`
 - **The debugger, on Linux:** `bash demos/wire-to-code/run.sh play`
+- **On a borrowed FPGA board:** [one script](../fpga/acorn/README.md#run-it-yourself)
 
 Thank you to Ben Devlin and Anish Singhani, who organized this competition and answered my questions, to the whole FPGA hardware team at Jane Street, and to fpgas.online for the boards. Linux and GDB have now met this design on a real wire. I want them to meet the chip.
