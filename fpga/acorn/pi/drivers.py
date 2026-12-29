@@ -84,6 +84,13 @@ BUS = 22
 SCL, SDA = uio(0), uio(1)
 
 
+def bus_wires(board):
+    """SCL and SDA to the two wires, with the glitch filter of the chip at 4 clocks. I2C asks for
+    one of 50 ns, and one of the five boards does have spikes (first run)."""
+    board.write(host.X_FILTER_UI, list(host.filter_words({host.in_pin_uio(k): 4 for k in range(2)})))
+    board.wires(gpio3=SCL, gpio4=SDA)
+
+
 def i2c_overlay(delay=2):
     sh('modprobe', 'i2c-dev')
     return Overlay('i2c-gpio', 'i2c_gpio_scl=%d' % A, 'i2c_gpio_sda=%d' % B, 'i2c_gpio_delay_us=%d' % delay, 'bus=%d' % BUS)
@@ -146,7 +153,7 @@ class Target:
         self.prog = board.load(0, 'i2c_target/i2c_target.cham', 1, outs=(SCL, SDA), ins=(SCL, SDA), open_drain=(SCL, SDA),
                                patch=(('0xa0', '0x%02x' % (address << 1)), ('0xa1', '0x%02x' % (address << 1 | 1))),
                                in_base=1, in_right=False, out_base=1, out_right=False, pull_bits=8)
-        board.wires(gpio3=SCL, gpio4=SDA)
+        bus_wires(board)
         board.start(0)
         self.stop = False
         self.thread = threading.Thread(target=self.serve, daemon=True)
@@ -185,7 +192,7 @@ def eeprom(board, r):
     board.write(prog.labels['busy'], [75000])       # 5 ms, as the data sheet has it
     old = bytes(r.randrange(256) for _ in range(256))
     board.write(prog.labels['mem'], [v << 24 for v in old])
-    board.wires(gpio3=SCL, gpio4=SDA)
+    bus_wires(board)
     board.start(0)
     with i2c_overlay(), Device('24c02', 0x50) as path:
         with open(path + '/eeprom', 'rb') as f:
