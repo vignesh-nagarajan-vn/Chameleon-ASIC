@@ -266,7 +266,7 @@ async def random_programs(seeds):
     count, rows = int(os.environ.get('HOW', 5)), []
     began = time.time()
     with concurrent.futures.ProcessPoolExecutor(4) as pool:
-        drawn = dict(zip(seeds, pool.map(draw, seeds)))
+        drawn = dict(zip(set(seeds), pool.map(draw, set(seeds))))
     print('%d programs made in %.0f s' % (len(seeds), time.time() - began), flush=True)
     async with Wire() as wire:
         for seed in seeds:
@@ -284,18 +284,63 @@ async def random_programs(seeds):
     return rows
 
 
+async def thermostat():
+    """demos/wire-to-code/zephyr/thermostat.c, as it is. The limit it keeps in the EEPROM is 80, and
+    then it is 21. Which process wrote the 21, and on which line?"""
+    folder, source = os.path.join(BUILD, 'thermostat'), 'demos/wire-to-code/zephyr/thermostat.c'
+    for stub in 'zephyr/kernel.h', 'zephyr/drivers/i2c.h':
+        os.makedirs(os.path.dirname(os.path.join(folder, 'host', stub)), exist_ok=True)
+        open(os.path.join(folder, 'host', stub), 'w').close()
+    shutil.copy(os.path.join(ROOT, source), folder)
+    compiler('-Os', '-g', lines.LINES, '-Ihost', '-Dk_msleep(ms)=usleep((ms) * 1000)', '-include', 'unistd.h', 'thermostat.c',
+             os.path.join(C, 'linux.c'), '-o', 'thermostat', folder=folder)
+    loop = asyncio.get_running_loop()
+    async with Wire() as wire:
+        limit = '*(unsigned char *) 0x500018'
+        outside = gdb(wire.port, ['awatch %s if %s == 21' % (limit, limit), 'continue', 'monitor here', 'monitor who',
+                                  'python __import__("time").sleep(60)'])
+        said = []
+
+        async def read():
+            while line := await loop.run_in_executor(None, outside.stdout.readline):
+                said.append(line)
+        asyncio.create_task(read())
+        await until(lambda: wire.bus.watches and wire.bus.stub.running)
+        program = subprocess.Popen([os.path.join(folder, 'thermostat')], cwd=folder)
+        try:
+            await until(lambda: 'The byte goes on' in ''.join(said), 20)
+            pid = re.search(r'process (\d+) \((.*)\)', ''.join(said))[1]
+            commands = 'set pagination off', 'backtrace', 'frame function save_reading', 'info locals', 'detach'
+            inside = await loop.run_in_executor(None, lambda: subprocess.run(
+                ['gdb-multiarch', '-nx', '-q', '-batch', '-p', pid] + [w for c in commands for w in ('-ex', 'echo (gdb) %s\\n' % c, '-ex', c)],
+                cwd=folder, capture_output=True, text=True, timeout=30))
+        finally:
+            program.kill()
+            outside.kill()
+            await until(lambda: not wire.bus.stub.writer)
+            program.wait()
+        print('--- GDB on the bus\n%s\n--- GDB on process %s\n%s' % (''.join(said), pid, inside.stdout))
+        frame = re.search(r'save_reading \(.*?\) at thermostat\.c:(\d+)', inside.stdout)
+        line = open(os.path.join(folder, 'thermostat.c')).read().splitlines()[int(frame[1]) - 1].strip() if frame else None
+        good = int(pid) == program.pid and line == 'i2c_burst_write(bus, EEPROM, READING, reading, sizeof(reading));'
+        print(json.dumps(dict(test='gdb-process', driver='i2c-gpio', process='thermostat', line='thermostat.c:%s' % (frame and frame[1]),
+                              source=line, result='pass' if good else 'FAIL')), flush=True)
+
+
 def main(names):
     signal.signal(signal.SIGTERM, lambda *_: sys.exit(1))       # so that __aexit__ runs
     os.makedirs(BUILD, exist_ok=True)
     compiler('-O1', 'thermometer.c', 'linux.c', '-o', os.path.join(BUILD, 'thermometer'), folder=C)
+    if names == ['thermostat']:
+        return asyncio.run(thermostat())
     rows = asyncio.run(random_programs([int(n) for n in names]))
     print('%d of %d bytes traced to the right line, %d with the whole call stack, %d to the right process, in %d programs' % (
         sum(r['line'] for r in rows), sum(r['bytes'] for r in rows), sum(r['stack'] for r in rows),
         sum(r['pid'] for r in rows), len(rows)))
-    ACORN.clear()
-    ACORN.close()
 
 
 if __name__ == '__main__':
     assert MHZ == 60
     main(sys.argv[1:])
+    ACORN.clear()
+    ACORN.close()

@@ -125,7 +125,7 @@ I am a first-year college student, and I could not pay for a lab bench, so every
 
 **Then real devices proved me wrong.** I played 416 public recordings of them into the chip. **Six programs failed that had passed every test.** One hung the bus. A controller should refuse the last byte it reads, then stop. One in a USB thermometer accepts it, and stops anyway. My program believed the standard, and waited forever. A standard says what a device should do. A recording shows what it does.
 
-All six are fixed. Of the 407 recordings with a message that sigrok can read, the chip hears everything in 373 ([results](recordings.md)). 77 faults turned up in programs that had passed, and [75 are fixed](firmware-verification.md). [Claims and evidence](evidence.md) links each claim to its run and says what it does not show.
+All six are fixed. Of the 407 recordings with a message that sigrok can read, the chip hears everything in 373 ([results](recordings.md)). 78 faults turned up in programs that had passed, and [76 are fixed](firmware-verification.md). [Claims and evidence](evidence.md) links each claim to its run and says what it does not show.
 
 ## 5. The Layout
 

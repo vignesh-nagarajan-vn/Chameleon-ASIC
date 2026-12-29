@@ -107,25 +107,30 @@ between, the chip does not know the address of the read, and GDB does not stop
 
 ## Results
 
+2026-12-28, with the bitstream `bf8c8df8` (run [52422326457](https://github.com/vignesh-nagarajan-vn/Chameleon-ASIC/actions/runs/52422326457),
+seed 18). Its timing report says 61.4 MHz, and it runs at 60 MHz. The tables are written by
+[results.py](results.py) from what the boards said ([results/](results)).
+
 <!-- results -->
-**Linux and GDB**, the last of 3 runs, at 60 MHz:
+**Linux and GDB**, the last of 4 runs, at 60 MHz:
 
 | Test | p41 | p43 | p44 | p46 | p47 |
 | --- | --- | --- | --- | --- | --- |
-| self-test | pass | pass | pass | pass | pass |
-| clock rate | pass | pass | pass | pass | pass |
-| serial | pass | pass | pass | pass | pass |
-| eeprom | pass | pass | pass | pass | pass |
-| clock | pass | pass | pass | pass | pass |
-| thermometer | pass | pass | pass | pass | pass |
-| expander | pass | pass | pass | pass | pass |
-| onewire | pass | pass | pass | pass | pass |
-| humidity | pass | pass | pass | pass | pass |
-| infrared | pass | pass | pass | pass | pass |
-| flash | pass | **fail** | pass | pass | pass |
-| gdb-i2c | pass | pass | pass | pass | pass |
-| gdb-history | pass | pass | pass | pass | pass |
-| gdb-serial | pass | pass | pass | pass | pass |
+| self-test | pass | pass | pass | not run | pass |
+| clock rate | pass | pass | pass | not run | pass |
+| serial | pass | pass | pass | not run | pass |
+| eeprom | pass | pass | pass | not run | pass |
+| clock | pass | pass | pass | not run | pass |
+| thermometer | pass | pass | pass | not run | pass |
+| expander | pass | pass | pass | not run | pass |
+| onewire | pass | pass | pass | not run | pass |
+| humidity | pass | pass | pass | not run | pass |
+| infrared | pass | pass | pass | not run | pass |
+| flash | pass | pass | pass | not run | pass |
+| gdb-i2c | pass | pass | pass | not run | pass |
+| gdb-history | pass | pass | pass | not run | pass |
+| gdb-serial | pass | pass | pass | not run | pass |
+| gdb-process | pass | pass | pass | not run | pass |
 
 All runs, with the tests that failed:
 
@@ -134,6 +139,7 @@ All runs, with the tests that failed:
 | 1 | 40 of 44 on 4 boards | expander on p41, clock on p44, expander on p44, expander on p46 |
 | 2 | 44 of 44 on 4 boards | none |
 | 3 | 69 of 70 on 5 boards | flash on p43 |
+| 4 | 60 of 60 on 4 boards | none |
 
 **Replay.** Every clock of a recording is compared, on all 24 output bits:
 
@@ -147,9 +153,83 @@ All runs, with the tests that failed:
 | **Together** | **1505** | **1505** | **1505** | **1505** | **1505** | **313** | **1505** |
 
 The columns of the boards say how many recordings each one played. Together they compared 33,869,885,664 clocks, and none differs. The 418 recordings of devices come from 416 files, because one long file is in two parts and one is there a second time with repaired pulses. The boards also got 2,040 recordings with one planted error, and reported every one at the right clock.
+
+**From a byte to the line of C, on Linux:**
+
+| Board | Programs | Bytes | Right process | Right line | Whole call stack |
+| --- | --- | --- | --- | --- | --- |
+| p41 | 50 | 250 | 239 | 239 | 232 |
+| p43 | 50 | 250 | 233 | 231 | 229 |
+| p44 | 50 | 250 | 231 | 231 | 225 |
+| p47 | 50 | 250 | 241 | 241 | 238 |
+| **Together** | 200 | 1000 | 944 | 942 | 924 |
 <!-- end of results -->
 
+### What the 58 misses are
+
+All 58 have the cause that was expected. In 54, the program reads without a register number, after
+another process has used the thermometer. The chip then shows the byte with an unknown address, and
+GDB does not stop. In the other four such a read came earlier in the same program. It was not
+counted, so GDB waited for one byte too many at that address. **GDB never named another process.**
+When it stopped, it named the right line 942 of 944 times.
+
+### A thermostat on a real wire
+
+`who.py thermostat` is the bug of [wire-to-code](../../demos/wire-to-code/README.md), in
+[the program](../../demos/wire-to-code/zephyr/thermostat.c) that was written for Zephyr. Here it is
+a process of Linux. Its limit is 80, and then something writes 21 over it. From board p47, shortened:
+
+```text
+GDB on the bus
+(gdb) awatch *(unsigned char *) 0x500018 if *(unsigned char *) 0x500018 == 21
+(gdb) continue
+Old value = 80 'P'
+New value = 21 '\025'
+(gdb) monitor here
+on the live bus, byte 76 of 76: write 0x500018, 21
+(gdb) monitor who
+process 13684 (thermostat). The byte goes on when a debugger has attached.
+
+GDB on process 13684
+(gdb) backtrace
+#0  __GI___ioctl (request=1799) at ioctl.c:36
+#1  i2c_transfer (count=2) at linux.c:50
+#2  i2c_burst_write (to=80, start=29, n=4) at i2c.h:38
+#3  save_reading (degrees=<optimized out>) at thermostat.c:30
+#4  main () at thermostat.c:48
+30              i2c_burst_write(bus, EEPROM, READING, reading, sizeof(reading));
+reading = "\031\t)\025"
+```
+
+Four bytes go to address 29. The EEPROM writes in pages of 8, so the fourth one lands on 24, where
+the limit is.
+
+### What went wrong on the way
+
+- **A fault in a program.** Four tests of the first run failed on the expander and the clock. SDA
+  has a weak pull-up and needs 0.4 us to rise. `i2c_target` let SCL go 0.13 us after it, so Linux
+  read 0xFF. No simulation had shown that. It is
+  [FV-84](../../docs/firmware-verification.md#a-real-wire), and it is fixed.
+- **Noise on one board.** The wires of p43 have short spikes. Without the glitch filter of the chip
+  6 of 24 reads of the EEPROM were wrong, and with it none. The first flash test there failed too
+  (run 3). The wires of the flash have had the filter since then.
+- **Two faults of the free tools.** nextpnr-xilinx 0.8.2 left out the ninth bits of the block
+  memories, and one address bit of another shape of them. They held the recordings, not the
+  chip's program, and [top.v](top.v) avoids both shapes.
+- **A fault in the recorder.** One recording, `test_sdcard_sd_chip`, differed in its last 4 clocks,
+  first at clock 394,209, on two boards and in the simulated board. The simulator had stopped
+  inside a step, and the last line was written twice. The recorder was fixed, and all recordings
+  of that part were made again. The first result is in [results/first](results/first).
+- **Board p46 is missing in the last runs.** After a test that was killed with the clock line held
+  low, a process hung in its kernel. Its Raspberry Pi was restarted and did not come back.
+  It had played 313 recordings and passed run 3. Since then the wires are let go before
+  anything is stopped.
+
 ## Run it
+
+On a board, after `pi/load.sh`: `pi/selftest.py`, `pi/drivers.py`, `pi/debug.py i2c history serial`,
+`pi/who.py thermostat` and `pi/who.py 1 2 3`, all with `sudo python3`. From a computer:
+`replay.py`.
 
 ```bash
 fpga/acorn/build.sh sim          # the same host program on a Verilator model of all this

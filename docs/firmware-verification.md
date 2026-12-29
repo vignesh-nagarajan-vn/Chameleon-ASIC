@@ -1,6 +1,6 @@
 # Firmware Verification by a Second Session
 
-**78 faults found so far in programs that were believed to pass all their tests. 76 are fixed, and 2 are documented limits** ([the count](#recordings-of-real-devices)). This page has them in the order in which they were found, so it starts with the first two rounds.
+**78 faults found so far in programs that were believed to pass all their tests. 76 are fixed, and 2 are documented limits** ([the count](#a-real-wire)). This page has them in the order in which they were found, so it starts with the first two rounds.
 
 The session that wrote each protocol program also wrote the model of the device on the other side. One wrong reading of a standard could then sit in both and never show. So a second session wrote a second set of tests, from the standards and the program READMEs. It did not open the firmware, the RTL or the first tests. What it read is in [ai-log.md](ai-log.md), Notes on independence.
 

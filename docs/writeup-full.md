@@ -185,7 +185,7 @@ No single check was enough. Each of these two caught something that the others h
 - **The model** found a wrong checksum after two "send" commands in a row.
 - **A second reader** found that the chip sent its Ethernet address replies to the wrong field of the request. A real Linux kernel had accepted them, because on an ordinary host the two fields are equal. No test against that kernel would have shown it.
 
-Agents, most of whom had not opened the firmware, wrote new tests for programs that had already passed. Data sheets, other judges and the recordings below found more. That makes **77 faults. 75 are fixed, and 2 are documented limits** ([all of them](firmware-verification.md)).
+Agents, most of whom had not opened the firmware, wrote new tests for programs that had already passed. Data sheets, other judges and the recordings below found more. That makes **78 faults. 76 are fixed, and 2 are documented limits** ([all of them](firmware-verification.md)).
 
 But a test and a program written from the same standard fit each other, and real devices do not always follow it. So I played 416 recordings of them into the simulated chip, from phone chargers to a mouse, all from sigrok's public collection. [Five of them](https://vigneshnagarajan.me/Chameleon-ASIC/#devices) play in your browser. **Six programs failed that had passed every test.** All six are fixed, and each fix has a test that fails without it.
 

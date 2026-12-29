@@ -23,6 +23,8 @@ import xml.etree.ElementTree as ET
 import zipfile
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+sys.path.insert(0, os.path.join(ROOT, 'fpga', 'acorn'))
+import results as acorn  # noqa: E402
 REPO = 'vignesh-nagarajan-vn/Chameleon-ASIC'
 CI = os.path.join(ROOT, 'docs', 'evidence', 'ci.json')
 PAGE = os.path.join(ROOT, 'docs', 'evidence.md')
@@ -396,12 +398,21 @@ def rows(ci):
         '11 of 11 broken boards noticed',
         '[board/README.md](../board/README.md), [with gates](../board/gates/README.md)',
         'The microcontroller is an emulated RP2040. A new chip would get a board with an RP2350'))
+    boards = acorn.totals()
+    every = [b for b, by in boards['by'].items() if sum(by.values()) == sum(boards['all'].values())]
     neutral.append((
-        'The design also builds for an FPGA',
+        'The frozen design runs on real FPGA boards',
+        f"{sum(boards['good'].values()):,} of {sum(boards['all'].values()):,} recordings match the simulation on every clock and "
+        f"all 24 output bits, on {len(every)} boards at 60 MHz: {boards['clocks']:,} clocks. "
+        f"{boards['control']:,} of {boards['control']:,} planted errors noticed",
+        '[fpga/acorn/README.md](../fpga/acorn/README.md)',
+        'An FPGA is not the chip. A replay shows that the hardware does what the simulation did, and nothing new about a protocol'))
+    neutral.append((
+        'It also builds for a second FPGA, an ECP5',
         '42 MHz in the middle of ten placements, 24 chip tests on the mapped netlist, '
         '2 of 2 planted faults noticed',
         '[fpga/README.md](../fpga/README.md)',
-        'Nobody has loaded it into an FPGA. It is built for 30 MHz, half of the clock of the chip'))
+        'Nobody has loaded this build into an FPGA. It is built for 30 MHz, half of the clock of the chip'))
     neutral.append((
         "A program's highest speed can be read from its code",
         '26 of 26 limits equal the measured ones, and the predictions were pushed first',
@@ -532,6 +543,25 @@ def rows(ci):
             seen + '[demos/usb-break](../demos/usb-break/README.md)',
             'RTL in simulation, low speed only. The keyboard is QEMU\'s. The '
             'host port and what puts packets on the wires are models of this project'))
+    boards = acorn.totals()
+    last = boards['live'][max(boards['live'], key=int)]
+    tests = [r for by in last.values() for r in by]
+    names = [r['test'] for by in last.values() for r in by if r.get('driver') and not r['test'].startswith('gdb')]
+    bad = [r for r in tests if r['result'] != 'pass']
+    judges.append((
+        "Linux's own drivers use the design over real wires, on FPGA boards",
+        f"{len(set(names))} drivers (I2C, SPI, 1-Wire, a UART and infrared) and GDB on the bus, on {len(last)} boards: "
+        f"{len(tests) - len(bad)} of {len(tests)} tests pass in the last run",
+        '[fpga/acorn/README.md](../fpga/acorn/README.md), with the runs before it',
+        'The devices are programs of the chip. The other side is one kind of computer, a Raspberry Pi, over short wires'))
+    if boards['lines']:
+        traced = [r for by in boards['lines'].values() for r in by]
+        judges.append((
+            'GDB goes from a byte on a real wire to the line of C in a Linux process',
+            '{line} of {bytes} random bytes of {n} random programs lead to the right line, {stack} with the whole call stack, '
+            '{pid} to the right process'.format(n=len(traced), **{k: sum(r[k] for r in traced) for k in ('bytes', 'line', 'stack', 'pid')}),
+            '[fpga/acorn/README.md](../fpga/acorn/README.md#what-counts-for-the-lines-of-c-written-before-its-run), with the rule that was pushed first',
+            'The programs are made by our generator, and the two other processes on the bus are ours. The bus is the bit-banged one of Linux'))
     judges.append((
         'Linux enumerates the chip as a USB keyboard',
         (f"Linux {demo['kernel']} in QEMU binds `usbhid` and reads the line the chip types: "
@@ -742,7 +772,7 @@ def render():
            '([evidence/ci.json](evidence/ci.json)) and the reports in this repository. '
            'Do not edit by hand.', '',
            '**In short:** 37 of 37 sealed protocols run on the frozen chip, sigrok, Linux and GDB judge it, '
-           'and nothing has run on real hardware.', '',
+           'and the design has run on real FPGA boards. There is no chip yet.', '',
            'The claim of this project is a chip judged by software it did not write, built '
            'by AI agents that check each other. Each row says what was measured, where, and '
            'what the check does **not** show.', '']

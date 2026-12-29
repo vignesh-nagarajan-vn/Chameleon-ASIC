@@ -592,10 +592,10 @@ scenes.push((s, at, end) => {
   // The second readers
   alpha(p(9, .5), () => {
     text('Then other agents tested the finished programs', 120, 150, 56, C.text, { weight: 600 });
-    const n = Math.round(77 * clamp((s - at[10] - .2) / Math.max(1, (at[11] - at[10]) * .75))), fixed = Math.round(75 * clamp((s - at[12]) / 1.1));
+    const n = Math.round(78 * clamp((s - at[10] - .2) / Math.max(1, (at[11] - at[10]) * .75))), fixed = Math.round(76 * clamp((s - at[12]) / 1.1));
     alpha(p(9, .5, .4), () => ['new tests from the standards', 'data sheets', 'a second judge', 'recordings of real devices'].forEach((t, i) => { const x = 120 + [0, 470, 720, 1020][i], w = [440, 220, 270, 430][i]; box(x, 200, w, 64, { r: 32, edge: C.data }); text(t, x + w / 2, 242, 28, C.text, { align: 'center' }); }));
     for (let i = 0; i < n; i++) {
-      const x = 145 + (i % 26) * 65.2, y = 405 + Math.floor(i / 26) * 110, done = i < fixed, limit = i >= 75 && s > at[12] + 1.1, hot = i === 40 && s > at[11] && s < at[12];
+      const x = 145 + (i % 26) * 65.2, y = 405 + Math.floor(i / 26) * 110, done = i < fixed, limit = i >= 76 && s > at[12] + 1.1, hot = i === 40 && s > at[11] && s < at[12];
       g.lineWidth = 5; g.strokeStyle = done ? C.good : limit ? C.wrong : C.bad; g.fillStyle = done ? '#12382a' : limit ? '#3a2413' : '#3d1722';
       if (hot) { g.shadowColor = '#fff'; g.shadowBlur = 30; } g.beginPath(); g.arc(x, y, hot ? 33 : 28, 0, 7); g.fill(); g.stroke(); g.shadowBlur = 0;
       if (done) line([[x - 13, y + 1], [x - 3, y + 11], [x + 14, y - 11]], C.good, 5);
