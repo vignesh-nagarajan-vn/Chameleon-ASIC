@@ -1,4 +1,5 @@
-"""More protocols of the sealed list on a real wire, with software of others at the other end:
+"""More protocols of the sealed list on a real wire, with software of others at the other end
+(README.md, "What counts for Modbus and for keys from Linux"):
 
     sudo python3 sealed.py modbus     pymodbus reads and writes registers. The chip is the server
     sudo python3 sealed.py remote     Linux sends infrared keys with `ir-ctl`, and the chip reads them
@@ -20,6 +21,7 @@ from drivers import B, Overlay, read, sh, wait_for
 
 # Modbus RTU --------------------------------------------------------------------------------------
 UNIT, SIZE, RX, TX = 0x11, 200, 1, 2
+REQUESTS = 100                              # at each speed
 
 
 class Server:
@@ -84,7 +86,7 @@ def modbus(board, r):
         try:
             assert client.connect()
             time.sleep(0.05)
-            for k in range(25):
+            for k in range(REQUESTS):
                 what, n = k % 5, r.randrange(1, 30)
                 at = r.randrange(SIZE - n)
                 before = list(server.values)
@@ -108,15 +110,18 @@ def modbus(board, r):
             client.close()
             server.stop = True
             server.thread.join()
-        assert not server.bad and server.frames == 25, '%d frames, bad ones: %s' % (server.frames, server.bad)
+        assert not server.bad and server.frames == REQUESTS, '%d frames, bad ones: %s' % (server.frames, server.bad)
         done[baud] = server.frames
     return dict(driver='pymodbus', requests=done)
 
 
 # Infrared, from Linux to the chip ----------------------------------------------------------------
+KEYS = 16                                   # of each remote
+
+
 def keys(r):
     nec, rc5, sony, rc6 = [], [], [], []
-    for k in range(4):
+    for k in range(KEYS):
         address, command = r.randrange(256), r.randrange(128)
         nec.append(('nec:0x%x' % (address << 8 | command), [address | (address ^ 0xFF) << 8 | command << 16]))
         device, key = r.randrange(32), r.randrange(64)
@@ -173,7 +178,7 @@ TESTS = dict(modbus=modbus, remote=remote)
 
 def main(names):
     board, failed = Acorn(), 0
-    seed = os.environ.get('SEED', '20270118')
+    seed = os.environ.get('SEED', '20270116')
     for name in names or TESTS:
         began, row = time.time(), dict(test=name)
         try:

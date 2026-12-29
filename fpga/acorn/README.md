@@ -105,6 +105,24 @@ send the address in one transfer and read in the next. If another process uses a
 between, the chip does not know the address of the read, and GDB does not stop
 ([i2c_break](../../programs/i2c_break/README.md)).
 
+## What counts for Modbus and for keys from Linux, written before their run
+
+These two tests were added last, after all the results below them were known. They had already
+passed when this rule was pushed: with the seeds `dev1` to `dev3` on p47, and with the seed
+20270118 on p41, p43 and p47 (a quarter of the size). None of that counts. The run that
+counts has a new seed and is larger.
+
+The programs were written for the sealed list, after the freeze and before any board. They do not
+change for this. The software at the other end is not ours ([pi/sealed.py](pi/sealed.py)):
+
+| Test | Other end | Passes if |
+| --- | --- | --- |
+| modbus | `pymodbus` on the serial port of the Pi | The chip is a server with 200 registers. 100 requests at 9600 baud and 100 at 19200: single and multiple writes, reads, and reads of registers that do not exist. Every answer is right, the registers are right after every write, and the chip reports no bad frame |
+| remote | `ir-ctl` with the kernel driver `gpio-ir-tx` | Linux sends 16 random keys each of NEC, RC-5, RC-6 and Sony, without the carrier. The chip reads every one |
+
+**The run.** One run on each of four boards, with the seed 20270116. One wrong answer or key fails
+the test on that board.
+
 ## Results
 
 2026-12-28, with the bitstream `bf8c8df8` (run [52422326457](https://github.com/vignesh-nagarajan-vn/Chameleon-ASIC/actions/runs/52422326457),
