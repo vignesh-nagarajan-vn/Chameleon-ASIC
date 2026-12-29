@@ -292,6 +292,44 @@ Together 1000 of 1000 pieces, 61,885 bytes, are what openFPGALoader read.
 | p46 | 40 | 200 | 200 | 200 | 197 |
 | p47 | 40 | 200 | 200 | 200 | 199 |
 | **Together** | 200 | 1000 | 1000 | 1000 | 985 |
+
+**Learning 1,000 invented protocols from a real wire.** Learned: **859**. The learner gave up on 69, 14 are wrong, and the compiler refuses 58. The simulation learned 864 of the same ones ([run 52481170824](https://github.com/vignesh-nagarajan-vn/Chameleon-ASIC/actions/runs/52481170824)). Randomness of round 35243092: `97029c86a195cef7e6d942a32de0af68e97f4efb9c8abcf76cbbc6ea2c325ac9`.
+
+| Board | Learned | Gave up | Wrong | Refused | Of |
+| --- | --- | --- | --- | --- | --- |
+| p41 | 177 | 7 | 3 | 13 | 200 |
+| p43 | 165 | 17 | 4 | 14 | 200 |
+| p44 | 174 | 15 | 1 | 10 | 200 |
+| p46 | 171 | 14 | 5 | 10 | 200 |
+| p47 | 172 | 16 | 1 | 11 | 200 |
+| **Together** | **859** | **69** | **14** | **58** | **1000** |
+
+| Line code | Of | Learned on the boards | Learned in the simulation |
+| --- | --- | --- | --- |
+| NRZ | 105 | 97 | 97 |
+| NRZI | 101 | 85 | 85 |
+| Manchester | 83 | 81 | 81 |
+| Biphase | 81 | 75 | 75 |
+| Miller | 48 | 45 | 47 |
+| Two pulses | 225 | 195 | 198 |
+| Random state machine | 198 | 190 | 190 |
+| Random block code | 159 | 91 | 91 |
+
+The boards and the simulation end the same way for **994 of 1000** protocols. The others:
+
+| Protocol | On the board | In the simulation |
+| --- | --- | --- |
+| 14, p41 | wrong: the inventor refuses a frame | learned |
+| 402, p44 | gave up: a code with more than four words, and nothing tells what they mean | learned |
+| 420, p44 | gave up: no line code and no fields that explain the recording | learned |
+| 516, p44 | gave up: hearing: the runs are no multiples of one time | learned |
+| 609, p46 | refused: speed: 30 chips would wait in the lane of the receiver | gave up: a code with more than four words, and nothing tells what they mean |
+| 921, p47 | wrong: the chip reports 7 frames, the inventor 8 | learned |
+
+- **Controls.** With one detail of the learned sheet changed the exam failed 168 of 168 times, and with the sheet of another protocol 168 of 168 times.
+- **Damaged frames of the chip.** One payload bit was inverted in each frame that it had sent. Of the 3,076 frames with a check, the inventor refused 3,006. In the others the check does not notice that bit.
+- **Done again because of the Pi:** 4 steps, in 4 protocols.
+- **Edges** that the chip timed on the real wire: 3,763,022.
 <!-- end of results -->
 
 ### The first real part

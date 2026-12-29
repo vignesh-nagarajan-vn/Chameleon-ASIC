@@ -2,6 +2,8 @@
 
     results.py            write the tables
     results.py --check    fail if the page is stale
+    results.py --simulation FOLDER RUN COMMIT
+                          write results/learn/simulation.json from the parts of a run of `learning`
 
 results/replay/BOARD.json     what replay.py found, one file for each board: [clocks, clocks that differ,
                               times the memory was late], and the first difference if there is one
@@ -11,6 +13,9 @@ results/lines/BOARD.jsonl     what pi/who.py printed, one line for each program
 results/lines-2/BOARD.jsonl   the same for the second run, with a register position for each device
 results/others/BOARD.jsonl    what pi/sealed.py printed, one line for each test
 results/card/BOARD.jsonl      what pi/flash.py printed, one line for each speed
+results/learn/BOARD.jsonl     what pi/learn.py wrote, one line for each invented protocol
+results/learn/simulation.json the same protocols in the simulation (workflow `learning`), without its sheets
+results/learn/beacon.json     the public random number
 No number is typed here."""
 import collections
 import glob
@@ -26,6 +31,7 @@ BEGIN, END = '<!-- results -->', '<!-- end of results -->'
 sys.path.insert(0, os.path.join(ROOT, 'scripts'))
 import chip_modules  # noqa: E402
 
+LEARN, NUMBER = ('learned', 'gave up', 'wrong', 'refused'), 1000
 GROUPS = ('Sealed', 'Draw', 'Base', 'Random', 'Recordings')
 
 
@@ -73,6 +79,62 @@ def totals():
         by={b: {g: sum(b in by for by in on[g].values()) for g in GROUPS} for b in replay},
         devices=len(device), clocks=sum(r[0] for r in every), wrong=sum(r[1] for r in every), played=len(every),
         control=sum(len(p['control']) for p in replay.values()), live=runs, alone=alone, lines=lines, others=others, card=card)
+
+
+def learned():
+    """The invented protocols on real wires, for scripts/evidence.py too. None before the run."""
+    folder = os.path.join(HERE, 'results', 'learn')
+    if not os.path.exists(os.path.join(folder, 'simulation.json')):
+        return None
+    row = {r['index']: dict(r, board=b) for b, p in read('learn', '*.jsonl').items() for r in rows(p)}
+    assert set(row) <= set(range(1, NUMBER + 1))
+    with open(os.path.join(folder, 'simulation.json')) as f:
+        about, simulated = (lambda d: (d['about'], {r['index']: r for r in d['rows']}))(json.load(f))
+    with open(os.path.join(folder, 'beacon.json')) as f:
+        number = json.load(f)
+    assert number['randomness'] == about['key'], 'the simulation had another number'
+    for index in set(simulated) - set(row):
+        row[index] = dict(index=index, result='wrong', why='not finished', board='', again=0, code=simulated[index]['code'])
+    return dict(row=row, simulated=simulated, about=about, number=number)
+
+
+def learning(t):
+    sys.path.insert(0, os.path.join(ROOT, 'tools'))
+    from chameleon.learn.bench import NAMES, family
+    row, simulated, number = t['row'], t['simulated'], t['number']
+    count = lambda some: [sum(r['result'] == k for r in some) for k in LEARN]
+    every = count(row.values())
+    lines = ['**Learning %s invented protocols from a real wire.** Learned: **%d**. The learner gave up on %d, %d are wrong, and the compiler refuses %d. '
+             'The simulation learned %d of the same ones ([run %s](https://github.com/vignesh-nagarajan-vn/Chameleon-ASIC/actions/runs/%s)). Randomness of round %d: `%s`.' % (
+                 format(NUMBER, ','), *every, count(simulated.values())[0], t['about']['run'], t['about']['run'], number['round'], number['randomness']), '',
+             '| Board | Learned | Gave up | Wrong | Refused | Of |', '| --- | --- | --- | --- | --- | --- |']
+    for b in sorted({r['board'] for r in row.values()}):
+        some = [r for r in row.values() if r['board'] == b]
+        lines.append('| %s | %s | %d |' % (b or 'not finished', ' | '.join(map(str, count(some))), len(some)))
+    lines += ['| **Together** | %s | **%d** |' % (' | '.join('**%d**' % n for n in every), len(row)), '',
+              '| Line code | Of | Learned on the boards | Learned in the simulation |', '| --- | --- | --- | --- |']
+    for name in NAMES:
+        some = [k for k in row if family(simulated[k]['code']) == name]
+        lines.append('| %s | %d | %d | %d |' % (name, len(some), count(row[k] for k in some)[0], count(simulated[k] for k in some)[0]))
+    differ = sorted(k for k in row if row[k]['result'] != simulated[k]['result'])
+    lines += ['', 'The boards and the simulation end the same way for **%d of %d** protocols.%s' % (
+        len(row) - len(differ), len(row), ' The others:' if differ else '')]
+    if differ:
+        lines += ['', '| Protocol | On the board | In the simulation |', '| --- | --- | --- |']
+        for k in differ:
+            say = lambda r: r['result'] + ''.join(': ' + r[n] for n in ('why', 'speaks', 'listens') if n in r)
+            lines.append('| %d, %s | %s | %s |' % (k, row[k]['board'], say(row[k]), say(simulated[k])))
+    control = [r['control'] for r in row.values() if 'control' in r]
+    tried = {n: [c[n] for c in control if n in c and c[n] != 'does not fit'] for n in ('changed', 'other')}
+    good = [r for r in row.values() if r['result'] == 'learned']
+    refused, sent = (sum(r['inverted'][n] for r in good if r['check']) for n in (0, 1))
+    lines += ['', '- **Controls.** With one detail of the learned sheet changed the exam failed %d of %d times, and with the sheet of another protocol %d of %d times.' % (
+        tried['changed'].count('caught'), len(tried['changed']), tried['other'].count('caught'), len(tried['other'])),
+        '- **Damaged frames of the chip.** One payload bit was inverted in each frame that it had sent. Of the %s frames with a check, the inventor refused %s. In the others the check does not notice that bit.' % (
+            format(sent, ','), format(refused, ',')),
+        '- **Done again because of the Pi:** %d steps, in %d protocols.' % (sum(r['again'] for r in row.values()), sum(r['again'] > 0 for r in row.values())),
+        '- **Edges** that the chip timed on the real wire: %s.' % format(sum(r.get('edges', 0) for r in row.values()), ',')]
+    return lines
 
 
 def render():
@@ -126,10 +188,28 @@ def render():
                   '| --- | --- | --- | --- | --- | --- |']
         for name, some in [(b, [r for b2, r in every if b2 == b]) for b in boards] + [('**Together**', [r for _, r in every])]:
             lines.append('| %s | %d | %s |' % (name, len(some), ' | '.join(str(sum(r[k] for r in some)) for k in ('bytes', 'pid', 'line', 'stack'))))
+    learn = learned()
+    if learn:
+        lines += [''] + learning(learn)
     return '\n'.join(lines)
 
 
+def simulation(folder, run, commit):
+    rows = []
+    for path in glob.glob(os.path.join(folder, '**', 'part-*.json'), recursive=True):
+        with open(path) as f:
+            rows += [{k: v for k, v in r.items() if k != 'sheet'} for r in json.load(f)]
+    rows.sort(key=lambda r: r['index'])
+    assert [r['index'] for r in rows] == list(range(1, NUMBER + 1)), 'not every protocol once'
+    with open(os.path.join(HERE, 'results', 'learn', 'beacon.json')) as f:
+        about = dict(key=json.load(f)['randomness'], run=run, commit=commit)
+    with open(os.path.join(HERE, 'results', 'learn', 'simulation.json'), 'w', newline='\n') as f:
+        f.write('{"about": %s,\n"rows": [\n%s\n]}\n' % (json.dumps(about), ',\n'.join(map(json.dumps, rows))))
+
+
 def main():
+    if '--simulation' in sys.argv:
+        return simulation(*sys.argv[2:])
     page = open(PAGE, encoding='utf-8').read()
     a, b = page.index(BEGIN) + len(BEGIN), page.index(END)
     new = page[:a] + '\n' + render() + '\n' + page[b:]

@@ -8,6 +8,7 @@ on:
     branches: [main, night-build]
     paths:
       - fpga/**
+      - '!fpga/acorn/**'          # the build for another board, with a workflow of its own
       - board/gates/**
       - src/chameleon.v
       - .github/workflows/fpga.yaml
