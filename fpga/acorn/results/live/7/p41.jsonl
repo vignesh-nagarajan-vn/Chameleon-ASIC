@@ -1,0 +1,14 @@
+{"test": "self-test", "result": "pass"}
+{"test": "serial", "driver": "pl011", "bytes": {"9600": 960, "115200": 8192, "230400": 8192, "460800": 8192}, "result": "pass", "seconds": 2.5}
+{"test": "eeprom", "driver": "at24", "bytes_read": 512, "bytes_written": 256, "result": "pass", "seconds": 155.1}
+{"test": "clock", "result": "FAIL", "error": "RuntimeError: dtoverlay i2c-gpio i2c_gpio_scl=3 i2c_gpio_sda=4 i2c_gpio_delay_us=2 bus=22: * Overlay sequence error\n* Overlay '2_i2c-gpio' is already loaded", "seconds": 0.1}
+{"test": "thermometer", "result": "FAIL", "error": "RuntimeError: dtoverlay i2c-gpio i2c_gpio_scl=3 i2c_gpio_sda=4 i2c_gpio_delay_us=2 bus=22: * Failed to apply overlay '1_i2c-gpio' (kernel)", "seconds": 0.1}
+{"test": "expander", "result": "FAIL", "error": "RuntimeError: dtoverlay i2c-gpio i2c_gpio_scl=3 i2c_gpio_sda=4 i2c_gpio_delay_us=2 bus=22: * Failed to apply overlay '1_i2c-gpio' (kernel)", "seconds": 0.1}
+{"test": "onewire", "result": "FAIL", "error": "AssertionError: the kernel made no device", "seconds": 60.4}
+{"test": "humidity", "result": "FAIL", "error": "AssertionError: the kernel made no device", "seconds": 8.3}
+{"test": "infrared", "result": "FAIL", "error": "AssertionError: the kernel made no device", "seconds": 8.3}
+{"test": "flash", "result": "FAIL", "error": "AssertionError: the kernel made no device", "seconds": 8.4}
+{"test": "gdb-i2c", "result": "FAIL", "error": "AssertionError: the kernel made no device", "seconds": 8.2}
+{"test": "gdb-history", "result": "FAIL", "error": "AssertionError: the kernel made no device", "seconds": 8.2}
+{"test": "gdb-serial", "driver": "pl011", "typed": "rm -rf thesis-5798.txt", "shell_ran": "ls -rl thesis-5798.txt", "result": "pass", "seconds": 0.5}
+{"test": "gdb-process", "driver": "i2c-gpio", "process": "thermostat", "line": "thermostat.c:None", "source": null, "result": "FAIL"}
