@@ -572,7 +572,7 @@ scenes.push((s, at, end) => {
         text(n, 150, y + 30, 26, C.soft); g.save(); g.beginPath(); g.rect(300, y - 10, 1500, 60); g.clip();
         const pts = [], sh = s * 520; for (let x = 300; x <= 1800; x += 5) { const v = rand(Math.floor((x + sh) / 34)) > .5 ? 0 : 40; if (pts.length && pts[pts.length - 1][1] !== y + v) pts.push([x, pts[pts.length - 1][1]]); pts.push([x, y + v]); } line(pts, c, 3, 7); g.restore();
       }
-      const n = Math.round(133.1e6 * q * q * (3 - 2 * q)); text(n >= 133.1e6 ? '133.1 million' : n.toLocaleString('en-US'), 960, 860, 104, C.text, { align: 'center', weight: 700 });
+      const n = Math.round(143.4e6 * q * q * (3 - 2 * q)); text(n >= 143.4e6 ? '143.4 million' : n.toLocaleString('en-US'), 960, 860, 104, C.text, { align: 'center', weight: 700 });
       text('random clocks compared, no difference left', 960, 915, 34, C.soft, { align: 'center' });
     });
     source('docs/verification.md. The two waves are drawn; the count is from CI.', p(4));
@@ -658,7 +658,7 @@ scenes.push((s, at, end) => {
     });
     alpha(p(4, .5), () => {
       text('Claims and evidence', 120, 170, 62, C.text, { weight: 600 });
-      const rows = [['Learns protocols it was not designed for', '37 of 37', 'A decoder can be more tolerant than a standard'], ['Finds the line behind a byte', '3,358 of 3,364', 'A program that hands the bus to DMA'], ['The hardware does what the model does', '133.1 million clocks', 'What both sides misread in the same way'], ['Works with real software', '508 of 508 pings', 'Electrical behavior, or any real cable']];
+      const rows = [['Learns protocols it was not designed for', '37 of 37', 'A decoder can be more tolerant than a standard'], ['Finds the line behind a byte', '3,358 of 3,364', 'A program that hands the bus to DMA'], ['The hardware does what the model does', '143.4 million clocks', 'What both sides misread in the same way'], ['Works with real software', '508 of 508 pings', 'Electrical behavior, or any real cable']];
       ['Claim', 'Measured', 'What it does not prove'].forEach((h, i) => text(h, [120, 800, 1210][i], 262, 28, i === 2 ? C.wrong : C.soft, { weight: 600 }));
       rows.forEach((r, i) => alpha(ease((s - at[4] - .4 - i * .45) / .4), () => { const y = 290 + i * 142; box(100, y, 1720, 124, { r: 12 }); text(r[0], 128, y + 73, 32); text(r[1], 800, y + 75, 38, C.good, { weight: 700 }); text(r[2], 1210, y + 73, 27, C.text); }));
       source('docs/evidence.md has the full table, with a link to the run behind each number.');

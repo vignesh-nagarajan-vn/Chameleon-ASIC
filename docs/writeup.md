@@ -119,9 +119,9 @@ I am a first-year college student, and I could not pay for a lab bench, so I sta
 | Check | Result |
 |---|---|
 | The engine against its instruction set | Proved for all four billion instruction words, from every state, with [two exceptions](isa.md#where-the-frozen-chip-differs) |
-| Engines and lanes against the model | 133.1 million random clocks, no mismatch left |
+| Engines and lanes against the model | 143.4 million random clocks, no mismatch left |
 | Faults planted on purpose | Proofs catch 527 of 527 around the engines and 155 of 160 inside. The other 5 are harmless |
-| Tests through the chip's pins | 830 of 830, reaching every line of the hardware |
+| Tests through the chip's pins | 831 of 831, reaching every line of the hardware |
 | The netlist, after layout | Proved equal to the design. All 207 chip tests pass on it too |
 
 **Then real devices proved me wrong.** I played 416 public recordings of them into the chip. **Six programs failed that had passed every test.** One hung the bus. A controller should refuse the last byte it reads, then stop. One in a USB thermometer accepts it, and stops anyway. My program believed the standard, and waited forever. All six are fixed. Of the 407 recordings with a message that sigrok can read, the chip hears everything in 373 ([results](recordings.md)). 78 faults turned up in programs that had passed, and [76 are fixed](firmware-verification.md).
