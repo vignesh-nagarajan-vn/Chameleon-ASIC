@@ -123,6 +123,28 @@ change for this. The software at the other end is not ours ([pi/sealed.py](pi/se
 **The run.** One run on each of four boards, with the seed 20270116. One wrong answer or key fails
 the test on that board.
 
+## What counts for the memory on the card, written before its first run
+
+In all tests above the chip plays the devices. But each card has a real one: the flash memory from
+which its FPGA starts, a part of Spansion's S25FL family. This is the first time that the chip meets a part that
+somebody else made.
+
+- A second build ([top.v](top.v) with the macro `FLASH`) puts that memory on four pins of the chip. The
+  chip itself is the same frozen file. No bitstream of this build exists yet as this is written.
+- The chip runs [spi_stream](../../programs/spi_controller/README.md), which was written before the
+  freeze of the hardware and does not change for this. The host is [pi/flash.py](pi/flash.py).
+- The truth is what openFPGALoader reads from the same memory with a bitstream of its own.
+
+**Nothing may write to it**, because the boards are borrowed. The host only sends commands that read. A guard
+in the FPGA also stops the clock before the last bit of any other command. In simulation it stopped 16 of
+16, and without it the same check failed.
+
+**A board passes if**, at 1 MHz and at 5 MHz, the chip reads the maker and type that openFPGALoader
+reports, and 100 of 100 random pieces of 1 to 128 bytes are the same as in the first 64 KB that
+openFPGALoader read. The seed is 20270118. The answer to "read SFDP", the table in which such a
+memory describes itself, is printed and does not count, because not every type has one. There is one run on each board. If the first board shows a
+mistake in this test, not in the chip, it is corrected and that is written down here.
+
 ## Results
 
 2026-12-28, with the bitstream `bf8c8df8` (run [52422326457](https://github.com/vignesh-nagarajan-vn/Chameleon-ASIC/actions/runs/52422326457),
@@ -175,6 +197,13 @@ All runs, with the tests that failed:
 | **Together** | **1505** | **1505** | **1505** | **1505** | **1505** | **1505** |
 
 The columns of the boards say how many recordings each one played. Together they compared 29,881,255,872 clocks, and none differs. The 418 recordings of devices come from 416 files, because one long file is in two parts and one is there a second time with repaired pulses. The boards also got 1,920 recordings with one planted error, and reported every one at the right clock.
+
+**Modbus and keys from Linux:**
+
+| Test | What | p41 | p43 | p44 | p46 | p47 |
+| --- | --- | --- | --- | --- | --- | --- |
+| modbus | 1000 requests of `pymodbus` answered | pass | pass | pass | pass | pass |
+| remote | 320 infrared keys of `ir-ctl` read | pass | pass | pass | pass | pass |
 
 **From a byte to the line of C, on Linux:**
 
@@ -247,10 +276,12 @@ the limit is.
   first at clock 394,209, on two boards and in the simulated board. The simulator had stopped
   inside a step, and the last line was written twice. The recorder was fixed, and all recordings
   of that part were made again. The first result is in [results/first](results/first).
-- **Board p46 is missing in the last runs.** After a test that was killed with the clock line held
-  low, a process hung in its kernel. Its Raspberry Pi was restarted and did not come back.
-  It had played 313 recordings with the earlier build and passed run 3. Since then the wires are let go before
-  anything is stopped.
+- **Board p46 was away for a while.** After a test that was killed with the clock line held low, a
+  process hung in its kernel, and its Raspberry Pi did not come back from a restart. It came back
+  by itself later that day, in time for the last tests. Since then the wires are let go before anything is stopped.
+- **A package that was not there.** The Pis of p44 and p46 had just restarted, so `pymodbus` could
+  not be installed at once, and the Modbus test ended there before its first request. It ran after the
+  list of packages was refreshed ([the first output](results/first/others)).
 
 ## Run it yourself
 
@@ -268,7 +299,8 @@ to Linux. Nothing is written to the flash memory of the card. If you stop it wit
 go of the wires first.
 
 After it, `cd Chameleon-ASIC/fpga/acorn/pi` and `sudo python3 who.py 1 2 3` for three of the random
-programs. [replay.py](replay.py) plays the recordings, from a computer that reaches the Pi over ssh.
+programs. `sudo python3 sealed.py` runs the Modbus and infrared tests, if `python3-pymodbus` and
+`v4l-utils` are installed. [replay.py](replay.py) plays the recordings, from a computer that reaches the Pi over ssh.
 
 Without a board, on Linux with Verilator:
 

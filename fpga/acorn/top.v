@@ -11,6 +11,9 @@
 //
 // While a replay waits for more of its recording, the clock of the chip stands still. The chip
 // cannot see that, and the comparison is still one of every clock.
+//
+// With the macro FLASH it is another build (`build.sh synth flash`): the flash memory of the card
+// is on four more pins of the chip, behind a guard that lets only commands through that read.
 `default_nettype none
 
 module chameleon_acorn #(
@@ -20,6 +23,10 @@ module chameleon_acorn #(
     input  wire       clk200_p,
     input  wire       clk200_n,
     inout  wire       w0, w1, w2, w3,  // J2 K2 J5 H5, which are GPIO 14, 15, 3 and 4 of the Pi
+`ifdef FLASH
+    output wire       f_cs, f_mosi, f_wp, f_hold,
+    input  wire       f_miso,
+`endif
     output wire [3:0] led
 );
   // Clocks. `clk` runs always. `cclk` is the same clock, with a gate, for the chip and
@@ -140,6 +147,7 @@ module chameleon_acorn #(
   reg [19:0] map = 20'hfffff;
   reg [15:0] level = 16'h0080;  // {uio, ui} where no wire goes. ui[7] is CS_N
   reg [15:0] spi_addr = 0;
+  reg        flash_on = 0;
   reg  [1:0] tie = 0;  // [0]: uio[2] with uio[6] and uio[3] with uio[7] are one open-drain wire each.
                        // [1]: uio[4] and uio[5] are on them too
   reg        spi_go = 0, spi_read = 0;
@@ -156,6 +164,7 @@ module chameleon_acorn #(
         8'h06: {spi_go, spi_read, spi_out} <= {2'b10, data};
         8'h09: {spi_go, spi_read} <= 2'b11;
         8'h0a: tie <= data[1:0];
+        8'h0b: flash_on <= data[0];
         default: ;
       endcase
   end
@@ -237,8 +246,55 @@ module chameleon_acorn #(
       live_uio[7:6] = live_uio[3:2];
       if (tie[1]) live_uio[5:4] = live_uio[3:2];
     end
+`ifdef FLASH
+    if (flash_on) live_ui[4] = f_miso;
+`endif
     live_ui[7:5] = {csn, sck, sout[63]};
   end
+
+  // The flash memory of the card: SCK is uo[4], MOSI uo[5], CS_N uio[4], MISO ui[4]. It holds the
+  // image that the card starts with, so nothing may write it. The guard reads the first byte of
+  // a transfer along with the memory. If that is not a command that reads, the eighth clock and
+  // all after it stay away from the memory, and it ignores a command that is not a whole byte.
+  wire [31:0] guard;
+`ifdef FLASH
+  reg       fs = 0, fd = 0, fc = 1, up = 0, pass = 0;
+  reg [3:0] fn = 0;
+  reg [7:0] op = 0, stopped = 0;
+  wire      f_run = flash_on && uio_oe[4] && !uio_out[4] && !replay;
+  wire      rise = uo[4] && !up;
+  wire [7:0] op_next = {op[6:0], uo[5]};
+  // read ID, read SFDP, read status, read, fast read, read with a longer address
+  wire      reads = op_next == 8'h9f || op_next == 8'h5a || op_next == 8'h05 || op_next == 8'h03 || op_next == 8'h0b || op_next == 8'h13;
+  wire      pass_next = fn < 7 || (fn == 7 ? reads : pass);
+  always @(posedge cclk) begin
+    up <= uo[4];
+    fc <= !f_run;
+    fd <= uo[5];
+    fs <= f_run && uo[4] && (rise ? pass_next : pass);
+    if (!f_run) begin
+      fn   <= 0;
+      pass <= 0;
+    end else if (rise) begin
+      pass <= pass_next;
+      if (fn < 8) begin
+        op <= op_next;
+        fn <= fn + 1'b1;
+      end
+      if (fn == 7 && !reads) stopped <= stopped + 1'b1;
+    end
+  end
+  assign f_cs = fc;
+  assign f_mosi = fd;
+  assign f_wp = 1'b1;
+  assign f_hold = 1'b1;
+  STARTUPE2 startup (  // the clock pin of the memory belongs to the configuration of the FPGA
+      .USRCCLKO(fs), .USRCCLKTS(1'b0), .USRDONEO(1'b1), .USRDONETS(1'b0), .CLK(1'b0), .GSR(1'b0), .GTS(1'b0),
+      .KEYCLEARB(1'b1), .PACK(1'b0), .PREQ(), .CFGCLK(), .CFGMCLK(), .EOS());
+  assign guard = {8'hf1, stopped, op, 7'd0, flash_on};
+`else
+  assign guard = 32'hffffffff;
+`endif
 
   // The replay.
   reg  [24:0] ahead = 0;
@@ -342,6 +398,7 @@ module chameleon_acorn #(
       8'h19: rdata = {8'd0, first_got};
       8'h1a: rdata = {uio_oe, live_uio, uo, 4'd0, w_in};
       8'h1b: rdata = ticks;
+      8'h1c: rdata = guard;
       default: rdata = 32'hffffffff;
     endcase
 

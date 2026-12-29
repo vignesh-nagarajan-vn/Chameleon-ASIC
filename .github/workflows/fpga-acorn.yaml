@@ -9,21 +9,15 @@ on:
       seeds:
         description: Seeds of the placer, as a JSON list
         default: '[1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 16]'
-  push:
-    branches: [acorn]
-    paths:
-      - fpga/acorn/top.v
-      - fpga/acorn/acorn.xdc
-      - fpga/acorn/build.sh
-      - fpga/sram_ecp5.v
-      - src/chameleon.v
-      - .github/workflows/fpga-acorn.yaml
+      build:
+        description: Empty, or `flash` for the build with the flash memory of the card
+        default: ''
 
 permissions:
   contents: read
 
 concurrency:
-  group: fpga-acorn-${{ github.ref }}
+  group: fpga-acorn-${{ github.ref }}-${{ inputs.build }}
   cancel-in-progress: true
 
 defaults:
@@ -67,11 +61,11 @@ jobs:
       - run: |
           curl -fsSL --retry 3 "$OSS_CAD" | tar xz -C "$HOME"
           echo "$HOME/oss-cad-suite/bin" >> "$GITHUB_PATH"
-      - run: fpga/acorn/build.sh synth
+      - run: fpga/acorn/build.sh synth ${{ inputs.build }}
       - run: fpga/acorn/build.sh bit ${{ matrix.seed }} ${{ matrix.mhz }}
       - uses: actions/upload-artifact@v7
         with:
-          name: acorn-${{ matrix.mhz }}-${{ matrix.seed }}
+          name: acorn-${{ inputs.build }}${{ matrix.mhz }}-${{ matrix.seed }}
           path: |
             fpga/acorn/build/*.bit
             fpga/acorn/build/*.log

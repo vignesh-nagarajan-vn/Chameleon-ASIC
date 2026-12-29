@@ -1,0 +1,2 @@
+{"test": "modbus", "driver": "pymodbus", "requests": {"9600": 100, "19200": 100}, "result": "pass", "seconds": 8.4}
+{"test": "remote", "driver": "gpio-ir-tx", "keys": {"nec": 16, "rc5": 16, "sony12": 16, "rc6_0": 16}, "result": "pass", "seconds": 16.2}

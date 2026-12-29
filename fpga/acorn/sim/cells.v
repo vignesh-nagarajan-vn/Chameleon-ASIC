@@ -66,13 +66,54 @@ module BSCANE2 #(parameter JTAG_CHAIN = 1) (
   assign board.tdo = tdo;
 endmodule
 
+// A flash memory that answers 0x9F, 0x03, 0x05, 0x5A, and remembers in `written` if a whole command
+// came that does not read. Byte A of it is A * 7 + (A >> 8).
+module flash (input wire cs, sck, mosi, output reg miso);
+  reg [31:0] n = 0;
+  reg [7:0] op, out;
+  reg [23:0] a;
+  reg written = 0;
+  wire [31:0] id = 32'h0102194d;
+  always @(posedge cs) begin
+    if (n == 8 && !(op == 8'h9f || op == 8'h03 || op == 8'h05 || op == 8'h5a)) written <= 1;
+    n <= 0;
+  end
+  always @(posedge sck) if (!cs) begin
+    if (n < 8) op <= {op[6:0], mosi};
+    else if (n < 32) a <= {a[22:0], mosi};
+    n <= n + 1;
+  end
+  wire [31:0] k = op == 8'h9f ? n - 8 : op == 8'h05 ? n - 8 : op == 8'h5a ? n - 40 : n - 32;
+  wire [23:0] at = a + k[26:3];
+  always @(negedge sck) if (!cs) begin
+    out = op == 8'h9f ? id[8*(3-k[4:3])+:8] : op == 8'h05 ? {7'd0, written} : op == 8'h5a ? 8'h53 : at[7:0] * 8'd7 + at[15:8];
+    miso <= out[7-k[2:0]];
+  end
+endmodule
+module STARTUPE2 (
+    input wire USRCCLKO, USRCCLKTS, USRDONEO, USRDONETS, CLK, GSR, GTS, KEYCLEARB, PACK, output wire PREQ, CFGCLK, CFGMCLK, EOS);
+  // the first three clocks do not come out (UG470)
+  reg [1:0] n = 0;
+  always @(negedge USRCCLKO) if (n != 3) n <= n + 1;
+  assign board.f_sck = USRCCLKO && n == 3;
+  assign PREQ = 0, CFGCLK = 0, CFGMCLK = 0, EOS = 1;
+endmodule
+
 module board (input wire clk, tck, tms, tdi, input wire [3:0] drive, input wire [3:0] value, output wire tdo, output wire [3:0] w);
   tri1 [3:0] net;
   genvar g;
   generate for (g = 0; g < 4; g = g + 1) assign net[g] = drive[g] ? value[g] : 1'bz; endgenerate
   assign w = net;
   wire [3:0] led;
+`ifdef FLASH
+  wire f_sck, f_cs, f_mosi, f_miso;
+  flash memory (.cs(f_cs), .sck(f_sck), .mosi(f_mosi), .miso(f_miso));
+`endif
   chameleon_acorn #(.DEPTH(`ifdef DEPTH `DEPTH `else 15 `endif)) dut (
-      .clk200_p(clk), .clk200_n(!clk), .w0(net[0]), .w1(net[1]), .w2(net[2]), .w3(net[3]), .led(led));
+      .clk200_p(clk), .clk200_n(!clk), .w0(net[0]), .w1(net[1]), .w2(net[2]), .w3(net[3]),
+`ifdef FLASH
+      .f_cs(f_cs), .f_mosi(f_mosi), .f_miso(f_miso), .f_wp(), .f_hold(),
+`endif
+      .led(led));
 endmodule
 `default_nettype wire

@@ -7,6 +7,7 @@ results/replay/BOARD.json     what replay.py found, one file for each board: [cl
                               times the memory was late], and the first difference if there is one
 results/live/RUN/BOARD.jsonl  what pi/drivers.py and pi/debug.py printed, one line for each test
 results/lines/BOARD.jsonl     what pi/who.py printed, one line for each program
+results/others/BOARD.jsonl    what pi/sealed.py printed, one line for each test
 No number is typed here."""
 import collections
 import glob
@@ -61,11 +62,12 @@ def totals():
     device = {n for n in names if not n.endswith('_straight') and not (n.endswith('-1') and n[:-2] in names)}
     runs = {k: {b: rows(p) for b, p in read('live', k, '*.jsonl').items()} for k in sorted(os.listdir(os.path.join(HERE, 'results', 'live')))}
     lines = {b: rows(p) for b, p in read('lines', '*.jsonl').items()}
+    others = {b: rows(p) for b, p in read('others', '*.jsonl').items()}
     return dict(
         all={g: len(on[g]) for g in GROUPS}, good={g: sum(all(r[1] == 0 for r in by.values()) for by in on[g].values()) for g in GROUPS},
         by={b: {g: sum(b in by for by in on[g].values()) for g in GROUPS} for b in replay},
         devices=len(device), clocks=sum(r[0] for r in every), wrong=sum(r[1] for r in every), played=len(every),
-        control=sum(len(p['control']) for p in replay.values()), live=runs, lines=lines)
+        control=sum(len(p['control']) for p in replay.values()), live=runs, lines=lines, others=others)
 
 
 def render():
@@ -94,6 +96,12 @@ def render():
         'with one planted error, and reported every one at the right clock.' % (
             format(t['clocks'], ','), '%s differ' % format(t['wrong'], ',') if t['wrong'] else 'none differs', t['all']['Recordings'], t['devices'],
             format(t['control'], ','))]
+    if t['others']:
+        lines += ['', '**Modbus and keys from Linux:**', '', '| Test | What | ' + ' | '.join(t['others']) + ' |', '| --- | --- |' + ' --- |' * len(t['others'])]
+        for test, count, what in (('modbus', 'requests', 'requests of `pymodbus` answered'), ('remote', 'keys', 'infrared keys of `ir-ctl` read')):
+            row = {b: next(r for r in rs if r['test'] == test) for b, rs in t['others'].items()}
+            lines.append('| %s | %d %s | %s |' % (test, sum(sum(r[count].values()) for r in row.values() if r['result'] == 'pass'), what, ' | '.join(
+                'pass' if r['result'] == 'pass' else '**fail**' for r in row.values())))
     if t['lines']:
         every = [(b, r) for b in t['lines'] for r in t['lines'][b]]
         lines += ['', '**From a byte to the line of C, on Linux:**', '', '| Board | Programs | Bytes | Right process | Right line | Whole call stack |',

@@ -2,11 +2,13 @@
 # The Acorn build of the chip. Needs yosys (the OSS CAD Suite has it). Results land in fpga/acorn/build/.
 #   build.sh tools             once: openXC7's nextpnr-xilinx and the data of the xc7a200t, in ~/acorn-tools.
 #                              Needs pypy3, unsquashfs, 8 GB of memory and 10 minutes
-#   build.sh synth             the mapped design: build/top.json, build/cells.txt
+#   build.sh synth [flash]     the mapped design: build/top.json, build/cells.txt. With `flash`, the build that
+#                              has the flash memory of the card on pins of the chip
 #   build.sh bit SEED MHZ      place, route and write build/chameleon-MHZ-SEED.bit. MHZ is 30, 40, 50 or 60.
 #                              Only the divider of the PLL differs between them, so the placement is the same
 #   build.sh host              the program for the Raspberry Pi: build/chamhost (needs `zig`, pip install ziglang)
 #   build.sh sim               the same host program on a Verilator model of all this: ~/.cache/chameleon/acorn/sim
+#                              (FLASH=1 for the other build)
 set -euo pipefail
 cd "$(dirname "${BASH_SOURCE[0]}")"
 mkdir -p build
@@ -32,7 +34,7 @@ case "${1:-}" in
     ls -l "$TOOLS" ;;
   synth)
     yosys -q -l build/synth.log -p "
-      read_verilog ../../src/chameleon.v ../sram_ecp5.v top.v
+      read_verilog ${2:+-DFLASH} ../../src/chameleon.v ../sram_ecp5.v top.v
       synth_xilinx -family xc7 -abc9 -flatten -top chameleon_acorn
       delete t:\$scopeinfo
       check -noinit
@@ -42,8 +44,10 @@ case "${1:-}" in
     grep -E "LUT[1-6]$|FD[A-Z]*$|RAMB|CARRY4|BUFG|BSCAN" build/cells.txt ;;
   bit)
     seed=$2 mhz=$3 name=chameleon-$3-$2
+    cp acorn.xdc build/pins.xdc
+    if grep -q '"f_miso"' build/top.json; then cat flash.xdc >> build/pins.xdc; fi
     yosys -q -p "read_json build/top.json; setparam -set CLKOUT0_DIVIDE $((1200 / mhz)) t:PLLE2_ADV; write_json build/$name.json"
-    old nextpnr-xilinx --chipdb "$TOOLS/$PART.bin" --xdc acorn.xdc --json "build/$name.json" --freq 75 --seed "$seed" \
+    old nextpnr-xilinx --chipdb "$TOOLS/$PART.bin" --xdc build/pins.xdc --json "build/$name.json" --freq 75 --seed "$seed" \
       --timing-allow-fail --fasm "build/$name.fasm" > "build/$name.log" 2>&1 || { tail -30 "build/$name.log"; exit 1; }
     grep "Max frequency" "build/$name.log" | tail -3 | tee "build/$name.txt"
     PYTHONHOME="$X/usr" PYTHONPATH="$X/usr/lib/python3/dist-packages:$X/lib/python3.8/site-packages:$X/opt/prjxray" \
@@ -63,8 +67,8 @@ case "${1:-}" in
     gcc -O2 -DSIM -c host.c -o "$out/host.o"
     cd "$out"
     verilator --cc --exe --build -j 4 -O3 --x-initial 0 --x-assign 0 -Wno-fatal -Wno-lint -Wno-style -Wno-TIMESCALEMOD \
-      -Wno-MULTIDRIVEN --top-module board -Mdir . -CFLAGS "-O2" -o sim ${DEPTH:+-DDEPTH=$DEPTH} \
+      -Wno-MULTIDRIVEN --top-module board -Mdir . -CFLAGS "-O2" -o sim ${DEPTH:+-DDEPTH=$DEPTH} ${FLASH:+-DFLASH} \
       cells.v top.v sram_ecp5.v chameleon.v sim.cpp host.o > log 2>&1 || { tail -20 log; exit 1; }
     echo "$out/sim" ;;
-  *) sed -n '2,10s/^# \?//p' "$0"; exit 2 ;;
+  *) sed -n '2,12s/^# \?//p' "$0"; exit 2 ;;
 esac

@@ -197,6 +197,7 @@ int main(int argc, char **argv) {
     else if (!strcmp(c, "level")) cmd(4, n);
     else if (!strcmp(c, "limit")) cmd(1, n);
     else if (!strcmp(c, "tie")) cmd(10, n);
+    else if (!strcmp(c, "flash")) cmd(11, n);
     else if (!strcmp(c, "w")) {
       while ((a = strtok(NULL, " \n"))) {
         cmd(5, n);

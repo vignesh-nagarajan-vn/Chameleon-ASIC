@@ -11,7 +11,7 @@ host=../build/chamhost
 
 # The wires first. A transfer of Linux that waits for the clock line cannot be stopped.
 clean() {
-  sudo pkill -f 'python3 (who|drivers|debug).py'; sleep 1
+  sudo pkill -f 'python3 (who|drivers|debug|sealed).py'; sleep 1
   sudo pkill -x chamhost; sleep .3
   printf 'ctrl 1\nmap fffff\ntie 0\n' | timeout 5 "$host" > /dev/null
   sudo pkill -f chameleon-lines; sleep .5

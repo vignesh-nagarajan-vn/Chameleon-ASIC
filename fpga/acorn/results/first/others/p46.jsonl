@@ -1,0 +1,2 @@
+{"test": "modbus", "result": "FAIL", "error": "ModuleNotFoundError: No module named 'pymodbus'", "seconds": 0.0}
+{"test": "remote", "driver": "gpio-ir-tx", "keys": {"nec": 16, "rc5": 16, "sony12": 16, "rc6_0": 16}, "result": "pass", "seconds": 16.4}
