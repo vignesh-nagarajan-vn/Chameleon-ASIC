@@ -134,7 +134,7 @@ function draw_(t) {
     if (s >= 0 && s < d) alpha(k === PARTS.length - 1 ? 1 : 1 - ease((s - d + .3) / .3), () => body(s));
     start += d;
   });
-  text(t < LENGTH - PARTS.at(-1)[0] ? 'Recorded from the chip in simulation' : 'So far, all of this is simulation', X, TALL - 30, 38, '#8a9bb4');
+  text(t < LENGTH - PARTS.at(-1)[0] ? 'Recorded from the chip in simulation' : 'This film is simulation. The design also runs on FPGA boards', X, TALL - 30, 38, '#8a9bb4');
 }
 window.LENGTH = LENGTH;
 window.frame = (t, quality = .95, type = 'jpeg') => { draw_(Math.min(t, LENGTH - .001)); return canvas.toDataURL(`image/${type}`, quality).split(',')[1]; };
