@@ -33,11 +33,11 @@ The engine proof takes the lanes and the memory as free inputs. The model itself
 | Check | What it compares | Result |
 |---|---|---|
 | Proofs of the blocks | FIFO, crossbar, host SPI, and all of the chip outside the engine core, against the [host interface](host-interface.md) | Part of 30 unbounded proofs and 24 bounded checks (`formal/`) |
-| Chip tests | The whole chip through its pins, with a model of the SRAM and a host in Python | 831 of 831. They reach every line of the RTL |
+| Chip tests | The whole chip through its pins, with a model of the SRAM and a host in Python | 832 of 832. They reach every line of the RTL |
 | SystemVerilog testbench | Three protocols at once, with the rules of each bus as assertions | 2,000 random rounds, and 18 of 18 planted faults noticed ([testbench](../testbench/README.md)) |
 | The chip in the browser | The JavaScript of the website against Hardcaml's own simulator | 706,476 clocks, no mismatch ([playground](../playground/README.md)) |
 
-Of the 831, 445 come from the authors of the programs and 386 from second readers. Fifteen longer tests run on demand.
+Of the 832, 446 come from the authors of the programs and 386 from second readers. Fifteen longer tests run on demand.
 
 A bounded check says nothing past its depth. The FIFO, the crossbar and the host SPI are proved for all time, with two exceptions. The exact MISO bits are checked to 450 clocks. And input filters may change their length only right after a reset, because the specification does not say what a filter does in the middle of a count.
 
@@ -45,7 +45,7 @@ A bounded check says nothing past its depth. The FIFO, the crossbar and the host
 
 | Check | Who judges | Result |
 |---|---|---|
-| Decoders | sigrok reads the pins | In 280 of the 831 tests ([protocols](protocols.md)). Counted on 2026-12-27, by logging every call of a decoder |
+| Decoders | sigrok reads the pins | In 280 of the 832 tests ([protocols](protocols.md)). Counted on 2026-12-27, by logging every call of a decoder |
 | Real software | Linux (USB, I2C, network), OpenOCD, GDB | [The digital bench](bench.md) |
 | Second judges | Linux's infrared decoders, pymodbus, python-dali, rtl_433, multimon-ng | 11 protocols, on demand ([second-judges.md](second-judges.md)) |
 | [Recordings of real devices](recordings.md) | sigrok reads the same recording | 416 recordings for 31 programs. sigrok hears a message in 407, and in 373 of these the chip hears every one. Six programs failed at first and are fixed |

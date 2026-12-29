@@ -175,7 +175,7 @@ Do the checks themselves work? A script breaks the chip, one small change at a t
 | The engine against its rules | Proved for every instruction word, from every state, with two exceptions |
 | Engines and lanes against the model | 143.4 million random clocks, no mismatch left |
 | Faults planted on purpose | Proofs catch 527 of 527 around the engines and 155 of 160 inside. The other 5 are harmless |
-| Tests through the chip's pins | 831 of 831, reaching every line of the RTL. Second readers wrote 386 |
+| Tests through the chip's pins | 832 of 832, reaching every line of the RTL. Second readers wrote 386 |
 | The I2C breakpoint program | On clean wires, no byte is lost or changed unless the host asks, in any of 13 million states ([proof](explainers/21-proving-the-breakpoints.md)) |
 | The netlist, after layout | Proved equal to the RTL. All 207 chip tests pass on it too |
 
