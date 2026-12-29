@@ -85,8 +85,8 @@ def test_a_store_outside_the_table_is_noticed(explore, monkeypatch):
         words[16] = prove.asm.assemble_one('.program p\n    nop\n').words[0]        # shr y, 1
         return [table, (at, words), call]
     monkeypatch.setattr(prove.wirebreak, 'positions', wrong)
-    with pytest.raises(RuntimeError, match='leaves its table'):
-        prove.Case(positions=True).run(explore)
+    r = prove.Case(positions=True).run(explore)
+    assert (r['result'], r['why']) == ('broken', 'the program leaves its table')
 
 
 @pytest.mark.parametrize('commit', list(prove.OLD))

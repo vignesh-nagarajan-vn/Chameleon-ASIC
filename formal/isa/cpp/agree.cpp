@@ -231,7 +231,7 @@ static void slot() {
   uint32_t stalled = waits ? 0 : op == 4 || op == 13 || op == 14 ? each(2, "stalled") : any(1, "stalled"), busy = stalled && (op == 13 || op == 14);
   // The program has `code` at PC. The proof stops at a data word that runs as code,
   // and it does not use the parts that stand for code of the host or for a buffer.
-  program.slots_at = program.ring_at = -1, program.exact = false, program.slots = 0;
+  program.slots_at = program.ring_at = program.table_at = -1, program.exact = false, program.slots = 0;
   any_config();
   uint32_t depth = op == 2 || op == 3 ? each(3, "depth") : any(3, "depth");
   given(depth < 3);

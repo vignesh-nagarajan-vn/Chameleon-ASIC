@@ -20,6 +20,7 @@ The searches have no depth limit. They end when no new state is left.
 |---|---|---|
 | `python3 formal/breakpoints/prove.py` | Result 1 in fast mode for two of the eight bits of a byte, the old faults, and the comparison with the golden model | 25 s |
 | `python3 formal/breakpoints/prove.py --long` | Result 1 for all eight bits, in fast mode and with standard-mode devices | 15 min |
+| `python3 formal/breakpoints/prove.py --long --positions` | The same with a [position for each device](#a-position-for-each-device) | 15 min |
 | `python3 formal/breakpoints/which_byte.py` | Result 2 for each kind of breakpoint | 33 s |
 | `python3 formal/breakpoints/which_byte.py --long` | The same with four breakpoints at once, two of each kind | 2.5 min |
 | `python3 formal/breakpoints/order.py` | Result 3 in fast mode for two of the eight bits, and random runs of the golden model | 35 s |
@@ -68,6 +69,12 @@ It closes for all eight bits, in fast mode and with standard-mode devices, with 
 
 **It found a gap in result 2.** Until this step `which_byte.py` never broke off a read with a START or STOP after a byte that the controller had acknowledged. Its controller held SDA low there. The two orders did not agree, and that showed it. The case is in now, and the proof still closes.
 
+## A Position for Each Device
+
+`wirebreak.positions` adds 32 instructions and a table of 128 words to the program. **Result 1 holds for that program too.** The search does not know what is in the table: every load from it gives 32 unknown bits. It does check the place. A load or store outside the 128 words ends the search with an error, and a planted fault, an address that is not shifted, gives that error.
+
+**Results 2 and 3 were not extended.** They are about the program with one pointer. That the right byte stops with the table rests on a [chip test](../../test/test_i2c_break_chip.py) and on [1,000 bytes on real boards](../../fpga/acorn/README.md#the-second-run).
+
 ## Address Byte 1
 
 **This is a real fault of the program with its host module, and it has no effect on a legal use.** It is not a limit of the proof, and nothing about it is unfinished.
@@ -112,6 +119,7 @@ More guards against a proof that says nothing:
 
 - A search that never sent a START, a STOP, a refused byte, a read, a write or a stop, or never ran some instruction of the program, counts as a failure. This caught a real mistake during the work: a controller that never got to its first clock.
 - The search engine in C++ and the formulas in Python are compared with the golden model, register by register, on random buses.
+- The same random runs compare the search engine with itself, once with every bit known and once with unknown bits. **Until 2026-12-28 this second comparison did nothing:** by a mistake both sides knew every bit. The mistake came out when the table was added. Repaired, the comparison finds no difference, and the proofs did not depend on it.
 - The engine alone has more: a proof that it leaves out nothing that the RTL's engine can do, for every instruction word ([formal/isa/cpp](../isa/cpp/README.md), [explainer 25](../../docs/explainers/25-the-engine-proof.md)). It found one jump on an unknown `T` that went one way only. With the repair `prove.py` visits as many states as before. The buses, the delay of the pins and the filter have only the comparison.
 - Dead registers become unknown and not zero, so a mistake in [liveness.py](liveness.py) can add behavior but cannot hide any.
 - A visited state is kept as a 128-bit fingerprint. The chance that two of 10^8 states share one is about 10^-23.

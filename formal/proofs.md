@@ -11,12 +11,13 @@ The searches end when no new state is left, and the lane proofs use induction. N
 | Proof | Command | Time | Assumes |
 |---|---|---|---|
 | **The engine does what the instruction set says**, for all 2^32 words, from every state. 17 tasks | `cd formal/isa && sby -f isa.sby TASK` | 1 s to 2 min each | Lanes and memory are free inputs. Two listed differences (B-04, B-05). [Full list](isa/README.md) |
-| **The engine of the searches below agrees with that**, also for unknown bits | `python3 formal/isa/cpp/agree.py` | 1.5 h, by hand | DIV 1.0, no wrap, no autopull. Not the two places where a search replaces the engine. [Full list](isa/cpp/README.md) |
+| **The engine of the searches below agrees with that**, also for unknown bits | `python3 formal/isa/cpp/agree.py` | 1.5 h, by hand | DIV 1.0, no wrap, no autopull. Not the three places where a search replaces the engine. [Full list](isa/cpp/README.md) |
 | **10BASE-T receive:** no bit is lost up to 8.328 ns of jitter at 100 ppm | `python3 formal/timing/eth10_rx.py` | 2 s | No extra edges. Up to the line decoder, without the program behind it |
 | **USB low-speed and CAN receive** on a lane, with their limits | `python3 formal/timing/lane_rx.py` | 16 s | Clean edges, a clock off by at most d, each edge at most J from its place. CAN: the receiver follows one sender, no arbitration |
 | **UART receive** on an engine and on a lane, with its limits | `python3 formal/timing/uart_rx.py` | 20 s | The same. The host reads the FIFO in time |
 | **`i2c_break` damages no bus** | `python3 formal/breakpoints/prove.py` | 25 s | One legal controller, legal devices, lines that change at once, SDA changes once while SCL is low. This run follows two bits of a byte |
 | The same for all eight bits and standard mode | `... prove.py --long` | 15 min, 8 GB | The same |
+| The same with a register position for each device (`wirebreak.positions`) | `... prove.py --long --positions` | 15 min, 8 GB | The same. Which byte stops is tested there, not proved |
 | **A breakpoint stops the right I2C byte** | `python3 formal/breakpoints/which_byte.py` | 33 s | One bus timing. No breakpoint on a read of device 0 at register 0 |
 | The same with four breakpoints at once | `... which_byte.py --long` | 2.5 min | The same |
 | **Timing does not change which byte stops** | `python3 formal/breakpoints/order.py` | 35 s | As the first `i2c_break` proof. Two bits of a byte |

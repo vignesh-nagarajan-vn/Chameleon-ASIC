@@ -54,7 +54,9 @@ address byte 1, which no device answers to.
 **A pointer for each device.** By default the program keeps one pointer, the last one sent to any
 device. `wirebreak.positions` adds a table with the pointer of each of the 128 addresses, in 160
 more words of memory. Then a read without a pointer stops also after a transfer with another
-device, and the trace knows its register.
+device, and the trace knows its register. It is proved that this program does not damage the bus
+either ([proofs](../../formal/breakpoints/breakpoints.md#a-position-for-each-device)). Which byte
+stops is proved without the table, and tested with it.
 
 **Speed.** `halfbit` is the downstream half period in ticks of 4 clocks; set it
 before the start. 75 stays under 100 kHz: 86 kHz measured with edges of 0.2 us.

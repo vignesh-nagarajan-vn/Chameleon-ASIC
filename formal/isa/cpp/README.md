@@ -44,7 +44,7 @@ The reference is Verilog. [net_to_c.py](net_to_c.py) has Yosys turn it into a li
 - **The host leaves the engine alone:** no stop or start in the middle, the FIFO is read before it is full, and nobody else writes the program's data words or flags while a slot runs. The searches model the host's one write, between two slots.
 - **The settings of these programs:** DIV 1.0, no wrap, no autopull or autopush, no side-set, `IN` shifts left. Which pins `IN` and `OUT` use, and the direction of `OUT`, are free.
 - **The memory** returns what was written.
-- **Not covered:** the two places where the search puts something else in place of the engine, `slots_at` (any code of the host) and `ring_at` (a buffer whose words are not followed). And everything around the engine in the search: the buses, the delay of the pins and the input filter. Those are compared with the golden model on random buses, as before.
+- **Not covered:** the three places where the search puts something else in place of the engine, `slots_at` (any code of the host), `ring_at` (a buffer whose words are not followed) and `table_at` (the same for a table that is also written). `table_at` came on 2026-12-28, after the last run of this proof, which was not repeated. All of it is behind one test that is false here. And everything around the engine in the search: the buses, the delay of the pins and the input filter. Those are compared with the golden model on random buses, as before.
 
 ## Can It Fail?
 
