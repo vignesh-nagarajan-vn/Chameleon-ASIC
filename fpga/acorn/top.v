@@ -34,8 +34,8 @@ module chameleon_acorn #(
       .RST(1'b0), .PWRDWN(1'b0), .LOCKED(locked),
       .DADDR(7'd0), .DCLK(1'b0), .DEN(1'b0), .DI(16'd0), .DWE(1'b0));
   BUFG buf_clk (.I(pll_out), .O(clk));
-  // This is a BUFGCE, written out. nextpnr-xilinx 0.8.2 ties IGNORE0 of a BUFGCE to 1, and on the
-  // board the gate then never closed.
+  // This is a BUFGCE, written out. nextpnr-xilinx 0.8.2 ties IGNORE0 of a BUFGCE to 1, which
+  // switches off the part that keeps a pulse from being cut short.
   BUFGCTRL buf_cclk (
       .I0(pll_out), .CE0(run), .S0(1'b1), .IGNORE0(1'b0), .CE1(1'b0), .S1(1'b0), .IGNORE1(1'b1), .I1(), .O(cclk));
 
@@ -84,18 +84,27 @@ module chameleon_acorn #(
   end
 
   // The recording: {31 bits: for how many clocks, rst_n, uio_in, ui_in, uio_oe, uio_out, uo_out}.
-  // Nine memories of 8 bits. As one of 72 bits it uses the ninth bits (DIP, DOP) of the block RAMs,
-  // and with nextpnr-xilinx 0.8.2 those come back as 0 on the board.
+  // Built from block RAMs of 4096 entries of 8 bits, because of two faults of nextpnr-xilinx 0.8.2
+  // that the boards showed: the ninth bits (DIP, DOP) come back as 0, and in the mode of 32768
+  // entries of 1 bit the lowest address bit does nothing.
+  localparam LOW = DEPTH > 12 ? 12 : DEPTH;
   wire [71:0] q;  // always the entry after the current one
   wire [24:0] ahead_next;
-  genvar n;
+  wire [DEPTH-LOW:0] wbank = {1'b0, waddr} >> LOW, rbank = {1'b0, ahead_next[DEPTH-1:0]} >> LOW;
+  reg  [DEPTH-LOW:0] bank = 0;
+  always @(posedge cclk) bank <= rbank;
+  genvar n, bk;
   generate
     for (n = 0; n < 9; n = n + 1) begin : store
-      (* ram_style = "block" *) reg [7:0] mem[0:(1<<DEPTH)-1];
-      reg [7:0] out;
-      always @(posedge tck) if (we) mem[waddr] <= wdata[8*n+:8];
-      always @(posedge cclk) out <= mem[ahead_next[DEPTH-1:0]];
-      assign q[8*n+:8] = out;
+      wire [7:0] outs[0:(1<<(DEPTH-LOW))-1];
+      for (bk = 0; bk < 1 << (DEPTH - LOW); bk = bk + 1) begin : part
+        (* ram_style = "block" *) reg [7:0] mem[0:(1<<LOW)-1];
+        reg [7:0] out;
+        always @(posedge tck) if (we && wbank == bk) mem[waddr[LOW-1:0]] <= wdata[8*n+:8];
+        always @(posedge cclk) out <= mem[ahead_next[LOW-1:0]];
+        assign outs[bk] = out;
+      end
+      assign q[8*n+:8] = outs[bank];
     end
   endgenerate
 

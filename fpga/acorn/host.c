@@ -38,6 +38,7 @@ static void open_pins(void) { sim_open(); }
 static void close_pins(void) {}
 static void idle(int us) { sim_idle(us * 30); }
 #else
+#include <sys/file.h>
 #include <sys/mman.h>
 static volatile uint32_t *gpio, *rio;
 static uint32_t shadow;
@@ -54,6 +55,7 @@ static int tdo(void) { return rio[0x08 / 4] >> TDO & 1; }
 static void open_pins(void) {
   int fd = open("/dev/gpiomem0", O_RDWR | O_SYNC);
   if (fd < 0) { perror("/dev/gpiomem0"); exit(1); }
+  if (flock(fd, LOCK_EX | LOCK_NB)) { fprintf(stderr, "the JTAG pins are in use: load.sh or another chamhost runs\n"); exit(1); }
   gpio = mmap(NULL, 0x30000, PROT_READ | PROT_WRITE, MAP_SHARED, fd, 0);
   if (gpio == MAP_FAILED) { perror("mmap"); exit(1); }
   rio = gpio + 0x10000 / 4;
