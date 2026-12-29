@@ -227,11 +227,25 @@ the limit is.
   It had played 313 recordings and passed run 3. Since then the wires are let go before
   anything is stopped.
 
-## Run it
+## Run it yourself
 
-On a board, after `pi/load.sh`: `pi/selftest.py`, `pi/drivers.py`, `pi/debug.py i2c history serial`,
-`pi/who.py thermostat` and `pi/who.py 1 2 3`, all with `sudo python3`. From a computer:
-`replay.py`.
+You need no board of your own. [fpgas.online](https://fpgas.online/) lends an Acorn with its
+Raspberry Pi for free. In a terminal on that Pi:
+
+```bash
+git clone --depth 1 https://github.com/vignesh-nagarajan-vn/Chameleon-ASIC
+bash Chameleon-ASIC/fpga/acorn/pi/all.sh
+```
+
+[all.sh](pi/all.sh) loads [the bitstream](chameleon.bit.xz) of the results above and runs parts 1 to 3
+and the thermostat, 14 tests in about three minutes. It uses `sudo`, because the drivers belong
+to Linux. Nothing is written to the flash memory of the card. If you stop it with Ctrl+C, it lets
+go of the wires first.
+
+After it, `cd Chameleon-ASIC/fpga/acorn/pi` and `sudo python3 who.py 1 2 3` for three of the random
+programs. [replay.py](replay.py) plays the recordings, from a computer that reaches the Pi over ssh.
+
+Without a board, on Linux with Verilator:
 
 ```bash
 fpga/acorn/build.sh sim          # the same host program on a Verilator model of all this
