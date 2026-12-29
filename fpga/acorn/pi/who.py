@@ -133,27 +133,26 @@ class Wire:
                 self.release()
         ACORN.clear()
         ACORN.ask('level ff80')
-        ACORN.ask('tie 1')
+        ACORN.ask('tie 3')
         self.bus = Bus(None, None)
         ACORN.next = 256
         inner = uio(6), uio(7)
         self.memory = ACORN.load(1, 'eeprom24xx/eeprom24xx.cham', 1, outs=inner, ins=inner, open_drain=inner, room=256,
                                  out_right=False, in_right=False, out_base=1, in_base=1)
-        ACORN.write(self.memory.labels['busy'], [1])
         self.erase()
         ACORN.start(1)
-        self.sensor = drivers.Target(ACORN, 0x48, Sensor(), engine=2, pins=inner)
+        self.sensor = drivers.Target(ACORN, 0x48, Sensor(), engine=2, pins=(uio(4), uio(5)))
         drivers.bus_wires(ACORN)
         with open('/tmp/chameleon-bus.dts', 'w') as f:
             f.write(OVERLAY)
         drivers.sh('dtc', '-q', '-@', '-I', 'dts', '-O', 'dtb', '-o', '/tmp/chameleon-bus.dtbo', '/tmp/chameleon-bus.dts')
         drivers.sh('modprobe', 'i2c-dev')
-        self.overlay = drivers.Overlay('/tmp/chameleon-bus.dtbo')
-        self.overlay.__enter__()
-        drivers.wait_for(lambda: os.path.exists(DEVICE))
         self.server = await asyncio.start_server(self.bus.stub.serve, '127.0.0.1', 0)
         self.port = self.server.sockets[0].getsockname()[1]
         self.pump = asyncio.create_task(self.live())
+        self.overlay = drivers.Overlay('/tmp/chameleon-bus.dtbo')      # Linux moves the wires already here
+        await asyncio.get_running_loop().run_in_executor(None, self.overlay.__enter__)
+        await until(lambda: os.path.exists(DEVICE))
         self.others = [subprocess.Popen([os.path.join(BUILD, 'thermometer')]) for _ in range(2)]
         return self
 

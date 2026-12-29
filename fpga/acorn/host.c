@@ -4,7 +4,7 @@
  *
  *   id                    what is there: magic, status
  *   ctrl N, map N, level N   registers of top.v
- *   tie N                 1: uio[2] and uio[6] are one wire, uio[3] and uio[7] another
+ *   tie N                 1: uio[2] and uio[6] are one wire, uio[3] and uio[7] another. 3: with uio[4] and uio[5]
  *   w ADDR WORD...        the chip's SPI port: write words (hex)
  *   r ADDR COUNT          read words
  *   g N                   read register N of top.v

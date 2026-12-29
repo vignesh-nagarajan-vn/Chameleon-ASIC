@@ -6,7 +6,7 @@ name: fpga acorn
 on:
   workflow_dispatch:
   push:
-    branches: [main, acorn]
+    branches: [acorn]
     paths:
       - fpga/acorn/top.v
       - fpga/acorn/acorn.xdc

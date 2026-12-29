@@ -140,7 +140,8 @@ module chameleon_acorn #(
   reg [19:0] map = 20'hfffff;
   reg [15:0] level = 16'h0080;  // {uio, ui} where no wire goes. ui[7] is CS_N
   reg [15:0] spi_addr = 0;
-  reg        tie = 0;  // uio[2] with uio[6] and uio[3] with uio[7]: one open-drain wire each
+  reg  [1:0] tie = 0;  // [0]: uio[2] with uio[6] and uio[3] with uio[7] are one open-drain wire each.
+                       // [1]: uio[4] and uio[5] are on them too
   reg        spi_go = 0, spi_read = 0;
   reg [31:0] spi_out = 0;
   always @(posedge cclk) begin
@@ -154,7 +155,7 @@ module chameleon_acorn #(
         8'h05: spi_addr <= data[15:0];
         8'h06: {spi_go, spi_read, spi_out} <= {2'b10, data};
         8'h09: {spi_go, spi_read} <= 2'b11;
-        8'h0a: tie <= data[0];
+        8'h0a: tie <= data[1:0];
         default: ;
       endcase
   end
@@ -231,10 +232,10 @@ module chameleon_acorn #(
         if (map[5*k+:5] == 5'd8 + i) live_uio[i] = w_in[k];
         if (i < 5 && map[5*k+:5] == 5'd16 + i) live_ui[i] = w_in[k];
       end
-    if (tie) begin
-      live_uio[2] = live_uio[2] & live_uio[6];
-      live_uio[3] = live_uio[3] & live_uio[7];
+    if (tie[0]) begin
+      live_uio[3:2] = live_uio[3:2] & live_uio[7:6] & (live_uio[5:4] | {2{!tie[1]}});
       live_uio[7:6] = live_uio[3:2];
+      if (tie[1]) live_uio[5:4] = live_uio[3:2];
     end
     live_ui[7:5] = {csn, sck, sout[63]};
   end

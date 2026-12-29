@@ -1,6 +1,7 @@
 /* i2c_transfer() for i2c.h: one ioctl of /dev/i2c-22. Linux puts a repeated START before each of its
    messages, so writes that belong together become one message here. */
 #include "i2c.h"
+#include <errno.h>
 #include <fcntl.h>
 #include <stdio.h>
 #include <string.h>
@@ -45,9 +46,12 @@ int i2c_transfer(const struct device *unused, struct i2c_msg *m, int count, uint
 		n++;
 	}
 	all.nmsgs = n;
-	if (ioctl(bus, I2C_RDWR, &all) < 0) {
-		perror("I2C_RDWR");
-		exit(3);
+	/* An EEPROM does not answer while it writes. The data sheet says to ask again */
+	for (k = 0; ioctl(bus, I2C_RDWR, &all) < 0; k++) {
+		if (errno != ENXIO || k == 100) {
+			fprintf(stderr, "I2C_RDWR to 0x%02x: %s, asked %d times\n", device, strerror(errno), k + 1);
+			exit(3);
+		}
 	}
 	return 0;
 }
