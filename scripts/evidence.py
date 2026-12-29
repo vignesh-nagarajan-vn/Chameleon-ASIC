@@ -657,9 +657,14 @@ def rows(ci):
                 key = (top, int(seed))
                 longest[key] = max(longest.get(key, 0), int(n) * int(clocks))
         total, clean = sum(longest.values()), len(longest)
+        # Both tops get the same random programs, so a seed is random once.
+        fresh = {}
+        for (_, seed), n in longest.items():
+            fresh[seed] = max(fresh.get(seed, 0), n)
         trust.append((
             'The RTL matches a model written by an agent that never read it',
-            f'{total:,} clocks compared, every output, in {clean} random runs, each a different seed or top, with no mismatch left',
+            f'{sum(fresh.values()):,} random clocks from {len(fresh)} seeds, each run once without and once with the lanes: '
+            f'{total:,} clocks compared, every output, in {clean} runs, with no mismatch left',
             ', '.join(link(r) for r in ci['lockstep']),
             'A run that finds a mismatch stops and is not counted. The last one was on 2026-12-25 and found a fault of the model, V-54. '
             'Its two seeds pass since. The crossbar and the host interface are outside the compared block; they are '
