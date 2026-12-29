@@ -84,10 +84,18 @@ BUS = 22
 SCL, SDA = uio(0), uio(1)
 
 
+FILTER = int(os.environ.get('FILTER', 4))
+
+
+def filters(board, pins):
+    """The glitch filter of the chip, 4 clocks. I2C asks for one of 50 ns, and one of the five
+    boards does have spikes on its wires (README.md)."""
+    board.write(host.X_FILTER_UI, list(host.filter_words({host.in_pin_uio(k): FILTER for k in pins})))
+
+
 def bus_wires(board):
-    """SCL and SDA to the two wires, with the glitch filter of the chip at 4 clocks. I2C asks for
-    one of 50 ns, and one of the five boards does have spikes (first run)."""
-    board.write(host.X_FILTER_UI, list(host.filter_words({host.in_pin_uio(k): 4 for k in range(2)})))
+    """SCL and SDA to the two wires."""
+    filters(board, (0, 1))
     board.wires(gpio3=SCL, gpio4=SDA)
 
 
@@ -437,6 +445,7 @@ def flash(board, r):
     sh('dtc', '-q', '-@', '-I', 'dts', '-O', 'dtb', '-o', '/tmp/chameleon-flash.dtbo', '/tmp/chameleon-flash.dts')
     sh('modprobe', 'spi-nor')
     sh('modprobe', 'mtdblock')
+    filters(board, (0, 1, 3))
     board.wires(gpio14=sck, gpio15=mosi, gpio3=miso, gpio4=cs)
     board.start(0)
     try:

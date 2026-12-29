@@ -82,19 +82,7 @@ async def chip_i2c_target(dut):
 
 
 @cocotb.test()
-async def chip_i2c_target_register_read(dut):
-    await register_read(dut, half=80)
-
-
-@cocotb.test()
-async def chip_i2c_target_slow_data_line(dut):
-    """The same at 100 kHz, on a bus where SDA takes 1 us to rise and SCL does not. When the
-    target lets SCL go after it held it, the first bit has to be on SDA already. It was not:
-    an FPGA board with a weak pull-up on SDA showed it (fpga/acorn)."""
-    await register_read(dut, half=300, rise=60)
-
-
-async def register_read(dut, half, rise=0):
+async def chip_i2c_target_register_read(dut, half=80, rise=0):
     """Write a register pointer, then a repeated START and a three-byte read.
     The target asks the host for bytes with RX word 0x200 and holds SCL low
     until they arrive. The controller is a bus model from the I2C spec."""
@@ -174,6 +162,14 @@ async def register_read(dut, half, rise=0):
                   if p[0] in ('ADDRESS WRITE', 'ADDRESS READ', 'DATA WRITE',
                               'DATA READ')]
         assert values == [0x50, 0x20, 0x50, 0x9c, 0x3e, 0x71, 0x53, 0x00]
+
+
+@cocotb.test()
+async def chip_i2c_target_slow_data_line(dut):
+    """The same at 100 kHz, on a bus where SDA takes 1 us to rise and SCL does not. When the
+    target lets SCL go after it held it, the first bit has to be on SDA already. It was not:
+    an FPGA board with a weak pull-up on SDA showed it (fpga/acorn)."""
+    await chip_i2c_target_register_read.func(dut, half=300, rise=60)
 
 
 @cocotb.test()
