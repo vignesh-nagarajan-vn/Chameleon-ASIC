@@ -1312,7 +1312,7 @@
    "url": "https://github.com/vignesh-nagarajan-vn/Chameleon-ASIC/actions/runs/51825335674"
   },
   "test_ds1307_chip": {
-   "date": "2026-12-27",
+   "date": "2026-12-29",
    "gates": {
     "chip_ds1307_clock": "pass",
     "chip_ds1307_host_and_negative": "pass"
@@ -1321,10 +1321,10 @@
     "chip_ds1307_clock": "pass",
     "chip_ds1307_host_and_negative": "pass"
    },
-   "run": 52066502185,
-   "sha": "6e70df3",
-   "time": "2026-12-27T06:04:47Z",
-   "url": "https://github.com/vignesh-nagarajan-vn/Chameleon-ASIC/actions/runs/52066502185"
+   "run": 52417597365,
+   "sha": "be51160",
+   "time": "2026-12-29T00:31:49Z",
+   "url": "https://github.com/vignesh-nagarajan-vn/Chameleon-ASIC/actions/runs/52417597365"
   },
   "test_ds2408_chip": {
    "date": "2026-12-25",
@@ -1372,7 +1372,7 @@
    "url": "https://github.com/vignesh-nagarajan-vn/Chameleon-ASIC/actions/runs/51866515218"
   },
   "test_edid_chip": {
-   "date": "2026-12-27",
+   "date": "2026-12-29",
    "gates": {
     "chip_edid_display_and_negative": "pass",
     "chip_edid_source": "pass"
@@ -1381,10 +1381,10 @@
     "chip_edid_display_and_negative": "pass",
     "chip_edid_source": "pass"
    },
-   "run": 52066502185,
-   "sha": "6e70df3",
-   "time": "2026-12-27T06:04:47Z",
-   "url": "https://github.com/vignesh-nagarajan-vn/Chameleon-ASIC/actions/runs/52066502185"
+   "run": 52417597365,
+   "sha": "be51160",
+   "time": "2026-12-29T00:31:49Z",
+   "url": "https://github.com/vignesh-nagarajan-vn/Chameleon-ASIC/actions/runs/52417597365"
   },
   "test_eeprom24xx_chip": {
    "date": "2026-12-27",
@@ -1460,7 +1460,7 @@
    "url": "https://github.com/vignesh-nagarajan-vn/Chameleon-ASIC/actions/runs/51948923799"
   },
   "test_hdcp_chip": {
-   "date": "2026-12-27",
+   "date": "2026-12-29",
    "gates": {
     "chip_hdcp_sink": "pass",
     "chip_hdcp_source_and_negative": "pass"
@@ -1469,10 +1469,10 @@
     "chip_hdcp_sink": "pass",
     "chip_hdcp_source_and_negative": "pass"
    },
-   "run": 52066502185,
-   "sha": "6e70df3",
-   "time": "2026-12-27T06:04:47Z",
-   "url": "https://github.com/vignesh-nagarajan-vn/Chameleon-ASIC/actions/runs/52066502185"
+   "run": 52417597365,
+   "sha": "be51160",
+   "time": "2026-12-29T00:31:49Z",
+   "url": "https://github.com/vignesh-nagarajan-vn/Chameleon-ASIC/actions/runs/52417597365"
   },
   "test_ieee488_chip": {
    "date": "2026-12-25",
@@ -1531,7 +1531,7 @@
    "url": "https://github.com/vignesh-nagarajan-vn/Chameleon-ASIC/actions/runs/51948923799"
   },
   "test_lm75_chip": {
-   "date": "2026-12-27",
+   "date": "2026-12-29",
    "gates": {
     "chip_lm75_host_and_negative": "pass",
     "chip_lm75_sensor": "pass"
@@ -1540,10 +1540,10 @@
     "chip_lm75_host_and_negative": "pass",
     "chip_lm75_sensor": "pass"
    },
-   "run": 52066502185,
-   "sha": "6e70df3",
-   "time": "2026-12-27T06:04:47Z",
-   "url": "https://github.com/vignesh-nagarajan-vn/Chameleon-ASIC/actions/runs/52066502185"
+   "run": 52417597365,
+   "sha": "be51160",
+   "time": "2026-12-29T00:31:49Z",
+   "url": "https://github.com/vignesh-nagarajan-vn/Chameleon-ASIC/actions/runs/52417597365"
   },
   "test_lpc_chip": {
    "date": "2026-12-25",
@@ -1574,7 +1574,7 @@
    "url": "https://github.com/vignesh-nagarajan-vn/Chameleon-ASIC/actions/runs/51866515218"
   },
   "test_ltc26x7_chip": {
-   "date": "2026-12-27",
+   "date": "2026-12-29",
    "gates": {
     "chip_ltc26x7_dac": "pass",
     "chip_ltc26x7_host_and_negative": "pass"
@@ -1583,10 +1583,10 @@
     "chip_ltc26x7_dac": "pass",
     "chip_ltc26x7_host_and_negative": "pass"
    },
-   "run": 52066502185,
-   "sha": "6e70df3",
-   "time": "2026-12-27T06:04:47Z",
-   "url": "https://github.com/vignesh-nagarajan-vn/Chameleon-ASIC/actions/runs/52066502185"
+   "run": 52417597365,
+   "sha": "be51160",
+   "time": "2026-12-29T00:31:49Z",
+   "url": "https://github.com/vignesh-nagarajan-vn/Chameleon-ASIC/actions/runs/52417597365"
   },
   "test_maple_bus_chip": {
    "date": "2026-12-26",
@@ -1744,7 +1744,7 @@
    "url": "https://github.com/vignesh-nagarajan-vn/Chameleon-ASIC/actions/runs/51843484044"
   },
   "test_nunchuk_chip": {
-   "date": "2026-12-27",
+   "date": "2026-12-29",
    "gates": {
     "chip_nunchuk_console_and_negative": "pass",
     "chip_nunchuk_device": "pass"
@@ -1753,10 +1753,10 @@
     "chip_nunchuk_console_and_negative": "pass",
     "chip_nunchuk_device": "pass"
    },
-   "run": 52066502185,
-   "sha": "6e70df3",
-   "time": "2026-12-27T06:04:47Z",
-   "url": "https://github.com/vignesh-nagarajan-vn/Chameleon-ASIC/actions/runs/52066502185"
+   "run": 52417597365,
+   "sha": "be51160",
+   "time": "2026-12-29T00:31:49Z",
+   "url": "https://github.com/vignesh-nagarajan-vn/Chameleon-ASIC/actions/runs/52417597365"
   },
   "test_onewire_network_chip": {
    "date": "2026-12-25",
@@ -1838,7 +1838,7 @@
    "url": "https://github.com/vignesh-nagarajan-vn/Chameleon-ASIC/actions/runs/51835832174"
   },
   "test_pca9571_chip": {
-   "date": "2026-12-27",
+   "date": "2026-12-29",
    "gates": {
     "chip_pca9571_expander": "pass",
     "chip_pca9571_host_and_negative": "pass"
@@ -1847,10 +1847,10 @@
     "chip_pca9571_expander": "pass",
     "chip_pca9571_host_and_negative": "pass"
    },
-   "run": 52066502185,
-   "sha": "6e70df3",
-   "time": "2026-12-27T06:04:47Z",
-   "url": "https://github.com/vignesh-nagarajan-vn/Chameleon-ASIC/actions/runs/52066502185"
+   "run": 52417597365,
+   "sha": "be51160",
+   "time": "2026-12-29T00:31:49Z",
+   "url": "https://github.com/vignesh-nagarajan-vn/Chameleon-ASIC/actions/runs/52417597365"
   },
   "test_pjon_chip": {
    "date": "2026-12-25",
@@ -1907,7 +1907,7 @@
    "url": "https://github.com/vignesh-nagarajan-vn/Chameleon-ASIC/actions/runs/51835832174"
   },
   "test_rtc8564_chip": {
-   "date": "2026-12-27",
+   "date": "2026-12-29",
    "gates": {
     "chip_rtc8564_clock": "pass",
     "chip_rtc8564_host_and_negative": "pass"
@@ -1916,10 +1916,10 @@
     "chip_rtc8564_clock": "pass",
     "chip_rtc8564_host_and_negative": "pass"
    },
-   "run": 52066502185,
-   "sha": "6e70df3",
-   "time": "2026-12-27T06:04:47Z",
-   "url": "https://github.com/vignesh-nagarajan-vn/Chameleon-ASIC/actions/runs/52066502185"
+   "run": 52417597365,
+   "sha": "be51160",
+   "time": "2026-12-29T00:31:49Z",
+   "url": "https://github.com/vignesh-nagarajan-vn/Chameleon-ASIC/actions/runs/52417597365"
   },
   "test_sbus_futaba_chip": {
    "date": "2026-12-25",
@@ -2077,7 +2077,7 @@
    "url": "https://github.com/vignesh-nagarajan-vn/Chameleon-ASIC/actions/runs/51948923799"
   },
   "test_tca6408a_chip": {
-   "date": "2026-12-27",
+   "date": "2026-12-29",
    "gates": {
     "chip_tca6408a_expander": "pass",
     "chip_tca6408a_host_and_negative": "pass"
@@ -2086,10 +2086,10 @@
     "chip_tca6408a_expander": "pass",
     "chip_tca6408a_host_and_negative": "pass"
    },
-   "run": 52066502185,
-   "sha": "6e70df3",
-   "time": "2026-12-27T06:04:47Z",
-   "url": "https://github.com/vignesh-nagarajan-vn/Chameleon-ASIC/actions/runs/52066502185"
+   "run": 52417597365,
+   "sha": "be51160",
+   "time": "2026-12-29T00:31:49Z",
+   "url": "https://github.com/vignesh-nagarajan-vn/Chameleon-ASIC/actions/runs/52417597365"
   },
   "test_usb_request_chip": {
    "date": "2026-12-25",
@@ -2118,7 +2118,7 @@
    "url": "https://github.com/vignesh-nagarajan-vn/Chameleon-ASIC/actions/runs/51866515218"
   },
   "test_xfp_chip": {
-   "date": "2026-12-27",
+   "date": "2026-12-29",
    "gates": {
     "chip_xfp_host": "pass",
     "chip_xfp_module_and_negative": "pass"
@@ -2127,10 +2127,10 @@
     "chip_xfp_host": "pass",
     "chip_xfp_module_and_negative": "pass"
    },
-   "run": 52066502185,
-   "sha": "6e70df3",
-   "time": "2026-12-27T06:04:47Z",
-   "url": "https://github.com/vignesh-nagarajan-vn/Chameleon-ASIC/actions/runs/52066502185"
+   "run": 52417597365,
+   "sha": "be51160",
+   "time": "2026-12-29T00:31:49Z",
+   "url": "https://github.com/vignesh-nagarajan-vn/Chameleon-ASIC/actions/runs/52417597365"
   },
   "test_xy2_100_chip": {
    "date": "2026-12-26",
@@ -2395,6 +2395,36 @@
    "sha": "6e70df3",
    "time": "2026-12-27T06:04:47Z",
    "url": "https://github.com/vignesh-nagarajan-vn/Chameleon-ASIC/actions/runs/52066502185"
+  },
+  {
+   "date": "2026-12-29",
+   "modules": [
+    "test_ltc26x7_chip",
+    "test_spdif_chip"
+   ],
+   "run": 52417157863,
+   "sha": "e693f46",
+   "time": "2026-12-29T00:28:48Z",
+   "url": "https://github.com/vignesh-nagarajan-vn/Chameleon-ASIC/actions/runs/52417157863"
+  },
+  {
+   "date": "2026-12-29",
+   "modules": [
+    "test_ds1307_chip",
+    "test_edid_chip",
+    "test_hdcp_chip",
+    "test_lm75_chip",
+    "test_ltc26x7_chip",
+    "test_nunchuk_chip",
+    "test_pca9571_chip",
+    "test_rtc8564_chip",
+    "test_tca6408a_chip",
+    "test_xfp_chip"
+   ],
+   "run": 52417597365,
+   "sha": "be51160",
+   "time": "2026-12-29T00:31:49Z",
+   "url": "https://github.com/vignesh-nagarajan-vn/Chameleon-ASIC/actions/runs/52417597365"
   }
  ]
 }

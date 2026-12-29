@@ -156,34 +156,39 @@ class Target:
     """programs/i2c_target answers at `address`. It holds SCL low until the host of the chip,
     which is this thread, has the next byte."""
 
-    def __init__(self, board, address, registers):
-        self.board, self.registers = board, registers
-        self.prog = board.load(0, 'i2c_target/i2c_target.cham', 1, outs=(SCL, SDA), ins=(SCL, SDA), open_drain=(SCL, SDA),
+    def __init__(self, board, address, registers, engine=0, pins=None):
+        self.board, self.registers, self.engine, self.reading = board, registers, engine, False
+        scl, sda = pins or (SCL, SDA)
+        self.prog = board.load(engine, 'i2c_target/i2c_target.cham', 1, outs=(scl, sda), ins=(scl, sda), open_drain=(scl, sda),
                                patch=(('0xa0', '0x%02x' % (address << 1)), ('0xa1', '0x%02x' % (address << 1 | 1))),
                                in_base=1, in_right=False, out_base=1, out_right=False, pull_bits=8)
-        bus_wires(board)
-        board.start(0)
+        if not pins:
+            bus_wires(board)
+        board.start(engine)
         self.stop = False
         self.thread = threading.Thread(target=self.serve, daemon=True)
 
     def serve(self):
-        board, reading = self.board, False
         while not self.stop:
-            # First where the program is, then the FIFO. The other way round, a new pointer that comes
-            # between the two is missed, and the read gets a byte of the register before (first run)
-            asks = board.pc(0) == self.prog.labels['read_empty'] + 1
-            sending, waiting = board.level(0)
-            if waiting:
-                word = board.read(host.engine_addr(0, host.RX_FIFO))[0]
-                reading = word == host.I2C_TARGET_READ
-                if reading:
-                    self.registers.begin()
-                elif word & 0x100:
-                    self.registers.point(word & 0xFF)
-                else:
-                    self.registers.put(word & 0xFF)
-            elif asks and reading and not sending:
-                board.write(host.engine_addr(0, host.TX_FIFO), [self.registers.get()])
+            self.step()
+
+    def step(self):
+        # First where the program is, then the FIFO. The other way round, a new pointer that comes
+        # between the two is missed, and the read gets a byte of the register before (first run)
+        board, engine = self.board, self.engine
+        asks = board.pc(engine) == self.prog.labels['read_empty'] + 1
+        sending, waiting = board.level(engine)
+        if waiting:
+            word = board.read(host.engine_addr(engine, host.RX_FIFO))[0]
+            self.reading = word == host.I2C_TARGET_READ
+            if self.reading:
+                self.registers.begin()
+            elif word & 0x100:
+                self.registers.point(word & 0xFF)
+            else:
+                self.registers.put(word & 0xFF)
+        elif asks and self.reading and not sending:
+            board.write(host.engine_addr(engine, host.TX_FIFO), [self.registers.get()])
 
     def __enter__(self):
         self.thread.start()
