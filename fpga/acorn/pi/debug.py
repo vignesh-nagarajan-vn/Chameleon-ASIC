@@ -4,6 +4,7 @@ both sides of the chip. Runs on the Raspberry Pi of the card, as root. Needs gdb
     sudo python3 debug.py i2c       the kernel's at24 driver reads an EEPROM through the chip
     sudo python3 debug.py history   GDB finds the write that broke a byte, by going back
     sudo python3 debug.py serial    a shell gets a command that GDB changed on the wire
+    sudo python3 debug.py through   256 random bytes through the chip, 16 times, without GDB
 
 The stub, the history and the host side are the files of the demos. Only the class below is
 new: it stands where the simulation was. The EEPROM is a second engine of the same chip. Its
@@ -111,7 +112,7 @@ async def until(done, seconds=40):
         await asyncio.sleep(0.01)
 
 
-async def i2c(r, back):
+async def i2c(r, mode):
     module = bench(BREAKPOINTS, 'i2c_bench')
     ACORN.clear()
     ACORN.ask('level ff80')                         # the pull-ups of the bus inside
@@ -121,9 +122,11 @@ async def i2c(r, back):
     memory = ACORN.load(1, 'eeprom24xx/eeprom24xx.cham', 1, outs=(uio(6), uio(7)), ins=(uio(6), uio(7)),
                         open_drain=(uio(6), uio(7)), room=256, out_right=False, in_right=False, out_base=1, in_base=1)
     text = ('serial number %06d' % r.randrange(1000000)).encode()
+    if mode == 'through':
+        text = bytes(r.randrange(256) for _ in range(256))
     ACORN.write(memory.labels['mem'], [v << 24 for v in text])
     ACORN.start(1)
-    ACORN.wires(gpio3=uio(0), gpio4=uio(1))
+    drivers.bus_wires(ACORN)
     inside = lambda: bytes(w >> 24 for w in ACORN.read(memory.labels['mem'], 64))      # noqa: E731
 
     async def live():
@@ -152,7 +155,12 @@ async def i2c(r, back):
         try:
             read = lambda: loop.run_in_executor(None, linux, path, 0)      # noqa: E731
             assert await read() == text[:20], 'through the chip, without a breakpoint'
-            if not back:
+            if mode == 'through':
+                whole = lambda: open(path, 'rb', buffering=0).read(256)      # noqa: E731
+                good = sum([await loop.run_in_executor(None, whole) == text for _ in range(16)])
+                assert good == 16, '%d of 16 reads are right' % good
+                return dict(driver='at24', bytes_read=16 * 256)
+            if mode == 'i2c':
                 at = 14 + r.randrange(5)
                 new = ord('0') + (text[at] - ord('0') + 1 + r.randrange(9)) % 10
                 debugger = gdb(port, ['rwatch *(unsigned char *) 0x5000%02x' % at, 'continue', 'print *(char *) 0x5000%02x' % at,
@@ -263,7 +271,7 @@ def main(names):
     for name in names or ('i2c', 'history', 'serial'):
         r, row, began = random.Random(seed + 'gdb' + name), dict(test='gdb-' + name), time.time()
         try:
-            row.update(asyncio.run(serial(r) if name == 'serial' else i2c(r, name == 'history')))
+            row.update(asyncio.run(serial(r) if name == 'serial' else i2c(r, name)))
             row['result'] = 'pass'
         except Exception as e:
             row.update(result='FAIL', error='%s: %s' % (type(e).__name__, e))
