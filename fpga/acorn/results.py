@@ -7,6 +7,7 @@ results/replay/BOARD.json     what replay.py found, one file for each board: [cl
                               times the memory was late], and the first difference if there is one
 results/live/RUN/BOARD.jsonl  what pi/drivers.py and pi/debug.py printed, one line for each test
 results/lines/BOARD.jsonl     what pi/who.py printed, one line for each program
+results/lines-2/BOARD.jsonl   the same for the second run, with a register position for each device
 results/others/BOARD.jsonl    what pi/sealed.py printed, one line for each test
 results/card/BOARD.jsonl      what pi/flash.py printed, one line for each speed
 No number is typed here."""
@@ -62,7 +63,7 @@ def totals():
     names = on['Recordings']
     device = {n for n in names if not n.endswith('_straight') and not (n.endswith('-1') and n[:-2] in names)}
     runs = {k: {b: rows(p) for b, p in read('live', k, '*.jsonl').items()} for k in sorted(os.listdir(os.path.join(HERE, 'results', 'live')))}
-    lines = {b: rows(p) for b, p in read('lines', '*.jsonl').items()}
+    lines = {run: {b: rows(p) for b, p in read(run, '*.jsonl').items()} for run in ('lines', 'lines-2')}
     others = {b: rows(p) for b, p in read('others', '*.jsonl').items()}
     card = {b: rows(p) for b, p in read('card', '*.jsonl').items()}
     return dict(
@@ -114,11 +115,14 @@ def render():
             row = {b: next(r for r in rs if r['test'] == test) for b, rs in t['others'].items()}
             lines.append('| %s | %d %s | %s |' % (test, sum(sum(r[count].values()) for r in row.values() if r['result'] == 'pass'), what, ' | '.join(
                 'pass' if r['result'] == 'pass' else '**fail**' for r in row.values())))
-    if t['lines']:
-        every = [(b, r) for b in t['lines'] for r in t['lines'][b]]
-        lines += ['', '**From a byte to the line of C, on Linux:**', '', '| Board | Programs | Bytes | Right process | Right line | Whole call stack |',
+    for run, title in ('lines', 'the first run'), ('lines-2', 'the second run, with a register position for each device'):
+        boards = t['lines'][run]
+        if not boards:
+            continue
+        every = [(b, r) for b in boards for r in boards[b]]
+        lines += ['', '**From a byte to the line of C, on Linux**, %s:' % title, '', '| Board | Programs | Bytes | Right process | Right line | Whole call stack |',
                   '| --- | --- | --- | --- | --- | --- |']
-        for name, some in [(b, [r for b2, r in every if b2 == b]) for b in t['lines']] + [('**Together**', [r for _, r in every])]:
+        for name, some in [(b, [r for b2, r in every if b2 == b]) for b in boards] + [('**Together**', [r for _, r in every])]:
             lines.append('| %s | %d | %s |' % (name, len(some), ' | '.join(str(sum(r[k] for r in some)) for k in ('bytes', 'pid', 'line', 'stack'))))
     return '\n'.join(lines)
 

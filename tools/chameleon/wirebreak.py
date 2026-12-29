@@ -10,6 +10,7 @@ from . import asm
 
 SLOTS = 4
 RESUME_FLAG = 1 << 0   # event flag 0 lets a frozen bus go on
+POSITIONS = 32 + 128   # words that `positions` takes
 NOBODY = 0x01          # an address byte that no device answers to
 
 
@@ -56,6 +57,53 @@ def full_trace(program, base):
             '    push block\n    ret\n' % (program.labels['key'], program.labels['pos']))
     push = program.labels['tracepush']
     return [(base, _words(text, base)), (push, _words('    jmp %d\n' % base, push))]
+
+
+def positions(program, base):
+    """One register pointer for each device, not one for the bus. Then a read without a pointer stops
+    also after a transfer with another device. At each address byte the program puts the pointer
+    of the last device into a table of 128 words, and gets that of the next one. It takes
+    POSITIONS free words of the shared memory at `base`. Returns (address, words) writes, for a
+    time when no byte is passing."""
+    text = '''
+        ld x, [%(addr)d]
+        shr x, 1
+        ld y, [%(owner)d]
+        shr y, 9
+        cmp x, y
+        jmp z, %(dsend)d
+        ld x, [%(reg)d]           ; the last device: ones, next register, pointer
+        shl x, 8
+        ld y, [%(ptr)d]
+        or x, y
+        mov isr, ~null
+        in x, 16
+        ld y, [%(owner)d]
+        shr y, 9
+        st isr, [y + %(table)d]
+        ld y, [%(addr)d]          ; the next one
+        shr y, 1
+        ld osr, [y + %(table)d]
+        shl y, 9
+        out x, 16
+        jmp !x, %(unknown)d
+        st y, [%(owner)d]
+        out x, 16
+        mov y, x
+        and y, 0xFF
+        st y, [%(ptr)d]
+        shr x, 8
+        st x, [%(reg)d]
+        jmp %(dsend)d
+        set y, 0                  ; it got no pointer yet
+        st y, [%(owner)d]
+        jmp %(dsend)d
+'''
+    code = POSITIONS - 128
+    words = _words(text % dict(program.labels, unknown=base + 29, table=base + code), base)
+    assert len(words) == code
+    at = program.labels['addressed']
+    return [(base + code, [0] * 128), (base, words), (at, _words('    call %d\n' % base, at))]
 
 
 def writes(base, words):

@@ -105,6 +105,19 @@ send the address in one transfer and read in the next. If another process uses a
 between, the chip does not know the address of the read, and GDB does not stop
 ([i2c_break](../../programs/i2c_break/README.md)).
 
+## What counts for the second run of that test, written before it
+
+The first run had 56 bytes at which GDB did not stop, all from the expected miss above. The
+hardware is frozen, so the program in the chip was changed: with `wirebreak.positions` it keeps the
+register position of each of the 128 addresses, in 160 more words of its memory
+([i2c_break](../../programs/i2c_break/README.md)). While it was made, 28 of the programs with such
+misses ran again. GDB found the line of all 140 bytes, but those programs were chosen, so they do
+not count.
+
+**The run.** The rules of the first run, with new programs: seeds 201 to 400, 40 on each of five
+boards, five random bytes of each. No board has run any of them when this is pushed. There is one
+run. The first run stays on this page, and the numbers of the two are never added together.
+
 ## What counts for Modbus and for keys from Linux, written before their run
 
 These two tests were added last, after all the results below them were known. They had already
@@ -216,7 +229,7 @@ Together 1000 of 1000 pieces, 61,885 bytes, are what openFPGALoader read.
 | modbus | 1000 requests of `pymodbus` answered | pass | pass | pass | pass | pass |
 | remote | 320 infrared keys of `ir-ctl` read | pass | pass | pass | pass | pass |
 
-**From a byte to the line of C, on Linux:**
+**From a byte to the line of C, on Linux**, the first run:
 
 | Board | Programs | Bytes | Right process | Right line | Whole call stack |
 | --- | --- | --- | --- | --- | --- |

@@ -568,8 +568,8 @@ def rows(ci):
         f"{count['requests']:,} requests of `pymodbus` answered and {count['keys']} infrared keys of `ir-ctl` read, on {len(boards['others'])} boards",
         '[fpga/acorn/README.md](../fpga/acorn/README.md#what-counts-for-modbus-and-for-keys-from-linux-written-before-their-run), with the rule that was pushed first',
         'Added after the other results were known. The infrared line has no carrier'))
-    if boards['lines']:
-        traced = [r for by in boards['lines'].values() for r in by]
+    if boards['lines']['lines']:
+        traced = [r for by in boards['lines']['lines'].values() for r in by]
         judges.append((
             'GDB goes from a byte on a real wire to the line of C in a Linux process',
             '{line} of {bytes} random bytes of {n} random programs lead to the right line, {stack} with the whole call stack, '

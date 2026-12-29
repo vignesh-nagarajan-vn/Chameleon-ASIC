@@ -29,6 +29,7 @@ import types
 
 import drivers
 from acorn import MHZ, ROOT, uio
+from chameleon import wirebreak
 from debug import ACORN, BREAKPOINTS, bench, gdb, until
 
 HERE = os.path.dirname(os.path.abspath(__file__))
@@ -158,7 +159,11 @@ class Wire:
         ACORN.ask('level ff80')
         ACORN.ask('tie 3')
         self.bus = Bus(None, None)
-        ACORN.next = 256
+        program = self.bus.program
+        if 'ONE' not in os.environ:             # ONE=1: one register pointer for the bus, as in the first run
+            for address, words in wirebreak.positions(program, program.base + len(program.words) + 6):
+                ACORN.write(address, words)
+        ACORN.next = 416
         inner = uio(6), uio(7)
         self.memory = ACORN.load(1, 'eeprom24xx/eeprom24xx.cham', 1, outs=inner, ins=inner, open_drain=inner, room=256,
                                  out_right=False, in_right=False, out_base=1, in_base=1)

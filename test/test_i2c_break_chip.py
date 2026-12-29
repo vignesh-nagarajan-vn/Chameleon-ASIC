@@ -292,6 +292,84 @@ async def chip_i2c_break_no_pointer(dut):
         [(DEV, True, 0, None), (DEV, True, 1, None)], got
 
 
+class Several:
+    """Devices on one bus: the lines are low if any of them pulls."""
+
+    def __init__(self, *devices):
+        self.devices = {d.address: d for d in devices}
+
+    def step(self, lines):
+        return tuple(any(pull) for pull in zip(*[d.step(lines) for d in self.devices.values()]))
+
+
+@cocotb.test()
+async def chip_i2c_break_positions(dut):
+    """Three devices, and transfers between them in random order, most of them without a pointer. With
+    `wirebreak.positions` the program knows the register of each byte, for the breakpoints
+    and for the trace. The control run without it misses stops and registers."""
+    rng = random.Random(int(os.environ.get('BLIND_SEED', '1')) + 60)
+    b = await bench(dut)
+    p = b.program
+    end = p.base + len(p.words)
+    for addr, part in wirebreak.full_trace(p, end):
+        await b.spi.write(addr, part)
+    silent = 0x31                               # it never gets a pointer
+    everyone = [DEV, 0x50, 0x7F, silent]
+    at, first, ops, want, hard = dict.fromkeys(everyone), dict.fromkeys(everyone), [], [], set()
+    last = None                                 # the device of the last pointer
+    for k, dev in enumerate(everyone + [rng.choice(everyone[:3]) for _ in range(6)]):
+        n = rng.randrange(1, 4)
+        kind = 'here' if dev == silent else 'read' if k < 3 else rng.choice(['here', 'here', 'here', 'read', 'write'])
+        if kind == 'here':
+            ops += [('start',), *read(0, n, dev)[4:]]
+        else:
+            at[dev], last = rng.choice([0x40, 0xFE]), dev
+            first[dev] = at[dev]
+            ops += read(at[dev], n, dev) if kind == 'read' else write(at[dev], *[k] * n, dev=dev)
+        for i in range(n):
+            want.append((dev, kind != 'write', first[dev], i, at[dev]))
+            if at[dev] is not None:
+                if dev != last:
+                    hard.add((dev, at[dev]))    # one pointer for the whole bus is not enough here
+                at[dev] = at[dev] + 1 & 0xFF
+    watched = rng.sample(sorted(hard), min(len(hard), wirebreak.SLOTS))
+    due = [(e[0], e[4]) for e in want if e[1] and (e[0], e[4]) in watched]
+    for k, (dev, reg) in enumerate(watched):
+        await b.arm(*wirebreak.breakpoint(p, k, dev, reg, True, linear=True))
+    for known in (False, True):
+        if known:
+            for addr, part in wirebreak.positions(p, end + 6):
+                await b.spi.write(addr, part)
+        b.target = Several(*[Target(d, [(5 * k + d) & 0xFF for k in range(256)]) for d in everyone])
+        words, seen = [], []
+
+        async def on_hit(b):
+            pos = await b.peek('pos')
+            seen.append((pos >> 9 & 0x7F, wirebreak.position(pos)))
+
+        # The host has one SPI port, so the trace is read between the looks at the interrupt
+        b.up.clear(), b.down.clear()
+        b.controller = ctrl = Controller(ops, half=40)
+        quiet = 0
+        while quiet < 25:
+            await ClockCycles(dut.clk, 60)
+            if b.frozen():
+                await on_hit(b)
+                await b.resume()
+            while (await b.spi.read(host.engine_addr(E, host.FIFO_STATUS)))[0] >> 2 & 3:
+                words.extend(await b.spi.read(host.engine_addr(E, host.RX_FIFO)))
+            quiet += ctrl.done
+        got = [wirebreak.full_event(*pair) for pair in zip(words[::2], words[1::2])]
+        got = [(e[0], e[1], e[2] if e[5] is not None else None, e[3], e[5]) for e in got]
+        assert [e[:2] + e[3:4] for e in got] == [e[:2] + e[3:4] for e in want]
+        if known:
+            assert got == want, [pair for pair in zip(got, want) if pair[0] != pair[1]]
+            assert seen == due, (seen, due)
+        else:
+            assert sum(e[4] is None for e in got) > sum(e[4] is None for e in want)
+            assert len(seen) < len(due), (seen, due)
+
+
 class Quitter(Controller):
     """A controller with one more op: ('bits', n) reads n bits of a byte. The
     START or STOP after it comes in the middle of the byte."""

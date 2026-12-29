@@ -99,6 +99,7 @@ address:
     st x, [addr]
     set x, 0
     st x, [index]
+addressed:                    ; wirebreak.positions adds a call here
     call dsend
     set x, 2                  ; after a NACK: whatever comes is passed on
     mov y, isr

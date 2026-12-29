@@ -51,6 +51,11 @@ register that a device which counts up is at. That needs six more words of
 memory. For a device that got no pointer of its own the word at `pos` has
 address byte 1, which no device answers to.
 
+**A pointer for each device.** By default the program keeps one pointer, the last one sent to any
+device. `wirebreak.positions` adds a table with the pointer of each of the 128 addresses, in 160
+more words of memory. Then a read without a pointer stops also after a transfer with another
+device, and the trace knows its register.
+
 **Speed.** `halfbit` is the downstream half period in ticks of 4 clocks; set it
 before the start. 75 stays under 100 kHz: 86 kHz measured with edges of 0.2 us.
 Bytes are stored and forwarded, so a transfer takes about twice as long as on a
@@ -61,9 +66,8 @@ direct bus.
 - A controller that gives up when SCL is low for long, as SMBus allows after
   25 ms, will give up at a breakpoint. Plain I2C has no such limit.
 - Addresses and pointer bytes are passed on but cannot be breakpoints.
-- The program keeps one pointer, the last one sent to any device. After a
-  transfer with a pointer to another device, a read without a pointer does not
-  stop.
+- Without `positions`, a read that sends no pointer does not stop after a
+  transfer with a pointer to another device.
 - `linear` counts bytes, also one that the device refused, and takes the device
   to have 256 registers. A write that wraps inside a page of an EEPROM is not
   followed.
