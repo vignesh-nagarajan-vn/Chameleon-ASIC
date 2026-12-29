@@ -156,9 +156,13 @@ def recording_one(job):
 def text_to_pack(path, name):
     """The lines of sim/pins.v. The clocks before the first reset are left out: nothing is known there.
     An output that the simulation does not know (x) is written as 0, which is what the board, with
-    its memory cleared, has to give too. An input that is not known would make the recording bad."""
+    its memory cleared, has to give too. An input that is not known would make the recording bad.
+    If the simulator stops between two statements of pins.v, the last line is there twice."""
     data, n, begun, unknown, lost = bytearray(), 0, False, 0, 0
-    for line in open(path):
+    lines = open(path).read().splitlines()
+    if len(lines) > 1 and lines[-1] == lines[-2]:
+        lines.pop()
+    for line in lines:
         length, bits = line.split()
         if not begun and (bits[0] != '0' or 'x' in bits.lower() or 'z' in bits.lower()):
             continue
