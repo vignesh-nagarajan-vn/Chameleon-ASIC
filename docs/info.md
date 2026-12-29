@@ -36,7 +36,7 @@ Frames are `0x01, ADDR[15:8], ADDR[7:0], words...` to write and `0x02, ADDR[15:8
 4. Write bytes, one per word, to `0x1020` (engine 0's TX FIFO). Read `0x1022` first: bits 1:0 are the number of words waiting, at most 2.
 5. The demo board's RP2350 UART RX, on `uo_out[4]`, receives the bytes.
 
-`bringup/` has a self-test for the demo board that does these steps and more. So far everything has run in simulation only.
+`bringup/` has a self-test for the demo board that does these steps and more. So far there is no chip: everything has run in simulation, and the design also on FPGA boards ([fpga/acorn](https://github.com/vignesh-nagarajan-vn/Chameleon-ASIC/blob/main/fpga/acorn/README.md)).
 
 ## External hardware
 

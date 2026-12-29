@@ -1,14 +1,14 @@
 # What Is Left
 
-Written 2026-12-27. Everything else is done or runs by itself. This list has only what the owner has to do, in this order. The deadline is 2027-01-18, 11:59 pm AoE, and the plan is to submit by 2027-01-16.
+Written 2026-12-28. Everything else is done or runs by itself. This list has only what the owner has to do, in this order. The deadline is 2027-01-18, 11:59 pm AoE, and the plan is to submit by 2027-01-16.
 
 | # | What | Time |
 |---|---|---|
 | 1 | **Read the [write-up](writeup.md)** and change what does not sound like you. After a change: the last line of a paragraph should fill two thirds of the width, and the limit is 2,800 words. It is the short version that you chose (D-75), and the long one is behind it as the [full version](writeup-full.md). It says in three places what went wrong and what you learned from it: check that you would say it so | 25 min |
-| 2 | **Record the voice** for the video, eight files, `demos/video/voice/1.wav` to `8.wav`, from the [script](../demos/video/SCRIPT.md). Then `python scripts/video/assemble.py` | 45 min |
+| 2 | **Record the voice** for the video, eight files, `demos/video/voice/1.wav` to `8.wav`, from the [script](../demos/video/SCRIPT.md). It changed on 2026-12-28: files 3 and 8 now speak of the FPGA boards. Then `python scripts/video/assemble.py` | 45 min |
 | 3 | **Watch the video, upload it**, and add the link to the YouTube button at the top of the README, the write-up and its [full version](writeup-full.md) (a comment marks the place in each) and to the comments of the [form](submission-form.md) | 30 min |
 | 4 | **Send the seven sigrok reports**, or some of them, or decide not to. They are on your computer in `.bench/sigrok/`, with a page that gives the steps. [decoder-faults.md](decoder-faults.md) must say what was sent | 2 h |
-| 5 | **Rule on the provisional decisions** in [PLAN.md](PLAN.md) section 14: D-57, D-58, D-60 to D-62 and D-69 to D-71. The last three are new: bugs of Zephyr as the answer key, the film without sound, and the strict score of 6 of 18 on the first page | 20 min |
+| 5 | **Rule on the provisional decisions** in [PLAN.md](PLAN.md) section 14: D-57, D-58, D-60 to D-62 and D-69 to D-71. The last three are bugs of Zephyr as the answer key, the film without sound, and the strict score of 6 of 18 on the first page | 20 min |
 | 6 | **Rebuild the blog post, only if the write-up changes again.** It was rebuilt on 2026-12-28 from the short write-up. The command is in `.bench/blog/README.md`, or ask a session | 10 min |
 | 7 | **Keep the draft at [Zenodo](https://zenodo.org).** Its DOI, 10.5281/zenodo.25703353, is in the README and the write-up, and leads nowhere until you publish. If you delete the draft, the DOI is lost. After step 8, upload the archive of the tag and the GDS to the same draft, and publish before step 9. What is published stays public for good. Ask a session for the description and the list of files | 30 min |
 | 8 | **Tag the final commit** with a name that starts with `harden-`. That starts the `gds` workflow. Wait until `gds`, `precheck` and `gl_test` are green | 10 min, then about 4 h of waiting |

@@ -33,3 +33,4 @@ Each page explains one part of Chameleon in plain words, from the question to th
 | [Recordings of Real Devices](27-recordings-of-real-devices.md) | Signals of real devices, played into the pins |
 | [The First Day, Rehearsed](28-the-first-day-rehearsed.md) | The board test, run before there is a board |
 | [Speed, Read From the Code](29-speed-read-from-the-code.md) | The highest bit rate, computed from the program |
+| [The Chip on a Borrowed Board](30-the-chip-on-a-borrowed-board.md) | The frozen design on real FPGA boards, with Linux at the other end |

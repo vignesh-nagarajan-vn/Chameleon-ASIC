@@ -1,6 +1,6 @@
 # Handoff
 
-For an agent session that starts with no memory of this project. Written 2026-12-22 by the coordinator session, updated 2026-12-27. Read this page, then `CLAUDE.md`, then [PLAN.md](PLAN.md) sections 14 and 16. If this page and PLAN disagree, PLAN is right.
+For an agent session that starts with no memory of this project. Written 2026-12-22 by the coordinator session, updated 2026-12-28. Read this page, then `CLAUDE.md`, then [PLAN.md](PLAN.md) sections 14 and 16. If this page and PLAN disagree, PLAN is right.
 
 ## Where It Stands
 
@@ -10,6 +10,7 @@ For an agent session that starts with no memory of this project. Written 2026-12
 
 **The demos to lead with** came after this page was first written: breakpoints on live wires, in [demos/breakpoints](../demos/breakpoints/README.md), [demos/serial-break](../demos/serial-break/README.md) and [demos/usb-break](../demos/usb-break/README.md) (D-44 to D-48), and since 2026-12-25 [demos/wire-to-code](../demos/wire-to-code/README.md), from a byte on the bus to the line of C that wrote it (D-52). [demos/real-bugs](../demos/real-bugs/README.md) does it with bugs that others made and repaired (D-69). Give its strict score, 6 of 18, wherever you give the 14 of 18, and never say that it finds bugs. Every page but the README opens with the demo: a wrong byte, the line of code behind it, and right after that the 37 protocols (D-59). The README opens with the 37 (D-76). The run with QEMU's monitor follows as the first proof. The video script does the same. [TODO.md](TODO.md) has the open work around them.
 
+- **Real FPGA boards since 2026-12-28** (D-77, [fpga/acorn](../fpga/acorn/README.md)). `fpga/acorn/results.py` writes the tables from what the boards said. Never call the devices there real: the chip plays them. No work on boards after 2027-01-08.
 - **Hardware: finished and frozen.** Tag `rtl-freeze-2` on `4f2eff7`. `git diff rtl-freeze-2 -- hw src` must stay empty. Layout, timing, precheck, gate level, equivalence and IR drop are done ([evidence.md](evidence.md)).
 - **Firmware, model, proofs, demos, write-up, README, playground: done**, apart from what is listed below.
 - **Deadline.** Submission-ready by Dec 31. The form is posted, and its answers are in [submission-form.md](submission-form.md). Submit by 2027-01-16. The hard deadline is 2027-01-18 AoE.

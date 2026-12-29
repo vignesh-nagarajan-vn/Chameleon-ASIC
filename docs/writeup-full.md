@@ -17,7 +17,7 @@ A logic analyzer shows the 21 on the wire, but not the code behind it. A debugge
 
 This bug is my own. So I took 20 that others had made and repaired in Zephyr, a small operating system. 18 sent a wrong byte, and the chip stopped at each. In 14, the repaired function was among the calls behind that byte. In 6 of these, it was the one that sent it ([each one](../demos/real-bugs/README.md)).
 
-The debugger came last. What I built is a chip that can be taught a protocol. The debugger is two programs for it, and a server on the host that answers GDB. One program has 3 words. The other has 230, and was written the day after the hardware was frozen. This page tells what the chip is, how it was examined, where its limits are, and why you can believe any of it. **Everything here is simulation.**
+The debugger came last. What I built is a chip that can be taught a protocol. The debugger is two programs for it, and a server on the host that answers GDB. One program has 3 words. The other has 230, and was written the day after the hardware was frozen. This page tells what the chip is, how it was examined, where its limits are, and why you can believe any of it. **No chip has been made yet, but the design runs on real FPGA boards.**
 
 ## 1. What a Protocol Is
 
@@ -70,7 +70,7 @@ A **crossbar** connects engines and lanes to 19 pins, and a host loads the progr
 
 ## 3. No Lab, So I Built One
 
-I am a first-year college student, and I could not pay for a lab bench: no FPGA board, no logic analyzer, no drawer of parts to test against. What I had was a laptop. But a simulation with only my own tests proves little, because my tests can be wrong in the same way as my chip. So I looked for software that has never heard of my chip, and wired it to the pins of the simulated chip:
+I am a first-year college student, and I could not pay for a lab bench: no FPGA board, no logic analyzer, no drawer of parts to test against. What I had was a laptop, so I started in simulation. But a simulation with only my own tests proves little, because my tests can be wrong in the same way as my chip. So I looked for software that has never heard of my chip, and wired it to the pins of the simulated chip:
 
 | At the other end of the wires | What it had to accept |
 |---|---|
@@ -154,6 +154,7 @@ To know the past, the chip does this at each byte written. Reading the stack ove
 
 - **Bugs that others made.** A rule that was public before the first run chose the 20 in [Zephyr](https://github.com/zephyrproject-rtos/zephyr), and the fix is the answer key. The kernel is a stand-in of mine. Somebody has to know which byte is wrong. I have not shown that this beats reading the source: on nine of the bugs, an AI agent with only the source did [as well](../demos/real-bugs/blind.md). On [the website](https://vigneshnagarajan.me/Chameleon-ASIC/) you can guess the line in three of them.
 - **Programs nobody chose.** A script wrote 100 random C programs, and a compiler noted the true line of every bus call. GDB named the same line for **3,358 of 3,364 bytes**. In the other six, the optimizer had removed the function from the call stack ([method and every seed](../demos/wire-to-code/README.md#random-programs)).
+- **Linux, on a real wire.** 200 more random programs ran as processes of Linux on a Raspberry Pi, with an FPGA board on its bus. Two other processes used the same bus. GDB stopped the bus, found the process behind the byte, and named the right line for **942 of 1,000 bytes** ([rules and result](../fpga/acorn/README.md)). Most of the misses are reads that rely on an address sent in an earlier transfer, after another device was used in between. The chip keeps only one such address.
 
 **What is new.** Holding a bus, changing bytes in flight and running a debugger backwards are all known ideas. [Commercial trace tools](https://repo.lauterbach.com/publications/advanced_debug_with_powerintegrator.pdf) can already line up pins and code by time, if the processor records its steps. Another entry stops an I2C read from GDB, with its chip as one end of the bus. Chameleon stops a conversation between two devices that it does not play, and needs only an ordinary debug port to follow the byte into the code. I have looked, among the public entries and on the web, and I have not found another tool that does this.
 
@@ -193,6 +194,10 @@ The one that taught me most held the bus forever. A controller that has read eno
 
 407 of the 416 recordings hold a message that sigrok can read. In 373 of these, the chip hears everything that sigrok hears. Most of what it misses comes from one stage lighting adapter, whose pauses are shorter than the DMX512 standard allows ([all results](recordings.md)).
 
+**Then the design met a real wire.** [fpgas.online](https://fpgas.online/) lends FPGA boards over the internet, for free. The frozen design runs on them at 60 MHz, and nine of Linux's own drivers worked with it over real wires. Four boards also repeated 1,505 recordings of my tests and of devices, and no output pin differed from the simulation on any of 33.9 billion clocks. The rules were pushed before the first board was loaded. The boards also got recordings with one planted error, and reported every one at the right clock.
+
+**The first day on a board found a fault too.** Linux read 255 from a program that had passed every test. It let the clock line go 0.13 µs after the data line. My simulated lines rise at once, but this real one needs 0.4 µs ([boards, rules and all results](../fpga/acorn/README.md)). That was one of the 78.
+
 [verification.md](verification.md) goes through the layers one by one. [Claims and evidence](evidence.md) links each claim to its run and says what it does not show.
 
 ## 7. The Layout
@@ -229,7 +234,7 @@ I designed Chameleon and directed its construction. AI coding agents, mostly Cla
 
 ## 9. Limits
 
-- **No hardware.** Nothing has run on silicon or an FPGA ([build](../fpga/README.md)), or met a device.
+- **No silicon.** On the FPGA boards ([results](../fpga/acorn/README.md)) my chip plays the devices, and Linux is the other side. No real sensor or memory has been connected yet.
 - **Functional, not compliant.** USB and Ethernet have had no electrical or compliance testing. My 10BASE-T receiver is proved to accept edges that move by [8.3 ns](../formal/timing/README.md), and the standard allows 13.5 ns. So a noisy line could still defeat it.
 - **Similar models on both sides.** Agents that are kept apart can still misread a sentence in the same way. So I trust the outside judges most.
 - **More faults are likely.** Almost every new kind of check found some, and I doubt they found all.
@@ -247,4 +252,4 @@ The full list, [limitations.md](limitations.md), has one row for each part of th
 
 Thank you to Ben Devlin and Anish Singhani, who organized this competition and answered my questions by email, and to the whole FPGA hardware team at Jane Street. I learned a lot from it, about chips and about how to doubt my own results, and I am grateful for the experience.
 
-I could not buy a lab. So Linux and GDB have only ever met this chip in simulation. I would like to see it meet a real wire.
+I could not buy a lab, so thank you also to [fpgas.online](https://fpgas.online/) for lending me one. Linux and GDB have now met this design on a real wire. I would like to see them meet the chip.

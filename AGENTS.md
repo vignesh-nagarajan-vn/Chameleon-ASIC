@@ -21,7 +21,8 @@ AI builds, the owner decides. Codex writes all RTL, tools, tests and docs. The o
 - **Real devices** (D-62): 416 public recordings played into the pins ([recordings](docs/recordings.md)). Five of them run on the website. The website also has a film of 52 seconds without sound (D-70, `scripts/video/minute.cjs`).
 - **Demos H1 to H5**, all in simulation: the vocabulary below lists them.
 - **Numbers are counted strictly.** Say what a count leaves out. `docs/first-look.md` lists what readers found, and `docs/questions.md` answers a hardware engineer's first questions.
-- **Everything is simulation.** There is no board and no FPGA. `board/` and `fpga/` are prepared, not run on hardware.
+- **Real FPGA boards** (D-77, `fpga/acorn/`): the frozen RTL ran at 60 MHz on boards of fpgas.online. Nine Linux drivers over real wires, 1,505 recordings with no clock different on four boards, and 942 of 1,000 bytes traced to the right line of C in a Linux process. Its results are written by `fpga/acorn/results.py`.
+- **There is no chip.** All else is simulation. The ULX3S build in `fpga/` and the virtual board in `board/` never ran on hardware.
 
 ## Vocabulary
 
@@ -51,7 +52,7 @@ test/          cocotb tests of the TT top through its pins (RTL and gate level);
 testbench/     SystemVerilog testbench: UART, SPI and I2C at once, bus rules as assertions, planted faults
 judge/         The second judge: Hardcaml circuits generated from the data sheets of the random protocols
 board/         A virtual demo board: real MicroPython on an emulated RP2040, wired to the simulated chip
-fpga/          Build for a ULX3S board (ECP5). Never run on one
+fpga/          acorn/: the build that ran on real Artix-7 boards, its rules and results. The rest: a build for a ULX3S board (ECP5), never run on one
 formal/        SymbiYosys .sby files, one folder per proof; timing/ proves a receiver's timing in Python
 scripts/       setup, generation, checks, harden, area, lockstep, formal (table below)
 docs/          PLAN.md, isa.md, architecture.md, host-interface.md, writeup.md (judged) and writeup-full.md, protocols.md, verification.md, limitations.md, evidence.md (generated), ai-log.md, area/, explainers/

@@ -70,7 +70,7 @@ Three more AI readers: a tired chip engineer with the write-up, a verification l
 | The architecture was undersold, and the page explained UART to people who know it | A table against the PIO of the RP2040, with the row that PIO wins. The basics are shorter |
 | The website's intro pushed the code below the fold, and never said that 21 is a temperature | Two sentences less, and the answer says it |
 
-All three asked for a run on real hardware. That is still the largest hole.
+All three asked for a run on real hardware. That was the largest hole until 2026-12-28, when the design ran on [FPGA boards](../fpga/acorn/README.md).
 
 ## A fourth round, after the second judge came in
 

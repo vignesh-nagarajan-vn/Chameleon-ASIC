@@ -108,7 +108,9 @@ between, the chip does not know the address of the read, and GDB does not stop
 ## Results
 
 2026-12-28, with the bitstream `bf8c8df8` (run [52422326457](https://github.com/vignesh-nagarajan-vn/Chameleon-ASIC/actions/runs/52422326457),
-seed 18). Its timing report says 61.4 MHz, and it runs at 60 MHz. The tables are written by
+seed 18). Its timing report says 61.4 MHz, and it runs at 60 MHz. The program SRAM of
+the chip is a block memory of the FPGA here. In a replay the clock of the chip stands still while the
+next part of a recording is loaded. The chip cannot see that, and every clock that runs is compared. The tables are written by
 [results.py](results.py) from what the boards said ([results/](results)).
 
 <!-- results -->

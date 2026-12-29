@@ -1,15 +1,15 @@
 # Chameleon: From a Wrong Byte to the Line That Wrote It
 
-<!-- The YouTube button: put the link of the video here when it is up. Until then it opens the film of 52 seconds on the website -->
+<!-- The YouTube button: put the link of the video here -->
 [![YouTube Demo](https://img.shields.io/badge/YouTube_Demo-FF0000?style=for-the-badge&logo=youtube&logoColor=white)](https://vigneshnagarajan.me/Chameleon-ASIC/#minute) [![Live Website](https://img.shields.io/badge/Live_Website-1a5fb4?style=for-the-badge&logo=googlechrome&logoColor=white)](https://vigneshnagarajan.me/Chameleon-ASIC/) [![Frozen Hardware](https://img.shields.io/badge/Frozen_Hardware-24292f?style=for-the-badge&logo=github&logoColor=white)](https://github.com/vignesh-nagarajan-vn/Chameleon-ASIC/tree/rtl-freeze-2) [![DOI: 10.5281/zenodo.25703353](https://img.shields.io/badge/DOI-10.5281%2Fzenodo.25703353-1682D4?style=for-the-badge&logo=zenodo&logoColor=white)](https://doi.org/10.5281/zenodo.25703353)
 
-**A wrong byte crosses a wire. Chameleon finds the line of code that wrote it.** It is a protocol emulator, a chip whose pins speak whatever protocol a small program describes. Its hardware was frozen, and then it learned 37 protocols I did not pick. **Everything here is simulation.**
+**A wrong byte crosses a wire. Chameleon finds the line of code that wrote it.** It is a protocol emulator, a chip whose pins speak whatever protocol a small program describes. Its hardware was frozen, and then it learned 37 protocols I did not pick. **No chip has been made yet, but the design runs on real FPGA boards, where Linux and GDB work with it over the real wires.**
 
 Picture a thermostat. It should sound an alarm at 80 degrees, and it keeps that limit in a memory chip. One day it asks for the limit, and the memory answers 21. The memory is fine: it returns what it was told. So somewhere, a line of code wrote a 21 over the 80. Which?
 
 A logic analyzer shows the 21, but not the code. A debugger shows the code, but not the wire. Chameleon sits on both. It holds the wires with the 21 on them, and halts the processor through its debug port. Then GDB, the standard debugger, goes back to the write that caused it. The program logs temperatures just in front of the limit. The log has room for two, and this was the third:
 
-![Three steps. On the wire, the memory chip answers 21 where 80 should be, and the chip holds the clock. Now, update_alarm at thermostat.c line 37 reads it. Before, log_reading at line 30 wrote it: a third reading in a log for two, and right behind that log sits the limit](images/wire-to-code.svg)
+![Three steps. The memory answers 21 where 80 should be, and the chip holds the clock. Now, line 37 of thermostat.c reads it. Before, line 30 wrote it, a third reading in a log for two](images/wire-to-code.svg)
 
 This bug is my own. What I built is a chip that can be taught a protocol. The debugger came last: two of its programs, and a server on the host. The [full version](writeup-full.md) of this page is twice as long, with more of the method and of what went wrong.
 
@@ -61,14 +61,14 @@ If I choose the protocols, I will choose the ones that work. **So I used a seale
 
 **Then the chip got no data sheet at all.** Another public number invented 1,000 protocols. The chip recorded up to 24 frames of each, and a learner, software on the host, wrote a data sheet from the times of the edges. **For 875 of the 1,000, the chip then sent new messages that the inventor's receiver accepted.** It also refused the same damaged frames as the inventor ([results](learning/README.md)):
 
-![Protocol 312 on one wire. The chip hears a frame as the times of its edges. The learner finds a head, a length, a payload and a CRC. The chip then sends a new message, and the inventor's receiver accepts it](learning/figure.svg)
+![Protocol 312 on one wire. The chip hears edges, the learner finds a head, a length, a payload and a CRC, and the chip sends a new message that is accepted](learning/figure.svg)
 
 **What softens these numbers:**
 
 - 19 of the 37 use loads and stores, specified four hours before the list was sealed. The sessions that built them were not given it.
 - Only 6 of the 37 programs were written with the standard open. 30 were [compared later](standards.md).
 - The random protocols show how far the chip bends, not that it meets a standard.
-- The learner was written for this family of protocols. It gave up on 64 and was wrong on 7, and 54 were too fast. In 70 of the 875 no check covers the damage, so the inventor accepts the damaged frames too, and that half of the test shows nothing.
+- The learner was written for this family of protocols. It gave up on 64, was wrong on 7, and 54 were too fast. In 70 of the 875 no check covers the damage, so the inventor accepts the damaged frames too, and that half of the test shows nothing.
 
 ## 3. From the Wire to the Line of Code
 
@@ -82,7 +82,7 @@ This is the run I trust most. Linux asks a monitor for its name with its own dri
 
 Other buses can wait too. On a [serial line](../demos/serial-break/README.md), one Linux machine sends `rm -rf /data`, GDB changes three letters, and the other runs `ls -rl /data`. A USB device may say "nothing yet", so in the [cable of a keyboard](../demos/usb-break/README.md) GDB turns Enter into Ctrl+C.
 
-**Simulated wires are too kind.** The I2C demo first ran with the chip's glitch filter switched off, and nobody noticed. On a real bus the clock rises slowly, and a little noise on the way up looks like several clocks. I only saw that when I made the simulated wires worse on purpose. Now the demo runs with the filter, and a separate test runs on [bad wires](bad-wires.md), with noise, slow edges and short spikes.
+**Simulated wires are too kind.** This demo first ran with the glitch filter off, and nobody noticed. On a real bus the clock rises slowly, and noise on the way up looks like several clocks. I only saw that when I made the wires worse on purpose. Now it runs with the filter, on [bad wires](bad-wires.md) too.
 
 A byte does not carry the name of its sender. So one program holds the bus, and another drives the JTAG port of the processor behind it:
 
@@ -91,18 +91,19 @@ A byte does not carry the name of its sender. So one program holds the bus, and 
 3. The chip halts the processor over JTAG, and GDB reads the call stack.
 4. Only then does the chip let go of both.
 
-The chip does this at every byte written, so the host has the call stack of each one. A host behind SPI is too slow to catch a byte, so the chip has to. The history and GDB's answers are software on the host. The price is time: 42 ms for each byte written, instead of 0.1 ms.
+The chip does this at every byte written, because a host behind SPI is too slow. So the host has the call stack of each one. The history and GDB's answers are software on the host. The price is time: 42 ms for each byte written, instead of 0.1 ms.
 
 **Does it work on code that I did not write?**
 
 - **Bugs that others made.** A rule published before the first run chose 20 that the [Zephyr](https://github.com/zephyrproject-rtos/zephyr) operating system had repaired. The kernel is my stand-in. The chip stopped at all 18 that send a wrong byte. In 14, the repaired function was among the calls behind it. In 6, it was the one that sent it ([each one](../demos/real-bugs/README.md)). You must know which byte is wrong, and on nine bugs an AI with only the source did [as well](../demos/real-bugs/blind.md).
 - **Programs nobody chose.** In 100 random C programs, GDB named the line the compiler noted for **3,358 of 3,364 bytes** ([method](../demos/wire-to-code/README.md#random-programs)).
+- **Linux, on a real wire.** 200 more ran as processes of Linux on a Raspberry Pi, with the design on an FPGA board on its bus. Two other processes used that bus too. GDB found the process behind a byte, and named the right line for **942 of 1,000** ([rules and result](../fpga/acorn/README.md)).
 
 **What is new.** Each part is a known idea. Another entry stops an I2C read from GDB, with its chip as one end of the bus. [Trace tools](https://repo.lauterbach.com/publications/advanced_debug_with_powerintegrator.pdf) line up pins and code, if the processor records its steps. Chameleon stops a conversation between two other devices, and needs only an ordinary debug port to follow the byte into the code. I have found no other tool that does this. It needs a bus that can wait, so not CAN or Ethernet.
 
 ## 4. Why You Can Believe It
 
-I am a first-year college student, and I could not pay for a lab bench, so everything runs in simulation. With only my own tests that proves little, because they can be wrong in the same way as my chip. So I made two rules for myself.
+I am a first-year college student, and I could not pay for a lab bench, so I started in simulation. With only my own tests that proves little, because they can be wrong in the same way as my chip. So I made two rules for myself.
 
 **The judge is software I did not write.** I wired it to the pins of the simulated chip:
 
@@ -111,7 +112,7 @@ I am a first-year college student, and I could not pay for a lab bench, so every
 | Linux, with its own USB driver | The chip is a keyboard, and Linux reads the line it types ([demo](../demos/usb/README.md)) |
 | Linux's network stack | The chip answers 508 of 508 pings over 10BASE-T ([demo](../demos/ping/README.md)) |
 | GDB and OpenOCD | They debug a RISC-V core through its JTAG port ([demo](../demos/jtag-gdb/README.md)) |
-| sigrok, a logic analyzer | It reads the pins in 280 chip tests |
+| sigrok | It reads the pins in 280 chip tests |
 
 **Whoever builds a part does not get to approve it.** One AI agent wrote the hardware from a specification. A second wrote a model from the same text, and never read the hardware. They are compared on every clock, and each disagreement becomes a ruling, 57 so far.
 
@@ -123,15 +124,17 @@ I am a first-year college student, and I could not pay for a lab bench, so every
 | Tests through the chip's pins | 830 of 830, reaching every line of the hardware |
 | The netlist, after layout | Proved equal to the design. All 207 chip tests pass on it too |
 
-**Then real devices proved me wrong.** I played 416 public recordings of them into the chip. **Six programs failed that had passed every test.** One hung the bus. A controller should refuse the last byte it reads, then stop. One in a USB thermometer accepts it, and stops anyway. My program believed the standard, and waited forever. A standard says what a device should do. A recording shows what it does.
+**Then real devices proved me wrong.** I played 416 public recordings of them into the chip. **Six programs failed that had passed every test.** One hung the bus. A controller should refuse the last byte it reads, then stop. One in a USB thermometer accepts it, and stops anyway. My program believed the standard, and waited forever. All six are fixed. Of the 407 recordings with a message that sigrok can read, the chip hears everything in 373 ([results](recordings.md)). 78 faults turned up in programs that had passed, and [76 are fixed](firmware-verification.md).
 
-All six are fixed. Of the 407 recordings with a message that sigrok can read, the chip hears everything in 373 ([results](recordings.md)). 78 faults turned up in programs that had passed, and [76 are fixed](firmware-verification.md). [Claims and evidence](evidence.md) links each claim to its run and says what it does not show.
+**Then the design met a real wire.** [fpgas.online](https://fpgas.online/) lends FPGA boards over the internet. The frozen design runs there at 60 MHz, and nine of Linux's own drivers work with it. Four boards also repeated 1,505 recordings of my tests and of devices. No output pin differed from the simulation on any clock. But the real wire found a fault on the first day. Linux read 255 from an I2C program that had passed every test. It let go of the clock line 0.13 µs after the data. My simulated lines rise at once, but this one needs 0.4 µs ([all results](../fpga/acorn/README.md)).
+
+[Claims and evidence](evidence.md) links each claim to its run and says what it does not show.
 
 ## 5. The Layout
 
-![The routed layout: the program SRAM at the lower left, logic above it and across the rest of the 8x4 tiles, and vertical power stripes extended over the SRAM](images/floorplan.svg)
+![The routed layout: the program SRAM at the lower left, logic above it and across the rest of the 8x4 tiles](images/floorplan.svg)
 
-An early layout was short of 13,764 wire tracks. I spread the cells out, and it got worse, because every wire got longer. Most long wires came from buffers the tool added for speed, before any cell had a place. I changed one setting, to save area and not time, and all wires fit.
+An early layout was short of 13,764 wire tracks. I spread the cells out, and it got worse, because every wire got longer. Most long wires came from buffers the tool added for speed. I changed one setting, to save area and not time, and all wires fit.
 
 I had thought of a chip as cells to count. Here the wires decided ([the whole story](explainers/06-making-it-route.md)).
 
@@ -146,7 +149,7 @@ I designed Chameleon and directed its construction. AI coding agents, mostly Cla
 
 ## 7. Limits
 
-- **No hardware.** Nothing has run on silicon or an FPGA, or met a device.
+- **No silicon.** On the FPGA boards my chip plays the devices, and Linux is the other side. No real sensor or memory has been connected yet.
 - **Functional, not compliant.** USB and Ethernet have had no electrical or compliance testing. My 10BASE-T receiver is proved to accept edges that move by [8.3 ns](../formal/timing/README.md), and the standard allows 13.5 ns. A noisy line could defeat it.
 - **Similar models on both sides.** Agents that are kept apart can misread a sentence in the same way. So I trust the outside judges most.
 - **More faults are likely.** Almost every new kind of check found some. The full list is in [limitations.md](limitations.md).
@@ -157,4 +160,4 @@ I designed Chameleon and directed its construction. AI coding agents, mostly Cla
 - **In a minute, with only Python:** `python3 scripts/quickstart.py`
 - **The debugger, on Linux:** `bash demos/wire-to-code/run.sh play`
 
-Thank you to Ben Devlin and Anish Singhani, who organized this competition and answered my questions, and to the whole FPGA hardware team at Jane Street. I could not buy a lab, so Linux and GDB have only met this chip in simulation. I want it to meet a real wire.
+Thank you to Ben Devlin and Anish Singhani, who organized this competition and answered my questions, to the whole FPGA hardware team at Jane Street, and to fpgas.online for the boards. Linux and GDB have now met this design on a real wire. I want them to meet the chip.

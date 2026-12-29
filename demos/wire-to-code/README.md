@@ -10,6 +10,8 @@ bash demos/wire-to-code/run.sh zephyr   # one: the bug behind Zephyr's I2C drive
 bash demos/wire-to-code/run.sh play     # a GDB prompt of your own
 ```
 
+The same works on a real wire: with the chip on an FPGA board, GDB finds the process of Linux and the line of C behind a byte ([fpga/acorn](../../fpga/acorn/README.md#a-thermostat-on-a-real-wire)). The rest of this page is simulation.
+
 There are two programs. In the first one, the I2C driver is ours. In [the second one](#on-a-driver-we-did-not-write) it is Zephyr's, unchanged.
 
 ![The held clock, and the two call stacks behind the byte](../../docs/images/wire-to-code.svg)

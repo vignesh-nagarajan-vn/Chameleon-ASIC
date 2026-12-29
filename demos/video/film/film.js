@@ -291,7 +291,7 @@ scenes.push((s, at, end) => {
       if (gone) line([[x - 190, y + 130], [lerp(x - 190, x + 190, gone), lerp(y + 130, y - 130, gone)]], C.bad, 9, 16);
     });
   });
-  alpha(p(2, .5) * (1 - p(3, .5)), () => { big('Everything here is simulation.', 540, p(2, .6), 92); alpha(p(2, .6, .5), () => text('Of the RTL, or of the routed netlist', W / 2, 620, 38, C.soft, { align: 'center' })); });
+  alpha(p(2, .5) * (1 - p(3, .5)), () => { big('Almost everything here is simulation.', 540, p(2, .6), 92); alpha(p(2, .6, .5), () => text('Of the RTL, or of the routed netlist', W / 2, 620, 38, C.soft, { align: 'center' })); });
   // Same blind spot
   alpha(p(3, .5) * (1 - p(4, .5)), () => {
     source('Drawing of the problem, not a measurement.');
@@ -603,7 +603,7 @@ scenes.push((s, at, end) => {
     const w = width(`${n}`, 120, { weight: 700 });
     if (n) { text(`${n}`, 120, 890, 120, C.text, { weight: 700 }); text('mistakes found in programs that had passed', 120 + w + 30, 855, 38, C.soft); }
     alpha(p(11, .4) * (1 - p(12, .4)), () => text('One sent replies to the wrong address. A real Linux kernel had not noticed.', 120 + w + 30, 905, 34));
-    alpha(p(12, .4), () => mixed([['75 fixed', C.good], ['   2 documented limits', C.wrong]], 120 + w + 30, 905, 38, { weight: 600 }));
+    alpha(p(12, .4), () => mixed([['76 fixed', C.good], ['   2 documented limits', C.wrong]], 120 + w + 30, 905, 38, { weight: 600 }));
     source('docs/firmware-verification.md');
   });
 });
@@ -612,7 +612,22 @@ scenes.push((s, at, end) => {
 scenes.push((s, at, end) => {
   const p = (i, d = .7, late = 0) => ease((s - at[i] - late) / d);
   alpha(1 - p(2, .5), () => {
-    alpha(p(0, .6) * (1 - p(1, .5)), () => text('I still have no lab.', W / 2, 560, 92, C.text, { align: 'center', weight: 600 }));
+    alpha(p(0, .6) * (1 - p(1, .5)), () => {
+      // The boards: an FPGA over the Raspberry Pi it is wired to
+      const step = (at[1] - at[0]) / 3;
+      text('The frozen design, on real FPGA boards', W / 2, 150, 62, C.text, { align: 'center', weight: 600 });
+      for (let i = 0; i < 5; i++) {
+        const x = 280 + i * 340, q = ease((s - at[0] - .3 - i * .18) / .5); if (!q) continue;
+        alpha(q, () => {
+          node(x, 310, 290, 120, 'FPGA', 'Artix-7, 60 MHz', C.chip, 1);
+          for (let k = 0; k < 4; k++) { const wx = x - 60 + k * 40, y = 385 + ((s * .9 + k * .27 + i * .13) % 1) * 100; line([[wx, 372], [wx, 498]], C.data, 3, 6); g.fillStyle = '#fff'; g.beginPath(); g.arc(wx, y, 5, 0, 7); g.fill(); }
+          node(x, 560, 290, 120, 'Linux', 'on a Raspberry Pi', C.data, 1);
+        });
+      }
+      [['9', 'drivers of Linux work'], ['1,505', 'recordings, every clock the same'], ['942 of 1,000', 'bytes traced to the line of C']].forEach(([n, what], i) =>
+        alpha(p(0, .5, step * (.7 + i * .6)), () => { const x = 380 + i * 580; text(n, x, 780, 84, C.good, { align: 'center', weight: 700 }); text(what, x, 835, 32, C.soft, { align: 'center' }); }));
+      source('fpga/acorn/README.md. The boards are lent by fpgas.online. The recordings ran on four of them.');
+    });
     alpha(p(1, .6), () => {
       // All 37 recorded waves run into the chip
       DATA.sealed.forEach(([id], i) => { const side = i % 2, k = Math.floor(i / 2), y = 90 + k * 48, x = side ? 1290 : 60, q = clamp((s - at[1] - k * .05) / 1.6); alpha(.75 * (1 - p(1, .8, 5) * .5), () => wave(DATA.waves[id], x, y, 570, 24, [C.data, C.clock, C.wrong, C.good, C.chip][i % 5], q, { line: 2, glow: 5, head: false })); });
@@ -652,7 +667,7 @@ scenes.push((s, at, end) => {
   alpha(p(5, .6), () => {
     chip(960, 330, 280, { glow: 60 }); text('Chameleon', 960, 630, 104, C.text, { align: 'center', weight: 700 });
     text('github.com/vignesh-nagarajan-vn/Chameleon-ASIC', 960, 730, 40, C.data, { align: 'center' }); text('vigneshnagarajan.me/Chameleon-ASIC', 960, 790, 40, C.data, { align: 'center' });
-    text('Vignesh Nagarajan. Code written by AI agents, decisions by me. Everything shown is simulation.', 960, 900, 28, C.soft, { align: 'center' });
+    text('Vignesh Nagarajan. Code written by AI agents, decisions by me. Simulation, except the FPGA boards.', 960, 900, 28, C.soft, { align: 'center' });
   });
 });
 

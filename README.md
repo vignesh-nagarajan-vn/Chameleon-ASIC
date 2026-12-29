@@ -35,10 +35,11 @@ It can also debug the devices around it. In this demo, with a bug of my own, a t
 | **875&nbsp;of&nbsp;1,000** | others were learned from the wire alone, with a learner that runs on the host computer ([results](docs/learning/README.md)) |
 | **18&nbsp;of&nbsp;18** | wrong bytes from known driver bugs were stopped on the wire. In 14, the function that was later repaired was among the calls behind the byte. In 6, it was the one that sent it ([each bug](demos/real-bugs/README.md)) |
 | **508&nbsp;of&nbsp;508** | pings from Linux are answered over [10BASE-T Ethernet](demos/ping/README.md). Linux also takes the chip for a [USB keyboard](demos/usb/README.md), with its own driver, and reads the line that the chip types |
+| **1,505&nbsp;of&nbsp;1,505** | recordings ran on four real FPGA boards with no clock different from the simulation. Nine of Linux's own drivers also work with the design over real wires ([boards](fpga/acorn/README.md)) |
 | **4&nbsp;billion** | possible instruction words, all there are, are proved to do what the specification says, from every state and for any length of time, with two known exceptions ([proof](docs/explainers/25-the-engine-proof.md)) |
 | **60&nbsp;MHz** | is met by the routed layout, with 39,530 cells and a memory on 8x4 tiles, the largest size allowed. It has no design rule errors and passes the Tiny Tapeout precheck ([layout](docs/writeup.md#5-the-layout)) |
 
-**Everything here is simulation.** Nothing has run on silicon or an FPGA yet due to cost limitations. For each claim, [claims and evidence](docs/evidence.md) links the run behind it, and says what that run does not show you about a real chip on a wire.
+**No chip has been made yet.** The frozen design has run at 60 MHz on real FPGA boards, which [fpgas.online](https://fpgas.online/) lends over the internet for free. The other results on this page are simulation. For each claim, [claims and evidence](docs/evidence.md) links the run behind it, and says what that run does not show you about a real chip on a wire.
 
 ## Explore
 
@@ -50,7 +51,7 @@ It can also debug the devices around it. In this demo, with a bug of my own, a t
 | **See the demos** | [Wire to code](demos/wire-to-code/README.md), [I2C breakpoints](demos/breakpoints/README.md), [a serial line](demos/serial-break/README.md), [a USB cable](demos/usb-break/README.md), [a RISC-V core](demos/jtag-gdb/README.md) |
 | **Understand the chip** | [Architecture](docs/architecture.md), [instruction set](docs/isa.md), [host interface](docs/host-interface.md), [datasheet](docs/info.md), [explainers](docs/explainers) |
 | **Add a protocol** | [Step by step](docs/adding-a-protocol.md), [assembler and tools](tools/chameleon), [example programs](programs), [all protocols](docs/protocols.md) |
-| **Check the checking** | [Verification](docs/verification.md), [formal proofs](formal/proofs.md), [testbench](testbench/README.md), [recordings of real devices](docs/recordings.md) |
+| **Check the checking** | [Verification](docs/verification.md), [formal proofs](formal/proofs.md), [testbench](testbench/README.md), [recordings of real devices](docs/recordings.md), [FPGA boards](fpga/acorn/README.md) |
 | **Ask hard questions** | [What a hardware engineer asks](docs/questions.md), [limitations](docs/limitations.md), [decision log](docs/PLAN.md#14-decision-log), [AI log](docs/ai-log.md) |
 
 This is my solo entry in the [Jane Street protocol emulator ASIC competition](https://blog.janestreet.com/protocol-emulator-asic-competition/), written in [Hardcaml](https://github.com/janestreet/hardcaml). I designed Chameleon and directed its construction. AI agents, mostly Claude Code, wrote the RTL, tools, tests and docs.

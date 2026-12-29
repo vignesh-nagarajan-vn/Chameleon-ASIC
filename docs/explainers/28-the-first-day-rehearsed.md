@@ -27,8 +27,8 @@ filling the whole program memory would take about three minutes.
 
 **The other rehearsal.** [fpga/](../../fpga/README.md) builds the same design for an
 FPGA board. There it runs at 30 MHz, half the speed of the chip, because the wires in
-an FPGA are slower. Nobody has loaded it, because I do not own such a board. The file
-is there for somebody who does.
+an FPGA are slower. Nobody has loaded it, because I do not own such a board. Later the
+design ran on [boards that I could borrow](30-the-chip-on-a-borrowed-board.md).
 
 **What it does not show.** Nothing about voltages, contacts or real silicon. The board
 is the older one with an RP2040. A new chip would get an RP2350, and I found no

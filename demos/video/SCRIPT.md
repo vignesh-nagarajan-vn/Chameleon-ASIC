@@ -30,7 +30,7 @@ The layout picture and four pictures of the website are made once: `GDS=path/to/
 
 ## 3. No lab, so I built one
 
-> I am a first-year student, and I could not pay for a lab. No FPGA, no logic analyzer, no box of parts. So everything you see here is simulation. But if the chip and its tests come from the same place, both can be wrong in the same way. So I built my lab from software that has never heard of my chip. Linux finds a USB keyboard, and reads what it types. That keyboard is the chip. Linux pings it over Ethernet, and the chip answers by itself. Five hundred and eight pings, five hundred and eight answers **(n)**.
+> I am a first-year student, and I could not pay for a lab. No FPGA, no logic analyzer, no box of parts. So almost everything you see here is simulation. But if the chip and its tests come from the same place, both can be wrong in the same way. So I built my lab from software that has never heard of my chip. Linux finds a USB keyboard, and reads what it types. That keyboard is the chip. Linux pings it over Ethernet, and the chip answers by itself. Five hundred and eight pings, five hundred and eight answers **(n)**.
 
 ## 4. It learned that later
 
@@ -52,12 +52,13 @@ Say the last two groups apart, never as one number.
 
 ## 8. Try it
 
-> I still have no lab. What I have is a chip that learned thirty-seven protocols I did not pick, and how to set a breakpoint on a wire. You can stop a bus yourself, in your browser. That page runs the actual hardware design, compiled to JavaScript. And the evidence page lists the claims of this video, with what each check does not prove. Thanks for watching.
+> And at the end of December I borrowed real FPGA boards over the internet: the frozen design runs on them, and Linux's own drivers talk to it over real wires. What I have is a chip that learned thirty-seven protocols I did not pick, and how to set a breakpoint on a wire. You can stop a bus yourself, in your browser. That page runs the actual hardware design, compiled to JavaScript. And the evidence page lists the claims of this video, with what each check does not prove. Thanks for watching.
 
 ## Things not to say
 
 - Not "compliant": USB and Ethernet are functional, with no electrical testing.
-- Not "on silicon": everything here is simulation of the RTL or the routed netlist.
+- Not "on silicon": there is no chip yet. The design ran on FPGA boards, and all else is simulation of the RTL or the routed netlist.
+- Not "real devices" about the FPGA boards: there the chip plays the devices, and Linux on a Raspberry Pi is the other side.
 - Not "no device can tell" about the breakpoints: some controllers give up when the clock is held for long, SMBus ones after 25 ms.
 - Not "the bus runs backwards": the bus stands still, and GDB goes back through the bytes that passed.
 - Not "two Linux machines" over the clip of the page: there the laptop and the server are models. They are Linux in [demos/serial-break](../serial-break/README.md).

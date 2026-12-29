@@ -2,7 +2,7 @@
 
 What Chameleon does not do, and what its checks do not show. The [write-up](writeup.md) has the ones that matter most. Each row of [evidence.md](evidence.md) also says what its check leaves open.
 
-**Nothing here has run on real hardware.** The evidence is simulation of the RTL, of the netlist, and of the netlist with delays. The simulated chip has heard [recordings of real devices](recordings.md), with clean edges and nobody who reacts. A self-test for the demo board is ready for the day the chip arrives.
+**No chip has been made.** The evidence is simulation of the RTL, of the netlist, and of the netlist with delays, and runs of the frozen RTL on [real FPGA boards](../fpga/acorn/README.md). There the chip plays the devices and one Raspberry Pi is the other side, over four wires. No other real device has been connected. The simulated chip has heard [recordings of real devices](recordings.md), with clean edges and nobody who reacts. A self-test for the demo board is ready for the day the chip arrives.
 
 ## The Counts of Protocols
 
@@ -49,7 +49,8 @@ What Chameleon does not do, and what its checks do not show. The [write-up](writ
 | Virtual board | An emulated RP2040, and a new chip would get a board with an RP2350. No voltages, no contacts ([board/README.md](../board/README.md)) |
 | First-day test | The longer one misses 16 % of the stuck gates. The count has no slow gates, no shorts and no bad memory cells ([gates/](../board/gates/README.md#a-longer-first-day-test)) |
 | Breakpoint at the Python prompt | It runs on the virtual board only. The thermometer is our model, and the controller is our Python and not a driver somebody else wrote |
-| FPGA build | Nobody has loaded it into an FPGA. It is built for 30 MHz, half of the chip's clock ([fpga/README.md](../fpga/README.md)) |
+| FPGA boards | A replay shows that the hardware does what the simulation did, clock for clock. It is not a new meeting with a device. The timing report of the build is the one of a free tool, and one of the five boards has noise on its wires ([fpga/acorn](../fpga/acorn/README.md)). Another build, for a ULX3S board at 30 MHz, was never loaded ([fpga/README.md](../fpga/README.md)) |
+| From a wire to a process of Linux | The bus has to be the bit-banged one of Linux (`i2c-gpio`), which waits for the clock line as long as it is told to. A read that relies on an address from an earlier transfer is missed if another device was used in between |
 | Speed limits from code | A late host is not followed, and neither is a second engine on the same pin. Most numbers of the rules come from memory of the data sheets ([speed/README.md](../tools/chameleon/speed/README.md)) |
 | Known faults | Eight reserved addresses read a status register (B-03). Two corners of the engine differ from the text, both only when a program word is replaced under a waiting or faulted engine (B-04, B-05). All three are harmless and stay |
 | Pin delays | I know of no measured figure for the input pins of this process. 5 ns between rising and falling edges would take 2.5 of the 8.3 ns that 10BASE-T has ([pin-delay.md](pin-delay.md)) |

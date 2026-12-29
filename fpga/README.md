@@ -1,6 +1,8 @@
-# The chip on an FPGA board, without an FPGA board
+# The chip on an FPGA board
 
-**This design has never run on a board.** I do not own one. The file is built, its timing is computed and its netlist is tested in simulation. Nobody has loaded it yet.
+**The frozen chip has run on real FPGA boards since 2026-12-28.** That is the build in [acorn/](acorn/README.md), for boards that fpgas.online lends over the internet, with all rules and results.
+
+This page is about an older build for another board. It has never run on one, because I do not own it. The file is built, its timing is computed and its netlist is tested in simulation. Nobody has loaded it yet.
 
 It is made for a [ULX3S](https://github.com/emard/ulx3s) with a Lattice ECP5-85F, by Yosys and nextpnr. `src/chameleon.v` goes in as it is. Around it are a clock, a reset, the pads and a memory.
 

@@ -2,7 +2,7 @@
 
 What runs on Chameleon, in detail. The short version is in the [write-up](writeup.md). The 37 protocols of the sealed list have their own table in [prereg.md](prereg.md), section 6, and the 75 of the public draw theirs in [draw/README.md](draw/README.md). Each folder in [programs/](../programs/) has a README with the setup, the limits and the test.
 
-Everything here is simulation. A chip test runs the generated Verilog with the SRAM model, and a Python host that drives only the Tiny Tapeout pins, as the demo board will.
+The tests on this page are simulation. The chip tests of all sealed and drawn protocols were also replayed on [FPGA boards](../fpga/acorn/README.md), with the same pins on every clock. A chip test runs the generated Verilog with the SRAM model, and a Python host that drives only the Tiny Tapeout pins, as the demo board will.
 
 ## Programs Outside the Sealed List
 

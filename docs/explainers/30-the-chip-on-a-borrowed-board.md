@@ -1,0 +1,39 @@
+# 30. The Chip on a Borrowed Board
+
+**The doubt.** For weeks everything was simulation. A simulated wire is perfect,
+and a simulator does exactly what it is told. Readers said the same each time: has this
+ever run on anything?
+
+**The idea.** An FPGA is a chip whose wiring can be loaded like a file. The frozen
+design can go in as it is. I do not own one, but [fpgas.online](https://fpgas.online/)
+lends them over the internet. Each sits in a small Linux computer, a Raspberry Pi, and
+four wires go from one to the other.
+
+**Two questions, two tests.** First: does it work with somebody else's software on a
+real wire? The Pi uses the drivers that come with Linux, for a clock, a memory, a
+thermometer and six more. My chip plays the device. Second: does the hardware do what
+the simulation did? A recording of a simulated test goes into the real chip, clock by
+clock, and a circuit next to it compares every output pin. One wrong pin on one clock
+would show. To be sure of that, I also sent recordings with one planted error, and the
+boards had to find each of them.
+
+**The hardest one.** Programs run on the Pi, and three processes share one bus. GDB
+stops the bus at a byte. The process that sent it is stuck, because the chip holds the
+clock line. So Linux can be asked who is waiting, and a second GDB reads that process.
+For 942 of 1,000 random bytes this gave the right line of C. The other 58 come from one
+known limit: the chip remembers the address for one device, not for two.
+
+**What a real wire taught me.** One wire goes up slowly, in 0.4 millionths of a second.
+A program of mine let the clock go 0.13 millionths after the data, and Linux read 255.
+In simulation the line rose at once, so no test had seen it.
+
+**What it does not show.** An FPGA is not my chip: other transistors, other wires, and
+a memory of its own kind. No real sensor was connected. And the repeated recordings
+say nothing new about a protocol. They only say that the simulation told the truth.
+
+**If somebody asks.** Why four boards? One good board can be luck. Why 60 MHz? It is the
+clock of the chip, and the tools promise 61.4 for this build. Did the clock ever stop?
+Yes, in the second test, while the next part of a recording was loaded. The chip cannot
+see that, and each clock that did run was compared.
+
+More: [fpga/acorn/](../../fpga/acorn/README.md).
