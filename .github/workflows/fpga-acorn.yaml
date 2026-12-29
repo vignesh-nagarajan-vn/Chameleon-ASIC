@@ -5,6 +5,10 @@ name: fpga acorn
 # `bit` keeps the bitstreams. The boards themselves are not reached from here.
 on:
   workflow_dispatch:
+    inputs:
+      seeds:
+        description: Seeds of the placer, as a JSON list
+        default: '[1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 16]'
   push:
     branches: [acorn]
     paths:
@@ -52,7 +56,7 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        seed: [1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 16]
+        seed: ${{ fromJSON(inputs.seeds || '[1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 16]') }}
         mhz: [60]
     steps:
       - uses: actions/checkout@v7
