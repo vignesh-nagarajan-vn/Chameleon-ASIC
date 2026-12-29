@@ -61,6 +61,34 @@ def test_no_breakpoint_damages_the_bus(explore):
     assert r['result'] == 'proved' and case.empty(r) == []
 
 
+def test_a_pointer_for_each_device_does_not_damage_the_bus(explore):
+    case = prove.Case(positions=True)
+    r = case.run(explore)
+    assert r['result'] == 'proved' and case.empty(r) == []
+
+
+@pytest.mark.parametrize('slots, seed', [('every', 5), ('empty', 6)])
+def test_the_search_engine_is_the_golden_model_with_the_table(explore, slots, seed):
+    case = prove.Case(slots=slots, positions=True)
+    r = case.run(explore, walk=40000, seed=seed)
+    assert 'why' not in r and len(r['trace']) == 40000
+    assert golden.compare(case.program, case.words, r['trace']) is None
+
+
+def test_a_store_outside_the_table_is_noticed(explore, monkeypatch):
+    """The address byte itself as the place in the table: it has 8 bits, and the table 128 words."""
+    real = prove.wirebreak.positions
+
+    def wrong(program, base):
+        table, (at, words), call = real(program, base)
+        words = list(words)
+        words[16] = prove.asm.assemble_one('.program p\n    nop\n').words[0]        # shr y, 1
+        return [table, (at, words), call]
+    monkeypatch.setattr(prove.wirebreak, 'positions', wrong)
+    with pytest.raises(RuntimeError, match='leaves its table'):
+        prove.Case(positions=True).run(explore)
+
+
 @pytest.mark.parametrize('commit', list(prove.OLD))
 def test_fv49_a_break_in_the_ninth_clock(explore, commit):
     why, seen, differs = prove.example(explore, prove.OLD[commit])

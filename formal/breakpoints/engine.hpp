@@ -22,6 +22,7 @@ struct Program {
   // For order.py: the symbol of each data instruction, and of the slots as a whole.
   uint8_t note[1024] = {}, slots_symbol = 0;
   int ring_at = -1;                   // a buffer whose words are not followed: see formal/serial
+  int table_at = -1;                  // 128 words, one for each device: only what is in them is not followed
   int slots_from = 0, slots_to = 0;   // where the code of the slots is, if it runs
   bool exact = false;                 // keep every bit: for the comparison with the model
   Program() { memset(slot_of, -1, sizeof slot_of); }
@@ -45,6 +46,7 @@ struct Engine {
 struct Machine {
   const Program &p;
   explicit Machine(const Program &program) : p(program) {}
+  mutable uint32_t table[128] = {};   // for the comparison with the model, which takes one way only
 
   void start(Engine &e) const {
     memset(&e, 0, sizeof e);
@@ -233,6 +235,13 @@ struct Machine {
           if (base && op == 13 && addr == p.ring_at) {
             e.place = uint8_t(number(base == 1 ? e.x : e.y) + 1);
             e.loaded = unknown(0xFF);
+            return false;
+          }
+          if (base && addr == p.table_at) {
+            Word i = base == 1 ? e.x : e.y;
+            if ((i.v | i.u) > 127) throw std::runtime_error("the program leaves its table");
+            if (op == 13) e.loaded = p.exact ? word(table[number(i)]) : unknown(~0u);
+            else if (p.exact) table[number(i)] = uint32_t(number(reg == 3 ? e.osr : reg == 4 ? e.isr : throw std::runtime_error("this st is not modeled")));
             return false;
           }
           int a = (base == 0 ? addr : number(base == 1 ? e.x : e.y) + addr) & 1023;

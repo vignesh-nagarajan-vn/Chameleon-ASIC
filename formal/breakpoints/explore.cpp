@@ -231,6 +231,7 @@ int main(int argc, char **argv) {
     else if (what == "slots") sys.program.slots_at = int(a), sys.program.miss = int(b);
     else if (what == "hit") sys.program.hit = int(a);
     else if (what == "note") sys.program.note[a] = uint8_t(b);
+    else if (what == "table") sys.program.table_at = int(a);
     else if (what == "slots_symbol") sys.program.slots_symbol = uint8_t(a);
     else if (what == "range") sys.program.slots_from = int(a), sys.program.slots_to = int(b);
     else if (what == "branch") sys.branch[size_t(a)] = true;

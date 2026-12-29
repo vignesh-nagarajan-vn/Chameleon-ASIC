@@ -5,6 +5,7 @@ allows (bus.hpp). See breakpoints.md for the theorem and what it leaves out.
 
     python3 formal/breakpoints/prove.py            about a minute
     python3 formal/breakpoints/prove.py --long     every bit of a byte, both speeds
+    ... --positions                                the program with the table of wirebreak.positions
 """
 
 import argparse
@@ -31,6 +32,8 @@ STANDARD = {'halfbit': 75, 'standard': 1}
 # The data words of the program and the bits of them that the search keeps. The
 # others are unknown whenever the program reads them: which_byte.py is about those.
 DATA = {'phase': 0xFFFFFFFF, 'byte': 0xFF, 'addr': 1, 'ptr': 0, 'owner': 0, 'reg': 0, 'pos': 0, 'index': 0, 'key': 0}
+# With `wirebreak.positions` an address is the place in a table, so that it has 8 bits is kept too.
+TABLE_DATA = DATA | {'byte': 0xFFFFFFFF, 'addr': 0xFFFFFF01}
 COUNTS = ('starts', 'stops', 'broken_off', 'refused', 'reads', 'writes')
 
 
@@ -43,9 +46,10 @@ def build(folder):
 
 class Case:
     """One program, prepared for explore.cpp. `slots` is what the breakpoint slots hold:
-    'empty', 'every' byte, or 'any': code that takes any time and picks any byte."""
+    'empty', 'every' byte, or 'any': code that takes any time and picks any byte. `positions`: with
+    the table of `wirebreak.positions`."""
 
-    def __init__(self, source=CURRENT, slots='any', halfbit=20):
+    def __init__(self, source=CURRENT, slots='any', halfbit=20, positions=False):
         with open(source, encoding='utf-8') as f:
             self.program = p = asm.assemble(f.read())[0]
         self.words = dict(enumerate(p.words, p.base))
@@ -53,6 +57,10 @@ class Case:
         if slots == 'every':
             base, words = wirebreak.every_byte(p, 0)
             self.words.update(enumerate(words, base))
+        kept = TABLE_DATA if positions else DATA
+        if positions:
+            for base, words in wirebreak.positions(p, p.base + len(p.words)):
+                self.words.update(enumerate(words, base))
         data = [p.labels[n] for n in DATA if n in p.labels]
         dead = liveness.dead(self.words, p.base, data + [p.labels['halfbit']])
         region = range(p.labels['slot0'], p.labels['miss']) if slots == 'any' else ()
@@ -62,9 +70,11 @@ class Case:
         names = {n: b for n, b in liveness.BITS.items()} | {a: 256 << k for k, a in enumerate(data)}
         lines = ['entry %x 0' % p.base]
         lines += ['word %x %x' % w for w in sorted(self.words.items())]
-        lines += ['data %x %x' % (p.labels[n], keep) for n, keep in DATA.items() if n in p.labels]
+        lines += ['data %x %x' % (p.labels[n], keep) for n, keep in kept.items() if n in p.labels]
         lines += ['dead %x %x' % (a, sum(names.get(n, 0) for n in d)) for a, d in dead.items()]
         lines.append('byte %x 0' % p.labels['byte'])
+        if positions:
+            lines.append('table %x 0' % (p.base + len(p.words) + wirebreak.POSITIONS - 128))
         if slots == 'any':
             lines += ['slots %x %x' % (p.labels['slot0'], p.labels['miss']), 'hit %x 0' % p.labels['hit']]
         self.text = '\n'.join(lines) + '\n'
@@ -114,6 +124,7 @@ def example(explore, source, **options):
 def main():
     ap = argparse.ArgumentParser(description=__doc__.split('\n')[0])
     ap.add_argument('--long', action='store_true')
+    ap.add_argument('--positions', action='store_true')
     ap.add_argument('--jobs', type=int, default=min(4, os.cpu_count() or 1))
     args = ap.parse_args()
     good = True
@@ -127,14 +138,14 @@ def main():
         explore = build(folder)
 
         def prove(name, slots, speed, **options):
-            case = Case(slots=slots, halfbit=speed['halfbit'])
+            case = Case(slots=slots, halfbit=speed['halfbit'], positions=args.positions)
             r = case.run(explore, **{k: v for k, v in speed.items() if k != 'halfbit'}, **options)
             problems = case.empty(r) if r['result'] == 'proved' else [r.get('why', ''), events(r['trace'])]
             return ('%s: %s, %.1f million states, %.0f s %s' % (name, r['result'], r['states'] / 1e6, r['time'], problems or ''),
                     r['result'] == 'proved' and not problems)
 
         def walk(slots, seed):
-            case = Case(slots=slots)
+            case = Case(slots=slots, positions=args.positions)
             r = case.run(explore, walk=100000, seed=seed)
             wrong = r.get('why') or golden.compare(case.program, case.words, r['trace'])
             return 'the search engine is the golden model on %d slots: %s' % (len(r['trace']), wrong or 'the same'), not wrong
@@ -144,7 +155,7 @@ def main():
             return ('the program before %s breaks a bus %s\n        %s: %s' % (commit, options or '', why, seen),
                     bool(seen) and wrong is None)
 
-        jobs = [pool.submit(old, c, **o) for c in OLD for o in ({}, {'break_ninth': 0})
+        jobs = [pool.submit(old, c, **o) for c in OLD if not args.positions for o in ({}, {'break_ninth': 0})
                 if not (c == '89e6339' and o)]         # this one has only the fault in the ninth clock
         jobs += [pool.submit(walk, 'every', 1), pool.submit(walk, 'empty', 2)]
         bits = range(8) if args.long else (0, 7)

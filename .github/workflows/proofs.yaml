@@ -42,6 +42,7 @@ jobs:
           - {name: lane, run: python3 formal/timing/lane_rx.py}
           - {name: uart, run: python3 formal/timing/uart_rx.py}
           - {name: bus, run: python3 formal/breakpoints/prove.py --long}
+          - {name: bus-positions, run: python3 formal/breakpoints/prove.py --long --positions}
           - {name: byte, run: python3 formal/breakpoints/which_byte.py --long}
           - {name: order, run: python3 formal/breakpoints/order.py --long}
           - {name: serial-in, run: python3 formal/serial/receiver.py --long}
