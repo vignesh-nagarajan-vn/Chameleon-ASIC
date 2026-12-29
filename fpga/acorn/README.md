@@ -158,6 +158,48 @@ openFPGALoader read. The seed is 20270118. The answer to "read SFDP", the table 
 memory describes itself, is printed and does not count, because not every type has one. There is one run on each board. If the first board shows a
 mistake in this test, not in the chip, it is corrected and that is written down here.
 
+## What counts for learning from a real wire, written before its number
+
+[docs/learning](../../docs/learning/README.md) is the hardest test of this project: a public random
+number invents 1,000 protocols, the chip hears each one without its data sheet, a learner on
+the host works out the rules, and then the chip has to speak. All of that was simulation. Here
+is the same exam over two real wires.
+
+**The other end.** The Raspberry Pi is the inventor and the judge. The programmable part of its I/O
+chip plays the edges on one wire, in steps of 5 ns, and records the answer on the other
+([wave.c](pi/wave.c)). It has its own crystal, so the two sides share no clock. In the simulation both
+were one program.
+
+**The exam** is sections 1 to 3 of that page, and its code runs unchanged: the traffic, the learner, the
+compiler, the judge and the controls. The sender's clock is still off by up to 0.5 %, and each edge
+moves by up to 5 % of a chip. Four things around it are different ([learn.py](pi/learn.py)):
+
+- The host sits behind the JTAG port and is slower. So the line rests for 150 ms after each pair of
+  frames and not 7.5 ms, and in the exam for 20 ms and not 1 ms.
+- [The recorder](pi/learn/record.cham) of the chip stops by itself after about 1,000 edges, and the
+  host reads them in the rest.
+- The glitch filter of the chip is on, 4 clocks, as in the other tests here.
+- The learner runs on the Pi, on three of its cores.
+
+**The number.** drand quicknet, round **35243092**, due on 2026-12-29 at 08:24:00 UTC. This text is
+pushed before that. Protocol `i` comes from it as on the other page, for `i` from 1 to 1,000.
+
+**The run.** 200 protocols on each of five boards: p41 has 1 to 200, then p43, p44, p46 and p47.
+
+- The result is Learned out of 1,000, next to gave up, wrong and refused.
+- The Pi records its own wire too. If that shows that the Pi did not send what it should, the step
+  is done again, at most three times, and the page says how often. After that it counts as wrong.
+- Each board has 80 minutes. What it has not finished then counts as wrong. There is one run.
+- The controls are for the first 10 of every 50, if they were learned. The exam has to notice each.
+- The same 1,000 protocols go through the simulation too, by the workflow that ran the first 1,000.
+  That shows which misses come from the wire and which from the learner.
+
+**Known before the number.** The test was made with the keys `dev` and `rehearsal-wire-1`, on all five
+boards. In the rehearsal 138 of the first 160 were learned. The simulation had finished 87 of these
+when this was written, and says the same in every case, also why the 11 others failed. So about 870
+of 1,000 are expected. A few protocols keep the learner busy for many minutes, here and in the
+simulation.
+
 ## Results
 
 2026-12-28, with the bitstream `bf8c8df8` (run [52422326457](https://github.com/vignesh-nagarajan-vn/Chameleon-ASIC/actions/runs/52422326457),

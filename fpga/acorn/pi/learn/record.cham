@@ -1,0 +1,27 @@
+; Record, for a slow host: the time of every edge of one wire, into the shared memory.
+; It is record.cham of tools/chameleon/learn with one difference: it stops by itself after
+; 1,003 or 1,004 edges. There the host stops it in time, over SPI at 5 MHz. On the FPGA board
+; the host is a program of Linux behind a JTAG port and can come too late.
+; Word 0 of the buffer is the level when the program starts, word 1 the time,
+; then one word for each edge, in clocks (CYCLES). Edges at least 3 ticks (12 clocks) apart.
+.program record
+    st pins, [level]
+    st cycles, [began]
+    set y, 501
+    jmp !pin 0, low
+    jmp high
+low:
+    wait 1 pin 0
+    st cycles, [x++ + stamps]
+high:
+    wait 0 pin 0
+    st cycles, [x++ + stamps]
+    jmp y--, low
+full:
+    jmp full
+level:
+    .word 0
+began:
+    .word 0
+stamps:
+    .word 0

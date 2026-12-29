@@ -7,6 +7,8 @@
  *   tie N                 1: uio[2] and uio[6] are one wire, uio[3] and uio[7] another. 3: with uio[4] and uio[5]
  *   w ADDR WORD...        the chip's SPI port: write words (hex)
  *   r ADDR COUNT          read words
+ *   q ADDR COUNT          the same in less than half the time: each scan brings back what the one before asked for,
+ *                         and nobody asks whether the SPI port is done, but waits the 14 us that it needs
  *   g N                   read register N of top.v
  *   pins                  uio_oe, uio, uo, the four wires
  *   ticks                 the free clock, and the time of this computer in ns
@@ -107,6 +109,15 @@ static uint32_t again(unsigned a) { /* a value that may move: read it until two 
   return y;
 }
 static void spi_wait(void) { while (get(0x11) & 64) ; }
+static double now(void) { struct timespec t; clock_gettime(CLOCK_MONOTONIC, &t); return t.tv_sec + t.tv_nsec * 1e-9; }
+static void settle(void) { /* a read waits for all writes before it. Then 20 us, in the simulation 20 idle steps */
+#ifdef SIM
+  idle(20);
+#else
+  tdo();
+  for (double t = now() + 20e-6; now() < t;) ;
+#endif
+}
 static int fixed(uint32_t a) { return (a & 0xff00) == 0x1000 && (a & 0x3e) == 0x20; } /* a FIFO port */
 
 static void entries(const uint8_t *p, uint32_t n) { /* 72 bits each, one long scan */
@@ -116,8 +127,6 @@ static void entries(const uint8_t *p, uint32_t n) { /* 72 bits each, one long sc
     for (int b = 0; b < 72; b++) bit(k == n - 1 && b == 71, p[b >> 3] >> (b & 7) & 1, 0);
   walk("10000000");
 }
-
-static double now(void) { struct timespec t; clock_gettime(CLOCK_MONOTONIC, &t); return t.tv_sec + t.tv_nsec * 1e-9; }
 
 static int play_one(const char *name, const uint8_t *p, uint32_t n, uint32_t size) {
   uint32_t full, sent, pos, room, stalls = 0;
@@ -212,6 +221,17 @@ int main(int argc, char **argv) {
         cmd(9, 0);
         spi_wait();
         printf("%08x ", get(0x12));
+        if (!fixed(n)) n++;
+      }
+    } else if (!strcmp(c, "q")) {
+      a = strtok(NULL, " \n");
+      for (int k = a ? strtoul(a, NULL, 16) : 1, first = 1; k >= 0; k--, first = 0) {
+        uint64_t v = scan((uint64_t)5 << 32 | n, !first);
+        if (!first) printf(v >> 32 == 0x12 ? "%08x " : "? ", (uint32_t)v);
+        if (!k) break;
+        cmd(9, 0);
+        cmd(0x12, 0);
+        settle();
         if (!fixed(n)) n++;
       }
     } else if (!strcmp(c, "g")) printf("%08x", get(n));
