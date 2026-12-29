@@ -1,15 +1,15 @@
-# Chameleon: The Full Version of the Write-Up
+# Chameleon: A Chip That Learns New Protocols After It Is Made (Full Version)
 
 **The write-up is [writeup.md](writeup.md).** This longer version has more of the method, of what went wrong, and of the limits.
 
 <!-- The YouTube button: put the link of the video here when it is up. Until then it opens the film of 52 seconds on the website -->
 [![YouTube Demo](https://img.shields.io/badge/YouTube_Demo-FF0000?style=for-the-badge&logo=youtube&logoColor=white)](https://vigneshnagarajan.me/Chameleon-ASIC/#minute) [![Live Website](https://img.shields.io/badge/Live_Website-1a5fb4?style=for-the-badge&logo=googlechrome&logoColor=white)](https://vigneshnagarajan.me/Chameleon-ASIC/) [![Frozen Hardware](https://img.shields.io/badge/Frozen_Hardware-24292f?style=for-the-badge&logo=github&logoColor=white)](https://github.com/vignesh-nagarajan-vn/Chameleon-ASIC/tree/rtl-freeze-2) [![DOI: 10.5281/zenodo.25703353](https://img.shields.io/badge/DOI-10.5281%2Fzenodo.25703353-1682D4?style=for-the-badge&logo=zenodo&logoColor=white)](https://doi.org/10.5281/zenodo.25703353)
 
-**A wrong byte crosses a wire. Chameleon finds the line of code that wrote it.** It is a protocol emulator, a chip whose pins speak whatever protocol a small program describes. Its hardware was frozen, and then it learned 37 protocols I did not pick.
+**I froze a chip. Then it learned 37 protocols that I had not picked.** Chameleon is a protocol emulator, a chip whose pins speak whatever protocol a small program describes. The list was sealed before the freeze and opened after it. The chip learns by getting a new program, and the hardware stays as it is. No chip has been made yet, but the frozen design runs at 60 MHz on five real FPGA boards.
 
-**Jump to:** [What a protocol is](#1-what-a-protocol-is) · [The chip](#2-a-chip-that-knows-no-protocol) · [No lab](#3-no-lab-so-i-built-one) · [Flexibility](#4-the-exam) · [The debugger](#5-a-breakpoint-on-a-wire) · [Verification](#6-agents-that-check-each-other) · [Layout](#7-the-layout) · [Decisions and use of AI](#8-who-decided-and-who-built) · [Limits](#9-limits) · [Try it](#10-try-it)
+**Jump to:** [What a protocol is](#1-what-a-protocol-is) · [The chip](#2-a-chip-that-knows-no-protocol) · [No lab](#3-no-lab-so-i-built-one) · [Flexibility](#4-the-exam) · [The debugger](#5-a-breakpoint-on-a-wire) · [Real boards](#6-what-real-boards-added) · [Verification](#7-agents-that-check-each-other) · [Layout](#8-the-layout) · [Decisions and use of AI](#9-who-decided-and-who-built) · [Limits](#10-limits) · [Try it](#11-try-it)
 
-Picture a thermostat. It should sound an alarm at 80 degrees, and it keeps that limit in a small memory chip next to the processor. The two talk over a pair of wires. One day the thermostat asks for the limit, and the memory answers 21. The memory is not broken: it returns exactly what it was told to store. So somewhere in the program, a line of code wrote a 21 over the 80. Which one?
+**It can also stop a wire, and name the line of code behind a wrong byte.** Picture a thermostat. It should sound an alarm at 80 degrees, and it keeps that limit in a small memory chip next to the processor. The two talk over a pair of wires. One day the thermostat asks for the limit, and the memory answers 21. The memory is not broken: it returns exactly what it was told to store. So somewhere in the program, a line of code wrote a 21 over the 80. Which one?
 
 A logic analyzer shows the 21 on the wire, but not the code behind it. A debugger shows the code, but not the wire. Chameleon sits on both. It holds the wires with the 21 on them, and halts the processor through its debug port. GDB, the standard debugger, shows the function that asked for the limit. Then it goes back in time. The chip had paused at every byte written before, so the host has the call stack of each one. The 21 is a temperature, and the program logs those just in front of the limit. The log has room for two, and this was the third:
 
@@ -17,7 +17,7 @@ A logic analyzer shows the 21 on the wire, but not the code behind it. A debugge
 
 This bug is my own. So I took 20 that others had made and repaired in Zephyr, a small operating system. 18 sent a wrong byte, and the chip stopped at each. In 14, the repaired function was among the calls behind that byte. In 6 of these, it was the one that sent it ([each one](../demos/real-bugs/README.md)).
 
-The debugger came last. What I built is a chip that can be taught a protocol. The debugger is two programs for it, and a server on the host that answers GDB. One program has 3 words. The other has 230, and was written the day after the hardware was frozen. This page tells what the chip is, how it was examined, where its limits are, and why you can believe any of it. **No chip has been made yet, but the design runs on real FPGA boards.**
+The debugger came last. It is two programs for the chip, and a server on the host that answers GDB. One program has 3 words. The other has 230, and was written the day after the hardware was frozen. **The hardware never changed, and it kept learning.**
 
 ## 1. What a Protocol Is
 
@@ -70,7 +70,7 @@ A **crossbar** connects engines and lanes to 19 pins, and a host loads the progr
 
 ## 3. No Lab, So I Built One
 
-I am a first-year college student, and I could not pay for a lab bench: no FPGA board, no logic analyzer, no drawer of parts to test against. What I had was a laptop, so I started in simulation, and [borrowed real boards](#6-agents-that-check-each-other) later. But a simulation with only my own tests proves little, because my tests can be wrong in the same way as my chip. So I looked for software that has never heard of my chip, and wired it to the pins of the simulated chip:
+I am a first-year college student, and I could not pay for a lab bench: no FPGA board, no logic analyzer, no drawer of parts to test against. What I had was a laptop, so I started in simulation, and [borrowed real boards](#6-what-real-boards-added) later. But a simulation with only my own tests proves little, because my tests can be wrong in the same way as my chip. So I looked for software that has never heard of my chip, and wired it to the pins of the simulated chip:
 
 | At the other end of the wires | What it had to accept |
 |---|---|
@@ -93,9 +93,9 @@ Flexibility is easy to claim. If I choose the protocols, I will choose the ones 
 
 **All 37 pass, with new programs and no change to the chip.** They run from infrared remotes and RFID tags to LIN, DALI, HDMI-CEC and USB Power Delivery, and the largest takes 319 of the 1,024 words. A pass needs a program, a test on the design and on the finished layout, a sigrok decode of the pins, and a check that must fail. A script applies the rules, not a person ([rules and results](prereg.md)).
 
-**Two things soften this number.** 19 of the 37 programs use those loads and stores. [Their specification](https://github.com/vignesh-nagarajan-vn/Chameleon-ASIC/commit/013606a) was committed four hours before the hash, and their hardware in the minute after it. Both were made at the same time, but the sessions that built the hardware were not given the list. And 23 slow protocols ran faster than in life, the radio clock DCF77 by 60,000 times. Each also passed [at its real rate](real-rate.md).
+**Two things soften this number.** 19 of the 37 programs use those loads and stores. [Their specification](https://github.com/vignesh-nagarajan-vn/Chameleon-ASIC/commit/013606a) was committed four hours before the hash, and [their hardware](https://github.com/vignesh-nagarajan-vn/Chameleon-ASIC/commit/d921a96) 48 seconds after it. The sessions that built the hardware were not given the list. And 23 slow protocols ran faster than in life, the radio clock DCF77 by 60,000 times. Each also passed [at its real rate](real-rate.md).
 
-I also tried [75 other names of the catalogue](draw/README.md), an easier round, never added to the 37: 16 of 19 signal formats and 55 of 56 command sets pass.
+**So I took a second exam without that weak spot.** The chip had been frozen for three days when I pushed the rules for a [public draw](draw/README.md) of 75 more names from sigrok's catalogue. 41 minutes later, a public random number set their order. 16 of 19 signal formats pass, eight of them simple ones such as a pulse. Of the other three, one runs below its real rate, one is unfinished, and one is misread by its decoder. 55 of 56 command sets pass, most on a bus that the chip already spoke. I never add these groups to each other or to the 37.
 
 **It does not take the author.** An AI agent that knew nothing of the project got a copy of it, [the guide](adding-a-protocol.md) and a description of a two-wire display bus. After 12 minutes its program of 20 words passed at the chip's pins. It had to guess five things, and the guide says them now ([notes](first-look.md#a-stranger-with-the-guide)).
 
@@ -156,13 +156,27 @@ To know the past, the chip does this at each byte written. Reading the stack ove
 
 - **Bugs that others made.** A rule that was public before the first run chose the 20 in [Zephyr](https://github.com/zephyrproject-rtos/zephyr), and the fix is the answer key. The kernel is a stand-in of mine. Somebody has to know which byte is wrong. I have not shown that this beats reading the source: on nine of the bugs, an AI agent with only the source did [as well](../demos/real-bugs/blind.md). On [the website](https://vigneshnagarajan.me/Chameleon-ASIC/) you can guess the line in three of them.
 - **Programs nobody chose.** A script wrote 100 random C programs, and a compiler noted the true line of every bus call. GDB named the same line for **3,358 of 3,364 bytes**. In the other six, the optimizer had removed the function from the call stack ([method and every seed](../demos/wire-to-code/README.md#random-programs)).
-- **Linux, on a real wire.** 200 more random programs ran as processes of Linux on a Raspberry Pi, with an FPGA board on its bus. Two other processes used the same bus. GDB stopped the bus, found the process behind the byte, and named the right line for **942 of 1,000 bytes** ([rules and result](../fpga/acorn/README.md)). The misses came from reads that rely on an address sent in an earlier transfer, after another device was used in between. The program in the chip kept only one such address. Now it keeps one for each device, and in a second run, with 200 new programs and a rule pushed first, GDB named the right line for **all 1,000 bytes**. The hardware did not change.
+- **Linux, on a real wire.** 200 more random programs ran as processes of Linux on a Raspberry Pi, with an [FPGA board](#6-what-real-boards-added) on its bus. Two other processes used the same bus. GDB stopped the bus, found the process behind the byte, and named the right line for **942 of 1,000 bytes** ([rules and result](../fpga/acorn/README.md)). The misses came from reads that rely on an address sent in an earlier transfer, after another device was used in between. The program in the chip kept only one such address. Now it keeps one for each device, and in a second run, with 200 new programs and a rule pushed first, GDB named the right line for **all 1,000 bytes**. The hardware did not change.
 
 **What is new.** Holding a bus, changing bytes in flight and running a debugger backwards are all known ideas. [Commercial trace tools](https://repo.lauterbach.com/publications/advanced_debug_with_powerintegrator.pdf) can already line up pins and code by time, if the processor records its steps. Another entry stops an I2C read from GDB, with its chip as one end of the bus. Chameleon stops a conversation between two devices that it does not play, and needs only an ordinary debug port to follow the byte into the code. I have looked, among the public entries and on the web, and I have not found another tool that does this.
 
 It needs a bus and a program that can wait. That rules out CAN, Ethernet, and an I2C block that works without the processor.
 
-## 6. Agents That Check Each Other
+## 6. What Real Boards Added
+
+I own no FPGA board, so I borrowed five from [fpgas.online](https://fpgas.online/), for free. An FPGA is a chip that takes on the circuit it is given. Each board has one, and a Raspberry Pi at the other end of the wires. The frozen design ran on them at 60 MHz. The rules were pushed before the first board was loaded, and [the page](../fpga/acorn/README.md) has all results.
+
+**The first day on a board found a fault that every test had missed.** Linux read 255 from an I2C program that had passed them all. It let the clock line go 0.13 µs after the data line. My simulated lines rise at once, but this real one needs 0.4 µs. Now the program waits for the line. It is one of the 78 faults that the next section counts.
+
+**A second limit was in the program that watches the bus.** I had written it down as an expected miss before the run, and the board showed what it costs: the 58 bytes that GDB missed in section 5. Both times I changed a program, and never the hardware.
+
+**The boards also make the simulation worth more.** They repeated 1,505 recordings of my tests and of devices, among them those of all 37 sealed protocols, of the public draw, and of all 927 random ones that run. No output pin differed from the simulation on any of 37.4 billion clocks, over all five boards. To test the comparison itself, I planted one error in each of 2,400 further replays, and the boards reported every one at the right clock. So the hardware does what the simulation did. A replay cannot show that my models of USB or Ethernet are right, and an FPGA is not the final chip. In all there were 11,759 recorded runs, and 9,925 of them are such replays, inside the FPGA and not over the wires.
+
+**Live, over the wires,** nine of Linux's own drivers work with the chip. It also answered 1,000 requests of `pymodbus`, an industrial client that I did not write, and read 320 infrared keys that Linux sent.
+
+**It met its first real part.** Each board has a flash memory, made by Spansion, from which its FPGA starts. My chip read it with a program from before the freeze: the maker, the type, and 1,000 of 1,000 random pieces on five boards, compared with what another tool had read. It never writes there. The boards are not mine, so a guard in the FPGA stops every command that is not a read.
+
+## 7. Agents That Check Each Other
 
 The design started as text: a specification of instructions and timing. One agent wrote the **RTL** from it, the description that becomes hardware. A second wrote a model in Python from the same text, and never read the RTL. The two are compared on every output and every clock. Each disagreement becomes a numbered ruling, 57 so far, and whichever side is wrong has to change.
 
@@ -196,15 +210,9 @@ The one that taught me most held the bus forever. A controller that has read eno
 
 407 of the 416 recordings hold a message that sigrok can read. In 373 of these, the chip hears everything that sigrok hears. Most of what it misses comes from one stage lighting adapter, whose pauses are shorter than the DMX512 standard allows ([all results](recordings.md)).
 
-**Then the design met a real wire.** I own no FPGA board, so I borrowed five from [fpgas.online](https://fpgas.online/), for free. The frozen design ran on them at 60 MHz, 11,759 recorded runs in all, and nine of Linux's own drivers worked with it over real wires. All five boards also repeated 1,505 recordings of my tests and of devices, and no output pin differed from the simulation on any of 37.4 billion clocks. The rules were pushed before the first board was loaded. The boards also got recordings with one planted error, and reported every one at the right clock.
-
-**And it met its first real part.** Each board has a flash memory, made by Spansion, from which its FPGA starts. My chip read it with a program from before the freeze: the maker, the type, and 1,000 of 1,000 random pieces on five boards, compared with what another tool had read. It never writes there. The boards are not mine, so a guard in the FPGA stops every command that is not a read. The chip also answered 1,000 requests of `pymodbus`, an industrial client that I did not write, and read 320 infrared keys that Linux sent.
-
-**The first day on a board found a fault too.** Linux read 255 from a program that had passed every test. It let the clock line go 0.13 µs after the data line. My simulated lines rise at once, but this real one needs 0.4 µs ([boards, rules and all results](../fpga/acorn/README.md)). That was one of the 78.
-
 [verification.md](verification.md) goes through the layers one by one. [Claims and evidence](evidence.md) links each claim to its run and says what it does not show.
 
-## 7. The Layout
+## 8. The Layout
 
 A design that works can still fail as a layout: the wires may not fit, or a signal may arrive too late.
 
@@ -227,16 +235,16 @@ The design itself had made it worse. The state of each engine sat in a fixed pla
 
 **The first day is rehearsed.** If this chip gets made, it comes back on a small board, and somebody has to wake it up. The script for that already runs on a [virtual board](../board/README.md), and it noticed each of 11 broken ones. Then I asked how good the script is, and held gates of the finished layout at 0 or 1, one at a time. It noticed only 21%. So a second script now runs random programs, and notices 84% in under a minute ([how](../board/gates/README.md)).
 
-## 8. Who Decided and Who Built
+## 9. Who Decided and Who Built
 
-I designed Chameleon and directed its construction. AI coding agents, mostly Claude Code and some Codex, wrote the code, tests and documents. [Every session](ai-log.md) is logged. The decisions are mine, and the [log](PLAN.md#14-decision-log) marks the ones I delegated. Four shaped the chip most:
+I designed Chameleon and directed its construction. AI coding agents, mostly Claude Code and some Codex, wrote the code, tests and documents. [Every session](ai-log.md) is logged. The [log](PLAN.md#14-decision-log) says which decisions I made and which I delegated. Four shaped the chip most:
 
 - **One memory for four engines.** Four would take 41% more SRAM area.
 - **Two identical lanes.** A free pool of blocks would bend further, but it is harder to route and to verify.
 - **Short queues.** The engines came out 50% larger than estimated. So I cut the queues to the host from four words to two and kept all four engines, because a protocol can live with a short queue, but not without an engine to run on.
 - **A second freeze.** The first chip had no room for tables, so a USB device needed the host to answer for it. A second memory meant a new floorplan, too late for that. But every engine has a fixed moment to fetch its next instruction. A load or store uses it.
 
-## 9. Limits
+## 10. Limits
 
 - **No silicon.** On the FPGA boards ([results](../fpga/acorn/README.md)) my chip plays the devices, and Linux is the other side. The flash memory of those boards is the only real part that the chip has met, and it only read from it.
 - **Functional, not compliant.** USB and Ethernet have had no electrical or compliance testing. My 10BASE-T receiver is proved to accept edges that move by [8.3 ns](../formal/timing/README.md), and the standard allows 13.5 ns. So a noisy line could still defeat it.
@@ -245,7 +253,7 @@ I designed Chameleon and directed its construction. AI coding agents, mostly Cla
 
 The full list, [limitations.md](limitations.md), has one row for each part of the project and says plainly what it cannot do.
 
-## 10. Try It
+## 11. Try It
 
 - **In a browser:** [find the line behind a byte](https://vigneshnagarajan.me/Chameleon-ASIC/), [pause a bus](https://vigneshnagarajan.me/Chameleon-ASIC/#stop), [write a protocol](https://vigneshnagarajan.me/Chameleon-ASIC/#try) or [type at the board's Python prompt](https://vigneshnagarajan.me/Chameleon-ASIC/board/#stopbus)
 - **In a minute, with only Python:** `python3 scripts/quickstart.py`
@@ -253,7 +261,7 @@ The full list, [limitations.md](limitations.md), has one row for each part of th
 - **On a borrowed FPGA board:** [one script](../fpga/acorn/README.md#run-it-yourself) loads the design and runs 14 tests
 - **Every check:** `bash scripts/check.sh`
 
-## 11. Thank You
+## 12. Thank You
 
 Thank you to Ben Devlin and Anish Singhani, who organized this competition and answered my questions by email, and to the whole FPGA hardware team at Jane Street. I learned a lot from it, about chips and about how to doubt my own results, and I am grateful for the experience.
 

@@ -8,7 +8,7 @@ The gray blocks are the answers, as plain text, because the form shows no Markdo
 
 The project is still changing, so the version is left open. `{TAG}` stands for the tag to judge and `{RUN}` for the number of its `gds` run. Both get their values at the very end:
 
-1. **Refresh the numbers and the text.** From [evidence.md](evidence.md): 37 of 37, 927 of 1,000, 875 of 1,000, 16 of 19, 55 of 56, 143.4 million, 832, 30 and 24 formal, 527 of 527, 416 recordings, 207 of 207, 57, 78, 508 of 508. From [fpga/acorn](../fpga/acorn/README.md): 859 of 1,000 learned, 1,505 recordings, nine drivers, and the bytes traced to a line in a Linux process. From the [real bugs](../demos/real-bugs/README.md#the-result): 6 and 14 of 18. From section 5 of the [write-up](writeup.md) and section 7 of its [full version](writeup-full.md): slack, maximum clock and open warnings. Check that the answers still describe the project.
+1. **Refresh the numbers and the text.** From [evidence.md](evidence.md): 37 of 37, 927 of 1,000, 875 of 1,000, 16 of 19, 55 of 56, 143.4 million, 832, 30 and 24 formal, 527 of 527, 416 recordings, 207 of 207, 57, 78, 508 of 508. From [fpga/acorn](../fpga/acorn/README.md): 859 of 1,000 learned, 1,505 recordings, nine drivers, and the bytes traced to a line in a Linux process. From the [real bugs](../demos/real-bugs/README.md#the-result): 6 and 14 of 18. From section 6 of the [write-up](writeup.md) and section 8 of its [full version](writeup-full.md): slack, maximum clock and open warnings. Check that the answers still describe the project.
 2. **Tag the final commit.** The form asks for one commit, and for the GitHub Actions run of that same version. A tag whose name starts with `harden-` starts the `gds` workflow on exactly that commit. Any such name works.
 3. **Wait for the run**, about 4 hours. The jobs `gds`, `precheck` and `gl_test` must be green.
 4. **Make a filled copy** and paste from it. Do not commit it: a new commit would come after the tag.
@@ -81,11 +81,11 @@ The hardware is the one of tag `rtl-freeze-2` (`4f2eff7`). What came after it is
 ### What does your chip do, and what makes it unique? (max 100 words)
 
 ```text
-A wrong byte crosses a wire. Chameleon finds the line of code that wrote it.
+I froze this chip. Then it learned 37 protocols I had not picked, each from a new program, from a list sealed by hash.
 
-It pauses the I2C bus with that byte on it and halts the processor over JTAG. Unmodified GDB shows the code that reads the byte, then goes back to the line that wrote it.
+It knows no protocol. Four cycle-exact engines share one SRAM, and two lanes do CRC, stuffing, line coding and clock recovery. From a later public draw, 16 of 19 signal formats and 55 of 56 command sets pass.
 
-That debugger is 233 program words on the chip. The Hardcaml design knows no protocol: four cycle-exact engines share one SRAM, and two lanes do CRC, stuffing, line coding and clock recovery. Frozen, it then learned 37 protocols I did not pick, from a list sealed by hash.
+It also finds the line of code behind a wrong byte: it pauses an I2C bus and halts the processor over JTAG, and unmodified GDB goes back to the write. That takes 233 program words and host software.
 ```
 
 ### Which protocols have you demonstrated? (max 100 words)
@@ -182,7 +182,7 @@ The form shows this question after the first choice above. It is the run of `{TA
 https://github.com/vignesh-nagarajan-vn/Chameleon-ASIC/actions/runs/{RUN}
 ```
 
-The new run should give the same layout, because `src/` is the same. Two earlier runs from different commits gave the same netlist and no difference between the two GDS files ([netlist-checks.md](netlist-checks.md)). That holds as long as the `ttihp27a` tag brings the same LibreLane version, now 3.1.0. If the numbers change, update section 5 of the [write-up](writeup.md) and section 7 of its [full version](writeup-full.md) first.
+The new run should give the same layout, because `src/` is the same. Two earlier runs from different commits gave the same netlist and no difference between the two GDS files ([netlist-checks.md](netlist-checks.md)). That holds as long as the `ttihp27a` tag brings the same LibreLane version, now 3.1.0. If the numbers change, update section 6 of the [write-up](writeup.md) and section 8 of its [full version](writeup-full.md) first.
 
 ## Flow, Licenses and Shuttle
 
@@ -264,7 +264,7 @@ Or in a minute, with Python 3 and nothing else: python3 scripts/quickstart.py
 
 The hardware was frozen on 2026-12-22 at tag rtl-freeze-2. To see that only firmware, tests, tools and documents came after it, this prints nothing: git diff rtl-freeze-2 {TAG} -- hw src
 
-On the sealed list: loads, stores and a second CRC setting were specified four hours before the list was hashed (commit 013606a, then d234a18), and their hardware was committed within two minutes after it, so both were made at the same time. 19 of the 37 programs use loads or stores. The sessions that built them were not given the list. docs/prereg.md has the rules. The second round (docs/draw/README.md) has no such gap: the hardware had been frozen for three days, and a public random number set the order. In both rounds later checks found faults in programs that had passed. They are fixed and listed.
+On the sealed list: loads, stores and a second CRC setting were specified four hours before the list was hashed (commit 013606a, then d234a18), and committed as hardware after it: loads and stores 48 seconds later (commit d921a96), the CRC setting 78 seconds later. 19 of the 37 programs use loads or stores. The sessions that built them were not given the list. docs/prereg.md has the rules. The second round (docs/draw/README.md) has no such gap: the hardware had been frozen for three days, and a public random number set the order. It is never added to the 37. In both rounds later checks found faults in programs that had passed. They are fixed and listed.
 
 On speed: 23 of the 37 are slow protocols, and their scored tests run faster than in life. Each also ran at its real rate (docs/real-rate.md).
 
