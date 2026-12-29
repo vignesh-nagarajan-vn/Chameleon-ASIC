@@ -2,7 +2,7 @@
 
 **The write-up is [writeup.md](writeup.md).** This longer version has more of the method, of what went wrong, and of the limits.
 
-<!-- The YouTube button: put the link of the video here when it is up. Until then it opens the film of 52 seconds on the website -->
+<!-- YouTube: the video's link goes here. Until then the button opens the film of 52 seconds on the website -->
 [![YouTube Demo](https://img.shields.io/badge/YouTube_Demo-FF0000?style=for-the-badge&logo=youtube&logoColor=white)](https://vigneshnagarajan.me/Chameleon-ASIC/#minute) [![Live Website](https://img.shields.io/badge/Live_Website-1a5fb4?style=for-the-badge&logo=googlechrome&logoColor=white)](https://vigneshnagarajan.me/Chameleon-ASIC/) [![Frozen Hardware](https://img.shields.io/badge/Frozen_Hardware-24292f?style=for-the-badge&logo=github&logoColor=white)](https://github.com/vignesh-nagarajan-vn/Chameleon-ASIC/tree/rtl-freeze-2) [![DOI: 10.5281/zenodo.25703353](https://img.shields.io/badge/DOI-10.5281%2Fzenodo.25703353-1682D4?style=for-the-badge&logo=zenodo&logoColor=white)](https://doi.org/10.5281/zenodo.25703353)
 
 **I froze a chip. Then it learned 37 protocols that I had not picked.** Chameleon is a protocol emulator, a chip whose pins speak whatever protocol a small program describes. The list was sealed before the freeze and opened after it. The chip learns by getting a new program, and the hardware stays as it is. No chip has been made yet, but the frozen design runs at 60 MHz on five real FPGA boards.
@@ -99,9 +99,11 @@ Flexibility is easy to claim. If I choose the protocols, I will choose the ones 
 
 **It does not take the author.** An AI agent that knew nothing of the project got a copy of it, [the guide](adding-a-protocol.md) and a description of a two-wire display bus. After 12 minutes its program of 20 words passed at the chip's pins. It had to guess five things, and the guide says them now ([notes](first-look.md#a-stranger-with-the-guide)).
 
-**Then I took the choice away from people.** A catalogue holds only protocols that somebody wrote down. So a public random number invented 1,000 one-wire protocols, each with its own line code, framing, checksum and speed. A compiler turns each one into a sender and a receiver. It was public, with the rules, 17 minutes before the number. **927 of the 1,000 run without an error**, and the other 73 are refused as too fast ([rules and results](random-protocols/README.md)). You can [invent one](https://vigneshnagarajan.me/Chameleon-ASIC/#invent) in your browser, and the chip can also [translate](translator/README.md) one into another.
+**Then I took the choice away from people.** A catalogue holds only protocols that somebody wrote down. So a public random number invented 1,000 one-wire protocols, each with its own line code, framing, checksum and speed. A compiler turns each one into a sender and a receiver. It was public, with the rules, 17 minutes before the number. **927 of the 1,000 run without an error**, none fails, and the other 73 are refused as too fast ([rules and results](random-protocols/README.md)). Each of the 927 then ran ten more times, with other values and other edges. In these 9,270 rounds none failed either. You can [invent one](https://vigneshnagarajan.me/Chameleon-ASIC/#invent) in your browser.
 
-Compiler and test came from one AI session. So a second session, which had seen neither of them, built [another judge](../judge/README.md) from the data sheets alone: a Hardcaml circuit for each protocol. All 927 pass there too, and so do 938 of 1,000 from a second public number. The circuits also show the price of flexibility: the whole chip is as large as 41 average ones, and can be taught any of the 927.
+Compiler and test came from one AI session. So a second session, which had seen neither of them, built [another judge](../judge/README.md) from the data sheets alone: a Hardcaml circuit for each protocol. All 927 pass there too. A [second public number](../judge/second-number/README.md) then drew 1,000 others: 938 pass, 62 are refused, and none fails. I never add the two. The circuits also show the price of flexibility: the whole chip is as large as 41 average ones, and can be taught any of the 927.
+
+**The chip can also translate.** It hears one of these protocols on one pin, and says the same bits in another on a second pin. The host loads the program and starts it, and then takes no part. The bits come across, but not what they mean. Another public number drew the pairs: **471 of 500 pass**, 29 are refused, and none fails ([rules and results](translator/README.md)). This is a simulation, and it goes in one direction.
 
 **Then the chip got no data sheet at all.** Another public number invented 1,000 protocols. The rules and the learner were public before it. The chip recorded up to 24 frames of each protocol, and the learner, which is software on the host, wrote a data sheet from the times of the edges. **For 875 of the 1,000, the chip then sent new messages that the inventor's receiver accepted.** It also refused the same damaged frames as the inventor ([rules and results](learning/README.md)):
 
@@ -166,11 +168,23 @@ It needs a bus and a program that can wait. That rules out CAN, Ethernet, and an
 
 I own no FPGA board, so I borrowed five from [fpgas.online](https://fpgas.online/), for free. An FPGA is a chip that takes on the circuit it is given. Each board has one, and a Raspberry Pi at the other end of the wires. The frozen design ran on them at 60 MHz. The rules were pushed before the first board was loaded, and [the page](../fpga/acorn/README.md) has all results.
 
+| On five boards | Runs |
+|---|---|
+| Recordings of simulated tests and of devices, 1,505 on each board, compared on every clock | 7,525 |
+| Recordings with one planted error, all noticed | 2,400 |
+| Invented protocols to learn from a real wire | 1,000 |
+| Random C programs, traced from the wire to a line | 400 |
+| Tests with Linux, GDB and the self-test | 414 |
+| Tests with a flash memory, `pymodbus` and `ir-ctl` | 20 |
+| **Together** | **[11,759](../fpga/acorn/README.md#results)** |
+
+The sum says how much was run, and not how well it went. The first two rows, 9,925 runs, are replays inside the FPGA, not over the wires. The other 1,834 are live tests. All but the 31 self-tests run over real wires, though the flash memory sits on the board itself. Of the 414 tests 398 passed. Ten of the 16 misses came from one board in one run, where Linux did not get the pins. Of the 1,000 protocols, 859 were learned.
+
 **The first day on a board found a fault that every test had missed.** Linux read 255 from an I2C program that had passed them all. It let the clock line go 0.13 µs after the data line. My simulated lines rise at once, but this real one needs 0.4 µs. Now the program waits for the line. It is one of the 78 faults that the next section counts.
 
 **A second limit was in the program that watches the bus.** I had written it down as an expected miss before the run, and the board showed what it costs: the 58 bytes that GDB missed in section 5. Both times I changed a program, and never the hardware.
 
-**The boards also make the simulation worth more.** They repeated 1,505 recordings of my tests and of devices, among them those of all 37 sealed protocols, of the public draw, and of all 927 random ones that run. No output pin differed from the simulation on any clock, 7.5 billion on each board and 37.4 billion in all. One recording differed at first, because the recorder had written its last line twice. To test the comparison itself, I planted one error in each of 2,400 further replays, and the boards reported every one at the right clock. So the hardware does what the simulation did. A replay cannot show that my models of USB or Ethernet are right, and an FPGA is not the final chip. In all there were 11,759 recorded runs, and 9,925 of them are such replays, inside the FPGA and not over the wires.
+**The boards also make the simulation worth more.** They repeated 1,505 recordings of my tests and of devices, among them those of all 37 sealed protocols, of the public draw, and of all 927 random ones that run. No output pin differed from the simulation on any clock, 7.5 billion on each board and 37.4 billion in all. One recording differed at first, because the recorder had written its last line twice. To test the comparison itself, I planted one error in each of 2,400 further replays, and the boards reported every one at the right clock. So the hardware does what the simulation did. A replay cannot show that my models of USB or Ethernet are right, and an FPGA is not the final chip.
 
 **Live, over the wires,** nine of Linux's own drivers work with the chip. It also answered 1,000 requests of `pymodbus`, an industrial client that I did not write, and read 320 infrared keys that Linux sent.
 
@@ -193,7 +207,7 @@ Do the checks themselves work? A script breaks the chip, one small change at a t
 | The I2C breakpoint program | On clean wires, no byte is lost or changed unless the host asks, in any of 13 million states ([proof](explainers/21-proving-the-breakpoints.md)) |
 | The netlist, after layout | Proved equal to the RTL. All 207 chip tests pass on it too |
 
-One chip can speak several protocols at the same time. In 2,000 random rounds of three, no rule of the buses, such as "SDA may only move while SCL is low", was ever broken. The same rules noticed all 18 faults that I had planted ([testbench](../testbench/README.md)):
+One chip can speak several protocols at the same time. In 2,000 random rounds of three, 113,310 bytes and words of traffic crossed the pins and none was wrong. No rule of the buses, such as "SDA may only move while SCL is low", was ever broken. The same rules noticed all 18 faults that I had planted ([testbench](../testbench/README.md)):
 
 ![UART, SPI and I2C at the same time: 100 microseconds of eight recorded wires, with the bytes that each carries](images/buses.svg)
 
