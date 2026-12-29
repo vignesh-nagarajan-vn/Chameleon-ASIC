@@ -1,28 +1,130 @@
 # AGENTS.md
 
 Orientation for agents working on Chameleon. Read this before making changes.
-**Last verified: 2026-12-27.**
+**Last verified: 2026-12-29.**
+
+## STATS: what Chameleon did
+
+Chameleon is a protocol emulator ASIC: load a small program, and its pins speak that protocol. Its hardware was frozen on 2026-12-22 (tag `rtl-freeze-2`), and it kept learning protocols after that, by new programs only. It can also stop a wire between two devices, and find the line of code behind a wrong byte on it.
+
+Groups that measure different things have separate rows and are never added. Times are UTC.
+
+### Flexibility
+
+| Number | What was done | Evidence |
+| --- | --- | --- |
+| **0 lines** | changed in the hardware since the freeze: `git diff rtl-freeze-2 -- hw src` prints nothing | tag `rtl-freeze-2` |
+| **37 of 37** | protocols of a list sealed by SHA-256 pass, on the design and on the finished layout. The list was opened after the freeze. 19 of the programs use loads and stores, specified four hours before the hash and committed as hardware 48 seconds after it | [prereg](docs/prereg.md) |
+| **16 of 19** | new signal formats of a public draw pass. The hardware had been frozen for three days, and the rules were pushed 41 minutes before the random number existed. 8 of the 16 are a line code, a pulse or the state of parallel lines | [draw](docs/draw/README.md) |
+| **55 of 56** | message formats and command sets of the same draw pass, most of them on a bus that had a program | [draw](docs/draw/README.md) |
+| **927 of 1,000** | protocols invented by a public random number run, 73 are refused as too fast, 0 fail. The rules were pushed 17 minutes before the number existed | [random protocols](docs/random-protocols/README.md) |
+| **938 of 1,000** | from a second public number run, 62 are refused, 0 fail | [second number](judge/second-number/README.md) |
+| **471 of 500** | random pairs: the chip translates one protocol into the other, 29 are refused, 0 fail | [translator](docs/translator/README.md) |
+| **456 of 500** | pairs from the second number, 44 are refused, 0 fail | [second number](judge/second-number/README.md) |
+| **875 of 1,000** in simulation, **859 of 1,000** others on FPGA boards | protocols learned from the wire, without a data sheet. The learner is software on the host. The simulation learns 864 of the same thousand as the boards, and 994 of these end the same way. For the boards, the rules were pushed 36 minutes before the number existed | [learning](docs/learning/README.md), [boards](fpga/acorn/README.md#learning-from-a-real-wire) |
+| **126 of 134** | program folders are newer than the first freeze, of 2026-12-20. The hardware changed once more after that one | [evidence](docs/evidence.md) |
+| **0** | protocol names in the code of the 10 Hardcaml files | [evidence](docs/evidence.md) |
+| **12 minutes** | an AI agent that had never seen the project needed to add a display bus, with a program of 20 words that passed at the pins | [notes](docs/first-look.md#a-stranger-with-the-guide) |
+
+### Protocols demonstrated
+
+| Number | What was done | Evidence |
+| --- | --- | --- |
+| **156 programs** | in 89 folders. 45 more folders are protocols that use a program of another one. Among them all: UART, SPI and I2C in both roles, CAN, USB low speed, 10BASE-T, JTAG, SWD, PS/2, WS2812, LIN, DALI, HDMI-CEC, USB Power Delivery, MDIO, I2S, DMX512, Modbus, SD cards, infrared, RFID and others | [protocols](docs/protocols.md), [programs](programs) |
+| **10 Mbit/s** | 10BASE-T Ethernet, sent and received. CAN as a full node at 1 Mbit/s, USB low speed at 1.5 Mbit/s | [rates](docs/rates.md), [protocols](docs/protocols.md) |
+| **508 of 508** | pings from Linux answered over 10BASE-T, up to 1,500-byte packets | [ping](demos/ping/README.md) |
+| **USB keyboard** | Linux binds its own driver to the chip and reads the line that it types | [USB](demos/usb/README.md) |
+| **576,960** | JTAG clocks, all made by one engine, while GDB and OpenOCD debug a RISC-V core through the chip | [JTAG](demos/jtag-gdb/README.md) |
+| **2,000 rounds** | of UART, SPI and I2C at the same time: 229,310 bytes and words compared, none wrong, no bus rule broken. About half are the program read back | [testbench](testbench/README.md) |
+| **416 recordings** | of real devices played into the pins. 407 hold a message that sigrok can read, and in 373 of them the chip hears every one | [recordings](docs/recordings.md) |
+
+### From the wire to the code
+
+| Number | What was done | Evidence |
+| --- | --- | --- |
+| **3,358 of 3,364** | bytes traced to the right line of C, in 100 random programs, in simulation | [method](demos/wire-to-code/README.md#random-programs) |
+| **942 of 1,000**, then **1,000 of 1,000** | bytes on a real wire traced to the right line in a Linux process. The second run had 200 new programs, after a change to the program in the chip, by a rule pushed first | [boards](fpga/acorn/README.md#what-counts-for-the-lines-of-c-written-before-its-run) |
+| **18 of 18** | wrong bytes of bugs that Zephyr had already fixed were stopped on the wire. In 14, the repaired code was on the call stack, and in 6 it was the innermost line of the driver, which sent the byte. The other 2 of the 20 bugs send no wrong byte. They were chosen by a rule pushed before the first run | [real bugs](demos/real-bugs/README.md) |
+| **233 words** | of program are the debugger's part on the chip. 230 of them were written within two days after the freeze. A server on the host answers GDB | [I2C breakpoints](programs/i2c_break/README.md), [JTAG](programs/jtag/README.md) |
+| **3 more runs** | in which GDB stops a link and changes it: a monitor's name on I2C between Linux and QEMU, `rm -rf` into `ls -rl` on a serial line, and Enter into Ctrl+C in the cable of a USB keyboard | [I2C](demos/breakpoints/README.md), [serial](demos/serial-break/README.md), [USB](demos/usb-break/README.md) |
+| **2,849 runs** | of eight unchanged Zephyr sensor drivers, with one wrong byte in each | [wrong bytes](demos/wrong-bytes/README.md) |
+
+### Real FPGA boards
+
+| Number | What was done | Evidence |
+| --- | --- | --- |
+| **5 boards** | borrowed over the internet from fpgas.online, ran the frozen design at 60 MHz | [boards](fpga/acorn/README.md) |
+| **11,759** | recorded runs: 7,525 replays, 2,400 replays with a planted error, 1,000 invented protocols to learn, 400 random C programs, 414 tests with Linux, GDB and the self-test (398 passed), 20 with the flash memory, `pymodbus` and `ir-ctl` | [results](fpga/acorn/README.md#results) |
+| **1,505 of 1,505** | recordings with no difference from the simulation, in 7,470,313,968 clocks on each of five boards, and on all 24 output bits. They include the tests of all 37 sealed protocols, of the draw, and of all 927 random protocols that run. One differed at first, by a fault of the recorder. The rules were pushed before the first board was loaded | [results](fpga/acorn/README.md#results) |
+| **2,400 of 2,400** | recordings with one planted error noticed, at the right clock | [results](fpga/acorn/README.md#results) |
+| **9** | of Linux's own drivers work with the design over real wires | [results](fpga/acorn/README.md#results) |
+| **1,000 of 1,000** | random pieces of a real flash memory read right, the first real part that the chip met | [flash](fpga/acorn/README.md#the-first-real-part) |
+| **1,000 and 320** | requests of `pymodbus` answered, and infrared keys of `ir-ctl` read | [results](fpga/acorn/README.md#results) |
+| **3,763,022** | edges timed on a real wire while learning | [learning](fpga/acorn/README.md#learning-from-a-real-wire) |
+| **1 fault** | in a program that no simulation had shown: SDA of a real bus rises too slowly for it. It is fixed, and the hardware did not change | [FV-84](docs/firmware-verification.md#a-real-wire) |
+
+### Architecture
+
+| Number | What it means | Evidence |
+| --- | --- | --- |
+| **4 engines** | at 15 million instructions per second each, on one pipeline and one memory of 1,024 words | [architecture](docs/architecture.md) |
+| **2 lanes** | do checksums, stuffing, line codes and clock recovery from register settings. UART takes 6 and 11 words on an engine alone, and 4 and 4 through lanes | [lanes](docs/lane-matrix.md), [UART both ways](docs/protocols.md#one-protocol-two-ways) |
+| **134 of 156** | programs need no lane | [lanes](docs/lane-matrix.md) |
+| **41%** | more SRAM area for four separate memories | D-15 in [PLAN](docs/PLAN.md#14-decision-log) |
+| **0 clocks** | that a load or store takes from another engine | [explainer](docs/explainers/08-loads-and-stores.md) |
+| **19 pins** | for protocols: 5 in, 6 out, 8 both ways | [architecture](docs/architecture.md) |
+| **41 circuits** | built for one random protocol each, on average, are as large as the whole chip, counted before layout | [second judge](judge/README.md#7-results) |
+
+### Verification
+
+| Number | What was done | Evidence |
+| --- | --- | --- |
+| **2^32** | instruction words, all there are, proved against the instruction set, from every state and for any length of time, with two known exceptions | [engine proof](formal/isa/README.md) |
+| **30** | unbounded proofs, with 24 bounded checks and 15 planted bugs found | [evidence](docs/evidence.md) |
+| **143,360,000** | clocks compared with a model whose author never read the RTL, no mismatch left: 71,680,000 random ones, once without and once with the lanes | [evidence](docs/evidence.md) |
+| **57** | written entries for open questions between the two agents | [AI log](docs/ai-log.md) |
+| **832 of 832** | chip tests pass, two of them by showing a known limit. They reach 100% of the 7,390 lines | [evidence](docs/evidence.md) |
+| **280** | of these tests let sigrok read the pins. Seven of its decoders turned out to have faults themselves | [evidence](docs/evidence.md), [decoder faults](docs/decoder-faults.md) |
+| **527 of 527** | planted faults in the host port, register map and crossbar rejected by a proof | [mutation](docs/mutation-chip.md) |
+| **155 of 160** | random planted faults in the engines, without the lanes, rejected by a proof. The other 5 change nothing that a program can see | [faults](formal/isa/faults.md) |
+| **927 of 927** | random protocols that run agree with circuits built from their data sheets alone, by a session that had not seen the compiler | [second judge](judge/README.md) |
+| **207 of 207** | chip tests pass on the routed netlist, and 104 of 104 with the delays of the slow corner | [netlist checks](docs/netlist-checks.md) |
+| **4,414** | state bits matched in the proof that the netlist is the design | [netlist checks](docs/netlist-checks.md) |
+| **13 million** | states, all that the I2C breakpoint program can reach on clean wires, and in none does it lose or change a byte by itself | [explainer](docs/explainers/21-proving-the-breakpoints.md) |
+| **78 faults** | found in programs that had passed their tests. 76 are fixed, 2 are documented limits. Six came from the recordings of real devices | [firmware](docs/firmware-verification.md) |
+| **26 of 26** | speed limits read from a program's code equal the measured ones | [speed](tools/chameleon/speed/README.md) |
+
+### Layout, and how to try it
+
+| Number | What it means | Evidence |
+| --- | --- | --- |
+| **39,530 cells** | and the memory on 8x4 tiles, the largest size | [write-up](docs/writeup-full.md#8-the-layout) |
+| **60 MHz** | met with 0.890 ns to spare in the slowest corner | [margin](docs/layout-margin.md) |
+| **0 errors** | in design rules, schematic and antenna checks. The Tiny Tapeout precheck passes. 67 warnings are open | [evidence](docs/evidence.md) |
+| **1 minute** | with only Python: `python3 scripts/quickstart.py` | [running](docs/running.md) |
+| **1 script** | on a borrowed board: 14 tests in about three minutes | [boards](fpga/acorn/README.md#run-it-yourself) |
+| **In a browser** | the Hardcaml chip itself: find a line, pause a bus, invent a protocol | [website](https://vigneshnagarajan.me/Chameleon-ASIC/) |
+
+No chip has been made yet, and all of this is simulation except the rows about FPGA boards. [Limitations](docs/limitations.md) and [evidence](docs/evidence.md) say what each result does not show.
 
 ## What this project is
 
 Chameleon is a solo entry in Jane Street's protocol emulator ASIC competition: a chip that is reprogrammed after fabrication to speak digital protocols (UART, SPI, I2C, then USB low-speed, CAN and others). It targets the Tiny Tapeout IHP SG13CMOS5L 130 nm shuttle at the maximum 8x4 tile size and 60 MHz. About four entries get fabricated, so every choice is judged by whether it moves the design up the judges' list: flexibility, protocols demonstrated, unique architecture, verification approach, and the write-up.
 
-AI builds, the owner decides. Codex writes all RTL, tools, tests and docs. The owner makes design decisions when presented with one question and a recommendation, and must be able to defend every major choice, so each subsystem gets a plain-language note in `docs/explainers/`.
+AI builds, the owner decides. AI agents, mostly Claude Code and some Codex, write all RTL, tools, tests and docs. The owner makes design decisions when presented with one question and a recommendation, and must be able to defend every major choice, so each subsystem gets a plain-language note in `docs/explainers/`.
 
 [docs/PLAN.md](docs/PLAN.md) is the single source of truth: architecture, ISA draft, verification plan, schedule, risks and the decision log. Read its Status (section 16) and Decision log (section 14) before any task. Decided items are binding; do not reopen one without new evidence.
 
-**Current state:** the hardware is frozen (tag `rtl-freeze-2` on `4f2eff7`, D-39): ISA v1.4, four engines, two lanes, host SPI, register map, pin crossbar and the program SRAM (`hw/src/chip.ml`). The sealed list is public now, so no session changes `hw/` or `src/`; a real hardware bug goes to the owner. The work left for the owner is in [docs/TODO.md](docs/TODO.md). An agent starts with [docs/HANDOFF.md](docs/HANDOFF.md), then PLAN sections 14 (D-29 to D-71) and 16. Hard deadline 2027-01-18 AoE, planned 2027-01-16.
+**Current state:** the hardware is frozen (tag `rtl-freeze-2` on `4f2eff7`, D-39): ISA v1.4, four engines, two lanes, host SPI, register map, pin crossbar and the program SRAM (`hw/src/chip.ml`). The sealed list is public now, so no session changes `hw/` or `src/`; a real hardware bug goes to the owner. The work left for the owner is in [docs/TODO.md](docs/TODO.md). An agent starts with [docs/HANDOFF.md](docs/HANDOFF.md), then PLAN sections 14 (D-29 to D-79) and 16. Hard deadline 2027-01-18 AoE, planned 2027-01-16.
 
-**The story, in the order of every page but the README, which opens with flexibility (D-59, D-76):** a wrong byte crosses a wire, and Chameleon finds the line of code that wrote it (`demos/wire-to-code`). The hardware was frozen, and then it learned 37 protocols the owner did not pick. Then the proofs, each with its own page:
+**The story, in the order of the write-up, the README and the form (D-76, D-79):** the hardware was frozen, and it kept learning. First flexibility, then the debugger (`demos/wire-to-code`), then what real boards added, then why to believe it. The website, the video and its film open with the wrong byte (D-59). The numbers are in STATS above. Rules for whoever writes about them:
 
-- **Flexibility:** 37 of 37 sealed protocols ([prereg](docs/prereg.md)), 75 more of sigrok's catalogue in two groups that are never added together ([draw](docs/draw/README.md)), 1,000 protocols made up by a public random number ([random protocols](docs/random-protocols/README.md), D-56), and a translator between two of them (D-57). The chip also learned 875 of 1,000 random protocols from the wire, with the learner on the host ([learning](docs/learning/README.md), D-72). Say both together. On FPGA boards it learned 859 of 1,000 new ones over real wires (D-78).
-- **Bugs that others made** (D-69, D-71): 20 driver bugs that Zephyr had already fixed, by a rule pushed first (`demos/real-bugs`). 18 send a wrong byte; the innermost line of the driver is in the repaired code in 6, some line of the call stack in 14. Always give both numbers.
-- **A second judge** (D-63): Hardcaml circuits built from the data sheets alone, by a session that had read neither the compiler nor the first judge (`judge/`).
-- **Real devices** (D-62): 416 public recordings played into the pins ([recordings](docs/recordings.md)). Five of them run on the website. The website also has a film of 52 seconds without sound (D-70, `scripts/video/minute.cjs`).
-- **Demos H1 to H5**, all in simulation: the vocabulary below lists them.
+- **Flexibility.** Never add the sealed list, the two groups of the draw and the random protocols (D-54, D-56, D-57). With the 37, say the 48 seconds. Say 875 (simulation, D-72) and 859 (boards, D-78) together, and that the learner is on the host.
+- **Bugs that others made** (D-69, D-71): always give both numbers, 14 on the call stack and 6 innermost. Never say that Chameleon finds bugs.
+- **Boards** (D-77): always give both 942 and 1,000 of 1,000. The replays run inside the FPGA, not over the wires. The chip plays the devices, and the flash memory is the one real part. `fpga/acorn/results.py` writes the results.
+- **Judges.** `judge/` holds circuits built from the data sheets alone, by a session that had read neither the compiler nor the first judge (D-63). The recordings of real devices (D-62) also run on the website, five of them, next to a film of 52 seconds without sound (D-70, `scripts/video/minute.cjs`).
 - **Numbers are counted strictly.** Say what a count leaves out. `docs/first-look.md` lists what readers found, and `docs/questions.md` answers a hardware engineer's first questions.
-- **Real FPGA boards** (D-77, `fpga/acorn/`): the frozen RTL ran at 60 MHz on boards of fpgas.online. Nine Linux drivers over real wires, 1,505 recordings with no clock different on five boards, a real flash memory read (`pi/flash.sh`), and bytes traced to the right line of C in a Linux process: 942 of 1,000, then 1,000 of 1,000 with new programs after a change to the firmware. Always give both. It learned 859 of 1,000 new random protocols from a real wire, 864 in simulation (D-78). Its results are written by `fpga/acorn/results.py`.
-- **There is no chip.** All else is simulation. The ULX3S build in `fpga/` and the virtual board in `board/` never ran on hardware.
+- **There is no chip.** All but the boards is simulation. The ULX3S build in `fpga/` and the virtual board in `board/` never ran on hardware.
 
 ## Vocabulary
 
