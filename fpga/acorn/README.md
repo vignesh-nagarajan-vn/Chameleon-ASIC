@@ -75,7 +75,47 @@ Raspberry Pi.
 
 ## Results
 
-None yet.
+<!-- results -->
+**Linux and GDB**, the last of 3 runs, at 60 MHz:
+
+| Test | p41 | p43 | p44 | p46 | p47 |
+| --- | --- | --- | --- | --- | --- |
+| self-test | pass | pass | pass | pass | pass |
+| clock rate | pass | pass | pass | pass | pass |
+| serial | pass | pass | pass | pass | pass |
+| eeprom | pass | pass | pass | pass | pass |
+| clock | pass | pass | pass | pass | pass |
+| thermometer | pass | pass | pass | pass | pass |
+| expander | pass | pass | pass | pass | pass |
+| onewire | pass | pass | pass | pass | pass |
+| humidity | pass | pass | pass | pass | pass |
+| infrared | pass | pass | pass | pass | pass |
+| flash | pass | **fail** | pass | pass | pass |
+| gdb-i2c | pass | pass | pass | pass | pass |
+| gdb-history | pass | pass | pass | pass | pass |
+| gdb-serial | pass | pass | pass | pass | pass |
+
+All runs, with the tests that failed:
+
+| Run | Passed | Failed |
+| --- | --- | --- |
+| 1 | 40 of 44 on 4 boards | expander on p41, clock on p44, expander on p44, expander on p46 |
+| 2 | 44 of 44 on 4 boards | none |
+| 3 | 69 of 70 on 5 boards | flash on p43 |
+
+**Replay.** Every clock of a recording is compared, on all 24 output bits:
+
+| Group | Recordings | No difference | p41 | p43 | p44 | p46 | p47 |
+| --- | --- | --- | --- | --- | --- | --- | --- |
+| Sealed | 37 | 37 | 37 | 37 | 37 | 0 | 37 |
+| Draw | 75 | 75 | 75 | 75 | 75 | 0 | 75 |
+| Base | 48 | 48 | 48 | 48 | 48 | 0 | 48 |
+| Random | 927 | 927 | 927 | 927 | 927 | 0 | 927 |
+| Recordings | 418 | 418 | 418 | 418 | 418 | 313 | 418 |
+| **Together** | **1505** | **1505** | **1505** | **1505** | **1505** | **313** | **1505** |
+
+The columns of the boards say how many recordings each one played. Together they compared 33,869,885,664 clocks, and none differs. The 418 recordings of devices come from 416 files, because one long file is in two parts and one is there a second time with repaired pulses. The boards also got 2,040 recordings with one planted error, and reported every one at the right clock.
+<!-- end of results -->
 
 ## Run it
 

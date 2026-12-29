@@ -1,0 +1,15 @@
+{
+ "board": "fpgas-welland-pi-sw2-p41",
+ "row": {
+  "test-test_sdcard_sd_chip": {
+   "clocks": 394213,
+   "wrong": 4,
+   "stalls": 2,
+   "seconds": 0.81,
+   "first": 394209,
+   "want": "000100",
+   "got": "000101",
+   "pass": false
+  }
+ }
+}
