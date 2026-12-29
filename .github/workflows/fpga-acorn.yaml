@@ -1,0 +1,74 @@
+name: fpga acorn
+
+# fpga/acorn/: the chip for the Artix-7 200T of a SQRL Acorn CLE-215+, with free tools only.
+# Yosys maps it, nextpnr-xilinx places it, Project X-Ray's tools write the bitstream. The job
+# `bit` keeps the bitstreams. The boards themselves are not reached from here.
+on:
+  workflow_dispatch:
+  push:
+    branches: [main, acorn]
+    paths:
+      - fpga/acorn/top.v
+      - fpga/acorn/acorn.xdc
+      - fpga/acorn/build.sh
+      - fpga/sram_ecp5.v
+      - src/chameleon.v
+      - .github/workflows/fpga-acorn.yaml
+
+permissions:
+  contents: read
+
+concurrency:
+  group: fpga-acorn-${{ github.ref }}
+  cancel-in-progress: true
+
+defaults:
+  run:
+    shell: bash
+
+env:
+  OSS_CAD: https://github.com/YosysHQ/oss-cad-suite-build/releases/download/2026-12-21/oss-cad-suite-linux-x64-20261221.tgz
+
+jobs:
+  chipdb:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 60
+    steps:
+      - uses: actions/checkout@v7
+      - id: cache
+        uses: actions/cache@v5
+        with:
+          path: ~/acorn-tools
+          key: acorn-tools-0.8.2-a
+      - if: steps.cache.outputs.cache-hit != 'true'
+        run: |
+          sudo apt-get update -q && sudo apt-get install -yq pypy3 squashfs-tools
+          fpga/acorn/build.sh tools
+
+  bit:
+    needs: chipdb
+    runs-on: ubuntu-24.04
+    timeout-minutes: 90
+    strategy:
+      fail-fast: false
+      matrix:
+        seed: [1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 16]
+        mhz: [60]
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/cache@v5
+        with:
+          path: ~/acorn-tools
+          key: acorn-tools-0.8.2-a
+      - run: |
+          curl -fsSL --retry 3 "$OSS_CAD" | tar xz -C "$HOME"
+          echo "$HOME/oss-cad-suite/bin" >> "$GITHUB_PATH"
+      - run: fpga/acorn/build.sh synth
+      - run: fpga/acorn/build.sh bit ${{ matrix.seed }} ${{ matrix.mhz }}
+      - uses: actions/upload-artifact@v7
+        with:
+          name: acorn-${{ matrix.mhz }}-${{ matrix.seed }}
+          path: |
+            fpga/acorn/build/*.bit
+            fpga/acorn/build/*.log
+            fpga/acorn/build/*.txt

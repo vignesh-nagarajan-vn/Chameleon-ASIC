@@ -51,6 +51,10 @@ not support 10-bit addresses, general call, or arbitration.
 I2C buses the program answers instead of the memory, clock or sensor that was
 there. It is never busy: a real memory does not acknowledge while it stores.
 
+**Changed on 2026-12-28.** Before, the program let SCL go 0.13 us after the first bit of a
+byte that the host had kept it waiting for. On a real board SDA rose too slowly for that
+(FV-84 in [firmware-verification.md](../../docs/firmware-verification.md)). Now it waits 1.4 us.
+
 **Changed on 2026-12-27.** Before, the program looked for STOP and START in
 writes only. A controller that acknowledged the last byte of a read made it hang
 (FV-81 in [firmware-verification.md](../../docs/firmware-verification.md)).

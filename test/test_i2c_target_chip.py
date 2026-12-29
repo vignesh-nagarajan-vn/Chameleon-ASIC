@@ -82,7 +82,19 @@ async def chip_i2c_target(dut):
 
 
 @cocotb.test()
-async def chip_i2c_target_register_read(dut, half=80):
+async def chip_i2c_target_register_read(dut):
+    await register_read(dut, half=80)
+
+
+@cocotb.test()
+async def chip_i2c_target_slow_data_line(dut):
+    """The same at 100 kHz, on a bus where SDA takes 1 us to rise and SCL does not. When the
+    target lets SCL go after it held it, the first bit has to be on SDA already. It was not:
+    an FPGA board with a weak pull-up on SDA showed it (fpga/acorn)."""
+    await register_read(dut, half=300, rise=60)
+
+
+async def register_read(dut, half, rise=0):
     """Write a register pointer, then a repeated START and a three-byte read.
     The target asks the host for bytes with RX word 0x200 and holds SCL low
     until they arrive. The controller is a bus model from the I2C spec."""
@@ -106,13 +118,15 @@ async def chip_i2c_target_register_read(dut, half=80):
 
     async def bus():
         drive = (False, False)
+        free = rise + 1                 # for how many clocks nobody has pulled SDA low
         while not ctrl.done:
             await FallingEdge(dut.clk)
             out, oe = int(dut.uio_out.value), int(dut.uio_oe.value)
             assert not (out & oe & 3), 'open-drain lines must never drive high'
             held[0] += oe & 1
             scl = int(not (drive[0] or oe & 1))
-            sda = int(not (drive[1] or oe & 2))
+            free = 0 if drive[1] or oe & 2 else free + 1
+            sda = int(free > rise if rise else free > 0)
             spi._pin(0, scl)
             spi._pin(1, sda)
             samples.append(scl | (sda << 1))
@@ -138,7 +152,7 @@ async def chip_i2c_target_register_read(dut, half=80):
                 chunk, to_send[:] = to_send[:room], to_send[room:]
                 await spi.write(host.engine_addr(1, host.TX_FIFO), chunk)
 
-    await with_timeout(cocotb.start_soon(host_loop()), 3, 'ms')
+    await with_timeout(cocotb.start_soon(host_loop()), 5, 'ms')
     await task
     assert received == [0x120, 0x200]
     assert ctrl.log == [('write', 0xa0, True), ('write', 0x20, True),

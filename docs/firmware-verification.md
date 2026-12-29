@@ -1,6 +1,6 @@
 # Firmware Verification by a Second Session
 
-**77 faults found so far in programs that were believed to pass all their tests. 75 are fixed, and 2 are documented limits** ([the count](#recordings-of-real-devices)). This page has them in the order in which they were found, so it starts with the first two rounds.
+**78 faults found so far in programs that were believed to pass all their tests. 76 are fixed, and 2 are documented limits** ([the count](#recordings-of-real-devices)). This page has them in the order in which they were found, so it starts with the first two rounds.
 
 The session that wrote each protocol program also wrote the model of the device on the other side. One wrong reading of a standard could then sit in both and never show. So a second session wrote a second set of tests, from the standards and the program READMEs. It did not open the firmware, the RTL or the first tests. What it read is in [ai-log.md](ai-log.md), Notes on independence.
 
@@ -376,7 +376,15 @@ The recordings were also played with edges that are a little off ([recordings.md
 | FV-82 | `nec_rx` | A mark shorter than 0.65 T was a timing error, and so was a space shorter than 0.5 T. The comments in the program say a third of T for both. The marks of a real remote control are 0.83 T | Recording of a universal remote control, with its marks 112 us shorter | `cross_nec_rx_short_marks` | Fixed: it looks 0.4 T after the start of a mark, and 0.3 T after the start of a space |
 | FV-83 | `em4100_reader` | A tag was not read if the receiver in front makes one level much longer than the other. The program looked 320 us after the middle of a bit, and the best place is 384 us. The levels of a real card reader last up to 330 us instead of 256 us | Recordings of an RDM630 card reader, with edges moved by 50 us | `cross_em4100_reader_uneven` | Fixed: it looks in the middle, at 0.75 bits |
 
-**The count.** With FV-01 to FV-61, seven of the second tests and FV-75 to FV-83 that makes 77 faults. 75 are fixed, and FV-03 and FV-11 stay as documented limits. The five wrong texts of the second tests are not in that number.
+## A Real Wire
+
+On 2026-12-28 the chip ran in real FPGA boards, with the drivers of Linux at the other end of real wires ([fpga/acorn](../fpga/acorn/README.md)). The first runs showed a fault that no simulation had, because there every line rises at once:
+
+| Nr | Program | What happened | Source | Test | State |
+|---|---|---|---|---|---|
+| FV-84 | `i2c_target` | A read whose first bit is 1 came back as 0xFF. The program holds SCL low until its host has the byte. Then it let SCL go 0.13 us after SDA. On the board SDA has a weak pull-up and was still rising when SCL was high, and the program took that for a STOP. I2C asks for 1.25 us here (UM10204, table 10) | Linux's `lm75` and `pca953x` drivers on an FPGA board. With the two wires swapped, SDA had the strong pull-up and all 16 reads were right | `chip_i2c_target_slow_data_line` | Fixed: the first bit is there 1.4 us before SCL |
+
+**The count.** With FV-01 to FV-61, seven of the second tests and FV-75 to FV-84 that makes 78 faults. 76 are fixed, and FV-03 and FV-11 stay as documented limits. The five wrong texts of the second tests are not in that number.
 
 ## What This Does Not Show
 
