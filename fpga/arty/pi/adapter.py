@@ -42,6 +42,7 @@ class Adapter:
         if why:
             raise SystemExit('not touching %s: %s' % (name, why))
         self.name, self.dumper = name, None
+        self.was_up = 'UP' in sh('ip', '-brief', 'link', 'show', 'dev', name).split()[1:2]
         if SPACE in sh('ip', 'netns', 'list'):
             raise SystemExit('the namespace %s exists: a run is going on, or `ip netns del %s`' % (SPACE, SPACE))
         sh('ip', 'netns', 'add', SPACE)
@@ -65,9 +66,9 @@ class Adapter:
     def link(self):
         """(cable up, speed in Mbit/s) as Linux says."""
         up = 'LOWER_UP' in self.run('ip', 'link', 'show', 'dev', self.name)
-        text = self.run('ethtool', self.name, check=False)
-        speed = next((line.split(':')[1].strip() for line in text.splitlines() if 'Speed:' in line), '?')
-        return up, speed
+        # `ip netns exec` shows the /sys of the namespace. The Pis have no ethtool.
+        speed = self.run('cat', '/sys/class/net/%s/speed' % self.name, check=False).strip()
+        return up, speed + 'Mb/s' if speed.isdigit() else '?'
 
     def wait(self, up=True, seconds=10):
         end = time.time() + seconds
@@ -97,5 +98,10 @@ class Adapter:
             self.dumper.terminate()
             self.dumper.wait()
             self.dumper = None
-        # A network device of the hardware goes back to the first namespace when this one ends.
+        # A network device of the hardware goes back to the first namespace when this one ends, a moment later.
         sh('ip', 'netns', 'del', SPACE, check=False)
+        end = time.time() + 5
+        while not os.path.exists('/sys/class/net/' + self.name) and time.time() < end:
+            time.sleep(0.05)
+        if not self.was_up:
+            sh('ip', 'link', 'set', self.name, 'down', check=False)

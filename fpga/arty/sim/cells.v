@@ -72,7 +72,7 @@ module board (
   wire ref_clk;
   chameleon_arty dut (
       .clk100(clk), .eth_ref_clk(ref_clk), .eth_rstn(rstn), .eth_mdc(mdc), .eth_tx_en(tx_en), .eth_txd(txd),
-      .eth_mdio(net), .eth_rx_clk(rx_clk), .eth_rx_dv(rx_dv), .eth_rxerr(rxerr), .eth_tx_clk(tx_clk), .eth_rxd(rxd),
+      .eth_mdio(net), .eth_rx_clk(rx_clk), .eth_rx_dv(rx_dv), .eth_rxerr(rxerr), .eth_tx_clk(tx_clk), .eth_rxd(rxd), .eth_col(1'b0),
       .led(led));
 endmodule
 `default_nettype wire

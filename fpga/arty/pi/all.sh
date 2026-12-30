@@ -36,7 +36,7 @@ case "${1:-}" in
     hostname; uptime; who; ls -la ~ ~/Uploads 2> /dev/null || true
     pgrep -a 'openFPGALoader|openocd|artyhost|screen|python3' || true
     lsusb || true; ip -brief link; ip route; adapter
-    for tool in openFPGALoader xz ping tcpdump ethtool; do command -v $tool || echo "$tool is MISSING"; done ;;
+    for tool in openFPGALoader xz ping tcpdump; do command -v $tool || echo "$tool is MISSING"; done ;;
   load)
     file=../chameleon${2:+-$2}.bit.xz
     (cd .. && grep " ${file#../}\$" SHA256SUMS | sha256sum -c --quiet)
