@@ -1,0 +1,51 @@
+name: live die in three browsers
+
+# Uses every control of the picture of the chip at work and of "Look inside" in Chromium, Firefox and WebKit
+# (scripts/livedie/look.cjs), and puts the pictures on the branch live-die-shots, to be looked at.
+on:
+  workflow_dispatch:
+  push:
+    branches: [live-die]
+    paths:
+      - 'playground/web/**'
+      - 'playground/die/**'
+      - 'scripts/livedie/look.cjs'
+      - '.github/workflows/livedie_look.yaml'
+
+permissions:
+  contents: write
+
+jobs:
+  look:
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-node@v7
+        with:
+          node-version: 24
+      - run: |
+          npm install --no-save --prefix "$RUNNER_TEMP/pw" playwright
+          (cd "$RUNNER_TEMP/pw" && npx playwright install --with-deps chromium firefox webkit)
+      - name: The site without the parts that need OCaml
+        run: bash scripts/livedie/site.sh site
+      - name: Three browsers
+        shell: bash                                        # with pipefail
+        run: |
+          export NODE_PATH="$RUNNER_TEMP/pw/node_modules"
+          bad=0
+          for b in chromium firefox webkit; do
+            echo "== $b"
+            xvfb-run -a node scripts/livedie/look.cjs site shots $b 2>&1 | tee "shots_$b.txt" || bad=1
+          done
+          mkdir -p shots; mv shots_*.txt shots/
+          exit $bad
+      - name: Push the pictures
+        if: always()
+        run: |
+          cd shots
+          git init -q -b live-die-shots
+          git config user.name 'Vignesh Nagarajan'
+          git config user.email nrvignesh08@gmail.com
+          git add .
+          git commit -q -m "Pictures of the layout on the website in three browsers"
+          git push -q -f "https://x-access-token:${{ github.token }}@github.com/$GITHUB_REPOSITORY" live-die-shots

@@ -16,6 +16,8 @@
 <meta name="twitter:card" content="summary_large_image">
 <link rel="icon" href="logo.svg" type="image/svg+xml">
 <link rel="stylesheet" href="style.css">
+<link rel="stylesheet" href="livedie.css">
+<script type="module" src="livedie.js"></script>
 <script type="module" src="code.js"></script>
 <script type="module" src="hero.js"></script>
 <script type="module" src="serial.js"></script>
@@ -54,6 +56,21 @@
     <a class="over" href="https://blog.janestreet.com/protocol-emulator-asic-competition/">An entry in Jane Street's protocol emulator ASIC competition</a>
     <h1>A wrong byte crosses a wire. Chameleon finds the line of code that wrote it</h1>
     <p>It is a protocol emulator: load a small program, and the pins of this chip speak that protocol. Its hardware was frozen, and then it learned <a href="#exam">37 protocols I did not pick</a>. The debugger below is two more programs. This page is a simulation, and the design also runs on <a href="#boards">five real FPGA boards</a>.</p>
+    <figure id="livedie" class="livedie">
+      <div class="ld-head">
+        <button type="button" data-scene="uart" aria-pressed="true" disabled style="--c:#2f8bff">UART <span>6 words</span></button>
+        <button type="button" data-scene="usb" aria-pressed="false" disabled style="--c:#38cda2">USB <span>18 words</span></button>
+        <button type="button" data-scene="pd" aria-pressed="false" disabled style="--c:#f7bf08">USB charger <span>319 words</span></button>
+        <button type="button" data-scene="break" aria-pressed="false" disabled style="--c:#ff7d3b">Stop a wire <span>230 words</span></button>
+        <span class="ld-same">Hardware changed: 0 lines</span>
+        <button type="button" id="ld-pause" hidden>Pause</button>
+      </div>
+      <div class="ld-die"><img src="die.jpg" width="1740" height="320" alt="The finished layout of the chip. Its wires light up where a small program works."><canvas id="ld-die" aria-hidden="true"></canvas>
+        <div id="ld-places" aria-hidden="true"><span data-block="memory" style="--c:#e6edf6"><i></i>Program memory</span><span data-block="crossbar" style="--c:#e6edf6"><i></i>Pin crossbar</span><span data-block="engine"><i></i>Engine 0</span><span data-block="lane0" style="--c:#f23fbd"><i></i>Lane 0</span><span data-block="lane1" style="--c:#b29ff8"><i></i>Lane 1</span></div>
+      </div>
+      <canvas id="ld-wave" role="img" aria-label="The signal on the pins of the chip, in step with the picture above"></canvas>
+    </figure>
+    <p class="note">The finished layout, recorded from a simulation of its netlist and slowed down. Each light is a wire that switched. No chip has been made yet. <a href="inside.html">Look inside</a></p>
     <p>Picture a thermostat. It should sound an alarm at 80 degrees, and it keeps that limit in a small memory chip. One day it asks for the limit, and the memory answers 21. <b>So a line of the program wrote a 21 over the 80. Which one?</b></p>
     <img id="codepicture" class="record" src="preview.png" width="1200" height="630" loading="lazy" hidden alt="On the bus, the fourth byte of a write is 21 and lands on the limit at 0x18. The line of C behind it is i2c_burst_write in save_reading, thermostat.c line 30">
     <noscript><style>#codepicture{display:block!important}#code{display:none}</style></noscript>

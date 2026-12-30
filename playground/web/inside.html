@@ -1,0 +1,58 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Chameleon: look inside the chip at work</title>
+<meta name="description" content="The finished layout of a protocol emulator chip, and every wire that switches in it, clock by clock, for one protocol after the other. Recorded from a simulation of the netlist.">
+<link rel="icon" href="logo.svg" type="image/svg+xml">
+<link rel="stylesheet" href="style.css">
+<link rel="stylesheet" href="livedie.css">
+<link rel="stylesheet" href="inside.css">
+<script type="module" src="inside.js"></script>
+</head>
+<body>
+<header><div class="wrap bar">
+  <a class="brand" href="./">
+    <svg viewBox="0 0 46 38" width="44" height="38" aria-hidden="true">
+      <path fill="currentColor" d="M7 22C7 10 17 2 30 3c8 0 10 5 14 13 1 3-1 5-4 5H29l4 5h-9l-4-6h-5c-6 0-9 3-8 7 2 6 11 5 11 0 0-3-4-4-5-2 3 0 3 4 0 4-5 0-5-8 2-8 11 0 9 16-2 16C4 37 0 31 2 25c1-3 3-5 5-6"/>
+      <circle cx="33" cy="12" r="5" fill="white"/><circle cx="34" cy="12" r="2.6" fill="#151a2c"/>
+      <path d="M12 12l4 4m1-8 4 5m3-8 2 6" stroke="white" stroke-width="2.5" stroke-linecap="round"/>
+    </svg>
+    Chameleon
+  </a>
+  <nav class="links">
+    <a href="./">Back to the start</a>
+    <a href="images/">All figures</a>
+    <a href="https://github.com/vignesh-nagarajan-vn/Chameleon-ASIC">Source</a>
+  </nav>
+</div></header>
+<main class="wrap">
+  <h1 class="in-title">Look inside</h1>
+  <p class="in-lead">Every wire of the chip, and which ones switch in each clock. Choose a protocol: the metal stays the same, only the program changes.</p>
+  <div id="in-list" class="in-list" role="group" aria-label="Protocol"></div>
+  <div class="livedie in-stage" id="in-stage">
+    <div class="in-die"><canvas id="in-die" role="img" aria-label="The layout of the chip. Choose a wire to read its name"></canvas><div id="ld-places" aria-hidden="true"></div>
+      <div class="in-zoom"><button type="button" id="in-in" aria-label="Zoom in">+</button><button type="button" id="in-out" aria-label="Zoom out">−</button><button type="button" id="in-all">Whole chip</button></div>
+      <div id="in-hold" class="in-hold" hidden><p>The chip holds the clock line. The bus waits, with the 21 on it.</p><button type="button" id="in-release">Release the wire</button></div>
+      <p id="in-state" class="in-state" role="status">Loading the layout</p>
+    </div>
+    <div class="in-bar">
+      <button type="button" id="in-run">Pause</button>
+      <button type="button" id="in-back" aria-label="One clock back">− 1 clock</button>
+      <button type="button" id="in-next" aria-label="One clock on">+ 1 clock</button>
+      <label>Speed <input type="range" id="in-speed" min="0" max="100" value="55"></label>
+      <output id="in-pace"></output>
+      <span id="in-clock"></span>
+    </div>
+    <canvas id="in-wave" tabindex="0" role="slider" aria-label="Clock. Arrow keys go one clock on or back" aria-valuemin="0"></canvas>
+  </div>
+  <div class="in-facts">
+    <div><h2 id="in-name"></h2><p id="in-about"></p></div>
+    <div><h2>A wire</h2><dl id="in-wire"><dt></dt><dd>Touch or click a wire to read what it is.</dd></dl></div>
+    <div><h2>Colors</h2><ul id="in-colors" class="in-colors"></ul></div>
+  </div>
+  <p class="note" id="in-note"></p>
+</main>
+</body>
+</html>

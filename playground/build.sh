@@ -12,7 +12,8 @@ install -m 755 "$build/_build/default/replay.exe" playground/.build/replay
 install -m 755 "$build/_build/default/fuzz.exe" playground/.build/fuzz
 PYTHONPATH=tools:playground python3 playground/firmware.py
 cp playground/simulate.mjs playground/host.mjs playground/decode.mjs playground/examples.mjs playground/wire.mjs playground/serial.mjs \
-  playground/{asm,job,edits,signals,try,replay,sheet,invent,translate,devices}.mjs playground/devices.json playground/web/* playground/dist/
+  playground/{asm,job,edits,signals,try,replay,sheet,invent,translate,devices,die,die_decode}.mjs playground/devices.json playground/web/* playground/dist/
+rm -rf playground/dist/die && mkdir playground/dist/die && cp playground/die/*.bin playground/dist/die/
 cp docs/logo.svg playground/dist/logo.svg
 cp scripts/figures/breakpoint.json playground/dist/run.json
 
