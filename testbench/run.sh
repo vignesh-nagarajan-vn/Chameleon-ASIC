@@ -3,7 +3,8 @@
 # breaks one thing at a time to see that the right rule notices.
 #   bash testbench/run.sh [RUNS]      each run is 10 rounds with another seed
 set -euo pipefail
-cd "$(dirname "${BASH_SOURCE[0]}")/.."
+# shellcheck disable=SC1091
+source "$(dirname "${BASH_SOURCE[0]}")/../scripts/env.sh"
 RUNS=${1:-10}
 JOBS=${JOBS:-$(( $(nproc) < 6 ? $(nproc) : 6 ))}
 BUILD=${BUILD:-testbench/build}

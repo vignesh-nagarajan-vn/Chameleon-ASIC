@@ -1,0 +1,27 @@
+name: cold start
+
+# The commands of docs/running.md, as they stand there, in a fresh Ubuntu 26.04 with nothing but sudo and git.
+on:
+  workflow_dispatch:
+  push:
+    branches: [live-die]
+    paths:
+      - 'docs/running.md'
+      - 'scripts/cold_start.py'
+      - '.github/workflows/cold_start.yaml'
+
+permissions:
+  contents: read
+
+jobs:
+  page:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 350
+    container: ubuntu:26.04
+    steps:
+      - run: |
+          apt-get update -q && apt-get install -y -q sudo git ca-certificates python3
+          useradd -m reader && echo 'reader ALL=(ALL) NOPASSWD: ALL' > /etc/sudoers.d/reader
+      - shell: bash
+        run: |
+          sudo -u reader -i bash -c "git clone -q https://github.com/$GITHUB_REPOSITORY && cd Chameleon-ASIC && git checkout -q $GITHUB_SHA && python3 scripts/cold_start.py"

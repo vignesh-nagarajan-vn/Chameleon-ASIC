@@ -30,6 +30,7 @@ sudo apt install bc qemu-system-x86 busybox-static zstd cpio openocd gdb-multiar
 Every check and the layout need OCaml and the formal tools, which one script installs ([setup](PLAN.md#10-environment-setup)):
 
 ```bash
+sudo apt install bzip2 curl
 bash scripts/setup_wsl.sh   # one-time toolchain install, no sudo
 bash testbench/run.sh       # UART, SPI and I2C at once, in SystemVerilog
 bash scripts/check.sh       # every check, RTL included
