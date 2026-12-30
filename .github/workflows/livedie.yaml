@@ -1,0 +1,35 @@
+name: live die data
+
+# The picture of the chip at work needs the routes and the netlist of the frozen layout. They are in the
+# artifacts of its gds run, which are large. This packs both and puts them on the branch live-die-data,
+# where scripts/livedie/ finds them. That branch has one commit and no history of the project.
+on:
+  workflow_dispatch:
+  push:
+    branches: [live-die]
+    paths:
+      - '.github/workflows/livedie.yaml'
+      - 'scripts/livedie/fetch.sh'
+
+permissions:
+  contents: write
+  actions: read
+
+jobs:
+  layout:
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          fetch-depth: 0
+      - env:
+          GH_TOKEN: ${{ github.token }}
+        run: bash scripts/livedie/fetch.sh data
+      - run: |
+          cd data
+          git init -q -b live-die-data
+          git config user.name 'Vignesh Nagarajan'
+          git config user.email nrvignesh08@gmail.com
+          git add .
+          git commit -q -m "The routes and the netlist of the frozen layout, packed"
+          git push -q -f "https://x-access-token:${{ github.token }}@github.com/$GITHUB_REPOSITORY" live-die-data

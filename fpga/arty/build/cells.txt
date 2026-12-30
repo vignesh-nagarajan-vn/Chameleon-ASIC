@@ -1,0 +1,36 @@
+
+6. Printing statistics.
+
+=== chameleon_arty ===
+
+        +----------Local Count, excluding submodules.
+        | 
+    11332 wires
+    31487 wire bits
+       76 public wires
+      661 public wire bits
+       13 ports
+       22 port bits
+    14923 cells
+        1   BSCANE2
+        3   BUFG
+      260   CARRY4
+     4223   FDCE
+      191   FDPE
+      493   FDRE
+        1   FDSE
+        9   IBUF
+      218   INV
+        1   IOBUF
+     1188   LUT2
+     1852   LUT3
+     1890   LUT4
+     2777   LUT5
+     1718   LUT6
+       56   MUXF7
+       14   MUXF8
+       12   OBUF
+        1   PLLE2_ADV
+        5   RAMB36E1
+       10   SRL16E
+

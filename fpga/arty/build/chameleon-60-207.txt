@@ -1,0 +1,4 @@
+Info: Max frequency for clock 'chip._395': 53.16 MHz (FAIL at 75.00 MHz)
+Info: Max frequency for clock       'tck': 163.03 MHz (PASS at 75.00 MHz)
+Warning: Max frequency for clock 'chip._395': 62.12 MHz (FAIL at 75.00 MHz)
+Info: Max frequency for clock       'tck': 172.83 MHz (PASS at 75.00 MHz)
