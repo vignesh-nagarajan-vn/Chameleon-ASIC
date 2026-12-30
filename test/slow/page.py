@@ -18,6 +18,10 @@ import wires
 PAGE, DATA = bench.ROOT / 'docs/slow-wires.md', bench.ROOT / 'docs/evidence/slow-wires.jsonl'
 FIXED, NOISY = DATA.with_name('slow-wires-fixed.jsonl'), DATA.with_name('slow-wires-noise.jsonl')
 REPO = 'https://github.com/vignesh-nagarajan-vn/Chameleon-ASIC'
+# Written after the first run, with a repair. They are only in the table after the fixes.
+LATER = {('test_cross_i2c_break_chip', 'cross_i2c_break_slow_data_line')}
+# All tests of these ran again with the repaired programs
+REPAIRED = [m for m in wires.MODULES if re.fullmatch('test_(cross_|indep_)?(i2c_break|lin|cec|am230x|ps2|sle44xx)_chip', m)]
 PARTS = ['0', '0.25', '0.5', '1', '1.5', '2', '3', '4', '6', '8']
 
 
@@ -61,11 +65,14 @@ def breaks(runs):
     return good, ''
 
 
-def missing(rows):
+def missing(rows, modules=wires.MODULES, later=LATER):
     """What the rules ask for and the rows do not have. A crash or a job that ran out of time shows here."""
     have, bad = {(r['module'], r['test']): r for r in rows}, []
-    for module, todo in wires.MODULES.items():
+    for module in modules:
+        todo = wires.MODULES[module]
         for test in run.tests_of(module):
+            if (module, test) in later:
+                continue
             r = have.pop((module, test), None)
             if r is None:
                 bad.append(f'{module}.{test}: no result')
@@ -143,6 +150,8 @@ def main():
     load = lambda f: [json.loads(x) for x in f.read_text().splitlines()] if f.exists() else []
     rows, fixed = load(DATA), load(FIXED)
     lost = missing(rows) if rows else []
+    if fixed:
+        lost += ['after the fixes: ' + x for x in missing(fixed, REPAIRED, ())]
     if lost and '--check' in sys.argv:
         sys.exit('\n'.join(lost))
     for name, lines in ('limits', limits()), ('list', programs()), ('results', results(rows) + ([f'\n**{len(lost)} results are still missing:**', '', *(f'- `{x}`' for x in lost)] if lost else []) if rows else ['Not run yet.']), ('fixed', results(fixed) if fixed else ['Nothing yet.']), ('noise', noise(load(NOISY)) if NOISY.exists() else ['Not run yet.']):

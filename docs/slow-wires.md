@@ -148,7 +148,7 @@ The delay is the time until the line has reached 70 % of the supply, the highest
 ## 5. Results
 
 <!-- results: begin -->
-**103 of 133 tests pass every run up to the limit.** 30 fail in at least one of them.
+**126 of 162 tests pass every run up to the limit.** 36 fail in at least one of them.
 
 | Test | Rate or speed | Late at the limit | 1/4 | 1/2 | limit | one line alone, at the limit | late for the chip only | for the test only | passes up to | first fails at |
 |---|---|---:|---|---|---|---|---|---|---|---|
@@ -171,6 +171,7 @@ The delay is the time until the line has reached 70 % of the supply, the highest
 | `chip_eeprom_controller` | 395 kHz | 0.426 us, 26 clocks | ok | ok | ok | SCL ok, SDA ok | ok | ok | 8 | not up to 8 |
 | `chip_eeprom_memory` | 323 kHz | 0.426 us, 26 clocks | ok | ok | ok | SCL ok, SDA ok | ok | ok | 2 | 3 |
 | `chip_eeprom_negative` | 323 kHz | 0.426 us, 26 clocks | ok | ok | ok | SCL ok, SDA ok | ok | ok | 2 | 3 |
+| `cross_eeprom24xx_read_without_nack` | 397 kHz | 0.426 us, 26 clocks | ok | ok | ok | SCL ok, SDA ok | ok | ok | 2 | 3 |
 | `chip_hdcp_sink` | 123 kHz | 0.426 us, 26 clocks | ok | ok | ok | SCL ok, SDA ok | ok | ok | 8 | not up to 8 |
 | `chip_hdcp_source_and_negative` | 395 kHz | 0.426 us, 26 clocks | ok | ok | ok | SCL ok, SDA ok | ok | ok | 8 | not up to 8 |
 | `chip_lm75_host_and_negative` | 395 kHz | 0.426 us, 26 clocks | ok | ok | ok | SCL ok, SDA ok | ok | ok | 8 | not up to 8 |
@@ -200,11 +201,21 @@ The delay is the time until the line has reached 70 % of the supply, the highest
 | `chip_i2c_break_random` | 373 kHz | 0.426 us, 26 clocks | ok | ok | ok | SCL to the controller ok, SDA to the controller **fails**, SCL to the devices ok, SDA to the devices ok | ok | ok | 1 | 1.5 |
 | `chip_i2c_break_step_and_remove` | 373 kHz | 0.426 us, 26 clocks | ok | ok | ok | SCL to the controller ok, SDA to the controller ok, SCL to the devices ok, SDA to the devices ok | ok | ok | 2 | 3 |
 | `chip_i2c_break_transparent` | 373 kHz | 0.426 us, 26 clocks | ok | ok | ok | SCL to the controller ok, SDA to the controller ok, SCL to the devices ok, SDA to the devices ok | ok | ok | 2 | 3 |
+| `cross_i2c_break_changed_while_running` | 517 kHz | 0.171 us, 10 clocks | ok | ok | ok | SCL to the controller ok, SDA to the controller ok, SCL to the devices ok, SDA to the devices ok | ok | ok | 1 | 1.5 |
+| `cross_i2c_break_controller_reset` | 496 kHz | 0.171 us, 10 clocks | ok | ok | ok | SCL to the controller ok, SDA to the controller ok, SCL to the devices ok, SDA to the devices ok | ok | ok | 1.5 | 2 |
 | `cross_i2c_break_edit` | 508 kHz | 0.171 us, 10 clocks | ok | ok | ok | SCL to the controller ok, SDA to the controller ok, SCL to the devices ok, SDA to the devices ok | ok | ok | 1 | 1.5 |
 | `cross_i2c_break_every_byte` | 476 kHz | 0.426 us, 26 clocks | ok | ok | **fails** | SCL to the controller **fails**, SDA to the controller ok, SCL to the devices ok, SDA to the devices ok | **fails** | ok | 0.5 | 1 |
+| `cross_i2c_break_linear` | 462 kHz | 0.426 us, 26 clocks | ok | ok | **fails** | SCL to the controller **fails**, SDA to the controller ok, SCL to the devices ok, SDA to the devices ok | **fails** | ok | 0.5 | 1 |
+| `cross_i2c_break_linear_goes_on` | 480 kHz | 0.426 us, 26 clocks | ok | ok | **fails** | SCL to the controller **fails**, SDA to the controller **fails**, SCL to the devices ok, SDA to the devices ok | **fails** | **fails** | 0.5 | 1 |
+| `cross_i2c_break_linear_next_device` | 488 kHz | 0.171 us, 10 clocks | ok | ok | ok | SCL to the controller ok, SDA to the controller ok, SCL to the devices ok, SDA to the devices ok | ok | ok | 2 | 3 |
+| `cross_i2c_break_linear_wrap` | 508 kHz | 0.171 us, 10 clocks | ok | ok | **fails** | SCL to the controller ok, SDA to the controller ok, SCL to the devices ok, SDA to the devices ok | ok | **fails** | 0.5 | 1 |
+| `cross_i2c_break_long_stop` | 496 kHz | 0.171 us, 10 clocks | ok | ok | ok | SCL to the controller ok, SDA to the controller ok, SCL to the devices ok, SDA to the devices ok | ok | ok | 2 | 3 |
 | `cross_i2c_break_odd_stops` | 504 kHz | 0.171 us, 10 clocks | ok | ok | ok | SCL to the controller ok, SDA to the controller ok, SCL to the devices ok, SDA to the devices ok | ok | ok | 2 | 3 |
+| `cross_i2c_break_other_pointer` | 472 kHz | 0.426 us, 26 clocks | ok | ok | **fails** | SCL to the controller **fails**, SDA to the controller **fails**, SCL to the devices ok, SDA to the devices ok | **fails** | ok | 0.5 | 1 |
 | `cross_i2c_break_refused_byte` | 465 kHz | 0.426 us, 26 clocks | ok | ok | **fails** | SCL to the controller **fails**, SDA to the controller **fails**, SCL to the devices ok, SDA to the devices ok | **fails** | ok | 0.5 | 1 |
 | `cross_i2c_break_slow_device_bus` | 480 kHz | 0.426 us, 26 clocks | ok | ok | **fails** | SCL to the controller **fails**, SDA to the controller **fails**, SCL to the devices ok, SDA to the devices ok | **fails** | **fails** | 0.5 | 1 |
+| `cross_i2c_break_slow_host` | 469 kHz | 0.426 us, 26 clocks | ok | ok | **fails** | SCL to the controller **fails**, SDA to the controller **fails**, SCL to the devices ok, SDA to the devices ok | **fails** | ok | 0.5 | 1 |
+| `cross_i2c_break_slow_partners` | 129 kHz | 0.426 us, 26 clocks | ok | ok | **fails** | SCL to the controller **fails**, SDA to the controller **fails**, SCL to the devices ok, SDA to the devices ok | **fails** | ok | 0.5 | 1 |
 | `cross_i2c_break_standard_mode` | 115 kHz | 1.42 us, 85 clocks | ok | ok | ok | SCL to the controller ok, SDA to the controller **fails**, SCL to the devices ok, SDA to the devices ok | ok | ok | 2 | 3 |
 | `cross_i2c_break_transparent` | 469 kHz | 0.426 us, 26 clocks | ok | ok | **fails** | SCL to the controller **fails**, SDA to the controller **fails**, SCL to the devices ok, SDA to the devices ok | **fails** | ok | 0.5 | 1 |
 | `chip_onewire_negative` | 1 times life | 0.482 us, 29 clocks | ok | **fails** | **fails** |  | **fails** | **fails** | 0.25 | 0.5 |
@@ -284,42 +295,27 @@ The delay is the time until the line has reached 70 % of the supply, the highest
 | `chip_can_node_fastest` | 1 times life | 0.0602 us, 4 clocks | ok | ok | ok |  | ok | ok | 6 | 8 |
 | `chip_can_node_negative` | 1 times life | 0.0602 us, 4 clocks | ok | ok | ok |  | ok | ok | 6 | 8 |
 | `chip_can_node_talks` | 1 times life | 0.0602 us, 4 clocks | ok | ok | ok |  | ok | ok | 8 | not up to 8 |
+| `chip_indep_can_after_flags` | 1 times life | 0.0602 us, 4 clocks | ok | ok | ok |  | ok | ok | 8 | not up to 8 |
+| `chip_indep_can_arbitration` | 1 times life | 0.0602 us, 4 clocks | ok | ok | ok |  | ok | ok | 2 | 3 |
+| `chip_indep_can_listen` | 1 times life | 0.0602 us, 4 clocks | ok | ok | ok |  | ok | ok | 2 | 3 |
+| `chip_indep_can_no_ack` | 1 times life | 0.0602 us, 4 clocks | ok | ok | ok |  | ok | ok | 3 | 4 |
+| `chip_indep_can_no_ack_gap` | 1 times life | 0.0602 us, 4 clocks | ok | ok | ok |  | ok | ok | 3 | 4 |
+| `chip_indep_can_race` | 1 times life | 0.0602 us, 4 clocks | ok | ok | ok |  | ok | ok | 2 | 3 |
+| `chip_indep_can_rates` | 1 times life | 0.0602 us, 4 clocks | ok | ok | ok |  | ok | ok | 3 | 4 |
+| `chip_indep_can_rx_clock` | 1 times life | 0.0602 us, 4 clocks | ok | ok | ok |  | ok | ok | 2 | 3 |
+| `chip_indep_can_rx_flips` | 1 times life | 0.0602 us, 4 clocks | ok | ok | ok |  | ok | ok | 2 | 3 |
+| `chip_indep_can_rx_glitch` | 1 times life | 0.0602 us, 4 clocks | ok | ok | ok |  | ok | ok | 8 | not up to 8 |
+| `chip_indep_can_rx_join` | 1 times life | 0.0602 us, 4 clocks | ok | ok | ok |  | ok | ok | 2 | 3 |
+| `chip_indep_can_rx_noise` | 1 times life | 0.0602 us, 4 clocks | ok | ok | ok |  | ok | ok | 2 | 3 |
 | `chip_indep_can_rx_random` | 1 times life | 0.0602 us, 4 clocks | ok | ok | ok |  | ok | ok | 2 | 3 |
+| `chip_indep_can_rx_slow_host` | 1 times life | 0.0602 us, 4 clocks | ok | ok | ok |  | ok | ok | 2 | 3 |
+| `chip_indep_can_rx_tail` | 1 times life | 0.0602 us, 4 clocks | ok | ok | ok |  | ok | ok | 2 | 3 |
+| `chip_indep_can_soak` | 1 times life | 0.0602 us, 4 clocks | ok | ok | ok |  | ok | ok | 3 | 4 |
+| `chip_indep_can_transceiver` | 1 times life | 0.0602 us, 4 clocks | ok | ok | ok |  | ok | ok | 2 | 3 |
+| `chip_indep_can_tx_errors` | 1 times life | 0.0602 us, 4 clocks | ok | ok | ok |  | ok | ok | 3 | 4 |
+| `chip_indep_can_tx_random` | 1 times life | 0.0602 us, 4 clocks | ok | ok | ok |  | ok | ok | 3 | 4 |
 
-From run [52817958897](https://github.com/vignesh-nagarajan-vn/Chameleon-ASIC/actions/runs/52817958897) (128 tests), run [52830119236](https://github.com/vignesh-nagarajan-vn/Chameleon-ASIC/actions/runs/52830119236) (1 tests), run [52835904505](https://github.com/vignesh-nagarajan-vn/Chameleon-ASIC/actions/runs/52835904505) (4 tests).
-
-**30 results are still missing:**
-
-- `test_cross_eeprom24xx_chip.cross_eeprom24xx_read_without_nack: no result`
-- `test_cross_i2c_break_chip.cross_i2c_break_slow_data_line: no result`
-- `test_cross_i2c_break_chip.cross_i2c_break_changed_while_running: no result`
-- `test_cross_i2c_break_chip.cross_i2c_break_long_stop: no result`
-- `test_cross_i2c_break_chip.cross_i2c_break_linear: no result`
-- `test_cross_i2c_break_chip.cross_i2c_break_linear_wrap: no result`
-- `test_cross_i2c_break_chip.cross_i2c_break_linear_goes_on: no result`
-- `test_cross_i2c_break_chip.cross_i2c_break_other_pointer: no result`
-- `test_cross_i2c_break_chip.cross_i2c_break_linear_next_device: no result`
-- `test_cross_i2c_break_chip.cross_i2c_break_slow_host: no result`
-- `test_cross_i2c_break_chip.cross_i2c_break_slow_partners: no result`
-- `test_cross_i2c_break_chip.cross_i2c_break_controller_reset: no result`
-- `test_indep_can_chip.chip_indep_can_rx_flips: no result`
-- `test_indep_can_chip.chip_indep_can_rx_tail: no result`
-- `test_indep_can_chip.chip_indep_can_rx_noise: no result`
-- `test_indep_can_chip.chip_indep_can_rx_clock: no result`
-- `test_indep_can_chip.chip_indep_can_rx_glitch: no result`
-- `test_indep_can_chip.chip_indep_can_tx_random: no result`
-- `test_indep_can_chip.chip_indep_can_arbitration: no result`
-- `test_indep_can_chip.chip_indep_can_race: no result`
-- `test_indep_can_chip.chip_indep_can_tx_errors: no result`
-- `test_indep_can_chip.chip_indep_can_no_ack: no result`
-- `test_indep_can_chip.chip_indep_can_no_ack_gap: no result`
-- `test_indep_can_chip.chip_indep_can_after_flags: no result`
-- `test_indep_can_chip.chip_indep_can_listen: no result`
-- `test_indep_can_chip.chip_indep_can_rx_join: no result`
-- `test_indep_can_chip.chip_indep_can_rx_slow_host: no result`
-- `test_indep_can_chip.chip_indep_can_transceiver: no result`
-- `test_indep_can_chip.chip_indep_can_rates: no result`
-- `test_indep_can_chip.chip_indep_can_soak: no result`
+From run [52817958897](https://github.com/vignesh-nagarajan-vn/Chameleon-ASIC/actions/runs/52817958897) (128 tests), run [52830119236](https://github.com/vignesh-nagarajan-vn/Chameleon-ASIC/actions/runs/52830119236) (1 tests), run [52831766901](https://github.com/vignesh-nagarajan-vn/Chameleon-ASIC/actions/runs/52831766901) (29 tests), run [52835904505](https://github.com/vignesh-nagarajan-vn/Chameleon-ASIC/actions/runs/52835904505) (4 tests).
 <!-- results: end -->
 
 **It took more than one run.** In the first, three tests had file names of more than 128 characters. The testbench cut them off, found no file with the delays, and their modules stopped. No finished test lost its delay that way, and a missing file stops the run now. The first run was also cancelled while `i2c_break` was still going, because that module was too slow for one job. Later runs take what was missing, and the tests that have no result yet are named under the table. No result was replaced.

@@ -66,10 +66,12 @@ const number = text => +text.match(/clock ([\d,]+)/)[1].replaceAll(',', '');
   await page.locator('#in-run').click(); await page.locator('#in-back').click(); await page.locator('#in-back').click();
   const one = number(await text('clock')); await page.locator('#in-next').click(); const two = number(await text('clock'));
   await page.locator('#in-back').click(); say('one clock on, one clock back', two === one + 1 && number(await text('clock')) === one, `${one}, ${two}`);
+  await page.locator('#in-wave').scrollIntoViewIfNeeded();         // the mouse clicks in the window, not on the page
   const w = await page.locator('#in-wave').boundingBox();
   await page.mouse.click(w.x + w.width * .5, w.y + 30); const middle = number(await text('clock'));
   say('a click on the waveform goes to that clock', middle > 2500 && middle < 3300, `${middle}`);
   for (let i = 0; i < 4; i++) await page.locator('#in-in').click();
+  await page.locator('#in-die').scrollIntoViewIfNeeded();
   const d = await page.locator('#in-die').boundingBox();
   for (let k = 0; k < 6 && !/Length/.test(await text('wire')); k++) { await page.mouse.click(d.x + 500 + 37 * k, d.y + 250); await page.waitForTimeout(700); }
   const wire = (await text('wire')).replace(/\s+/g, ' ');
