@@ -1,0 +1,59 @@
+name: which lines are shared
+
+# Runs every chip test once and writes down which driver and which input of the chip are one line
+# (test/slow/watch.py). The result is on the branch slow-wires-data. It is the list that docs/slow-wires.md starts from.
+on:
+  workflow_dispatch:
+  push:
+    branches: [live-die]
+    paths:
+      - 'test/slow/watch.py'
+      - '.github/workflows/slow_watch.yaml'
+
+permissions:
+  contents: write
+
+jobs:
+  watch:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 300
+    strategy:
+      fail-fast: false
+      matrix:
+        part: [0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15]
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-python@v7
+        with:
+          python-version: '3.11'
+      - uses: ./.github/actions/slow
+      - run: |
+          names=$(python3 test/slow/watch.py --modules ${{ matrix.part }} 16)
+          python3 - $names <<'EOF'
+          import subprocess, sys
+          from concurrent.futures import ThreadPoolExecutor
+          run = lambda m: subprocess.run([sys.executable, 'test/slow/watch.py', f'part/{m}.json', m]).returncode
+          import os; os.makedirs('part', exist_ok=True)
+          bad = [run(sys.argv[1])]                       # the first one builds the simulation
+          with ThreadPoolExecutor(4) as pool:
+              bad += pool.map(run, sys.argv[2:])
+          sys.exit(any(bad))
+          EOF
+      - uses: actions/upload-artifact@v7
+        if: always()
+        with:
+          name: part-${{ matrix.part }}
+          path: part/
+  collect:
+    needs: watch
+    if: always()
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/download-artifact@v7
+        with:
+          path: parts
+          merge-multiple: true
+      - run: bash test/slow/push.sh watch.jsonl
+        env:
+          GH_TOKEN: ${{ github.token }}

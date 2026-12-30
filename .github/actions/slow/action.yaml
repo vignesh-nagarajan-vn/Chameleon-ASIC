@@ -1,0 +1,12 @@
+name: tools of the slow wires
+description: Icarus and the Python packages that test/slow needs
+runs:
+  using: composite
+  steps:
+    - shell: bash
+      env:
+        GH_TOKEN: ${{ github.token }}
+      run: |
+        gh release download v13.0 -R TinyTapeout/iverilog -p iverilog_13.0-1_amd64.deb -D "$RUNNER_TEMP"
+        sudo apt-get update -q && sudo apt-get install -y -q "$RUNNER_TEMP/iverilog_13.0-1_amd64.deb"
+        pip install -q -r test/requirements.txt
