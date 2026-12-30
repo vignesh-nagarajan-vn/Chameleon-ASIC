@@ -974,7 +974,7 @@ What Claude Code cannot do: test real silicon or physical boards, make the judgm
 
 ## 16. Status
 
-**Version 1.0 is at Zenodo, 2026-12-30 UTC (D-81).** The owner published [the record](https://zenodo.org/records/25703353). A session read it afterwards: both DOIs open it, the SHA-256 of the layout is the one that GitHub had recorded, and the other files are the ones that were prepared. The badges and [CITATION.cff](../CITATION.cff) have the DOI of all versions now. Open: the record names CC BY 4.0 next to Apache 2.0, and has no related works yet. The owner can change both without a new version.
+**Version 1.0 is at Zenodo, 2026-12-30 UTC (D-81).** The owner published [the record](https://zenodo.org/records/25703353). A session read it afterwards: both DOIs open it, the SHA-256 of the layout is the one that GitHub had recorded, and the other files are the ones that were prepared. The badges and [CITATION.cff](../CITATION.cff) have the DOI of all versions now. The owner then corrected the license to Apache 2.0 alone, added six related works and formatted the description, and the session read the record again. Nothing is open there until the submitted version.
 
 **The missing numbers and Zenodo, 2026-12-29 (D-80, D-81).** No change to `hw/` or `src/`, and no new measurement. The [write-up](writeup.md) has 2,898 words and names the 11,759 runs on five boards in its opening. A table in section 4 splits them: 9,925 replays inside the FPGA and 1,834 live tests. The [full version](writeup-full.md) has every number of the short one. [CITATION.cff](../CITATION.cff) is new. The tag `zenodo-v1` marks what goes to Zenodo as version 1.0, and the owner publishes it by hand.
 
