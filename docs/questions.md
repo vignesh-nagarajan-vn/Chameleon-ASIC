@@ -6,7 +6,7 @@ Short answers, each with the page behind it. Several of these came from readers 
 
 **How can an engine with 15 million instructions per second receive 10 Mbit/s?** It does not look at the bits. A lane samples the pin at 60 MHz, three times for each half of a Manchester bit, and moves its sample point with every edge. It decodes, finds the start of the frame and computes the CRC. The engine takes the finished words, 32 bits at a time ([architecture](architecture.md)). The price is little room for edges that move: 8.3 ns, where the standard asks for 13.5 ([proof](../formal/timing/README.md)).
 
-**What if both lanes are taken?** Then a third protocol has to do its bit work with instructions, or wait. Most protocols never ask for a lane: 22 of 156 programs use one ([which ones](lane-matrix.md)). CAN as a full node, USB and Ethernet in both directions each take both, so only one of these fits at a time.
+**What if both lanes are taken?** Then a third protocol has to do its bit work with instructions, or wait. Most protocols never ask for a lane: 22 of 158 programs use one ([which ones](lane-matrix.md)). CAN as a full node, USB and Ethernet in both directions each take both, so only one of these fits at a time.
 
 **What if the memory is full?** The four engines share 1,024 words. Half of all programs have 33 words or fewer, and the largest, a USB keyboard, has 397. The host can load a new program while up to three engines run. If all four run, a write is dropped and a status bit says so ([host interface](host-interface.md)).
 

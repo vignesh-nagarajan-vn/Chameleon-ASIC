@@ -62,3 +62,4 @@ fpga/build/
 fpga/acorn/build/
 test/slow/build/
 test/irmp/
+fpga/arty/build/

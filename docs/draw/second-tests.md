@@ -1,6 +1,6 @@
 # Second Tests of the Signal Formats
 
-The 75 protocols of the public draw had one test each, written by the session that wrote the program. A slip in reading a document can then be in both. This page is about group (a), the signal formats: 18 of 19 got a second test on 2026-12-26. `ir_irmp` is left out. It is unfinished and has no program. The command sets of group (b) still have one test.
+The 75 protocols of the public draw had one test each, written by the session that wrote the program. A slip in reading a document can then be in both. This page is about group (a), the signal formats: 18 of 19 got a second test on 2026-12-26. `ir_irmp` is left out: it had no program on that day. The command sets of group (b) still have one test.
 
 How it was done, after the [brief](../prereg/cross-test-brief.md) for the first 37:
 

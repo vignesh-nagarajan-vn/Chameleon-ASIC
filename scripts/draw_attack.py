@@ -24,7 +24,8 @@ def fetch():
     out = blind_score.load(SAVED) or {'runs': {}}
     path = f'repos/{evidence.REPO}/actions/workflows/draw_attack.yaml/runs?per_page=100'
     for run in json.loads(evidence.gh(path))['workflow_runs']:
-        if run['status'] != 'completed' or str(run['id']) in out['runs']:
+        # A cancelled run has only some of its results. docs/draw/README.md section 8 names the one there is.
+        if run['status'] != 'completed' or run['conclusion'] == 'cancelled' or str(run['id']) in out['runs']:
             continue
         got = {}
         listing = json.loads(evidence.gh(

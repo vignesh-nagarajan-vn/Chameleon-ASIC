@@ -2228,6 +2228,46 @@
    "run": 51866562534,
    "sha": "3a96491",
    "url": "https://github.com/vignesh-nagarajan-vn/Chameleon-ASIC/actions/runs/51866562534"
+  },
+  "52812409742": {
+   "date": "2026-12-30",
+   "results": {
+    "test_ir_irmp_chip": {
+     "2.0": {
+      "chip_ir_irmp_rx": "pass",
+      "chip_ir_irmp_rx_negative": "pass",
+      "chip_ir_irmp_tx": "pass",
+      "chip_ir_irmp_tx_negative": "pass"
+     },
+     "3.0": {
+      "chip_ir_irmp_rx": "pass",
+      "chip_ir_irmp_rx_negative": "pass",
+      "chip_ir_irmp_tx": "pass",
+      "chip_ir_irmp_tx_negative": "pass"
+     },
+     "4.0": {
+      "chip_ir_irmp_rx": "pass",
+      "chip_ir_irmp_rx_negative": "pass",
+      "chip_ir_irmp_tx": "pass",
+      "chip_ir_irmp_tx_negative": "pass"
+     },
+     "5.0.01": {
+      "chip_ir_irmp_rx": "pass",
+      "chip_ir_irmp_rx_negative": "pass",
+      "chip_ir_irmp_tx": "pass",
+      "chip_ir_irmp_tx_negative": "pass"
+     },
+     "6.-0.01": {
+      "chip_ir_irmp_rx": "pass",
+      "chip_ir_irmp_rx_negative": "pass",
+      "chip_ir_irmp_tx": "pass",
+      "chip_ir_irmp_tx_negative": "pass"
+     }
+    }
+   },
+   "run": 52812409742,
+   "sha": "6f7acab",
+   "url": "https://github.com/vignesh-nagarajan-vn/Chameleon-ASIC/actions/runs/52812409742"
   }
  }
 }

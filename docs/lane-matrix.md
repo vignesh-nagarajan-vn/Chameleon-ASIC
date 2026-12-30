@@ -6,7 +6,7 @@ Each row is one program in [programs/](../programs/). The instructions come from
 assembled words. The register values come from the host writes of its chip tests.
 An empty row is a program that uses no lane: the engine does all the work.
 
-22 of 156 programs use a lane.
+22 of 158 programs use a lane.
 
 ![Lane features used by each program that has a lane](images/lane-matrix.svg)
 
@@ -65,6 +65,8 @@ An empty row is a program that uses no lane: the engine does all the work.
 | [ieee488](../programs/ieee488/) | `gpib_dio` |  |  |  |  |  |  |  |  |  |  |  |  |
 | [ieee488](../programs/ieee488/) | `gpib_source` |  |  |  |  |  |  |  |  |  |  |  |  |
 | [ieee488](../programs/ieee488/) | `gpib_take` |  |  |  |  |  |  |  |  |  |  |  |  |
+| [ir_irmp](../programs/ir_irmp/) | `samsung_rx` |  |  |  |  |  |  |  |  |  |  |  |  |
+| [ir_irmp](../programs/ir_irmp/) | `samsung_tx` |  |  |  |  |  |  |  |  |  |  |  |  |
 | [ir_nec](../programs/ir_nec/) | `nec_rx` |  |  |  |  |  |  |  |  |  |  |  |  |
 | [ir_nec](../programs/ir_nec/) | `nec_tx` |  |  |  |  |  |  |  |  |  |  |  |  |
 | [ir_rc5](../programs/ir_rc5/) | `rc5_rx` |  |  |  |  |  |  |  |  |  |  |  |  |

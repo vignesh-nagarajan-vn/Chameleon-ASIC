@@ -1,0 +1,26 @@
+{"time": "2026-12-30T17:21:12Z", "seed": "two", "mhz": 60.0, "id": "2000 5c90"}
+{"link": [true, "10Mb/s"], "rx_clk_mhz": 2.4991, "tx_clk_mhz": 2.4966}
+{"test": "sizes", "address": "192.168.0.2", "sent": 20, "received": 20}
+{"test": "small", "address": "192.168.0.2", "sent": 100, "received": 100}
+{"test": "largest", "address": "192.168.0.2", "sent": 50, "received": 50}
+{"counters": {"answers": 171, "bad_fcs": 0, "dropped": 0, "frames in": 171, "frames out": 171, "RX_ER": 0}}
+{"test": "nobody lives there", "size": 56, "sent": 5, "received": 0, "ping": "5 packets transmitted, 0 received, 100% packet loss, time 4004ms"}
+{"test": "nobody lives there", "address": "192.168.0.3", "sent": 5, "received": 0}
+{"test": "planted fault", "size": 56, "sent": 5, "received": 0, "ping": "5 packets transmitted, 0 received, 100% packet loss, time 4005ms"}
+{"test": "planted fault", "address": "192.168.0.2", "sent": 5, "received": 0}
+{"test": "planted fault", "frames_from_the_chip": 6}
+{"test": "after the fault", "address": "192.168.0.2", "sent": 5, "received": 5}
+{"sent": 170, "received": 170, "controls": true, "result": "pass"}
+{"time": "2026-12-30T18:06:54Z", "seed": "three", "mhz": 60.0, "id": "2000 5c90"}
+{"link": [true, "10Mb/s"], "rx_clk_mhz": 2.5038, "tx_clk_mhz": 2.5043}
+{"test": "sizes", "address": "192.168.0.2", "sent": 20, "received": 20}
+{"test": "small", "address": "192.168.0.2", "sent": 100, "received": 100}
+{"test": "largest", "address": "192.168.0.2", "sent": 50, "received": 50}
+{"counters": {"answers": 171, "bad_fcs": 0, "dropped": 0, "frames in": 171, "frames out": 171, "RX_ER": 0}}
+{"test": "nobody lives there", "size": 56, "sent": 5, "received": 0, "ping": "5 packets transmitted, 0 received, 100% packet loss, time 4004ms"}
+{"test": "nobody lives there", "address": "192.168.0.3", "sent": 5, "received": 0}
+{"test": "planted fault", "size": 56, "sent": 5, "received": 0, "ping": "5 packets transmitted, 0 received, 100% packet loss, time 4005ms"}
+{"test": "planted fault", "address": "192.168.0.2", "sent": 5, "received": 0}
+{"test": "planted fault", "frames_from_the_chip": 6}
+{"test": "after the fault", "address": "192.168.0.2", "sent": 5, "received": 5}
+{"sent": 170, "received": 170, "controls": true, "result": "pass"}
