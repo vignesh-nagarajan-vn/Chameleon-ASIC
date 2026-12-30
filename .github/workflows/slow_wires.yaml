@@ -17,12 +17,16 @@ jobs:
     runs-on: ubuntu-24.04
     outputs:
       modules: ${{ steps.pick.outputs.modules }}
+      noise: ${{ steps.pick.outputs.noise }}
     steps:
       - uses: actions/checkout@v7
       - id: pick
         run: |
           want=$(grep -v '^#' test/slow/request.txt | xargs)
-          if [ "$want" = all ]; then
+          if [ "$want" = noise ]; then
+            echo "modules=$(python3 test/slow/run.py --modules --noise)" >> "$GITHUB_OUTPUT"
+            echo "noise=--noise" >> "$GITHUB_OUTPUT"
+          elif [ "$want" = all ]; then
             echo "modules=$(python3 test/slow/run.py --modules)" >> "$GITHUB_OUTPUT"
           else
             echo "modules=$(python3 -c 'import json, sys; print(json.dumps(sys.argv[1:]))' $want)" >> "$GITHUB_OUTPUT"
@@ -39,7 +43,7 @@ jobs:
       - uses: ./.github/actions/slow
       - run: python3 test/slow/run.py --faults
   wires:
-    needs: pick
+    needs: [pick, model]
     runs-on: ubuntu-24.04
     timeout-minutes: 340
     strategy:
@@ -52,14 +56,14 @@ jobs:
         with:
           python-version: '3.11'
       - uses: ./.github/actions/slow
-      - run: mkdir part && python3 test/slow/run.py part/${{ matrix.module }}.json ${{ matrix.module }}
+      - run: mkdir part && python3 test/slow/run.py ${{ needs.pick.outputs.noise }} part/${{ matrix.module }}.json ${{ matrix.module }}
       - uses: actions/upload-artifact@v7
         if: always()
         with:
           name: part-${{ matrix.module }}
           path: part/
   collect:
-    needs: wires
+    needs: [pick, wires]
     if: always()
     runs-on: ubuntu-24.04
     steps:
@@ -69,6 +73,6 @@ jobs:
           path: parts
           pattern: part-*
           merge-multiple: true
-      - run: bash test/slow/push.sh results.jsonl
+      - run: bash test/slow/push.sh ${{ needs.pick.outputs.noise && 'noise' || 'results' }}-${{ github.run_id }}.jsonl
         env:
           GH_TOKEN: ${{ github.token }}

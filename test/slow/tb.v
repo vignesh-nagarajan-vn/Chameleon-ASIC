@@ -18,6 +18,11 @@
    line low while the pin is `pull`), and 8 to 15 for uio. The file +slow=FILE has 48 hex words: in[16], out[16], and
    for each driver the mask of the inputs on its line, with bit 16 for `pull`.
 
+   +noise=N adds noise with a sigma of N thousandths of the supply, new in each clock, while a late line rises for the
+   chip. The rise is that of a resistor and a capacitor, and it is at the threshold of 70 % after in[i] clocks. After a
+   release by the chip itself the line starts at the threshold, so the first half of that noise is missing.
+   Without +noise nothing changes. +seed=N chooses the noise.
+
    +falls=FILE writes the clock of each falling edge of each input, to measure the rate of a bus.
    +watch=FILE writes which driver and input look like one line in this test: see the end. */
 module tb ();
@@ -32,10 +37,12 @@ module tb ();
 
   reg [31:0] file [0:47];
   reg [1023:0] name;
-  integer n;
+  integer n, noise = 0, seed = 1;
   initial begin
     for (n = 0; n < 48; n = n + 1) file[n] = 0;
     if ($value$plusargs("slow=%s", name)) $readmemh(name, file);
+    if (!$value$plusargs("noise=%d", noise)) noise = 0;
+    if (!$value$plusargs("seed=%d", seed)) seed = 1;
   end
 
   wire [15:0] line = {uio_in, ui_in};
@@ -49,11 +56,18 @@ module tb ();
     for (i = 0; i < 16; i = i + 1) begin : input_side
       reg [31:0] since = 32'hffff_ffff;
       wire free = paid[0][i] | paid[1][i] | paid[2][i];
-      assign seen[i] = line[i] === 1'b1 ? (file[i] == 0 || since >= file[i] || (since == 0 && free)) : line[i];
+      reg above = 0;                      // with noise: is the line over the threshold in this clock?
+      real level;
+      assign seen[i] = noise != 0 && file[i] != 0 ? (line[i] === 1'b1 ? above : line[i]) : line[i] === 1'b1 ? (file[i] == 0 || since >= file[i] || (since == 0 && free)) : line[i];
       always @(posedge clk)
         if (line[i] !== 1'b1) since <= 0;
-        else if (since == 0 && free) since <= 32'hffff_ffff;
+        else if (since == 0 && free) since <= noise != 0 ? file[i] : 32'hffff_ffff;
         else if (since != 32'hffff_ffff) since <= since + 1;
+      always @(posedge clk) if (noise != 0 && file[i] != 0) begin
+        level = line[i] !== 1'b1 ? 0.0 : since == 0 && free ? 0.7 :
+                since > 20 * file[i] ? 1.0 : 1.0 - $pow(0.3, (since + 1.0) / file[i]);
+        above <= level * 1.0e6 + $dist_normal(seed, 0, noise * 1000) > 0.7e6;
+      end
     end
     for (d = 0; d < 16; d = d + 1) begin : driver
       wire pull = d < 8 ? uo_core[d & 7] === file[32 + d][16] : oe_core[d & 7] === 1'b1 && uio_core[d & 7] === 1'b0;

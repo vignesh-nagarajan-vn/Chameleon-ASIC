@@ -80,4 +80,6 @@ MODULES = {
     # The chip drives this one high itself, but the memory only pulls it low.
     'test_sda2506_chip': one(BUS, 10), 'test_cross_sda2506_chip': one(BUS, 10),
     'test_can_node_chip': one(SHORT, 1, ([0, 8, 9], [8, 9])),
+    # Added after the first full run had started: a reader showed that the rule takes it.
+    'test_indep_can_chip': one(SHORT, 1, ([8, 9, 10], [9, 10])),
 }

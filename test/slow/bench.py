@@ -28,7 +28,7 @@ def words(lines):
     return ''.join(f'{w:x}\n' for w in file)
 
 
-def run(module, tag, lines=None, watch=None, tests=None, limit=3000, falls=None):
+def run(module, tag, lines=None, watch=None, tests=None, limit=3000, falls=None, noise=0, seed=1, filter_clocks=0):
     """{test: '' if it passed, else why not}. Stops if no test ran. `falls`: a file for the falling edges."""
     WORK.mkdir(parents=True, exist_ok=True)
     result, args = WORK / f'{tag}.xml', []
@@ -39,6 +39,8 @@ def run(module, tag, lines=None, watch=None, tests=None, limit=3000, falls=None)
     if watch:
         Path(watch).unlink(missing_ok=True)
         args.append(f'+watch={watch}')
+    if noise:
+        args += [f'+noise={noise}', f'+seed={seed}']
     if falls:
         args.append(f'+falls={falls}')
     more = ['COCOTB_TEST_FILTER=(' + '|'.join(tests) + ')$'] if tests else []
@@ -46,8 +48,8 @@ def run(module, tag, lines=None, watch=None, tests=None, limit=3000, falls=None)
         try:
             subprocess.run(['make', '-s', 'FST=-none', f'SIM_BUILD={WORK}/rtl', f'COCOTB_RESULTS_FILE={result}',
                             'VERILOG_SOURCES=' + ' '.join(map(str, SOURCES)), 'PLUSARGS=' + ' '.join(args),
-                            f'COCOTB_TEST_MODULES={module}', *more], cwd=ROOT / 'test', stdout=log,
-                           stderr=subprocess.STDOUT, timeout=limit, env={**os.environ, 'PYTHONPATH': f'{ROOT}/tools:{ROOT}/test'})
+                            f'COCOTB_TEST_MODULES={module}' if not filter_clocks else 'COCOTB_TEST_MODULES=slow_filter', *more], cwd=ROOT / 'test', stdout=log,
+                           stderr=subprocess.STDOUT, timeout=limit, env={**os.environ, 'PYTHONPATH': f'{ROOT}/tools:{ROOT}/test:{HERE}', 'SLOW_MODULE': module, 'SLOW_FILTER': str(filter_clocks)})
         except subprocess.TimeoutExpired:
             return {'': f'no end after {limit} s'}
     if not result.exists():

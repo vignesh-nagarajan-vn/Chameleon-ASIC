@@ -4,7 +4,7 @@ What happens to each program when a line with a pull-up rises slowly?
 
 **Why this page exists.** The FPGA boards found a fault that 832 chip tests had missed ([FV-84](firmware-verification.md#a-real-wire)). SDA of a real bus rises slowly through its pull-up. In almost every simulation it rose at once. That is a whole class of faults, and a real chip meets it on its first day.
 
-Sections 1 to 4 were pushed before the first full run. Section 5 came after it, written by [page.py](../test/slow/page.py).
+Sections 1 to 4 were pushed before the first full run ([`37f33ea`](https://github.com/vignesh-nagarajan-vn/Chameleon-ASIC/commit/37f33ead)), with the list and the limits as they are. Later changes to them only add: `indep_can` is on the list since a reader showed that the rule takes it, and four sentences explain more. Section 5 came after the run, written by [page.py](../test/slow/page.py).
 
 ## 1. The Model
 
@@ -17,6 +17,7 @@ Sections 1 to 4 were pushed before the first full run. Section 5 came after it, 
 **What it leaves out:**
 
 - It is a delay, not a voltage. There is no noise and no threshold that differs between two inputs. [Bad wires](bad-wires.md) has those, for the I2C breakpoints only.
+- When a device of the test lets a line go, the test itself sees it high at once. Only the chip sees it late.
 - If the other device lets go within the delay after the chip did, the line rises too early for the chip, by less than one delay.
 - A test that runs faster than life gets a delay that is shorter by the same factor.
 - The clock is 60 MHz, so a delay is rounded to 17 ns.
@@ -25,7 +26,7 @@ Sections 1 to 4 were pushed before the first full run. Section 5 came after it, 
 
 ## 2. The Limits
 
-The delay is the time until the line has reached 70 % of the supply, the highest threshold that I2C allows. That is the worst case. An input that switches at 50 % sees the edge after half of it.
+The delay is the time until the line has reached 70 % of the supply, the highest threshold that I2C allows. That is the worst case. An input that switches at 50 % sees the edge after 58 % of it.
 
 <!-- limits: begin -->
 | Line | Late by | From |
@@ -45,7 +46,7 @@ The delay is the time until the line has reached 70 % of the supply, the highest
 
 ## 3. The List
 
-[watch.py](../test/slow/watch.py) ran all 245 chip test modules that existed and wrote down which pin pulls which input low ([slow-watch.jsonl](evidence/slow-watch.jsonl)). A line is on the list if a pad pulls its own input low, never drives it high, and something else pulls it low too. Two were added by hand: `lin`, whose test samples the line too late for the search, and D of `sda2506`, which the chip drives high and the memory only pulls low.
+[watch.py](../test/slow/watch.py) ran all 245 chip test modules that existed and wrote down which pin pulls which input low ([slow-watch.jsonl](evidence/slow-watch.jsonl)). A line is on the list if a pad pulls its own input low, never drives it high, and something else pulls it low too. All tests of a module ran in one simulation there. Two tests of `usb_break` fail that way, because they compare with the time since the start, and they pass alone, also in this testbench. Two lines were added by hand: `lin`, whose test samples the line too late for the search, and D of `sda2506`, which the chip drives high and the memory only pulls low.
 
 <!-- list: begin -->
 | Test module | Line | Pins | Limit | Faster than life |
@@ -121,12 +122,15 @@ The delay is the time until the line has reached 70 % of the supply, the highest
 | `sda2506` | line | uio[0] read, uio[0] pulls | a pull-up of 4.7 kOhm and 400 pF | 10 |
 | `cross_sda2506` | line | uio[0] read, uio[0] pulls | a pull-up of 4.7 kOhm and 400 pF | 10 |
 | `can_node` | line | ui_in[0] and uio[0] and uio[1] read, uio[0] and uio[1] pull | a pull-up of 1 kOhm and 50 pF | 1 |
+| `indep_can` | line | uio[0] and uio[1] and uio[2] read, uio[1] and uio[2] pull | a pull-up of 1 kOhm and 50 pF | 1 |
 <!-- list: end -->
 
 **Left out, with the reason:**
 
 - **Lines that both sides also drive high:** MDIO, SWDIO, cJTAG's TMSC, AVR PDI, the CMD line of an SD card, Maple Bus, PJDL and PJON, LPC, ISO 11898 behind a transceiver, USB and the CC line of USB Power Delivery. Their pull-up only holds a line that nobody uses. A slow rise there can matter in the gap when the line changes hands. This page does not test that.
 - **IEEE 488** in its test drives some lines both ways and pulls others. Not tested.
+- **`uart_break`** has two I2C lines in one of its tests. They belong to `i2c_break`, which is on the list by itself.
+- **`z80`** looks like it in the search, because its data bus changed only a few times there. Both sides drive that bus high.
 - **DALI** has an open pull-up only behind its transceiver, which is not part of the test. Not tested.
 - **Tests of planted faults** (`*_mutants`).
 - **The demos** with Linux and QEMU. They have their own models of the wires.
@@ -138,6 +142,7 @@ The delay is the time until the line has reached 70 % of the supply, the highest
 - To find where it breaks, all lines are 1.5, 2, 3, 4, 6 and 8 times later than the limit, until the test has failed twice.
 - **A test fails if any of its runs up to the limit fails.** No run is repeated, and no failure is taken off the table.
 - **Each failure up to the limit gets a verdict by hand,** with its reason: a fault of the program, or a test that measures something a slow wire changes by its nature. A fault of a program gets a number FV-85 or higher, a test that fails before the fix, and the fix. The table with the first run stays on the page.
+- **No test can get lost.** `page.py` fails if a test of the list has no result, or has one without all its runs. If a simulator dies, that job runs again, and the page says so.
 - A pass says that this test passed with this delay. It does not say that the program works on every bus.
 
 ## 5. Results
@@ -145,3 +150,25 @@ The delay is the time until the line has reached 70 % of the supply, the highest
 <!-- results: begin -->
 Not run yet.
 <!-- results: end -->
+
+The reasons of the failures are written by hand after the run.
+
+## 6. After the Fixes
+
+<!-- fixed: begin -->
+Nothing yet.
+<!-- fixed: end -->
+
+## 7. With Noise at the Same Time
+
+[Bad wires](bad-wires.md) has slow edges and noise together, for the breakpoints only. Here the other tests of the list get both. These rules were pushed before the run.
+
+- Only tests that pass at the limit without noise. All lines are late at the limit, on both sides.
+- The noise is Gaussian, new in each clock, with a sigma of 1 % or 3 % of the supply. It is on the wire while it rises, and only the chip sees it. The threshold is at 70 %, without hysteresis. After a release by the chip itself the noise starts at the threshold, so the first half of it is missing.
+- Four settings: the chip's filter of 8 clocks without noise, 1 % without filter, 1 % with the filter, 3 % with the filter. Three seeds for each with noise.
+- A test passes a setting if all seeds pass.
+- Nothing is changed in a program because of this table. It says which programs need the filter, and whether they still work with it. The host turns the filter on, and the programs do not know about it.
+
+<!-- noise: begin -->
+Not run yet.
+<!-- noise: end -->
