@@ -35,6 +35,9 @@ trap 'kill $harness 2>/dev/null || true' EXIT
 for _ in $(seq 100); do grep -q 'wired' "$B/harness.log" && break; sleep 0.1; done
 ip addr add 192.168.0.1/24 dev cham0
 ip link set cham0 up
+# As root, ping takes a raw socket and counts an answer whose ICMP checksum is wrong. With this it
+# takes a ping socket, and the kernel checks the sum first.
+echo '0 0' > /proc/sys/net/ipv4/ping_group_range
 fail() { cat "$B/harness.log"; echo "run.sh: FAIL, $1"; exit 1; }
 
 echo '$ uname -sr';  uname -sr

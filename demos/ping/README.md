@@ -48,6 +48,11 @@ The Linux kernel. It resolves the address with ARP, checks the IPv4 and ICMP
 checksums of each answer and matches it to a request. `ping` compares every
 data byte. None of them knows about the chip.
 
+Until 2026-12-30 nobody checked the ICMP checksum here. `ping` of root uses a raw
+socket, which skips it, and the demo passed with a planted fault in it. `run.sh`
+now makes `ping` take a socket on which the kernel checks it. That fault gets 0 of
+5 answers accepted, and the unchanged program still 508 of 508.
+
 The harness is the cable and was written for this demo. It turns frames into
 line edges, with a clock 100 ppm off the chip's, and back. It adds and checks
 the preamble and FCS, and never looks at anything else in a frame.

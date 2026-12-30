@@ -97,7 +97,7 @@ fpga/arty/build.sh sim && python3 -m pytest -q fpga/arty/sim
 5. Do not add these runs to the 11,759.
 6. Nothing goes out under the owner's name: no issue, mail or post.
 7. Short sentences, plain words, no em dashes. What a result does not show stands next to it. Name no other entry.
-8. No tag that starts with `gate-`, `harden-` or `rtl-freeze`. At most 15 commits in all; 3 are used.
+8. No tag that starts with `gate-`, `harden-` or `rtl-freeze`. At most 15 commits in all; 4 are used.
 
 **The sentence to earn:** "Linux pings the frozen chip over a real Ethernet cable." Next to it: the PHY makes the signals
 on the cable, and the chip talks to the PHY. Never call it 10BASE-T from the chip's own pins.
@@ -116,8 +116,9 @@ on the cable, and the chip talks to the PHY. Never call it 10BASE-T from the chi
 - `scripts/release.sh TAG VERSION` makes the files for Zenodo and uploads nothing. It refuses `zenodo-v1`, which has no
   layout run. With `--test-run 51630964140` it makes the same source archive as the published one, byte for byte.
   Its download from GitHub could not be tried in the cloud session.
-- `demos/ping/run.sh` runs `ping` as root. Such a `ping` also accepted a wrong ICMP checksum in the tests here.
-  `fpga/arty` avoids that with `net.ipv4.ping_group_range`. The demo was not tested for it yet.
+- `demos/ping/run.sh` ran `ping` as root, and such a `ping` accepts a wrong ICMP checksum. With a planted fault in the
+  checksum the demo still passed. It has the setting of `ping_group_range` now: the fault gets 0 of 5, and the right
+  program 508 of 508, as before.
 
 ## The report to the owner
 
