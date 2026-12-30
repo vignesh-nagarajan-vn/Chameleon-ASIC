@@ -47,7 +47,8 @@ ISA features used: `WAIT ticks`, `OUT pindirs` for open drain, calls.
 
 Limits: the device role is not written. There is no strong pull-up for
 parasite power. The host computes the CRC-8. The model line rises in 0.3 us.
-In overdrive the line must rise within 0.6 us of a release to read a 1. A reset
+In overdrive the line must rise within 0.5 us of a release to read a 1
+([measured](../../docs/slow-wires.md)). A reset
 pulse starts at least 5 us after the end of a slot, also in overdrive.
 
 Source: general knowledge of the Maxim 1-Wire documents (DS18B20 and DS2431

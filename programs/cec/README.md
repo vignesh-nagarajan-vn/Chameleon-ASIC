@@ -20,7 +20,9 @@ It waits for 7 idle bit periods before every frame.
 **Follower words**: the host writes the own logical address once (15 for
 none). Each received block gives one RX word: bits 8:1 data, bit 0 EOM, bit 9
 set on the header. Frames for other devices give nothing. A block is
-acknowledged only when the RX FIFO has room for it.
+acknowledged only when the RX FIFO has room for it. A CEC line may take 0.25 ms
+to rise, so the start bit may be low 0.2 ms longer than the standard says, and
+the acknowledge is let go after 1.4 to 1.5 ms ([slow wires](../../docs/slow-wires.md)).
 
 Tested in [test_cec_chip.py](../../test/test_cec_chip.py): queued frames to
 the follower, to an absent device and to all; frames of another device at both

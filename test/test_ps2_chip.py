@@ -45,7 +45,7 @@ async def chip_ps2_device(dut):
     inhibited = list(samples)
     state['inhibit'] = False
     await spi.write(host.engine_addr(1, host.TX_FIFO), CODES[2:])
-    await ClockCycles(dut.clk, round(len(CODES) * 780 * CLOCK_HZ / 1e6))
+    await ClockCycles(dut.clk, round(len(CODES) * 830 * CLOCK_HZ / 1e6))
     probing.cancel()
 
     assert all(s >> 1 for s in inhibited), 'DATA moved while the host inhibited'
@@ -60,9 +60,9 @@ async def chip_ps2_device(dut):
         assert bits[0] == 0 and bits[10] == 1, bits
         assert sum(b << i for i, b in enumerate(bits[1:9])) == code
         assert (sum(bits[1:10]) % 2) == 1, 'odd parity'
-        # Clock timing: 30 us low and 60 us period (16.7 kHz).
+        # Clock timing: 30 us low, 2.3 us more on a slow line, and about 64 us period (15.7 kHz).
         rise = clk.index(1, f[0])
-        assert abs((rise - f[0]) / US - 30) < 1, (rise - f[0]) / US
+        assert 29 < (rise - f[0]) / US < 34, (rise - f[0]) / US
         periods = [(b - a) / US for a, b in zip(f, f[1:])]
         assert all(55 <= p <= 100 for p in periods), periods
         # DATA changes only while CLK is high.

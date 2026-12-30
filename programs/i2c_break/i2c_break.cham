@@ -66,7 +66,7 @@ ackup:                        ; ISR bit 0: the device's ACK level
 ackclk:
     call pulse
     jmp pin 0, startstop      ; after a NACK it may come here too
-    set pindirs, 1, 1 [3]
+    set pindirs, 3, 1 [6]     ; hold SCL and let SDA go, 0.7 us before SCL
     jmp rxbyte
 
 startstop:
@@ -140,13 +140,13 @@ txbit:                        ; to the controller, one bit per SCL pulse
     jmp txclk
 txone:
     set pindirs, 2, 0
-txclk:
-    nop [3]
+txclk:                        ; at 400 kHz SDA may need 0.43 us to rise, and
+    nop [6]                   ; SCL can be faster: SCL goes 0.6 us after SDA
     call pulse
     jmp pin 0, cut
     set pindirs, 1, 1 [3]
     jmp y--, txbit
-    set pindirs, 2, 0 [4]
+    set pindirs, 2, 0 [7]
     call pulse                ; the controller's ACK, bit 1
     jmp pin 0, cut
     set pindirs, 1, 1

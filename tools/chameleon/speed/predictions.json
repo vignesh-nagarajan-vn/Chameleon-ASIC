@@ -838,7 +838,7 @@
     "never": [],
     "assumes": [],
     "fastest": 14400,
-    "slowest": 24000,
+    "slowest": 19200,
     "first": [
      {
       "rule": "T3, clock low",
@@ -855,52 +855,15 @@
        50,
        51
       ]
-     },
-     {
-      "rule": "T4, clock high",
-      "source": "",
-      "ns": 29933.3,
-      "limit": 30000,
-      "ticks": 8,
-      "waits": [],
-      "sees": 0,
-      "start": 51,
-      "end": 50,
-      "line": "set pindirs, 1, 1 [7]",
-      "lines": [
-       36,
-       38,
-       39,
-       49,
-       50,
-       51,
-       52
-      ]
      }
     ],
     "last": [
-     {
-      "rule": "T3, clock low",
-      "source": "",
-      "ns": 50066.7,
-      "limit": 50000,
-      "ticks": 8,
-      "waits": [],
-      "sees": 0,
-      "start": 50,
-      "end": 51,
-      "line": "set pindirs, 1, 0 [1]",
-      "lines": [
-       50,
-       51
-      ]
-     },
      {
       "rule": "T1, data to the falling clock edge",
       "source": "",
       "ns": 25066.7,
       "limit": 25000,
-      "ticks": 4,
+      "ticks": 5,
       "waits": [],
       "sees": 0,
       "start": 34,
@@ -914,8 +877,8 @@
       ]
      }
     ],
-    "states": 899,
-    "rate": 16667
+    "states": 892,
+    "rate": 15690
    }
   },
   "bench": {
@@ -924,7 +887,7 @@
    "rtl": {
     "fastest": 13952,
     "slowest": 14848,
-    "rate": 17202,
+    "rate": 16199,
     "first": [
      "clock low within 1 us of 30 us"
     ],
@@ -935,7 +898,7 @@
    "derated": {
     "fastest": 13952,
     "slowest": 14848,
-    "rate": 17202,
+    "rate": 16199,
     "first": [
      "clock low within 1 us of 30 us"
     ],

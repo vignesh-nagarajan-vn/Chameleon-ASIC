@@ -92,7 +92,7 @@ Groups that measure different things have separate rows and are never added. Tim
 | **207 of 207** | chip tests pass on the routed netlist, and 104 of 104 with the delays of the slow corner | [netlist checks](docs/netlist-checks.md) |
 | **4,414** | state bits matched in the proof that the netlist is the design | [netlist checks](docs/netlist-checks.md) |
 | **13 million** | states, all that the I2C breakpoint program can reach on clean wires, and in none does it lose or change a byte by itself | [explainer](docs/explainers/21-proving-the-breakpoints.md) |
-| **78 faults** | found in programs that had passed their tests. 76 are fixed, 2 are documented limits. Six came from the recordings of real devices | [firmware](docs/firmware-verification.md) |
+| **84 faults** | found in programs that had passed their tests. 82 are fixed, 2 are documented limits. Six came from [slow wires](docs/slow-wires.md). Six came from the recordings of real devices | [firmware](docs/firmware-verification.md) |
 | **26 of 26** | speed limits read from a program's code equal the measured ones | [speed](tools/chameleon/speed/README.md) |
 
 ### Layout, and how to try it

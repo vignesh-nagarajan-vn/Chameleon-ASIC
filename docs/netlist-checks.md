@@ -67,20 +67,20 @@ that existed at the freeze, one after another, and all pass.
 
 <!-- second tests: begin, written by scripts/second_gates.py -->
 
-**The second reader's tests, without delays: 360 of 365 pass** in CI
+**The second reader's tests, without delays: 365 of 366 pass** in CI
 ([run 52798523120](https://github.com/vignesh-nagarajan-vn/Chameleon-ASIC/actions/runs/52798523120)), from 85 modules
 (`test_cross_*` and `test_blind_*`), on commit `6088f47`. The netlist is the frozen one, and
 its SHA-256 is compared first. A test counts only if it ran and passed there.
 
-6 did not pass at first. They ran once more, each alone ([run 52828142370](https://github.com/vignesh-nagarajan-vn/Chameleon-ASIC/actions/runs/52828142370)):
+6 did not pass at first. They ran once more, each alone ([run 52828142370](https://github.com/vignesh-nagarajan-vn/Chameleon-ASIC/actions/runs/52828142370), [run 52835529822](https://github.com/vignesh-nagarajan-vn/Chameleon-ASIC/actions/runs/52835529822)):
 
 | Test | First | Why | Alone |
 | --- | --- | --- | --- |
-| `test_cross_usb_break_chip.cross_usb_break_idle` | not shown |  | not shown |
-| `test_cross_usb_break_chip.cross_usb_break_long_stop` | not shown |  | not shown |
-| `test_cross_usb_break_chip.cross_usb_break_reset` | not shown |  | not shown |
-| `test_cross_usb_break_chip.cross_usb_break_reset_old_report` | not shown |  | not shown |
-| `test_cross_usb_break_chip.cross_usb_break_silence` | not shown |  | not shown |
+| `test_cross_usb_break_chip.cross_usb_break_idle` | not shown |  | passed |
+| `test_cross_usb_break_chip.cross_usb_break_long_stop` | not shown |  | passed |
+| `test_cross_usb_break_chip.cross_usb_break_reset` | not shown |  | passed |
+| `test_cross_usb_break_chip.cross_usb_break_reset_old_report` | not shown |  | passed |
+| `test_cross_usb_break_chip.cross_usb_break_silence` | not shown |  | passed |
 | `test_cross_usb_break_chip.cross_usb_break_stops` | failed | ([], []) assert 38747479256.0 < (14 * 1000000000)  +  where 38747479256.0 = now() | passed |
 
 <!-- second tests: end -->

@@ -350,10 +350,10 @@ class Rig:
     """Chip, program, controller, devices and the host's side."""
 
     async def begin(self, dut, name, regs, t=FAST, down=FAST, halfbit=20, slow=0.0,
-                    drain=True, **devices):
+                    drain=True, rise=None, **devices):
         self.r = r = rng('i2c break ' + name)
         self.t, self.down = t, down
-        rise = {p: r.uniform(0.02, 0.28) for p in UP + DN}
+        rise = rise or {p: r.uniform(0.02, 0.28) for p in UP + DN}
         self.b = b = Wires(dut, await reset(dut), rise)
         pins = list(UP + DN)
         self.prog = await b.load(0, 'i2c_break/i2c_break.cham', 1 / 15, outs=pins, ins=pins,
@@ -525,6 +525,26 @@ async def cross_i2c_break_standard_mode(dut):
     assert await x.c.transfer((0x50, [p, value ^ 255])) == ([], 3)
     await x.finish()
     assert regs[0x50][p] == value ^ 255
+
+
+# Added with the repair of FV-85, by a session that had read the program.
+@cocotb.test()
+async def cross_i2c_break_slow_data_line(dut):
+    """SDA of the controller's bus rises as slowly as I2C allows at 400 kHz, 300 ns from 30 to 70 %, and its SCL
+    fast. Seen at 70 % that is 0.43 us after the release. The controller sets its data so much earlier. The chip
+    has to do the same, or its own SDA moves while SCL is high. At 100 kHz the controller itself holds SCL low for
+    4.7 us, which is always enough."""
+    late = 0.426
+    r = rng('i2c break slow data fast')
+    regs = {0x50: mem(r)}
+    p = r.randrange(250)
+    regs[0x50][p:p + 3] = b'\x55\x0f\xaa'
+    x = await Rig().begin(dut, 'slow data fast', regs, rise={UP[0]: 0.02, UP[1]: late, DN[0]: 0.02, DN[1]: 0.02})
+    x.c.t = dict(FAST, su_dat=FAST['su_dat'] + late, buf=FAST['buf'] + late)
+    assert await x.c.transfer((0x50, [p]), (0x50, 3)) == ([0x55, 0x0f, 0xaa], 3)
+    assert await x.c.transfer((0x50, [p, 0xAA, 0x55, 0x00])) == ([], 5)
+    await x.finish()
+    assert regs[0x50][p:p + 3] == b'\xaa\x55\x00'
 
 
 @cocotb.test()

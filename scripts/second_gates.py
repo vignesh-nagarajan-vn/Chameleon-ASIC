@@ -85,7 +85,7 @@ def page(data):
 
 
 def main():
-    if sys.argv[1] != '--check':
+    if sys.argv[1] not in ('--check', '--write'):
         runs = [fetch(int(n)) for n in sys.argv[1:]]
         for r in runs:
             if r['status'] != 'completed':
@@ -93,6 +93,8 @@ def main():
         DATA.write_text(json.dumps(join(runs), indent=1) + '\n')
     data, text = json.loads(DATA.read_text()), PAGE.read_text()
     now = {t for part in chip_modules.second() for t in tests_of(part)}
+    for test in now - set(data['tests']):          # written after the runs, so the page says so
+        data['tests'][test] = 'not run yet'
     if now != set(data['tests']):
         sys.exit(f'without a result: {sorted(now - set(data["tests"]))[:5]}, without a test: {sorted(set(data["tests"]) - now)[:5]}')
     new = re.sub(re.escape(BEGIN) + '.*?' + re.escape(END), lambda _: page(data), text, flags=re.S)

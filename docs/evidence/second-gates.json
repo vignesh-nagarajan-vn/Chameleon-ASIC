@@ -9,6 +9,11 @@
    "run": 52828142370,
    "attempt": 1,
    "commit": "7d8edfed3f55c862069cf4d979ab7dbc7760cdd7"
+  },
+  {
+   "run": 52835529822,
+   "attempt": 1,
+   "commit": "aedc8be4974e4850daf41950253cc12aa91d3a1f"
   }
  ],
  "tests": {
@@ -330,16 +335,16 @@
   "test_cross_usb_break_chip.cross_usb_break_device_errors": "passed",
   "test_cross_usb_break_chip.cross_usb_break_everything": "passed",
   "test_cross_usb_break_chip.cross_usb_break_half_transactions": "passed",
-  "test_cross_usb_break_chip.cross_usb_break_idle": "not shown",
-  "test_cross_usb_break_chip.cross_usb_break_long_stop": "not shown",
+  "test_cross_usb_break_chip.cross_usb_break_idle": "passed",
+  "test_cross_usb_break_chip.cross_usb_break_long_stop": "passed",
   "test_cross_usb_break_chip.cross_usb_break_neighbors": "passed",
   "test_cross_usb_break_chip.cross_usb_break_new_setup": "passed",
   "test_cross_usb_break_chip.cross_usb_break_out_endpoint": "passed",
   "test_cross_usb_break_chip.cross_usb_break_rearm": "passed",
-  "test_cross_usb_break_chip.cross_usb_break_reset": "not shown",
-  "test_cross_usb_break_chip.cross_usb_break_reset_old_report": "not shown",
+  "test_cross_usb_break_chip.cross_usb_break_reset": "passed",
+  "test_cross_usb_break_chip.cross_usb_break_reset_old_report": "passed",
   "test_cross_usb_break_chip.cross_usb_break_setup_at_nak": "passed",
-  "test_cross_usb_break_chip.cross_usb_break_silence": "not shown",
+  "test_cross_usb_break_chip.cross_usb_break_silence": "passed",
   "test_cross_usb_break_chip.cross_usb_break_skew": "passed",
   "test_cross_usb_break_chip.cross_usb_break_stops": "passed",
   "test_cross_usb_break_chip.cross_usb_break_transfers": "passed",

@@ -48,8 +48,8 @@ more:
     out x, 1 [16]
     set pindirs, 1, 0 [23]    ; 26 us high for a 0
     jmp !x, sent
-    nop [31]                  ; 70 us for a 1
-    nop [11]
+    nop [31]                  ; 72 us for a 1
+    nop [13]
 sent:
     jmp y--, bit
     set pindirs, 1, 1 [31]    ; end: 50 us low

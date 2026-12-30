@@ -24,9 +24,9 @@ idle:
     set pins, 1, 0            ; break: 13 bits and a few ticks
     set x, 832
     wait ticks
-    set pins, 1, 1 [31]       ; delimiter: 1 bit
+    set pins, 1, 1 [31]       ; delimiter: 1 bit, and 0.13 more for a slow edge
     set y, 0x155 [31]
-    call send_byte
+    call send_byte [7]
     jmp !z, bit_error
     ld y, [pid]
     or y, 0x100

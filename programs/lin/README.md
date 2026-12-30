@@ -37,7 +37,8 @@ off in each direction.
 
 - Commander: two headers queued together, data from the chip, data from the
   other node, a frame nobody answers, and a diagnostic frame. The break is at
-  least 13 bits and the delimiter at least 1.
+  least 13 bits and the delimiter at least 1. The program makes it 1.13 bits, so
+  that it is still a whole bit when the wire rises slowly.
 - Responder: sends data, receives data, leaves another ID alone, and follows a
   new break that cuts a response short.
 - sigrok's `lin` decoder gives the ID, its parity, the data and the checksum of

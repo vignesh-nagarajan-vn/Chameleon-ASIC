@@ -88,6 +88,7 @@ def jobs(ocaml):
             out.append(cocotb_job('chip:' + m + (t and ':' + t), 'test',
                                   os.path.join(OUT, 'rtl'),
                                   ['COCOTB_TEST_MODULES=' + m] + only))
+    out.append(dict(name='slow', cmd=[sys.executable, 'test/slow/run.py', '--fixed']))
     py = [sys.executable, '-m', 'pytest', '-q', '-p', 'no:cacheprovider']
     out.append(dict(name='pytest', cmd=py + ['tools']))
     if os.path.isdir(os.path.join(ROOT, 'demos/usb/tests')):

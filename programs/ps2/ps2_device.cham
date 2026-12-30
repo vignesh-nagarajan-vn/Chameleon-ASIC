@@ -2,7 +2,7 @@
 ; freeze (blind protocol challenge).
 ; Pins: CLK engine pin 0, DATA engine pin 1, both open drain: the output
 ; latches stay 0 and a pin drives only while its direction bit is 1.
-; One tick is 3.75 us; a clock period is 16 ticks (16.7 kHz), high 8, low 8.
+; One tick is 3.75 us; a clock period is 17 ticks (15.7 kHz), high 9, low 8.
 ; Frame: start 0, 8 data bits LSB first, odd parity, stop 1. The engine
 ; computes the parity and waits while the host holds CLK low (inhibit).
 ; Host words: one byte each in bits 7:0.
@@ -46,7 +46,7 @@ bits:
     call pulse
 .wrap
 pulse:                        ; DATA is set; CLK is high
-    nop [1]
+    nop [2]
     set pindirs, 1, 1 [7]     ; CLK low for 8 ticks
     set pindirs, 1, 0 [1]     ; release CLK
     ret

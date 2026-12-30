@@ -4,7 +4,8 @@
     python3 test/slow/run.py OUT MODULE...       runs the modules and adds one line of JSON for each test to OUT
     python3 test/slow/run.py --noise OUT MODULE...   the same tests at the limit, with noise on the edges
     python3 test/slow/run.py --modules [--noise]     prints all modules, or those of the noise
-    python3 test/slow/run.py --faults            the check of the model: it has to find FV-84, and pass after the fix
+    python3 test/slow/run.py --faults            the check of the model: it has to find FV-84 to FV-90, and pass after the fixes
+    python3 test/slow/run.py --fixed             only the programs of today, for scripts/check.sh
 
 Each test runs alone, with this many of its limit of wires.py:
 
@@ -120,20 +121,57 @@ ROWS = {(r['module'], r['test']): line for line in (DATA.read_text().splitlines(
         if r['runs']['all'].get('1') == ''}                             # those that pass at the limit without noise
 
 
+# The faults that slow wires showed: the number, the program, the commit that still has the fault, a test that
+# notices it with this line late up to the limit, and the lines (None is all of them).
+FAULTS = [
+    ('FV-84', 'i2c_target/i2c_target.cham', '4d8d53b0^', 'test_i2c_target_chip', 'chip_i2c_target_register_read', 'SDA'),
+    ('FV-85', 'i2c_break/i2c_break.cham', '4ace4840', 'test_cross_i2c_break_chip', 'cross_i2c_break_refused_byte', 'SDA to the controller'),
+    ('FV-86', 'lin/lin_node.cham', '4ace4840', 'test_cross_lin_chip', 'cross_lin_commander_next_header', None),
+    ('FV-87', 'cec/cec_rx.cham', '4ace4840', 'test_cec_chip', 'chip_cec_follower', None),
+    ('FV-88', 'am230x/am230x_sensor.cham', '4ace4840', 'test_am230x_chip', 'chip_am230x_sensor', None),
+    ('FV-89', 'ps2/ps2_device.cham', '4ace4840', 'test_indep_ps2_chip', 'chip_indep_ps2_clock', None),
+    ('FV-90', 'sle44xx/sle44xx_reader.cham', '4ace4840', 'test_sle44xx_chip', 'chip_sle44xx_session', None)]
+LIMIT = {'FV-84': 60, 'FV-85': 26}      # of a line alone; the others are at the limit of their test
+
+
+def late(fault):
+    number, _, _, module, test, line = fault
+    if line:
+        return [(*wires.MODULES[module]['wires'][line], *[LIMIT[number]] * 2)]
+    row = next(json.loads(x) for x in DATA.read_text().splitlines() if f'"{test}"' in x)
+    return [(*w, row['clocks'], row['clocks']) for w in wires.MODULES[module]['wires'].values()]
+
+
+def fixed():
+    """The programs of today pass the seven tests that found a fault."""
+    bad = 0
+    for fault in FAULTS:
+        why = bench.run(fault[3], 'fixed', lines=late(fault), tests=[fault[4]])[fault[4]]
+        bad += why != ''
+        print(fault[0], fault[4], why or 'ok', flush=True)
+    sys.exit(bad)
+
+
 def faults():
-    """`i2c_target` before the fix of FV-84 has to fail with a slow SDA, and the one of today has to pass."""
-    module, test, path = 'test_i2c_target_chip', 'chip_i2c_target_register_read', 'programs/i2c_target/i2c_target.cham'
-    now, seen = (bench.ROOT / path).read_text(), []
-    old = subprocess.run(['git', 'show', '4d8d53b0^:' + path], cwd=bench.ROOT, capture_output=True, text=True, check=True).stdout
-    try:
-        for text in old, now:
-            (bench.ROOT / path).write_text(text)
-            for late in 0, 60:
-                seen.append(bench.run(module, 'faults', lines=[([1], [9], late, late)], tests=[test])[test])
-                print('before' if text is old else 'after', f'SDA {late} clocks late:', seen[-1] or 'ok', flush=True)
-    finally:
-        (bench.ROOT / path).write_text(now)
-    sys.exit(0 if [not s for s in seen] == [True, False, True, True] else 'the model does not find FV-84')
+    """The check of the model: each program as it was before its fix passes on fast wires and fails on slow ones,
+    and the one of today passes on both. The program is replaced for a while, so nothing else may run here."""
+    bad = []
+    for fault in FAULTS:
+        number, path, commit, module, test, _ = fault
+        path, seen = 'programs/' + path, []
+        now = (bench.ROOT / path).read_text()
+        old = subprocess.run(['git', 'show', commit + ':' + path], cwd=bench.ROOT, capture_output=True, text=True, check=True).stdout
+        try:
+            for text in old, now:
+                (bench.ROOT / path).write_text(text)
+                for lines in [(*w[:2], 0, 0) for w in late(fault)], late(fault):
+                    seen.append(bench.run(module, 'faults', lines=lines, tests=[test])[test])
+                    print(number, 'before' if text is old else 'after', f'{lines[0][2]} clocks late:', (seen[-1] or 'ok')[:150], flush=True)
+        finally:
+            (bench.ROOT / path).write_text(now)
+        if [s == '' for s in seen] != [True, False, True, True]:
+            bad.append(number)
+    sys.exit('not as expected: ' + ', '.join(bad) if bad else 0)
 
 
 def main():
@@ -142,6 +180,8 @@ def main():
         return
     if sys.argv[1] == '--faults':
         faults()
+    if sys.argv[1] == '--fixed':
+        fixed()
     work = noisy if sys.argv[1] == '--noise' else one
     if work is noisy:
         del sys.argv[1]

@@ -39,6 +39,9 @@ bits change what sigrok reads.
 
 ISA features used: side-set clock, `OUT pindirs` for open drain, `JMP !pin`.
 
+At the stop I/O is let go 7.5 us before CLK falls. The card wants to see it high
+for 4 us, and the rest is for a slow wire ([slow wires](../../docs/slow-wires.md)).
+
 Limits: the card side is not built. If the host does not read the replies, CLK
 stops low, below the 7 kHz minimum. A real write takes 2.5 to 5 ms; the model
 is busy for 12 clocks. Power-on and card detection are left to the host.

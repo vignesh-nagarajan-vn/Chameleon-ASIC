@@ -142,9 +142,10 @@ def main():
     text = old = PAGE.read_text()
     load = lambda f: [json.loads(x) for x in f.read_text().splitlines()] if f.exists() else []
     rows, fixed = load(DATA), load(FIXED)
-    if rows and missing(rows):
-        sys.exit('\n'.join(missing(rows)))
-    for name, lines in ('limits', limits()), ('list', programs()), ('results', results(rows) if rows else ['Not run yet.']), ('fixed', results(fixed) if fixed else ['Nothing yet.']), ('noise', noise(load(NOISY)) if NOISY.exists() else ['Not run yet.']):
+    lost = missing(rows) if rows else []
+    if lost and '--check' in sys.argv:
+        sys.exit('\n'.join(lost))
+    for name, lines in ('limits', limits()), ('list', programs()), ('results', results(rows) + ([f'\n**{len(lost)} results are still missing:**', '', *(f'- `{x}`' for x in lost)] if lost else []) if rows else ['Not run yet.']), ('fixed', results(fixed) if fixed else ['Nothing yet.']), ('noise', noise(load(NOISY)) if NOISY.exists() else ['Not run yet.']):
         text = re.sub(rf'(<!-- {name}: begin -->\n).*?(<!-- {name}: end -->)', lambda m: m[1] + '\n'.join(lines) + '\n' + m[2], text, flags=re.S)
     if '--check' in sys.argv:
         sys.exit('docs/slow-wires.md is stale: run test/slow/page.py' if text != old else 0)

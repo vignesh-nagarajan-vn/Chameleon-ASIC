@@ -1,6 +1,6 @@
 # Firmware Verification by a Second Session
 
-**78 faults found so far in programs that were believed to pass all their tests. 76 are fixed, and 2 are documented limits** ([the count](#a-real-wire)). This page has them in the order in which they were found, so it starts with the first two rounds.
+**84 faults found so far in programs that were believed to pass all their tests. 82 are fixed, and 2 are documented limits** ([the count](#slow-wires)). This page has them in the order in which they were found, so it starts with the first two rounds.
 
 The session that wrote each protocol program also wrote the model of the device on the other side. One wrong reading of a standard could then sit in both and never show. So a second session wrote a second set of tests, from the standards and the program READMEs. It did not open the firmware, the RTL or the first tests. What it read is in [ai-log.md](ai-log.md), Notes on independence.
 
@@ -384,7 +384,22 @@ On 2026-12-28 the chip ran in real FPGA boards, with the drivers of Linux at the
 |---|---|---|---|---|---|
 | FV-84 | `i2c_target` | A read whose first bit is 1 came back as 0xFF. The program holds SCL low until its host has the byte. Then it let SCL go 0.13 us after SDA. On the board SDA has a weak pull-up and was still rising when SCL was high, and the program took that for a STOP. I2C asks for 1.25 us here (UM10204, table 10) | Linux's `lm75` and `pca953x` drivers on an FPGA board. With the two wires swapped, SDA had the strong pull-up and all 16 reads were right | `chip_i2c_target_slow_data_line` | Fixed: the first bit is there 1.4 us before SCL |
 
-**The count.** With FV-01 to FV-61, seven of the second tests and FV-75 to FV-84 that makes 78 faults. 76 are fixed, and FV-03 and FV-11 stay as documented limits. The five wrong texts of the second tests are not in that number.
+## Slow Wires
+
+FV-84 is one of a class, so every program with a pull-up line ran its tests again with lines that rise late ([slow wires](slow-wires.md)). All six passed all their tests before, because there a line rises at once. How late a line may be is in that page, with the source or with the words that there is none.
+
+| Nr | Program | What happened | Source | Test | State |
+|---|---|---|---|---|---|
+| FV-85 | `i2c_break` | At 400 kHz the chip let SDA go 0.3 us before SCL, or both together after an acknowledge. With a slow SDA and a fast SCL, SDA rose after SCL. A controller takes that for a STOP, or finds SDA low before a repeated START | UM10204: a rise of 300 ns, and data 100 ns before SCL | `cross_i2c_break_slow_data_line`, `cross_i2c_break_refused_byte` with SDA late | Fixed: SDA goes 0.6 us before SCL |
+| FV-86 | `lin_node`, commander | The delimiter after the break was exactly 1 bit, so with a slow rise it was 0.91 bits | LIN 2.2A: at least 1 bit | `cross_lin_commander_next_header` with a late line | Fixed: 1.13 bits |
+| FV-87 | `cec_rx` | It refused a start bit that was right, because the slow rise made its low 0.14 ms longer. And its own acknowledge was over the 1.7 ms that are allowed for a 0 | HDMI 1.3a, CEC: a rise of 250 us, low of the start bit 3.5 to 3.9 ms, low of a 0 1.3 to 1.7 ms | `chip_cec_follower` and `cross_cec_follower` with a late line | Fixed: 0.2 ms more for the start bit, 0.15 ms less for the acknowledge |
+| FV-88 | `am230x_sensor` | A 1 was high for 70 us less the rise, 67.5 us with a bus of 400 pF and 4.7 kOhm | AM2302 data sheet: 68 to 75 us. For the rise no limit was found | `chip_am230x_sensor` with a late line | Fixed: 72 us |
+| FV-89 | `ps2_device` | CLK was high for 30.0 us less the rise, 27.7 us on such a bus | PS/2: 30 to 50 us. For the rise no limit was found | `chip_indep_ps2_clock` with a late line | Fixed: 33.8 us, so the clock is 15.7 kHz in place of 16.7 |
+| FV-90 | `sle44xx_reader` | At a stop I/O was high for 2.4 us before CLK fell | SLE 4442 data sheet, t3: at least 4 us. For the rise no limit was found | `chip_sle44xx_session` with a late line | Fixed: 7.5 us less the rise |
+
+`python3 test/slow/run.py --faults` runs each test on the program as it was and on the one of today. `--fixed` is the short form, in `scripts/check.sh`.
+
+**The count.** With FV-01 to FV-61, seven of the second tests and FV-75 to FV-90 that makes 84 faults. 82 are fixed, and FV-03 and FV-11 stay as documented limits. The five wrong texts of the second tests are not in that number.
 
 ## What This Does Not Show
 

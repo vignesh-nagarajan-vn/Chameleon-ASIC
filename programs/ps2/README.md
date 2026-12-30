@@ -11,9 +11,10 @@ three-step XOR fold), and before each frame it waits for CLK to be high, so
 a host that holds CLK low (inhibit) delays the frame. The program then waits
 until CLK has been high for 50 us.
 
-Clock: 16.7 kHz, 30 us high and 30 us low, the fast end of the PS/2 range
-(10 to 16.7 kHz). The CLK high time before the parity bit is
-33.8 us. DATA changes 11 us into the high half of CLK. A larger
+Clock: 15.7 kHz, 33.8 us high and 30 us low, near the fast end of the PS/2 range
+(10 to 16.7 kHz). A slow wire takes from the high time, which must not be below
+30 us ([slow wires](../../docs/slow-wires.md)). The CLK high time before the parity
+bit is 37.5 us. DATA changes 11 us into the high half of CLK. A larger
 `DIV` gives a slower clock with the same program.
 
 Setup: CLK on engine pin 0 and input 0, DATA on engine pin 1. Set `OUT_BASE`

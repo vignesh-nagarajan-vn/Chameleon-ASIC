@@ -9,7 +9,13 @@ import pytest
 
 ROOT = Path(__file__).resolve().parents[2]
 sys.path.insert(0, str(ROOT / 'test' / 'slow'))
+# Other tests load a `bench` of their own. Give this page its own, and give theirs back.
+others = {k: sys.modules.pop(k) for k in ('bench', 'run', 'wires', 'page') if k in sys.modules}
 import page  # noqa: E402
+for k in ('bench', 'run', 'wires', 'page'):
+    sys.modules.pop(k, None)
+sys.modules.update(others)
+sys.path.remove(str(ROOT / 'test' / 'slow'))
 
 
 def test_page_is_new():

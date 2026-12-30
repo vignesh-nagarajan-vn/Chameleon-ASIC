@@ -37,7 +37,7 @@ bit:
     jmp x--, bit            side 0
     set pindirs, 2, 2       side 0 [2]
     nop                     side 1 [1]
-    set pindirs, 2, 0       side 1 [1]  ; stop: I/O rises while CLK is high
+    set pindirs, 2, 0       side 1 [2]  ; stop: I/O rises while CLK is high
     set x, 0                side 0 [2]
     jmp !y, process         side 0
 read:

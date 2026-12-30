@@ -19,9 +19,10 @@ start:
     mov tmo, x
     wait 1 pin 0 timeout          ; a start bit is low for 3.5 ms at least
     jmp !t, hunt
-    set x, 9
+    set x, 13
     mov tmo, x
-    wait 1 pin 0 timeout          ; and for 3.9 ms at most
+    wait 1 pin 0 timeout          ; and for 3.9 ms at most, on a line that
+                                  ; takes 0.14 ms to rise
     jmp t, hunt
     set x, 36
     mov tmo, x                    ; longest wait for the next falling edge
@@ -52,7 +53,7 @@ ack:
     jmp t, broken
     jmp rxf, full
     jmp !y, leave
-    set pins, 1, 0 [27]           ; low until 1.5 ms after the edge
+    set pins, 1, 0 [24]           ; low until 1.4 to 1.5 ms after the edge
     set pins, 1, 1
     jmp take
 leave:
@@ -65,7 +66,7 @@ take:
     jmp hunt
 full:
     jmp y--, hunt                 ; no acknowledge
-    set pins, 1, 0 [27]           ; reject a broadcast
+    set pins, 1, 0 [24]           ; reject a broadcast
     set pins, 1, 1
     jmp hunt
 broken:

@@ -15,7 +15,7 @@
 | `nes_console` |  | 1 | 1.25 MHz | nothing: `DIV` cannot be less than 1 |  |
 | `onewire_controller` | standard speed | 14.3438 | 12.9 kHz | tW1L, tW0L and tRSTL, low time: 479867 ns, limit 480000 | 40: `set pindirs, 1, 0` |
 | `onewire_controller` | overdrive | 1.76562 | 105 kHz | tREC, recovery: 1933 ns, limit 2000 | 62: `set pindirs, 1, 1 [8]` |
-| `ps2_device` |  | 56.25 | 16.7 kHz | T3, clock low: 29933 ns, limit 30000 | 51: `set pindirs, 1, 0 [1]` |
+| `ps2_device` |  | 56.25 | 15.7 kHz | T3, clock low: 29933 ns, limit 30000 | 51: `set pindirs, 1, 0 [1]` |
 | `spi_3wire` |  | 3.75 | 1 MHz | fSCLK, clock frequency: 933 ns, limit 1000 | 20: `set pins, 1, 1` |
 | `spi_controller` |  | 2 | 2.5 MHz | THI, clock high: 67 ns, limit 100 | 14: `jmp x--, bitloop side 0` |
 | `spi_stream` |  | 2 | 2.5 MHz | THI, clock high: 67 ns, limit 100 | 17: `jmp y--, bit side 0` |

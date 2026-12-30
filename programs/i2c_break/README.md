@@ -74,8 +74,10 @@ direct bus.
   to have 256 registers. A write that wraps inside a page of an EEPROM is not
   followed.
 - One controller: no arbitration, no 10-bit addresses as breakpoints.
-- For a controller up to 400 kHz. At 1 MHz the chip can let go of SCL and SDA at
-  the same moment, and a slow edge on SDA then looks like a STOP.
+- For a controller up to 400 kHz. The chip lets SDA go 0.6 us before SCL, enough
+  for the slowest SDA of fast mode and a fast SCL ([slow wires](../../docs/slow-wires.md)).
+  At 1 MHz it can let go of both at the same moment, and a slow edge on SDA then
+  looks like a STOP.
 - If a device holds SDA low when the chip starts, the controller does not see it.
   Nine clocks with SDA high free the device, as on a direct bus.
 - START and STOP are found at any bit of a byte, written or read.

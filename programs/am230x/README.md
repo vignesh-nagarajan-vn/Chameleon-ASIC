@@ -35,7 +35,9 @@ high. With no new word it repeats the last reading, which it keeps at label
 `last` in program memory. There are no RX words.
 
 The bit times are the usual typical values: response 80 us low and
-80 us high, bits 50 us low and 26 or 70 us high, end 50 us low.
+80 us high, bits 50 us low and 26 or 72 us high, end 50 us low. A 1 is 2 us
+longer than typical, because a slow wire takes from its high time. The data
+sheet allows 68 to 75 us.
 
 ## Tested
 
