@@ -5,10 +5,10 @@ import {COLORS, Stage, loadDie, loadScene} from './stage.js';
 const $ = id => document.getElementById('ld-' + id), box = document.getElementById('livedie');
 // How long a part of a scene takes: up to this clock of the scene, in ms. `x` is where a narrow screen looks.
 const SHOW = [
-  {name: 'uart', parts: [[1, 3400]], rest: 450, x: .42},
-  {name: 'usb', parts: [[1, 3900]], rest: 400, x: .66},
-  {name: 'pd', parts: [[1, 4200]], rest: 400, x: .66},
-  {name: 'break', parts: [['cut', 2000], ['cut', 1900], [1, 2200]], rest: 800, x: .4},
+  {name: 'uart', say: ['A program of 6 words: one engine sends the letters H and i.'], parts: [[1, 3400]], rest: 450, x: .42},
+  {name: 'usb', say: ['The same chip, another program: USB. Lane 0 makes the checksum.'], parts: [[1, 3900]], rest: 400, x: .66},
+  {name: 'pd', say: ['And another: a charger offers 5 V and 20 V. Both lanes work.'], parts: [[1, 4200]], rest: 400, x: .66},
+  {name: 'break', say: ['Two devices talk through the chip. One sends 21, the wrong byte.', 'The chip holds the clock line, and the bus waits.', 'The chip lets go, and the 21 goes on.'], parts: [['cut', 2000], ['cut', 1900], [1, 2200]], rest: 800, x: .4},
 ];
 const LEAN = 1.18;                                        // how far the die leans back at most, in radians
 const calm = matchMedia('(prefers-reduced-motion: reduce)');
@@ -24,9 +24,11 @@ async function choose(k) {
   scene = next; part = 0; waited = 0;
   stage.play(scene); stage.goal = SHOW[k].x;
   box.querySelectorAll('[data-scene]').forEach((b, i) => b.setAttribute('aria-pressed', i === k));
-  places();
+  say(); places();
   loadScene(SHOW[(k + 1) % SHOW.length].name).catch(() => {});
 }
+
+const say = () => { const s = SHOW[now].say; $('say').textContent = s[Math.min(part, s.length - 1)]; };
 
 // The names on the die. The ones that work now are bright.
 function places() {
@@ -60,7 +62,7 @@ function advance(ms) {
   if (part < list.length) {
     const [to, time] = list[part], from = part ? list[part - 1][0] : 0;
     stage.run((to - from) * ms / time, ms);
-    if (stage.at >= to - .5) part++;
+    if (stage.at >= to - .5) { part++; say(); }
   } else {
     stage.run(0, ms);
     if ((waited += ms) > SHOW[now].rest) return true;
@@ -70,7 +72,7 @@ function advance(ms) {
 function tick(t) {
   frame = 0;
   if (!seen || !playing || !scene) return;
-  const ms = Math.min(50, t - last || 16), end = advance(ms);
+  const ms = Math.min(250, t - last || 16), end = advance(ms);
   last = t;
   if (end) { waited = -5000; choose((now + 1) % SHOW.length).catch(() => {}); }           // no network: the scene rests, then tries again
   const begin = performance.now();

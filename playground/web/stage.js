@@ -93,7 +93,7 @@ export class Stage {
     }
     for (const done of [false, true]) {
       pen.save(); pen.beginPath(); if (done) pen.rect(left, 0, Math.max(0, now - left), H); else pen.rect(Math.max(left, now), 0, W, H); pen.clip();
-      pen.strokeStyle = done ? color : '#4a566a';
+      pen.strokeStyle = done ? color : '#66758d';
       scene.levels.forEach((l, r) => {
         const edges = scene.edges[r];
         let i = 0; while (i < edges.length && edges[i] <= a) i++;
