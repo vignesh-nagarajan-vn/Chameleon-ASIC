@@ -67,12 +67,12 @@ that existed at the freeze, one after another, and all pass.
 
 <!-- second tests: begin, written by scripts/second_gates.py -->
 
-**The second reader's tests, without delays: 365 of 366 pass** in CI
+**The second reader's tests, without delays: 366 of 366 pass** in CI
 ([run 52798523120](https://github.com/vignesh-nagarajan-vn/Chameleon-ASIC/actions/runs/52798523120)), from 85 modules
 (`test_cross_*` and `test_blind_*`), on commit `6088f47`. The netlist is the frozen one, and
 its SHA-256 is compared first. A test counts only if it ran and passed there.
 
-6 did not pass at first. They ran once more, each alone ([run 52828142370](https://github.com/vignesh-nagarajan-vn/Chameleon-ASIC/actions/runs/52828142370), [run 52835529822](https://github.com/vignesh-nagarajan-vn/Chameleon-ASIC/actions/runs/52835529822)):
+6 did not pass at first. They ran once more, each alone ([run 52828142370](https://github.com/vignesh-nagarajan-vn/Chameleon-ASIC/actions/runs/52828142370), [run 52835529822](https://github.com/vignesh-nagarajan-vn/Chameleon-ASIC/actions/runs/52835529822), [run 52861308609](https://github.com/vignesh-nagarajan-vn/Chameleon-ASIC/actions/runs/52861308609)):
 
 | Test | First | Why | Alone |
 | --- | --- | --- | --- |

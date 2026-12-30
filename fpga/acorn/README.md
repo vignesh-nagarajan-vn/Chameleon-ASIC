@@ -358,6 +358,26 @@ SFDP" was all zeros, so this part seems to have no such table.
 
 This is one kind of part, reached by a few short traces, and the chip only read from it.
 
+### Programs that changed after these runs
+
+All runs on this page are from 2026-12-28 and 29. On 2026-12-30 six programs were repaired, because tests with
+[slow wires](../../docs/slow-wires.md) showed faults in them
+([FV-85 to FV-90](../../docs/firmware-verification.md#slow-wires)). The numbers on this page are those of the
+programs as they were. **No repaired program has run on a board.** These runs used one of the six:
+
+| Runs | Program | How many |
+| --- | --- | --- |
+| GDB on I2C: `gdb-i2c`, `gdb-history`, `gdb-process`, and the thermostat above | `i2c_break` | 64 of the 414 tests |
+| From a byte to the line of C, both runs, 942 and 1,000 of 1,000 | `i2c_break` | all 400 programs |
+| The Linux test `humidity` | `am230x_sensor` | 31 of the 414 tests |
+| Replays of the chip tests of `cec`, `lin`, `am230x` and `sle44xx`, all four from the sealed list | `cec_rx`, `lin_node`, `am230x_sensor`, `sle44xx_reader` | 4 recordings on each board |
+| Replays of the chip tests of `ps2` (two), `i2c_break` and `uart_break` | `ps2_device`, `i2c_break` | 4 recordings on each board |
+| Replays of recordings of real CEC devices | `cec_rx` | 5 recordings on each board |
+
+Together the replays are 65 of 7,525, and 39 of the 2,400 with a planted error. A replay compares the board with the
+simulation of the same program, so what it says about the hardware does not depend on the repair. The learning,
+the 927 random protocols, the flash memory, Modbus, the infrared keys and the other Linux tests used none of the six.
+
 ### What the 58 misses are
 
 All 58 have the cause that was expected. In 54, the program reads without a register number, after

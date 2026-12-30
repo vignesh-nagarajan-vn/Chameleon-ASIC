@@ -14,6 +14,11 @@
    "run": 52835529822,
    "attempt": 1,
    "commit": "aedc8be4974e4850daf41950253cc12aa91d3a1f"
+  },
+  {
+   "run": 52861308609,
+   "attempt": 1,
+   "commit": "e7e8c5723ea0d100f3d5b2a6010876ff4b7ad021"
   }
  ],
  "tests": {
@@ -381,7 +386,8 @@
   "test_cross_xy2_100_chip.cross_xy2_100_receive": "passed",
   "test_cross_xy2_100_chip.cross_xy2_100_receive_cut": "passed",
   "test_cross_xy2_100_chip.cross_xy2_100_send": "passed",
-  "test_cross_z80_chip.cross_z80_cycles": "passed"
+  "test_cross_z80_chip.cross_z80_cycles": "passed",
+  "test_cross_i2c_break_chip.cross_i2c_break_slow_data_line": "passed"
  },
  "first": {
   "test_cross_usb_break_chip.cross_usb_break_idle": [
