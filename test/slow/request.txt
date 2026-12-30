@@ -2,3 +2,4 @@
 test_cross_eeprom24xx_chip
 test_cross_i2c_break_chip
 test_indep_can_chip
+# Again, because the testbench cut file names after 128 characters (three tests).

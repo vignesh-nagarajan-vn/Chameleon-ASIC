@@ -36,11 +36,17 @@ module tb ();
   wire [7:0] uio_oe;
 
   reg [31:0] file [0:47];
-  reg [1023:0] name;
+  reg [4095:0] name;                    // 512 characters. A longer one is cut, and then the file is not found
+  integer there;
   integer n, noise = 0, seed = 1;
   initial begin
     for (n = 0; n < 48; n = n + 1) file[n] = 0;
-    if ($value$plusargs("slow=%s", name)) $readmemh(name, file);
+    if ($value$plusargs("slow=%s", name)) begin
+      there = $fopen(name, "r");
+      if (there == 0) $fatal(1, "no file with the delays: %0s", name);
+      $fclose(there);
+      $readmemh(name, file);
+    end
     if (!$value$plusargs("noise=%d", noise)) noise = 0;
     if (!$value$plusargs("seed=%d", seed)) seed = 1;
   end
@@ -108,7 +114,10 @@ module tb ();
 
   integer falls = 0, clock = 0, e;
   reg [15:0] prior = 0;
-  initial if ($value$plusargs("falls=%s", name)) falls = $fopen(name, "w");
+  initial if ($value$plusargs("falls=%s", name)) begin
+    falls = $fopen(name, "w");
+    if (falls == 0) $fatal(1, "cannot write %0s", name);
+  end
   always @(posedge clk) begin
     clock <= clock + 1;
     if (falls != 0 && line !== prior) begin
