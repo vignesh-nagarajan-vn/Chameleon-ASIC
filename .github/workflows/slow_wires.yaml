@@ -1,0 +1,74 @@
+name: slow wires
+
+# Every program with a pull-up line, with a line that rises slowly (docs/slow-wires.md). One job for each test module.
+# The results go to the branch slow-wires-data. RTL only.
+on:
+  workflow_dispatch:
+  push:
+    branches: [live-die]
+    paths:
+      - 'test/slow/request.txt'
+
+permissions:
+  contents: write
+
+jobs:
+  pick:
+    runs-on: ubuntu-24.04
+    outputs:
+      modules: ${{ steps.pick.outputs.modules }}
+    steps:
+      - uses: actions/checkout@v7
+      - id: pick
+        run: |
+          want=$(grep -v '^#' test/slow/request.txt | xargs)
+          if [ "$want" = all ]; then
+            echo "modules=$(python3 test/slow/run.py --modules)" >> "$GITHUB_OUTPUT"
+          else
+            echo "modules=$(python3 -c 'import json, sys; print(json.dumps(sys.argv[1:]))' $want)" >> "$GITHUB_OUTPUT"
+          fi
+  model:
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          fetch-depth: 0
+      - uses: actions/setup-python@v7
+        with:
+          python-version: '3.11'
+      - uses: ./.github/actions/slow
+      - run: python3 test/slow/run.py --faults
+  wires:
+    needs: pick
+    runs-on: ubuntu-24.04
+    timeout-minutes: 340
+    strategy:
+      fail-fast: false
+      matrix:
+        module: ${{ fromJSON(needs.pick.outputs.modules) }}
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-python@v7
+        with:
+          python-version: '3.11'
+      - uses: ./.github/actions/slow
+      - run: mkdir part && python3 test/slow/run.py part/${{ matrix.module }}.json ${{ matrix.module }}
+      - uses: actions/upload-artifact@v7
+        if: always()
+        with:
+          name: part-${{ matrix.module }}
+          path: part/
+  collect:
+    needs: wires
+    if: always()
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/download-artifact@v7
+        with:
+          path: parts
+          pattern: part-*
+          merge-multiple: true
+      - run: bash test/slow/push.sh results.jsonl
+        env:
+          GH_TOKEN: ${{ github.token }}

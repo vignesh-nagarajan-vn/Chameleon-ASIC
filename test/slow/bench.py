@@ -28,8 +28,8 @@ def words(lines):
     return ''.join(f'{w:x}\n' for w in file)
 
 
-def run(module, tag, lines=None, watch=None, tests=None, limit=3000):
-    """{test: '' if it passed, else why not}. Raises if no test ran."""
+def run(module, tag, lines=None, watch=None, tests=None, limit=3000, falls=None):
+    """{test: '' if it passed, else why not}. Stops if no test ran. `falls`: a file for the falling edges."""
     WORK.mkdir(parents=True, exist_ok=True)
     result, args = WORK / f'{tag}.xml', []
     result.unlink(missing_ok=True)
@@ -39,6 +39,8 @@ def run(module, tag, lines=None, watch=None, tests=None, limit=3000):
     if watch:
         Path(watch).unlink(missing_ok=True)
         args.append(f'+watch={watch}')
+    if falls:
+        args.append(f'+falls={falls}')
     more = ['COCOTB_TEST_FILTER=(' + '|'.join(tests) + ')$'] if tests else []
     with open(WORK / f'{tag}.log', 'w') as log:
         try:

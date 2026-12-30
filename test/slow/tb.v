@@ -18,6 +18,7 @@
    line low while the pin is `pull`), and 8 to 15 for uio. The file +slow=FILE has 48 hex words: in[16], out[16], and
    for each driver the mask of the inputs on its line, with bit 16 for `pull`.
 
+   +falls=FILE writes the clock of each falling edge of each input, to measure the rate of a bus.
    +watch=FILE writes which driver and input look like one line in this test: see the end. */
 module tb ();
   reg clk;
@@ -90,6 +91,17 @@ module tb ();
       .clk    (clk),
       .rst_n  (rst_n)
   );
+
+  integer falls = 0, clock = 0, e;
+  reg [15:0] prior = 0;
+  initial if ($value$plusargs("falls=%s", name)) falls = $fopen(name, "w");
+  always @(posedge clk) begin
+    clock <= clock + 1;
+    if (falls != 0 && line !== prior) begin
+      for (e = 0; e < 16; e = e + 1) if (prior[e] === 1'b1 && line[e] === 1'b0) $fdisplay(falls, "%0d %0d", e, clock);
+      prior <= line;
+    end
+  end
 
   // Which driver and which input are one line? While the driver pulls, the input is low, two clocks later at the
   // latest. It is high at some other time. Drivers here: 0 to 7 uo low, 8 to 15 uio low, 16 to 23 uo high.
