@@ -1,20 +1,18 @@
 # What Is Left
 
-Written 2026-12-28. Everything else is done or runs by itself. This list has only what the owner has to do, in this order. The deadline is 2027-01-18, 11:59 pm AoE, and the plan is to submit by 2027-01-16.
+Written 2026-12-28, updated 2026-12-29. The write-up is approved, and no decision is provisional. Everything else is done or runs by itself. This list has only what the owner has to do, in this order. The deadline is 2027-01-18, 11:59 pm AoE, and the plan is to submit by 2027-01-16.
 
 | # | What | Time |
 |---|---|---|
-| 1 | **Read the [write-up](writeup.md)** and change what does not sound like you. After a change: the last line of a paragraph should fill two thirds of the width, and the limit is 2,900 words (D-80). It was rebuilt on 2026-12-29 and opens with flexibility now (D-79), and the long one is behind it as the [full version](writeup-full.md). It says in the first person what went wrong and what you learned from it: check that you would say it so | 25 min |
-| 2 | **Record the voice** for the video, eight files, `demos/video/voice/1.wav` to `8.wav`, from the [script](../demos/video/SCRIPT.md). It changed on 2026-12-28: files 3 and 8 now speak of the FPGA boards. On 2026-12-29 file 7 got a smaller number of random clocks, more than seventy million, in the film too. Then `python scripts/video/assemble.py` | 45 min |
-| 3 | **Watch the video, upload it**, and add the link to the YouTube button at the top of the README, the write-up and its [full version](writeup-full.md) (a comment marks the place in each) and to the comments of the [form](submission-form.md) | 30 min |
-| 4 | **Send the seven sigrok reports**, or some of them, or decide not to. They are on your computer in `.bench/sigrok/`, with a page that gives the steps. [decoder-faults.md](decoder-faults.md) must say what was sent | 2 h |
-| 5 | **Rule on the provisional decisions** in [PLAN.md](PLAN.md) section 14: D-57, D-58, D-60 to D-62 and D-69 to D-71. The last three are bugs of Zephyr as the answer key, the film without sound, and the strict score of 6 of 18 on the first page | 20 min |
-| 6 | **Rebuild the blog post, only if the write-up changes again.** It was rebuilt on 2026-12-29 from the short write-up. The command is in `.bench/blog/README.md`, or ask a session | 10 min |
-| 7 | **Publish the submitted version at [Zenodo](https://zenodo.org/records/25703353)** (D-81). Version 1.0 is out since 2026-12-29 (local time), and the badges carry the DOI of all versions, 10.5281/zenodo.25703352. After step 8, press "New version" on the record, not "Edit". Upload the source archive of the final tag, the GDS from the `gds` run of that tag, the PDF and the checksums, set the version and the date, and publish before step 9. The badges then lead to it by themselves, so nothing changes in the repository. Ask a session for the files and the text | 30 min |
-| 8 | **Tag the final commit** with a name that starts with `harden-`. That starts the `gds` workflow. Wait until `gds`, `precheck` and `gl_test` are green | 10 min, then about 4 h of waiting |
-| 9 | **Fill in the form** from [submission-form.md](submission-form.md): email, country, terms, and the tag and the run from step 8. Save the confirmation | 30 min |
+| 1 | **Record the voice** for the video, eight files, `demos/video/voice/1.wav` to `8.wav`, from the [script](../demos/video/SCRIPT.md). It changed on 2026-12-28: files 3 and 8 now speak of the FPGA boards. On 2026-12-29 file 7 got a smaller number of random clocks, more than seventy million, in the film too. Then `python scripts/video/assemble.py` | 45 min |
+| 2 | **Watch the video, upload it**, and add the link to the YouTube button at the top of the README, the write-up and its [full version](writeup-full.md) (a comment marks the place in each) and to the comments of the [form](submission-form.md) | 30 min |
+| 3 | **Send the seven sigrok reports**, or some of them, or decide not to. They are on your computer in `.bench/sigrok/`, with a page that gives the steps. [decoder-faults.md](decoder-faults.md) must say what was sent | 2 h |
+| 4 | **Rebuild the blog post, only if the write-up changes again.** It was rebuilt on 2026-12-29 from the short write-up. The command is in `.bench/blog/README.md`, or ask a session | 10 min |
+| 5 | **Publish the submitted version at [Zenodo](https://zenodo.org/records/25703353)** (D-81). Version 1.0 is out since 2026-12-29 (local time), and the badges carry the DOI of all versions, 10.5281/zenodo.25703352. After step 6, press "New version" on the record, not "Edit". Upload the source archive of the final tag, the GDS from the `gds` run of that tag, the PDF and the checksums, set the version and the date, and publish before step 7. The badges then lead to it by themselves, so nothing changes in the repository. Ask a session for the files and the text | 30 min |
+| 6 | **Tag the final commit** with a name that starts with `harden-`. That starts the `gds` workflow. Wait until `gds`, `precheck` and `gl_test` are green | 10 min, then about 4 h of waiting |
+| 7 | **Fill in the form** from [submission-form.md](submission-form.md): email, country, terms, and the tag and the run from step 6. Save the confirmation | 30 min |
 
-## Before Step 8
+## Before Step 6
 
 A session can do this part. Ask for it.
 
