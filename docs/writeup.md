@@ -42,7 +42,7 @@ bitloop:
 | USB low speed | 1.5 Mbit/s, its only rate | 25 and 24 | Both | sigrok, Linux |
 | 10BASE-T Ethernet | 10 Mbit/s, its only rate | 57 and 69 | Both | Linux |
 
-**A lane knows no protocol by name**, only settings. [134 of the 156 programs](lane-matrix.md) in my library need none. UART, SPI and I2C also run at once: in 2,000 random rounds, 113,310 bytes and words crossed the pins, and [none was wrong](../testbench/README.md).
+**A lane knows no protocol by name**, only settings. [136 of the 158 programs](lane-matrix.md) in my library need none. UART, SPI and I2C also run at once: in 2,000 random rounds, 113,310 bytes and words crossed the pins, and [none was wrong](../testbench/README.md).
 
 **One memory holds everything.** The engines take fixed turns on a single pipeline, so one memory of 1,024 words feeds all four. Four separate ones would take 41% more memory area. A load or store [uses a turn](explainers/08-loads-and-stores.md) of its own engine, so it never delays another.
 
@@ -67,12 +67,12 @@ If I choose the protocols, I will choose the ones that work. **So I used a seale
 | Exam | Who chose | Passed | The rest |
 |---|---|---|---|
 | Sealed list | My written rules | **37 of 37** | None |
-| [Public draw](draw/README.md), signal formats | sigrok's catalogue | **16 of 19** | 1 too slow, 1 unfinished, 1 decoder fault |
+| [Public draw](draw/README.md), signal formats | sigrok's catalogue | **17 of 19** | 1 too slow, 1 decoder fault |
 | Public draw, command sets | sigrok's catalogue | **55 of 56** | 1 decoder fault |
 | [Invented](random-protocols/README.md), data sheet given | A random number | **927 of 1,000** | None failed, 73 refused as too fast |
 | [Invented](learning/README.md), no data sheet | A random number | **875 of 1,000** | 64 given up, 7 wrong, 54 refused |
 
-**In the draw,** the number set only the order. 8 of the 16 formats are simple ones such as a pulse, and most command sets use a known bus.
+**In the draw,** the number set only the order. 8 of 17 formats are simple, and one came five days late. Most command sets use a known bus.
 
 **The invented protocols** differ in line code, framing, checksum and speed. A compiler writes the program. A second AI session, which had not seen it, built [a circuit for each](../judge/README.md) from its data sheet alone. All 927 pass there too. A [second number](../judge/second-number/README.md) gave 938 of 1,000, and none failed.
 
