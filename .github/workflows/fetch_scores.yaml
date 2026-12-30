@@ -1,0 +1,45 @@
+name: fetch scores
+
+# Reads the results of the workflows draw, draw attack and blind, and writes the tables that come from them. The
+# changed files go to the branch fetched-scores, for a session that cannot download artifacts. It changes no score.
+on:
+  workflow_dispatch:
+  push:
+    branches: [live-die]
+    paths:
+      - 'docs/draw/fetch.txt'
+      - '.github/workflows/fetch_scores.yaml'
+
+permissions:
+  contents: write
+  actions: read
+
+jobs:
+  fetch:
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          fetch-depth: 0
+      - uses: actions/setup-python@v7
+        with:
+          python-version: '3.11'
+      - shell: bash
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          pip install -q -r test/requirements.txt
+          python3 scripts/draw_score.py --fetch
+          python3 scripts/draw_attack.py --fetch
+          python3 scripts/blind_score.py --fetch --branch live-die
+          git status --short | tee changed.txt
+          mkdir out
+          git diff --name-only | xargs -r cp --parents -t out
+          cd out
+          echo "run $GITHUB_RUN_ID, commit $GITHUB_SHA" > source.txt
+          git init -q -b fetched-scores
+          git config user.name 'Vignesh Nagarajan'
+          git config user.email nrvignesh08@gmail.com
+          git add .
+          git commit -q -m "Scores read from CI"
+          git push -q -f "https://x-access-token:$GH_TOKEN@github.com/$GITHUB_REPOSITORY" fetched-scores
