@@ -2,6 +2,7 @@ a.brand{color:inherit;text-decoration:none}
 .in-title{font-size:clamp(28px,3.7vw,46px);margin-top:34px}
 .in-lead{font-size:18px;max-width:900px}
 .in-list{display:flex;flex-wrap:wrap;gap:8px;margin-top:18px}
+.in-more{margin:10px 0 0;font-size:14px;color:var(--muted)}.in-more select{font:inherit;color:var(--ink);background:#fff;border:1px solid var(--line);border-radius:8px;height:36px;padding:0 10px;margin-left:6px}
 .in-list button{border:1px solid var(--line);height:36px;padding:0 13px;font-size:14px;gap:8px}
 .in-list button span{font:12px var(--mono);color:var(--muted)}
 .in-list [aria-pressed=true]{border-color:var(--ink);background:var(--ink);color:#fff}

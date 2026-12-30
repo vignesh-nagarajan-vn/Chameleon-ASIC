@@ -1,8 +1,8 @@
 """Numbers from the DEF and the VCD for the check of the page (playground/test_die.mjs), read a second time by code
 that shares nothing with layout.py and vcd.py. make.py writes them to playground/die/checks.json.
 
-For the DEF: how many nets it has without those of the clock, and a hash of their names with the length of their
-wire. For a VCD: a hash of which nets switched, clock by clock. The page's data has to give the same hashes."""
+For the DEF: how many nets it has without those of the clock, a hash of their names, and a hash of the names with the
+box around the wire of each. For a VCD: a hash of which nets switched, clock by clock. The page's data has to give the same hashes."""
 import hashlib
 import re
 
@@ -23,6 +23,35 @@ def of_def(path):
     names = sorted(n.replace('\\', '') for n in re.findall(r'^\s*- (\S+)', part, re.M))
     names = [n for n in names if not CLOCK.search(n)]
     return len(names), hashlib.sha256('\n'.join(names).encode()).hexdigest()
+
+
+def grid(v, step):
+    """The nearest step of the routing grid, a half up."""
+    return int((v + step / 2) // step)
+
+
+def boxes(path):
+    """A hash of the lines "net x0 y0 x1 y1": the box around all points of its wire on Metal2 to Metal4, in steps of
+    the grid. A net without wire there has only its name."""
+    text = open(path).read()
+    part = text[re.search(r'^NETS \d+ ;', text, re.M).end():text.index('END NETS')]
+    lines = []
+    for entry in re.split(r'^\s*- ', part, flags=re.M)[1:]:
+        name = entry.split(None, 1)[0].replace('\\', '')
+        if CLOCK.search(name):
+            continue
+        xs, ys = [], []
+        for piece in re.split(r'\bROUTED\b|\bNEW\b', entry)[1:]:
+            if 'RECT' in piece:
+                continue
+            x = y = None
+            for a, b in re.findall(r'\( (\*|-?\d+) (\*|-?\d+)(?: \d+)? \)', piece):
+                x, y = x if a == '*' else int(a), y if b == '*' else int(b)
+                xs.append(grid(x, 240))
+                ys.append(grid(y, 210))
+        flat = not xs or (min(xs) == max(xs) and min(ys) == max(ys))
+        lines.append(name if flat else f'{name} {min(xs)} {min(ys)} {max(xs)} {max(ys)}')
+    return hashlib.sha256('\n'.join(sorted(lines)).encode()).hexdigest()
 
 
 def of_vcd(path, spans):

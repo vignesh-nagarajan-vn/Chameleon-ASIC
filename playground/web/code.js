@@ -118,7 +118,7 @@ export function lineHtml(source, line) {
 }
 
 export function stackHtml({stack, line}) {
-  return stack.map(f => `<li class="${f.whose}${f.whose === 'program' && f.line === line ? ' on' : ''}"><b>${safe(f.name)}</b><a href="${safe(f.link)}" title="${safe(f.path)}">${safe(f.file)}:${f.line}</a><span>${f.whose === 'program' ? 'mine' : f.whose}</span></li>`).join('');
+  return stack.map(f => `<li class="${f.whose}${f.whose === 'program' && f.line === line ? ' on' : ''}"><b>${safe(f.name)}</b><a href="${safe(f.link)}" title="${safe(f.path)}">${safe(f.file)}:${f.line}</a><span>${f.whose === 'program' ? 'mine' : f.path.startsWith('shim/') ? 'mine, for Zephyr' : f.whose}</span></li>`).join('');
 }
 
 export function variablesHtml({variables}) {

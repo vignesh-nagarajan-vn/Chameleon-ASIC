@@ -61,6 +61,7 @@ def page(name, build):
     return dict(
         {key: bug[key] for key in ('recorded', 'zephyr', 'driver', 'file', 'line', 'register', 'right', 'wrong',
                                    'score', 'best', 'up', 'license', 'authors')},
+        ours=subprocess.run(['git', 'log', '-1', '--format=%H', '--', 'demos/real-bugs/board.c'], capture_output=True, text=True, check=True).stdout.strip(),
         saw=saw, index=bug['index'], device=dict(address=bug['device'], name=device),
         pieces=[dict(first=first, source=source) for first, source in sorted(pieces)],
         stack=[frame[:4] for frame in place['stack']],

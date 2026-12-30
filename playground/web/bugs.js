@@ -6,7 +6,7 @@
 import {busHtml, hex, safe, variablesHtml} from './code.js';
 
 const ZEPHYR = 'https://github.com/zephyrproject-rtos/zephyr/blob/';
-const OURS = 'https://github.com/vignesh-nagarajan-vn/Chameleon-ASIC/blob/main/';
+const OURS = 'https://github.com/vignesh-nagarajan-vn/Chameleon-ASIC/blob/';
 
 // The recording up to the wrong byte, or, after the fix, to the end of that message.
 // Every data byte gets its place, which busHtml shows.
@@ -65,7 +65,7 @@ export const diffHtml = diff => changes(diff).map(({sign, n, text}) =>
 // main comes first, the innermost call last
 export const stackOf = bug => [...bug.stack].reverse().map(([name, path, line, whose]) => {
   const on = whose === 'driver' && line === bug.line, zephyr = whose === 'driver' || whose === 'Zephyr';
-  const link = zephyr ? `${ZEPHYR}${whose === 'driver' ? bug.driver : bug.zephyr}/${path}` : OURS + path;
+  const link = zephyr ? `${ZEPHYR}${whose === 'driver' ? bug.driver : bug.zephyr}/${path}` : OURS + bug.ours + '/' + path;
   const place = `${safe(path.split('/').at(-1))}:${line}`;
   return `<li class="${zephyr ? 'Zephyr' : 'program'}${on ? ' on' : ''}"><b>${safe(name)}</b>${path.startsWith('generated/') ? place : `<a href="${safe(`${link}#L${line}`)}" title="${safe(path)}">${place}</a>`}<span>${zephyr ? whose : 'mine'}</span></li>`;
 }).join('');

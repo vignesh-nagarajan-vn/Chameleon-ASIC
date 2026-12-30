@@ -31,6 +31,7 @@ import check  # noqa: E402
 import layout  # noqa: E402
 import match  # noqa: E402
 import pack  # noqa: E402
+import recording as recordings  # noqa: E402
 import replay  # noqa: E402
 import vcd  # noqa: E402
 from chameleon import asm  # noqa: E402
@@ -53,6 +54,40 @@ SCENES = {
     'ir_nec': ('Infrared, NEC', 'ir_nec/nec_tx', [(21000, 27000)], [('IR', 'uo', 0)]),
     'dali': ('DALI lighting', 'dali/dali_controller', [(48000, 54000)], [('TX', 'uo', 0), ('RX', 'ui', 0)]),
 }
+FIRST = list(SCENES)                                      # the net numbers come from these, so more scenes change no other file
+# The rest of the sealed list, only for the page "Look inside".
+SCENES.update({name: (title, f'{name}/{program}', [span], pins) for name, title, program, span, pins in [
+    ('am230x', 'AM230x humidity sensor', 'am230x_host', (50600, 56600), [('SDA', 'ui', 0)]),
+    ('avr_pdi', 'AVR PDI', 'pdi_programmer', (77396, 80396), [('CLK', 'uio', 0), ('DATA', 'uio', 1)]),
+    ('caliper', 'Digital caliper', 'caliper', (13248, 19248), [('CLK', 'uo', 0), ('DATA', 'uo', 1)]),
+    ('cec', 'HDMI-CEC', 'cec_tx', (67204, 73204), [('CEC', 'uio', 0)]),
+    ('cjtag', 'cJTAG', 'cjtag_probe', (32172, 35172), [('TCKC', 'uio', 0), ('TMSC', 'uio', 1)]),
+    ('dcf77', 'DCF77 radio clock', 'dcf77_source', (86028, 92028), [('PULSE', 'uo', 0)]),
+    ('dmx512', 'DMX512 stage lights', 'dmx512_tx', (114556, 120556), [('DATA', 'uo', 0)]),
+    ('dsi', 'DSI lighting', 'dsi_controller', (27984, 33984), [('DSI', 'uio', 0)]),
+    ('em4100', 'EM4100 RFID tag', 'em4100_tag', (78852, 84852), [('DATA', 'uo', 0)]),
+    ('em4305', 'EM4305 RFID reader', 'em4305_reader', (80000, 84000), [('FIELD', 'uo', 0), ('COIL', 'uio', 0)]),
+    ('ir_rc5', 'Infrared, RC-5', 'rc5_tx', (11692, 17692), [('IR', 'uo', 0)]),
+    ('ir_rc6', 'Infrared, RC-6', 'ir_rc6_tx', (55288, 61288), [('IR', 'uo', 0)]),
+    ('ir_sirc', 'Infrared, Sony SIRC', 'ir_sirc_tx', (18312, 24312), [('IR', 'uo', 0)]),
+    ('lin', 'LIN bus', 'lin_node', (116500, 122500), [('TXD', 'uo', 0), ('RXD', 'ui', 0)]),
+    ('microwire', 'Microwire', 'microwire_controller', (22024, 25024), [('SK', 'uo', 0), ('SI', 'uo', 1), ('SO', 'ui', 2), ('CS', 'uo', 3)]),
+    ('modbus', 'Modbus RTU', 'modbus_tx', (88000, 94000), [('TX', 'uo', 0), ('DE', 'uo', 1), ('RX', 'ui', 0)]),
+    ('morse', 'Morse code', 'morse_tx', (58888, 64888), [('KEY', 'uo', 0)]),
+    ('onewire_link', '1-Wire', 'onewire_controller', (180268, 186268), [('DQ', 'uio', 0)]),
+    ('pjdl', 'PJDL', 'pjdl_receive', (87788, 90788), [('BUS', 'uio', 0)]),
+    ('qi', 'Qi wireless charging', 'qi_tx', (45020, 51020), [('OUT', 'uio', 0)]),
+    ('rc_encode', 'Remote control, PT2262', 'rc_encode_tx', (25244, 31244), [('DATA', 'uo', 0)]),
+    ('sae_j1850_vpw', 'SAE J1850 VPW', 'sae_j1850_vpw_tx', (70540, 76540), [('BUS', 'uo', 0)]),
+    ('sda2506', 'SDA 2506 memory', 'sda2506', (26556, 29556), [('CLK', 'uo', 0), ('D', 'uio', 0), ('CE', 'uo', 2)]),
+    ('sdq', 'SDQ', 'sdq_host', (118000, 124000), [('SDQ', 'uio', 0)]),
+    ('sle44xx', 'SLE 44xx chip card', 'sle44xx_reader', (22800, 28800), [('CLK', 'uio', 0), ('I/O', 'uio', 1), ('RST', 'uio', 2)]),
+    ('swim', 'STM8 SWIM', 'swim_host', (307288, 310288), [('SWIM', 'uio', 0)]),
+    ('t55xx', 'T55xx RFID reader', 't55xx_reader', (11312, 17312), [('COIL', 'uo', 0)]),
+    ('tdm_audio', 'TDM audio', 'tdm_controller', (20172, 23172), [('BCLK', 'uo', 0), ('FS', 'uo', 1), ('DOUT', 'uo', 2), ('DIN', 'ui', 3)]),
+    ('tlc5620', 'TLC5620 converter', 'tlc5620_controller', (19416, 22416), [('CLK', 'uo', 0), ('DATA', 'uo', 1), ('LOAD', 'uo', 2), ('LDAC', 'uo', 3)]),
+    ('wiegand', 'Wiegand card reader', 'wiegand_reader', (82000, 88000), [('DATA0', 'uo', 0), ('DATA1', 'uo', 1)]),
+]})
 
 
 RUNNING = 1                                               # hw/src/engine.ml, state_running
@@ -94,6 +129,11 @@ def changes(data, name):
     return out
 
 
+def prepare(data, name):
+    """Leaves the changes on the disk. All of them at once need 12 GB."""
+    changes(data, name)
+
+
 class Values:
     """The value of a register of the RTL at any clock of a run, from its changes."""
 
@@ -116,7 +156,19 @@ class Values:
         return out
 
 
-def scene(name, rtl, registers, rows):
+def loads(file, path):
+    """Does this recording load the programs of the file? A few words may be settings that the test changed."""
+    written = recordings.written(recordings.unpack(path.read_bytes())[0])
+    def found(k):
+        for at, words in written:
+            code = asm.assemble_file(file, at)[k].words if at < 1024 and k == 0 else asm.assemble_file(file)[k].words
+            if len(words) == len(code) and sum(a == b for a, b in zip(words, code)) >= .8 * len(code):
+                return True
+        return False
+    return all(found(k) for k in range(len(asm.assemble_file(file))))
+
+
+def scene(data, name, rtl, registers, rows):
     """What the head of a scene says, and the changes of its pins."""
     title, program, spans, pins = SCENES[name]
     clocks = [k for a, b in spans for k in range(a, b)]
@@ -140,7 +192,10 @@ def scene(name, rtl, registers, rows):
     for (a, b), (c, _) in zip(spans, spans[1:]):
         at += b - a
         cuts.append([at, c - b])
-    words = len(asm.assemble_file(str(ROOT / 'programs' / f'{program}.cham'))[0].words)
+    file, path = str(ROOT / 'programs' / f'{program}.cham'), recording(data, name)
+    words = sum(len(p.words) for p in asm.assemble_file(file))
+    if path.suffix == '.rec' and not loads(file, path):
+        raise SystemExit(f'{name}: the recording does not load {program}')
     return clocks, moves, {
         'title': title, 'program': program, 'words': words, 'engines': running, 'slot': turn[0], 'from': clocks[0], 'cuts': cuts,
         'pins': [[label, f'{port}[{bit}]', level(rows[clocks[0]], port, bit)] for label, port, bit in pins]}
@@ -156,13 +211,14 @@ def main():
         subprocess.run([sys.executable, HERE / 'names.py', data / 'names.json'], check=True)
     if not (data / 'netlist.vvp').exists() or not (data / 'rtl.vvp').exists():
         replay.build(data)
-    every = [*names, EXTRA]
+    every = list(dict.fromkeys([*FIRST, *names, EXTRA]))
     mine = [n for n in every if f'async def scene_{n}(' in (HERE / 'scenes.py').read_text() and not (data / 'rec' / f'{n}.txt').exists()]
     if mine:
         subprocess.run([sys.executable, HERE / 'record.py', data / 'rec', *mine], check=True, env={**os.environ, 'PYTHONPATH': str(ROOT / 'tools')})
     registers = json.loads((data / 'names.json').read_text())
     with ProcessPoolExecutor(int(os.environ.get('JOBS', os.cpu_count() or 1))) as pool:
-        runs = dict(zip(every, pool.map(changes, [data] * len(every), every)))
+        list(pool.map(prepare, [data] * len(every), every))
+    runs = {n: changes(data, n) for n in (*FIRST, EXTRA)}     # these find the registers and give the nets their order
 
     cells, chip = layout.lef(data / 'cells.lef'), layout.read(data / 'layout.def', data / 'cells.lef')
     flops = {n for n, v in chip['nets'].items() if 'dfrbpq' in chip['cells'].get(v['driver'][0], ('',))[0]}
@@ -188,10 +244,10 @@ def main():
 
     # Nets that switch together get numbers next to each other. That makes the scenes small.
     when = {}
-    for n in names:
+    for i, n in enumerate(FIRST):
         for clock, nets in runs[n][0][0].items():
             for net in nets:
-                when.setdefault(net, []).append((names.index(n), clock))
+                when.setdefault(net, []).append((i, clock))
     order = sorted((n for n in chip['nets'] if block[n] != 'clock'),
                    key=lambda n: (blocks.BLOCKS.index(block[n]), when.get(n, [])[:30], chip['nets'][n]['at']))
     OUT.mkdir(exist_ok=True)
@@ -208,11 +264,15 @@ def main():
     known = OUT / 'checks.json'
     checks = json.loads(known.read_text()) if known.exists() else {'scenes': {}}
     checks['nets'], checks['names'] = check.of_def(data / 'layout.def')
+    checks['boxes'] = check.boxes(data / 'layout.def')
+    checks['scenes'] = {n: v for n, v in checks['scenes'].items() if n in SCENES}
+    del same
     for n in names:
+        run = runs.pop(n, None) or changes(data, n)
         rows = replay.rows_of(recording(data, n))
-        clocks, moves, head = scene(n, runs[n][1], registers, rows)
-        lit = {k: list(v) for k, v in runs[n][0][0].items()}
-        checks['scenes'][n] = runs[n][2]
+        clocks, moves, head = scene(data, n, run[1], registers, rows)
+        lit = {k: list(v) for k, v in run[0][0].items()}
+        checks['scenes'][n] = run[2]
         print(f'{n}.bin', pack.scene(OUT / f'{n}.bin', order, lit, clocks, moves, **head), head['engines'], len(clocks), 'clocks', flush=True)
     known.write_text(json.dumps(checks, indent=1, sort_keys=True) + '\n')
 

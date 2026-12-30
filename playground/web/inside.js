@@ -8,13 +8,46 @@ const LIST = [
   ['usb', 'USB', 'A packet of a low-speed device with the letters H and i. The engine hands over the bytes, and lane 0 makes the line code, the stuffed bits and the checksum.'],
   ['pd', 'USB charger', 'USB Power Delivery: a charger offers 5 V and 20 V to a laptop, at four times the real rate. Lane 0 makes the line code, lane 1 the checksum. On the sealed list.'],
   ['break', 'Stop a wire', 'I2C runs through the chip. A sensor sends 21, and a breakpoint waits for that byte. The chip holds the clock line, and the bus waits until you let go.'],
-  ['mdio', 'MDIO', 'The line that sets up an Ethernet part, in both roles at once: one engine asks, another one answers. On the sealed list.'],
+  ['mdio', 'MDIO', 'The line that sets up an Ethernet part. One engine writes and reads its registers. On the sealed list.'],
   ['i2s', 'I2S', 'Sound from a chip to a loudspeaker. On the sealed list.'],
   ['sdcard_sd', 'SD card', 'Commands to an SD card. One engine makes the clock, another one the command, and lane 0 the checksum. On the sealed list.'],
-  ['aud', 'AUD', 'The trace port of a Renesas processor, sender and receiver at once. On the sealed list.'],
+  ['aud', 'AUD', 'The trace port of a Renesas processor. The chip is the processor, and tells where its program jumps. On the sealed list.'],
   ['ir_nec', 'Infrared', 'A key of a remote control, 500 times faster than in life. On the sealed list.'],
   ['dali', 'DALI', 'Lamps in a building, 64 times faster than in life. On the sealed list.'],
 ];
+// The other 30 of the sealed list. What the chip does in each is the chip test that playground/record.py names.
+const MORE = [
+  ['am230x', 'AM230x', 'The chip asks a sensor for temperature and humidity, over one wire.'],
+  ['avr_pdi', 'AVR PDI', 'The chip is a programmer and talks to an AVR microcontroller.'],
+  ['caliper', 'Caliper', 'The chip is a digital caliper that sends its reading.'],
+  ['cec', 'HDMI-CEC', 'The line in an HDMI cable that lets one remote control serve all devices. The chip sends.'],
+  ['cjtag', 'cJTAG', 'A debug port with two wires in place of four. The chip is the debugger.'],
+  ['dcf77', 'DCF77', 'The time signal of a German radio transmitter. One engine is the transmitter, another one the clock that hears it.'],
+  ['dmx512', 'DMX512', 'Stage lights. The chip is the desk that sets their levels.'],
+  ['dsi', 'DSI', 'Lamps again, with the protocol that came before DALI. The chip sends the levels.'],
+  ['em4100', 'EM4100', 'The chip is an RFID tag that says its number again and again.'],
+  ['em4305', 'EM4305', 'The chip is an RFID reader that writes to a tag. It makes the field and the gaps in it.'],
+  ['ir_rc5', 'RC-5', 'A key of a remote control, as Philips codes it.'],
+  ['ir_rc6', 'RC-6', 'A key of a remote control, with the newer code of Philips.'],
+  ['ir_sirc', 'Sony SIRC', 'A key of a remote control, as Sony codes it.'],
+  ['lin', 'LIN', 'The simple bus of a car, for windows and seats. The chip is the commander.'],
+  ['microwire', 'Microwire', 'The chip reads and writes a small memory with four wires.'],
+  ['modbus', 'Modbus', 'Machines in a factory. One engine sends, another one receives.'],
+  ['morse', 'Morse', 'The chip sends Morse code.'],
+  ['onewire_link', '1-Wire', 'Sensors and keys on one wire that also powers them. The chip is the controller.'],
+  ['pjdl', 'PJDL', 'A link over a single wire between small boards. The chip receives and says that it did.'],
+  ['qi', 'Qi', 'Wireless charging. The chip is the phone, and tells the charger what it needs.'],
+  ['rc_encode', 'PT2262', 'The button of a radio remote control, for a door or a socket.'],
+  ['sae_j1850_vpw', 'J1850 VPW', 'The diagnosis bus of older American cars.'],
+  ['sda2506', 'SDA 2506', 'The chip writes and reads an old Siemens memory over three wires.'],
+  ['sdq', 'SDQ', 'The chip asks a battery who it is, over one wire.'],
+  ['sle44xx', 'SLE 44xx', 'The chip starts a memory card with contacts and reads its first answer.'],
+  ['swim', 'SWIM', 'The chip is the debugger of an STM8 microcontroller.'],
+  ['t55xx', 'T55xx', 'The chip is an RFID reader. It writes to a tag with gaps in its field.'],
+  ['tdm_audio', 'TDM audio', 'Eight channels of sound on one wire, in both directions at once.'],
+  ['tlc5620', 'TLC5620', 'The chip sets the four voltages of a converter.'],
+  ['wiegand', 'Wiegand', 'A card reader at a door. One engine is the reader, another one the controller behind it.'],
+].map(([id, name, text]) => [id, name, `${text} On the sealed list.`]);
 const BLOCKS = {none: 'No single block', pipeline: 'Pipeline of the engines', crossbar: 'Pin crossbar', host: 'Host port and registers', memory: 'Program memory', lane0: 'Lane 0', lane1: 'Lane 1'};
 const FIELDS = {
   pc: 'program counter', x: 'register X', y: 'register Y', osr: 'output shift register', osr_bits: 'bits left to send', isr: 'input shift register', isr_bits: 'bits received', acc: 'clock divider',
@@ -27,9 +60,10 @@ const pace = () => { const v = Math.round(4 * 10 ** (+$('speed').value / 100 * 3
 const holding = () => scene.name === 'break' && !free && stage.at >= scene.cuts[0][0];
 
 async function choose(name) {
-  const entry = LIST.find(l => l[0] === name) ?? LIST[0];
+  const entry = [...LIST, ...MORE].find(l => l[0] === name) ?? LIST[0];
   $('state').textContent = 'Loading the recording';
   document.querySelectorAll('#in-list button').forEach(b => b.setAttribute('aria-pressed', b.dataset.name === entry[0]));
+  $('more').value = MORE.includes(entry) ? entry[0] : '';
   const next = await loadScene(entry[0]);
   scene = next; counted = [-1, 0]; free = held = false; stage.view.dark(); stage.play(scene);
   $('state').textContent = '';
@@ -172,13 +206,15 @@ function hands() {
 
 async function start() {
   $('list').append(...LIST.map(([name, text]) => { const b = document.createElement('button'); b.type = 'button'; b.dataset.name = name; b.textContent = text; b.onclick = () => choose(name).catch(e => { $('state').textContent = `The recording did not load: ${e.message}`; }); return b; }));
+  $('more').append(...MORE.map(([name, text]) => new Option(text, name)));
+  $('more').onchange = () => { if ($('more').value) choose($('more').value).catch(e => { $('state').textContent = `The recording did not load: ${e.message}`; }); };
   $('colors').append(...[['Engine 0', COLORS.engines[0]], ['Engine 1', COLORS.engines[1]], ['Engine 2', COLORS.engines[2]], ['Engine 3', COLORS.engines[3]], ['Lane 0', COLORS.lane0], ['Lane 1', COLORS.lane1], ['Pins, memory', COLORS.crossbar], ['Host port', COLORS.host], ['No single block', COLORS.none]]
     .map(([t, c]) => { const li = document.createElement('li'), i = document.createElement('i'); i.style.background = c; li.append(i, t); return li; }));
   const die = await loadDie();
   stage = new Stage(die, $('die'), $('wave'), {room: 1.04}); stage.dense = 40;
   playing = !matchMedia('(prefers-reduced-motion: reduce)').matches;
   if (!matchMedia('(min-width:761px)').matches) stage.view.show({zoom: .9, x: die.size[0] * .45});
-  $('note').textContent = `The finished layout, recorded from a simulation of its netlist with the pins of the chip test, and slowed down. Each light is a wire that switched. ${die.clocks_left_out.toLocaleString('en-US')} wires of the clock are left out: they switch in every clock. ${die.unplaced.toLocaleString('en-US')} of the ${die.nets.toLocaleString('en-US')} other wires connect several blocks and have no color of their own. The four engines take turns on one pipeline, so its wires have the color of the engine that has the turn. How fast the light runs along a wire is drawn, not measured. Drag to move. Ctrl and the wheel, or two fingers, zoom. No chip has been made yet.`;
+  $('note').textContent = `The finished layout, recorded from a simulation of its netlist with the pins of the chip test, and slowed down. Many slow protocols run faster here than in life, as in that test. Each light is a wire that switched. ${die.clocks_left_out.toLocaleString('en-US')} wires of the clock are left out: they switch in every clock. ${die.unplaced.toLocaleString('en-US')} of the ${die.nets.toLocaleString('en-US')} other wires connect several blocks and have no color of their own. The four engines take turns on one pipeline, so its wires have the color of the engine that has the turn. How fast the light runs along a wire is drawn, not measured. Drag to move. Ctrl and the wheel, or two fingers, zoom. No chip has been made yet.`;
   $('speed').oninput = () => { speed = pace(); }; speed = pace();
   $('run').onclick = () => { playing = !playing; if (playing && stage.at >= scene.clocks - 1) { stage.at = 0; stage.player.rewind(); free = false; } readout(); go(); };
   $('next').onclick = () => { stop(); step(1); }; $('back').onclick = () => { stop(); step(-1); };
