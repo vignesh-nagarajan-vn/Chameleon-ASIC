@@ -1,16 +1,12 @@
 # The balls of the Arty A7-35T, from Digilent's own file Arty-A7-35-Master.xdc
-# (github.com/Digilent/digilent-xdc). CRS stays unconnected.
+# (github.com/Digilent/digilent-xdc). COL and CRS stay unconnected.
+# build.sh gives COL a pull-up, for the address of the PHY.
 set_property LOC E3 [get_ports clk100]
 set_property LOC G18 [get_ports eth_ref_clk]
 set_property LOC C16 [get_ports eth_rstn]
 set_property LOC F16 [get_ports eth_mdc]
 set_property LOC K13 [get_ports eth_mdio]
 set_property PULLTYPE PULLUP [get_ports eth_mdio]
-# At its reset the PHY takes bit 0 of its address from COL (TI SNLS250E, section 4.8). Its own pull-up is weak, and
-# an FPGA pin that is not in the design pulls down. The address was then 0 now and then, which isolates the PHY.
-set_property LOC D17 [get_ports eth_col]
-set_property PULLTYPE PULLUP [get_ports eth_col]
-set_property IOSTANDARD LVCMOS33 [get_ports eth_col]
 set_property LOC F15 [get_ports eth_rx_clk]
 set_property LOC G16 [get_ports eth_rx_dv]
 set_property LOC C17 [get_ports eth_rxerr]

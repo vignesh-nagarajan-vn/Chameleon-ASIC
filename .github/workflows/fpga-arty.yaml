@@ -61,8 +61,8 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        # each job tries eight seeds: its own number, and that plus 100, 200 and so on. 1 to 18 gave 59.1 MHz at best
-        seed: ${{ fromJSON(inputs.seeds || '[19, 20, 21, 22, 23, 24, 25, 26, 27, 28, 29, 30, 31, 32, 33, 34, 35, 36]') }}
+        # each job tries four seeds: its own number, and that plus 100, 200 and 300
+        seed: ${{ fromJSON(inputs.seeds || '[7]') }}
     steps:
       - uses: actions/checkout@v7
       - uses: actions/cache@v5
@@ -74,10 +74,8 @@ jobs:
           echo "$HOME/oss-cad-suite/bin" >> "$GITHUB_PATH"
       - run: fpga/arty/build.sh synth
       - run: |
-          for round in 0 400; do
-            for k in 0 100 200 300; do fpga/arty/build.sh bit $((${{ matrix.seed }} + round + k)) 60 & done
-            wait
-          done
+          for k in 0 100 200 300; do fpga/arty/build.sh bit $((${{ matrix.seed }} + k)) 60 & done
+          wait
           grep -H chip fpga/arty/build/*.txt
       - uses: actions/upload-artifact@v7
         with:

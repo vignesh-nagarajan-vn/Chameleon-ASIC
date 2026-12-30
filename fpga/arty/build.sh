@@ -45,6 +45,10 @@ case "${1:-}" in
     old nextpnr-xilinx --chipdb "$TOOLS/$PART.bin" --xdc arty.xdc --json "build/$name.json" --freq 75 --seed "$seed" \
       --timing-allow-fail --fasm "build/$name.fasm" > "build/$name.log" 2>&1 || { tail -30 "build/$name.log"; exit 1; }
     grep "Max frequency" "build/$name.log" | tail -4 | tee "build/$name.txt"
+    # At a reset the PHY takes bit 0 of its address from COL (ball D17), with a weak pull-up of its own (TI SNLS250E,
+    # section 4.8). In this FPGA a pin without a setting pulls down, so the address was sometimes 0, which isolates the
+    # PHY. This turns the pull of the pin around, and nothing else. As an input of the design it cost 3 MHz.
+    echo LIOB33_X0Y67.IOB_Y1.PULLTYPE.PULLUP >> "build/$name.fasm"
     PYTHONHOME="$X/usr" PYTHONPATH="$X/usr/lib/python3/dist-packages:$X/lib/python3.8/site-packages:$X/opt/prjxray" \
       old python3.8 "$X/opt/prjxray/utils/fasm2frames.py" \
       --part $PART --db-root "$DB" "build/$name.fasm" > "build/$name.frames"

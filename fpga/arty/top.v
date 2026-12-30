@@ -11,8 +11,6 @@
 // The chip's own SPI port is driven from the JTAG port, one register at a time. That part comes
 // from fpga/acorn/top.v. The watcher at the end reads the same wires and drives none of them:
 // it counts frames and keeps a recording, because nobody can put a scope on a borrowed board.
-//
-// COL goes only to the watcher. It is here for its pull-up (arty.xdc).
 `default_nettype none
 
 module chameleon_arty #(
@@ -23,7 +21,7 @@ module chameleon_arty #(
     output wire       eth_ref_clk, eth_rstn, eth_mdc, eth_tx_en,
     output wire [3:0] eth_txd,
     inout  wire       eth_mdio,
-    input  wire       eth_rx_clk, eth_rx_dv, eth_rxerr, eth_tx_clk, eth_col,
+    input  wire       eth_rx_clk, eth_rx_dv, eth_rxerr, eth_tx_clk,
     input  wire [3:0] eth_rxd,
     output wire [3:0] led
 );
@@ -152,12 +150,12 @@ module chameleon_arty #(
   IOBUF io_mdio (.IO(eth_mdio), .I(uio_out[2]), .T(!uio_oe[2]), .O(mdio_in));
 
   // The watcher. It drives nothing that the chip or the PHY can see.
-  // {COL, RXERR, MDIO driven, MDIO, MDC, TX_EN, TXD, TX_CLK, RX_DV, RXD, RX_CLK}
+  // {RXERR, MDIO driven, MDIO, MDC, TX_EN, TXD, TX_CLK, RX_DV, RXD, RX_CLK}
   reg [15:0] w0 = 0, w1 = 0, w2 = 0;
   wire rx_start = w1[5] && !w2[5], tx_start = w1[11] && !w2[11], mdc_rise = w1[12] && !w2[12];
   reg [31:0] n_rx = 0, n_tx = 0, n_err = 0, n_rxclk = 0, n_txclk = 0, ticks = 0;
   always @(posedge clk) begin
-    w0 <= {eth_col, eth_rxerr, uio_oe[2], mdio_in, uo[5], uo[4], uo[3:0], eth_tx_clk, eth_rx_dv, eth_rxd, eth_rx_clk};
+    w0 <= {1'b0, eth_rxerr, uio_oe[2], mdio_in, uo[5], uo[4], uo[3:0], eth_tx_clk, eth_rx_dv, eth_rxd, eth_rx_clk};
     w1 <= w0;
     w2 <= w1;
     ticks <= ticks + 1'b1;
