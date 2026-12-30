@@ -3,7 +3,10 @@
 // The PHY has a clock of its own (PPM), an MII whose data moves LATE ns after RX_CLK rises, and the
 // registers of clause 22 that the programs use. Until the link is negotiated to 10 Mbit/s the MII
 // runs at 25 MHz, as in the real part, and the chip cannot follow it.
-// It complains when the chip breaks a time that the PHY asks for.
+// It complains when the chip breaks a time that the PHY asks for. The numbers are those of TI's data
+// sheet SNLS250E (April 2015), section 5.6. At 10 Mbit/s TXD and TX_EN have to stand still from 25 ns
+// before TX_CLK falls until it rises (T2.11.2 and T2.11.3).
+#include <algorithm>
 #include <cmath>
 #include <cstdio>
 #include <cstdlib>
@@ -20,7 +23,7 @@ static const double CLOCK = 1000.0 / (getenv("MHZ") ? atof(getenv("MHZ")) : 60);
 static double env(const char *n, double d) { return getenv(n) ? atof(getenv(n)) : d; }
 
 struct Phy {
-  double ppm = env("PPM", 80), late = env("LATE", 280);  // of 100 to 300 ns
+  double ppm = env("PPM", 80), late = env("LATE", 280), low = env("LOW", 0);  // of 100 to 300 ns; LOW: how much longer than 200 ns TX_CLK is low, -10 to 10
   bool up = false, ten = true;
   double link_at = -1;
   uint16_t reg[32];
@@ -32,7 +35,7 @@ struct Phy {
   int then = 0;
   std::vector<uint8_t> tx;                               // nibbles of the frame that the chip is sending
   std::vector<std::string> got;
-  double txd_moved = 0;
+  double txd_moved = 0, fell = 0, rose = 0, first = 999, last = -999;  // when TXD moves, after the rise of TX_CLK
   int txd_was = 0;
   long bad_times = 0;
   void bad(const char *what) {
@@ -114,7 +117,13 @@ struct Phy {
     mdc = top->mdc;
 
     int txd = top->tx_en << 4 | top->txd;
-    if (txd != txd_was) txd_was = txd, txd_moved = now;
+    if (txd != txd_was) {
+      if (up && ten && ((txd | txd_was) & 16)) {
+        double after = high ? now - rose : now - next;           // below 0: before the rise
+        first = std::min(first, after), last = std::max(last, after);
+      }
+      txd_was = txd, txd_moved = now;
+    }
     if (was_reset) return;
     if (change > 0 && now >= change) {
       top->rx_dv = then >= 0;
@@ -122,13 +131,18 @@ struct Phy {
       change = -1;
     }
     if (now >= next) {
-      next += half();
       high = !high;
+      next += half() + (up && ten ? (high ? -low : low) : 0);
       top->rx_clk = top->tx_clk = high;
-      if (!high) return;
+      bool counts = up && ten && (txd & 16 || !tx.empty());     // TXD means nothing without TX_EN
+      if (!high) {
+        fell = now;
+        if (counts && now - txd_moved < 25) bad("TXD moves less than 25 ns before TX_CLK falls");
+        return;
+      }
+      rose = now;
       if (up && ten) {
-        if (now - txd_moved < 25 && (txd & 16 || !tx.empty()))  // TXD means nothing without TX_EN
-          bad("TXD moves at the rise of TX_CLK");
+        if (counts && txd_moved >= fell) bad("TXD moves while TX_CLK is low");
         if (txd & 16) tx.push_back(txd & 15);
         else if (!tx.empty()) finish();
       }
@@ -191,5 +205,5 @@ void sim_got(void) {
   for (auto &s : phy->got) printf("%s;", s.c_str());
   phy->got.clear();
 }
-void sim_state(void) { printf("%.0f up %d ten %d bad_times %ld", now, phy->up, phy->ten, phy->bad_times); }
+void sim_state(void) { printf("%.0f up %d ten %d bad_times %ld txd %.0f to %.0f", now, phy->up, phy->ten, phy->bad_times, phy->first, phy->last); }
 }

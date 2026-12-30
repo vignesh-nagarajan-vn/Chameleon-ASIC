@@ -57,7 +57,7 @@ class Board(Arty):
             assert preamble == '15'
             assert fcs(data[:-4]) == data[-4:], 'FCS'
             frames.append(data[:-4])
-        assert self.ask('state').endswith('bad_times 0')
+        assert ' bad_times 0 ' in self.ask('state'), self.ask('state')
         return frames
 
 

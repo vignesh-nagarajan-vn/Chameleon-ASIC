@@ -122,7 +122,9 @@ class Arty:
             self.write(host.lane_addr(0, reg), [value])
         rxd = [host.in_pin_ui(k) for k in (1, 2, 3, 4)]
         dv = host.in_pin_uio(UIO_DV)
-        ui, uio = host.filter_words({pin: 8 for pin in rxd + [dv]})
+        # The filter on TX_CLK is there for its delay: TXD then moves 65 to 150 ns after TX_CLK rises (mii_send.cham).
+        delay = 8 if self.mhz >= 58 else 4
+        ui, uio = host.filter_words({**{pin: 8 for pin in rxd + [dv]}, host.in_pin_uio(UIO_TX_CLK): delay})
         self.write(host.X_FILTER_UI, [ui, uio])
         self.write(host.xbar_in_addr(ANSWER), [host.input_selects(rxd + [host.in_pin_ui(0), dv])])
         self.write(host.xbar_in_addr(SEND), [host.input_selects([host.in_pin_uio(UIO_TX_CLK)])])

@@ -63,7 +63,7 @@ def main():
         board.thread.start()
         ok = ping.exam(board, adapter, None, 'sim', 10, 100, wait=5)
         print(board.ask('state'))
-        return 0 if ok and board.ask('state').endswith('bad_times 0') else 1
+        return 0 if ok and ' bad_times 0 ' in board.ask('state') else 1
     finally:
         board.stop = True
         board.thread.join() if board.thread.is_alive() else None

@@ -5,8 +5,10 @@
 ; how many times 4 bits of it to send, less 2. The program clears the flag
 ; when it starts to read: the next frame may then follow into the buffer
 ; behind it.
-; The pins change 7 to 15 clocks after TX_CLK rises, so they are stable for
-; 150 ns before the next rise. The longest path between two edges is 5 slots of 6.
+; The PHY wants TXD still from 25 ns before TX_CLK falls until it rises. So the
+; program waits for the fall, and the glitch filter on TX_CLK (8 clocks at 60 MHz)
+; delays it: the pins change 65 to 150 ns after the rise that follows. The
+; longest path between two edges is 5 slots of 6.
 ; Pins: engine outputs 0 to 3 TXD, 4 TX_EN, engine input 0 TX_CLK.
 ; Config: OUT_RIGHT 1, OUT_BASE 0, DIV 1.0.
 .program mii_send
@@ -16,45 +18,45 @@
     ld xy, [0x27F]            ; y: address of the last word
     mov isr, x
     set x, 0x280
-    wait 1 edge 0
+    wait 0 edge 0
     set pins, 0x1F, 0x15      ; TX_EN, and the preamble: 15 times 5
     evt clr 1                 ; the next frame may come in behind us
     mov osr, y
     set y, 13
 preamble:
-    wait 1 edge 0
+    wait 0 edge 0
     jmp y--, preamble
     mov y, osr
-    wait 1 edge 0
+    wait 0 edge 0
     set pins, 0x0F, 0x0D      ; the end of the SFD
 word:
     ld osr, [x++]
-    wait 1 edge 0
+    wait 0 edge 0
     out pins, 4
-    wait 1 edge 0
+    wait 0 edge 0
     out pins, 4
-    wait 1 edge 0
+    wait 0 edge 0
     out pins, 4
-    wait 1 edge 0
+    wait 0 edge 0
     out pins, 4
-    wait 1 edge 0
+    wait 0 edge 0
     out pins, 4
-    wait 1 edge 0
+    wait 0 edge 0
     out pins, 4
-    wait 1 edge 0
+    wait 0 edge 0
     out pins, 4
-    wait 1 edge 0
+    wait 0 edge 0
     out pins, 4
     jmp x!=y, word
     ld osr, [x]
-    wait 1 edge 0
+    wait 0 edge 0
     out pins, 4
     mov x, isr
 rest:
-    wait 1 edge 0
+    wait 0 edge 0
     out pins, 4
     jmp x--, rest
-    wait 1 edge 0
+    wait 0 edge 0
     set pins, 0x1F, 0
     set x, 144                ; the gap of 9.6 us
     wait ticks
