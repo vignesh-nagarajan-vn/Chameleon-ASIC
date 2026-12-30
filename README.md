@@ -15,7 +15,7 @@
   <a href="https://github.com/vignesh-nagarajan-vn/Chameleon-ASIC/actions/workflows/gds.yaml"><img src="https://github.com/vignesh-nagarajan-vn/Chameleon-ASIC/actions/workflows/gds.yaml/badge.svg"></a>
   <a href="https://github.com/vignesh-nagarajan-vn/Chameleon-ASIC/actions/workflows/docs.yaml"><img src="https://github.com/vignesh-nagarajan-vn/Chameleon-ASIC/actions/workflows/docs.yaml/badge.svg"></a>
   <a href="LICENSE"><img src="https://img.shields.io/badge/license-Apache%202.0-1a5fb4.svg"></a>
-  <a href="https://doi.org/10.5281/zenodo.25703353"><img src="https://img.shields.io/badge/DOI-10.5281%2Fzenodo.25703353-1682D4?logo=zenodo&logoColor=white" alt="DOI: 10.5281/zenodo.25703353"></a>
+  <a href="https://doi.org/10.5281/zenodo.25703352"><img src="https://img.shields.io/badge/DOI-10.5281%2Fzenodo.25703352-1682D4?logo=zenodo&logoColor=white" alt="DOI: 10.5281/zenodo.25703352"></a>
 </p>
 
 ## Why Chameleon

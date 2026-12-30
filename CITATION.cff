@@ -8,7 +8,14 @@ authors:
     affiliation: "Texas A&M University"
 version: "1.0"
 date-released: "2026-12-29"
-doi: 10.5281/zenodo.25703353
+doi: 10.5281/zenodo.25703352
+identifiers:
+  - type: doi
+    value: 10.5281/zenodo.25703352
+    description: "All versions. It leads to the newest one."
+  - type: doi
+    value: 10.5281/zenodo.25703353
+    description: "Version 1.0"
 license: Apache-2.0
 repository-code: "https://github.com/vignesh-nagarajan-vn/Chameleon-ASIC"
 url: "https://vigneshnagarajan.me/Chameleon-ASIC/"
