@@ -32,6 +32,7 @@ jobs:
           python3 scripts/draw_score.py --fetch
           python3 scripts/draw_attack.py --fetch
           python3 scripts/blind_score.py --fetch --branch live-die
+          python3 scripts/evidence.py --fetch
           git status --short | tee changed.txt
           mkdir out
           git diff --name-only | xargs -r cp --parents -t out

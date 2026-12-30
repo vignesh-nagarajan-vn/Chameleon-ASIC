@@ -37,6 +37,10 @@ def cross():
         os.path.join(os.path.dirname(MAKEFILE), f'test_{kind}_*_chip.py')))
 
 
+# These compare with the time since the simulation began, so no other test can run before them.
+ALONE = {'cross_usb_break_stops', 'cross_usb_break_rearm'}
+
+
 def second(size=6):
     """The second tests in parts of at most `size`: 'module.test+test+...'."""
     out = []
@@ -45,6 +49,8 @@ def second(size=6):
             text = f.read()
         found = re.findall(r'^@cocotb\.(?:test|parametrize)\(.*\n(?:@.*\n)*async def (\w+)\(', text, re.M)
         assert found and len(found) == len(set(found)) == len(re.findall(r'^@cocotb\.test\(', text, re.M)), m
+        out += [f'{m}.{t}' for t in found if t in ALONE]
+        found = [t for t in found if t not in ALONE]
         out += [f'{m}.' + '+'.join(found[k:k + size]) for k in range(0, len(found), size)]
     return out
 

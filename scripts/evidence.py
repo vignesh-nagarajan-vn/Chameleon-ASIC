@@ -840,6 +840,11 @@ def arty_results():
             return json.loads(f.read().splitlines()[-1])
     for path in sorted(glob.glob(os.path.join(ROOT, 'fpga', 'arty', 'results', '*', 'count.jsonl'))):
         ping, mdio = last(path), last(os.path.join(os.path.dirname(path), 'mdio.jsonl'))
+        with open(path) as f:
+            tests = [json.loads(line) for line in f]
+        silent = {t['test']: (t['sent'], t['received']) for t in tests if 'received' in t and 'address' in t}
+        if ping['result'] != 'pass' or any(not silent[k][0] or silent[k][1] for k in ('nobody lives there', 'planted fault')):
+            sys.exit(f'{path}: a control was answered, or the run did not pass. The sentence about it is wrong')
         total['boards'] += 1
         total['sent'] += ping['sent']
         total['got'] += ping['received']

@@ -88,6 +88,10 @@ def closure(mod):
             owner = re.findall(r'^(?:class|def|async def) (\w+)', text[:m.start()], re.M)
             if path == f'test/{mod}.py' or owner and re.search(rf'\b{owner[-1]}\b', own):
                 programs.add('programs/' + m[1])
+    # A test can also name its folder apart from the file, and call a script that builds its judge.
+    folder = 'programs/' + re.sub(r'^test_|_chip$', '', mod)
+    programs |= {f'{folder}/{n}' for n in re.findall(r"['\"](\w+\.cham)['\"]", own)}
+    files |= {f'scripts/{n}' for n in re.findall(r"'scripts', '(\w+\.sh)'", own)}
     return sorted(files | {'test/tb.v'}), sorted(p for p in programs if read(p))
 
 

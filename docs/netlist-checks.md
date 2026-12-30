@@ -62,9 +62,11 @@ breakpoints, and the long tests that the `gds` workflow leaves out. The
 sealed list has its own gate-level run ([blind.yaml](../.github/workflows/blind.yaml)).
 The 11 tests of the USB breakpoint program ran again after its repair (FV-59) and pass
 ([run 51779194647](https://github.com/vignesh-nagarajan-vn/Chameleon-ASIC/actions/runs/51779194647)).
-The later second tests (`test_cross_*`, `test_blind_*`) run on the RTL only.
 The `gds` workflow runs 80 of the tests
 that existed at the freeze, one after another, and all pass.
+
+<!-- second tests: begin, written by scripts/second_gates.py -->
+<!-- second tests: end -->
 
 **SDF slow corner: 104 of 104 chip tests pass**, at `nom_slow_1p08V_125C` and the
 tests' 60 MHz clock, in the same run as EQY.

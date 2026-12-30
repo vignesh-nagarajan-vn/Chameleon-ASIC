@@ -9,6 +9,8 @@ Every earlier failure is kept in the list below the table.
 """
 import json
 import os
+import re
+import subprocess
 import sys
 
 import blind_score
@@ -43,6 +45,17 @@ def fetch():
         f.write('\n')
 
 
+def code(sha, path):
+    """The words of a program without its comments, as they were in a commit."""
+    text = subprocess.run(['git', 'show', f'{sha}:{path}'], cwd=blind_score.ROOT, capture_output=True, text=True).stdout
+    return [line for line in (re.sub(r';.*', '', x).split() for x in text.splitlines()) if line]
+
+
+def outdated(mod, sha):
+    """Programs whose code changed after this run."""
+    return [p for p in draw_score.closure(mod)[1] if code(sha, p) != code('HEAD', p)]
+
+
 def table():
     runs = sorted(blind_score.load(SAVED).get('runs', {}).items(), key=lambda r: int(r[0]))
     newest, failures = {}, []
@@ -52,14 +65,21 @@ def table():
             failures += [f"- `{mod}` {TITLES[KINDS.index(k)]}: {t} ([run]({run['url']}))"
                          for k, tests in sorted(kinds.items()) for t, r in tests.items()
                          if r != 'pass']
+    old = {}
     lines = ['| Protocol | ' + ' | '.join(TITLES) + ' |', '|---' * (len(TITLES) + 1) + '|']
     for row in draw_score.drawn():
         mod = draw_score.module(row[1])
         if mod in newest:
             run, kinds = newest[mod]
+            if outdated(mod, run['sha']):
+                old[row[1]] = outdated(mod, run['sha'])
             cells = [f"[{sum(r == 'pass' for r in t.values())} of {len(t)}]({run['url']})"
                      for t in (kinds.get(k, {}) for k in KINDS)]
             lines.append(f'| {row[1]} | ' + ' | '.join(cells) + ' |')
+    note = [f'The code of {len(old)} of these protocols changed after their newest run here:', '',
+            *(f"- `{k}`: {', '.join(p[len('programs/'):] for p in v)}" for k, v in old.items())] if old else \
+        ['No program has changed its code since its newest run here.']
+    lines += ['', *note]
     return '\n'.join(lines + ['', 'Failures in any of these runs:', ''] + (failures or ['- none']))
 
 
