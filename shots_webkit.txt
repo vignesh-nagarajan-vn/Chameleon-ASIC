@@ -1,0 +1,43 @@
+ok     webkit_390_light: the layout is drawn
+ok     webkit_390_light: nothing is wider than the screen
+ok     webkit_390_light: nothing on "Look inside" is wider than the screen
+ok     webkit_390_dark: the layout is drawn
+ok     webkit_390_dark: nothing is wider than the screen
+ok     webkit_390_dark: nothing on "Look inside" is wider than the screen
+ok     webkit_768_light: the layout is drawn
+ok     webkit_768_light: nothing is wider than the screen
+ok     webkit_768_light: nothing on "Look inside" is wider than the screen
+ok     webkit_768_dark: the layout is drawn
+ok     webkit_768_dark: nothing is wider than the screen
+ok     webkit_768_dark: nothing on "Look inside" is wider than the screen
+ok     webkit_1280_light: the layout is drawn
+ok     webkit_1280_light: nothing is wider than the screen
+ok     webkit_1280_light: nothing on "Look inside" is wider than the screen
+ok     webkit_1280_dark: the layout is drawn
+ok     webkit_1280_dark: nothing is wider than the screen
+ok     webkit_1280_dark: nothing on "Look inside" is wider than the screen
+ok     webkit_1920_light: the layout is drawn
+ok     webkit_1920_light: nothing is wider than the screen
+ok     webkit_1920_light: nothing on "Look inside" is wider than the screen
+ok     webkit_1920_dark: the layout is drawn
+ok     webkit_1920_dark: nothing is wider than the screen
+ok     webkit_1920_dark: nothing on "Look inside" is wider than the screen
+ok     reduced motion: nothing moves
+ok     reduced motion: the button says Play
+ok     Play makes it move
+ok     Pause stops it
+ok     the chip holds the wire until the visitor lets go: clock 2804
+ok     Release lets the wire go on
+ok     one clock on, one clock back: 5198, 5199
+ok     a click on the waveform goes to that clock: 2836
+ok     a click on a wire gives its name, block and length: Name _28397_ Block Pipeline of the engines Length 216 µm Driven by nand2_1, pin Y Goes to 2 pins Now still in this clock
+ok     UART loads
+ok     USB loads
+ok     USB charger loads
+ok     Stop a wire loads
+ok     MDIO loads
+ok     I2S loads
+ok     SD card loads
+ok     AUD loads
+ok     Infrared loads
+ok     DALI loads
