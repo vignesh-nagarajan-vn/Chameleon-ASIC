@@ -33,6 +33,8 @@ class Arty:
         self.ask('ctrl 1')
         self.ask('ctrl 0')
         assert self.read(host.global_addr(host.G_ID)) == [host.ID]
+        for k in range(5):      # after a reset they show the pins of engine 0
+            self.write(host.xbar_out_addr(k), [host.route(host.SRC_CONST0)])
 
     def ask(self, line):
         self.p.stdin.write(line + '\n')
@@ -107,8 +109,13 @@ class Arty:
 
     def pinger(self, change=None):
         """mii_answer and mii_send. `change` as in load, for mii_answer."""
+        start = self.next
+        for e in (ANSWER, SEND):
+            self.write(host.engine_addr(e, host.CONTROL), [host.CTRL_STOP])
+        self.write(host.global_addr(host.G_FLAGS_CLR), [1])
         answer = self.load(ANSWER, os.path.join(FIRMWARE, 'mii_answer.cham'), change)
         send = self.load(SEND, os.path.join(FIRMWARE, 'mii_send.cham'))
+        self.pinger_words = self.next - start
         assert self.next <= 0x27F
         for reg, value in [(host.L_DIV, 0x400), (host.L_CTRL, host.lane_ctrl(32)), (host.L_SYNC, host.lane_sync(2, 2))] + \
                 host.lane_crc_preset('a', 32, 0x04C11DB7, 0xFFFFFFFF, 0xFFFFFFFF):
@@ -134,7 +141,6 @@ class Arty:
         """RX_CLK and TX_CLK in MHz, against the clock of the chip."""
         a = [self.register(n) for n in (0x1b, 0x23, 0x24)]
         time.sleep(0.05)
-        self.ask('run 64') if 'sim' in self.p.args[0] else None
         b = [self.register(n) for n in (0x1b, 0x23, 0x24)]
         t, rx, tx = ((y - x) & 0xFFFFFFFF for x, y in zip(a, b))
         return rx * self.mhz / t, tx * self.mhz / t

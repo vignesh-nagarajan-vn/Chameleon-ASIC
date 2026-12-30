@@ -35,6 +35,9 @@ struct Phy {
   double txd_moved = 0;
   int txd_was = 0;
   long bad_times = 0;
+  void bad(const char *what) {
+    if (bad_times++ < 5) fprintf(stderr, "%.0f ns: %s\n", now, what);
+  }
   // MDIO
   bool mdc = false, was_reset = true;
   int ones = 0, bit = -1, drive = -1, want = -1;
@@ -64,8 +67,8 @@ struct Phy {
     } else if (r == 4 || r == 0x19) reg[r] = v;
   }
   void mdio_edge(int line) {                             // MDC rises
-    if (now - mdio_moved < 10 && drive < 0) bad_times++;
-    if (now - mdc_rose < 40) bad_times++;
+    if (now - mdio_moved < 10 && drive < 0) bad("MDIO moves at the rise of MDC");
+    if (now - mdc_rose < 40) bad("MDC is too fast");
     mdc_rose = now;
     if (bit < 0) {
       if (line) ones++;
@@ -105,7 +108,7 @@ struct Phy {
     if (want_at > 0 && now >= want_at) drive = want, want_at = 0;
     top->phy_drives = drive >= 0;
     top->phy_mdio = drive > 0;
-    if (drive >= 0 && top->chip_drives) bad_times++;
+    if (drive >= 0 && top->chip_drives) bad("two sides drive MDIO");
     if (top->mdio != mdio_was) mdio_was = top->mdio, mdio_moved = now;
     if (top->mdc && !mdc) mdio_edge(top->mdio);
     mdc = top->mdc;
@@ -124,7 +127,8 @@ struct Phy {
       top->rx_clk = top->tx_clk = high;
       if (!high) return;
       if (up && ten) {
-        if (now - txd_moved < 25 && !(txd == 0 && tx.empty())) bad_times++;
+        if (now - txd_moved < 25 && (txd & 16 || !tx.empty()))  // TXD means nothing without TX_EN
+          bad("TXD moves at the rise of TX_CLK");
         if (txd & 16) tx.push_back(txd & 15);
         else if (!tx.empty()) finish();
       }
