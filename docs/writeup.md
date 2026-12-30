@@ -72,7 +72,7 @@ If I choose the protocols, I will choose the ones that work. **So I used a seale
 | [Invented](random-protocols/README.md), data sheet given | A random number | **927 of 1,000** | None failed, 73 refused as too fast |
 | [Invented](learning/README.md), no data sheet | A random number | **875 of 1,000** | 64 given up, 7 wrong, 54 refused |
 
-**In the draw,** the number set the order. 8 of the 17 formats are simple, and one came five days late. Most command sets use a known bus.
+**In the draw,** the number set only the order. 8 of 17 formats are simple, and one came five days late. Most command sets use a known bus.
 
 **The invented protocols** differ in line code, framing, checksum and speed. A compiler writes the program. A second AI session, which had not seen it, built [a circuit for each](../judge/README.md) from its data sheet alone. All 927 pass there too. A [second number](../judge/second-number/README.md) gave 938 of 1,000, and none failed.
 
