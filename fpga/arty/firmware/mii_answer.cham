@@ -1,0 +1,300 @@
+; Answers ARP requests and IPv4 pings on the MII of a PHY at 10 Mbit/s, with
+; no host: once started, this program and mii_send.cham need nothing over SPI.
+; It receives a frame 4 bits at a time, checks its FCS, turns it into the
+; answer in place, puts a new FCS behind it and hands it to mii_send with
+; event flag 0. The method and most of the second half are those of
+; programs/ping/ping_answer.cham. The receiver and the FCS are new.
+;
+; Receiver: RX_CLK is 2.5 MHz, so there are 6 slots for each 4 bits. The
+; longest path takes 5. An edge is seen 0 to 4 clocks after it, and the data
+; is read 4 clocks later. The input filters of RXD and RX_DV must be 8
+; clocks: they delay the data against the clock, so what is read is the data
+; of 0 to 67 ns before the edge.
+; FCS: lane 0 sends the frame to itself (`loop`) and adds its CRC. Nothing of
+; it reaches a pin.
+; Buffer: words 0x280 to 0x3FF, first byte of the frame in bits 7:0. Word
+; 0x27F is for mii_send: 31:16 the address of the last word to send, 15:0
+; how many times 4 bits of it, less 2.
+; Pins: engine inputs 0 to 3 RXD, 4 RX_CLK, 5 RX_DV. No outputs.
+; Config: IN_RIGHT 1, OUT_RIGHT 1, IN_BASE 0, DIV 1.0.
+; Lane 0: LDIV 4.0, CTRL width 32, sync 0b10 of 2 bits, preset A CRC-32.
+.program mii_answer
+    lane sel 0
+    lane mode 0x307           ; tx_en, rx_en, crc_tx, sync, loop; NRZ
+.wrap_target
+ready:
+    set x, 0x400
+    wait 0 pin 5              ; the rest of a frame that came too early
+hunt:                         ; preamble 5 5 5 ... 5 D: only bit 3 changes
+    wait 1 edge 4
+    jmp pin 3, sfd
+    jmp hunt
+sfd:
+    jmp !pin 5, hunt          ; not a frame
+    jmp flag 0, busy
+    set y, 0x280
+word:
+    wait 1 edge 4
+    in pins, 4
+    jmp !pin 5, end0
+    wait 1 edge 4
+    in pins, 4
+    wait 1 edge 4
+    in pins, 4
+    jmp !pin 5, end1
+    wait 1 edge 4
+    in pins, 4
+    wait 1 edge 4
+    in pins, 4
+    jmp !pin 5, end2
+    wait 1 edge 4
+    in pins, 4
+    wait 1 edge 4
+    in pins, 4
+    jmp !pin 5, end3
+    wait 1 edge 4
+    in pins, 4
+    st isr, [y++]
+    jmp x!=y, word
+    jmp ready                 ; longer than any frame
+end0:                         ; 4 bits from behind the frame are in ISR too.
+    set x, 0                  ; They land behind its last byte
+    jmp check
+end1:
+    set x, 1
+    in null, 20
+    jmp partial
+end2:
+    set x, 2
+    in null, 12
+    jmp partial
+end3:
+    set x, 3
+    in null, 4
+partial:
+    st isr, [y]
+check:
+    st x, [tail]
+    cmp y, 0x290              ; 64 bytes at least
+    jmp !c, ready
+    st y, [last]
+    call crc                  ; over the FCS too: a constant if it is right
+    ld x, [tail]
+    jmp !x, residue
+skip:
+    in lane, 8
+    sub x, 1
+    jmp !z, skip
+residue:
+    in lane, 16
+    in lane, 16
+    st isr, [temp]
+    ld xy, [temp]
+    cmp x, 0xDF1C
+    jmp !z, bad
+    cmp y, 0x2144
+    jmp !z, bad
+
+    ld xy, [0x283]            ; EtherType, next two bytes
+    cmp x, 0x0608
+    jmp z, arp
+    cmp x, 0x0008
+    jmp !z, ready
+
+    and y, 0x00FF             ; IPv4 with a header of 20 bytes
+    cmp y, 0x0045
+    jmp !z, ready
+    ld xy, [0x285]            ; fragment field; TTL, protocol
+    and x, 0xFFBF
+    jmp !z, ready
+    and y, 0xFF00
+    cmp y, 0x0100             ; ICMP
+    jmp !z, ready
+    ld xy, [0x288]            ; destination bytes 3 and 4; type, code
+    cmp y, 0x0008             ; echo request
+    jmp !z, ready
+    mov osr, x
+    ld xy, [0x287]            ; source bytes 3 and 4; destination 1 and 2
+    mov x, osr
+    call ours
+    jmp !z, ready
+    ld x, [0x287]             ; new destination bytes 3 and 4
+    set y, 0                  ; echo reply
+    st xy, [0x288]
+    ld xy, [0x286]            ; checksum; source bytes 1 and 2
+    mov osr, y
+    ld y, [ip]
+    st xy, [0x286]
+    ld xy, [ip]
+    mov x, y
+    mov y, osr
+    st xy, [0x287]
+    ld xy, [0x289]            ; ICMP checksum: 8 less in the type, 8 more
+grow:
+    add x, 8                  ; here, in ones' complement
+    jmp !c, sum
+    add x, 1
+sum:
+    st xy, [0x289]
+    call reply_to_sender
+    jmp send
+
+arp:
+    cmp y, 0x0100             ; Ethernet
+    jmp !z, ready
+    ld xy, [0x284]            ; IPv4, address lengths 6 and 4
+    cmp x, 0x0008
+    jmp !z, ready
+    cmp y, 0x0406
+    jmp !z, ready
+    ld x, [0x285]
+    cmp x, 0x0100             ; request
+    jmp !z, ready
+    ld xy, [0x289]            ; target address
+    ld x, [0x28A]
+    call ours
+    jmp !z, ready
+    ld osr, [0x286]           ; the answer goes to the sender's address in
+    st osr, [0x282]           ; the packet, not in the Ethernet header
+    ld xy, [0x285]            ; (RFC 826)
+    st xy, [0x281]
+    ld xy, [0x287]            ; sender's IP address becomes the target's
+    st y, [0x28A]
+    mov osr, x
+    ld xy, [0x282]
+    mov x, y
+    mov y, osr
+    st xy, [0x289]
+    call reply_to_sender
+    ld osr, [0x280]
+    st osr, [0x288]
+    set x, 0x0200             ; reply
+    ld y, [mac01]
+    st xy, [0x285]
+    ld osr, [mac25]
+    st osr, [0x286]
+    ld osr, [ip]
+    st osr, [0x287]
+send:
+    ld y, [last]
+    sub y, 1                  ; without the 4 bytes of the old FCS
+    call crc
+    in lane, 16               ; the last bytes of the frame, then its FCS
+    in lane, 16
+    st isr, [y]
+    ld x, [tail]
+    jmp !x, whole
+    in lane, 8                ; and the rest of it
+    cmp x, 2
+    jmp !c, one
+    in lane, 8
+    jmp z, two
+    in lane, 8
+    in null, 8
+    jmp add
+two:
+    in null, 16
+    jmp add
+one:
+    in null, 24
+add:
+    add y, 1
+    st isr, [y]
+    shl x, 1
+    sub x, 2
+    jmp mail
+whole:
+    set x, 6
+mail:
+    st xy, [0x27F]
+    ld x, [answers]
+    add x, 1
+    st x, [answers]
+    evt sig 1
+.wrap
+bad:
+    ld x, [bad_fcs]
+    add x, 1
+    st x, [bad_fcs]
+    jmp ready
+
+busy:
+    ld x, [dropped]
+    add x, 1
+    st x, [dropped]
+    jmp ready
+
+crc:                          ; the frame from word 0x280 to byte [tail] of
+    lane rx arm               ; word y goes through the lane, then its CRC.
+    ld osr, [marker]          ; Returns when all but the last word before y
+    out lane, 16              ; has come back. That word is taken here too.
+    lane crc reset tx
+    set x, 0x280
+    ld osr, [x++]
+    out lane, 16
+    out lane, 16
+through:
+    ld osr, [x++]
+    out lane, 16              ; there is always a next word in the queue, so
+    out lane, 16              ; the lane never stops inside the frame
+    in lane, 16               ; in halves, so the lane's 32 bits never fill up
+    in lane, 16
+    jmp x!=y, through
+    ld osr, [y]
+    ld x, [tail]
+    jmp !x, emit
+bytes:
+    out lane, 8
+    sub x, 1
+    jmp !z, bytes
+emit:
+    lane crc emit
+    in lane, 16
+    in lane, 16
+    ret
+
+ours:                         ; Z = 1 if y, x are our IP address
+    mov isr, x
+    ld x, [ip]
+    cmp x, y
+    ret !z
+    ld xy, [ip]
+    mov x, isr
+    cmp x, y
+    ret
+
+reply_to_sender:              ; destination = source, source = our MAC
+    ld xy, [0x281]
+    mov osr, y                ; source bytes 1 and 2
+    ld xy, [0x282]
+    mov isr, y                ; 5 and 6
+    mov y, x                  ; 3 and 4
+    mov x, osr
+    st xy, [0x280]
+    mov x, isr
+    ld y, [mac01]
+    st xy, [0x281]
+    ld osr, [mac25]
+    st osr, [0x282]
+    ret
+
+mac01:                        ; 02:00:00:43:48:4d
+    .word 0x00000002
+mac25:
+    .word 0x4D484300
+ip:                           ; 192.168.0.2
+    .word 0x0200A8C0
+marker:                       ; 15 ones and a zero: the lane starts to listen
+    .word 0x00007FFF
+tail:                         ; bytes in the last word of the frame
+    .word 0
+last:                         ; its address
+    .word 0
+temp:
+    .word 0
+answers:                      ; frames answered
+    .word 0
+bad_fcs:                      ; frames with a wrong FCS
+    .word 0
+dropped:                      ; frames that came before the last was taken
+    .word 0

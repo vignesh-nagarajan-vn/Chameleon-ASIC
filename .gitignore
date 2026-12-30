@@ -60,3 +60,4 @@ judge/build/
 board/build/
 fpga/build/
 fpga/acorn/build/
+fpga/arty/build/

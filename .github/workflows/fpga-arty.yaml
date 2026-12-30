@@ -1,0 +1,86 @@
+name: fpga arty
+
+# fpga/arty/: the chip for the Artix-7 35T of a Digilent Arty A7, with free tools only, as `fpga acorn`
+# does it. `sim` pings a model of the board. `bit` keeps the bitstreams of many seeds of the placer.
+# The boards themselves are not reached from here.
+on:
+  workflow_dispatch:
+    inputs:
+      seeds:
+        description: Seeds of the placer, as a JSON list
+        default: '[1, 2, 3, 4, 5, 6, 7, 8]'
+  push:
+    branches: [arty]
+    paths: ['fpga/arty/top.v', 'fpga/arty/arty.xdc', 'fpga/arty/build.sh', '.github/workflows/fpga-arty.yaml']
+
+permissions:
+  contents: read
+
+concurrency:
+  group: fpga-arty-${{ github.ref }}
+  cancel-in-progress: true
+
+defaults:
+  run:
+    shell: bash
+
+env:
+  OSS_CAD: https://github.com/YosysHQ/oss-cad-suite-build/releases/download/2026-12-21/oss-cad-suite-linux-x64-20261221.tgz
+
+jobs:
+  sim:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v7
+      - run: |
+          sudo apt-get update -q && sudo apt-get install -yq verilator
+          python3 -m venv venv && venv/bin/pip install -q pytest pytest-xdist scapy==2.8.0
+          fpga/arty/build.sh sim
+          venv/bin/python -m pytest -q -n 4 --dist loadfile fpga/arty/sim
+
+  tools:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v7
+      - id: cache
+        uses: actions/cache@v5
+        with:
+          path: ~/arty-tools
+          key: arty-tools-0.8.2-a
+      - if: steps.cache.outputs.cache-hit != 'true'
+        run: |
+          sudo apt-get update -q && sudo apt-get install -yq pypy3 squashfs-tools
+          fpga/arty/build.sh tools
+
+  bit:
+    needs: tools
+    runs-on: ubuntu-24.04
+    timeout-minutes: 40
+    strategy:
+      fail-fast: false
+      matrix:
+        # each job tries four seeds: its own number, and that plus 100, 200 and 300
+        seed: ${{ fromJSON(inputs.seeds || '[1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 16, 17, 18]') }}
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/cache@v5
+        with:
+          path: ~/arty-tools
+          key: arty-tools-0.8.2-a
+      - run: |
+          curl -fsSL --retry 3 "$OSS_CAD" | tar xz -C "$HOME"
+          echo "$HOME/oss-cad-suite/bin" >> "$GITHUB_PATH"
+      - run: fpga/arty/build.sh synth
+      - run: |
+          for k in 0 100 200 300; do fpga/arty/build.sh bit $((${{ matrix.seed }} + k)) 60 & done
+          wait
+          grep -H chip fpga/arty/build/*.txt
+      - uses: actions/upload-artifact@v7
+        with:
+          name: arty-60-${{ matrix.seed }}
+          path: |
+            fpga/arty/build/*.bit
+            fpga/arty/build/*.log
+            fpga/arty/build/*.txt
