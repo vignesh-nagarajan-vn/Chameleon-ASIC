@@ -1,0 +1,112 @@
+name: second tests on the netlist
+
+# The tests of the second reader (test_cross_*_chip.py and test_blind_*_chip.py) on the netlist of the
+# frozen commit, without delays. A job has at most 6 tests of one module, and its name lists them. It
+# passes only if each of them ran and passed. scripts/second_gates.py reads the jobs and writes the result.
+on:
+  workflow_dispatch:
+    inputs:
+      parts:
+        description: Regular expression for module.test+test (empty for all)
+        default: ''
+  push:
+    branches: [live-die]
+    paths: ['.github/workflows/second_gates.yaml']
+
+permissions:
+  contents: read
+  actions: read
+
+defaults:
+  run:
+    shell: bash
+
+jobs:
+  layout:
+    runs-on: ubuntu-24.04
+    outputs:
+      parts: ${{ steps.pick.outputs.parts }}
+      pdk: ${{ steps.netlist.outputs.pdk }}
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          fetch-depth: 0
+      - name: Get the netlist of the frozen commit
+        id: netlist
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          pdk=$(bash scripts/frozen_netlist.sh)
+          echo "pdk=$pdk" >> "$GITHUB_OUTPUT"
+          echo "::notice title=netlist::$(tr '\n' ' ' < out/source.txt)"
+      - id: pick
+        env:
+          PARTS: ${{ inputs.parts }}
+        run: |
+          python3 - >> "$GITHUB_OUTPUT" <<'EOF'
+          import json, os, re, sys
+          sys.path.insert(0, 'scripts')
+          import chip_modules
+          parts = [n for n in chip_modules.second() if re.search(os.environ['PARTS'], n)]
+          sys.exit('no test matches') if not parts else print('parts=' + json.dumps(parts))
+          EOF
+      - uses: actions/upload-artifact@v7
+        with:
+          name: netlist
+          path: out/
+
+  gates:
+    name: ${{ matrix.part }}
+    needs: layout
+    runs-on: ubuntu-24.04
+    timeout-minutes: 350
+    strategy:
+      fail-fast: false
+      matrix:
+        part: ${{ fromJSON(needs.layout.outputs.parts) }}
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-python@v7
+        with:
+          python-version: '3.11'
+      - uses: actions/download-artifact@v7
+        with:
+          name: netlist
+          path: netlist
+      - env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          # The same build as in gates.yaml: Icarus 12 drives X with the PDK's models.
+          gh release download v13.0 -R TinyTapeout/iverilog -p iverilog_13.0-1_amd64.deb
+          sudo apt-get update -q && sudo apt-get install -y -q ./iverilog_13.0-1_amd64.deb
+          pip install -q -r test/requirements.txt ciel
+          ciel enable --pdk-root "$HOME/pdk" --pdk-family ihp-sg13cmos5l ${{ needs.layout.outputs.pdk }}
+          cp netlist/gate_level_netlist.v test/
+      - name: The second tests on the frozen netlist
+        env:
+          PART: ${{ matrix.part }}
+        run: |
+          cd test
+          names=${PART#*.}
+          make -s GATES=yes FST=-none PDK_ROOT="$HOME/pdk" COCOTB_TEST_MODULES="${PART%%.*}" \
+            COCOTB_TEST_FILTER="'[.](${names//+/|})(\$\$|/)'" COCOTB_RESULTS_FILE=results.xml > log.txt 2>&1 || true
+          tail -60 log.txt
+          python3 - <<'EOF'
+          import os, sys
+          import xml.etree.ElementTree as ET
+          module, want = os.environ['PART'].split('.', 1)
+          want, seen, bad = set(want.split('+')), set(), []
+          if os.path.exists('results.xml'):
+              for case in ET.parse('results.xml').iter('testcase'):
+                  name = case.get('name').split('/')[0]
+                  if case.find('skipped') is not None:
+                      continue
+                  seen.add(name)
+                  if case.find('failure') is not None or case.find('error') is not None:
+                      why = case.find('failure') if case.find('failure') is not None else case.find('error')
+                      bad.append(f"{case.get('name')}: {(why.get('error_msg') or why.get('message') or '')[:200]}")
+          bad += [f'{n}: did not run' for n in sorted(want - seen)]
+          for b in bad:
+              print(f'::error title={module}::' + b.replace('\n', ' '))
+          sys.exit(bool(bad))
+          EOF

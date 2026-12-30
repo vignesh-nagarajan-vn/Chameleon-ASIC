@@ -9,7 +9,8 @@ DRAW_TEST_MODULES holds the protocols of the public draw (docs/draw), which run
 at gate level in draw.yaml.
 
 The second tests (test_cross_*_chip.py and test_blind_*_chip.py) are in neither list:
-they run at RTL in scripts/check.sh and do not count for the score.
+they run at RTL in scripts/check.sh and do not count for the score. second_gates.yaml runs
+them on the netlist, in the parts that second() makes.
 """
 import glob
 import os
@@ -34,6 +35,18 @@ def draw(text):
 def cross():
     return sorted(os.path.basename(p)[:-3] for kind in ('cross', 'blind') for p in glob.glob(
         os.path.join(os.path.dirname(MAKEFILE), f'test_{kind}_*_chip.py')))
+
+
+def second(size=6):
+    """The second tests in parts of at most `size`: 'module.test+test+...'."""
+    out = []
+    for m in cross():
+        with open(os.path.join(os.path.dirname(MAKEFILE), m + '.py')) as f:
+            text = f.read()
+        found = re.findall(r'^@cocotb\.(?:test|parametrize)\(.*\n(?:@.*\n)*async def (\w+)\(', text, re.M)
+        assert found and len(found) == len(set(found)) == len(re.findall(r'^@cocotb\.test\(', text, re.M)), m
+        out += [f'{m}.' + '+'.join(found[k:k + size]) for k in range(0, len(found), size)]
+    return out
 
 
 def _names(text, var):
