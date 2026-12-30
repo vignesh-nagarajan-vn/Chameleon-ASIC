@@ -8,7 +8,7 @@ name: draw
 on:
   workflow_dispatch:
   push:
-    branches: [cloud/public-draw]
+    branches: [cloud/public-draw, live-die]
     paths:
       - docs/draw/request.txt
 

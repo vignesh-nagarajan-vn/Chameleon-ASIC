@@ -1,11 +1,2 @@
 # The test modules of the next scored run, one per line (.github/workflows/draw.yaml).
-test_ds1307_chip
-test_edid_chip
-test_hdcp_chip
-test_lm75_chip
-test_ltc26x7_chip
-test_nunchuk_chip
-test_pca9571_chip
-test_rtc8564_chip
-test_tca6408a_chip
-test_xfp_chip
+test_ir_irmp_chip

@@ -1,0 +1,55 @@
+; SAMSUNG infrared remote transmitter (protocol 3 of the IRMP library), the
+; demodulated signal: idle high, mark low. One tick = 25 us.
+; Frame: mark 180 ticks, space 180, 16 address bits, a sync bit (mark 22,
+; space 180), 4 ID bits, 8 command bits, the 8 command bits inverted, stop
+; mark 22. A bit is a mark of 22 and a space of 20 (0) or 60 (1), LSB first.
+; At least 1000 ticks (25 ms) of silence follow each frame.
+; Host word: 15:0 address, 19:16 ID, 27:20 command. The engine makes the
+; inverted command. To repeat a frame, queue its word again.
+; Config: OUT_RIGHT = 1. Output on engine pin 0.
+.program samsung_tx
+    set pins, 1, 1
+    set pindirs, 1, 1
+.wrap_target
+    pull block
+    set pins, 1, 0            ; start mark: 180 ticks
+    set x, 177
+    wait ticks
+    set pins, 1, 1            ; start space: 180 ticks
+    set y, 15
+    set x, 175
+    wait ticks
+    call bits                 ; address
+    mov isr, osr              ; ID and command
+    nop [3]
+    set pins, 1, 0 [21]       ; sync mark
+    set pins, 1, 1            ; sync space: 180 ticks
+    set y, 11
+    set x, 175
+    wait ticks
+    call bits                 ; ID and command
+    mov osr, ~isr
+    out null, 4
+    set y, 7
+    nop
+    call bits                 ; inverted command
+    nop [4]
+    set pins, 1, 0 [21]       ; stop mark
+    set pins, 1, 1
+    set x, 996
+    wait ticks
+.wrap
+bits:                         ; y + 1 bits; the caller adds the last 5 ticks
+    set pins, 1, 0 [21]       ; mark
+    set pins, 1, 1
+    out x, 1
+    jmp !x, zero
+    set x, 38                 ; 40 more ticks of space
+    wait ticks
+zero:
+    nop [9]
+    jmp y--, more
+    ret
+more:
+    nop [4]
+    jmp bits

@@ -178,7 +178,8 @@
   "source": "no public standard"
  },
  "ir_irmp": {
-  "open": "the decoder needs the native IRMP library, which is not in the Python package"
+  "roles": "SAMSUNG, protocol 3 of the library: transmitter, receiver",
+  "source": "[IRMP](https://github.com/sigrokproject/libsigrokdecode/blob/71f451443029322d57376214c330b518efd84f88/irmp/irmpprotocols.h), the times of SAMSUNG and the order of its bits. No document of the maker was found"
  },
  "ade77xx": {
   "roles": "host",

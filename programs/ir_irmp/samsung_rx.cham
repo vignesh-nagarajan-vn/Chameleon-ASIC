@@ -1,0 +1,119 @@
+; SAMSUNG infrared remote receiver (protocol 3 of the IRMP library) for a
+; demodulated signal: idle high, mark low. One tick = 25 us.
+; Host word: 15:0 address, 19:16 ID, 27:20 command, 31:28 status:
+;   0 frame, 8 frame whose inverted command does not match,
+;   4 timing error after a start mark, or a signal after the stop mark (rest 0).
+; Marks shorter than 140 ticks outside a frame are ignored.
+; Config: IN_RIGHT = 1, OUT_RIGHT = 1. Input on engine input 0.
+.program samsung_rx
+.wrap_target
+idle:
+    wait 1 pin 0
+    set x, 139
+    mov tmo, x
+    wait 0 pin 0
+    wait 1 pin 0 timeout      ; start mark, 180: more than 140
+    jmp !t, idle
+    set x, 74
+    mov tmo, x
+    wait 1 pin 0 timeout      ; and less than 220
+    jmp t, timing
+    set x, 137
+    mov tmo, x
+    wait 0 pin 0 timeout      ; start space, 180: more than 140
+    jmp !t, timing
+    set x, 74
+    mov tmo, x
+    wait 0 pin 0 timeout      ; and less than 220
+    jmp t, timing
+    set x, 27
+    mov tmo, x
+    set y, 15
+address:
+    nop [5]                   ; mark, 22: more than 10
+    jmp pin 0, timing
+    wait 1 pin 0 timeout      ; and less than 38
+    jmp t, timing
+    nop [6]
+    jmp !pin 0, timing        ; space, 20 or 60: more than 9
+    wait 0 pin 0 timeout      ; more than 38: a 1
+    set x, 0
+    jmp !t, address_bit
+    set x, 43
+    mov tmo, x
+    wait 0 pin 0 timeout      ; but less than 86
+    jmp t, timing
+    set x, 27
+    mov tmo, x
+    set x, 1
+address_bit:
+    in x, 1
+    jmp y--, address
+    mov osr, isr              ; address in 31:16
+    nop [3]                   ; sync mark
+    jmp pin 0, timing
+    wait 1 pin 0 timeout
+    jmp t, timing
+    set x, 137
+    mov tmo, x
+    wait 0 pin 0 timeout      ; sync space, 180: more than 140
+    jmp !t, timing
+    set x, 74
+    mov tmo, x
+    wait 0 pin 0 timeout      ; and less than 220
+    jmp t, timing
+    set x, 27
+    mov tmo, x
+    set y, 19
+command:
+    nop [5]
+    jmp pin 0, timing
+    wait 1 pin 0 timeout
+    jmp t, timing
+    nop [6]
+    jmp !pin 0, timing
+    wait 0 pin 0 timeout
+    set x, 0
+    jmp !t, command_bit
+    set x, 43
+    mov tmo, x
+    wait 0 pin 0 timeout
+    jmp t, timing
+    set x, 27
+    mov tmo, x
+    set x, 1
+command_bit:
+    in x, 1
+    jmp y--, command
+    nop [3]                   ; stop mark
+    jmp pin 0, timing
+    wait 1 pin 0 timeout
+    jmp t, timing
+    set x, 199
+    mov tmo, x
+    wait 0 pin 0 timeout      ; 200 ticks of silence: no more bits
+    jmp !t, timing
+    out null, 16
+    out x, 16
+    mov osr, isr              ; ID, command and inverse in 31:12
+    in x, 16
+    out null, 12
+    in osr, 12                ; ID and command
+    out null, 4
+    out x, 8
+    out y, 8
+    xor x, y
+    set y, 0
+    cmp x, 0xFF
+    jmp z, good
+    set y, 8
+good:
+    in y, 4
+    push noblock
+.wrap
+timing:
+    set x, 0x4000
+    mov isr, null
+    in x, 16
+    push noblock
+    jmp idle
