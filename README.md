@@ -26,11 +26,7 @@ Chips talk in protocols, such as USB or I2C, and normally somebody picks them be
 
 Four programs on the finished layout, in a slowed-down simulation. Each light is a wire that switches ([look inside](https://vigneshnagarajan.me/Chameleon-ASIC/inside.html)).
 
-It can also debug the devices around it. In this demo, with a bug of my own, a thermostat's memory answers 21, not 80. Chameleon pauses the wires with that byte still on them and halts the processor. Then GDB, the standard debugger, goes back to the write that caused it, and names the line of code that did it:
-
-<table align="center"><tr><td>
-  <img src="docs/images/wire-to-code.svg" width="800" alt="Three steps. On the wire, the memory chip answers 21 where 80 should be, and the chip holds the clock. Now, update_alarm at thermostat.c line 37 reads it. Before, log_reading at line 30 wrote it: a third reading in a log for two, and right behind that log sits the limit.">
-</td></tr></table>
+It can also debug the devices around it. In this demo, with a bug of my own, a thermostat's memory answers 21, not 80. Chameleon pauses the wires with that byte still on them and halts the processor. Then GDB, the standard debugger, goes back to the write that caused it, and names the line of code that did it. Here that is line 30, which put a third temperature into a log with room for two, right in front of the limit ([the demo](demos/wire-to-code/README.md)).
 
 | Result | What it means |
 |---|---|
