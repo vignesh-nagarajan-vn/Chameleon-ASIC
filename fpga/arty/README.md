@@ -1,7 +1,7 @@
 # The frozen chip and a real Ethernet part
 
-**State on 2026-12-30: no board has run this yet.** Everything below that has a result is simulation. The rules
-of the runs on boards are written here first.
+**State on 2026-12-30, 18:10 UTC: three rehearsals have run on one board, and the run that counts has not.** The rules for it are
+written here first. The part [Before the counted run](#before-the-counted-run) says what the rehearsals showed.
 
 This is a build of the frozen design (`src/chameleon.v`, tag `rtl-freeze-2`, not changed) for the Digilent Arty
 A7-35T. That board carries an Ethernet PHY, a TI DP83848J. [fpgas.online](https://fpgas.online/) lends such boards
@@ -58,17 +58,21 @@ A request that arrives while the chip makes the FCS of the answer before it is l
 ## The bitstreams
 
 60 MHz, 9,400 LUTs, 5 block memories. nextpnr reports 62.41 MHz for seed 107 (`chameleon.bit.xz`) and 62.12 MHz for
-seed 207 (`chameleon-207.bit.xz`). [SHA256SUMS](SHA256SUMS) lists them. `build.sh bit 107 60` makes the first again.
+seed 207 (`chameleon-207.bit.xz`). [SHA256SUMS](SHA256SUMS) lists them. `build.sh bit 107 60` makes the first again. They
+are the placements of the first bitstreams, with the pull of one pin turned around ([below](#before-the-counted-run)).
 
 ## What counts
 
 Written on 2026-12-30, before any board was used.
 
 1. **Boards.** Every Arty of `ps1` that answers, is free, and whose Ethernet adapter `all.sh look` calls "ours", up to
-   three. Before the first counted run, their names are added here and pushed.
+   three. Before the first counted run, their names are added here and pushed. **On 2026-12-30 that is one board, `pi7`.**
+   Six of the nine did not answer (`pi2`, `pi5`, `pi9`, `pi11`, `pi13`, `pi23`). On `pi3` somebody had a capture running on
+   the adapter of the Arty, and on `pi21` somebody's program was open, so both were left alone.
 2. **MDIO** (`all.sh mdio`), four tests: the two ID registers are 0x2000 and 0x5C9x. Of all 32 addresses only 1
    answers, three times. 100 random values of register 4 read back as written. The link goes down in Linux when the
-   chip powers the PHY down, and comes back at 10 Mbit/s when it negotiates again. All four have to pass.
+   chip powers the PHY down, and comes back at 10 Mbit/s when it negotiates again. All four have to pass. It ran in
+   the rehearsals too. What counts is one run right before the counted ping.
 3. **Ping** (`all.sh count`), one run on each board, with the seed 20270118: 500 different random sizes from 0 to
    1,472 bytes, once each, then 1,000 of 56 bytes and 500 of 1,472 bytes. 2,000 in all. It passes if every one is
    answered and the controls hold.
@@ -78,6 +82,23 @@ Written on 2026-12-30, before any board was used.
    data. The adapter drops a frame with a wrong FCS.
 6. **Rehearsals** use other seeds and sizes (`all.sh ping WORD`), and their number is written down.
 7. **One run only.** If a counted run fails, it stays here as a failure. A later one after a repair is a second run, and both are shown.
+
+## Before the counted run
+
+- **MDIO passed at its first try on the board,** 4 of 4, with the first bitstream.
+- **Then the first try of a ping stopped, before any ping.** The PHY did not answer at address 1. It was at address 0, which also
+  isolates it from the MII, and its clocks stood still. After a rest of 6 seconds with the cable up, 7 of 9 starts ended like that.
+- **The cause is a pin that this build had left open.** At a reset the PHY takes bit 0 of its address from the pin COL, whose own
+  pull-up is weak (TI, SNLS250E, section 4.8). An FPGA pin without a setting pulls down. No simulation had shown this, because
+  the model of the PHY always has address 1.
+- **The repair is one setting in the bitstream** ([build.sh](build.sh)), and not in the chip. With it, 9 of 9 starts were good after
+  the same rest. That test ran on a trial build, in which COL was an input of the design. It reached only 59.6 MHz in 216
+  placements, so the pull-up is set after the placement now, and the design is the first one again.
+- **Two rehearsals of the ping on the way,** `one` with the first bitstream and a second reset at its start, `two` with the trial build. In
+  each, 170 of 170 pings were answered and the controls held. MDIO passed again, 4 of 4.
+- **The final bitstream** differs from the first one in two bits of 571,594, the two that make the pull-up. On it 5 of 5 starts
+  after the rest were good, MDIO passed 4 of 4, and a third rehearsal, `three`, answered 170 of 170. The run that counts uses it.
+- `ethtool` is missing on that Raspberry Pi, so the speed of the link comes from `/sys` now.
 
 ## Run it yourself
 
