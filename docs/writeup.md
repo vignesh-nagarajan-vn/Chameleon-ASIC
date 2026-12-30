@@ -5,6 +5,10 @@
 
 **I froze a chip. Then it learned 37 protocols that I had not picked.** Chameleon is a protocol emulator: its pins speak whatever a small program describes. The list was sealed before the freeze and opened after it. The chip learns by getting a new program. No chip has been made yet, but the frozen design has 11,759 recorded runs on five real FPGA boards, at 60 MHz.
 
+[![The finished layout of the chip runs four programs one after another: UART, USB, a USB charger, and a breakpoint that stops a wire. The wires that switch light up, and the signal on the pins runs below. The hardware changes by 0 lines.](images/die.gif)](https://vigneshnagarajan.me/Chameleon-ASIC/inside.html)
+
+The finished layout runs four programs, in a slowed-down simulation of its netlist. Each light is a wire that switches ([look inside](https://vigneshnagarajan.me/Chameleon-ASIC/inside.html)).
+
 **It can also stop a wire, and name the line of code behind a wrong byte.** Picture a thermostat. It should sound an alarm at 80 degrees, and keeps that limit in a memory chip. One day it asks for the limit, and the memory answers 21. So a line of code wrote a 21 over the 80. Which?
 
 A logic analyzer shows the 21, but not the code. A debugger shows the code, but not the wire. Chameleon sits on both. It holds the wires with the 21 on them, and halts the processor through its debug port. Then GDB, the standard debugger, goes back to the write that caused it. In that memory, the program has room for two old temperatures, right in front of the limit. The 21 was the third:

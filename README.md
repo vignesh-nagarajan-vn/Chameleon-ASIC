@@ -22,6 +22,10 @@
 
 Chips talk in protocols, such as USB or I2C, and normally somebody picks them before a chip is made. **Chameleon knows none.** It takes a small program, and then its pins speak that protocol. I froze the hardware, and only then opened a sealed list of 37 protocols that I had not picked. **It learned all 37 of them.**
 
+[![The finished layout of the chip runs four programs one after another: UART, USB, a USB charger, and a breakpoint that stops a wire. The wires that switch light up, and the signal on the pins runs below. The hardware changes by 0 lines.](docs/images/die.gif)](https://vigneshnagarajan.me/Chameleon-ASIC/inside.html)
+
+Four programs on the finished layout, in a slowed-down simulation. Each light is a wire that switches ([look inside](https://vigneshnagarajan.me/Chameleon-ASIC/inside.html)).
+
 It can also debug the devices around it. In this demo, with a bug of my own, a thermostat's memory answers 21, not 80. Chameleon pauses the wires with that byte still on them and halts the processor. Then GDB, the standard debugger, goes back to the write that caused it, and names the line of code that did it:
 
 <table align="center"><tr><td>
