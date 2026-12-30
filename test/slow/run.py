@@ -145,7 +145,7 @@ def main():
     work = noisy if sys.argv[1] == '--noise' else one
     if work is noisy:
         del sys.argv[1]
-    jobs = [(m, t) for m in sys.argv[2:] for t in tests_of(m) if work is one or (m, t) in ROWS]
+    jobs = [(m, t) for m, _, only in (a.partition('.') for a in sys.argv[2:]) for t in tests_of(m) if only in ('', t) and (work is one or (m, t) in ROWS)]
     lost = []
 
     def safe(job):

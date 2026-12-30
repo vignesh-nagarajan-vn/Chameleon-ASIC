@@ -85,7 +85,7 @@ its SHA-256 is compared first. A test counts only if it ran and passed there.
 
 <!-- second tests: end -->
 
-The test that failed compares with the time since the simulation began, and two other tests had run before it in the
+The test that failed compares with the time since the simulation began, and others had run before it in the
 same simulation. It fails in the same way on the RTL then. `scripts/chip_modules.py` now gives it a job of its own.
 The other five were in the same job, so the first run does not show them.
 
