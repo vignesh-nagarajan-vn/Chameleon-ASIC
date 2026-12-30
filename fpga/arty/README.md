@@ -1,7 +1,8 @@
 # The frozen chip and a real Ethernet part
 
-**State on 2026-12-30, 18:10 UTC: three rehearsals have run on one board, and the run that counts has not.** The rules for it are
-written here first. The part [Before the counted run](#before-the-counted-run) says what the rehearsals showed.
+**Linux pings the frozen chip over a real Ethernet cable: 2,000 of 2,000 pings answered** on 2026-12-30, on one borrowed board,
+in the one run that counts. The [rules](#what-counts) were last changed and pushed 20 seconds before it began, after three rehearsals.
+The [results](#results) and what they do not show are below.
 
 This is a build of the frozen design (`src/chameleon.v`, tag `rtl-freeze-2`, not changed) for the Digilent Arty
 A7-35T. That board carries an Ethernet PHY, a TI DP83848J. [fpgas.online](https://fpgas.online/) lends such boards
@@ -83,6 +84,42 @@ Written on 2026-12-30, before any board was used.
 6. **Rehearsals** use other seeds and sizes (`all.sh ping WORD`), and their number is written down.
 7. **One run only.** If a counted run fails, it stays here as a failure. A later one after a repair is a second run, and both are shown.
 
+## Results
+
+One run on `pi7`, 2026-12-30, from 18:07:59 UTC, with the pings between 18:08:06 and 18:08:44. The rules were
+commit `aedfd45`, which GitHub received at 18:07:39.
+
+| Test | Result |
+| --- | --- |
+| MDIO, with a program of the sealed list | 4 of 4 pass. The PHY says 2000 and 5c90, only address 1 answers, 100 register values read back right |
+| 500 different sizes, 0 to 1,472 bytes | 500 of 500 answered |
+| 56 bytes | 1,000 of 1,000 |
+| 1,472 bytes, the largest | 500 of 500 |
+| An address that nobody has | 0 of 5 answered |
+| A planted fault in the checksum | The chip sent its answers, and Linux accepted 0 of 5 |
+| The right program again | 5 of 5 |
+
+- **The recorder in the FPGA** counted 2,001 frames in and 2,001 out (one is ARP), with no bad FCS and no receive error.
+- **The capture says the same.** Counted apart from the test, [count.pcap.xz](results/pi7/count.pcap.xz) holds 2,005 answers with right
+  checksums and the right data, and 5 with a wrong checksum. Those 5 are the planted ones.
+- **The files** are in [results/pi7](results/pi7). The two that start with `rehearsal` do not count. The rehearsal `one` ran through a
+  script of its own, so it has no file there.
+
+This is a plain `ping` after the run, not counted:
+
+```
+PING 192.168.0.2 (192.168.0.2) 56(84) bytes of data.
+64 bytes from 192.168.0.2: icmp_seq=1 ttl=64 time=0.963 ms
+64 bytes from 192.168.0.2: icmp_seq=2 ttl=64 time=0.583 ms
+64 bytes from 192.168.0.2: icmp_seq=3 ttl=64 time=0.563 ms
+64 bytes from 192.168.0.2: icmp_seq=4 ttl=64 time=0.627 ms
+64 bytes from 192.168.0.2: icmp_seq=5 ttl=64 time=0.649 ms
+```
+
+**What this does not show.** It is one board, one kind of PHY and one computer, at 10 Mbit/s. The pings came one after the other,
+and the run took under a minute. The PHY makes the signals on the cable, so it says nothing about 10BASE-T from the chip's own
+pins. It is an FPGA and not the finished chip.
+
 ## Before the counted run
 
 - **MDIO passed at its first try on the board,** 4 of 4, with the first bitstream.
@@ -105,7 +142,7 @@ Written on 2026-12-30, before any board was used.
 On the Raspberry Pi of an Arty, after looking whether somebody else is there:
 
 ```bash
-git clone --depth 1 -b arty https://github.com/vignesh-nagarajan-vn/Chameleon-ASIC
+git clone --depth 1 https://github.com/vignesh-nagarajan-vn/Chameleon-ASIC
 cd Chameleon-ASIC/fpga/arty/pi && bash all.sh look
 ```
 

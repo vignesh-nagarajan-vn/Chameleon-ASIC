@@ -1,0 +1,13 @@
+{"time": "2026-12-30T18:08:04Z", "seed": "20270118", "mhz": 60.0, "id": "2000 5c90"}
+{"link": [true, "10Mb/s"], "rx_clk_mhz": 2.5009, "tx_clk_mhz": 2.5043}
+{"test": "sizes", "address": "192.168.0.2", "sent": 500, "received": 500}
+{"test": "small", "address": "192.168.0.2", "sent": 1000, "received": 1000}
+{"test": "largest", "address": "192.168.0.2", "sent": 500, "received": 500}
+{"counters": {"answers": 2001, "bad_fcs": 0, "dropped": 0, "frames in": 2001, "frames out": 2001, "RX_ER": 0}}
+{"test": "nobody lives there", "size": 56, "sent": 5, "received": 0, "ping": "5 packets transmitted, 0 received, 100% packet loss, time 4016ms"}
+{"test": "nobody lives there", "address": "192.168.0.3", "sent": 5, "received": 0}
+{"test": "planted fault", "size": 56, "sent": 5, "received": 0, "ping": "5 packets transmitted, 0 received, 100% packet loss, time 4015ms"}
+{"test": "planted fault", "address": "192.168.0.2", "sent": 5, "received": 0}
+{"test": "planted fault", "frames_from_the_chip": 6}
+{"test": "after the fault", "address": "192.168.0.2", "sent": 5, "received": 5}
+{"sent": 2000, "received": 2000, "controls": true, "result": "pass"}

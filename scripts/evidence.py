@@ -572,6 +572,16 @@ def rows(ci):
         'openFPGALoader read. The maker and type are right too',
         '[fpga/acorn/README.md](../fpga/acorn/README.md#the-first-real-part), with the rule that was pushed first',
         'One kind of part, over a few short traces. The chip only read it'))
+    phy = arty_results()
+    if phy:
+        judges.append((
+            'Linux pings the chip over a real Ethernet cable, through a real PHY',
+            f"{phy['got']:,} of {phy['sent']:,} pings of up to 1,472 bytes answered on {phy['boards']} FPGA board{'s' if phy['boards'] > 1 else ''}, "
+            f"in the run{'s' if phy['boards'] > 1 else ''} that count{'' if phy['boards'] > 1 else 's'}. `mdio_sta`, a program of the sealed list, "
+            f"sets the PHY up: {phy['mdio']} of {phy['mdio_of']} tests pass. Nobody answers for another address, and Linux accepts none of the answers with a planted fault",
+            '[fpga/arty/README.md](../fpga/arty/README.md#what-counts), with the rule that was pushed first',
+            "A DP83848J makes the signals on the cable, and the chip talks to it over MII. So it is not 10BASE-T from the chip's own pins. "
+            'The programs for MII are new and not in the library'))
     others = [r for by in boards['others'].values() for r in by]
     count = {k: sum(sum(r[k].values()) for r in others if r['result'] == 'pass' and k in r) for k in ('requests', 'keys')}
     judges.append((
@@ -819,6 +829,22 @@ def render():
             'and gate-level results come from the `gds` workflow, the long random runs from '
             '`long lockstep`.', '']
     return '\n'.join(out)
+
+
+def arty_results():
+    """The counted runs in fpga/arty/results/BOARD/."""
+    total = dict(boards=0, sent=0, got=0, mdio=0, mdio_of=0)
+    def last(path):
+        with open(path) as f:
+            return json.loads(f.read().splitlines()[-1])
+    for path in sorted(glob.glob(os.path.join(ROOT, 'fpga', 'arty', 'results', '*', 'count.jsonl'))):
+        ping, mdio = last(path), last(os.path.join(os.path.dirname(path), 'mdio.jsonl'))
+        total['boards'] += 1
+        total['sent'] += ping['sent']
+        total['got'] += ping['received']
+        total['mdio'] += mdio['passed']
+        total['mdio_of'] += mdio['of']
+    return total if total['boards'] else None
 
 
 def main():

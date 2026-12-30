@@ -1,7 +1,7 @@
 # AGENTS.md
 
 Orientation for agents working on Chameleon. Read this before making changes.
-**Last verified: 2026-12-29.**
+**Last verified: 2026-12-30.**
 
 ## STATS: what Chameleon did
 
@@ -59,6 +59,7 @@ Groups that measure different things have separate rows and are never added. Tim
 | **2,400 of 2,400** | recordings with one planted error noticed, at the right clock | [results](fpga/acorn/README.md#results) |
 | **9** | of Linux's own drivers work with the design over real wires | [results](fpga/acorn/README.md#results) |
 | **1,000 of 1,000** | random pieces of a real flash memory read right, the first real part that the chip met | [flash](fpga/acorn/README.md#the-first-real-part) |
+| **2,000 of 2,000** | pings from Linux answered over a real Ethernet cable, on one more board. The chip sets up the board's Ethernet part with a program of the sealed list and talks to it over MII. That part makes the signals on the cable | [ping over a cable](fpga/arty/README.md#results) |
 | **1,000 and 320** | requests of `pymodbus` answered, and infrared keys of `ir-ctl` read | [results](fpga/acorn/README.md#results) |
 | **3,763,022** | edges timed on a real wire while learning | [learning](fpga/acorn/README.md#learning-from-a-real-wire) |
 | **1 fault** | in a program that no simulation had shown: SDA of a real bus rises too slowly for it. It is fixed, and the hardware did not change | [FV-84](docs/firmware-verification.md#a-real-wire) |
@@ -121,7 +122,7 @@ AI builds, the owner decides. AI agents, mostly Claude Code and some Codex, writ
 
 - **Flexibility.** Never add the sealed list, the two groups of the draw and the random protocols (D-54, D-56, D-57). With the 37, say the 48 seconds. Say 875 (simulation, D-72) and 859 (boards, D-78) together, and that the learner is on the host.
 - **Bugs that others made** (D-69, D-71): always give both numbers, 14 on the call stack and 6 innermost. Never say that Chameleon finds bugs.
-- **Boards** (D-77): always give both 942 and 1,000 of 1,000. The replays run inside the FPGA, not over the wires. The chip plays the devices, and the flash memory is the one real part. `fpga/acorn/results.py` writes the results.
+- **Boards** (D-77): always give both 942 and 1,000 of 1,000. The replays run inside the FPGA, not over the wires. The chip plays the devices. The real parts are a flash memory, which it read, and the Ethernet PHY of an Arty (D-82), whose runs are not in the 11,759. `fpga/acorn/results.py` writes the results.
 - **Judges.** `judge/` holds circuits built from the data sheets alone, by a session that had read neither the compiler nor the first judge (D-63). The recordings of real devices (D-62) also run on the website, five of them, next to a film of 52 seconds without sound (D-70, `scripts/video/minute.cjs`).
 - **Numbers are counted strictly.** Say what a count leaves out. `docs/first-look.md` lists what readers found, and `docs/questions.md` answers a hardware engineer's first questions.
 - **There is no chip.** All but the boards is simulation. The ULX3S build in `fpga/` and the virtual board in `board/` never ran on hardware.
@@ -154,7 +155,7 @@ test/          cocotb tests of the TT top through its pins (RTL and gate level);
 testbench/     SystemVerilog testbench: UART, SPI and I2C at once, bus rules as assertions, planted faults
 judge/         The second judge: Hardcaml circuits generated from the data sheets of the random protocols
 board/         A virtual demo board: real MicroPython on an emulated RP2040, wired to the simulated chip
-fpga/          acorn/: the build that ran on real Artix-7 boards, its rules and results. The rest: a build for a ULX3S board (ECP5), never run on one
+fpga/          acorn/: the build that ran on real Artix-7 boards, its rules and results. arty/: the chip and a real Ethernet PHY. The rest: a build for a ULX3S board (ECP5), never run on one
 formal/        SymbiYosys .sby files, one folder per proof; timing/ proves a receiver's timing in Python
 scripts/       setup, generation, checks, harden, area, lockstep, formal (table below)
 docs/          PLAN.md, isa.md, architecture.md, host-interface.md, writeup.md (judged) and writeup-full.md, protocols.md, verification.md, limitations.md, evidence.md (generated), ai-log.md, area/, explainers/
@@ -201,6 +202,7 @@ Scripts:
 | `scripts/check.sh` | Generation, expect tests, Verilator lint, cocotb (chip end to end with the SRAM model), pytest (with sigrok oracle), lockstep, formal. Must pass before commit |
 | `scripts/check_jobs.py` | The parallel part of `check.sh`: one job per chip test module, lockstep top and formal task. `--only REGEX` runs a subset; logs in `.check/` |
 | `scripts/evidence.py` | Writes `docs/evidence.md` from CI results and reports. `--fetch` reads CI, `--check` fails if the page is stale |
+| `scripts/release.sh TAG VERSION` | Makes the files for Zenodo from the final tag and its `gds` run. Refuses a tag without a green layout run. Uploads nothing |
 | `scripts/bench.py` | The digital bench: lists the demo setups, runs one or `all`, keeps a record in `.bench/`. `--page` writes `docs/bench.md`, `--check` fails if it is stale |
 | `scripts/quickstart.py` | Two protocols on the golden model with the standard library only, for a first-time reader |
 | `playground/build.sh`, `playground/test.sh` | The website's chip (Hardcaml to JavaScript) and its checks |

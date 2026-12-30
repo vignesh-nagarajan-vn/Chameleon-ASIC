@@ -1,0 +1,6 @@
+{"time": "2026-12-30T18:07:59Z", "seed": "rehearsal", "mhz": 60.0}
+{"test": "id", "read": ["2000", "5c90"], "result": "pass"}
+{"test": "addresses", "answered": [1, 1, 1], "result": "pass"}
+{"test": "registers", "written": 100, "wrong": 0, "first": "01e1", "result": "pass"}
+{"test": "link", "linux_saw_it_go": true, "linux_saw_it_come": true, "linux_says": [true, "10Mb/s"], "bmsr": "786d", "physts": "0117", "result": "pass"}
+{"passed": 4, "of": 4}
