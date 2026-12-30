@@ -50,6 +50,26 @@ F2 and F4 illustrate the accepted ISA v1.4 specification. The layout and traces 
 
 [One key before and after the chip](usb.svg) comes from the two cables recorded in [demos/usb-break](../../demos/usb-break/README.md). [usb.py](../../scripts/figures/usb.py) decodes the packets from the edges. `python scripts/figures/usb.py demos/usb-break/build/gdb/lines.txt` takes a new recording.
 
+## The chip at work
+
+[The film](die.gif) ([MP4](die.mp4)) shows the finished layout, and each light in it is a net that switched. The website draws the same data live at its top and on its page "Look inside" ([playground/web](../../playground/web)).
+
+**Where it comes from.** The routes are those of the final DEF of `gds` run 51630964140, the frozen layout. The lights are the nets whose value before a clock edge is not the one before the edge ahead of it, in a simulation of the netlist of the same run without delays. The inputs are the pins recorded from chip tests, and in each run all outputs are equal to the recorded ones in every clock.
+
+**What it leaves out.** The 712 nets with `clk` in their name switch in every clock and are not shown. What goes up and down within one clock is not counted, because the simulation has no delays. How fast the light runs along a wire is drawn and not measured. A long hold of the breakpoint is cut in two places, which the waveform marks.
+
+**The colors.** A flip-flop belongs to the block of its register in the Hardcaml source. The netlist kept the names of 4,209 of the 4,414. The others are matched by their values, and the ones that stay unclear get a neutral color. A net between flip-flops belongs to a block if everything it comes from or everything it goes to is in it. The website says how many nets have no single block. The four engines take turns on one pipeline, so its wires have the color of the engine whose turn it is.
+
+**Make it again:**
+
+```bash
+bash scripts/livedie/make.sh DATA
+```
+
+It needs the DEF and the netlist, which the workflow `live die data` puts on the branch `live-die-data`, the tools of `scripts/check.sh`, Hardcaml, playwright and ffmpeg. [make.py](../../scripts/livedie/make.py) writes `playground/die/`, and [film.cjs](../../scripts/livedie/film.cjs) the still picture, the GIF and the MP4. [flash.py](../../scripts/livedie/flash.py) counts how often a part of the picture blinks: at most three times in any second are allowed.
+
+**What checks it.** [test_die.mjs](../../playground/test_die.mjs) compares the names with the DEF and the lit nets of every clock with the VCD, both read by other code ([check.py](../../scripts/livedie/check.py)). It decodes the waveforms and compares them with the captions. It plants a fault in each and has to notice it. It runs in `playground/test.sh`. [look.cjs](../../scripts/livedie/look.cjs) uses every control in Chromium, Firefox and WebKit.
+
 ## Reports and history
 
 [charts.py](../../scripts/figures/charts.py) reads each source directly.

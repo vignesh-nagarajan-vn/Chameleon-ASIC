@@ -60,7 +60,8 @@ const number = text => +text.match(/clock ([\d,]+)/)[1].replaceAll(',', '');
   await page.locator('#in-speed').fill('100');
   await page.locator('#in-release').waitFor({timeout: 90000}); await page.waitForTimeout(3000);
   const held = number(await text('clock')); say('the chip holds the wire until the visitor lets go', await page.locator('#in-hold').isVisible() && held < 3400, `clock ${held}`);
-  await page.locator('#in-release').click(); await page.waitForTimeout(500);
+  await page.locator('#in-release').click();             // slow drawing: up to 20 s until the clock has passed the wait
+  await page.waitForFunction(() => +document.getElementById('in-clock').innerText.match(/clock ([\d,]+)/)[1].replaceAll(',', '') > 3400, null, {timeout: 20000}).catch(() => {});
   say('Release lets the wire go on', !await page.locator('#in-hold').isVisible() && number(await text('clock')) > 3400);
   await page.locator('#in-run').click(); await page.locator('#in-back').click(); await page.locator('#in-back').click();
   const one = number(await text('clock')); await page.locator('#in-next').click(); const two = number(await text('clock'));
