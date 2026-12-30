@@ -137,6 +137,8 @@ The first two rows, 9,925 runs, are replays inside the FPGA. The other 1,834 are
 
 **Live, over the wires,** nine of Linux's own drivers work. `pymodbus` got 1,000 right answers. A real flash memory was read without error.
 
+**On a sixth board, it met a real Ethernet part.** The chip set it up with a program from the sealed list. Then Linux pinged the chip over a real cable, and [2,000 of 2,000](../fpga/arty/README.md#results) pings were answered. That part makes the signals on the cable, not my chip's own pins.
+
 ## 5. Why You Can Believe It
 
 My own tests can be wrong in the same way as my chip. So I made two rules.
@@ -168,7 +170,7 @@ The [layout](https://github.com/vignesh-nagarajan-vn/Chameleon-ASIC/actions/runs
 
 ## 7. Limits
 
-- **No silicon.** On the boards my chip plays the devices for Linux, and that flash memory is the only real part it has met.
+- **No silicon.** On the boards my chip plays the devices for Linux. It has met only two real parts, the flash memory and the Ethernet part.
 - **Functional, not compliant.** Only 6 of the 37 programs were written with the standard open. 30 more were [compared later](standards.md). USB and Ethernet have had no electrical tests. The Ethernet receiver takes [8.3 ns](../formal/timing/README.md) of jitter, not the 13.5 ns of the standard.
 - **Some judges are mine.** No outside software knows an invented protocol. And two AI agents can misread a sentence in the same way.
 - **More faults are likely.** Almost every new kind of check found some ([all limits](limitations.md)).

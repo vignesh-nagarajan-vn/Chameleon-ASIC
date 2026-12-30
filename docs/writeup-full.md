@@ -190,6 +190,8 @@ The sum says how much was run, and not how well it went. The first two rows, 9,9
 
 **It met its first real part.** Each board has a flash memory, made by Spansion, from which its FPGA starts. My chip read it with a program from before the freeze: the maker, the type, and 1,000 of 1,000 random pieces on five boards, compared with what another tool had read. It never writes there. The boards are not mine, so a guard in the FPGA stops every command that is not a read.
 
+**The second real part was for Ethernet.** A sixth borrowed board, of another kind, has a part from TI that turns bits into the signals on a network cable. My chip set it up with a program from the sealed list, and talked to it with two new ones. Then Linux pinged the chip over a real cable, with up to 1,472 bytes, and [2,000 of 2,000](../fpga/arty/README.md#results) pings were answered. The rules were pushed before that run, and it is not among the 11,759. In rehearsals the part sometimes woke up with a wrong address, because my FPGA build had left one of its pins open. I fixed the build, and the chip did not change. The part makes the signals on the cable, so this does not test 10BASE-T from the chip's own pins.
+
 ## 7. Agents That Check Each Other
 
 The design started as text: a specification of instructions and timing. One agent wrote the **RTL** from it, the description that becomes hardware. A second wrote a model in Python from the same text, and never read the RTL. The two are compared on every output and every clock. Each open question becomes a numbered entry, 57 so far, and whichever side is wrong has to change.
@@ -260,7 +262,7 @@ I designed Chameleon and directed its construction. AI coding agents, mostly Cla
 
 ## 10. Limits
 
-- **No silicon.** On the FPGA boards ([results](../fpga/acorn/README.md)) my chip plays the devices, and Linux is the other side. The flash memory of those boards is the only real part that the chip has met, and it only read from it.
+- **No silicon.** On the FPGA boards ([results](../fpga/acorn/README.md)) my chip plays the devices, and Linux is the other side. It has met only two real parts: the flash memory of those boards, which it only read, and the Ethernet part of a sixth.
 - **Functional, not compliant.** USB and Ethernet have had no electrical or compliance testing. My 10BASE-T receiver is proved to accept edges that move by [8.3 ns](../formal/timing/README.md), and the standard allows 13.5 ns. So a noisy line could still defeat it.
 - **Similar models on both sides.** Agents that are kept apart can still misread a sentence in the same way. So I trust the outside judges most.
 - **More faults are likely.** Almost every new kind of check found some, and I doubt they found all.

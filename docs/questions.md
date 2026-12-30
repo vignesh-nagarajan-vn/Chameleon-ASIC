@@ -14,7 +14,7 @@ Short answers, each with the page behind it. Several of these came from readers 
 
 **How long does a pin take to react?** An input is seen three clocks after it changes at the pad, 50 ns, because it passes two flip-flops against metastability and one register. An output changes two clocks after its instruction. An engine looks every fourth clock ([architecture](architecture.md)).
 
-**Does an open-drain bus work?** The crossbar has a mode for it: it drives low, or lets go. The pull-up resistors belong on the board. A 5 V bus needs a level shifter, and USB, Ethernet, CAN and RS-485 need their own transceivers or circuits. None of this has been tried.
+**Does an open-drain bus work?** The crossbar has a mode for it: it drives low, or lets go. The pull-up resistors belong on the board. A 5 V bus needs a level shifter, and USB, Ethernet, CAN and RS-485 need their own transceivers or circuits. Of these, only Ethernet has been tried, [through a real part](../fpga/arty/README.md).
 
 **Simulation is slow. Does Linux not run into its timeouts?** It could. The chip runs about 70 times slower than in life in the [Ethernet demo](../demos/ping/README.md), and in some runs the bridge stops Linux while the chip works. So a timeout that Linux would hit on a desk may not show ([what the bench cannot show](bench.md#what-a-simulated-bench-does-not-show)). For I2C one scene measures it.
 
