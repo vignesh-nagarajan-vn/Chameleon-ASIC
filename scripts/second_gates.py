@@ -76,7 +76,7 @@ def page(data):
              f'(`test_cross_*` and `test_blind_*`), on commit `{data["runs"][0]["commit"][:7]}`. The netlist is the frozen one, and',
              'its SHA-256 is compared first. A test counts only if it ran and passed there.', '']
     if first:
-        lines += [f'{len(first)} did not pass at first. They ran once more alone' + (f' ({", ".join(link(r["run"]) for r in data["runs"][1:])})' if data['runs'][1:] else '') + ':', '',
+        lines += [f'{len(first)} did not pass at first. They ran once more, each alone' + (f' ({", ".join(link(r["run"]) for r in data["runs"][1:])})' if data['runs'][1:] else '') + ':', '',
                   '| Test | First | Why | Alone |', '| --- | --- | --- | --- |']
         lines += [f'| `{t}` | {state} | {why.replace("|", "/")} | {tests[t] if data["runs"][1:] else "not yet"} |' for t, (_, state, why) in sorted(first.items())] + ['']
     attempts = [r for r in data['runs'] if r['attempt'] > 1]

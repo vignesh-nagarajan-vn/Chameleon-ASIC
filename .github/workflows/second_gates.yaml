@@ -7,7 +7,7 @@ on:
   workflow_dispatch:
     inputs:
       parts:
-        description: Regular expression for module.test+test (empty for all)
+        description: Regular expression for module.test, each in a job of its own (empty for all)
         default: ''
   push:
     branches: [live-die]
@@ -47,7 +47,7 @@ jobs:
           import json, os, re, sys
           sys.path.insert(0, 'scripts')
           import chip_modules
-          parts = [n for n in chip_modules.second() if re.search(os.environ['PARTS'], n)]
+          parts = [n for n in chip_modules.second(1 if os.environ['PARTS'] else 6) if re.search(os.environ['PARTS'], n)]
           sys.exit('no test matches') if not parts else print('parts=' + json.dumps(parts))
           EOF
       - uses: actions/upload-artifact@v7
