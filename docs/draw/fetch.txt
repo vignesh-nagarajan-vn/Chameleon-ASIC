@@ -1,1 +1,2 @@
 One line for each time the workflow fetch scores was started. 1: ir_irmp
+2: after the repairs FV-85 to FV-90, and 21 attack runs
