@@ -258,15 +258,15 @@
    "url": "https://github.com/vignesh-nagarajan-vn/Chameleon-ASIC/actions/runs/52083482461"
   },
   "test_onewire_link_chip": {
-   "date": "2026-12-24",
-   "run": 51636968486,
-   "sha": "d518232",
+   "date": "2026-12-31",
+   "run": 52867514806,
+   "sha": "51cdc68",
    "tests": {
     "chip_onewire_negative": "pass",
     "chip_onewire_overdrive": "pass",
     "chip_onewire_standard": "pass"
    },
-   "url": "https://github.com/vignesh-nagarajan-vn/Chameleon-ASIC/actions/runs/51636968486"
+   "url": "https://github.com/vignesh-nagarajan-vn/Chameleon-ASIC/actions/runs/52867514806"
   },
   "test_pjdl_chip": {
    "date": "2026-12-23",
