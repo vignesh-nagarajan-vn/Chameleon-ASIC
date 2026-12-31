@@ -167,6 +167,7 @@ static void record_go() {                              // after the FPGA drives 
   usleep(20000);
   pio::enable start = {3, 1, 0};
   pio_ask(PIO(37, enable), &start, "PIO start");
+  usleep(1000);                                        // take() skips the first 8 words, 25.6 us. Nothing may move on the wires before that
 }
 static void record_stop() {
   usleep(350000);                                      // three buffers more
