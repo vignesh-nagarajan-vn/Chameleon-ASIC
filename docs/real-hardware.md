@@ -24,7 +24,7 @@ I am a first-year student without a lab. [fpgas.online](https://fpgas.online/) l
 
 **What the chip did:** it held the wire in the middle of a byte. The chip sat in the middle of the bus, and played the devices behind it too. Software on the Pi then asked Linux which process was waiting, and GDB named the line of C. No JTAG is needed there. This is [From Byte to Code](../demos/wire-to-code/README.md), on ordinary Linux processes. In a run with random programs, GDB named the right line for **942 of 1,000** bytes.
 
-**What I learned:** the program in the chip remembered one register address, but several devices shared the bus. I gave it one for each device, set the rule for a second run first, and wrote new programs with the script. That time it was **all 1,000**. That program was repaired once more later, and [has not run on a board since](#what-it-does-not-show). I had written this miss down before the first run, and that run showed what it costs ([both runs](../fpga/acorn/README.md#the-second-run)).
+**What I learned:** the program in the chip remembered one register address, but several devices shared the bus. I gave it one for each device, set the rule for a second run first, and wrote new programs with the script. That time it was **all 1,000**. The 942 stays the number to judge by. That program was repaired once more later, and [has not run on a board since](#what-it-does-not-show). I had written this miss down before the first run, and that run showed what it costs ([both runs](../fpga/acorn/README.md#the-second-run)).
 
 ### `pymodbus` and `ir-ctl`
 

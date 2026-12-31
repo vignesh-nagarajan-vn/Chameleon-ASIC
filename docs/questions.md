@@ -10,7 +10,7 @@ Short answers, each with the page behind it. Several of these came from readers 
 
 **What if the memory is full?** The four engines share 1,024 words. Half of all programs have 33 words or fewer, and the largest, a USB keyboard, has 397. The host can load a new program while up to three engines run. If all four run, a write is dropped and a status bit says so ([host interface](host-interface.md)).
 
-**How fast is each protocol?** The full write-up has a [table](writeup-full.md#2-a-chip-that-knows-no-protocol) of the common ones. [rates.md](rates.md) says what stops each one, also with 10 ns of delay in every pad.
+**How fast is each protocol?** The full write-up has a [table](writeup-full.md#2-a-chip-with-no-protocol-built-in) of the common ones. [rates.md](rates.md) says what stops each one, also with 10 ns of delay in every pad.
 
 **How long does a pin take to react?** An input is seen three clocks after it changes at the pad, 50 ns, because it passes two flip-flops against metastability and one register. An output changes two clocks after its instruction. An engine looks every fourth clock ([architecture](architecture.md)).
 
@@ -22,9 +22,11 @@ Short answers, each with the page behind it. Several of these came from readers 
 
 **Why was it the sending function in only a few of them?** A driver is like a post office: most letters leave through one small function, and the code that wrote the letter is a call or more further up. So the stack is the answer, not only its last line. In `lp5562`, one line of the stack sends full brightness to an LED that should go off. The next one up is the bug, `LED_BRIGHTNESS_MAX` where a 0 belongs. Some bugs were missed. There the driver kept a value and sent it later, or the fault was in a macro or a table.
 
-**Most of the debugger is software on the host. Is that not cheating?** It is a choice. The chip does what must happen in time: it holds the wire in the middle of a byte, and halts the processor. The host does what can wait: the history, and the talk with GDB. That is why the debugger needs no hardware of its own.
+**Most of the debugger is software on the host. Is that not cheating?** It is a choice. The chip does what must happen in time: it holds the wire in the middle of a byte. The processor is stuck then, so its halt can wait. The host asks for it, and the chip carries the JTAG signals. The host also keeps the history and talks to GDB. That is why the debugger needs no hardware of its own.
 
-**Did it ever run on code that is not a demo?** On a real wire, GDB found the line of C in ordinary Linux processes, whose programs a script had written. No JTAG is needed there: software asks Linux which process is waiting. It was right for 942 of 1,000 bytes. After I had changed the program in the chip, with new programs and a rule set before the run, it was right for all 1,000. A later repair of that program has not run on a board ([both runs](../fpga/acorn/README.md#the-second-run)).
+**Why not a spare microcontroller?** It could hold the clock line too, while any debugger halts the processor. Nobody has tried that here ([more](explainers/22-from-the-wire-to-the-code.md#without-the-chip)). What Chameleon shows is that a chip can take on this job after its hardware was frozen.
+
+**Did it ever run on code that is not a demo?** On a real wire, GDB found the line of C in ordinary Linux processes, whose programs a script had written. No JTAG is needed there: software asks Linux which process is waiting. It was right for 942 of 1,000 bytes. After I had changed the program in the chip, with new programs and a rule set before the run, it was right for all 1,000. I knew the cause of the misses by then, so 942 is the number to judge by. The chip played the devices there too. A later repair of that program has not run on a board ([both runs](../fpga/acorn/README.md#the-second-run)).
 
 **Is that better than reading the source?** Not shown. For nine of these bugs, AI agents got the symptom and the tool, and all nine named the right line. One more agent got the source and no tool, and named the same nine ([blind readers](../demos/real-bugs/blind.md)). What Chameleon adds is a check of a guess before anybody changes the driver: in `bma4xx`, a reader changed one variable in GDB, and the right byte came out on the bus.
 

@@ -83,9 +83,9 @@ The hardware is the one of tag `rtl-freeze-2` (`4f2eff7`). What came after it is
 ```text
 I froze this chip. Then it learned 37 protocols I had not picked, each by a new program, from a hash-sealed list.
 
-It knows no protocol. Four cycle-exact engines share one SRAM, and two lanes do CRC, stuffing, line coding and clock recovery.
+No protocol is built in. Four cycle-exact engines share one SRAM, and two lanes do CRC, stuffing, line coding and clock recovery.
 
-Your post (https://blog.janestreet.com/protocol-emulator-asic-competition/) names hardware debugging and reverse engineering. Debugging: two programs hold an I2C bus at a wrong byte and halt the processor. Then unmodified GDB, with host software, names the line behind it. No breakpoint hardware. Reverse engineering: the chip hears an invented protocol, host software works out its rules, and the chip speaks it.
+Your post (https://blog.janestreet.com/protocol-emulator-asic-competition/) names hardware debugging and reverse engineering. Debugging: two programs hold an I2C bus at a wrong byte and halt the processor. Unmodified GDB, with host software, names the line behind it. No breakpoint hardware. Reverse engineering: the chip hears an invented protocol, host software works out its rules, and the chip speaks it.
 ```
 
 ### Which protocols have you demonstrated? (max 100 words)
@@ -125,7 +125,7 @@ Gaps: https://github.com/vignesh-nagarajan-vn/Chameleon-ASIC/blob/{TAG}/docs/evi
 The form adds: Describe any unusual techniques and point us to instructions for rerunning your tests.
 
 ```text
-RTL and an independent model agree for 81.9 million random clocks. 837 tests drive the pins. 30 unbounded proofs pass, one over all instruction words. The routed netlist is proved equivalent and passes 207 tests.
+RTL and an independent model agree for 81.9 million random clocks. 837 tests drive the pins. 30 unbounded proofs pass, one over every instruction. The routed netlist is proved equivalent and passes 207 zero-delay tests.
 
 On five FPGA boards, nine Linux drivers use the frozen RTL and 1,505 replays match simulation: https://github.com/vignesh-nagarajan-vn/Chameleon-ASIC/blob/{TAG}/fpga/acorn/README.md
 On another, it answers all 2,000 Linux pings over a real cable. That board's Ethernet part makes the signals: https://github.com/vignesh-nagarajan-vn/Chameleon-ASIC/blob/{TAG}/fpga/arty/README.md

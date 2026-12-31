@@ -35,7 +35,8 @@ let the byte go before anyone has seen it. The program in the middle recognizes
 this one step and answers it without moving anything.
 
 **Who does what.** The chip does what must happen in time: it holds the wire in
-the middle of a byte, and halts the processor. The host does what can wait: it
+the middle of a byte. The processor is stuck then, so its halt can wait. The host
+asks for it through OpenOCD, and the chip carries the JTAG signals. The host also
 keeps the history and talks to GDB. This split is a choice. It is why the
 debugger needs no hardware of its own.
 

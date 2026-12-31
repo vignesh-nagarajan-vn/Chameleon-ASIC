@@ -14,7 +14,7 @@ Groups that measure different things have separate rows and are never added. Tim
 | Number | What was done | Evidence |
 | --- | --- | --- |
 | **0 lines** | changed in the hardware since the freeze: `git diff rtl-freeze-2 -- hw src` prints nothing | tag `rtl-freeze-2` |
-| **37 of 37** | protocols of a list sealed by SHA-256 pass, on the design and on the finished layout. The list was opened after the freeze. 19 of the programs use loads and stores, specified four hours before the hash and committed as hardware 48 seconds after it | [prereg](docs/prereg.md) |
+| **37 of 37** | protocols of a list sealed by SHA-256 pass, on the design and on the gates of the finished layout, without delays. The list was opened after the freeze. 19 of the programs use loads and stores, specified four hours before the hash and committed as hardware 48 seconds after it | [prereg](docs/prereg.md) |
 | **16 of 19** | new signal formats of a public draw pass. A 17th, `ir_irmp`, was finished five days later, when its decoder could be built. The hardware had been frozen for three days, and the rules were pushed 41 minutes before the random number existed. 8 of the 16 are a line code, a pulse or the state of parallel lines | [draw](docs/draw/README.md) |
 | **55 of 56** | message formats and command sets of the same draw pass, most of them on a bus that had a program | [draw](docs/draw/README.md) |
 | **927 of 1,000** | protocols invented by a public random number run, 73 are refused as too fast, 0 fail. The rules were pushed 17 minutes before the number existed | [random protocols](docs/random-protocols/README.md) |
@@ -43,7 +43,7 @@ Groups that measure different things have separate rows and are never added. Tim
 | Number | What was done | Evidence |
 | --- | --- | --- |
 | **3,358 of 3,364** | bytes traced to the right line of C, in 100 random programs, in simulation | [method](demos/wire-to-code/README.md#random-programs) |
-| **942 of 1,000**, then **1,000 of 1,000** | bytes on a real wire traced to the right line in a Linux process. The second run had 200 new programs, after a change to the program in the chip, by a rule pushed first | [boards](fpga/acorn/README.md#what-counts-for-the-lines-of-c-written-before-its-run) |
+| **942 of 1,000**, then **1,000 of 1,000** | bytes on a real wire traced to the right line in a Linux process. The second run had 200 new programs, after a change to the program in the chip, by a rule pushed first. The 942 stays the number to judge by, and the chip played the devices too | [boards](fpga/acorn/README.md#what-counts-for-the-lines-of-c-written-before-its-run) |
 | **18 of 18** | wrong bytes of bugs that Zephyr had already fixed were stopped on the wire. In 14, the repaired code was on the call stack, and in 6 it was the innermost line of the driver, which sent the byte. The other 2 of the 20 bugs send no wrong byte. They were chosen by a rule pushed before the first run | [real bugs](demos/real-bugs/README.md) |
 | **233 words** | of program are the debugger's part on the chip. 230 of them were written within two days after the freeze. A server on the host answers GDB | [I2C breakpoints](programs/i2c_break/README.md), [JTAG](programs/jtag/README.md) |
 | **3 more runs** | in which GDB stops a link and changes it: a monitor's name on I2C between Linux and QEMU, `rm -rf` into `ls -rl` on a serial line, and Enter into Ctrl+C in the cable of a USB keyboard | [I2C](demos/breakpoints/README.md), [serial](demos/serial-break/README.md), [USB](demos/usb-break/README.md) |
@@ -89,7 +89,7 @@ Groups that measure different things have separate rows and are never added. Tim
 | **527 of 527** | planted faults in the host port, register map and crossbar rejected by a proof | [mutation](docs/mutation-chip.md) |
 | **155 of 160** | random planted faults in the engines, without the lanes, rejected by a proof. The other 5 change nothing that a program can see | [faults](formal/isa/faults.md) |
 | **927 of 927** | random protocols that run agree with circuits built from their data sheets alone, by a session that had not seen the compiler | [second judge](judge/README.md) |
-| **207 of 207** | chip tests pass on the routed netlist, and 104 of 104 with the delays of the slow corner | [netlist checks](docs/netlist-checks.md) |
+| **207 of 207** | chip tests pass on the routed netlist without delays, and 104 of 104 with the delays of the slow corner | [netlist checks](docs/netlist-checks.md) |
 | **4,414** | state bits matched in the proof that the netlist is the design | [netlist checks](docs/netlist-checks.md) |
 | **13 million** | states, all that the I2C breakpoint program can reach on clean wires, and in none does it lose or change a byte by itself | [explainer](docs/explainers/21-proving-the-breakpoints.md) |
 | **84 faults** | found in programs that had passed their tests. 82 are fixed, 2 are documented limits. Six came from [slow wires](docs/slow-wires.md). Six came from the recordings of real devices | [firmware](docs/firmware-verification.md) |
@@ -100,7 +100,7 @@ Groups that measure different things have separate rows and are never added. Tim
 | Number | What it means | Evidence |
 | --- | --- | --- |
 | **39,530 cells** | and the memory on 8x4 tiles, the largest size | [write-up](docs/writeup-full.md#8-the-layout) |
-| **60 MHz** | met with 0.890 ns to spare in the slowest corner | [margin](docs/layout-margin.md) |
+| **60 MHz** | met with 0.890 ns to spare in the slowest corner, with nominal wires. With all wires 10% worse it is just missed | [margin](docs/layout-margin.md) |
 | **0 errors** | in design rules, schematic and antenna checks. The Tiny Tapeout precheck passes. 67 warnings are open | [evidence](docs/evidence.md) |
 | **1 minute** | with only Python: `python3 scripts/quickstart.py` | [running](docs/running.md) |
 | **1 script** | on a borrowed board: 14 tests in about three minutes | [boards](fpga/acorn/README.md#run-it-yourself) |

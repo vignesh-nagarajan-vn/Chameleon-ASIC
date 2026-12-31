@@ -11,7 +11,7 @@
 
 The [competition's post](https://blog.janestreet.com/protocol-emulator-asic-competition/) says that such a chip is useful for hardware debugging and reverse engineering. This debugger does the first, and a learner the second: the chip listens to an invented protocol, software on the host works out its data sheet, and then the chip speaks the protocol ([section 4](#4-the-exam)).
 
-**Jump to:** [What a protocol is](#1-what-a-protocol-is) · [The chip](#2-a-chip-that-knows-no-protocol) · [No lab](#3-no-lab-so-i-built-one) · [Flexibility](#4-the-exam) · [From Byte to Code](#5-from-byte-to-code) · [Real boards](#6-what-real-boards-added) · [Verification](#7-agents-that-check-each-other) · [Layout](#8-the-layout) · [Decisions and use of AI](#9-who-decided-and-who-built) · [Limits](#10-limits) · [Try it](#11-try-it)
+**Jump to:** [What a protocol is](#1-what-a-protocol-is) · [The chip](#2-a-chip-with-no-protocol-built-in) · [No lab](#3-no-lab-so-i-built-one) · [Flexibility](#4-the-exam) · [From Byte to Code](#5-from-byte-to-code) · [Real boards](#6-what-real-boards-added) · [Verification](#7-agents-that-check-each-other) · [Layout](#8-the-layout) · [Decisions and use of AI](#9-who-decided-and-who-built) · [Limits](#10-limits) · [Try it](#11-try-it)
 
 **Today the wire and the code are two worlds.** Picture a thermostat. It should sound an alarm at 80 degrees, and it keeps that limit in a small memory chip next to the processor. The two talk over a pair of wires. One day the thermostat asks for the limit, and the memory answers 21. The memory is not broken: it returns exactly what it was told to store. So somewhere in the program, a line of code wrote a 21 over the 80. Which one?
 
@@ -38,11 +38,11 @@ The best-known answer is the PIO of the RP2040 microcontroller: tiny state machi
 | Program memory | 32 words for four state machines, twice | 1,024 words for four engines |
 | Data memory | None | The same 1,024 words |
 | Arithmetic | Counts down, inverts, tests if equal | Adds, subtracts, masks, compares |
-| Checksums, line codes | By instruction, bit by bit | Two lanes do them in hardware |
+| Checksums, line codes | By instruction, bit by bit. The DMA beside it can compute a checksum | Two lanes do them in hardware |
 | Instructions per second | Up to 200 million each | 15 million each |
 | Help from beside it | Two processors and a DMA | None. The host is behind an SPI link |
 
-## 2. A Chip That Knows No Protocol
+## 2. A Chip With No Protocol Built In
 
 ![Chameleon block diagram: host SPI interface, shared program SRAM, four engines on one pipeline, two lanes for bit-level work, and a crossbar to 19 pins](images/chameleon-block.svg)
 
@@ -54,14 +54,14 @@ The best-known answer is the PIO of the RP2040 microcontroller: tiny state machi
 bitloop:
     out pins, 1                ; one data bit
     jmp x--, bitloop           ; eight times
-    nop             side 1     ; stop bit: high again
+    nop             side 1     ; stop bit: this and the next pull
 ```
 
 `side` moves a pin in the same instruction, and `[1]` waits one more tick, the time unit of an engine.
 
 **One memory feeds all four.** The engines take turns on a single pipeline, each at 15 million instructions per second, a quarter of the 60 MHz clock. So one memory of 1,024 words is enough for all. Programs, tables and network packets lie side by side in it.
 
-**Two lanes do the work on every bit.** Some work would eat up an engine: a checksum (**CRC**), the extra bit after a run of equal ones (**bit stuffing**), or a **line code** such as Manchester, with an edge in each bit. A lane does all of this from register settings, and also recovers the sender's clock. No protocol is in there by name. So a slow engine can still speak a fast protocol ([measured](rates.md), and [read from the code](../tools/chameleon/speed/README.md)):
+**Two lanes do the work on every bit.** Some work would eat up an engine: a checksum (**CRC**), the extra bit after a run of equal ones (**bit stuffing**), or a **line code** such as Manchester, with an edge in each bit. A lane does all of this from register settings, and also recovers the sender's clock. No protocol is in there by name, though one of its line states is there for USB. So a slow engine can still speak a fast protocol ([measured](rates.md), and [read from the code](../tools/chameleon/speed/README.md)):
 
 | Protocol | Fastest rate that passes in simulation | Words of program | Lanes |
 |---|---|---|---|
@@ -78,7 +78,7 @@ A **crossbar** connects engines and lanes to 19 pins, and a host loads the progr
 
 A new backend needs its own check. My first one ran random programs on the chip in both simulators and compared the pins. It missed 5 of 13 rules of the backend that I had broken on purpose, because a wrong value deep inside often never reaches a pin. Now 500 random circuits are compared on every signal. They caught all 15 rules that I broke for them, and found one real mistake, in a form that the chip does not use ([how](explainers/19-the-chip-in-a-web-page.md)).
 
-Hardcaml also makes the circuits that judge the invented protocols in [section 4](#4-the-exam). And it has one trap that I met: a `mux` with too few entries repeats the last one. So eight reserved addresses read the status register and not 0. A chip test had read one of them and passed, because that register was 0 at the time. A [proof](explainers/16-the-shell-proof.md) found it. No program uses these addresses, so the frozen chip keeps the fault.
+Hardcaml also makes the circuits that judge the invented protocols in [section 4](#4-the-exam). And it has one trap that I met. In a `mux`, a number picks one value from a list. If the list is too short, Hardcaml repeats the last value, without an error. So eight reserved addresses read the status register and not 0. A chip test had read one of them and passed, because that register was 0 at the time. A [proof](explainers/16-the-shell-proof.md) found it. No program uses these addresses, so the frozen chip keeps the fault. But it is worth filling such a list to its end.
 
 ## 3. No Lab, So I Built One
 
@@ -103,7 +103,7 @@ Flexibility is easy to claim. If I choose the protocols, I will choose the ones 
 
 <!-- interactive: sealed-list -->
 
-**All 37 pass, with new programs and no change to the chip.** They run from infrared remotes and RFID tags to LIN, DALI, HDMI-CEC and USB Power Delivery, and the largest takes 319 of the 1,024 words. A pass needs a program, a test on the design and on the finished layout, a sigrok decode of the pins, and a check that must fail. A script applies the rules, not a person ([rules and results](prereg.md)).
+**All 37 pass, with new programs and no change to the chip.** They run from infrared remotes and RFID tags to LIN, DALI, HDMI-CEC and USB Power Delivery, and the largest takes 319 of the 1,024 words. A pass needs a program, a test on the design and on the gates of the finished layout, without delays, a sigrok decode of the pins, and a check that must fail. A script applies the rules, not a person ([rules and results](prereg.md)).
 
 **Two things soften this number.** 19 of the 37 programs use those loads and stores. [Their specification](https://github.com/vignesh-nagarajan-vn/Chameleon-ASIC/commit/013606a) was committed four hours before the hash, and [their hardware](https://github.com/vignesh-nagarajan-vn/Chameleon-ASIC/commit/d921a96) 48 seconds after it. A second CRC setting followed 78 seconds after the hash, and a bug fix, B-02, six hours later. The sessions that built the hardware were not given the list. And 23 slow protocols ran faster than in life, the radio clock DCF77 by 60,000 times. Each also passed [at its real rate](real-rate.md).
 
@@ -159,16 +159,18 @@ Here it pays off that four engines can do several things at once. One program si
 
 1. The byte arrives, and the chip holds the clock line low.
 2. The processor waits in a loop for the clock. So it cannot leave the call that moves this byte.
-3. The chip halts the processor over JTAG, and GDB reads the call stack.
+3. The host asks for a halt, the chip carries the JTAG signals, and GDB reads the call stack.
 4. Only then does the chip let go of both. If it let go first, GDB would show a later call.
 
 To know the past, the chip does this at each byte written. Reading the stack over JTAG holds the bus for 42 ms each time, and for 347 ms in the first picture, where GDB asks more. A byte takes 0.1 ms. A program with a deadline would notice, and an SMBus part may give up after 25 ms.
 
-**The chip does what must happen in time, and the host does what can wait.** I chose this split. The host is too slow to catch a byte. So the chip compares each one while the clock is low, holds both sides of the bus, and drives JTAG at the same time. The history and the talk with GDB can wait, so they are software on the host. That is why the debugger needs no hardware of its own. A [spare microcontroller](explainers/22-from-the-wire-to-the-code.md#without-the-chip) can do a part.
+**The chip does what must happen in time, and the host does what can wait.** I chose this split. The host is too slow to catch a byte. So the chip compares each one while the clock is low, and holds both sides of the bus. The processor is stuck then, so its halt can wait: the host asks for it, and the chip carries the JTAG signals. The history and the talk with GDB are software on the host too. That is why the debugger needs no hardware of its own.
+
+**Why not a spare microcontroller?** It could hold the clock line too, while any debugger halts the processor ([how](explainers/22-from-the-wire-to-the-code.md#without-the-chip)). Nobody has tried that here. What Chameleon shows is that a frozen chip can take on this job, with no hardware made for it.
 
 **Does it only work because I wrote the program?** So I tried it on programs that nobody chose, and on bugs that others made.
 
-**Linux, on a real wire.** 200 more random programs ran as processes of Linux on a Raspberry Pi, with an [FPGA board](#6-what-real-boards-added) on its bus. Two other processes used the same bus. GDB stopped the bus. No JTAG is needed there: software on the Pi asks Linux which process is waiting, and GDB named the right line for **942 of 1,000 bytes** ([rules and result](../fpga/acorn/README.md)). The misses came from reads that rely on an address sent in an earlier transfer, after another device was used in between. The program in the chip kept only one such address. Now it keeps one for each device, and in a second run, with 200 new programs and a rule pushed first, GDB named the right line for **all 1,000 bytes**. The hardware did not change. A [later repair](../fpga/acorn/README.md#programs-that-changed-after-these-runs) of that program has not run on a board.
+**Linux, on a real wire.** 200 more random programs ran as processes of Linux on a Raspberry Pi, with an [FPGA board](#6-what-real-boards-added) on its bus. Two other processes used the same bus, and the chip also played the devices on it. GDB stopped the bus. No JTAG is needed there: software on the Pi asks Linux which process is waiting, and GDB named the right line for **942 of 1,000 bytes** ([rules and result](../fpga/acorn/README.md)). The misses came from reads that rely on an address sent in an earlier transfer, after another device was used in between. The program in the chip kept only one such address. Now it keeps one for each device, and in a second run, with 200 new programs and a rule pushed first, GDB named the right line for **all 1,000 bytes**. I knew the cause of the misses by then, so 942 is the number to judge by. The hardware did not change. A [later repair](../fpga/acorn/README.md#programs-that-changed-after-these-runs) of that program has not run on a board.
 
 **Programs nobody chose.** A script wrote 100 random C programs, and a compiler noted the true line of every bus call. GDB named the same line for **3,358 of 3,364 bytes**. In the other six, the optimizer had removed the function from the call stack ([method and every seed](../demos/wire-to-code/README.md#random-programs)).
 
@@ -182,7 +184,7 @@ Somebody has to know which byte is wrong. I have not shown that this beats readi
 
 **What it opens up.** A bus can have a breakpoint, a watchpoint and a history, like a program. I have shown all of them on I2C, the breakpoint also on a serial line and, in simulation, in a USB cable. To follow a byte through several processors is only an idea.
 
-**What is new.** Holding a bus, changing bytes in flight and running a debugger backwards are all known ideas. [Commercial trace tools](https://repo.lauterbach.com/publications/advanced_debug_with_powerintegrator.pdf) can already line up pins and code by time, if the processor records its steps. Another entry stops an I2C read from GDB, with its chip as one end of the bus. Chameleon stops a conversation between two devices that it does not play, and needs only an ordinary debug port to follow the byte into the code. I have looked, among the public entries and on the web, and I have not found another tool that does this.
+**What is new.** Holding a bus, changing bytes in flight and running a debugger backwards are all known ideas. [Commercial trace tools](https://repo.lauterbach.com/publications/advanced_debug_with_powerintegrator.pdf) can already line up pins and code by time, if the processor records its steps, and logic analyzers and debuggers that trigger each other are old. Another entry stops an I2C read from GDB, with its chip as one end of the bus. Chameleon stops a conversation between two devices that it does not play, and needs only an ordinary debug port to follow the byte into the code. I have looked, among the public entries and on the web, and I have not found another tool that does this.
 
 It needs a bus and a program that can wait. That rules out CAN, Ethernet, and an I2C block that works without the processor.
 
@@ -256,7 +258,7 @@ A design that works can still fail as a layout: the wires may not fit, or a sign
 
 ![The routed layout: the program SRAM at the lower left, logic above it and across the rest of the 8x4 tiles, and vertical power stripes extended over the SRAM](images/floorplan.svg)
 
-An early layout was short of 13,764 wire tracks. I tried to spread the cells out, and it got worse, because every wire got longer. So I had to ask which cells drive the long wires. Most were buffers. The tool had added them for speed before any cell had a place, and some wires crossed 1.6 mm of the chip to reach only three cells. I changed one setting, to save area instead of time, and all wires fit.
+An early layout was short of 13,764 tracks for horizontal wires, which have only one metal layer here. I tried to spread the cells out, and it got worse, because every wire got longer. So I had to ask which cells drive the long wires. Most were buffers. The tool had added them for speed before any cell had a place, and some wires crossed 1.6 mm of the chip to reach only three cells. I changed one setting, to save area instead of time, and all wires fit.
 
 The design itself had made it worse. The state of each engine sat in a fixed place, with long wires to the shared pipeline and back. Now the four states move around a ring, and each one passes the pipeline when it is its turn, which also saved 19% of the logic ([how](explainers/06-making-it-route.md)). I had thought of a chip as cells to count. Here the wires decided, and they also held back the speed. [Two more steps](explainers/06-making-it-route.md#getting-to-60-mhz) brought it to 60 MHz.
 
@@ -265,7 +267,7 @@ The design itself had made it worse. The state of each engine sat in a fixed pla
 | Item | Layout to submit ([run](https://github.com/vignesh-nagarajan-vn/Chameleon-ASIC/actions/runs/51630964140), tag `rtl-freeze-2`) |
 |---|---|
 | Size | 39,530 standard cells and the SRAM, about 1.0 mm² |
-| Setup slack at 60 MHz | +0.890 ns in the slow corner, so at most 63.4 MHz there. 60 MHz still holds with wires 5% worse |
+| Setup slack at 60 MHz | +0.890 ns in the slow corner, so at most 63.4 MHz there. 60 MHz still holds with wires 5% worse than nominal, and is just missed at 10% |
 | Hold slack | +0.091 ns in the fast corner |
 | Design rules, schematic, antenna | 0 errors |
 | Tiny Tapeout precheck | Passed |

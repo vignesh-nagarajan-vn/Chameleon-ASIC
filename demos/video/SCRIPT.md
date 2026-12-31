@@ -26,7 +26,7 @@ The layout picture and four pictures of the website are made once: `GDS=path/to/
 
 ## 2. What it is
 
-> This is Chameleon, my entry for the protocol emulator competition, whose post says that such a chip is useful for hardware debugging and reverse engineering. You load a small program, and its pins speak that protocol. UART, I2C, USB, CAN, Ethernet. None of these is in the hardware.
+> This is Chameleon, my entry for the protocol emulator competition, whose post says that such a chip is useful for hardware debugging and reverse engineering. You load a small program, and its pins speak that protocol. UART, I2C, USB, CAN, Ethernet. None of these is built in.
 
 ## 3. No lab, so I built one and borrowed one
 
@@ -44,7 +44,7 @@ Say the last two groups apart, never as one number.
 
 ## 6. How it works
 
-> Inside are four small engines, and they take turns on one memory. They count, compare, wait, load and store, with exact timing. Two lanes do the work on every bit: checksums, stuffing, line codes, clock recovery. A crossbar connects them to the pins. Nothing in there knows a protocol. And it is a real layout. Thirty-nine thousand cells, in the largest size this shuttle offers. It meets sixty megahertz in the slow corner, and passes the fabrication checks.
+> Inside are four small engines, and they take turns on one memory. They count, compare, wait, load and store, with exact timing. Two lanes do the work on every bit: checksums, stuffing, line codes, clock recovery. A crossbar connects them to the pins. No protocol is built in, only parts that many of them share. And it is a real layout. Thirty-nine thousand cells, in the largest size this shuttle offers. It meets sixty megahertz in the slow corner, with nominal wires, and passes the fabrication checks.
 
 ## 7. Agents that check each other
 

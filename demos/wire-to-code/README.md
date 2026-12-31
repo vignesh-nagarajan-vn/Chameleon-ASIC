@@ -16,7 +16,7 @@ The same works on a real wire: with the chip on an FPGA board, GDB finds the pro
 
 **Why a protocol emulator can do this.** Only something that speaks the protocol can hold a conversation politely, in the middle of a byte. The chip has no breakpoint hardware. The debugger is a program like any other, nearly all of it written after the hardware was frozen.
 
-**Who does what.** The chip does what must happen in time: it holds the wire in the middle of a byte, and halts the processor. The host does what can wait: it keeps the history and talks to GDB. That is a choice, and it is why the debugger needs no hardware of its own.
+**Who does what.** The chip does what must happen in time: it holds the wire in the middle of a byte. The processor is stuck then, so its halt can wait. The host asks for it, and the chip carries the JTAG signals. The host also keeps the history and talks to GDB. That is a choice, and it is why the debugger needs no hardware of its own.
 
 There are two programs here. In the first one, the I2C driver is ours. In [the second one](#on-a-driver-we-did-not-write) it is Zephyr's, unchanged.
 
