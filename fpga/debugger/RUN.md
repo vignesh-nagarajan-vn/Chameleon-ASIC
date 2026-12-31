@@ -11,13 +11,8 @@ That login is a `tmux` session already, so the run survives a lost connection. S
 git clone --depth 1 -b board-debug https://github.com/vignesh-nagarajan-vn/Chameleon-ASIC && bash Chameleon-ASIC/fpga/debugger/pi/all.sh
 ```
 
-About 45 minutes. That is an estimate, no board has run it. If it stops, run the second half of the line again: it goes on where it stopped. A good run prints about 12 lines:
-
-```
-check ok 5s | session ok 60s | fixed ok 40s | zephyr ok 60s | zephyr-fixed ok 40s
-30 of 30 steps without a failure. Steps put aside: 0
-Everything is in /home/pi/debugger-HOST.tar.xz
-```
+About 45 minutes. That is an estimate, no board has run it. If it stops, run the second half of the line again: it goes on where it stopped. A good run
+prints rows like `check ok 9s | session ok 60s | fixed ok 40s |` and ends with `30 of 30 steps without a failure. Steps put aside: 0`.
 
 `FAIL` behind a step is a result. Do not repeat it and do not look into it. `ran` means that it is judged later.
 
@@ -36,7 +31,7 @@ Commit them as Vignesh Nagarajan without any trailer, and push. Do not run a scr
 | What you see | What to do |
 | --- | --- |
 | `STOP: the design does not answer after loading` | Run the line again once. Then reset the board on its page, wait three minutes, start from 1. Then take another board |
-| `STOP: cannot install ...` | The Pi has no internet or a package lock. Wait two minutes, run again, then take another board |
+| `STOP: cannot install ...` | The Pi has no internet, a package lock, or only 1 GB of memory (`pi-sw2-p44`). Wait two minutes, run again, then take another board |
 | `STOP: the self-test failed` | Run again once, then take another board. Copy `~/Chameleon-ASIC/fpga/debugger/build/run/log/` first |
 | `the JTAG pins are in use`, or a step was put aside for it | Somebody else is on the board. Stop, and take another one |
 | Nothing new for 15 minutes | Ctrl+C, wait for the prompt, run again. `all.sh clean` lets go of the wires |
