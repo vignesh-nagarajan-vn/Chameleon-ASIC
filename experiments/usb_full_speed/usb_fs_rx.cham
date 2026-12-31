@@ -1,0 +1,107 @@
+; USB full-speed (12 Mbit/s) receiver, for the experiment in this folder.
+; A bit is 5 clocks, so one engine has 1.25 instructions for each bit and 10 for each byte.
+;
+; Both lanes hear the line. Nobody can reset the CRC between the PID and the data in time, so each CRC
+; starts before the packet, from a value that becomes FFFF after one PID: lane 0 for DATA0, lane 1 for DATA1.
+; CRC_OK holds for one bit only, 5 clocks. `mov pc, lane` jumps to the status byte itself: it asks for a
+; full byte, the CRC and SE0 in one instruction, so the CRC it sees belongs to that byte.
+; The words at the status addresses are the branches. IDLE_BITS is 0, so status bit 5 is always 1.
+;
+; Pins: D+ is line_p and D- is line_n of both lanes. DIV 1, IN_RIGHT 0.
+; Each byte goes to one word, bits 7:0, from 200 hex on. The RX FIFO gets one word for each packet:
+; bit 16 CRC16 good, 15:0 the address after the last byte. The first word comes at the start.
+.program usb_fs_rx
+    lane sel 1
+    lane mode 0x1BA            ; rx_en, crc_rx, stuff, NRZI, diff, sync
+    lane sel 0
+    lane mode 0x1BA
+    set y, 0x200
+bad:
+    set x, 0
+arm:
+    lane sel 1
+    lane rx arm                ; first the arm: until then bits still go into the CRC
+    lane crc reset rx
+    lane sel 0
+    lane rx arm
+    lane crc reset rx
+    mov isr, null
+    in x, 16
+    in y, 16
+    push noblock
+    cmp y, 0x3A0
+    jmp !c, pid
+    set y, 0x200
+pid:
+    in lane, 8
+    st isr, [y++]
+    mov x, isr
+    cmp x, 0x4B
+    jmp z, data1
+    cmp x, 0xC3
+    jmp z, poll                ; DATA0: go on with lane 0
+    jmp short
+.at 0x23
+    mov pc, lane
+data1:
+    lane sel 1
+    in lane, 8                 ; its copy of the PID
+poll:
+    mov pc, lane
+.at 0x2B
+    mov pc, lane
+.at 0x2F                       ; a byte, no good CRC
+    in lane, 8
+    st isr, [y++]
+    mov pc, lane
+.at 0x33
+    mov pc, lane
+short:                         ; 1 byte, or 3 for a token
+    and x, 3
+    cmp x, 1
+    jmp !z, bad
+    in lane, 8
+    st isr, [y++]
+    jmp third
+.at 0x3B
+    mov pc, lane
+.at 0x3F
+    in lane, 8
+    st isr, [y++]
+    mov pc, lane
+third:
+    in lane, 8
+    st isr, [y++]
+    jmp bad
+.at 0x6B                       ; a stuffing error: also seven bits after a packet with a wrong CRC
+    jmp bad
+.at 0x6F
+    jmp bad
+.at 0x7B
+    jmp bad
+.at 0x7F
+    jmp bad
+.at 0xAB
+    mov pc, lane
+.at 0xAF                       ; a byte and a good CRC: the end, if SE0 follows
+    jmp lane 4, good
+    jmp lane 4, good           ; one bit later if a stuff bit ends the packet
+    in lane, 8
+    st isr, [y++]
+    mov pc, lane
+.at 0xBB
+    mov pc, lane
+.at 0xBF
+good:
+    in lane, 8
+    st isr, [y++]
+    set x, 1
+    jmp arm
+.at 0xEB
+    jmp bad
+.at 0xEF
+    jmp bad
+.at 0xFB
+    jmp bad
+.at 0xFF
+    jmp bad
