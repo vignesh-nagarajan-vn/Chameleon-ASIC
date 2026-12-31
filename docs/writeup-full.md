@@ -180,7 +180,7 @@ I own no FPGA board, so I borrowed five from [fpgas.online](https://fpgas.online
 
 The sum says how much was run, and not how well it went. The first two rows, 9,925 runs, are replays inside the FPGA, not over the wires. The other 1,834 are live tests. All but the 31 self-tests run over real wires, though the flash memory sits on the board itself. Of the 414 tests 398 passed. Ten of the 16 misses came from one board in one run, where Linux did not get the pins. Of the 1,000 protocols, 859 were learned.
 
-**The first day on a board found a fault that every test had missed.** Linux read 255 from an I2C program that had passed them all. It let the clock line go 0.13 µs after the data line. My simulated lines rise at once, but this real one needs 0.4 µs. Now the program waits for the line. It is one of the 78 faults that the next section counts.
+**The first day on a board found a fault that every test had missed.** Linux read 255 from an I2C program that had passed them all. It let the clock line go 0.13 µs after the data line. My simulated lines rise at once, but this real one needs 0.4 µs. Now the program waits for the line. It is one of the 84 faults that the next section counts. Then I let every line with a pull-up rise slowly in simulation, and ran the tests again. [Six more programs](slow-wires.md) had a fault of this kind, and all six are repaired.
 
 **A second limit was in the program that watches the bus.** I had written it down as an expected miss before the run, and the board showed what it costs: the 58 bytes that GDB missed in section 5. Both times I changed a program, and never the hardware.
 
@@ -218,7 +218,7 @@ No single check was enough. Each of these two caught something that the others h
 - **The model** found a wrong checksum after two "send" commands in a row.
 - **A second reader** found that the chip sent its Ethernet address replies to the wrong field of the request. A real Linux kernel had accepted them, because on an ordinary host the two fields are equal. No test against that kernel would have shown it.
 
-Agents, most of whom had not opened the firmware, wrote new tests for programs that had already passed. Data sheets, other judges and the recordings below found more. That makes **78 faults. 76 are fixed, and 2 are documented limits** ([all of them](firmware-verification.md)).
+Agents, most of whom had not opened the firmware, wrote new tests for programs that had already passed. Data sheets, other judges, slow wires and the recordings below found more. That makes **84 faults. 82 are fixed, and 2 are documented limits** ([all of them](firmware-verification.md)).
 
 But a test and a program written from the same standard fit each other, and real devices do not always follow it. So I played 416 recordings of them into the simulated chip, from phone chargers to a mouse, all from sigrok's public collection. [Five of them](https://vigneshnagarajan.me/Chameleon-ASIC/#devices) play in your browser. **Six programs failed that had passed every test.** All six are fixed, and each fix has a test that fails without it.
 
