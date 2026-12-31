@@ -1,0 +1,45 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 800 536" role="img" font-family="Inter, Arial, sans-serif">
+<title>Before and after. Today a logic analyzer shows a 21 on the wire that should be 80, and a person guesses which line of code sent it. With Chameleon between the two, the wire is held with the 21 on it, and GDB goes back to the write: thermostat.c, line 30</title>
+<style>svg{--paper:#fff;--ink:#15181c;--muted:#59616b;--line:#d5dade;--faint:#f3f5f7;--hit:#c2410c;--wash:#fdeee3}@media(prefers-color-scheme:dark){svg{--paper:#101317;--ink:#eceff2;--muted:#9aa3ad;--line:#343b43;--faint:#1a1f25;--hit:#ff8a4c;--wash:#3a2113}}</style>
+<rect width="800" height="536" rx="10" fill="var(--paper)"/>
+<g>
+<text x="24" y="48" font-size="22" text-anchor="start" fill="var(--muted)" font-weight="700">Today</text>
+<text x="24" y="84" font-size="28" text-anchor="start" fill="var(--ink)" font-weight="700">What is on the wire?</text>
+<rect x="24" y="108" width="352" height="112" rx="9" fill="var(--faint)" stroke="var(--line)"/>
+<text x="40" y="139" font-size="21" text-anchor="start" fill="var(--muted)">The wire</text>
+<path d="M40 192H126.4V162H152.4V192H178.3V162H204.2V192H230.1V162H256" fill="none" stroke="var(--ink)" stroke-width="2.5"/>
+<text x="316" y="152" font-size="40" text-anchor="middle" fill="var(--hit)" font-weight="700">21</text>
+<text x="316" y="194" font-size="22" text-anchor="middle" fill="var(--muted)">not 80</text>
+<path d="M200 224V252M200 318V346" stroke="var(--muted)" stroke-width="3" stroke-dasharray="3 7"/>
+<text x="200" y="280" font-size="23" text-anchor="middle" fill="var(--muted)">a person guesses,</text>
+<text x="200" y="308" font-size="23" text-anchor="middle" fill="var(--muted)">adds a print, tries again</text>
+<rect x="24" y="352" width="352" height="160" rx="9" fill="var(--faint)" stroke="var(--line)"/>
+<text x="40" y="384" font-size="21" text-anchor="start" fill="var(--muted)">The code</text>
+<rect x="40" y="404" width="190" height="11" rx="5" fill="var(--line)"/>
+<rect x="66" y="431" width="232" height="11" rx="5" fill="var(--line)"/>
+<rect x="66" y="458" width="168" height="11" rx="5" fill="var(--line)"/>
+<rect x="40" y="485" width="60" height="11" rx="5" fill="var(--line)"/>
+</g>
+<g>
+<text x="424" y="48" font-size="22" text-anchor="start" fill="var(--hit)" font-weight="700">From Byte to Code</text>
+<text x="424" y="84" font-size="28" text-anchor="start" fill="var(--ink)" font-weight="700">Which line put it there?</text>
+<rect x="424" y="108" width="352" height="112" rx="9" fill="var(--faint)" stroke="var(--line)"/>
+<text x="440" y="139" font-size="21" text-anchor="start" fill="var(--muted)">The wire</text>
+<path d="M656 109H767Q775 109 775 117V211Q775 219 767 219H656Z" fill="var(--wash)"/>
+<path d="M440 192H526.4V162H552.4V192H578.3V162H604.2V192H630.1V162H760" fill="none" stroke="var(--ink)" stroke-width="2.5"/>
+<text x="716" y="152" font-size="40" text-anchor="middle" fill="var(--hit)" font-weight="700">21</text>
+<text x="716" y="206" font-size="22" text-anchor="middle" fill="var(--hit)" font-weight="700">held</text>
+<path d="M600 220V256M600 312V348" stroke="var(--hit)" stroke-width="5"/>
+<path d="M590 339L600 351L610 339" fill="none" stroke="var(--hit)" stroke-width="5"/>
+<text x="618" y="338" font-size="20" text-anchor="start" fill="var(--muted)">back to the write</text>
+<rect x="490" y="256" width="220" height="56" rx="9" fill="var(--hit)"/>
+<text x="600" y="293" font-size="26" text-anchor="middle" fill="var(--paper)" font-weight="700">Chameleon</text>
+<rect x="424" y="352" width="352" height="160" rx="9" fill="var(--faint)" stroke="var(--line)"/>
+<text x="440" y="384" font-size="21" text-anchor="start" fill="var(--muted)">The code</text>
+<rect x="440" y="404" width="190" height="11" rx="5" fill="var(--line)"/>
+<rect x="425" y="421" width="350" height="32" fill="var(--wash)"/>
+<text x="440" y="445" font-size="24" text-anchor="start" fill="var(--hit)" font-weight="700">thermostat.c, line 30</text>
+<rect x="466" y="458" width="168" height="11" rx="5" fill="var(--line)"/>
+<rect x="440" y="485" width="60" height="11" rx="5" fill="var(--line)"/>
+</g>
+</svg>

@@ -44,6 +44,8 @@ F2 and F4 illustrate the accepted ISA v1.4 specification. The layout and traces 
 
 [Both sides of the edited read](breakpoint.svg) comes from the pins recorded in [demos/breakpoints](../../demos/breakpoints/README.md). [breakpoint.py](../../scripts/figures/breakpoint.py) decodes the bytes from the edges. `python scripts/figures/breakpoint.py demos/breakpoints/build/lines.txt` takes a new recording; without an argument it redraws from the committed `breakpoint.json`.
 
+[From Byte to Code](byte-to-code.svg) is the idea in one picture, before and after. The byte and the line are from the same recording as in the next figure. The gray bars stand for code and are not measured. [byte_to_code.py](../../scripts/figures/byte_to_code.py) draws it, with colors for light and dark.
+
 [The wrong byte and the two lines of C behind it](wire-to-code.svg) come from the session recorded in [demos/wire-to-code](../../demos/wire-to-code/README.md): the clock and data line from the pins, the stacks from GDB's own output. `python scripts/figures/wire_code.py demos/wire-to-code/build/session` takes a new recording; without an argument [wire_code.py](../../scripts/figures/wire_code.py) redraws from the committed `wire_code.json`.
 
 [The same run as a film without sound](minute.gif), 52 seconds, is drawn by [minute.js](../../demos/video/film/minute.js) from [code.json](../../playground/web/code.json) and rendered by [minute.cjs](../../scripts/video/minute.cjs). The website has it as `minute.mp4`.
