@@ -1,0 +1,3 @@
+# Reads the Markdown files for the website. MIT license.
+markdown-it-py==4.0.0
+mdurl==0.1.2
