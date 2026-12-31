@@ -427,7 +427,8 @@ def rows(ci):
         'Nobody has loaded this build into an FPGA. It is built for 30 MHz, half of the clock of the chip'))
     neutral.append((
         "A program's highest speed can be read from its code",
-        '26 of 26 limits equal the measured ones, and the predictions were pushed first',
+        '24 of 26 limits equal the measured ones. All 26 did when the predictions were pushed first. In the other two, '
+        'both the slow end of PS/2, the changed test stops listening before a rule is broken',
         '[speed/README.md](../tools/chameleon/speed/README.md)',
         '14 of the 26 are only the smallest clock divider. A late host is not followed'))
 

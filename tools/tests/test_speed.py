@@ -3,8 +3,9 @@ import random
 
 import pytest
 
+from chameleon import asm, model
 from chameleon.speed import __main__ as cli, compare, trial
-from chameleon.speed.check import HERE, Sheet
+from chameleon.speed.check import HERE, ROOT, Sheet
 
 RULES = HERE / 'rules'
 
@@ -14,9 +15,45 @@ def test_the_predictions_are_what_the_tool_says_today():
 
 
 def test_every_prediction_is_what_the_sweep_measured():
-    rows = list(compare.rows())
-    assert len(rows) >= 20
-    assert [r for r in rows if r[3] != r[4]] == []
+    """But for the ends that a rules file names, because something else than a rule stops the test there."""
+    rows, named = list(compare.rows()), compare.apart()
+    assert len(rows) == 26
+    assert set(named) == {('ps2_device', 'slowest')}
+    assert [r for r in rows if r[3] != r[4] and (r[0], r[2]) not in named] == []
+    # A name that is not needed any more has to go
+    assert {(r[0], r[2]) for r in rows if r[3] != r[4]} == set(named)
+
+
+def test_the_ps2_test_stops_listening_before_a_rule_is_broken():
+    """The chip test counts 33 falling edges. This does the same on the golden model, on both sides of the measured end."""
+    frame, code = 6 + 7 * 16 * 6 + 6 + 12, 830 * 60              # one SPI frame and 830 us for each byte, in clocks
+    bench = (ROOT / 'test' / 'test_ps2_chip.py').read_text(encoding='utf-8')
+    assert 'len(CODES) * 830 * CLOCK_HZ' in bench and 'len(falls) == 11 * len(CODES)' in bench
+    prog = asm.assemble_file(str(ROOT / 'programs' / 'ps2' / 'ps2_device.cham'))[0]
+
+    def edges(div):
+        m, last, count = model.Model(), 1, 0
+        m.load_program(0, prog, div=div, out_base=1)
+        m.pad_in[0] = 2                                          # the host holds CLK low
+        for word in 0x1C, 0xF0:
+            m.host_push(0, word)
+        m.start(0)
+        for _ in range(12000):
+            m.step()
+        for c in range(frame + 3 * code):
+            if c == frame:
+                m.host_push(0, 0x1C)
+            out, oe = m.pad_out(0)
+            clk, data = (int(not (oe >> k & 1 and not out >> k & 1)) for k in (0, 1))
+            count += last and not clk
+            last = clk
+            m.pad_in[0] = clk | data << 1
+            m.step()
+        return count
+
+    measured = {r[4] for r in compare.rows() if r[0] == 'ps2_device' and r[2] == 'slowest'}
+    assert measured == {15232}
+    assert edges(15232) == 33 and edges(15232 + 64) == 32
 
 
 def test_one_tick_more_after_the_start_condition_of_i2c():

@@ -15,7 +15,7 @@ i2c_transfer: programs/i2c_controller/i2c_transfer.cham
       then breaks: tSU;DAT, data set-up, released line: 33 ns, limit 100. Line 16, `set pindirs, 1, 0`
 ```
 
-**We read each program's speed limit from its code, with the line that sets it, and then measured the same limit on the chip.** The chip is the simulated RTL. The predictions for ten programs were committed first ([`speed-first`](https://github.com/vignesh-nagarajan-vn/Chameleon-ASIC/tree/speed-first)). The tests stop at the same place too: all 26 test limits are the ones in [rates.md](../../../docs/rates.md). A test can still pass where the standard is already broken, so the limits in the tables here are often lower.
+**We read each program's speed limit from its code, with the line that sets it, and then measured the same limit on the chip.** The chip is the simulated RTL. The predictions for ten programs were committed first ([`speed-first`](https://github.com/vignesh-nagarajan-vn/Chameleon-ASIC/tree/speed-first)). The tests stop at the same place too: 24 of the 26 test limits are the ones in [rates.md](../../../docs/rates.md), and [the other two](#prediction-and-measurement) are not limits of the program. A test can still pass where the standard is already broken, so the limits in the tables here are often lower.
 
 ## How it works
 
@@ -46,7 +46,7 @@ The setting `DIV` 1 is the smallest that exists. "Clock or bit rate" is the shor
 | `nes_console` |  | 1 | 1.25 MHz | nothing: `DIV` cannot be less than 1 |  |
 | `onewire_controller` | standard speed | 14.3438 | 12.9 kHz | tW1L, tW0L and tRSTL, low time: 479867 ns, limit 480000 | 40: `set pindirs, 1, 0` |
 | `onewire_controller` | overdrive | 1.76562 | 105 kHz | tREC, recovery: 1933 ns, limit 2000 | 62: `set pindirs, 1, 1 [8]` |
-| `ps2_device` |  | 56.25 | 16.7 kHz | T3, clock low: 29933 ns, limit 30000 | 51: `set pindirs, 1, 0 [1]` |
+| `ps2_device` |  | 56.25 | 15.7 kHz | T3, clock low: 29933 ns, limit 30000 | 51: `set pindirs, 1, 0 [1]` |
 | `spi_3wire` |  | 3.75 | 1 MHz | fSCLK, clock frequency: 933 ns, limit 1000 | 20: `set pins, 1, 1` |
 | `spi_controller` |  | 2 | 2.5 MHz | THI, clock high: 67 ns, limit 100 | 14: `jmp x--, bitloop side 0` |
 | `spi_stream` |  | 2 | 2.5 MHz | THI, clock high: 67 ns, limit 100 | 17: `jmp y--, bit side 0` |
@@ -86,9 +86,9 @@ No test could notice: sigrok reads levels and no times, and the devices in the t
 | Program | Pads | End | Predicted `DIV` | Measured `DIV` |
 |---|---|---|---|---|
 | `ps2_device` | ideal | fastest | 54.5 | 54.5 |
-| `ps2_device` | ideal | slowest | 58 | 58 |
+| `ps2_device` | ideal | slowest | 63.5 | 59.5, see below |
 | `ps2_device` | 10 ns | fastest | 54.5 | 54.5 |
-| `ps2_device` | 10 ns | slowest | 58 | 58 |
+| `ps2_device` | 10 ns | slowest | 63.5 | 59.5, see below |
 | `ws2812` | ideal | fastest | 1.4375 | 1.4375 |
 | `ws2812` | ideal | slowest | 2 | 2 |
 | `ws2812` | 10 ns | fastest | 1.4375 | 1.4375 |
@@ -99,10 +99,12 @@ No test could notice: sigrok reads levels and no times, and the devices in the t
 | `ws2812_framebuffer` | 10 ns | slowest | 1.92188 | 1.92188 |
 | `i2c_controller`, `i2c_transfer`, `jtag`, `spi_controller`, `spi_stream`, `swd`, `uart_tx` | both | fastest | 1 | 1 |
 
+**24 of the 26 values agree.** When the predictions were pushed, all 26 did, with 58 at the slow end of `ps2_device`. On 2026-12-30 that program was repaired, and its test now allows a low time of 34 µs instead of 31. So the tool predicts 63.5. The test ends at 59.5, because it listens for a fixed time and counts 33 clock edges: at 59.75 the last one comes too late. No rule is broken there. I did not make the tool agree. The rules file names this end and the reason, and [test_speed.py](../../tests/test_speed.py) shows it on the golden model.
+
 What agrees, and what is not surprising:
 
 - 14 of the 26 values are the smallest divider. The prediction there is only that nothing breaks before it.
-- The other 12 are three programs with a real limit at both ends, with ideal pads and with 10 ns pads. There the tool also predicts how the test fails. `ws2812_framebuffer` one step beyond: 278,600 ns predicted for the pause between frames, 278,589 measured. The clock of the simulation is 16.666 ns and not 16.667, which is the rest.
+- The other 12 are three programs with a limit at both ends, with ideal pads and with 10 ns pads. In 10 of them it is a real limit, and there the tool also predicts how the test fails. `ws2812_framebuffer` one step beyond: 278,600 ns predicted for the pause between frames, 278,589 measured. The clock of the simulation is 16.666 ns and not 16.667, which is the rest.
 - `ws2812_framebuffer` at 1.953 passes the test, while the slower side is predicted to end at 1.922. The tool looks for the worst phase of the fractional divider. In that one run of the test the phase was better. The sweep marks this setting as odd too.
 - The clock rate of `i2c_controller` at `DIV` 1 is 2.14 MHz here and 1.88 MHz in `rates.md`. That page gives the most common clock period, this one the shortest.
 

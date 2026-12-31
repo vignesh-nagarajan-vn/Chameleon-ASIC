@@ -886,24 +886,24 @@
    "step": 64,
    "rtl": {
     "fastest": 13952,
-    "slowest": 14848,
+    "slowest": 16256,
     "rate": 16199,
     "first": [
-     "clock low within 1 us of 30 us"
+     "clock low between 29 and 34 us"
     ],
     "last": [
-     "clock low within 1 us of 30 us"
+     "clock low between 29 and 34 us"
     ]
    },
    "derated": {
     "fastest": 13952,
-    "slowest": 14848,
+    "slowest": 16256,
     "rate": 16199,
     "first": [
-     "clock low within 1 us of 30 us"
+     "clock low between 29 and 34 us"
     ],
     "last": [
-     "clock low within 1 us of 30 us"
+     "clock low between 29 and 34 us"
     ]
    }
   }

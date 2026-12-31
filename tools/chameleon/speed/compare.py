@@ -2,8 +2,9 @@
 
 import json
 import sys
+import tomllib
 
-from .__main__ import PREDICTIONS, div
+from .__main__ import PREDICTIONS, RULES, div
 from .check import ROOT
 
 
@@ -21,6 +22,12 @@ def rows():
                 yield name, theirs, 'slowest', p['bench'][ours]['slowest'], slow
 
 
+def apart():
+    """{(program, end): why}, for each end where something else than a rule stops the chip test."""
+    files = {p.stem: tomllib.loads(p.read_text(encoding='utf-8')) for p in RULES.glob('*.toml')}
+    return {(n, end): why for n, d in files.items() for end, why in d.get('bench', {}).get('apart', {}).items()}
+
+
 def main():
     all_rows = list(rows())
     print('| Program | Pads | End | Predicted `DIV` | Measured `DIV` |\n|---|---|---|---|---|')
@@ -29,7 +36,11 @@ def main():
     same = sum(a == b for *_, a, b in all_rows)
     floor = sum(a == b == 256 for *_, a, b in all_rows)
     print(f'{same} of {len(all_rows)} equal, {floor} of them at the smallest divider')
-    return same != len(all_rows)
+    why = apart()
+    for name, pads, end, a, b in all_rows:
+        if a != b:
+            print(f"{name}, {pads}, {end}: {why.get((name, end), 'NO REASON KNOWN')}")
+    return any(a != b and (name, end) not in why for name, _, end, a, b in all_rows)
 
 
 if __name__ == '__main__':

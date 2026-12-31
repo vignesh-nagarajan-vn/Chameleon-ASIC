@@ -18,7 +18,9 @@ points at the line of the program.
 **How do we know that the tool is right?** Three ways:
 
 1. It predicted where the chip tests of ten programs would stop passing. The
-   predictions were pushed before the results were opened, and all 26 values agree.
+   predictions were pushed before the results were opened, and all 26 values agreed.
+   Later the PS/2 program was repaired, and its test changed. Now the slow end of that
+   test is no limit of the program: the test stops listening too early. So 24 agree today.
    For 14 of them the answer was only "nothing breaks", which is weaker.
 2. A script changed the timing of the programs at random places. The model of the chip
    then ran each changed program, and a separate check looked at the wires. The tool

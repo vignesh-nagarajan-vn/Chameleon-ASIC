@@ -35,7 +35,10 @@ min = 5000
 entry = "ps2"
 step = 64
 floor = 0x3000
+# The test counts 33 clock edges and listens for 2,490 us and one SPI frame. At DIV 59.75 the last edge
+# comes too late, long before a rule is broken. tests/test_speed.py runs that on the golden model.
+apart = {slowest = "the test stops listening before the last clock edge"}
 rules = [
-  {name = "clock low within 1 us of 30 us", from = "clk fall", to = "clk rise", in = [[29066, 30934]]},
+  {name = "clock low between 29 and 34 us", from = "clk fall", to = "clk rise", in = [[29066, 33934]]},
   {name = "period 55 to 100 us", from = "clk fall", to = "clk fall", in = [[55000, 100000], [100000, inf]]},
 ]
