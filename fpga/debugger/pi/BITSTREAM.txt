@@ -1,0 +1,15 @@
+sha256 3bf851b835165db7c6beb2933a8299efb2d70fb7cf58fb28c0f25eb398717767
+file debugger.bit.xz, unpacked 9,730,772 bytes
+part xc7a200tfbg484-3
+made by the workflow "fpga debugger bit", run 53039539278, job 164235990679, commit 4b6f520, 2026-12-31 21:22:19 UTC
+seed 103, placed with FREQ=65. The best of 160 seeds: 20 machines placed eight each and routed the best of their eight
+Max frequency for clock clk: 61.63 MHz, runs at 60 (the chip, the device, the host port)
+Max frequency for clock sclk: 41.13 MHz, runs at 30 (the microcontroller)
+Max frequency for clock tck: 168.78 MHz, runs at 3.75 (JTAG from the chip to the microcontroller)
+Max frequency for clock jtck: 148.72 MHz (JTAG from the Raspberry Pi)
+cells 13,953 LUTs, 7,575 flip-flops, 19 block memories
+tools OSS CAD Suite 2026-12-21 (Yosys), openXC7 0.8.2 (nextpnr-xilinx, prjxray)
+
+Make it again: build.sh tools; build.sh synth; FREQ=65 build.sh bit 103 60
+The file has the time of its making in its header, at byte 106. With that time set to 21:22:19 the file made on
+another computer is the same in every byte. That was checked on 2026-12-31.
