@@ -29,7 +29,8 @@ if __name__ == '__main__':
         part(f'R5 pairs {gap} bits apart', pairs, 250, 2, s + 500, gap=gap, **LIMIT)
     part('R6 data packets of FF', run, 1000, 1, s + 600, only=(255,), **LIMIT)
     part('R6 data packets of FF and 00', run, 1000, 1, s + 600, only=(255, 0), **LIMIT)
-    part('R7 pairs 2 bits apart, a stuff bit last', pairs, 700, 2, s + 700, gap=2, ones=True, **LIMIT)
+    part('R7 pairs 2 bits apart, a stuff bit last', pairs, 700, 2, s + 700, gap=2, first=stuffed, **LIMIT)
+    part('R8 pairs 2 bits apart, CRC right in the middle', pairs, 1000, 4, s + 800, gap=2, first=early, **LIMIT)
     build()
     jobs = [(name, job) for name, js in PARTS.items() for job in js]
     with ProcessPoolExecutor(os.cpu_count()) as pool:

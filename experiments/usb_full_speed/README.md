@@ -23,3 +23,7 @@ Written and pushed before the run. Seeds from 1000 on, which nobody used before.
 **The second run** passed R1, R2 and R6, and lost 1 of the 2,500 pairs of R5, so it failed too ([results-rx-second.json](results-rx-second.json)). D+ and D- changed a little apart just before the last stuff bit, and the program looked away when the real end came. With packets made for this case, 158 of 5,600 pairs were lost before the repair and none of the same pairs after it.
 
 **The third run** has seeds from 3000 on and the same rules, with one more: **R7**, 1,400 pairs 2 bits apart, the first packet with a stuff bit at its end, 0 lost.
+
+**The third run** passed all but R6, where 1 of 2,000 packets was lost, so it failed ([results-rx-third.json](results-rx-third.json)). It was the false end again, with such a clock at two edges 5 clocks apart. This matters more than its number says: a packet cut short at a place where the CRC is right would be taken as good. Packets made for this case failed in 63 of 6,000 pairs. More looks at the lane did not repair it, because one engine looks every 4 clocks and a real end can last 9. The repair needs two more pins: the board wires D+ and D- to a second pair of pins, whose glitch filter delays them by 2 clocks. One instruction then sees the line now and 2 clocks ago.
+
+**The fourth run** has seeds from 4000 on and the same rules, with one more: **R8**, 4,000 pairs 2 bits apart, where the first packet has a right CRC somewhere in its middle, and many edges after it. 0 lost.

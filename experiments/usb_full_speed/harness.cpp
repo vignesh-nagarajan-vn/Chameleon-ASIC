@@ -1,5 +1,5 @@
 // The chip on a USB pair, one text line for each command. Only the pins are used.
-// uio[0] is D+, uio[1] is D-. A digit is D+ * 2 + D-, for one clock of 60 MHz.
+// uio[0] and uio[2] are D+, uio[1] and uio[3] are D-. A digit is D+ * 2 + D-, for one clock of 60 MHz.
 #include "Vchip.h"
 #include <iostream>
 #include <string>
@@ -13,7 +13,7 @@ struct Bench {
     Bench() {
         dut.ena = 1;
         dut.ui_in = 128;  // SPI CS high
-        dut.uio_in = 1;
+        dut.uio_in = 5;
         dut.rst_n = 0;
         run(16);
         dut.rst_n = 1;
@@ -27,7 +27,7 @@ struct Bench {
             std::exit(1);
         }
         int line = drive != released ? drive : oe ? (level & 1) << 1 | level >> 1 : J;
-        dut.uio_in = line >> 1 | (line & 1) << 1;
+        dut.uio_in = (line >> 1 | (line & 1) << 1) * 5;
         dut.clk = 0;
         dut.eval();
         dut.clk = 1;

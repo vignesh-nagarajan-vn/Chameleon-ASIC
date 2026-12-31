@@ -24,6 +24,8 @@ class Receiver(Chip):
                 self.write(host.lane_addr(lane, reg), [value])
         dp, dm = host.in_pin_uio(0), host.in_pin_uio(1)
         self.write(host.X_LANE_IN, [host.lane_input_selects(dp, dm, dp, dm)])
+        self.write(host.xbar_in_addr(0), [host.input_selects([host.in_pin_uio(k) for k in range(4)])])
+        self.write(host.X_FILTER_UI, host.filter_words({host.in_pin_uio(2): 2, host.in_pin_uio(3): 2}))
         self.write(host.engine_addr(0, host.CFG0), host.cfg_words(dict(prog.config(), entry=prog.labels['start']), 0x100, in_right=False))
         self.write(host.engine_addr(0, host.CONTROL), [host.CTRL_START])
         self.idle(100)
@@ -103,12 +105,19 @@ def stuffed(rng):
             return packet, 1
 
 
-def pairs(count, seed, gap, ones=False, **wire):
+def early(rng):
+    """A data packet whose CRC is right after some byte in the middle, with many edges after it."""
+    front = [rng.choice((255, 0, rng.randrange(256))) for _ in range(rng.randrange(2, 7))]
+    front = link.data_packet(link.DATA0, front)[1:]
+    return link.data_packet(rng.choice(PIDS['data']), front + [rng.choice((0, 0, 1, 2, 0x55)) for _ in range(rng.randrange(1, 5))]), 1
+
+
+def pairs(count, seed, gap, first=None, **wire):
     """Two packets with `gap` bits of J between them. How many pairs lose something."""
     rng, bad = random.Random(seed), 0
     with Receiver() as chip:
         for _ in range(count):
-            two = [stuffed(rng) if ones else some_packet(rng), some_packet(rng)]
+            two = [first(rng) if first else some_packet(rng), some_packet(rng)]
             for (packet, _), after in zip(two, (gap, 20)):
                 chip.play(Wire(rng, **wire).clocks(symbols(packet), after=after))
             bad += chip.packets() != two

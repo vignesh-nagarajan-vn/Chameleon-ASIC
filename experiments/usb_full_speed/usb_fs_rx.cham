@@ -7,7 +7,8 @@
 ; full byte, the CRC and SE0 in one instruction, so the CRC it sees belongs to that byte.
 ; The words at the status addresses are the branches. IDLE_BITS is 0, so status bit 5 is always 1.
 ;
-; Pins: D+ is line_p and D- is line_n of both lanes. DIV 1, IN_RIGHT 0.
+; Pins: D+ is line_p and D- is line_n of both lanes, and engine inputs 0 and 1. The board wires both to two more pins
+; with a glitch filter of 2 clocks, engine inputs 2 and 3. DIV 1, IN_RIGHT 0.
 ; Each byte goes to one word, bits 7:0, from 200 hex on. The RX FIFO gets one word for each packet:
 ; bit 16 CRC16 good, 15:0 the address after the last byte. The first word comes at the start.
 ; The program does not check that the two halves of a PID agree. The host can.
@@ -34,6 +35,8 @@ start:
     lane mode 0x1BA            ; rx_en, crc_rx, stuff, NRZI, diff, sync
     lane sel 0
     lane mode 0x1BA
+    set x, 2
+    mov tmo, x
     set y, 0x200
 bad:
     set x, 0
@@ -71,6 +74,7 @@ report:
     jmp !c, pid
     set y, 0x200
 pid:
+    mov osr, null
     in lane, 8
     mov x, isr
     and x, 15
@@ -80,6 +84,7 @@ data1:
     in lane, 8                 ; its copy of the PID
 data0:
     st isr, [y++]
+    set x, 0x0F00              ; the pattern: engine inputs 0 to 3 are 0
     mov pc, lane
 token:
     st isr, [y++]
@@ -106,39 +111,34 @@ shake:
     jmp broken
 .at 0xAB
     mov pc, lane
-.at 0xAF                       ; a byte and a good CRC: the end, if SE0 follows
-    jmp lane 4, good
-    jmp lane 4, good           ; one bit later if a stuff bit ends the packet
-    in lane, 8
-    st isr, [y++]
-    mov pc, lane
+.at 0xAF                       ; a byte and a good CRC: is it the end?
+    jmp end
 .at 0xBB
     mov pc, lane
 .at 0xBF
-good:
-    jmp !lane 4, again         ; D+ and D- do not change together: one clock of SE0 is no end
+end:                           ; D+ and D- do not change together, so one clock of SE0 is no end. The pattern
+    wait 1 pattern timeout     ; is SE0 now and 2 clocks ago: inputs 2 and 3 are the line through a filter.
+    jmp !t, last               ; Three looks, for the end is one bit later if a stuff bit ends the packet
+    in lane, 8
+    st isr, [y++]
+    mov osr, y                 ; where the packet ends, if this was a very short end
+    mov pc, lane
 last:
     in lane, 8
+    lane sel 0
+    lane rx arm                ; soon, for a packet that follows closely
     lane sel 1
     lane rx arm
     lane crc reset rx
     lane sel 0
-    lane rx arm                ; 7 instructions after SE0 was seen, for a packet that follows closely
     lane crc reset rx
     st isr, [y++]
     set x, 1
     jmp report
-again:                         ; no SE0 any more: an edge inside the packet, or before the last stuff bit,
-    jmp !lane 4, inside        ; where the end comes now, or a very short end
-    jmp lane 4, last
-inside:
-    in lane, 8
-    st isr, [y++]
-    mov x, y                   ; where the packet ends, if it was the end
-    mov pc, lane
 broken:                        ; the line rests, or the packet is damaged
+    mov x, osr
     cmp x, 0x200
-    jmp !c, bad                ; no good CRC with SE0 was seen
+    jmp !c, bad                ; no good CRC was seen
     sub y, x
     cmp y, 2
     mov y, x
@@ -153,3 +153,4 @@ broken:                        ; the line rests, or the packet is damaged
     jmp broken
 .at 0xFF
     jmp broken
+
