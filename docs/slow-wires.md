@@ -433,5 +433,116 @@ This is every test of the 12 modules that use one of the six repaired programs. 
 - Nothing is changed in a program because of this table. It says which programs need the filter, and whether they still work with it. The host turns the filter on, and the programs do not know about it.
 
 <!-- noise: begin -->
-Not run yet.
+Of 96 tests pass: 80 with no noise, filter of 8 clocks, 89 with 1 %, no filter, 80 with 1 %, filter of 8, 78 with 3 %, filter of 8.
+
+| Test | Late | no noise, filter of 8 clocks | 1 %, no filter | 1 %, filter of 8 | 3 %, filter of 8 |
+|---|---:|---|---|---|---|
+| `chip_i2c_controller` | 10 clocks | 1 of 1 | 3 of 3 | 3 of 3 | 3 of 3 |
+| `chip_i2c_controller_register_read` | 10 clocks | 1 of 1 | 3 of 3 | 3 of 3 | 3 of 3 |
+| `chip_i2c_target` | 26 clocks | 1 of 1 | 3 of 3 | 3 of 3 | 3 of 3 |
+| `chip_i2c_target_read_without_nack` | 26 clocks | 1 of 1 | 3 of 3 | 3 of 3 | 3 of 3 |
+| `chip_i2c_target_register_read` | 26 clocks | 1 of 1 | 3 of 3 | 3 of 3 | 3 of 3 |
+| `chip_indep_i2c_controller` | 26 clocks | 1 of 1 | 3 of 3 | 3 of 3 | 3 of 3 |
+| `chip_indep_i2c_transfer` | 85 clocks | 1 of 1 | 3 of 3 | 3 of 3 | 3 of 3 |
+| `chip_indep_i2c_target_addresses` | 26 clocks | 1 of 1 | 3 of 3 | 3 of 3 | 3 of 3 |
+| `chip_indep_i2c_target_mix` | 26 clocks | 1 of 1 | 3 of 3 | 3 of 3 | 3 of 3 |
+| `chip_indep_i2c_target_void` | 26 clocks | 1 of 1 | 3 of 3 | 3 of 3 | 3 of 3 |
+| `chip_atsha204a_and_negative` | 10 clocks | 1 of 1 | 3 of 3 | 3 of 3 | 3 of 3 |
+| `chip_ds1307_clock` | 85 clocks | 1 of 1 | **0 of 3** | 3 of 3 | 3 of 3 |
+| `chip_ds1307_host_and_negative` | 85 clocks | 1 of 1 | 3 of 3 | 3 of 3 | 3 of 3 |
+| `chip_edid_display_and_negative` | 26 clocks | 1 of 1 | 3 of 3 | 3 of 3 | 3 of 3 |
+| `chip_edid_source` | 85 clocks | 1 of 1 | 3 of 3 | 3 of 3 | 3 of 3 |
+| `chip_eeprom_controller` | 26 clocks | 1 of 1 | 3 of 3 | 3 of 3 | 3 of 3 |
+| `chip_eeprom_memory` | 26 clocks | 1 of 1 | 3 of 3 | 3 of 3 | 3 of 3 |
+| `chip_eeprom_negative` | 26 clocks | 1 of 1 | 3 of 3 | 3 of 3 | 3 of 3 |
+| `cross_eeprom24xx_read_without_nack` | 26 clocks | 1 of 1 | 3 of 3 | 3 of 3 | 3 of 3 |
+| `chip_hdcp_sink` | 26 clocks | 1 of 1 | 3 of 3 | 3 of 3 | 3 of 3 |
+| `chip_hdcp_source_and_negative` | 26 clocks | 1 of 1 | 3 of 3 | 3 of 3 | 3 of 3 |
+| `chip_lm75_host_and_negative` | 26 clocks | 1 of 1 | 3 of 3 | 3 of 3 | 3 of 3 |
+| `chip_lm75_sensor` | 85 clocks | 1 of 1 | **0 of 3** | 3 of 3 | 3 of 3 |
+| `chip_ltc26x7_dac` | 85 clocks | 1 of 1 | **1 of 3** | 3 of 3 | 3 of 3 |
+| `chip_ltc26x7_host_and_negative` | 26 clocks | 1 of 1 | 3 of 3 | 3 of 3 | 3 of 3 |
+| `chip_mlx90614` | 85 clocks | 1 of 1 | 3 of 3 | 3 of 3 | 3 of 3 |
+| `chip_mlx90614_decoder_fault` | 85 clocks | 1 of 1 | 3 of 3 | 3 of 3 | 3 of 3 |
+| `chip_mxc6225xu_and_negative` | 26 clocks | 1 of 1 | 3 of 3 | 3 of 3 | 3 of 3 |
+| `chip_nunchuk_console_and_negative` | 26 clocks | 1 of 1 | 3 of 3 | 3 of 3 | 3 of 3 |
+| `chip_nunchuk_device` | 85 clocks | 1 of 1 | **0 of 3** | 3 of 3 | 3 of 3 |
+| `chip_pca9571_expander` | 85 clocks | 1 of 1 | **2 of 3** | 3 of 3 | 3 of 3 |
+| `chip_pca9571_host_and_negative` | 26 clocks | 1 of 1 | 3 of 3 | 3 of 3 | 3 of 3 |
+| `chip_rtc8564_clock` | 85 clocks | 1 of 1 | **0 of 3** | 3 of 3 | 3 of 3 |
+| `chip_rtc8564_host_and_negative` | 85 clocks | 1 of 1 | 3 of 3 | 3 of 3 | 3 of 3 |
+| `chip_tca6408a_expander` | 85 clocks | 1 of 1 | **1 of 3** | 3 of 3 | 3 of 3 |
+| `chip_tca6408a_host_and_negative` | 26 clocks | 1 of 1 | 3 of 3 | 3 of 3 | 3 of 3 |
+| `chip_xfp_host` | 26 clocks | 1 of 1 | 3 of 3 | 3 of 3 | 3 of 3 |
+| `chip_xfp_module_and_negative` | 26 clocks | 1 of 1 | 3 of 3 | 3 of 3 | 3 of 3 |
+| `chip_onewire_standard` | 136 clocks | **0 of 1** | 3 of 3 | **0 of 3** | **0 of 3** |
+| `cross_onewire_presence_early` | 136 clocks | 1 of 1 | 3 of 3 | 3 of 3 | 3 of 3 |
+| `cross_onewire_presence_late` | 136 clocks | 1 of 1 | 3 of 3 | 3 of 3 | 3 of 3 |
+| `cross_onewire_single_slots` | 136 clocks | 1 of 1 | 3 of 3 | 3 of 3 | 3 of 3 |
+| `cross_onewire_stuck_and_back` | 136 clocks | 1 of 1 | 3 of 3 | 3 of 3 | 3 of 3 |
+| `chip_onewire_alone` | 9 clocks | **0 of 1** | 3 of 3 | **0 of 3** | **0 of 3** |
+| `chip_onewire_search` | 9 clocks | **0 of 1** | 3 of 3 | **0 of 3** | **0 of 3** |
+| `chip_onewire_search_on` | 9 clocks | **0 of 1** | 3 of 3 | **0 of 3** | **0 of 3** |
+| `chip_onewire_select_and_negative` | 9 clocks | **0 of 1** | 3 of 3 | **0 of 3** | **0 of 3** |
+| `chip_ds2408_read_and_negative` | 9 clocks | **0 of 1** | 3 of 3 | **0 of 3** | **0 of 3** |
+| `chip_ds2408_write` | 9 clocks | **0 of 1** | 3 of 3 | **0 of 3** | **0 of 3** |
+| `chip_ds243x_read_and_negative` | 9 clocks | **0 of 1** | 3 of 3 | **0 of 3** | **0 of 3** |
+| `chip_ds243x_write` | 9 clocks | **0 of 1** | 3 of 3 | **0 of 3** | **0 of 3** |
+| `chip_ds28ea00_chip_and_negative` | 9 clocks | **0 of 1** | 3 of 3 | **0 of 3** | **0 of 3** |
+| `chip_ds28ea00_model` | 9 clocks | **0 of 1** | 3 of 3 | **0 of 3** | **0 of 3** |
+| `chip_sdq_device` | 9 clocks | **0 of 1** | 3 of 3 | **0 of 3** | **0 of 3** |
+| `chip_sdq_host` | 9 clocks | 1 of 1 | 3 of 3 | 3 of 3 | 3 of 3 |
+| `chip_sdq_negative` | 9 clocks | **0 of 1** | 3 of 3 | **0 of 3** | **0 of 3** |
+| `chip_sdq_nominal_rate` | 136 clocks | 1 of 1 | 3 of 3 | 3 of 3 | 3 of 3 |
+| `cross_sdq_device_hosts` | 9 clocks | **0 of 1** | 3 of 3 | **0 of 3** | **0 of 3** |
+| `cross_sdq_device_restart` | 9 clocks | 1 of 1 | 3 of 3 | 3 of 3 | 3 of 3 |
+| `cross_sdq_host_corners` | 9 clocks | 1 of 1 | 3 of 3 | 3 of 3 | 3 of 3 |
+| `cross_sdq_host_no_device` | 9 clocks | 1 of 1 | 3 of 3 | 3 of 3 | 3 of 3 |
+| `cross_sdq_host_slots` | 9 clocks | 1 of 1 | 3 of 3 | 3 of 3 | 3 of 3 |
+| `cross_cec_initiator` | 33 clocks | 1 of 1 | 3 of 3 | 3 of 3 | 3 of 3 |
+| `cross_cec_unregistered` | 33 clocks | 1 of 1 | 3 of 3 | 3 of 3 | 3 of 3 |
+| `chip_lin_negative` | 30 clocks | 1 of 1 | 3 of 3 | 3 of 3 | 3 of 3 |
+| `chip_lin_responder` | 30 clocks | 1 of 1 | 3 of 3 | 3 of 3 | 3 of 3 |
+| `cross_lin_after_bad_frames` | 30 clocks | 1 of 1 | 3 of 3 | 3 of 3 | 3 of 3 |
+| `cross_lin_break_after_lone_break` | 30 clocks | 1 of 1 | 3 of 3 | 3 of 3 | 3 of 3 |
+| `cross_lin_header_cut_after_sync` | 30 clocks | 1 of 1 | 3 of 3 | 3 of 3 | 3 of 3 |
+| `cross_lin_receive_back_to_back` | 30 clocks | 1 of 1 | 3 of 3 | 3 of 3 | 3 of 3 |
+| `chip_swim_negative` | 6 clocks | 1 of 1 | 3 of 3 | 3 of 3 | **2 of 3** |
+| `cross_swim_gives_up` | 6 clocks | 1 of 1 | 3 of 3 | 3 of 3 | 3 of 3 |
+| `cross_swim_refused_frames` | 6 clocks | 1 of 1 | 3 of 3 | 3 of 3 | **0 of 3** |
+| `chip_am230x_host` | 18 clocks | 1 of 1 | 3 of 3 | 3 of 3 | 3 of 3 |
+| `chip_am230x_host_errors` | 18 clocks | 1 of 1 | 3 of 3 | 3 of 3 | 3 of 3 |
+| `chip_am230x_negative` | 18 clocks | 1 of 1 | 3 of 3 | 3 of 3 | 3 of 3 |
+| `cross_host_and_sensor` | 18 clocks | 1 of 1 | 3 of 3 | 3 of 3 | 3 of 3 |
+| `cross_host_dead_sensor` | 18 clocks | 1 of 1 | 3 of 3 | 3 of 3 | 3 of 3 |
+| `cross_host_limits` | 18 clocks | 1 of 1 | 3 of 3 | 3 of 3 | 3 of 3 |
+| `cross_sensor_update` | 18 clocks | 1 of 1 | 3 of 3 | 3 of 3 | 3 of 3 |
+| `chip_indep_ps2_after_inhibit` | 136 clocks | 1 of 1 | 3 of 3 | 3 of 3 | 3 of 3 |
+| `chip_indep_ps2_bytes` | 136 clocks | 1 of 1 | 3 of 3 | 3 of 3 | 3 of 3 |
+| `chip_indep_ps2_inhibit` | 136 clocks | 1 of 1 | 3 of 3 | 3 of 3 | 3 of 3 |
+| `chip_sle44xx_real_rate` | 136 clocks | 1 of 1 | 3 of 3 | 3 of 3 | 3 of 3 |
+| `cross_sle44xx_code_and_write` | 17 clocks | 1 of 1 | 3 of 3 | 3 of 3 | 3 of 3 |
+| `cross_sle44xx_reads` | 17 clocks | 1 of 1 | 3 of 3 | 3 of 3 | 3 of 3 |
+| `chip_sda2506` | 14 clocks | **0 of 1** | 3 of 3 | **0 of 3** | **0 of 3** |
+| `chip_sda2506_negative` | 14 clocks | **0 of 1** | 3 of 3 | **0 of 3** | **0 of 3** |
+| `cross_sda2506_after_a_pause` | 14 clocks | 1 of 1 | 3 of 3 | 3 of 3 | 3 of 3 |
+| `cross_sda2506_cells` | 14 clocks | 1 of 1 | 3 of 3 | 3 of 3 | 3 of 3 |
+| `cross_sda2506_real_rate` | 14 clocks | 1 of 1 | 3 of 3 | 3 of 3 | 3 of 3 |
+| `chip_can_node_arbitration` | 4 clocks | 1 of 1 | 3 of 3 | 3 of 3 | 3 of 3 |
+| `chip_can_node_clocks` | 4 clocks | 1 of 1 | 3 of 3 | 3 of 3 | 3 of 3 |
+| `chip_can_node_fastest` | 4 clocks | 1 of 1 | 3 of 3 | 3 of 3 | 3 of 3 |
+| `chip_can_node_negative` | 4 clocks | 1 of 1 | 3 of 3 | 3 of 3 | 3 of 3 |
+| `chip_can_node_talks` | 4 clocks | 1 of 1 | 3 of 3 | 3 of 3 | 3 of 3 |
+
+From run [52867334552](https://github.com/vignesh-nagarajan-vn/Chameleon-ASIC/actions/runs/52867334552).
 <!-- noise: end -->
+
+**What it shows:**
+
+- **An I2C target needs the filter on a slow bus.** Seven tests at 100 kHz fail with 1 % of noise, and all seven pass with the filter, also at 3 %. They all use `i2c_target`.
+- **The filter costs time, and a test that runs faster than life has less of it.** 16 tests fail with the filter even without noise. The filter makes every edge 0.13 us later. In 13 of the 16, a run at 15 times life makes that 2 us, and in the two of `sda2506`, at 10 times life, 1.3 us. This says little about these programs at their real rate, where nobody has tried it here.
+- **`chip_onewire_standard` runs at the real rate and fails with the filter too.** The delay is at its limit already, and the filter comes on top. It reads a line of 2.26 us and fails at 3.4 us, and with the filter it fails at 2.4 us. So the filter does not go together with the slowest bus that I took for 1-Wire.
+- **SWIM:** two tests fail with 3 % of noise even with the filter. Nobody looked for the reason.
+
+The list for this run comes from the first run in section 5. The tests that passed only after a repair are not in it.
+
