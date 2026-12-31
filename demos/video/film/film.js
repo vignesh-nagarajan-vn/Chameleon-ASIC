@@ -415,9 +415,9 @@ scenes.push((s, at, end) => {
       for (let k = 0; k < total; k++) { g.fillStyle = k >= n ? '#1b2740' : k < good ? C.good : C.wrong; g.beginPath(); g.roundRect(120 + k * cell, y + 78, cell - 6, 74, 5); g.fill(); }
       text(`${Math.min(n, good)} of ${total}`, 1800, y + 12, 84, C.text, { align: 'right', weight: 700 });
     });
-    row(10, 440, 19, 16, 'New signal formats', 'FlexRay, S/PDIF, the Z80 bus, and simple ones such as a pulse', 1680 / 19);
+    row(10, 440, 19, 17, 'New signal formats', 'FlexRay, S/PDIF, the Z80 bus, and simple ones such as a pulse', 1680 / 19);
     row(11, 720, 56, 55, 'Command sets for real parts', 'SD card, sensors, clocks, mostly on programs that existed', 1680 / 56);
-    source('docs/draw/README.md. Two groups of different difficulty, so they are never added up.');
+    source('docs/draw/README.md. Two groups of different difficulty, so they are never added up. One of the 17 was finished five days later.');
   });
 });
 
@@ -572,7 +572,7 @@ scenes.push((s, at, end) => {
         text(n, 150, y + 30, 26, C.soft); g.save(); g.beginPath(); g.rect(300, y - 10, 1500, 60); g.clip();
         const pts = [], sh = s * 520; for (let x = 300; x <= 1800; x += 5) { const v = rand(Math.floor((x + sh) / 34)) > .5 ? 0 : 40; if (pts.length && pts[pts.length - 1][1] !== y + v) pts.push([x, pts[pts.length - 1][1]]); pts.push([x, y + v]); } line(pts, c, 3, 7); g.restore();
       }
-      const n = Math.round(71.7e6 * q * q * (3 - 2 * q)); text(n >= 71.7e6 ? '71.7 million' : n.toLocaleString('en-US'), 960, 860, 104, C.text, { align: 'center', weight: 700 });
+      const n = Math.round(81.9e6 * q * q * (3 - 2 * q)); text(n >= 81.9e6 ? '81.9 million' : n.toLocaleString('en-US'), 960, 860, 104, C.text, { align: 'center', weight: 700 });
       text('random clocks compared, no difference left', 960, 915, 34, C.soft, { align: 'center' });
     });
     source('docs/verification.md. The two waves are drawn; the count is from CI.', p(4));
@@ -592,10 +592,10 @@ scenes.push((s, at, end) => {
   // The second readers
   alpha(p(9, .5), () => {
     text('Then other agents tested the finished programs', 120, 150, 56, C.text, { weight: 600 });
-    const n = Math.round(78 * clamp((s - at[10] - .2) / Math.max(1, (at[11] - at[10]) * .75))), fixed = Math.round(76 * clamp((s - at[12]) / 1.1));
-    alpha(p(9, .5, .4), () => ['new tests from the standards', 'data sheets', 'a second judge', 'recordings of real devices'].forEach((t, i) => { const x = 120 + [0, 470, 720, 1020][i], w = [440, 220, 270, 430][i]; box(x, 200, w, 64, { r: 32, edge: C.data }); text(t, x + w / 2, 242, 28, C.text, { align: 'center' }); }));
+    const n = Math.round(84 * clamp((s - at[10] - .2) / Math.max(1, (at[11] - at[10]) * .75))), fixed = Math.round(82 * clamp((s - at[12]) / 1.1));
+    alpha(p(9, .5, .4), () => ['new tests from the standards', 'data sheets', 'a second judge', 'recordings of real devices', 'slow wires'].forEach((t, i) => { const x = 120 + [0, 470, 720, 1020, 1480][i], w = [440, 220, 270, 430, 200][i]; box(x, 200, w, 64, { r: 32, edge: C.data }); text(t, x + w / 2, 242, 28, C.text, { align: 'center' }); }));
     for (let i = 0; i < n; i++) {
-      const x = 145 + (i % 26) * 65.2, y = 405 + Math.floor(i / 26) * 110, done = i < fixed, limit = i >= 76 && s > at[12] + 1.1, hot = i === 40 && s > at[11] && s < at[12];
+      const x = 145 + (i % 26) * 65.2, y = 390 + Math.floor(i / 26) * 95, done = i < fixed, limit = i >= 82 && s > at[12] + 1.1, hot = i === 40 && s > at[11] && s < at[12];
       g.lineWidth = 5; g.strokeStyle = done ? C.good : limit ? C.wrong : C.bad; g.fillStyle = done ? '#12382a' : limit ? '#3a2413' : '#3d1722';
       if (hot) { g.shadowColor = '#fff'; g.shadowBlur = 30; } g.beginPath(); g.arc(x, y, hot ? 33 : 28, 0, 7); g.fill(); g.stroke(); g.shadowBlur = 0;
       if (done) line([[x - 13, y + 1], [x - 3, y + 11], [x + 14, y - 11]], C.good, 5);
@@ -603,7 +603,7 @@ scenes.push((s, at, end) => {
     const w = width(`${n}`, 120, { weight: 700 });
     if (n) { text(`${n}`, 120, 890, 120, C.text, { weight: 700 }); text('mistakes found in programs that had passed', 120 + w + 30, 855, 38, C.soft); }
     alpha(p(11, .4) * (1 - p(12, .4)), () => text('One sent replies to the wrong address. A real Linux kernel had not noticed.', 120 + w + 30, 905, 34));
-    alpha(p(12, .4), () => mixed([['76 fixed', C.good], ['   2 documented limits', C.wrong]], 120 + w + 30, 905, 38, { weight: 600 }));
+    alpha(p(12, .4), () => mixed([['82 fixed', C.good], ['   2 documented limits', C.wrong]], 120 + w + 30, 905, 38, { weight: 600 }));
     source('docs/firmware-verification.md');
   });
 });
@@ -658,7 +658,7 @@ scenes.push((s, at, end) => {
     });
     alpha(p(4, .5), () => {
       text('Claims and evidence', 120, 170, 62, C.text, { weight: 600 });
-      const rows = [['Learns protocols it was not designed for', '37 of 37', 'A decoder can be more tolerant than a standard'], ['Finds the line behind a byte', '3,358 of 3,364', 'A program that hands the bus to DMA'], ['The hardware does what the model does', '71.7 million clocks', 'What both sides misread in the same way'], ['Works with real software', '508 of 508 pings', 'Electrical behavior, or any real cable']];
+      const rows = [['Learns protocols it was not designed for', '37 of 37', 'A decoder can be more tolerant than a standard'], ['Finds the line behind a byte', '3,358 of 3,364', 'A program that hands the bus to DMA'], ['The hardware does what the model does', '81.9 million clocks', 'What both sides misread in the same way'], ['Works with real software', '508 of 508 pings', 'Electrical behavior, or any real cable']];
       ['Claim', 'Measured', 'What it does not prove'].forEach((h, i) => text(h, [120, 800, 1210][i], 262, 28, i === 2 ? C.wrong : C.soft, { weight: 600 }));
       rows.forEach((r, i) => alpha(ease((s - at[4] - .4 - i * .45) / .4), () => { const y = 290 + i * 142; box(100, y, 1720, 124, { r: 12 }); text(r[0], 128, y + 73, 32); text(r[1], 800, y + 75, 38, C.good, { weight: 700 }); text(r[2], 1210, y + 73, 27, C.text); }));
       source('docs/evidence.md has the full table, with a link to the run behind each number.');
