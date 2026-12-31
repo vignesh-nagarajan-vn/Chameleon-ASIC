@@ -105,7 +105,52 @@ I also expect all 7 scenes of the thermostat to pass, and both planted faults to
 ## Results
 
 <!-- results: results.py -->
-No run on a board yet.
+| Run | Started (UTC) | Steps | Self-test | Scenes | Bugs as judged | Planted faults noticed | Edges recorded | Put aside | Minutes |
+|---|---|---|---|---|---|---|---|---|---|
+| `pi-sw2-p43` | 2026-12-31T21:49:04Z | all | pass | 7 of 7 | 20 of 20 | 2 of 2 | 1,050,904 | 2 | 7 |
+
+Put aside on `pi-sw2-p43`: `planted-device`, because the script moved the folder before the recording was written.
+
+Put aside on `pi-sw2-p43`: `planted-list`, because the script judged it before the recording was written.
+
+The first complete run, on `pi-sw2-p43`:
+
+| Bug | Wrong byte | Line of the driver | Innermost line | Call stack | As the simulation | Checks |
+|---|---|---|---|---|---|---|
+| `mcp9600` | `0x20` | `mcp9600.c:83` | Elsewhere | Elsewhere | yes | all 11 |
+| `pcal6524` | `0x01` | `gpio_pca_series.c:397` | Elsewhere | Function | yes | all 11 |
+| `max30210` | `0x00` | `max30210.c:49` | Elsewhere | Function | yes | all 11 |
+| `adxl367` | `0x00` | `adxl367_i2c.c:33` | Elsewhere | Function | yes | all 11 |
+| `2smpb_02e` | `0x25` | `2smpb_02e.c:134` | Line | Line | yes | all 11 |
+| `mmc56x3` | `0x01` | `mmc56x3_i2c.c:24` | Elsewhere | Line | yes | all 11 |
+| `bmi270` | `0xCC` | `bmi270_i2c.c:44` | Elsewhere | Elsewhere | yes | all 11 |
+| `bma4xx` | `0x08` | `bma4xx_i2c.c:69` | Elsewhere | Elsewhere | yes | all 11 |
+| `lsm9ds0_mfd` | `0x14` | `lsm9ds0_mfd.c:134` | Elsewhere | Elsewhere | yes | all 11 |
+| `pac194x` | `0x40` | `pac194x.c:855` | Function | Function | yes | all 11 |
+| `icm40627` | none | GDB did not stop | |  | yes | all 8 |
+| `pcal9539` | `0x08` | `gpio_pca_series.c:396` | Elsewhere | Function | yes | all 11 |
+| `lp5562` | `0xFF` | `lp5562.c:855` | Elsewhere | Line | yes | all 11 |
+| `tmag5273` | `0x02` | `tmag5273.c:1091` | Function | Function | yes | all 11 |
+| `rv8263` | `0xF6` | `rtc_rv8263.c:642` | Function | Function | yes | all 11 |
+| `pcf8523` | `0xF6` | `rtc_pcf8523.c:178` | Elsewhere | Function | yes | all 11 |
+| `lsm9ds0_gyro` | none | GDB did not stop | |  | yes | all 8 |
+| `tsl2540` | `0x03` | `tsl2540.c:141` | Line | Line | yes | all 11 |
+| `pcf8563` | `0xC6` | `rtc_pcf8563.c:142` | Function | Function | yes | all 11 |
+| `bq274xx` | `0x04` | `bq274xx.c:182` | Elsewhere | Function | yes | all 11 |
+
+18 wrong bytes stopped with every check passed. The changed code was on the call stack in **14** and held the innermost line of the driver in **6**. 20 of 20 bugs ended as the simulation predicts.
+
+| Scene | Checks |
+|---|---|
+| Thermostat, GDB goes back to the earlier write | all 8 |
+| The repaired thermostat, a control | all 6 |
+| The same on Zephyr's I2C driver | all 11 |
+| Its repaired program, a control | all 7 |
+| GDB connects while the program runs | all 6 |
+| The debugger lets go of the bus | all 4 |
+| The same on Zephyr's I2C driver | all 4 |
+| Planted: the sensor holds a wrong value | all 2 |
+| Planted: right and wrong byte swapped in the list | all 1 |
 <!-- end of results -->
 
 ## Without a board

@@ -1,0 +1,106 @@
+test-test_uart_break_chip clocks 2022598 wrong 6 first 1623671 want 030b43 got 030343 entries 140074 stalls 1 s 1.15
+end
+test-test_indep_ps2_chip clocks 457027 wrong 6 first 33312 want 021000 got 020000 entries 22572 stalls 0 s 0.29
+end
+recording-cec-cec_tv_sony_amp_denon_switch_off_seq.sr clocks 80104388 wrong 6 first 77763068 want 010141 got 010101 entries 17517 stalls 0 s 1.58
+end
+test-test_lin_chip clocks 391635 wrong 6 first 109008 want 200000 got 000000 entries 38627 stalls 1 s 0.41
+end
+test-test_am230x_chip clocks 365689 wrong 6 first 101188 want 040000 got 000000 entries 39562 stalls 1 s 0.42
+end
+recording-cec-cec_tv_sony_amp_yamaha_arc_handshake.sr clocks 90472316 wrong 6 first 49520 want 200000 got 000000 entries 20816 stalls 0 s 1.78
+end
+recording-cec-cec_tv_sony_amp_denon_switch_on_seq.sr clocks 548763656 wrong 6 first 69278 want 000010 got 000000 entries 92570 stalls 0 s 9.51
+end
+recording-cec-cec_tv_sony_amp_yamaha_switch_on_seq.sr clocks 307526996 wrong 6 first 83070080 want 010001 got 010101 entries 65247 stalls 0 s 5.49
+end
+recording-cec-cec_tv_sony_amp_yamaha_switch_off_seq.sr clocks 23637344 wrong 6 first 10064 want 200000 got 000000 entries 6133 stalls 0 s 0.56
+end
+test-test_cec_chip clocks 374838 wrong 6 first 69492 want 800001 got 000001 entries 58222 stalls 1 s 0.55
+end
+test-test_i2c_break_chip clocks 3027783 wrong 6 first 1651654 want 000100 got 000000 entries 288696 stalls 8 s 2.26
+end
+test-test_ps2_chip clocks 180264 wrong 6 first 11976 want 002000 got 000000 entries 3212 stalls 0 s 0.15
+end
+test-test_sle44xx_chip clocks 301335 wrong 6 first 142682 want 050008 got 050000 entries 49263 stalls 1 s 0.49
+end
+test-test_cec_chip clocks 374838 wrong 6 first 344460 want 000200 got 000000 entries 58222 stalls 1 s 0.55
+end
+recording-cec-cec_tv_sony_amp_yamaha_arc_handshake.sr clocks 90472316 wrong 6 first 87290 want 000002 got 000000 entries 20816 stalls 0 s 1.78
+end
+test-test_i2c_break_chip clocks 3027783 wrong 3 first 2797548 want 1500c0 got 0500c0 entries 288696 stalls 8 s 2.26
+end
+test-test_lin_chip clocks 391635 wrong 6 first 179611 want 000020 got 000000 entries 38627 stalls 1 s 0.41
+end
+test-test_cec_chip clocks 374838 wrong 6 first 291148 want 000401 got 000001 entries 58222 stalls 1 s 0.55
+end
+test-test_lin_chip clocks 391635 wrong 6 first 61464 want 800000 got 000000 entries 38627 stalls 1 s 0.41
+end
+test-test_indep_ps2_chip clocks 457027 wrong 2028 first 433216 want 080000 got 000000 entries 22572 stalls 0 s 0.29
+end
+test-test_ps2_chip clocks 180264 wrong 0 first 433216 want 080000 got 000000 entries 3212 stalls 0 s 0.15
+end
+test-test_sle44xx_chip clocks 301335 wrong 0 first 433216 want 080000 got 000000 entries 49263 stalls 1 s 0.48
+end
+test-test_am230x_chip clocks 365689 wrong 0 first 433216 want 080000 got 000000 entries 39562 stalls 1 s 0.41
+end
+test-test_cec_chip clocks 374838 wrong 0 first 433216 want 080000 got 000000 entries 58222 stalls 1 s 0.55
+end
+test-test_lin_chip clocks 391635 wrong 0 first 433216 want 080000 got 000000 entries 38627 stalls 1 s 0.41
+end
+test-test_indep_ps2_chip clocks 457027 wrong 0 first 433216 want 080000 got 000000 entries 22572 stalls 0 s 0.30
+end
+test-test_uart_break_chip clocks 2022598 wrong 0 first 433216 want 080000 got 000000 entries 140074 stalls 1 s 1.15
+end
+test-test_i2c_break_chip clocks 3027783 wrong 0 first 433216 want 080000 got 000000 entries 288696 stalls 8 s 2.27
+end
+recording-cec-cec_tv_sony_amp_yamaha_switch_off_seq.sr clocks 23637344 wrong 0 first 433216 want 080000 got 000000 entries 6133 stalls 0 s 0.56
+end
+recording-cec-cec_tv_sony_amp_denon_switch_off_seq.sr clocks 80104388 wrong 0 first 433216 want 080000 got 000000 entries 17517 stalls 0 s 1.59
+end
+recording-cec-cec_tv_sony_amp_yamaha_arc_handshake.sr clocks 90472316 wrong 0 first 433216 want 080000 got 000000 entries 20816 stalls 0 s 1.78
+end
+recording-cec-cec_tv_sony_amp_yamaha_switch_on_seq.sr clocks 307526996 wrong 0 first 433216 want 080000 got 000000 entries 65247 stalls 0 s 5.48
+end
+recording-cec-cec_tv_sony_amp_denon_switch_on_seq.sr clocks 548763656 wrong 0 first 433216 want 080000 got 000000 entries 92570 stalls 0 s 9.51
+end
+test-test_ps2_chip clocks 180264 wrong 6 first 7368 want 000400 got 000000 entries 3212 stalls 0 s 0.15
+end
+test-test_lin_chip clocks 391635 wrong 6 first 100842 want 000001 got 000000 entries 38627 stalls 1 s 0.41
+end
+recording-cec-cec_tv_sony_amp_yamaha_arc_handshake.sr clocks 90472316 wrong 6 first 92954 want 000010 got 000000 entries 20816 stalls 0 s 1.78
+end
+test-test_cec_chip clocks 374838 wrong 6 first 164246 want 000000 got 000001 entries 58222 stalls 1 s 0.55
+end
+recording-cec-cec_tv_sony_amp_yamaha_switch_on_seq.sr clocks 307526996 wrong 6 first 89900 want 000800 got 000000 entries 65247 stalls 0 s 5.48
+end
+test-test_i2c_break_chip clocks 3027783 wrong 6 first 536332 want 004000 got 000000 entries 288696 stalls 8 s 2.26
+end
+test-test_indep_ps2_chip clocks 457027 wrong 6 first 25296 want 000100 got 000000 entries 22572 stalls 0 s 0.30
+end
+test-test_am230x_chip clocks 365689 wrong 6 first 107310 want 000080 got 000000 entries 39562 stalls 1 s 0.41
+end
+recording-cec-cec_tv_sony_amp_denon_switch_off_seq.sr clocks 80104388 wrong 52740 first 4458908 want 018101 got 010101 entries 17517 stalls 0 s 1.58
+end
+recording-cec-cec_tv_sony_amp_denon_switch_on_seq.sr clocks 548763656 wrong 6 first 133322624 want 410101 got 010101 entries 92570 stalls 0 s 9.50
+end
+recording-cec-cec_tv_sony_amp_yamaha_switch_off_seq.sr clocks 23637344 wrong 6 first 16226 want 002000 got 000000 entries 6133 stalls 0 s 0.56
+end
+test-test_uart_break_chip clocks 2022598 wrong 6 first 1458499 want 008000 got 000000 entries 140074 stalls 1 s 1.16
+end
+test-test_sle44xx_chip clocks 301335 wrong 6 first 72576 want 050110 got 050100 entries 49263 stalls 1 s 0.49
+end
+test-test_lin_chip clocks 391635 wrong 6 first 188983 want 000400 got 000000 entries 38627 stalls 1 s 0.41
+end
+test-test_cec_chip clocks 374838 wrong 3 first 104592 want 002081 got 000081 entries 58222 stalls 1 s 0.55
+end
+test-test_uart_break_chip clocks 2022598 wrong 6 first 900297 want 000004 got 000000 entries 140074 stalls 1 s 1.16
+end
+test-test_indep_ps2_chip clocks 457027 wrong 6 first 33654 want 020020 got 020000 entries 22572 stalls 0 s 0.29
+end
+test-test_uart_break_chip clocks 2022598 wrong 6 first 1485973 want 000020 got 000000 entries 140074 stalls 1 s 1.17
+end
+test-test_i2c_break_chip clocks 3027783 wrong 6 first 596586 want 050040 got 050000 entries 288696 stalls 8 s 2.27
+end
+test-test_cec_chip clocks 374838 wrong 6 first 71214 want 014000 got 010000 entries 58222 stalls 1 s 0.55
+end

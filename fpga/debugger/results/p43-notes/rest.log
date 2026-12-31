@@ -1,0 +1,21 @@
+The design is in the FPGA
+planted-device FAIL 8s | 
+0 of 1 steps without a failure. Steps put aside: 1
+Everything is in /home/pi/debugger-pi-sw2-p43.tar.xz
+The design is in the FPGA
+planted-list ok 14s | 
+1 of 1 steps without a failure. Steps put aside: 2
+Everything is in /home/pi/debugger-pi-sw2-p43.tar.xz
+== all
+The design is in the FPGA
+check ok 8s | session ok 8s | fixed ok 12s | zephyr ok 9s | zephyr-fixed ok 12s
+live ok 5s | letgo ok 5s | zephyr-letgo ok 6s | planted-device FAIL 8s | planted-list ok 14s
+mcp9600 ok 16s | pcal6524 ok 16s | max30210 ok 18s | adxl367 ok 18s | 2smpb_02e ok 20s
+mmc56x3 ok 17s | bmi270 ok 39s | bma4xx ok 16s | lsm9ds0_mfd ok 16s | pac194x ok 16s
+icm40627 ok 17s | pcal9539 ok 17s | lp5562 ok 15s | tmag5273 ok 20s | rv8263 ok 13s
+pcf8523 ok 13s | lsm9ds0_gyro ok 15s | tsl2540 ok 19s | pcf8563 ok 14s | bq274xx ok 16s
+
+29 of 30 steps without a failure. Steps put aside: 2
+Everything is in /home/pi/debugger-pi-sw2-p43.tar.xz
+== again
+Live tests: about half an hour
