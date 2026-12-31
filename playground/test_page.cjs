@@ -1,5 +1,5 @@
-// The editor in a real browser. Not part of test.sh, because CI has no browser.
-//   python3 -m http.server 8783 --bind 127.0.0.1 --directory playground/dist &
+// Every demo of the website in a real browser. Not part of test.sh, which needs no browser: the workflow runs it.
+//   python3 playground/site.py && python3 -m http.server 8783 --bind 127.0.0.1 --directory playground/site &
 //   node playground/test_page.cjs [URL [PART]]        needs playwright
 // BROWSER=firefox or webkit takes another browser. PART runs one part, so that several can run side by side.
 const kind = process.env.BROWSER || 'chromium', {[kind]: engine} = require('playwright');
@@ -11,13 +11,14 @@ const LONG = kind === 'firefox' ? 180_000 : 60_000;      // the chip runs severa
 const TOO_FAST = 'bullet train';                      // words whose protocol the compiler refuses
 const pass = text => console.log('PASS ' + text);
 
-async function page(browser, options, hash = '') {
+// `where` is a page of the site, with what comes after it
+async function page(browser, options, where) {
   const context = await browser.newContext(options);
   const p = await context.newPage();
   p.faults = [];
   p.on('pageerror', e => p.faults.push(e.message));
   p.on('console', m => { if (m.type() === 'error' && !/404/.test(m.text())) p.faults.push(m.text()); });
-  await p.goto(URL + hash);
+  await p.goto(URL + where);
   p.close2 = async () => { assert.deepEqual(p.faults, []); await context.close(); };
   p.state = () => p.textContent('#ed-state');
   p.done = () => p.waitForFunction(() => /^(Done|Not run|Stopped|This link)/.test(document.getElementById('ed-state')?.textContent ?? ''), null, {timeout: LONG});
@@ -36,35 +37,39 @@ async function page(browser, options, hash = '') {
 const button = (p, name) => p.locator('#editor').getByRole('button', {name, exact: true});
 
 async function load(browser) {
-  const context = await browser.newContext(DESK), p = await context.newPage(), files = [];
-  p.on('response', r => files.push(r.url()));
-  await p.goto(URL);
-  await p.waitForFunction(() => document.getElementById('status').className === 'done');
-  const early = files.filter(f => /editor|asm|starts|try\.mjs|waves|replay/.test(f));
-  assert.deepEqual(early, [], 'the first load fetches the editor or a recording');
-  await context.close();
-  pass(`the first load fetches ${files.length} files and nothing of the editor or the recordings`);
+  const count = [];
+  for (const [where, ready] of [['', () => document.querySelector('#livedie.live, #livedie.still')], ['run-the-chip.html', () => document.getElementById('status').className === 'done']]) {
+    const context = await browser.newContext(DESK), p = await context.newPage(), files = [];
+    p.on('response', r => files.push(r.url()));
+    await p.goto(URL + where);
+    await p.waitForFunction(ready, null, {timeout: LONG});
+    const early = files.filter(f => /editor|asm|starts|try\.mjs|waves|replay/.test(f));
+    assert.deepEqual(early, [], 'the first load fetches the editor or a recording');
+    count.push(files.length);
+    await context.close();
+  }
+  pass(`the first load fetches ${count.join(' and ')} files and nothing of the editor or the recordings`);
 }
 
-// The menu next to the name, or below it, and never into it or out of the page.
+// The bar on top: its parts next to each other, and never into each other or out of the page.
 async function header(browser) {
   const context = await browser.newContext(DESK), p = await context.newPage();
-  await p.goto(URL);
-  for (const width of [390, 600, 760, 761, 800, 900, 930, 931, 960, 1000, 1024, 1060, 1100, 1101, 1150, 1280, 1440]) {
+  await p.goto(URL + 'getting-started.html');
+  for (const width of [320, 390, 600, 601, 760, 800, 900, 960, 1000, 1023, 1024, 1060, 1100, 1239, 1240, 1280, 1440]) {
     await p.setViewportSize({width, height: 800});
-    const [side, space, below] = await p.evaluate(() => {
-      const [name, menu] = ['.brand', '.links'].map(s => document.querySelector(s).getBoundingClientRect());
-      return [document.documentElement.scrollWidth - innerWidth, menu.left - name.right, menu.top >= name.bottom];
+    const [side, gaps] = await p.evaluate(() => {
+      const all = [...document.querySelector('.top').children].filter(e => e.offsetWidth).map(e => e.getBoundingClientRect());
+      return [document.documentElement.scrollWidth - innerWidth, all.slice(1).map((b, k) => Math.round(b.left - all[k].right))];
     });
     assert.ok(side <= 0, `${width}: the page scrolls sideways`);
-    assert.ok(below || space >= 20, `${width}: the menu is ${space} pixels from the name`);
+    assert.ok(gaps.length >= 3 && gaps.every(g => g >= 0), `${width}: the parts of the bar are ${gaps} pixels apart`);
   }
   await context.close();
-  pass('the menu keeps its distance from the name at 17 widths');
+  pass('the parts of the bar keep their distance at 17 widths');
 }
 
 async function everyStart(browser, name, options) {
-  const p = await page(browser, options, '#try');
+  const p = await page(browser, options, 'write-a-program.html#try');
   await p.done();
   const want = {UART: "'H' 0x48,'i' 0x69,'!' 0x21", SPI: '0x9F,0x12,\'4\' 0x34', 'UART receiver': "'H' 0x48,'e' 0x65,'l' 0x6C,'l' 0x6C,'o' 0x6F",
                 'Race, made up': '13,11,16,15,3,1,3,7', 'Square wave': '5,5,5,5'};
@@ -92,7 +97,7 @@ async function everyStart(browser, name, options) {
 }
 
 async function mistakes(browser) {
-  const p = await page(browser, DESK, '#try');
+  const p = await page(browser, DESK, 'write-a-program.html#try');
   await p.done();
   const source = async text => { await p.fill('#ed-source', text); await p.waitForTimeout(260); };
   await source('.program p\n    set pindirs, 1, 1\n    sett x, 3\n');
@@ -144,7 +149,7 @@ async function mistakes(browser) {
 }
 
 async function links(browser) {
-  const p = await page(browser, {...DESK, ...(kind === 'chromium' && {permissions: ['clipboard-read', 'clipboard-write']})}, '#try');
+  const p = await page(browser, {...DESK, ...(kind === 'chromium' && {permissions: ['clipboard-read', 'clipboard-write']})}, 'write-a-program.html#try');
   // The other two let no script read the clipboard, so the test keeps what the page writes
   if (kind !== 'chromium') await p.evaluate(() => {
     let kept = '';
@@ -157,8 +162,10 @@ async function links(browser) {
   await p.fill('#ed-tx', '0x1234');
   await p.click('#ed-link');
   await p.waitForFunction(() => document.getElementById('ed-link').textContent === 'Link copied');
-  const link = await p.evaluate(() => navigator.clipboard.readText()), source = await p.inputValue('#ed-source');
-  const q = await page(browser, PHONE, new globalThis.URL(link).hash);
+  const link = await p.evaluate(() => navigator.clipboard.readText());
+  assert.match(link, /\/write-a-program\.html#try=/);
+  const source = await p.inputValue('#ed-source');
+  const q = await page(browser, PHONE, 'write-a-program.html' + new globalThis.URL(link).hash);
   await q.waitForSelector('#ed-state', {state: 'attached'});
   await q.done();
   assert.equal(await q.inputValue('#ed-source'), source);
@@ -171,7 +178,7 @@ async function links(browser) {
   assert.match(await q.state(), /^This link is damaged/);
   assert.equal(await q.inputValue('#ed-source'), source);
   await q.close2();
-  const r = await page(browser, DESK, '#try=1.AAAA');
+  const r = await page(browser, DESK, 'write-a-program.html#try=1.AAAA');
   await r.waitForSelector('#ed-state');
   await r.done();
   assert.match(await r.state(), /^This link/);
@@ -183,7 +190,7 @@ async function links(browser) {
 
 // From the top of the page, with nothing but the keyboard.
 async function keyboard(browser) {
-  const p = await page(browser, {...DESK, reducedMotion: 'reduce'});
+  const p = await page(browser, {...DESK, reducedMotion: 'reduce'}, '');
   const tab = async (id, most) => {
     for (let k = 0; k < most; k++) {
       if (await p.evaluate(want => document.activeElement?.id === want || document.activeElement?.textContent === want, id)) return;
@@ -191,9 +198,10 @@ async function keyboard(browser) {
     }
     throw Error(`Tab does not reach ${id}`);
   };
-  if (kind === 'webkit') await p.getByRole('link', {name: 'Write a program'}).focus();     // Safari's Tab skips links, unless a setting is on
-  else await tab('Write a program', 6);
+  if (kind === 'webkit') await p.getByRole('link', {name: 'Write a Program', exact: true}).first().focus();     // Safari's Tab skips links, unless a setting is on
+  else await tab('Write a Program', 20);
   await p.keyboard.press('Enter');
+  await p.waitForURL(/write-a-program\.html/);
   await p.done();
   await tab('ed-source', 200);
   await p.keyboard.press('Control+End');
@@ -228,7 +236,7 @@ async function keyboard(browser) {
 
 // The sealed protocols: every one of them, or a few and then with a line out.
 async function sealed(browser, name, options, some) {
-  const p = await page(browser, options), names = some ?? await p.$$eval('#names a', all => all.map(a => a.textContent));
+  const p = await page(browser, options, '37-protocols.html'), names = some ?? await p.$$eval('#names a', all => all.map(a => a.textContent));
   const after = async action => {
     await p.evaluate(() => { const s = document.getElementById('rp-state'); if (s) s.textContent = '-'; });
     await action();
@@ -262,7 +270,7 @@ async function sealed(browser, name, options, some) {
 
 // The opening: every byte, the button, the keyboard, and a page without JavaScript.
 async function opening(browser, name, options) {
-  const p = await page(browser, options);
+  const p = await page(browser, options, 'find-the-line.html');
   await p.waitForSelector('#bus button');
   const source = (await p.textContent('#listing-c')).length, line = () => p.$eval('#theline i', i => Number(i.textContent));
   assert.ok(source > 500);
@@ -309,7 +317,7 @@ async function opening(browser, name, options) {
   for (const kind of ['off', 'missing']) {
     const context = await browser.newContext({...options, javaScriptEnabled: kind !== 'off'}), q = await context.newPage();
     await q.route('**/code.json*', r => r.abort());
-    await q.goto(URL);
+    await q.goto(URL + 'find-the-line.html');
     await q.locator('#codepicture').scrollIntoViewIfNeeded();
     await q.waitForFunction(() => document.getElementById('codepicture').naturalWidth === 1200).catch(() => {});
     assert.ok(await q.isVisible('#codepicture') && !await q.isVisible('#code'), `JavaScript ${kind}: no picture`);
@@ -320,11 +328,15 @@ async function opening(browser, name, options) {
 
 // The bugs of others: the wrong byte first, then a guess, the line, the fix, and back to the thermostat.
 async function bugs(browser, name, options) {
-  const p = await page(browser, options), files = [];
+  const p = await page(browser, options, 'find-the-line.html'), files = [];
   p.on('request', r => files.push(r.url()));
+  await p.reload();
   await p.waitForSelector('#bus button');
+  assert.deepEqual(files.filter(f => /bugs?[.-]/.test(f)), [], 'a visitor of the thermostat loads no other bug');
+  await p.goto(URL + 'real-bugs.html');
+  await p.waitForSelector('#code.real #bus .bad');
   const cases = await p.$$eval('#cases [data-case]', all => all.map(b => b.dataset.case).filter(Boolean));
-  assert.deepEqual(files.filter(f => /bug/.test(f)), [], 'a visitor who does not ask loads no bug');
+  assert.deepEqual(files.filter(f => /bug-/.test(f)).map(f => /bug-(\w+)\.json/.exec(f)[1]), [cases[0]], 'only the first bug loads before a visitor asks');
   for (const [k, bug] of cases.entries()) {
     const button = p.locator(`#cases [data-case="${bug}"]`);
     if (k) await button.click();
@@ -363,12 +375,14 @@ async function bugs(browser, name, options) {
 
 // The sections that were there before.
 async function others(browser, name, options) {
-  const p = await page(browser, options);
+  const p = await page(browser, options, 'run-the-chip.html');
   await p.waitForFunction(() => document.getElementById('status').className === 'done');
   for (const example of ['hex', 'i2c', 'capture', 'uart']) {
     await p.click(`#tabs [data-example=${example}]`);
     await p.waitForFunction(() => document.getElementById('status').className === 'done');
   }
+  await p.fits();
+  await p.goto(URL + 'pause-a-bus.html');
   await p.locator('#mine').click();
   await p.waitForSelector('#edit:not([hidden])', {timeout: LONG});
   await p.fill('#value', '77');
@@ -388,7 +402,7 @@ async function others(browser, name, options) {
 
 // Invented protocols: the words in the box, two of the thousand, one that does not fit.
 async function invented(browser, name, options) {
-  const p = await page(browser, options);
+  const p = await page(browser, options, 'invent-a-protocol.html');
   await p.locator('#inventform').scrollIntoViewIfNeeded();
   const state = () => p.textContent('#inventstate');
   const done = () => p.waitForFunction(() => /twice|fit|wrong|failed|not start/.test(document.getElementById('inventstate').textContent), null, {timeout: LONG});
@@ -415,7 +429,7 @@ async function invented(browser, name, options) {
 
 // The five recordings of real devices, and a choice while another one still plays.
 async function real(browser, name, options) {
-  const p = await page(browser, options);
+  const p = await page(browser, options, 'real-devices.html');
   await p.locator('#devicelist').scrollIntoViewIfNeeded();
   const done = () => p.waitForFunction(() => /Every|wrong|failed|not start/.test(document.getElementById('devicestate').textContent), null, {timeout: LONG});
   await p.waitForSelector('[data-device=caliper]');
@@ -435,7 +449,7 @@ async function real(browser, name, options) {
 
 // Two invented protocols and the chip between them, then a first one that is too fast.
 async function translated(browser, name, options) {
-  const p = await page(browser, options);
+  const p = await page(browser, options, 'translate.html');
   await p.locator('#transform').scrollIntoViewIfNeeded();
   const done = () => p.waitForFunction(() => /^Translated|fit|wrong|failed|not start/.test(document.getElementById('transstate').textContent), null, {timeout: LONG});
   await done();

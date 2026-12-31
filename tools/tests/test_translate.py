@@ -70,4 +70,4 @@ def test_page_is_what_the_run_says():
     rows = json.loads((folder / 'results.json').read_text())['rows']
     good, bad, no = (sum(r['result'] == kind for r in rows) for kind in ('pass', 'fail', 'refused'))
     assert len(rows) == 500
-    assert f'{good} work, {bad} fail and {no} do not fit' in (ROOT / 'playground/web/index.html').read_text()
+    assert f'{good} work, {bad} fail and {no} do not fit' in (ROOT / 'playground/pages/translate.html').read_text()

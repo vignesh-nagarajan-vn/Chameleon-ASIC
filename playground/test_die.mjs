@@ -97,7 +97,7 @@ for (const name of Object.keys(checks.scenes)) {
   expect(`the colors of ${name}`, colors(scene, name, die));
   if (SAYS[name]) expect(`the waveform of ${name}`, says(scene, name));
 }
-const page = readFileSync(new URL('./web/index.html', import.meta.url), 'utf8');
+const page = readFileSync(new URL('./pages/index.html', import.meta.url), 'utf8');
 for (const name of Object.keys(SAYS)) {
   const words = page.match(new RegExp(`data-scene="${name}"[^>]*>[^<]*<span>(\\d+) words`))?.[1];
   if (+words !== scenes[name].words) failed.push(`the page says ${words} words for ${name}, the program has ${scenes[name].words}`);

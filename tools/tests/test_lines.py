@@ -128,7 +128,7 @@ def test_the_numbers_we_quote_are_those_of_the_run():
     for level in lines.LEVELS:
         some = [r for r in rows if r[1] == level]
         assert '| `%s` | %d | %d of %d | %d |' % (level, len(some), *(sum(r[k] for r in some) for k in (2, 3, 4))) in read('README.md')
-    assert '%d of %d bytes</a>' % (right, of) in read('..', '..', 'playground', 'web', 'index.html')
+    assert '%d of %d bytes</a>' % (right, of) in read('..', '..', 'playground', 'pages', 'real-bugs.html')
     again = [tuple(map(int, (s, *more[:3]))) for s, _, *more in row.findall(plain)]
     assert sorted(s for s, *_ in again) == sorted(r[0] for r in rows if r[4] < r[3])
     assert all(line == of == stack for _, line, of, stack in again)

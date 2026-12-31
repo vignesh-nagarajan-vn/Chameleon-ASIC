@@ -26,13 +26,18 @@ invent() { python3 playground/test_invent.py; }
 translate() { python3 playground/test_translate.py; }
 devices() { node playground/test_devices.mjs; }
 die() { node playground/test_die.mjs; }
+# The finished site, from the files that build.sh made: links, title case, search, frame, notes.
+site() {
+  python3 playground/site.py playground/.build/site
+  python3 playground/test_site.py playground/.build/site
+}
 # The virtual board. The workflow `virtual board` has the long checks and the page in a browser.
 board() {
   if [ -d playground/dist/board ]; then node board/test_chip.mjs playground/dist/board 1
   else echo "skipped: the site was built without the virtual board"; fi
 }
 
-names=(fuzz chip trace examples opening hero assembler editor replays exam invent translate devices die board)
+names=(fuzz chip trace examples opening hero assembler editor replays exam invent translate devices die site board)
 pids=()
 for name in "${names[@]}"; do
   while (( $(jobs -rp | wc -l) >= ${JOBS:-4} )); do sleep .2; done

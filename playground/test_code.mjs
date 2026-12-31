@@ -84,7 +84,7 @@ for (const run of [bug, fixed]) {
     }
 }
 // Bugs that others made: the page against the recording of demos/real-bugs, which GDB, sigrok and a script judged
-const names = [...String(read('./web/index.html')).matchAll(/data-case="(\w+)"/g)].map(m => m[1]);
+const names = [...String(read('./pages/real-bugs.html')).matchAll(/data-case="(\w+)"/g)].map(m => m[1]);
 assert.equal(names.length, 3);
 for (const name of names) {
   const bug = JSON.parse(read(`./web/bug-${name}.json`)), raw = JSON.parse(read(`../demos/real-bugs/web/${name}.json`));
@@ -107,15 +107,17 @@ for (const name of names) {
   assert.equal(/miss/.test(said(bug, 'fix')), bug.score === 'Elsewhere' && bug.best !== 'Elsewhere');
 }
 // A shared link shows the picture, and so does a page without JavaScript
-const html = String(read('./web/index.html')), png = read('./web/preview.png');
+const front = String(read('./pages/index.html')), html = String(read('./pages/find-the-line.html')), png = read('./web/preview.png');
 assert.deepEqual([png.readUInt32BE(16), png.readUInt32BE(20)], [1200, 630]);
-assert.match(html, /property="og:image" content="https:\/\/vigneshnagarajan\.me\/Chameleon-ASIC\/preview\.png"/);
+assert.match(front, /property="og:image" content="https:\/\/vigneshnagarajan\.me\/Chameleon-ASIC\/preview\.png"/);
 assert.match(html, /<noscript><style>#codepicture\{display:block!important\}/);
 assert.match(html, /<img id="codepicture"[^>]* src="preview\.png"[^>]* alt="[^"]{40,}/);
-assert.match(html.replace(/<[^>]+>/g, ' '), /Recorded .*in simulation/);
-// app.js and code.js each fill elements by their id
-const ids = [...html.matchAll(/\bid="([^"]+)"/g)].map(m => m[1]);
-assert.deepEqual(ids.filter((id, k) => ids.indexOf(id) !== k), [], 'an id twice');
+for (const text of [html, String(read('./pages/real-bugs.html'))]) {
+  assert.match(text.replace(/<[^>]+>/g, ' '), /Recorded .*in simulation/);
+  // code.js fills elements by their id
+  const ids = [...text.matchAll(/\bid="([^"]+)"/g)].map(m => m[1]);
+  assert.deepEqual(ids.filter((id, k) => ids.indexOf(id) !== k), [], 'an id twice');
+}
 // The film without sound: nothing moves or loads before the visitor presses play
 const film = html.match(/<video [^>]*>/)?.[0] ?? '';
 for (const word of ['controls', 'muted', 'playsinline', 'preload="none"', 'poster="minute.png"']) assert.ok(film.includes(` ${word}`), `the film: ${word}`);
