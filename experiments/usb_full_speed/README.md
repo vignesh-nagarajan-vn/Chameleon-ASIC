@@ -1,8 +1,61 @@
-# USB Full Speed: Can the Frozen Chip Receive It?
+# USB Full Speed on the Frozen Chip
 
-An experiment, not a supported protocol. The chip speaks USB low speed (1.5 Mbit/s). [PLAN.md](../../docs/PLAN.md) calls receiving at full speed (12 Mbit/s) "marginal", because a bit is only 5 clocks. This folder tries it in simulation, with programs only. `git diff rtl-freeze-2 -- hw src` stays empty. Nothing here counts in the numbers of the project.
+An experiment in simulation, not a supported protocol. The chip speaks USB low speed (1.5 Mbit/s). [PLAN.md](../../docs/PLAN.md) calls receiving at full speed (12 Mbit/s) "marginal", because a bit is only 5 clocks. This folder tries it with programs only. `git diff rtl-freeze-2 -- hw src` stays empty. Nothing here counts in the numbers of the project.
 
-## Rules of the run that counts
+## What was found
+
+**In simulation, the frozen chip receives at full speed, sends at full speed, and answers in time.** With a new program it is a full-speed keyboard that a simulated host enumerates and reads keys from.
+
+| Question | Result |
+| --- | --- |
+| Does it receive with the jitter that a receiver has to accept? | Yes: 0 of 25,000 good packets lost, 0 of 4,000 damaged packets believed |
+| How much more jitter does it take? | 1.5 and 1.75 times: 0 of 2,000 lost each. Twice: 491 of 2,000 lost |
+| Does it answer in time? | 254,434 answers, 2.4 to 6.2 bits after the packet. The limit used is 2 to 6.5 bits |
+| Is it a device? | 1,600 of 1,600 sessions with a simulated host pass, with 30 disturbances in each |
+| Does a decoder made by others read it? | sigrok reads 27,132 packets of 133 enumerations, none different |
+| What does it cost? | 3 of 4 engines, both lanes, 649 of 1,024 words, and 4 pins. At low speed the keyboard needs 397 words |
+
+Receiving passed in its fourth run. The first three failed, each by 1 to 4 packets, and each showed a real fault in the program. They are described below.
+
+**Why it works.** Three settings and tricks make 5 clocks enough:
+
+- `IDLE_BITS` 0 lets every edge set the bit clock again, and `LDIV` 4FF (4.996 clocks) puts the sample 2 clocks after the edge, in the middle of the bit. With 5.0 it comes 3 clocks after, and packets get lost.
+- `mov pc, lane` jumps to the lane's status byte. A new byte, the CRC and the end of the packet are sorted in one instruction. There are 10 instructions for each byte.
+- The CRC starts before the packet, from a value that becomes FFFF after the PID that is due. A token is compared with 16 known bits, CRC5 included. The SYNC of an answer goes out before the program knows what the answer is.
+
+## What this does not show
+
+- **It is all simulation.** No board, no cable, no real USB host. The bench is digital: slow edges, noise and reflections are not in it, nor is the risk that an input flop takes long to settle. Jitter is there only as moved edges.
+- **The time to answer is tight.** The slowest answers, up to 6.2 bits, are those of endpoint 1, which leaves 0.3 bits (25 ns) for a transceiver and its wires. The limits of 2 and 6.5 bits are from memory: the USB specification could not be opened from this session. Check them first.
+- **It needs parts outside the chip.** The levels of USB and its 1.5 kOhm pull-up on D+ are not in the chip. D+ and D- each go to two pins.
+- **Little room is left.** One engine and 375 words of the memory are free, minus the 28 that hold data. The other lane features are taken, so another protocol at the same time is limited to what one engine can do alone.
+- **The device is small.** Endpoints carry 8 bytes. It takes no DATA0 in an OUT, does not compare the two halves of a PID, and would accept an OUT that is 1 or 2 bytes too long. A host does not send those.
+- **An end of 82 ns** was tested with 20 idle bits after it, not with a packet close behind.
+- **Linux did not see it.** The low-speed keyboard is bound by Linux in `demos/usb`. That was not tried here.
+- **High speed (480 Mbit/s) stays impossible:** a bit is an eighth of a clock.
+
+The next step would be a board: the design ran at 60 MHz on real FPGA boards, and a full-speed host with a USB transceiver in front of it would settle most of the points above.
+
+## Run it
+
+```bash
+python3 exam.py 4000
+```
+
+```bash
+python3 dev.py 10000 400
+```
+
+About two minutes each on 4 cores. They need Verilator and `pysigrok`.
+
+| File | What it is |
+| --- | --- |
+| `usb_fs_rx.cham`, `rx.py`, `exam.py` | The receiver, its driver and its run |
+| `usb_fs_dev.cham`, `dev.py` | The keyboard, the host and its run |
+| `bench.py`, `harness.cpp` | The line with jitter, and the chip in Verilator, at its pins |
+| `results-*.json` | Results of each run, the failed ones too |
+
+## The receiver: rules and runs
 
 Written and pushed before the run. Seeds from 1000 on, which nobody used before. Each packet is a random token, data packet with 0 to 64 bytes, or handshake, at a random time against the chip's clock.
 
@@ -47,3 +100,8 @@ Seeds from 10000 on, `python3 dev.py 10000 400`. Seeds below 1000 were used whil
 - **D5.** Control: with `LDIV` 5.0, 40 sessions at the limit do not all pass.
 - **Not a rule:** 133 sessions with 1.5 times the jitter, to see the margin.
 
+### Result
+
+**All rules passed in the first run** ([results-dev.json](results-dev.json)). 1,600 of 1,600 sessions pass, with 512,640 packets of the host and 254,434 answers. 33,634 times the chip was silent as it should be. The answers took 2.4 to 6.2 bits. sigrok read 133 enumerations with 27,132 packets, none different. None of the 40 sessions of the control passed. All 133 with 1.5 times the jitter did.
+
+Two faults were found and repaired before the rules were written, with the seeds for development. After a packet with a wrong CRC, the idle line gives one byte more, and the program then waited for an end that had passed. And while it skipped a packet, it could take two edges with D+ and D- apart for the end.
