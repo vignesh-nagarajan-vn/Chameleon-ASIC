@@ -55,6 +55,8 @@
   "ieee488/gpib_dio",
   "ieee488/gpib_source",
   "ieee488/gpib_take",
+  "ir_irmp/samsung_rx",
+  "ir_irmp/samsung_tx",
   "ir_nec/nec_rx",
   "ir_nec/nec_tx",
   "ir_rc5/rc5_rx",
@@ -1032,18 +1034,18 @@
    "rtl": {
     "default": {
      "value": 14400,
-     "clocks": 3600
+     "clocks": 3824
     },
     "fast": {
      "value": 13952,
-     "clocks": 3488,
+     "clocks": 3708,
      "stop": "AssertionError: 28.932176000000002",
      "odd": []
     },
     "slow": {
-     "value": 14848,
-     "clocks": 3712,
-     "stop": "AssertionError: 31.065424",
+     "value": 15232,
+     "clocks": 4044,
+     "stop": "AssertionError: 32",
      "odd": []
     },
     "runs": {
@@ -1055,11 +1057,11 @@
      "14016": true,
      "14144": true,
      "14400": true,
-     "14656": true,
-     "14784": true,
-     "14848": true,
-     "14912": false,
-     "14976": false,
+     "14912": true,
+     "15168": true,
+     "15232": true,
+     "15296": false,
+     "15360": false,
      "15424": false,
      "16512": false
     }
@@ -1067,18 +1069,18 @@
    "pads": {
     "default": {
      "value": 14400,
-     "clocks": 3600
+     "clocks": 3824
     },
     "fast": {
      "value": 13952,
-     "clocks": 3488,
+     "clocks": 3708,
      "stop": "AssertionError: 28.932176000000002",
      "odd": []
     },
     "slow": {
-     "value": 14848,
-     "clocks": 3712,
-     "stop": "AssertionError: 31.065424",
+     "value": 15232,
+     "clocks": 4044,
+     "stop": "AssertionError: 32",
      "odd": []
     },
     "runs": {
@@ -1088,10 +1090,10 @@
      "13952": true,
      "14016": true,
      "14400": true,
-     "14784": true,
-     "14848": true,
-     "14912": false,
-     "14976": false,
+     "15168": true,
+     "15232": true,
+     "15296": false,
+     "15360": false,
      "16512": false
     }
    }
