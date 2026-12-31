@@ -50,7 +50,9 @@ aside() {                                           # aside STEP WHY: keep what 
   while to=$RUN/spoiled/$1-$n; [ -e "$to" ]; do n=$((n + 1)); done
   mkdir -p "$to"
   echo "$2" > "$to/why.txt"
-  mv "$RUN/w2c/$1" "$RUN/rb/$1-before" "$RUN/rb/$1-after" "$RUN/planted/$1" "$RUN/log/$1.txt" "$RUN/done/$1" "$to/" 2> /dev/null
+  mv "$RUN/w2c/$1" "$RUN/rb/$1-before" "$RUN/rb/$1-after" "$RUN/planted/$1" "$RUN/log/$1.txt" "$to/" 2> /dev/null
+  # Under another name: the folder of a scene is called like its mark, and mv does not put one over the other
+  [ ! -e "$RUN/done/$1" ] || mv "$RUN/done/$1" "$to/done.txt" || { echo "cannot put $1 aside" >&2; exit 1; }
   printf '%s\t%s\tput aside\t%s\n' "$(now)" "$1" "$2" >> "$RUN/steps.tsv"
 }
 if [ "${1:-}" = again ]; then

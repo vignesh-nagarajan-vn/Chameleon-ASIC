@@ -1,6 +1,6 @@
 #!/bin/bash
 # The repaired programs again, on the Raspberry Pi of a borrowed card (../again/README.md):
-#   bash fpga/debugger/pi/again.sh       about 35 minutes. Started again, it goes on where it stopped
+#   bash fpga/debugger/pi/again.sh       two to four minutes, and half an hour more with the live tests. Started again, it goes on where it stopped
 # First the live tests of fpga/acorn/again/run.sh, if they have no result yet, then the 13 new
 # recordings. Everything lands in OUT, which is ~/debug-results/again if it is not set.
 #   LIVE=no      only the recordings, about two minutes
@@ -50,7 +50,7 @@ mkdir -p "$acorn/build"
 gcc -O2 -o "$acorn/build/chamhost" "$acorn/host.c" 2>> "$OUT/load.txt" || note "host.c does not compile, see load.txt"
 
 # 1. The live tests. A run that counted is never repeated.
-published=$(find "$acorn/again" -type f ! -name README.md ! -name run.sh | head -1)
+published=$(find "$acorn/again" -type f \( -name RESULTS.md -o -path '*/results/*' \) | sort | head -1)
 ! grep -qsx done ../again/live/times.txt || published=fpga/debugger/again/live
 if [ "${LIVE:-}" = no ]; then
   note "Live tests: left out"

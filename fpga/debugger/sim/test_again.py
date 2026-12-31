@@ -197,9 +197,14 @@ def script(tmp):
     run = subprocess.run(command, env=env, stdout=subprocess.PIPE, text=True, timeout=60)
     ok(said().count('live') == 1 and len(rows(out, 'start')) == 1, 'started once more, it repeats nothing')
     shutil.rmtree(os.path.join(home, 'again'))
-    open(os.path.join(acorn, 'again', 'c.jsonl'), 'w').close()
+    executable(os.path.join(acorn, 'again', 'keep.sh'), '#!/bin/bash\n')
     subprocess.run(command, env=env, stdout=subprocess.PIPE, text=True, timeout=60)
-    ok(said().count('live') == 1, 'live tests with a result in the repository do not run again')
+    ok(said().count('live') == 2, 'without a result in the repository the live tests run, whatever scripts are there')
+    shutil.rmtree(os.path.join(home, 'again'))
+    shutil.copy(os.path.join(play.ACORN, 'again', 'RESULTS.md'), os.path.join(acorn, 'again'))
+    run = subprocess.run(command, env=env, stdout=subprocess.PIPE, text=True, timeout=60)
+    ok(said().count('live') == 2 and 'the repository has a result (acorn/again/RESULTS.md)' in run.stdout,
+       'with the published results of fpga/acorn/again they do not run')
     os.makedirs(os.path.join(tmp, 'fpga', 'debugger', 'build', 'run'))
     with open(os.path.join(tmp, 'fpga', 'debugger', 'build', 'run', 'lock'), 'w') as f:
         fcntl.flock(f, fcntl.LOCK_EX)
@@ -264,6 +269,16 @@ def in_full(every, names, tmp):
     print('%d clocks compared without an error in them' % total)
 
 
+def unplayed(tmp):
+    """The recordings without the published result, or play.py would say that the replay is done."""
+    packs = os.path.join(tmp, 'unplayed')
+    os.makedirs(packs)
+    for line in open(os.path.join(play.PACKS, 'SHA256SUMS')):
+        shutil.copy(os.path.join(play.PACKS, line.split()[1]), packs)
+    shutil.copy(os.path.join(play.PACKS, 'SHA256SUMS'), packs)
+    return packs
+
+
 def main(args):
     every = play.recordings()
     if args[:1] == ['programs']:
@@ -281,6 +296,10 @@ def main(args):
             in_full(every, args[1:], tmp)
         return 0
     with tempfile.TemporaryDirectory() as tmp:
+        published = [r for r in play.lines(play.PACKS) if r['kind'] == 'end' and r['whole']]
+        said = start(os.path.join(tmp, 'published'), '/bin/false').stdout
+        ok(not published or 'done already: ' + published[0]['text'] in said, 'a replay with a published result is not repeated')
+        os.environ['PACKS'] = play.PACKS = unplayed(tmp)
         short(every, tmp)
         script(os.path.join(tmp, 'pi'))
     print('all good')

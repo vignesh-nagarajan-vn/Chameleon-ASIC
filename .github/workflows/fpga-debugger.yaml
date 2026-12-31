@@ -96,6 +96,17 @@ jobs:
           SIM=$PWD/fpga/debugger/sim/late.sh OUT=$PWD LIMIT=850 WORDS=4096 bash fpga/debugger/pi/all.sh ${{ matrix.steps }}
           mv debugger-*.tar.xz "run-${{ strategy.job-index }}.tar.xz"
           python3 -c 'import tomllib' && PYTHONPATH=fpga/debugger/build/run/py python3 fpga/debugger/results.py read run-*.tar.xz
+      - name: A step that is put aside runs again
+        if: contains(matrix.steps, 'planted-device') || contains(matrix.steps, 'letgo') || contains(matrix.steps, 'pcf8523')
+        run: |
+          export BOARD=$PWD/board-sim SIM=$PWD/fpga/debugger/sim/late.sh OUT=$PWD/again LIMIT=850
+          mkdir again
+          for step in ${{ contains(matrix.steps, 'planted-device') && 'planted-device planted-list' || contains(matrix.steps, 'letgo') && 'letgo' || 'pcf8523' }}; do
+            bash fpga/debugger/pi/all.sh again $step "a test of the script" | tee said.txt
+            grep -q "^$step ok " said.txt && grep -q "^1 of 1 steps without a failure" said.txt
+            [ "$(grep -cP "\t$step\t\d+\t0$" fpga/debugger/build/run/steps.tsv)" = 2 ]
+            [ -s fpga/debugger/build/run/spoiled/$step-1/done.txt ]
+          done
       - uses: actions/upload-artifact@v7
         if: always()
         with:
