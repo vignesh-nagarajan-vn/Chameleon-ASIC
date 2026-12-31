@@ -329,6 +329,7 @@ async function opening(browser, name, options) {
 // The bugs of others: the wrong byte first, then a guess, the line, the fix, and back to the thermostat.
 async function bugs(browser, name, options) {
   const p = await page(browser, options, 'find-the-line.html'), files = [];
+  await p.waitForSelector('#bus button');                    // a load that is cut off is an error in Firefox and WebKit
   p.on('request', r => files.push(r.url()));
   await p.reload();
   await p.waitForSelector('#bus button');
