@@ -1,0 +1,4 @@
+The design is in the FPGA
+check FAIL 9s | 
+STOP: the self-test failed, so nothing else would count:
+{"check": "FAIL", "words": 20480, "wrong": 0, "us_each": 166.0, "scans": 134795, "bad_answers": 0, "repeats": 0, "edges": [299995, 149998, 74999, 37500], "expected": [300000, 150000, 75000, 37500]}

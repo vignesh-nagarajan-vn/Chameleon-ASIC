@@ -1,0 +1,3 @@
+{"check": "FAIL", "words": 20480, "wrong": 0, "us_each": 165.8, "scans": 134829, "bad_answers": 0, "repeats": 0, "edges": [299996, 149998, 74999, 37500], "expected": [300000, 150000, 75000, 37500]}
+{"check": "FAIL", "words": 20480, "wrong": 0, "us_each": 166.0, "scans": 134784, "bad_answers": 0, "repeats": 0, "edges": [299996, 149998, 74999, 37500], "expected": [300000, 150000, 75000, 37500]}
+{"check": "FAIL", "words": 20480, "wrong": 0, "us_each": 166.1, "scans": 135007, "bad_answers": 0, "repeats": 0, "edges": [299997, 149999, 75000, 37500], "expected": [300000, 150000, 75000, 37500]}

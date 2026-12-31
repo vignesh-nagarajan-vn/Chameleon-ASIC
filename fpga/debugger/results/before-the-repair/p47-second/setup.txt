@@ -1,0 +1,26 @@
+started 2026-12-31T21:35:33Z
+host pi-sw2-p47
+Linux pi-sw2-p47 6.12.119+rpt-rpi-v8 #1 SMP PREEMPT Debian 1:6.12.119-1+rpt1 (2026-11-27) aarch64 GNU/Linux
+PRETTY_NAME="Raspbian GNU/Linux 12 (bookworm)"
+Raspberry Pi 5 Model B Rev 1.1
+Open On-Chip Debugger 0.12.0+dev-01994-g6cd330fa+fpgasonline.0.0.post167 (2026-12-22-12:47)
+GNU gdb (Raspbian 13.1-3) 13.1
+Python 3.11.2
+commit 5469b365abe893fe506d2e6297c162c0346eb1e3
+51f1f33095ea876c099e9479da0e8ed9cdddc8dc6d82d2ca3faab76f82776eb1  /home/pi/Chameleon-ASIC/fpga/debugger/pi/debugger.bit.xz
+3b24c12a7b7ed5a98238750eaf670d32dbdb5fb697a7ae33d22cf06d582217de  /home/pi/Chameleon-ASIC/fpga/debugger/pi/board-armhf
+8b5c17c942a6d3e7323c47ff1e35fdc3db8af5f5c8dda2dcfee0280a1ce17ff6  /home/pi/Chameleon-ASIC/fpga/debugger/pi/programs.tar.xz
+simulated: no
+started 2026-12-31T21:37:46Z
+host pi-sw2-p47
+Linux pi-sw2-p47 6.12.119+rpt-rpi-v8 #1 SMP PREEMPT Debian 1:6.12.119-1+rpt1 (2026-11-27) aarch64 GNU/Linux
+PRETTY_NAME="Raspbian GNU/Linux 12 (bookworm)"
+Raspberry Pi 5 Model B Rev 1.1
+Open On-Chip Debugger 0.12.0+dev-01994-g6cd330fa+fpgasonline.0.0.post167 (2026-12-22-12:47)
+GNU gdb (Raspbian 13.1-3) 13.1
+Python 3.11.2
+commit 5469b365abe893fe506d2e6297c162c0346eb1e3
+51f1f33095ea876c099e9479da0e8ed9cdddc8dc6d82d2ca3faab76f82776eb1  /home/pi/Chameleon-ASIC/fpga/debugger/pi/debugger.bit.xz
+3b24c12a7b7ed5a98238750eaf670d32dbdb5fb697a7ae33d22cf06d582217de  /home/pi/Chameleon-ASIC/fpga/debugger/pi/board-armhf
+8b5c17c942a6d3e7323c47ff1e35fdc3db8af5f5c8dda2dcfee0280a1ce17ff6  /home/pi/Chameleon-ASIC/fpga/debugger/pi/programs.tar.xz
+simulated: no

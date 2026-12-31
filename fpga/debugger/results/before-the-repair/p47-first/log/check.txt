@@ -1,0 +1,1 @@
+{"check": "FAIL", "words": 20480, "wrong": 0, "us_each": 165.9, "scans": 134897, "bad_answers": 0, "repeats": 0, "edges": [299997, 149999, 75000, 37500], "expected": [300000, 150000, 75000, 37500]}
