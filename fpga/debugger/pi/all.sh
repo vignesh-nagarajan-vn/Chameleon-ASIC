@@ -22,7 +22,12 @@ WIRES="3 4 14 15"
 case "$(uname -m)-$(getconf LONG_BIT)" in aarch64-64) kind=aarch64 ;; aarch64-32 | armv7l-*) kind=armhf ;; *) kind=none ;; esac
 board=${SIM:-$here/board-$kind}
 
+job=
+family() { local c; for c in $(pgrep -P "$1"); do family "$c"; done; echo "$1"; }
 clean() {
+  if [ -n "$job" ]; then                            # Ctrl+C in the middle of a step: GDB, OpenOCD and the rest
+    kill -TERM $(family "$job") 2> /dev/null; sleep 1; job=
+  fi
   # Only the programs of this run: each has this folder in its command line
   pkill -f "$RUN/.*obj/Vw2c_top" 2> /dev/null && sleep 1
   [ -n "$SIM" ] || {
@@ -149,8 +154,10 @@ for s in ${@:-$ALL}; do
     for try in 1 2 3; do
       design || true                                # another user or a reset can have taken it away
       began=$(now) t=$SECONDS
-      work "$s" > "$RUN/log/$s.txt" 2>&1 < /dev/null 8>&-
-      code=$?
+      work "$s" > "$RUN/log/$s.txt" 2>&1 < /dev/null 8>&- &
+      job=$!                                        # in the background, or bash would hear Ctrl+C only at its end
+      wait "$job"
+      code=$? job=
       why=$(cause "$RUN/w2c/$s" "$RUN/rb/$s-before" "$RUN/rb/$s-after" "$RUN/planted/$s") || break
       [ $try -lt 3 ] || break
       aside "$s" "$why"
