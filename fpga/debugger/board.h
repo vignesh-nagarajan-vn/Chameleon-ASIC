@@ -138,7 +138,7 @@ static Reply ask() {
   for (int k = 0; k < 1000; k++) {
     uint64_t v = scan(NOTHING, true);
     if (sealed(v & ~0ull >> 8) == v) {
-      irq = v >> 40 & 1;
+      irq = v >> 47 & 1;
       return {(uint8_t)(v & 15), (bool)(v >> 4 & 1), (uint32_t)(v >> 8), (int)(v >> 48 & 255)};
     }
     bad_answers++;
