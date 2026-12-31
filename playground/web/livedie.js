@@ -10,6 +10,7 @@ const SHOW = [
   {name: 'pd', say: ['And another: a charger offers 5 V and 20 V. Both lanes work.'], parts: [[1, 4200]], rest: 400, x: .66},
   {name: 'break', say: ['Two devices talk through the chip. One sends 21, the wrong byte.', 'The chip holds the clock line, and the bus waits.', 'The chip lets go, and the 21 goes on.'], parts: [['cut', 2000], ['cut', 1900], [1, 2200]], rest: 800, x: .4},
 ];
+const FIRST = 3;                                         // the page opens with the stopped wire, as its headline does
 const LEAN = 1.18;                                        // how far the die leans back at most, in radians
 const calm = matchMedia('(prefers-reduced-motion: reduce)');
 let stage, now = 0, scene, part, waited, playing = !calm.matches, seen = false, last = 0, frame = 0, slow = 0;
@@ -23,7 +24,7 @@ async function choose(k) {
   if (now !== k) return;
   scene = next; part = 0; waited = 0;
   stage.play(scene); stage.goal = SHOW[k].x;
-  box.querySelectorAll('[data-scene]').forEach((b, i) => b.setAttribute('aria-pressed', i === k));
+  box.querySelectorAll('[data-scene]').forEach(b => b.setAttribute('aria-pressed', b.dataset.scene === SHOW[k].name));
   say(); places();
   loadScene(SHOW[(k + 1) % SHOW.length].name).catch(() => {});
 }
@@ -86,7 +87,7 @@ const go = () => { if (!frame && playing && seen && scene) { last = 0; frame = r
 async function start() {
   const die = await loadDie();
   stage = new Stage(die, $('die'), $('wave'), {far: 3000, room: 1.03, glow: [1.15, .3, .2], floor: .3, tire: .1});
-  look(); await choose(0);
+  look(); await choose(location.search === '?film' ? 0 : FIRST);
   if (!playing) { stage.run(scene.clocks * .55, 16); }
   stage.draw(); box.classList.add('live');
   new ResizeObserver(() => { look(); put(); stage.draw(); }).observe($('die'));
@@ -97,7 +98,7 @@ async function start() {
   $('pause').hidden = false; button();
   $('pause').onclick = () => { playing = !playing; button(); go(); };
   calm.addEventListener('change', () => { if (calm.matches) { playing = false; button(); } });
-  box.querySelectorAll('[data-scene]').forEach((b, k) => { b.disabled = false; b.onclick = async () => { await choose(k); if (!playing) { stage.run(scene.clocks * .55, 16); stage.draw(); } go(); }; });
+  box.querySelectorAll('[data-scene]').forEach(b => { b.disabled = false; b.onclick = async () => { await choose(SHOW.findIndex(s => s.name === b.dataset.scene)); if (!playing) { stage.run(scene.clocks * .55, 16); stage.draw(); } go(); }; });
 }
 // Without WebGL 2 or without the data the still picture stays.
 if (box) start().catch(e => { box.classList.add('still'); console.info('The layout stays a picture:', e.message); });
