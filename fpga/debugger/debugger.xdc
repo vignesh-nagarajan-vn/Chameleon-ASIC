@@ -25,3 +25,9 @@ set_property LOC G4 [get_ports led[2]]
 set_property IOSTANDARD LVCMOS33 [get_ports led[2]]
 set_property LOC H4 [get_ports led[3]]
 set_property IOSTANDARD LVCMOS33 [get_ports led[3]]
+
+# What the placer aims at. The microcontroller runs at half the clock of the chip and must not take the
+# good places from it. Everything without a line here gets --freq of build.sh
+create_clock -period 28.0 [get_nets sclk]
+create_clock -period 50.0 [get_nets jtck]
+create_clock -period 20.0 [get_nets tck]

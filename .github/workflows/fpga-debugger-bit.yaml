@@ -1,8 +1,8 @@
 name: fpga debugger bit
 
 # fpga/debugger/: the chip, a microcontroller and two I2C devices for the Artix-7 200T of a SQRL
-# Acorn, with free tools only. One job for each seed of the placer. The best one is committed by hand
-# as fpga/debugger/pi/debugger.bit.xz, with what is written in fpga/debugger/pi/BITSTREAM.txt.
+# Acorn, with free tools only. Each job places the chip with a few seeds, and routes the whole design for
+# the best of them. The best one of all is committed by hand as fpga/debugger/pi/debugger.bit.xz, with what is written in fpga/debugger/pi/BITSTREAM.txt.
 on:
   workflow_dispatch:
   push:
@@ -11,6 +11,7 @@ on:
       - fpga/debugger/top.v
       - fpga/debugger/ram.v
       - fpga/debugger/debugger.xdc
+      - fpga/debugger/place.py
       - .github/workflows/fpga-debugger-bit.yaml
 
 permissions:
@@ -51,6 +52,7 @@ jobs:
           name: synth
           path: |
             fpga/debugger/build/top.json
+            fpga/debugger/build/part.json
             fpga/debugger/build/*.txt
             fpga/debugger/build/*.log
 
@@ -61,8 +63,10 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        seed: [1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 16, 17, 18, 19, 20, 21, 22, 23, 24]
+        batch: [0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 16, 17, 18, 19]
         mhz: [60]
+    env:
+      FREQ: ${{ matrix.batch < 10 && 75 || 65 }}
     steps:
       - uses: actions/checkout@v7
       - uses: actions/cache@v5
@@ -76,16 +80,19 @@ jobs:
         with:
           name: synth
           path: fpga/debugger/build
-      - run: fpga/debugger/build.sh bit ${{ matrix.seed }} ${{ matrix.mhz }}
-      # So that the result can be read, and a build elsewhere compared, without the files
-      - run: |
+      - name: Place the chip with eight seeds, and build the best
+        run: |
+          first=$((${{ matrix.batch }} * 8 + 1))
+          fpga/debugger/build.sh place $(seq $first $((first + 7)))
           cd fpga/debugger/build
-          echo "::notice title=seed ${{ matrix.seed }}::$(sed 's/.*clock *//' debugger-*.txt | tr '\n' ' ') sha256 $(sha256sum < debugger-${{ matrix.mhz }}-${{ matrix.seed }}.bit | cut -d' ' -f1)"
+          best=$(cat [0-9]*.place.txt | sort -k3 -n | tail -1 | sed 's/seed \([0-9]*\):.*/\1/')
+          ../build.sh bit $best ${{ matrix.mhz }}
+          # So that the result can be read, and a build elsewhere compared, without the files
+          echo "::notice title=seed $best of $first..::$(cat [0-9]*.place.txt | sort -k3 -n | awk '{printf "%s ", $3}') routed: $(sed 's/.*clock *//' debugger-*.txt | tr '\n' ' ') sha256 $(sha256sum < debugger-${{ matrix.mhz }}-$best.bit | cut -d' ' -f1)"
       - uses: actions/upload-artifact@v7
         with:
-          name: debugger-${{ matrix.mhz }}-${{ matrix.seed }}
+          name: debugger-${{ matrix.mhz }}-${{ matrix.batch }}
           path: |
-            fpga/debugger/build/debugger-*.bit
-            fpga/debugger/build/debugger-*.fasm
-            fpga/debugger/build/debugger-*.log
-            fpga/debugger/build/debugger-*.txt
+            fpga/debugger/build/debugger-*
+            fpga/debugger/build/*.places
+            fpga/debugger/build/*.log

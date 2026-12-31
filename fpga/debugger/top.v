@@ -42,7 +42,7 @@ module chameleon_debugger #(
   //
   //   to here     4 op, 4 number, 16 address, 32 data, 8 CRC
   //   back        4 number of the last command taken, 1 it is done, 3 zero, 32 its answer,
-  //               1 interrupt, 7 zero, 8 scans refused, 8 CRC
+  //               7 zero, 1 interrupt, 8 scans refused, 8 CRC
   //
   // A command is taken once, if its CRC is right and the last one is done. So the host can repeat
   // a scan that went wrong, and no wrong word gets in or out unseen. op 0 asks and does nothing.
