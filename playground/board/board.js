@@ -326,6 +326,7 @@ canvas.addEventListener('pointerdown', event => {
   canvas.onpointerup = canvas.onpointercancel = () => { canvas.onpointermove = null; };
 });
 addEventListener('resize', () => { draw(); look(); });
+new MutationObserver(draw).observe(document.documentElement, {attributes: true, attributeFilter: ['data-theme']});
 mark();
 
 if (TITLES[location.hash.slice(1)] && location.hash !== '#protocol') run(location.hash.slice(1));    // a link such as #stopbus runs by itself

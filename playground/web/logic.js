@@ -1,11 +1,11 @@
 // Multi-channel view for the I2C and capture examples. Rows share one time
 // axis. Stretches where no row changes for a long time are folded to a fixed
 // width and marked with their length, so bus activity stays readable.
+import {color as theme, onTheme} from './theme.js';
+
 const canvas = document.querySelector('#logic');
 const ctx = canvas.getContext('2d');
 const $ = id => document.getElementById(id);
-const green = '#15181c', gray = '#59616b', amber = '#c2410c', blue = '#59616b', red = '#b3261e';
-const colors = [green, blue, amber];
 let view, segments, cursor, left, right;
 
 export function showLogic(v) {
@@ -39,6 +39,7 @@ const time = c => (c * 1e6 / view.hz).toFixed(2) + ' µs';
 
 function draw() {
   if (!view) return;
+  const {ink: green, muted: gray, hit: amber, bad: red} = theme, colors = [green, gray, amber];
   const w = canvas.clientWidth, h = canvas.clientHeight;
   const ratio = window.devicePixelRatio || 1;
   canvas.width = w * ratio;
@@ -85,12 +86,12 @@ function draw() {
     for (const l of r.labels ?? []) {
       const a = x(l.at), b = Math.max(x(l.end), a + 2);
       if (l.end > l.at) {
-        ctx.fillStyle = l.bad ? '#fbe4e2' : '#eceef0';
+        ctx.fillStyle = l.bad ? theme.badwash : theme.band;
         ctx.fillRect(a, top + 2, b - a, row * .22);
         text(l.text, (a + b) / 2, top + 2 + row * .11, l.bad ? red : color, 12);
       } else {
-        line(a, high - 4, a, low + 4, l.color ?? amber);
-        text(l.text, a, low + 13, l.color ?? amber, 11);
+        line(a, high - 4, a, low + 4, l.quiet ? gray : amber);
+        text(l.text, a, low + 13, l.quiet ? gray : amber, 11);
       }
     }
     ctx.beginPath();
@@ -110,7 +111,7 @@ function draw() {
     ctx.stroke();
   });
   for (const s of segments.filter(s => s.fold)) {
-    ctx.fillStyle = '#f4f5f6';
+    ctx.fillStyle = theme.faint;
     ctx.fillRect(s.x + 2, 14, s.w - 4, h - 44);
     text('≈', s.x + s.w / 2, h / 2 - 8, gray, 14);
     text(Math.round(s.b - s.a).toLocaleString('en-US'), s.x + s.w / 2, h - 22, gray, 9);
@@ -120,7 +121,7 @@ function draw() {
   if (cursor == null) {
     $('cursor').textContent = view.caption;
   } else {
-    line(x(cursor), 14, x(cursor), h - 30, '#c2410c');
+    line(x(cursor), 14, x(cursor), h - 30, amber);
     $('cursor').textContent = '+' + (cursor - view.from).toLocaleString('en-US') + ' clk · ' +
       time(cursor - view.from) + ' · ' + view.rows.map(r => r.name + ' ' + r.line[cursor]).join(' · ');
   }
@@ -145,4 +146,5 @@ canvas.onkeydown = e => {
     move((cursor ?? view.from) + (e.key === 'ArrowLeft' ? -1 : 1));
   }
 };
+onTheme(draw);
 new ResizeObserver(() => requestAnimationFrame(draw)).observe(canvas);

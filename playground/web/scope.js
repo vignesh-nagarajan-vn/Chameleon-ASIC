@@ -1,4 +1,6 @@
 // Render real pad samples. The time origin follows the selected frame.
+import {color as theme, onTheme} from './theme.js';
+
 const canvas = document.querySelector('#trace');
 const ctx = canvas.getContext('2d');
 const $ = id => document.getElementById(id);
@@ -20,10 +22,10 @@ export function show(result, frame, hostMode, frequency) {
 }
 
 const time = c => (c * 1e6 / hz).toFixed(2) + ' µs';
-const green = '#15181c', gray = '#59616b', amber = '#c2410c';
 
 function draw() {
   if (!data) return;
+  const {ink: green, muted: gray, hit: amber} = theme;
   const w = canvas.clientWidth, h = canvas.clientHeight;
   const ratio = window.devicePixelRatio || 1;
   canvas.width = w * ratio;
@@ -67,17 +69,17 @@ function draw() {
     ctx.lineJoin = 'round';
     ctx.stroke();
   }
-  for (let y = 34; y < h-20; y += 22) line(left,y,right,y,'#f0f1f3');
+  for (let y = 34; y < h-20; y += 22) line(left,y,right,y,theme.grid);
   if (spi) {
     const row = (h-47)/3;
     for (let k=0; k<3; k++) {
       const y = 29+k*row;
-      const color = [amber,'#59616b',green][k];
+      const color = [amber,gray,green][k];
       text(['CS_N','SCK','MOSI'][k],left-9,y+row*.3,color,12,'right');
       wave(y,row*.6,data.inputs,7-k,color);
     }
     for (let c=6; c<span-18; c+=step) {
-      line(x(c),22,x(c),h-22,'#d5d9de');
+      line(x(c),22,x(c),h-22,theme.line);
       let byte = 0;
       for (let k=0; k<8; k++) byte = (byte<<1) | ((data.inputs[origin+c+k*12+6]>>5)&1);
       text(byte.toString(16).padStart(2,'0').toUpperCase(),x(c+48),10);
@@ -88,20 +90,20 @@ function draw() {
       const a=x(k*step), b=x((k+1)*step), mid=(a+b)/2;
       const special = k === 0 || k === 9;
       const color = special ? amber : green;
-      ctx.fillStyle = special ? '#fdf0e780' : k%2 ? '#f4f5f6' : '#ffffff';
+      ctx.fillStyle = special ? theme.wash : k%2 ? theme.faint : theme.paper;
       ctx.fillRect(a,24,b-a,h-46);
-      line(a,22,a,h-22,'#d5d9de');
-      for (let j=1; j<4; j++) line(a+(b-a)*j/4,24,a+(b-a)*j/4,h-22,'#eceef0');
+      line(a,22,a,h-22,theme.line);
+      for (let j=1; j<4; j++) line(a+(b-a)*j/4,24,a+(b-a)*j/4,h-22,theme.grid);
       const name = k===0 ? (small?'St':'Start') : k===9 ? (small?'Sp':'Stop') : 'D'+(k-1);
       text(name,mid,10,special?amber:gray,small?11:13);
-      ctx.fillStyle = special ? '#fdf0e7' : '#eceef0';
+      ctx.fillStyle = special ? theme.wash : theme.band;
       ctx.fillRect(a+2,h-54,b-a-4,26);
       text(data.decoded[index].bits[k],mid,h-41,color,14);
     }
-    line(right,22,right,h-22,'#d5d9de');
+    line(right,22,right,h-22,theme.line);
     for (const [v,y] of [[1,top],[0,bottom]]) {
       text(v,left-13,y);
-      line(left,y,right,y,'#d5d9de');
+      line(left,y,right,y,theme.line);
     }
     wave(top,bottom-top,data.tx,0,green);
     // The idle level just before the start edge is outside the window.
@@ -116,7 +118,7 @@ function draw() {
   if (cursor == null) {
     $('cursor').textContent = caption;
   } else {
-    line(x(cursor),22,x(cursor),h-22,'#c2410c');
+    line(x(cursor),22,x(cursor),h-22,amber);
     const t = origin + cursor;
     const level = spi ? 'pins ' + (data.inputs[t]>>5).toString(2).padStart(3,'0') : 'TX ' + data.tx[t];
     $('cursor').textContent = '+' + cursor + ' clk · ' + time(cursor) + ' · ' + level;
@@ -138,4 +140,5 @@ canvas.onkeydown = e => {
     move((cursor ?? 0) + (e.key==='ArrowLeft' ? -1 : 1));
   }
 };
+onTheme(draw);
 new ResizeObserver(() => requestAnimationFrame(draw)).observe(canvas);

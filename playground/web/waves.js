@@ -1,7 +1,7 @@
 // The pins of a run on a canvas: edges in, one row a pin, with zoom.
 import {at} from './signals.mjs';
+import {color as theme, onTheme} from './theme.js';
 
-const INK = '#15181c', GRAY = '#59616b', LIGHT = '#aeb4bc', HIT = '#c2410c', RED = '#b3261e';
 const ROW = 58, TOP = 10, AXIS = 26;
 
 export function waves(canvas, readout) {
@@ -15,6 +15,7 @@ export function waves(canvas, readout) {
 
   function draw() {
     if (!view) return;
+    const {ink: INK, muted: GRAY, edge: LIGHT, hit: HIT, bad: RED} = theme;
     const w = canvas.clientWidth, h = canvas.clientHeight, ratio = window.devicePixelRatio || 1;
     if (!w) return;
     canvas.width = w * ratio;
@@ -35,7 +36,7 @@ export function waves(canvas, readout) {
     ctx.lineWidth = 1;
     for (let k = Math.ceil(us(from) / step); k * step <= us(to); k++) {
       const px = Math.round(x(k * step * view.hz / 1e6)) + .5;
-      ctx.strokeStyle = '#eceef0';
+      ctx.strokeStyle = theme.grid;
       ctx.beginPath();
       ctx.moveTo(px, TOP);
       ctx.lineTo(px, h - AXIS);
@@ -54,7 +55,7 @@ export function waves(canvas, readout) {
       for (const l of row.labels) {
         if (l.to < from || l.from > to) continue;
         const a = Math.max(x(l.from), left), b = Math.min(x(l.to), right);
-        ctx.fillStyle = l.bad ? '#fbe4e2' : '#eceef0';
+        ctx.fillStyle = l.bad ? theme.badwash : theme.band;
         ctx.fillRect(a + .5, top + 1, Math.max(b - a - 1, 1), 16);
         ctx.font = '12px ui-monospace, "SF Mono", Consolas, monospace';
         const fits = [l.text, l.short].find(t => t && ctx.measureText(t).width < b - a - 3);
@@ -149,6 +150,7 @@ export function waves(canvas, readout) {
       draw();
     }
   }
+  onTheme(draw);
   new ResizeObserver(() => requestAnimationFrame(draw)).observe(canvas);
 
   return {

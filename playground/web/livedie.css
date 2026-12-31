@@ -23,8 +23,7 @@
 #ld-wave{width:calc(100% - 28px);height:62px;margin:0 14px 8px}
 .livedie+.note{margin-top:10px}
 @media(min-width:1500px) and (min-height:900px){.livedie{--die-high:300px}}
-/* On a laptop the question and its buttons stay in view below the picture. */
-@media(min-width:1000px) and (max-height:820px){.hero{padding-top:14px}.hero>.over{margin-bottom:6px}.hero>h1{font-size:42px}.hero>h1~p:not(.note):not(.ld-say){margin-top:10px;line-height:26px}.hero .livedie{--die-high:150px;margin-top:12px}.hero .ld-head{padding-top:4px}.hero #ld-wave{height:52px;margin-bottom:4px}.hero .livedie+.note{margin-top:6px}.hero>.livedie~p:not(.note){margin-top:8px}}
+/* On a laptop the headline, the buttons and the whole picture fit on the first screen. */
+@media(min-width:1000px) and (max-height:820px){.hero .livedie{--die-high:150px;margin-top:18px}.hero .ld-head{padding-top:4px}.hero #ld-wave{height:52px;margin-bottom:4px}}
 @media(max-width:760px){.livedie{margin-left:-20px;margin-right:-20px;--die-high:270px}
  .ld-head{padding:6px 10px 0}.ld-head button{padding:0 8px;font-size:13px}.ld-head button span{display:none}.hero .ld-say{padding:4px 18px 6px;min-height:54px;align-content:start}.ld-same{font-size:12px}}
-@media(max-width:560px){.livedie{margin-left:-12px;margin-right:-12px}}
