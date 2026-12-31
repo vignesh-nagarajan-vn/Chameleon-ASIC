@@ -113,7 +113,7 @@ fpga/debugger/build.sh sim
 SIM=~/.cache/chameleon/debugger/board LIMIT=850 bash fpga/debugger/pi/all.sh check session pcf8523
 ```
 
-Three more faults were planted there. With a wrong bit in every 50th scan the self-test passes, because the scans are
+Two more faults were planted there. With a wrong bit in every 50th scan the self-test passes, because the scans are
 repeated. With a recorder that is deaf for 40 us in every 2 ms it fails.
 
 ## The bitstream
