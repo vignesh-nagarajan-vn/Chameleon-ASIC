@@ -117,6 +117,7 @@ shake:
 .at 0xBF
 good:
     jmp !lane 4, again         ; D+ and D- do not change together: one clock of SE0 is no end
+last:
     in lane, 8
     lane sel 1
     lane rx arm
@@ -127,7 +128,10 @@ good:
     st isr, [y++]
     set x, 1
     jmp report
-again:                         ; no SE0 any more: an edge inside the packet, or a very short end
+again:                         ; no SE0 any more: an edge inside the packet, or before the last stuff bit,
+    jmp !lane 4, inside        ; where the end comes now, or a very short end
+    jmp lane 4, last
+inside:
     in lane, 8
     st isr, [y++]
     mov x, y                   ; where the packet ends, if it was the end

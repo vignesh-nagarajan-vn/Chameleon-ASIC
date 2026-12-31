@@ -95,12 +95,20 @@ def broken(count, seed, **wire):
     return believed, lost
 
 
-def pairs(count, seed, gap, **wire):
+def stuffed(rng):
+    """A data packet whose CRC ends in six ones, so that a stuff bit comes last."""
+    while True:
+        packet = link.data_packet(rng.choice(PIDS['data']), [rng.randrange(256) for _ in range(rng.randrange(12))])
+        if packet[-1] >> 2 == 63:
+            return packet, 1
+
+
+def pairs(count, seed, gap, ones=False, **wire):
     """Two packets with `gap` bits of J between them. How many pairs lose something."""
     rng, bad = random.Random(seed), 0
     with Receiver() as chip:
         for _ in range(count):
-            two = [some_packet(rng) for _ in range(2)]
+            two = [stuffed(rng) if ones else some_packet(rng), some_packet(rng)]
             for (packet, _), after in zip(two, (gap, 20)):
                 chip.play(Wire(rng, **wire).clocks(symbols(packet), after=after))
             bad += chip.packets() != two

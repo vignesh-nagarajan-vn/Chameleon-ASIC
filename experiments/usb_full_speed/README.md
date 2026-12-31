@@ -19,3 +19,7 @@ Written and pushed before the run. Seeds from 1000 on, which nobody used before.
 
 - **R5** now has to pass: nothing is lost with 2 or more bits between two packets.
 - **R6.** 2,000 more data packets with FF only, or with FF and 00, at the limit. 0 failures.
+
+**The second run** passed R1, R2 and R6, and lost 1 of the 2,500 pairs of R5, so it failed too ([results-rx-second.json](results-rx-second.json)). D+ and D- changed a little apart just before the last stuff bit, and the program looked away when the real end came. With packets made for this case, 158 of 5,600 pairs were lost before the repair and none of the same pairs after it.
+
+**The third run** has seeds from 3000 on and the same rules, with one more: **R7**, 1,400 pairs 2 bits apart, the first packet with a stuff bit at its end, 0 lost.
