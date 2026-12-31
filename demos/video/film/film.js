@@ -567,7 +567,7 @@ scenes.push((s, at, end) => {
     alpha(p(16, .4) * (1 - found), () => mixed([[`${n} of 18`, C.wrong], ['  wrong bytes stopped on the wire', C.soft]], 92, 880, 64, { weight: 600 }));
     alpha(found, () => mixed([['14 of 18', C.data], ['  repaired code in the call stack      ', C.soft], ['6 of 18', C.good], ['  it sent the byte itself', C.soft]], 92, 875, 44, { weight: 600 }));
     alpha(p(17, .5, 1.5), () => text('Most drivers send every byte through one small function. The mistake is often in its caller.', 92, 945, 34));
-    source('In simulation: demos/real-bugs/README.md. 20 fixed bugs of Zephyr, chosen by a rule that was pushed before the first run.');
+    source('In simulation, then with processor and device model in one FPGA: demos/real-bugs, fpga/debugger. 20 bugs, chosen by a rule pushed first.');
   });
 });
 

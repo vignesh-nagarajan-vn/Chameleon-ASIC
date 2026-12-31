@@ -1,6 +1,6 @@
 # Video Script
 
-Length: about 6 minutes, in eight sections, about 970 spoken words. The picture is one animated film. It is drawn from recorded data of this repository, and it follows your voice: each picture starts with the sentence it belongs to. So speak at your own pace. Record each section as its own file (`1.wav` to `8.wav`), so one can be redone alone.
+Length: about 6 minutes, in eight sections, about 980 spoken words. The picture is one animated film. It is drawn from recorded data of this repository, and it follows your voice: each picture starts with the sentence it belongs to. So speak at your own pace. Record each section as its own file (`1.wav` to `8.wav`), so one can be redone alone.
 
 Before recording, run `python scripts/evidence.py` and compare the numbers marked **(n)** with [docs/evidence.md](../../docs/evidence.md). Rewrite any sentence that does not sound like you, but keep the number of sentences in a section: the pictures are tied to them.
 
@@ -40,7 +40,7 @@ Say the last two groups apart, never as one number.
 
 ## 5. Breakpoints for wires
 
-> What I missed most was a debugger for the wire itself. On an I2C bus, a slow device may hold the clock, and the other side has to wait. So the chip goes in the middle, and can hold both. Here, Linux asks a monitor for its name. GDB stops the bus at each letter, and changes it. And Linux reads: GDB was here. That is Linux's own driver, a monitor from QEMU, and a standard GDB. It works on a serial line, too. One machine types: delete everything. Three letters change on the way, and the other one lists the files instead. And the line of code? On a real wire, random C programs ran on Linux, and GDB named the right line for nine hundred and forty-two of a thousand bytes **(n)**. I changed the program in the chip, and with two hundred new ones it was all one thousand **(n)**. Then I took twenty bugs that others had made and fixed, chosen by a written rule. Eighteen of them send a wrong byte, and the chip stopped at every one **(n)**. In fourteen, the repaired code was in the call stack, and in six of those it had sent the byte itself **(n)**.
+> What I missed most was a debugger for the wire itself. On an I2C bus, a slow device may hold the clock, and the other side has to wait. So the chip goes in the middle, and can hold both. Here, Linux asks a monitor for its name. GDB stops the bus at each letter, and changes it. And Linux reads: GDB was here. That is Linux's own driver, a monitor from QEMU, and a standard GDB. It works on a serial line, too. One machine types: delete everything. Three letters change on the way, and the other one lists the files instead. And the line of code? On a real wire, random C programs ran on Linux, and GDB named the right line for nine hundred and forty-two of a thousand bytes **(n)**. I changed the program in the chip, and with two hundred new ones it was all one thousand **(n)**. Then I took twenty bugs that others had made and fixed, chosen by a written rule. Eighteen of them send a wrong byte, and the chip stopped at every one, in simulation, and then in one FPGA with the processor and a model of the device **(n)**. In fourteen, the repaired code was in the call stack, and in six of those it had sent the byte itself **(n)**.
 
 ## 6. How it works
 
@@ -63,7 +63,7 @@ Say the last two groups apart, never as one number.
 - Not "the bus runs backwards": the bus stands still, and GDB goes back through the bytes that passed.
 - Not "two Linux machines" over the clip of the page: there the laptop and the server are models. They are Linux in [demos/serial-break](../serial-break/README.md).
 - Not "over Ethernet from its own pins" about the cable: a real Ethernet part makes the signals on it, and the chip drives that part.
-- Not "on a real wire" about the bugs that others made: those eighteen are simulation. The random C programs on Linux are the ones on a real wire.
+- Not "on a real wire" about the bugs that others made: on the board, the chip, the processor and a model of the device were in one FPGA, so that bus was inside it. The random C programs on Linux are the ones on a real wire.
 - Not "Chameleon finds bugs": it goes from a known wrong byte to the code behind it. Say the fourteen and the six together, and the 942 and the thousand together.
 - Not "nothing here is mine": the chip and the wires between the programs are. In section 1 the thermostat's program and its memory chip are mine too.
 - Not "typed by hand" over the monitor: a script gives the commands, because that Linux driver waits one second for a held clock.

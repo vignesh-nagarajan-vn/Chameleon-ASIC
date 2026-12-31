@@ -11,6 +11,7 @@
 <h1>Real Bugs</h1>
 <p>One bug is one example. So I took 20 that others had made and repaired in Zephyr, and 18 sent a wrong byte. <b>The chip stopped at the wrong byte in all 18, and in 14 the repaired code was in the call stack it showed.</b> In 6 of these it was in the function that sent the byte.</p>
 <p>A driver is like a post office: most letters leave through one small function, and the code that wrote the letter is a call or more further up. So the stack is the answer, not only its last line. The first bug below shows it best.</p>
+<p>That was a simulation. The 20 bugs then ran on an FPGA board, and <a href="https://github.com/vignesh-nagarajan-vn/Chameleon-ASIC/blob/main/fpga/debugger/README.md">each one ended the same way</a>. The chip, the processor and a model of each device were in the same FPGA there.</p>
 <p>Then a script wrote random C programs for the same setup. GDB named the right line for <a href="https://github.com/vignesh-nagarajan-vn/Chameleon-ASIC/tree/main/demos/wire-to-code#random-programs">3358 of 3364 bytes</a>. In the other six, the compiler had removed the function from the call stack.</p>
   <noscript><style>#code,#cases{display:none}</style></noscript>
   <div id="cases" class="tabs" role="group" aria-label="Whose bug" data-first="lp5562">

@@ -26,6 +26,16 @@ I am a first-year student without a lab. [fpgas.online](https://fpgas.online/) l
 
 **What I learned:** the program in the chip remembered one register address, but several devices shared the bus. I gave it one for each device, set the rule for a second run first, and wrote new programs with the script. That time it was **all 1,000**. The 942 stays the number to judge by. That program was repaired once more later. On one board it then got 998 of 1,000 bytes of new programs. The two misses came from the compiler, which had joined two equal calls into one. With 200 other programs, compiled so that every call stays, it was all 1,000 ([the last runs](../fpga/acorn/again/RESULTS.md)). I had written this miss down before the first run, and that run showed what it costs ([both runs](../fpga/acorn/README.md#the-second-run)).
 
+### A Processor, and Bugs That Others Made
+
+**What it is:** a small RISC-V processor, [Hazard3](https://github.com/Wren6991/Hazard3), that runs drivers of the operating system Zephyr, with 20 bugs that others had made and fixed.
+
+**What the chip did:** it stopped the I2C bus at the wrong byte and halted the processor through its JTAG port, and GDB showed the call stack. 18 of the bugs send a wrong byte. The chip stopped at all 18, and in 14 the repaired code was on the call stack. In 6 of these it had sent the byte itself, because a driver sends most bytes through one small function. The simulation had given the same for each bug, and I had pushed that as the prediction ([rules and results](../fpga/debugger/README.md)).
+
+**What was not real:** the processor and the devices were in the same FPGA as the chip, and the devices were models. So the bus and the JTAG port were wires inside that FPGA.
+
+**What I learned:** the chip was right, and my test script was not. It judged each run half a second before the recording of the wires was written, and reported failures that were none. [The notes of the run](../fpga/debugger/results/p43-notes/README.md) say what was repeated, and why.
+
 ### `pymodbus` and `ir-ctl`
 
 **What they are:** a Python library that talks to industrial machines, and the tool with which Linux sends the keys of a remote control.
@@ -77,10 +87,10 @@ The chip also learned 859 of 1,000 invented protocols by listening on a real wir
 ## What It Does Not Show
 
 - **No chip has been made.** An FPGA is not the finished chip.
-- **On these boards the chip plays the devices,** and one kind of computer is the other side. No sensor was connected.
+- **On these boards the chip plays the devices,** and one kind of computer is the other side. For the bugs that others made, a model in the same FPGA plays them. No sensor was connected.
 - **It has met two real parts:** the flash memory, which it only read, and the Ethernet part.
 - **The Ethernet part makes the signals on the cable.** So this says nothing about Ethernet from the chip's own pins.
-- **Only two of the six repaired programs have run on a board since,** the I2C breakpoint program and the humidity sensor, on one board ([results](../fpga/acorn/again/RESULTS.md)). The replays of all six are still those of the programs before the repair ([which results that concerns](../fpga/acorn/README.md#programs-that-changed-after-these-runs)).
+- **Only two of the six repaired programs have met Linux since,** the I2C breakpoint program and the humidity sensor, on one board ([results](../fpga/acorn/again/RESULTS.md)). The 13 recordings that use the six were made again and replayed on one board, without a difference ([results](../fpga/debugger/again/README.md)). A replay says that the hardware does what the simulation did, and not that a repair is right. The older results are those of the programs before the repair ([which ones](../fpga/acorn/README.md#programs-that-changed-after-these-runs)).
 - **Not every live run passed.** [The results](../fpga/acorn/README.md#results) list each miss with its cause, where I know it.
 
 ## Do It Yourself
@@ -92,4 +102,4 @@ git clone --depth 1 https://github.com/vignesh-nagarajan-vn/Chameleon-ASIC
 bash Chameleon-ASIC/fpga/acorn/pi/all.sh
 ```
 
-First look whether somebody else uses that board ([how](../fpga/acorn/README.md#run-it-yourself)). The rules and all results stand in [fpga/acorn](../fpga/acorn/README.md) and [fpga/arty](../fpga/arty/README.md).
+First look whether somebody else uses that board ([how](../fpga/acorn/README.md#run-it-yourself)). The rules and all results stand in [fpga/acorn](../fpga/acorn/README.md), [fpga/debugger](../fpga/debugger/README.md) and [fpga/arty](../fpga/arty/README.md).

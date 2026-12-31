@@ -174,7 +174,9 @@ To know the past, the chip does this at each byte written. Reading the stack ove
 
 **Programs nobody chose.** A script wrote 100 random C programs, and a compiler noted the true line of every bus call. GDB named the same line for **3,358 of 3,364 bytes**. In the other six, the optimizer had removed the function from the call stack ([method and every seed](../demos/wire-to-code/README.md#random-programs)).
 
-**Bugs that others made.** A rule that was public before the first run chose the 20 in [Zephyr](https://github.com/zephyrproject-rtos/zephyr), and the fix is the answer key. The kernel is a stand-in of mine. The chip stopped at the wrong byte in all 18 that send one, and in 14 the repaired code was in the call stack it showed. In 6 of these it was in the very function that sent the byte.
+**Bugs that others made.** A rule that was public before the first run chose the 20 in [Zephyr](https://github.com/zephyrproject-rtos/zephyr), and the fix is the answer key. The kernel is a stand-in of mine. The chip stopped at the wrong byte in all 18 that send one, and in 14 the repaired code was in the call stack it showed. In 6 of these it was in the very function that sent the byte. That was a simulation.
+
+**Then all 20 ran on an FPGA board,** one of the five below. The chip, the processor and a model of each device were in the same FPGA, so the bus and the JTAG port were wires inside it, and four wires to a Raspberry Pi only recorded the bus. The prediction was pushed first. The chip stopped at the same 18 bytes, and GDB named the same lines, so it was 14 and 6 again. Two planted faults were noticed ([rules and results](../fpga/debugger/README.md)). It is the same test on real hardware, and not a new set of bugs.
 
 A driver is like a post office: most letters leave through one small function, and the code that wrote the letter is a call or more further up. **So the stack is the answer, not only its last line.** `lp5562` shows it best. A program switches an LED off, and it goes to full brightness. One line of the stack sends that byte. The next one up is the bug: `LED_BRIGHTNESS_MAX`, where a 0 belongs.
 
@@ -192,7 +194,7 @@ It needs a bus and a program that can wait. That rules out CAN, Ethernet, and an
 
 I have no lab and no FPGA board, so I borrowed five over the internet from [fpgas.online](https://fpgas.online/), for free. An FPGA is a chip that takes on the circuit it is given. Each board has one, and a Raspberry Pi at the other end of the wires. The frozen design ran on them at 60 MHz, and the rules were pushed before the first board was loaded. [Real hardware](real-hardware.md) goes through everything that was on the other side of the wire.
 
-**The best part was a fault that every test had missed.** On the first day, Linux read 255 from an I2C program that had passed them all. It let the clock line go 0.13 µs after the data line. My simulated lines rise at once, but this real one needs 0.4 µs. Now the program waits for the line. Then I let every line with a pull-up rise slowly in simulation, and ran the tests again. [Six more programs](slow-wires.md) had a fault of this kind, and all six are repaired. So one real wire made the simulation better at finding faults.
+**The best part was a fault that every test had missed.** On the first day, Linux read 255 from an I2C program that had passed them all. It let the clock line go 0.13 µs after the data line. My simulated lines rise at once, but this real one needs 0.4 µs. Now the program waits for the line. Then I let every line with a pull-up rise slowly in simulation, and ran the tests again. [Six more programs](slow-wires.md) had a fault of this kind, and all six are repaired. The 13 recordings that use them ran on a board again, without a difference ([results](../fpga/debugger/again/README.md)). So one real wire made the simulation better at finding faults.
 
 **A second limit was in the program that watches the bus.** I had written it down as an expected miss before the run, and the board showed what it costs: the 58 bytes that GDB missed in section 5. Both times I changed a program, and never the hardware.
 
@@ -214,7 +216,7 @@ I have no lab and no FPGA board, so I borrowed five over the internet from [fpga
 | Tests with a flash memory, `pymodbus` and `ir-ctl` | 20 |
 | **Together** | **[12,203](../fpga/acorn/README.md#results)** |
 
-The sum says how much was run, and not how well it went. The first two rows, 9,925 runs, are replays inside the FPGA, not over the wires. The other 2,278 are live tests. All but the 32 self-tests run over real wires, though the flash memory sits on the board itself. Of the 458 tests 442 passed. Ten of the 16 misses came from one board in one run, where Linux did not get the pins. Of the 1,000 protocols, 859 were learned.
+The sum says how much was run, and not how well it went. The bugs that others made and the 13 new recordings are not in it. The first two rows, 9,925 runs, are replays inside the FPGA, not over the wires. The other 2,278 are live tests. All but the 32 self-tests run over real wires, though the flash memory sits on the board itself. Of the 458 tests 442 passed. Ten of the 16 misses came from one board in one run, where Linux did not get the pins. Of the 1,000 protocols, 859 were learned.
 
 ## 7. Agents That Check Each Other
 
@@ -286,7 +288,7 @@ I designed Chameleon and directed its construction. AI coding agents, mostly Cla
 
 ## 10. Limits
 
-- **No silicon.** On the FPGA boards ([results](../fpga/acorn/README.md)) my chip plays the devices, and Linux is the other side. It has met only two real parts: the flash memory of those boards, which it only read, and the Ethernet part of a sixth.
+- **No silicon.** On the FPGA boards ([results](../fpga/acorn/README.md)) my chip plays the devices, and Linux is the other side. For the bugs that others made, the processor and a model of each device were in the same FPGA as the chip. It has met only two real parts: the flash memory of those boards, which it only read, and the Ethernet part of a sixth.
 - **Functional, not compliant.** USB and Ethernet have had no electrical or compliance testing. My 10BASE-T receiver is proved to accept edges that move by [8.3 ns](../formal/timing/README.md), and the standard allows 13.5 ns. So a noisy line could still defeat it.
 - **Similar models on both sides.** Agents that are kept apart can still misread a sentence in the same way. So I trust the outside judges most.
 - **More faults are likely.** Almost every new kind of check found some, and I doubt they found all.

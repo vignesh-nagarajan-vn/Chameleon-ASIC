@@ -77,6 +77,11 @@ covers public pages only.
 `i2c_break` 230. They run next to each other on the frozen hardware, which has
 four engines.
 
+**On a board.** The same programs ran once in a real FPGA, with the chip, the processor and
+models of the devices next to each other in it. The result was the one of the simulation, for the
+thermostat and for all 20 bugs. The bus was a wire inside the FPGA, so no real device
+took part ([fpga/debugger](../../fpga/debugger/README.md)).
+
 ## Without the chip
 
 Let a spare microcontroller hold the clock line as soon as it sees the byte, and halt

@@ -185,8 +185,8 @@ an RX word 32 more, about 770 clocks, against 256 clocks of engine time.
 
 ## Limits
 
-- **Simulation only.** This demo was not part of the runs on
-  [FPGA boards](../../fpga/acorn/README.md). The chip is the RTL
+- **Simulation only.** This session has not run on a board. The same processor and the same
+  JTAG program did, in one FPGA with the chip ([fpga/debugger](../../fpga/debugger/README.md)). Here the chip is the RTL
   (`src/chameleon.v`) with a behavioral SRAM, not the gate-level netlist.
 - **Hazard3 shares Chameleon's clock.** Both run on the 60 MHz simulation
   clock. TCK is Chameleon's pin output, so the DTM sees a real, separate TCK.

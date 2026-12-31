@@ -4,7 +4,7 @@ I took 20 bugs that Zephyr had already fixed, from its public history, by a rule
 
 **Why these are two numbers.** A driver is like a post office. Most of its bytes leave through one small function, so the innermost line is often the post office. The code that wrote the letter is one to four calls further up, mostly one. So the stack is the answer, not only its last line. [`lp5562`](#one-of-them-in-full) shows it best: one line of the stack sends the byte, and the next one up is the bug.
 
-Everything here is simulation: the chip, the microcontroller, and the devices on the bus.
+The results on this page are simulation: the chip, the microcontroller, and the devices on the bus. **The 20 bugs then ran on [an FPGA board](../../fpga/debugger/README.md#results),** and each one ended the same way, so it was 14 and 6 again. There, too, the devices were models, and they and the microcontroller were in the same FPGA as the chip.
 
 ```bash
 bash demos/real-bugs/run.sh             # all of them, judged

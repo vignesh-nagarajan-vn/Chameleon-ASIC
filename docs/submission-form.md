@@ -8,7 +8,7 @@ The gray blocks are the answers, as plain text, because the form shows no Markdo
 
 The project is still changing, so the version is left open. `{TAG}` stands for the tag to judge and `{RUN}` for the number of its `gds` run. Both get their values at the very end:
 
-1. **Refresh the numbers and the text.** From [evidence.md](evidence.md): 37 of 37, 927 of 1,000, 875 of 1,000, 17 of 19, 55 of 56, 81.9 million random clocks (half of the 163.8 million compared), 837, 30 and 24 formal, 527 of 527, 207 of 207, 57, 84, 508 of 508. From [fpga/acorn](../fpga/acorn/README.md): 859 of 1,000 learned, 1,505 recordings, nine drivers, and the bytes traced to a line in a Linux process. From [fpga/arty](../fpga/arty/README.md#results): 2,000 of 2,000 pings on one board. From the [real bugs](../demos/real-bugs/README.md#the-result): 6 and 14 of 18. From section 8 of the [full version](writeup-full.md) of the write-up: slack, maximum clock and open warnings. Check that the answers still describe the project.
+1. **Refresh the numbers and the text.** From [evidence.md](evidence.md): 37 of 37, 927 of 1,000, 875 of 1,000, 17 of 19, 55 of 56, 81.9 million random clocks (half of the 163.8 million compared), 837, 30 and 24 formal, 527 of 527, 207 of 207, 57, 84, 508 of 508. From [fpga/acorn](../fpga/acorn/README.md): 859 of 1,000 learned, 1,505 recordings, nine drivers, and the bytes traced to a line in a Linux process. From [fpga/arty](../fpga/arty/README.md#results): 2,000 of 2,000 pings on one board. From the [real bugs](../demos/real-bugs/README.md#the-result): 6 and 14 of 18, and the same on a board in [fpga/debugger](../fpga/debugger/README.md#results). From section 8 of the [full version](writeup-full.md) of the write-up: slack, maximum clock and open warnings. Check that the answers still describe the project.
 2. **Tag the final commit.** The form asks for one commit, and for the GitHub Actions run of that same version. A tag whose name starts with `harden-` starts the `gds` workflow on exactly that commit. Any such name works.
 3. **Wait for the run**, about 4 hours. The jobs `gds`, `precheck` and `gl_test` must be green.
 4. **Make a filled copy** and paste from it. Do not commit it: a new commit would come after the tag.
@@ -113,10 +113,10 @@ The form adds: For each, point us to a test or result at the submitted commit. T
 
 ```text
 1. Sealed list, opened after freeze: 37 of 37 pass: https://github.com/vignesh-nagarajan-vn/Chameleon-ASIC/blob/{TAG}/docs/prereg.md Random protocols: 927 of 1,000 run: https://github.com/vignesh-nagarajan-vn/Chameleon-ASIC/blob/{TAG}/docs/random-protocols/README.md Learned by listening, with host software: 859 of 1,000 on FPGA boards, 875 of others simulated: https://github.com/vignesh-nagarajan-vn/Chameleon-ASIC/blob/{TAG}/docs/learning/README.md
-2. From Byte to Code. Simulated: stopped at all 18 wrong bytes of known Zephyr bugs. Repaired code was in the call stack in 14, and sent the byte in 6: https://github.com/vignesh-nagarajan-vn/Chameleon-ASIC/blob/{TAG}/demos/real-bugs/README.md
-3. On FPGA boards, GDB names the Linux process and line behind 942 of 1,000 bytes, all 1,000 after a firmware change: https://github.com/vignesh-nagarajan-vn/Chameleon-ASIC/blob/{TAG}/fpga/acorn/README.md
+2. From Byte to Code. Simulated, then with processor and device model in one FPGA: stopped at all 18 wrong bytes of known Zephyr bugs. Repaired code: in 14 call stacks, and sending the byte in 6: https://github.com/vignesh-nagarajan-vn/Chameleon-ASIC/blob/{TAG}/demos/real-bugs/README.md
+3. On boards, GDB names the Linux process and line behind 942 of 1,000 bytes, 1,000 after a firmware change: https://github.com/vignesh-nagarajan-vn/Chameleon-ASIC/blob/{TAG}/fpga/acorn/README.md
 
-Rest simulated; devices are models. Untested: silicon.
+Rest simulated. Untested: silicon.
 Gaps: https://github.com/vignesh-nagarajan-vn/Chameleon-ASIC/blob/{TAG}/docs/evidence.md
 ```
 

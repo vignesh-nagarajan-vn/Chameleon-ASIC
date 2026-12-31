@@ -12,7 +12,7 @@ bash demos/wire-to-code/run.sh zephyr   # one: the bug behind Zephyr's I2C drive
 bash demos/wire-to-code/run.sh play     # a GDB prompt of your own
 ```
 
-The same works on a real wire: with the chip on an FPGA board, GDB finds the process of Linux and the line of C behind a byte ([fpga/acorn](../../fpga/acorn/README.md#a-thermostat-on-a-real-wire)). The rest of this page is simulation.
+The same works on a real wire: with the chip on an FPGA board, GDB finds the process of Linux and the line of C behind a byte ([fpga/acorn](../../fpga/acorn/README.md#a-thermostat-on-a-real-wire)). Seven of the nine scenes of this page also ran on a board, with the chip, the microcontroller and models of the devices in one FPGA ([fpga/debugger](../../fpga/debugger/README.md)). What follows is from the simulation.
 
 **Why a protocol emulator can do this.** Only something that speaks the protocol can hold a conversation politely, in the middle of a byte. The chip has no breakpoint hardware. The debugger is a program like any other, nearly all of it written after the hardware was frozen.
 
@@ -208,7 +208,7 @@ On 2026-12-25 all 16 checks of the first four scenes passed. On 2026-12-26 all 3
 ## Limits
 
 - The chip counts addresses up from the register pointer. That a write wraps in its page is a rule of the EEPROM, so the host adds it (tested in `tools/tests/test_page_wrap.py`): `PAGE` in [bench.py](bench.py) says 8 bytes for device 0x50. A read that sends no pointer after such a write gets the wrong address.
-- Simulation of the chip's RTL on ideal wires. There is no chip yet.
+- Simulation of the chip's RTL on ideal wires, and [one run on an FPGA board](../../fpga/debugger/README.md), where the bus was inside the FPGA. There is no chip yet.
 - It works because this program drives the two pins itself and waits for the clock line. A processor with an I2C block, an interrupt or DMA has moved on by the time the byte is on the wire. There the call stack shows what runs meanwhile.
 - The halt is slow. While it lasts, the rest of the program does not run and the bus waits. A program with a deadline would miss it.
 - GDB can watch three bus addresses at a time.
