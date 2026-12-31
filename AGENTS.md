@@ -1,7 +1,7 @@
 # AGENTS.md
 
 Orientation for agents working on Chameleon. Read this before making changes.
-**Last verified: 2026-12-30.**
+**Last verified: 2026-12-31.**
 
 ## STATS: what Chameleon did
 
@@ -34,7 +34,7 @@ Groups that measure different things have separate rows and are never added. Tim
 | **10 Mbit/s** | 10BASE-T Ethernet, sent and received. CAN as a full node at 1 Mbit/s, USB low speed at 1.5 Mbit/s | [rates](docs/rates.md), [protocols](docs/protocols.md) |
 | **508 of 508** | pings from Linux answered over 10BASE-T, up to 1,500-byte packets | [ping](demos/ping/README.md) |
 | **USB keyboard** | Linux binds its own driver to the chip and reads the line that it types | [USB](demos/usb/README.md) |
-| **576,960** | JTAG clocks, all made by one engine, while GDB and OpenOCD debug a RISC-V core through the chip | [JTAG](demos/jtag-gdb/README.md) |
+| **577,088** | JTAG clocks, all made by one engine, while GDB and OpenOCD debug a RISC-V core through the chip | [JTAG](demos/jtag-gdb/README.md) |
 | **2,000 rounds** | of UART, SPI and I2C at the same time: 229,310 bytes and words compared, none wrong, no bus rule broken. About half are the program read back | [testbench](testbench/README.md) |
 | **416 recordings** | of real devices played into the pins. 407 hold a message that sigrok can read, and in 373 of them the chip hears every one | [recordings](docs/recordings.md) |
 
@@ -82,10 +82,10 @@ Groups that measure different things have separate rows and are never added. Tim
 | --- | --- | --- |
 | **2^32** | instruction words, all there are, proved against the instruction set, from every state and for any length of time, with two known exceptions | [engine proof](formal/isa/README.md) |
 | **30** | unbounded proofs, with 24 bounded checks and 15 planted bugs found | [evidence](docs/evidence.md) |
-| **143,360,000** | clocks compared with a model whose author never read the RTL, no mismatch left: 71,680,000 random ones, once without and once with the lanes | [evidence](docs/evidence.md) |
+| **163,840,000** | clocks compared with a model whose author never read the RTL, no mismatch left: 81,920,000 random ones, once without and once with the lanes | [evidence](docs/evidence.md) |
 | **57** | written entries for open questions between the two agents | [AI log](docs/ai-log.md) |
-| **832 of 832** | chip tests pass, two of them by showing a known limit. They reach 100% of the 7,390 lines | [evidence](docs/evidence.md) |
-| **280** | of these tests let sigrok read the pins. Seven of its decoders turned out to have faults themselves | [evidence](docs/evidence.md), [decoder faults](docs/decoder-faults.md) |
+| **837 of 837** | chip tests pass, two of them by showing a known limit. They reach 100% of the 7,390 lines | [evidence](docs/evidence.md) |
+| **280** | of the chip tests let sigrok read the pins, counted on 2026-12-27. Seven of its decoders turned out to have faults themselves | [evidence](docs/evidence.md), [decoder faults](docs/decoder-faults.md) |
 | **527 of 527** | planted faults in the host port, register map and crossbar rejected by a proof | [mutation](docs/mutation-chip.md) |
 | **155 of 160** | random planted faults in the engines, without the lanes, rejected by a proof. The other 5 change nothing that a program can see | [faults](formal/isa/faults.md) |
 | **927 of 927** | random protocols that run agree with circuits built from their data sheets alone, by a session that had not seen the compiler | [second judge](judge/README.md) |

@@ -2,7 +2,7 @@
 
 **What it shows.** The engine on the chip does what `docs/isa.md` says. For
 every one of the 2^32 instruction words, from every state the four engines can
-be in, and for all time. Tests compare the two too, on 71.7
+be in, and for all time. Tests compare the two too, on 81.9
 million random clocks. A proof leaves out no case.
 
 **Where it fits.** The project makes a strong promise: a breakpoint on an I2C
@@ -12,7 +12,7 @@ bus harms no legal bus. That promise is a chain, and a chain needs every link:
 |---|---|---|
 | The words of `i2c_break` harm no legal bus | Proved over all states, on a C++ copy of the model (`formal/breakpoints/engine.hpp`) | The same |
 | That C++ copy = the instruction set | Random runs only | Proved: a run of the real engine is always among the runs that the copy tries (`formal/isa/cpp`) |
-| Golden model = RTL engine | Lockstep, 71.7 million random clocks | The engine is proved against the instruction set directly (`formal/isa`). The model is no longer a link in this chain |
+| Golden model = RTL engine | Lockstep, 81.9 million random clocks | The engine is proved against the instruction set directly (`formal/isa`). The model is no longer a link in this chain |
 | Everything outside the engine core = its spec | Proved without a bound (`formal/shell`), except exact MISO bits past 450 clocks and changes of the input filters while running | The same |
 | Routed netlist = RTL | Proved (Yosys EQY) | The same |
 
