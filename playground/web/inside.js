@@ -110,6 +110,7 @@ function stop() { playing = false; $('run').textContent = 'Run'; }
 function tick(t) {
   frame = 0;
   if (!playing || !scene || document.hidden) return;
+  if (stage.view.busy()) { frame = requestAnimationFrame(tick); return; }
   const ms = Math.min(50, t - last || 16);
   last = t;
   let go_ = speed * ms / 1000 + (stage.rest ?? 0);

@@ -213,7 +213,7 @@ export class DieView {
     gl.viewport(0, 0, to?.w ?? this.canvas.width, to?.h ?? this.canvas.height); set(program.at);
   }
   routes(program, to, still, width, more) {
-    const {gl} = this, least = still ? .35 : .5, shortest = least / (this.perUm * this.ratio);
+    const {gl} = this, least = still ? .35 : .5, shortest = least * (this.coarse ?? 1) / (this.perUm * this.ratio);
     let count = this.runs.length;
     if (this.perUm * this.ratio < 6) { let a = 0, b = count; while (a < b) { const m = a + b >> 1; if (this.runs[m] > shortest) a = m + 1; else b = m; } count = a; }
     this.pass(program, to, at => {
@@ -224,6 +224,21 @@ export class DieView {
     });
     gl.enable(gl.BLEND); gl.blendEquation(gl.FUNC_ADD); gl.blendFunc(gl.ONE, gl.ONE_MINUS_SRC_ALPHA);
     gl.bindVertexArray(this.vertices); gl.drawArraysInstanced(gl.TRIANGLE_STRIP, 0, 4, count); gl.bindVertexArray(this.empty); gl.disable(gl.BLEND);
+  }
+  // Is the last picture still being drawn? Without a graphics card one takes a good part of a second. A page that sends
+  // the next one too early fills a queue, and the whole browser waits behind it. So a loop asks here first, a slow machine
+  // gets one pixel for each point and leaves out the shortest wires, and it rests between two pictures for as long as one took.
+  busy() {
+    const {gl} = this, now = performance.now();
+    if (this.fence) {
+      if (gl.clientWaitSync(this.fence, 0, 0) === gl.TIMEOUT_EXPIRED) return true;
+      gl.deleteSync(this.fence); this.fence = null;
+      const took = now - this.sent;
+      this.late = took > 60 ? (this.late ?? 0) + 1 : 0;
+      this.rest = took > 60 ? now + Math.min(took, 1000) : 0;
+      if (this.late > 1) { this.late = 0; if (this.ratio > 1) this.look.ratio = 1; else this.coarse = Math.min(16, (this.coarse ?? 1) * 2); }
+    }
+    return now < (this.rest ?? 0);
   }
   draw() {
     const {gl, look, light, level, way} = this;
@@ -258,5 +273,7 @@ export class DieView {
       gl.uniform3f(at.ground, ...hex(look.ground)); gl.uniform4f(at.gains, ...look.glow, 1);
     });
     quad();
+    if (this.fence) gl.deleteSync(this.fence);
+    this.fence = gl.fenceSync(gl.SYNC_GPU_COMMANDS_COMPLETE, 0); this.sent = performance.now(); gl.flush();
   }
 }

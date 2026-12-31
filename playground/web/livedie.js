@@ -13,7 +13,7 @@ const SHOW = [
 const FIRST = 3;                                         // the page opens with the stopped wire, as its headline does
 const LEAN = 1.18;                                        // how far the die leans back at most, in radians
 const calm = matchMedia('(prefers-reduced-motion: reduce)');
-let stage, now = 0, scene, part, waited, playing = !calm.matches, seen = false, last = 0, frame = 0, slow = 0;
+let stage, now = 0, scene, part, waited, playing = !calm.matches, seen = false, last = 0, frame = 0;
 
 function button() { $('pause').textContent = playing ? 'Pause' : 'Play'; }
 const parts = () => { let c = 0; return SHOW[now].parts.map(([to, ms]) => [to === 'cut' ? scene.cuts[c++][0] : scene.clocks, ms]); };
@@ -73,13 +73,11 @@ function advance(ms) {
 function tick(t) {
   frame = 0;
   if (!seen || !playing || !scene) return;
+  if (stage.view.busy()) { frame = requestAnimationFrame(tick); return; }
   const ms = Math.min(250, t - last || 16), end = advance(ms);
   last = t;
   if (end) { waited = -5000; choose((now + 1) % SHOW.length).catch(() => {}); }           // no network: the scene rests, then tries again
-  const begin = performance.now();
   stage.draw();
-  slow = slow * .95 + (performance.now() - begin) * .05;
-  if (slow > 20 && stage.view.look.ratio !== 1) stage.view.look.ratio = 1;      // a slow machine gets fewer pixels
   frame = requestAnimationFrame(tick);
 }
 const go = () => { if (!frame && playing && seen && scene) { last = 0; frame = requestAnimationFrame(tick); } };

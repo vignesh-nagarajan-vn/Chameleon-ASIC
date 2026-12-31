@@ -331,6 +331,33 @@ async function contents(browser) {
 }
 
 // A page loads the scripts that it needs, and shows its first screen fast.
+// Without a graphics card a picture of the layout takes long. The page must not send the next one before it is done,
+// or the whole browser waits behind the queue (4 seconds for a click, on 2026-12-31).
+async function queue(browser) {
+  for (const where of ['', 'inside.html']) {
+    const p = await open(browser, DESK);
+    await p.addInitScript(() => {
+      const gl = WebGL2RenderingContext.prototype, wait = gl.clientWaitSync, send = gl.fenceSync;
+      window.sent = 0; window.stuck = false;
+      gl.fenceSync = function (...a) { window.sent++; return send.apply(this, a); };
+      gl.clientWaitSync = function (...a) { return window.stuck ? this.TIMEOUT_EXPIRED : wait.apply(this, a); };
+    });
+    await p.goto(URL + where);
+    const more = n => p.waitForFunction(n => window.sent > n, n, {timeout: 60_000});
+    await more(2);
+    await p.evaluate(() => { window.stuck = true; });
+    await p.waitForTimeout(300);
+    const before = await p.evaluate(() => window.sent);
+    await p.waitForTimeout(1500);
+    const sent = await p.evaluate(() => window.sent) - before;
+    assert.equal(sent, 0, `${where || 'the Overview'} sends ${sent} pictures while one is still being drawn`);
+    await p.evaluate(() => { window.stuck = false; });
+    await more(before);
+    await p.close2();
+  }
+  pass('the layout waits for a slow machine, and goes on when it is ready');
+}
+
 async function light(browser) {
   const FRAME = ['frame.js'], THEIRS = {
     '': ['livedie.js', 'die.mjs', 'die_decode.mjs', 'dieview.js', 'stage.js'], 'getting-started.html': [], 'writeup.html': [], 'on-a-real-wire.html': [], 'real-hardware.html': [], 'how-it-works.html': [],
@@ -353,7 +380,7 @@ async function light(browser) {
 
 (async () => {
   const browser = await engine.launch(kind === 'chromium' ? {args: ['--use-gl=angle', '--use-angle=swiftshader', '--enable-unsafe-swiftshader', '--ignore-gpu-blocklist']} : kind === 'firefox' ? {firefoxUserPrefs: {'webgl.force-enabled': true, 'webgl.disabled': false}} : {}), only = process.argv[3];
-  const all = {old, sizes, contrast, themes, drawer, search, contents, light};
+  const all = {old, sizes, contrast, themes, drawer, search, contents, light, queue};
   for (const [name, test] of Object.entries(all)) if (!only || only === name) await test(browser);
   await browser.close();
 })().catch(e => { console.error('FAIL', e); process.exit(1); });
