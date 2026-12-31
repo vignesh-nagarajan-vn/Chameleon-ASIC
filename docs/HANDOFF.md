@@ -1,6 +1,6 @@
 # Handoff
 
-For an agent session that starts with no memory of this project. Written 2026-12-22 by the coordinator session, updated 2026-12-29. Read this page, then `CLAUDE.md`, then [PLAN.md](PLAN.md) sections 14 and 16. If this page and PLAN disagree, PLAN is right.
+For an agent session that starts with no memory of this project. Written 2026-12-22 by the coordinator session, updated 2026-12-31. Read this page, then `CLAUDE.md`, then [PLAN.md](PLAN.md) sections 14 and 16. If this page and PLAN disagree, PLAN is right.
 
 ## Where It Stands
 
@@ -12,7 +12,7 @@ For an agent session that starts with no memory of this project. Written 2026-12
 
 - **Real FPGA boards since 2026-12-28** (D-77, [fpga/acorn](../fpga/acorn/README.md)). `fpga/acorn/results.py` writes the tables from what the boards said. Never call the devices there real: the chip plays them. The one exception is the flash memory of the cards, which `pi/flash.sh` reads with a second build. The learning exam also ran there, over real wires (D-78, `pi/learn.py`): 859 of 1,000, once. The host command `q` reads fast and gives a wrong word about once in a million on some boards, so read twice where one wrong word matters. Never write to it. No work on boards after 2027-01-08. The boards were given back on 2026-12-29. Check that a board is free before every run.
 - **A real Ethernet part since 2026-12-30** (D-82, [fpga/arty](../fpga/arty/README.md)). Linux pings the chip over a real cable, 2,000 of 2,000, on one board. The PHY makes the signals on the cable, so never call it 10BASE-T from the chip's own pins, and never add its runs to the 11,759. `scripts/release.sh TAG VERSION` makes the files for Zenodo.
-- **Six programs changed on 2026-12-30** (D-84, [slow-wires.md](slow-wires.md)). Section 16 of [PLAN.md](PLAN.md) lists what has to run again because of it.
+- **Six programs changed on 2026-12-30** (D-84, [slow-wires.md](slow-wires.md)). Their scores, attacks and proofs ran again after it. The results of the FPGA boards did not, and [fpga/acorn](../fpga/acorn/README.md#programs-that-changed-after-these-runs) lists which of them used a changed program.
 - **Hardware: finished and frozen.** Tag `rtl-freeze-2` on `4f2eff7`. `git diff rtl-freeze-2 -- hw src` must stay empty. Layout, timing, precheck, gate level, equivalence and IR drop are done ([evidence.md](evidence.md)).
 - **Firmware, model, proofs, demos, write-up, README, playground: done**, apart from what is listed below.
 - **Deadline.** Submission-ready by Dec 31. The form is posted, and its answers are in [submission-form.md](submission-form.md). Submit by 2027-01-16. The hard deadline is 2027-01-18 AoE.
@@ -31,7 +31,7 @@ For an agent session that starts with no memory of this project. Written 2026-12
 
 ### 1. After a change to a sealed-list program: score it again
 
-Nothing is open here: all 37 pass with every fix in (up to FV-83 in [firmware-verification.md](firmware-verification.md)). If [prereg.md](prereg.md) section 6 shows a protocol as unfinished, these are the steps.
+Nothing is open here: all 37 pass with every fix in (up to FV-90 in [firmware-verification.md](firmware-verification.md)). If [prereg.md](prereg.md) section 6 shows a protocol as unfinished, these are the steps.
 
 **A change to a program folder or to its test voids that protocol's pass**, a README change included. So collect the fixes in one push, then run both levels again and score:
 

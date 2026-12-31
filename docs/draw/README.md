@@ -174,7 +174,7 @@ The workflow `draw attack` runs each protocol again with seeds 2 to 4, then seed
 
 The first scored runs were all green, and the attack still broke eight of the first 46 protocols. A green run with one seed says less than it seems to.
 
-In the newest attack run of each protocol, 71 of 74 are green for all five seeds, and so are the seven back-to-back tests. The other three are `mcs48`, `lfast` and `pwm`, see below. 74 are the 75 of the pool without `lpc`. `ir_irmp` ran on 2026-12-30. A run of 24 protocols, [52417162624](https://github.com/vignesh-nagarajan-vn/Chameleon-ASIC/actions/runs/52417162624), was cancelled after three minutes and is left out. 16 protocols had results by then: only `mcs48` failed, with the seed that is known.
+In the newest attack run of each protocol, 71 of 74 are green for all five seeds, and so are the seven back-to-back tests. The other three are `mcs48`, `lfast` and `pwm`, see below. 74 are the 75 of the pool without `lpc`. `ir_irmp` ran on 2026-12-30. So did 21 protocols whose program had changed since their last attack ([52861311083](https://github.com/vignesh-nagarajan-vn/Chameleon-ASIC/actions/runs/52861311083)): 20 are green, and `lfast` fails with the same seed as before. A run of 24 protocols, [52417162624](https://github.com/vignesh-nagarajan-vn/Chameleon-ASIC/actions/runs/52417162624), was cancelled after three minutes and is left out. 16 protocols had results by then: only `mcs48` failed, with the seed that is known.
 
 After the fixes, 19 protocols ran once more with seeds 7, 8 and 9 on the author's machine: most of group (a), and `spiflash`, `sbus_futaba`, `ook_oregon` and `onewire_network`. All 57 runs passed. These runs have no CI record.
 
