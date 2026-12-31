@@ -1,0 +1,564 @@
+; USB full-speed HID keyboard, for the experiment in this folder. The descriptors and the decoder of requests are those of
+; the low-speed keyboard (demos/usb/firmware/usb_dev.cham). Three engines at DIV 1, OUT_RIGHT 1, IN_RIGHT 0.
+; Engine 0 answers the host, engine 1 decodes a SETUP while engine 0 goes on, engine 2 watches for a bus reset.
+; Lane 0 receives (LDIV 4FF hex: the sample is in the middle of a bit), lane 1 sends (LDIV 5.0).
+; A bit is 5 clocks. A device has to answer 2 to 6.5 bits after the end of a packet.
+; - The CRC of a data packet starts before the packet, from a value that becomes FFFF after the PID that is due:
+;   preset A for DATA0 (SETUP), preset B for DATA1 (OUT; this device takes no DATA0 there).
+; - A token for this device is 16 known bits, its CRC5 included. They are compared at once with [300].
+; - The SYNC of an answer is sent before it is clear what the answer is.
+; - `mov pc, lane` jumps to the status byte of the lane: see usb_fs_rx.cham.
+; Flags: F0 EP0 ready, F1 key ready, F2 configured, F3 EP0 stall, F4 pending address, F5 SETUP for engine 1,
+; F6 EP1 halted, F7 sent EP1.
+; Shared SRAM (hex): 300 token of this address, 301 the next one, 302 EP1 PID, 303 EP0 SYNC and PID, 304 EP0 pointer,
+;   305 remaining bytes, 306 EP1 halted, 307 configuration, 308-309 report from SPI, 30a idle, 30b protocol,
+;   310-31b incoming payload and CRC, one byte per word, and two to spare
+.program usb_fs_dev
+.at 0x23
+    mov pc, lane
+.at 0x2B
+    mov pc, lane
+.at 0x2F                       ; a byte, no good CRC
+    jmp store
+.at 0x33
+    mov pc, lane
+.at 0x3B
+    mov pc, lane
+.at 0x3F
+store:
+    in lane, 8
+    st isr, [y++]
+    cmp y, 0x31C               ; after a packet with a wrong CRC the idle line gives one byte more
+    jmp c, ignore              ; more than this device takes
+    mov pc, lane
+.at 0x6B                       ; a stuffing error: also seven bits after a packet with a wrong CRC
+    jmp arm
+.at 0x6F
+    jmp arm
+.at 0x7B
+    jmp arm
+.at 0x7F
+    jmp arm
+.at 0xAB
+    mov pc, lane
+.at 0xAF                       ; a byte and a good CRC: is it the end?
+    jmp end
+.at 0xBB
+    mov pc, lane
+.at 0xBF
+end:                           ; see usb_fs_rx.cham: SE0 now and 2 clocks ago, three looks
+    wait 1 pattern timeout
+    jmp !t, last
+    in lane, 8                 ; no time to look at Y: the next byte does it
+    st isr, [y++]
+    mov pc, lane
+last:                          ; ACK. OSR has SYNC, ACK and the kind
+    lane sel 1 [1]
+    out lane, 8                ; SYNC
+    jmp flag 3, stall          ; a SETUP has cleared F3
+    out lane, 8
+    out x, 8
+    call eop
+    jmp !x, sent               ; OUT: the data is not used
+    evt clr 0x19
+    set x, 0x4B80              ; first IN always DATA1
+    st x, [0x303]
+    evt sig 0x20
+sent:
+    wait 1 lane 0
+    lane sel 0
+    jmp arm
+.at 0xEB
+    jmp arm
+.at 0xEF
+    jmp arm
+.at 0xFB
+    jmp arm
+.at 0xFF
+    jmp arm
+
+start:
+    lane sel 1
+    lane mode 0xB5             ; tx_en, crc_tx, stuff, NRZI, diff
+    lane sel 0
+    lane mode 0x1BA            ; rx_en, crc_rx, stuff, NRZI, diff, sync
+    set x, 2
+    mov tmo, x
+arm:
+    lane rx arm
+idle:
+    mov isr, null
+    in lane, 8
+kind:
+    mov x, isr
+    mov isr, null
+    cmp x, 0x69
+    jmp z, in_token
+    cmp x, 0x2D
+    jmp z, setup_token
+    cmp x, 0xE1
+    jmp z, out_token
+ignore:
+    set x, 0x0F00
+    wait 1 pattern             ; the end of this packet
+    jmp arm
+
+setup_token:
+    ld osr, [setup_ack]
+    ld y, [0x300]
+    in lane, 16
+    lane rx arm
+    lane crc reset rx          ; preset A, DATA0
+    mov x, isr
+    jmp x!=y, idle
+    evt clr 8
+    mov isr, null
+    in lane, 8
+    mov x, isr
+    cmp x, 0xC3
+    jmp z, payload
+    jmp kind
+out_token:
+    ld osr, [out_ack]
+    ld y, [0x300]
+    in lane, 16
+    lane rx arm
+    lane crc reset rx preset b ; DATA1
+    mov x, isr
+    jmp x!=y, idle
+    mov isr, null
+    in lane, 8
+    mov x, isr
+    cmp x, 0x4B
+    jmp !z, kind
+payload:
+    set y, 0x310
+    set x, 0x0F00              ; the pattern: engine inputs 0 to 3 are 0
+    mov pc, lane
+
+in_token:
+    ld osr, [0x303]
+    ld y, [0x300]
+    in lane, 16
+    mov x, isr
+    xor x, y
+    lane sel 1
+    jmp !x, ep0
+    cmp x, 0xb080               ; the same address, endpoint 1
+    jmp !z, other
+    out lane, 8                ; SYNC
+    jmp !flag 2, stall         ; no such endpoint before configuration
+    jmp flag 6, stall
+    jmp !flag 1, nak
+    ld osr, [0x302]
+    out lane, 8
+    evt sig 0x80
+    set x, 8
+    set y, 0x308
+    jmp send
+other:
+    lane sel 0
+    jmp arm
+ep0:
+    out lane, 8                ; SYNC
+    jmp flag 3, stall
+    jmp !flag 0, nak
+    out lane, 8                ; PID
+    evt clr 0x80
+    ld y, [0x304]
+    ld x, [0x305]
+    cmp x, 8
+    jmp !c, send
+    set x, 8
+send:
+    lane crc reset tx
+    jmp !x, empty
+    sub x, 1
+word:
+    ld osr, [y++]
+byte:
+    out lane, 8
+    jmp x--, more
+    lane crc emit
+    jmp answered
+more:
+    jmp osre, word
+    jmp byte
+empty:
+    mov osr, null
+    out lane, 16               ; CRC16 of zero bytes
+answered:
+    call eop
+    wait 1 lane 0
+    lane sel 0
+    lane rx arm
+    mov isr, null
+    in lane, 8                 ; the packet that comes next, whenever
+    mov x, isr
+    cmp x, 0xD2
+    jmp !z, kind               ; no ACK, next token may already be here
+    lane rx arm
+    jmp flag 7, key_ack
+    jmp flag 4, address_ack
+    ld x, [0x305]
+    sub x, 8
+    jmp !c, complete
+    st x, [0x305]
+    st y, [0x304]              ; pointer past both transmitted words
+    ld x, [0x303]
+    xor x, 0x8800              ; DATA0 <-> DATA1
+    st x, [0x303]
+    jmp idle
+address_ack:
+    ld x, [0x301]
+    st x, [0x300]
+complete:
+    evt clr 0x11
+    jmp idle
+key_ack:
+    ld x, [0x302]
+    xor x, 0x88
+    st x, [0x302]
+    evt clr 2
+    jmp idle
+
+nak:
+    set x, 0x5A
+    jmp shake
+stall:
+    set x, 0x1E
+shake:
+    mov osr, x
+    out lane, 8
+    call eop
+    jmp sent
+eop:
+    mov osr, null
+    lane line se0
+    out lane, 2
+    lane line idle
+    out lane, 1
+    lane line normal
+    ret
+setup_ack:
+    .word 0x1D280
+out_ack:
+    .word 0x0D280
+
+; X = bmRequestType:bRequest
+.program usb_fs_requests
+setup:
+    wait 1 flag 5 consume
+    set y, 0x310                   ; engine 0 stores each byte with those before it
+only:
+    ld x, [y]
+    and x, 255
+    st x, [y++]
+    cmp y, 0x318
+    jmp !c, only
+    ld x, [0x310]
+    shl x, 8
+    ld y, [0x311]
+    or x, y
+    ld y, [0x312]                  ; low byte of wValue
+    cmp x, 0x8006
+    jmp z, descriptor
+    cmp x, 0x8106
+    jmp z, hid
+    cmp x, 5
+    jmp z, address
+    cmp x, 9
+    jmp z, configure
+    cmp x, 0x210A
+    jmp z, idle
+    cmp x, 0x210B
+    jmp z, protocol
+    cmp x, 0x2109                  ; accept LED report, discard payload
+    jmp z, status
+    cmp x, 0xA101
+    jmp z, report
+    cmp x, 0xA102
+    jmp z, get_idle
+    cmp x, 0xA103
+    jmp z, get_protocol
+    cmp x, 0x8008
+    jmp z, get_config
+    cmp x, 0x8000
+    jmp z, get_status
+    cmp x, 0x8100
+    jmp z, get_status
+    cmp x, 0x8200
+    jmp z, endpoint_status
+    cmp x, 0x0201
+    jmp z, feature
+    cmp x, 0x0203
+    jmp z, feature
+    cmp x, 0x810A
+    jmp z, get_interface
+unsupported:
+    evt sig 8
+    jmp setup
+address:
+    set x, 0x1000              ; the 16 bits of a token for this address and endpoint 0, with its CRC5
+    shr y, 1
+    jmp !c, bit1
+    xor x, 0xf801
+bit1:
+    shr y, 1
+    jmp !c, bit2
+    xor x, 0xb802
+bit2:
+    shr y, 1
+    jmp !c, bit3
+    xor x, 0x3804
+bit3:
+    shr y, 1
+    jmp !c, bit4
+    xor x, 0x7008
+bit4:
+    shr y, 1
+    jmp !c, bit5
+    xor x, 0xe010
+bit5:
+    shr y, 1
+    jmp !c, bit6
+    xor x, 0x8820
+bit6:
+    shr y, 1
+    jmp !c, bit7
+    xor x, 0x5840
+bit7:
+    st x, [0x301]
+    evt sig 0x10
+    jmp status
+configure:
+    cmp y, 2
+    jmp c, unsupported
+    st y, [0x307]
+    set x, 0xC3
+    st x, [0x302]
+    set x, 0
+    st x, [0x306]
+    evt clr 0x44
+    jmp !y, status
+    evt sig 4
+    jmp status
+feature:                          ; ENDPOINT_HALT of EP1: X = 201 clear, 203 set
+    jmp !y, halt
+    jmp unsupported
+halt:
+    ld y, [0x314]
+    cmp y, 0x81
+    jmp !z, unsupported
+    shr x, 1
+    and x, 1
+    st x, [0x306]
+    evt clr 0x40
+    jmp !x, first
+    evt sig 0x40
+first:
+    set x, 0xC3                    ; DATA0 comes first after a halt
+    st x, [0x302]
+    jmp status
+idle:
+    ld y, [0x313]
+    st y, [0x30A]
+    jmp status
+protocol:
+    and y, 1
+    st y, [0x30B]
+status:
+    set x, 0
+    jmp ready
+get_idle:
+    set y, 0x30A
+    jmp single
+get_protocol:
+    set y, 0x30B
+    jmp single
+get_config:
+    set y, 0x307
+single:
+    set x, 1
+    jmp response
+get_interface:                    ; one interface with one setting
+    jmp !flag 2, unsupported
+    ld y, [0x314]
+    jmp !y, setting
+    jmp unsupported
+setting:
+    ld y, [zero_ptr]
+    jmp single
+endpoint_status:
+    ld y, [0x314]
+    cmp y, 0x81
+    set y, 0x306
+    set x, 2
+    jmp z, response
+get_status:
+    ld y, [zero_ptr]
+    set x, 2
+    jmp response
+report:
+    ld y, [zero_ptr]
+    set x, 8
+    jmp response
+
+descriptor:
+    ld x, [0x313]
+    cmp x, 1
+    jmp z, device
+    cmp x, 2
+    jmp z, config
+    cmp x, 3
+    jmp !z, unsupported
+    cmp y, 4
+    jmp c, unsupported
+    ld x, [y + string_sizes]
+    ld y, [y + strings]
+    jmp response
+device:
+    ld y, [device_ptr]
+    set x, 18
+    jmp response
+config:
+    jmp !y, whole
+    jmp unsupported                ; there is one configuration
+whole:
+    ld y, [config_ptr]
+    set x, 34
+    jmp response
+hid:
+    ld x, [0x313]
+    cmp x, 0x22
+    jmp z, hid_report
+    cmp x, 0x21
+    jmp !z, unsupported
+    ld y, [hid_ptr]
+    set x, 9
+    jmp response
+hid_report:
+    ld y, [report_ptr]
+    set x, 63
+response:
+    st y, [0x304]
+    ld y, [0x317]
+    jmp !y, short_length
+    jmp ready
+short_length:
+    ld y, [0x316]
+    cmp x, y
+    jmp !c, ready
+    mov x, y
+ready:
+    st x, [0x305]
+    evt sig 1
+    jmp setup
+
+device_ptr:
+    .word device_desc
+config_ptr:
+    .word config_desc
+hid_ptr:
+    .word hid_desc
+report_ptr:
+    .word report_desc
+zero_ptr:
+    .word zeros
+zeros:
+    .word 0
+    .word 0
+strings:
+    .word str0
+    .word str1
+    .word str2
+    .word str3
+string_sizes:
+    .word 4
+    .word 20
+    .word 46
+    .word 6
+
+; Descriptor bytes are packed in transmission order, low byte first.
+device_desc:
+    .word 0x01100112
+    .word 0x08000000
+    .word 0x00011209
+    .word 0x02010100
+    .word 0x00000103
+config_desc:
+    .word 0x00220209
+    .word 0xa0000101
+    .word 0x00040932
+    .word 0x01030100
+    .word 0x21090001
+    .word 0x01000111
+    .word 0x07003f22
+    .word 0x08038105
+    .word 0x00000a00
+hid_desc:
+    .word 0x01112109
+    .word 0x3f220100
+    .word 0x00000000
+report_desc:
+    .word 0x06090105
+    .word 0x070501a1
+    .word 0xe729e019
+    .word 0x01250015
+    .word 0x08950175
+    .word 0x01950281
+    .word 0x01810875
+    .word 0x01750595
+    .word 0x01190805
+    .word 0x02910529
+    .word 0x03750195
+    .word 0x06950191
+    .word 0x00150875
+    .word 0x07056525
+    .word 0x65290019
+    .word 0x00c00081
+str0:
+    .word 0x04090304
+str1:
+    .word 0x00430314
+    .word 0x00610068
+    .word 0x0065006d
+    .word 0x0065006c
+    .word 0x006e006f
+str2:
+    .word 0x0043032e
+    .word 0x00610068
+    .word 0x0065006d
+    .word 0x0065006c
+    .word 0x006e006f
+    .word 0x00480020
+    .word 0x00440049
+    .word 0x006b0020
+    .word 0x00790065
+    .word 0x006f0062
+    .word 0x00720061
+    .word 0x00000064
+str3:
+    .word 0x00480306
+    .word 0x00000031
+
+.program usb_fs_reset
+    lane sel 0
+    set x, 40                      ; 2.7 us of SE0. The end of a packet lasts 0.17 us
+    mov tmo, x
+reset:
+    evt clr 0xFF
+    set x, 0
+    st x, [0x306]
+    st x, [0x307]
+    st x, [0x30A]
+    set x, 1
+    st x, [0x30B]
+    set x, 0x1000                   ; a token for address 0
+    st x, [0x300]
+    wait 0 lane 4
+watch:
+    wait 1 lane 4
+    wait 0 lane 4 timeout
+    jmp t, reset
+    jmp watch

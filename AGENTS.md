@@ -156,6 +156,7 @@ testbench/     SystemVerilog testbench: UART, SPI and I2C at once, bus rules as 
 judge/         The second judge: Hardcaml circuits generated from the data sheets of the random protocols
 board/         A virtual demo board: real MicroPython on an emulated RP2040, wired to the simulated chip
 fpga/          acorn/: the build that ran on real Artix-7 boards, its rules and results. arty/: the chip and a real Ethernet PHY. The rest: a build for a ULX3S board (ECP5), never run on one
+experiments/   usb_full_speed/: USB at 12 Mbit/s with programs only, in simulation. Not in the program library and in no count
 formal/        SymbiYosys .sby files, one folder per proof; timing/ proves a receiver's timing in Python
 scripts/       setup, generation, checks, harden, area, lockstep, formal (table below)
 docs/          PLAN.md, isa.md, architecture.md, host-interface.md, writeup.md (judged) and writeup-full.md, protocols.md, verification.md, limitations.md, evidence.md (generated), ai-log.md, area/, explainers/

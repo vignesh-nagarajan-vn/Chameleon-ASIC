@@ -1,0 +1,61 @@
+{
+ "R1 good packets at the limit, sender -2500 ppm": {
+  "packets": 7000,
+  "failed": 1
+ },
+ "R1 good packets at the limit, sender +0 ppm": {
+  "packets": 7000,
+  "failed": 1
+ },
+ "R1 good packets at the limit, sender +2500 ppm": {
+  "packets": 7000,
+  "failed": 0
+ },
+ "R1 good packets, SE0 of 82 ns": {
+  "packets": 4000,
+  "failed": 1
+ },
+ "R2 packets with one wrong bit": {
+  "packets": 4000,
+  "failed": [
+   0,
+   1
+  ]
+ },
+ "R3 control, LDIV 5.0": {
+  "packets": 2000,
+  "failed": 214
+ },
+ "R4 margin, jitter x1.5": {
+  "packets": 2000,
+  "failed": 0
+ },
+ "R4 margin, jitter x1.75": {
+  "packets": 2000,
+  "failed": 0
+ },
+ "R4 margin, jitter x2": {
+  "packets": 2000,
+  "failed": 477
+ },
+ "R5 pairs 2 bits apart": {
+  "packets": 500,
+  "failed": 476
+ },
+ "R5 pairs 3 bits apart": {
+  "packets": 500,
+  "failed": 392
+ },
+ "R5 pairs 4 bits apart": {
+  "packets": 500,
+  "failed": 146
+ },
+ "R5 pairs 6 bits apart": {
+  "packets": 500,
+  "failed": 159
+ },
+ "R5 pairs 8 bits apart": {
+  "packets": 500,
+  "failed": 177
+ }
+}

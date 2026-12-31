@@ -380,7 +380,7 @@ Pool size v0: 2 of each, so two complex protocols can run at once. Final count a
 | 1-Wire, WS2812, DShot, PS/2, IR NEC, DMX512 | Low rates | 75 or more | Easy |
 | JTAG, SWD | Up to several MHz | 10 or more | Easy; SWD needs turnaround on a bidirectional pin |
 | USB low-speed | 1.5 Mbit/s | 40 | Good; the stated stretch goal |
-| USB full-speed | 12 Mbit/s | 5 | Transmit feasible, receive marginal |
+| USB full-speed | 12 Mbit/s | 5 | Works in simulation only, both ways, with 3 engines and both lanes. No board or real host has tried it ([experiment](../experiments/usb_full_speed/README.md)) |
 | 10BASE-T | 10 Mbit/s | 6 (3 per half-bit) | Transmit, receive and link pulses work in firmware; receive takes 8.3 ns of edge jitter against 13.5 ns in the standard; needs external magnetics and a ±100 ppm oscillator |
 
 ### 5.9 Area budget (engine block measured 2026-12-14)
@@ -984,6 +984,8 @@ What Claude Code cannot do: test real silicon or physical boards, make the judgm
 ## 16. Status
 
 **A documentation site, and a clearer case for the debugger, 2026-12-31 (D-89, D-90).** No change to `hw/` or `src/`, to a program or to a test of the chip, and no new measurement. The [website](https://vigneshnagarajan.me/Chameleon-ASIC/) has 27 pages with a sidebar, search, and light and dark. The debugger is called From Byte to Code everywhere, with one figure of before and after. [Real hardware](real-hardware.md) is a page of its own. Three AI readers and a fact checker read the new words ([first-look.md](first-look.md#an-eleventh-round-from-byte-to-code)). **Open for the owner:** read the new sections 3 and 4 of the [write-up](writeup.md) aloud, and rebuild the blog post from it. `scripts/video/site.cjs` and `playground.cjs` were written for the old single page ([what they need](../playground/README.md#the-recorders-of-the-video)).
+
+**USB full speed in simulation, 2026-12-31.** No change to `hw/` or `src/`. The owner asked for the experiment and to have it on `main`. New programs receive and send at 12 Mbit/s, and make a full-speed keyboard that a simulated host enumerates: 1,600 of 1,600 sessions at or below the jitter limit, by rules that were pushed first. The receiver failed its first three runs and passed the fourth. It is not a protocol of the library and is in no count of [STATS](../CLAUDE.md). No board or real USB host has seen it, and the reply time has 0.3 bits to spare against a limit that was not checked in the specification ([experiment](../experiments/usb_full_speed/README.md)).
 
 **The write-up teaches now, 2026-12-30 (D-87).** No change to `hw/` or `src/`, and no new measurement. The [write-up](writeup.md) has 54 numbers in its text and tables, not 153, and leads with the lanes, the debugger as proof of flexibility, and the owner's four decisions. The fault count was stale there and in the [full version](writeup-full.md): 84 faults, 82 fixed. **Open for the owner:** read it aloud. The blog post was rebuilt from it on the same day. The script and the film of the video have the counts of that day too: 84 faults, 82 fixed, 17 of 19 and 81.9 million clocks.
 
