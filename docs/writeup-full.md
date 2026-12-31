@@ -162,7 +162,7 @@ To know the past, the chip does this at each byte written. Reading the stack ove
 
 **Does it only work because I wrote the program?** So I tried it on programs that nobody chose, and on bugs that others made.
 
-**Linux, on a real wire.** 200 more random programs ran as processes of Linux on a Raspberry Pi, with an [FPGA board](#6-what-real-boards-added) on its bus. Two other processes used the same bus. GDB stopped the bus. No JTAG is needed there: software on the Pi asks Linux which process is waiting, and GDB named the right line for **942 of 1,000 bytes** ([rules and result](../fpga/acorn/README.md)). The misses came from reads that rely on an address sent in an earlier transfer, after another device was used in between. The program in the chip kept only one such address. Now it keeps one for each device, and in a second run, with 200 new programs and a rule pushed first, GDB named the right line for **all 1,000 bytes**. The hardware did not change. A [later repair](../fpga/acorn/README.md#programs-that-changed-after-these-runs) of that program has not run on a board.
+**Linux, on a real wire.** 200 more random programs ran as processes of Linux on a Raspberry Pi, with an [FPGA board](#6-what-real-boards-added) on its bus. Two other processes used the same bus. GDB stopped the bus. No JTAG is needed there: software on the Pi asks Linux which process is waiting, and GDB named the right line for **942 of 1,000 bytes** ([rules and result](../fpga/acorn/README.md)). The misses came from reads that rely on an address sent in an earlier transfer, after another device was used in between. The program in the chip kept only one such address. Now it keeps one for each device, and in a second run, with 200 new programs and a rule pushed first, GDB named the right line for **all 1,000 bytes**. The hardware did not change. That program was repaired once more later. On one board it then got 998 of 1,000 bytes of new programs. The two misses came from the compiler, which had joined two equal calls into one. With 200 other programs, compiled so that every call stays, it was all 1,000 ([the last runs](../fpga/acorn/again/RESULTS.md)).
 
 **Programs nobody chose.** A script wrote 100 random C programs, and a compiler noted the true line of every bus call. GDB named the same line for **3,358 of 3,364 bytes**. In the other six, the optimizer had removed the function from the call stack ([method and every seed](../demos/wire-to-code/README.md#random-programs)).
 
@@ -192,7 +192,7 @@ I have no lab and no FPGA board, so I borrowed five over the internet from [fpga
 
 **It met its first real part.** Each board has a flash memory, made by Spansion, from which its FPGA starts. My chip read it with a program from before the freeze: the maker, the type, and 1,000 of 1,000 random pieces on five boards, compared with what another tool had read. It never writes there. The boards are not mine, so a guard in the FPGA stops every command that is not a read.
 
-**The second real part was for Ethernet.** A sixth borrowed board, of another kind, has a part from TI that turns bits into the signals on a network cable. My chip set it up with a program from the sealed list, and talked to it with two new ones. Then Linux pinged the chip over a real cable, with up to 1,472 bytes, and [2,000 of 2,000](../fpga/arty/README.md#results) pings were answered. The rules were pushed before that run, and it is not among the 11,759. In rehearsals the part sometimes woke up with a wrong address, because my FPGA build had left one of its pins open. I fixed the build, and the chip did not change. The part makes the signals on the cable, so this does not test 10BASE-T from the chip's own pins.
+**The second real part was for Ethernet.** A sixth borrowed board, of another kind, has a part from TI that turns bits into the signals on a network cable. My chip set it up with a program from the sealed list, and talked to it with two new ones. Then Linux pinged the chip over a real cable, with up to 1,472 bytes, and [2,000 of 2,000](../fpga/arty/README.md#results) pings were answered. The rules were pushed before that run, and it is not among the 12,203. In rehearsals the part sometimes woke up with a wrong address, because my FPGA build had left one of its pins open. I fixed the build, and the chip did not change. The part makes the signals on the cable, so this does not test 10BASE-T from the chip's own pins.
 
 **The boards also make the simulation worth more.** They repeated 1,505 recordings of my tests and of devices, among them those of all 37 sealed protocols, of the public draw, and of all 927 random ones that run. No output pin differed from the simulation on any clock, 7.5 billion on each board and 37.4 billion in all. One recording differed at first, because the recorder had written its last line twice. To test the comparison itself, I planted one error in each of 2,400 further replays, and the boards reported every one at the right clock. So the hardware does what the simulation did. A replay cannot show that my models of USB or Ethernet are right, and an FPGA is not the final chip.
 
@@ -201,12 +201,12 @@ I have no lab and no FPGA board, so I borrowed five over the internet from [fpga
 | Recordings of simulated tests and of devices, 1,505 on each board, compared on every clock | 7,525 |
 | Recordings with one planted error, all noticed | 2,400 |
 | Invented protocols to learn from a real wire | 1,000 |
-| Random C programs, traced from the wire to a line | 400 |
-| Tests with Linux, GDB and the self-test | 414 |
+| Random C programs, traced from the wire to a line | 800 |
+| Tests with Linux, GDB and the self-test | 458 |
 | Tests with a flash memory, `pymodbus` and `ir-ctl` | 20 |
-| **Together** | **[11,759](../fpga/acorn/README.md#results)** |
+| **Together** | **[12,203](../fpga/acorn/README.md#results)** |
 
-The sum says how much was run, and not how well it went. The first two rows, 9,925 runs, are replays inside the FPGA, not over the wires. The other 1,834 are live tests. All but the 31 self-tests run over real wires, though the flash memory sits on the board itself. Of the 414 tests 398 passed. Ten of the 16 misses came from one board in one run, where Linux did not get the pins. Of the 1,000 protocols, 859 were learned.
+The sum says how much was run, and not how well it went. The first two rows, 9,925 runs, are replays inside the FPGA, not over the wires. The other 2,278 are live tests. All but the 32 self-tests run over real wires, though the flash memory sits on the board itself. Of the 458 tests 442 passed. Ten of the 16 misses came from one board in one run, where Linux did not get the pins. Of the 1,000 protocols, 859 were learned.
 
 ## 7. Agents That Check Each Other
 

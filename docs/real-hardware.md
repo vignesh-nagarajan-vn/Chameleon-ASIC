@@ -24,7 +24,7 @@ I am a first-year student without a lab. [fpgas.online](https://fpgas.online/) l
 
 **What the chip did:** it held the wire in the middle of a byte. The chip sat in the middle of the bus, and played the devices behind it too. Software on the Pi then asked Linux which process was waiting, and GDB named the line of C. No JTAG is needed there. This is [From Byte to Code](../demos/wire-to-code/README.md), on ordinary Linux processes. In a run with random programs, GDB named the right line for **942 of 1,000** bytes.
 
-**What I learned:** the program in the chip remembered one register address, but several devices shared the bus. I gave it one for each device, set the rule for a second run first, and wrote new programs with the script. That time it was **all 1,000**. That program was repaired once more later, and [has not run on a board since](#what-it-does-not-show). I had written this miss down before the first run, and that run showed what it costs ([both runs](../fpga/acorn/README.md#the-second-run)).
+**What I learned:** the program in the chip remembered one register address, but several devices shared the bus. I gave it one for each device, set the rule for a second run first, and wrote new programs with the script. That time it was **all 1,000**. That program was repaired once more later. On one board it then got 998 of 1,000 bytes of new programs. The two misses came from the compiler, which had joined two equal calls into one. With 200 other programs, compiled so that every call stays, it was all 1,000 ([the last runs](../fpga/acorn/again/RESULTS.md)). I had written this miss down before the first run, and that run showed what it costs ([both runs](../fpga/acorn/README.md#the-second-run)).
 
 ### `pymodbus` and `ir-ctl`
 
@@ -80,7 +80,7 @@ The chip also learned 859 of 1,000 invented protocols by listening on a real wir
 - **On these boards the chip plays the devices,** and one kind of computer is the other side. No sensor was connected.
 - **It has met two real parts:** the flash memory, which it only read, and the Ethernet part.
 - **The Ethernet part makes the signals on the cable.** So this says nothing about Ethernet from the chip's own pins.
-- **The six repaired programs have not run on a board since.** One of them is the I2C breakpoint program behind the runs with GDB ([which results that concerns](../fpga/acorn/README.md#programs-that-changed-after-these-runs)).
+- **Only two of the six repaired programs have run on a board since,** the I2C breakpoint program and the humidity sensor, on one board ([results](../fpga/acorn/again/RESULTS.md)). The replays of all six are still those of the programs before the repair ([which results that concerns](../fpga/acorn/README.md#programs-that-changed-after-these-runs)).
 - **Not every live run passed.** [The results](../fpga/acorn/README.md#results) list each miss with its cause, where I know it.
 
 ## Do It Yourself

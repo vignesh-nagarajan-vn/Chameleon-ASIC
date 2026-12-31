@@ -38,7 +38,7 @@ In this demo, with a bug of my own, a thermostat asks its memory for an alarm li
 
 It belongs in a protocol emulator, because only something that speaks the protocol can hold a conversation politely, in the middle of a byte, with a pause that the protocol allows. And it is a program, nearly all of it written after the freeze. The chip does what must happen in time, and software on the host does what can wait.
 
-It also works outside this demo. On a real wire, software on the Linux computer finds the waiting process, without JTAG, and GDB named the line of C for **942 of 1,000** bytes, and then for **all 1,000**, after I had changed the program in the chip, with new C programs and a rule set before the run ([both runs](fpga/acorn/README.md#the-second-run)). That program was repaired once more since, and has not run on a board again.
+It also works outside this demo. On a real wire, software on the Linux computer finds the waiting process, without JTAG, and GDB named the line of C for **942 of 1,000** bytes, and then for **all 1,000**, after I had changed the program in the chip, with new C programs and a rule set before the run ([both runs](fpga/acorn/README.md#the-second-run)). That program was repaired once more since. On one board it then got 998 of 1,000 with new programs, and all 1,000 with others that were compiled so that every call stays ([the last runs](fpga/acorn/again/RESULTS.md)).
 
 ## Results
 

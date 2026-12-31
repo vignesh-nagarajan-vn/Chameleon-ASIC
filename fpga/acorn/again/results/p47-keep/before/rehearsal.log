@@ -1,0 +1,209 @@
+21:11:13
+
+
+Done
+Shift IR 35
+ir: 1 isc_done 1 isc_ena 0 init 1 done 1
+21:12:45
+9 programs made in 4 s
+chip: 230 words loaded, the chip is between the two buses
+chip: GDB connected
+chip: write 0x50004b: held for 219.3 ms of bus time, passed on as 255
+chip: GDB left
+chip: GDB connected
+chip: write 0x50004d: held for 198.3 ms of bus time, passed on as 64
+chip: GDB left
+chip: GDB connected
+chip: write 0x50004f: held for 210.3 ms of bus time, passed on as 163
+chip: GDB left
+chip: GDB connected
+chip: write 0x50005f: held for 197.1 ms of bus time, passed on as 64
+chip: GDB left
+chip: GDB connected
+chip: write 0x500008: held for 5.6 ms of bus time, passed on as 0
+chip: write 0x500008: held for 199.4 ms of bus time, passed on as 13
+chip: GDB left
+{"seed": 402, "program": "402.5", "level": "-Os", "bytes": 5, "seconds": 4.7, "pid": 5, "line": 5, "stack": 5, "wrong": []}
+chip: GDB connected
+chip: read 0x500084: held for 205.3 ms of bus time, passed on as 255
+chip: GDB left
+chip: GDB connected
+chip: read 0x500009: held for 0.0 ms of bus time, passed on as 255
+chip: read 0x500009: held for 0.0 ms of bus time, passed on as 255
+chip: read 0x500009: held for 0.0 ms of bus time, passed on as 255
+chip: read 0x500009: held for 221.5 ms of bus time, passed on as 255
+chip: GDB left
+chip: GDB connected
+chip: write 0x500000: held for 192.9 ms of bus time, passed on as 20
+chip: GDB left
+chip: GDB connected
+chip: read 0x500006: held for 0.0 ms of bus time, passed on as 255
+chip: read 0x500006: held for 0.0 ms of bus time, passed on as 255
+chip: read 0x500006: held for 6.8 ms of bus time, passed on as 255
+chip: read 0x500006: held for 0.0 ms of bus time, passed on as 255
+chip: read 0x500006: held for 190.0 ms of bus time, passed on as 255
+chip: GDB left
+chip: GDB connected
+chip: write 0x500001: held for 5.7 ms of bus time, passed on as 235
+chip: write 0x500001: held for 193.7 ms of bus time, passed on as 20
+chip: GDB left
+{"seed": 450, "program": "450.0", "level": "-Os", "bytes": 5, "seconds": 5.2, "pid": 5, "line": 5, "stack": 5, "wrong": []}
+chip: GDB connected
+chip: write 0x50003a: held for 197.0 ms of bus time, passed on as 103
+chip: GDB left
+chip: GDB connected
+chip: write 0x500006: held for 197.6 ms of bus time, passed on as 90
+chip: GDB left
+chip: GDB connected
+chip: write 0x500048: held for 193.8 ms of bus time, passed on as 103
+chip: GDB left
+chip: GDB connected
+chip: write 0x5000b7: held for 213.0 ms of bus time, passed on as 103
+chip: GDB left
+chip: GDB connected
+chip: write 0x500059: held for 0.0 ms of bus time, passed on as 210
+chip: write 0x500059: held for 186.6 ms of bus time, passed on as 179
+chip: GDB left
+{"seed": 462, "program": "462.0", "level": "-Os", "bytes": 5, "seconds": 5.8, "pid": 5, "line": 5, "stack": 5, "wrong": []}
+chip: GDB connected
+chip: write 0x500095: held for 212.1 ms of bus time, passed on as 128
+chip: GDB left
+chip: GDB connected
+chip: write 0x500000: held for 4.6 ms of bus time, passed on as 150
+chip: read 0x500000: held for 198.1 ms of bus time, passed on as 150
+chip: GDB left
+chip: GDB connected
+chip: write 0x500012: held for 0.0 ms of bus time, passed on as 115
+chip: write 0x500012: held for 202.9 ms of bus time, passed on as 117
+chip: GDB left
+chip: GDB connected
+chip: write 0x5000a6: held for 197.2 ms of bus time, passed on as 166
+chip: GDB left
+chip: GDB connected
+chip: write 0x500000: held for 6.3 ms of bus time, passed on as 150
+chip: read 0x500000: held for 5.7 ms of bus time, passed on as 150
+chip: write 0x500000: held for 0.0 ms of bus time, passed on as 132
+chip: write 0x500000: held for 0.0 ms of bus time, passed on as 166
+chip: read 0x500000: held for 0.0 ms of bus time, passed on as 166
+chip: write 0x500000: held for 0.0 ms of bus time, passed on as 156
+chip: write 0x500000: held for 0.0 ms of bus time, passed on as 182
+chip: read 0x500000: held for 188.7 ms of bus time, passed on as 182
+chip: GDB left
+{"seed": 490, "program": "490.2", "level": "-Os", "bytes": 5, "seconds": 6.2, "pid": 5, "line": 5, "stack": 5, "wrong": []}
+chip: GDB connected
+chip: write 0x50000c: held for 0.0 ms of bus time, passed on as 78
+chip: write 0x50000c: held for 203.3 ms of bus time, passed on as 206
+chip: GDB left
+chip: GDB connected
+chip: write 0x50000c: held for 9.0 ms of bus time, passed on as 78
+chip: write 0x50000c: held for 0.0 ms of bus time, passed on as 206
+chip: write 0x50000c: held for 193.3 ms of bus time, passed on as 74
+chip: GDB left
+chip: GDB connected
+chip: write 0x50000f: held for 0.0 ms of bus time, passed on as 88
+chip: write 0x50000f: held for 0.0 ms of bus time, passed on as 221
+chip: write 0x50000f: held for 193.3 ms of bus time, passed on as 78
+chip: GDB left
+chip: GDB connected
+chip: write 0x500009: held for 6.4 ms of bus time, passed on as 88
+chip: write 0x500009: held for 212.1 ms of bus time, passed on as 167
+chip: GDB left
+chip: GDB connected
+chip: write 0x50000a: held for 0.0 ms of bus time, passed on as 74
+chip: write 0x50000a: held for 0.0 ms of bus time, passed on as 88
+chip: write 0x50000a: held for 195.0 ms of bus time, passed on as 167
+chip: GDB left
+{"seed": 503, "program": "503.2", "level": "-O2", "bytes": 5, "seconds": 4.7, "pid": 5, "line": 5, "stack": 5, "wrong": []}
+chip: GDB connected
+chip: read 0x500000: held for 208.0 ms of bus time, passed on as 255
+chip: GDB left
+chip: GDB connected
+chip: read 0x500000: held for 5.7 ms of bus time, passed on as 255
+chip: read 0x500000: held for 192.5 ms of bus time, passed on as 255
+chip: GDB left
+chip: GDB connected
+chip: write 0x500005: held for 0.0 ms of bus time, passed on as 0
+chip: write 0x500005: held for 213.8 ms of bus time, passed on as 1
+chip: GDB left
+chip: GDB connected
+chip: write 0x480301: held for 196.0 ms of bus time, passed on as 1
+chip: GDB left
+chip: GDB connected
+chip: read 0x5000ba: held for 7.3 ms of bus time, passed on as 255
+chip: read 0x5000ba: held for 0.0 ms of bus time, passed on as 255
+chip: read 0x5000ba: held for 197.3 ms of bus time, passed on as 255
+chip: GDB left
+{"seed": 538, "program": "538.0", "level": "-Os", "bytes": 5, "seconds": 5.7, "pid": 5, "line": 5, "stack": 5, "wrong": []}
+chip: GDB connected
+chip: write 0x50007f: held for 203.7 ms of bus time, passed on as 144
+chip: GDB left
+chip: GDB connected
+chip: write 0x500078: held for 207.4 ms of bus time, passed on as 144
+chip: GDB left
+chip: GDB connected
+chip: write 0x5000ce: held for 0.0 ms of bus time, passed on as 94
+chip: write 0x5000ce: held for 213.8 ms of bus time, passed on as 95
+chip: GDB left
+chip: GDB connected
+chip: read 0x500060: held for 195.0 ms of bus time, passed on as 255
+chip: GDB left
+chip: GDB connected
+chip: read 0x500062: held for 195.1 ms of bus time, passed on as 255
+chip: GDB left
+{"seed": 566, "program": "566.4", "level": "-Os", "bytes": 5, "seconds": 4.9, "pid": 5, "line": 5, "stack": 5, "wrong": []}
+chip: GDB connected
+chip: write 0x50002a: held for 3.9 ms of bus time, passed on as 165
+chip: write 0x50002a: held for 199.0 ms of bus time, passed on as 165
+chip: GDB left
+chip: GDB connected
+chip: write 0x500006: held for 0.0 ms of bus time, passed on as 82
+chip: write 0x500006: held for 0.0 ms of bus time, passed on as 83
+chip: write 0x500006: held for 217.7 ms of bus time, passed on as 84
+chip: GDB left
+chip: GDB connected
+chip: write 0x500000: held for 0.0 ms of bus time, passed on as 0
+chip: write 0x500000: held for 0.0 ms of bus time, passed on as 175
+chip: write 0x500000: held for 0.0 ms of bus time, passed on as 175
+chip: write 0x500000: held for 194.8 ms of bus time, passed on as 175
+chip: GDB left
+chip: GDB connected
+chip: write 0x500006: held for 6.7 ms of bus time, passed on as 82
+chip: write 0x500006: held for 0.0 ms of bus time, passed on as 83
+chip: write 0x500006: held for 0.0 ms of bus time, passed on as 84
+chip: write 0x500006: held for 213.4 ms of bus time, passed on as 87
+chip: GDB left
+chip: GDB connected
+chip: write 0x500007: held for 0.0 ms of bus time, passed on as 228
+chip: write 0x500007: held for 0.0 ms of bus time, passed on as 228
+chip: write 0x500007: held for 6.4 ms of bus time, passed on as 228
+chip: write 0x500007: held for 0.0 ms of bus time, passed on as 0
+chip: write 0x500007: held for 187.0 ms of bus time, passed on as 228
+chip: GDB left
+{"seed": 579, "program": "579.4", "level": "-O2", "bytes": 5, "seconds": 5.8, "pid": 5, "line": 5, "stack": 5, "wrong": []}
+chip: GDB connected
+chip: write 0x5000ca: held for 4.4 ms of bus time, passed on as 181
+chip: read 0x5000ca: held for 0.0 ms of bus time, passed on as 181
+chip: write 0x5000ca: held for 0.0 ms of bus time, passed on as 0
+chip: write 0x5000ca: held for 194.9 ms of bus time, passed on as 0
+chip: GDB left
+chip: GDB connected
+chip: write 0x5000ca: held for 0.0 ms of bus time, passed on as 181
+chip: read 0x5000ca: held for 0.0 ms of bus time, passed on as 181
+chip: write 0x5000ca: held for 6.1 ms of bus time, passed on as 0
+chip: write 0x5000ca: held for 0.0 ms of bus time, passed on as 0
+chip: read 0x5000ca: held for 171.7 ms of bus time, passed on as 0
+chip: GDB left
+chip: GDB connected
+chip: write 0x500069: held for 187.3 ms of bus time, passed on as 0
+chip: GDB left
+chip: GDB connected
+chip: write 0x5000a6: held for 3.9 ms of bus time, passed on as 0
+chip: write 0x5000a6: held for 210.5 ms of bus time, passed on as 216
+chip: GDB left
+chip: GDB connected
+chip: write 0x5000a0: held for 0.0 ms of bus time, passed on as 255
+chip: write 0x5000a0: held for 206.5 ms of bus time, passed on as 20
+chip: GDB left
+{"seed": 590, "program": "590.0", "level": "-Os", "bytes": 5, "seconds": 6.5, "pid": 5, "line": 5, "stack": 5, "wrong": []}
+45 of 45 bytes traced to the right line, 45 with the whole call stack, 45 to the right process, in 9 programs
+rehearsal done

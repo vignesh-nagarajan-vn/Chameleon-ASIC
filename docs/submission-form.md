@@ -127,7 +127,7 @@ The form adds: Describe any unusual techniques and point us to instructions for 
 ```text
 RTL and an independent Python model agree for 81.9 million random clocks. 837 tests drive the pins. 30 unbounded proofs pass, one over all instruction words. The routed netlist is proved equivalent and passes 207 chip tests.
 
-Five borrowed FPGA boards ran the frozen RTL at 60 MHz, 11,759 runs. Nine Linux drivers use it, and it reads a real flash memory. 1,505 recordings match simulation: https://github.com/vignesh-nagarajan-vn/Chameleon-ASIC/blob/{TAG}/fpga/acorn/README.md
+Five borrowed FPGA boards ran the frozen RTL at 60 MHz, 12,203 runs. Nine Linux drivers use it, and it reads a real flash memory. 1,505 recordings match simulation: https://github.com/vignesh-nagarajan-vn/Chameleon-ASIC/blob/{TAG}/fpga/acorn/README.md
 
 Unusual: a proof catches 527 of 527 faults planted outside the engine core. 416 public recordings of real devices broke six tested programs, now fixed.
 

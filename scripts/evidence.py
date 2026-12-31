@@ -599,7 +599,10 @@ def rows(ci):
             '{line} of {bytes} random bytes of {n} random programs lead to the right line, {stack} with the whole call stack, '
             '{pid} to the right process'.format(n=len(traced), **{k: sum(r[k] for r in traced) for k in ('bytes', 'line', 'stack', 'pid')}) +
             '. After a change to the firmware, a second run with {n} new programs: {line} of {bytes} to the right line, {stack} with the whole call stack'.format(
-                n=len(again), **{k: sum(r[k] for r in again) for k in ('bytes', 'line', 'stack')}),
+                n=len(again), **{k: sum(r[k] for r in again) for k in ('bytes', 'line', 'stack')}) +
+            ''.join('. {title}: {line} of {bytes} to the right line, {stack} with the whole call stack'.format(title=title, **{
+                k: sum(r[k] for by in boards['again'][part].values() for r in by) for k in ('bytes', 'line', 'stack')}) for part, title in (
+                    ('lines', 'After a later repair of that firmware, with new programs on one board'), ('kept', 'The same with other programs, compiled so that every call stays'))),
             '[fpga/acorn/README.md](../fpga/acorn/README.md#what-counts-for-the-lines-of-c-written-before-its-run), with the rule that was pushed first',
             'The programs are made by our generator, and the two other processes on the bus are ours. The bus is the bit-banged one of Linux'))
     judges.append((
