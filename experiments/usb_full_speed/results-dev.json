@@ -1,0 +1,71 @@
+{
+ "clean line": {
+  "sessions": 40,
+  "passed": 40,
+  "host_packets": 13135,
+  "answers": 6574,
+  "silent": 812,
+  "shortest": 2.6,
+  "longest": 6.0,
+  "first_failures": []
+ },
+ "at the limit, host -2500 ppm": {
+  "sessions": 40,
+  "passed": 40,
+  "host_packets": 12664,
+  "answers": 6268,
+  "silent": 860,
+  "shortest": 2.4,
+  "longest": 6.0,
+  "first_failures": []
+ },
+ "at the limit, host +0 ppm": {
+  "sessions": 40,
+  "passed": 40,
+  "host_packets": 12524,
+  "answers": 6166,
+  "silent": 854,
+  "shortest": 2.4,
+  "longest": 6.2,
+  "first_failures": []
+ },
+ "at the limit, host +2500 ppm": {
+  "sessions": 40,
+  "passed": 40,
+  "host_packets": 12786,
+  "answers": 6334,
+  "silent": 860,
+  "shortest": 2.6,
+  "longest": 6.0,
+  "first_failures": []
+ },
+ "control, LDIV 5.0": {
+  "sessions": 4,
+  "passed": 0,
+  "host_packets": 22,
+  "answers": 9,
+  "silent": 4,
+  "shortest": 3.2,
+  "longest": 4.2,
+  "first_failures": [
+   "seed 4001 {'edge': 4.5, 'pull': 4.75, 'skew': 14, 'ldiv': 1280}: UsbError no ACK to SETUP timeout [('host', 'SETUP addr 0 ep 0'), ('host', 'DATA0 [80 06 00 01 00 00 08 00]'), ('device', 'timeout')]",
+   "seed 4002 {'edge': 4.5, 'pull': 4.75, 'skew': 14, 'ldiv': 1280}: UsbError IN data stage: None timeout [('host', 'DATA0 [80 06 00 01 00 00 08 00]'), ('device', 'ACK'), ('host', 'IN addr 0 ep 0'), ('device', 'timeout')]",
+   "seed 4003 {'edge': 4.5, 'pull': 4.75, 'skew': 14, 'ldiv': 1280}: UsbError no ACK to SETUP timeout [('host', 'ACK'), ('host', 'SETUP addr 18 ep 0'), ('host', 'DATA0 [80 06 00 01 00 00 12 00]'), ('device', 'timeout')]"
+  ]
+ },
+ "margin, jitter x1.5": {
+  "sessions": 13,
+  "passed": 13,
+  "host_packets": 4085,
+  "answers": 1985,
+  "silent": 301,
+  "shortest": 2.4,
+  "longest": 6.0,
+  "first_failures": []
+ },
+ "sigrok": {
+  "sessions": 13,
+  "packets": 2652,
+  "different": 0
+ }
+}

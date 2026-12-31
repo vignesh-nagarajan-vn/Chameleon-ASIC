@@ -27,3 +27,23 @@ Written and pushed before the run. Seeds from 1000 on, which nobody used before.
 **The third run** passed all but R6, where 1 of 2,000 packets was lost, so it failed ([results-rx-third.json](results-rx-third.json)). It was the false end again, with such a clock at two edges 5 clocks apart. This matters more than its number says: a packet cut short at a place where the CRC is right would be taken as good. Packets made for this case failed in 63 of 6,000 pairs. More looks at the lane did not repair it, because one engine looks every 4 clocks and a real end can last 9. The repair needs two more pins: the board wires D+ and D- to a second pair of pins, whose glitch filter delays them by 2 clocks. One instruction then sees the line now and 2 clocks ago.
 
 **The fourth run** has seeds from 4000 on and the same rules, with one more: **R8**, 4,000 pairs 2 bits apart, where the first packet has a right CRC somewhere in its middle, and many edges after it. 0 lost.
+
+**The fourth run passed every rule** ([results-rx-fourth.json](results-rx-fourth.json)): 0 of 25,000 good packets lost, 0 of 4,000 damaged ones believed or good ones after them lost, 0 of 2,500 pairs, 0 of 2,000 packets of FF, 0 of 1,400 pairs with a stuff bit last, and 0 of 4,000 pairs with a right CRC in the middle. The control lost 194 of 2,000. With 1.5 and 1.75 times the jitter of the limit nothing was lost in 2,000 packets each, with twice the jitter 491. A first start of this run stopped at a wrong name in `exam.py` before it sent a packet.
+
+## The device
+
+`usb_fs_dev.cham` is a USB keyboard at full speed. Its descriptors and its decoder of requests come from the low-speed keyboard in `demos/usb`. `dev.py` is the host: the one of `demos/usb/usbsim`, which knows no code of the chip, on the line with jitter of `bench.py`. The chip is the Verilog of the frozen design, and only its pins are used.
+
+One session is: a bus reset, the enumeration with an address from 1 to 127, a report descriptor, three key presses and releases, 30 disturbances and a second bus reset. A disturbance is a token, a SETUP or a data packet with one wrong bit, a packet for another device with up to 64 bytes, a SOF, or a lost ACK. The chip has to stay silent where a device has to, and to answer the next good packet at once: the host does not try a SETUP or a data packet twice.
+
+### Rules, written before the run that counts
+
+Seeds from 10000 on, `python3 dev.py 10000 400`. Seeds below 1000 were used while the program was made.
+
+- **D1.** 400 sessions on a clean line, and 400 each at the limit of the jitter with a host that is 0.25% slow, exact and 0.25% fast. All pass.
+- **D2.** Every answer starts 2 to 6.5 bits after the end of the packet, measured at the pins in steps of a clock, 0.2 bits.
+- **D3.** Every bit that the chip sends lasts exactly 5 clocks, and the host reads each packet. The bench stops if both sides drive the line.
+- **D4.** sigrok reads 133 other enumerations at full speed, and finds the same packets in the same order.
+- **D5.** Control: with `LDIV` 5.0, 40 sessions at the limit do not all pass.
+- **Not a rule:** 133 sessions with 1.5 times the jitter, to see the margin.
+
