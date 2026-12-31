@@ -1,6 +1,8 @@
 """The scenes of demos/wire-to-code/run.sh, with the bench that $B/obj/Vw2c_top names.
 
     python3 scenes.py [SCENE...]        session fixed zephyr zephyr-fixed live letgo zephyr-letgo
+    python3 scenes.py --plant NAME      `plant.py --run NAME` of demos/real-bugs, which judges at once. Here it first
+                                        waits until the board has written its recording
 
 run.sh builds a simulator first, and a Raspberry Pi has none. The GDB commands are its files, the
 session is the one of demos/real-bugs/run.py, and demos/wire-to-code/judge.py judges afterwards.
@@ -37,6 +39,23 @@ def scene(name, port, limit):
     return True
 
 
+def plant(name):
+    import plant as planting
+    start = subprocess.run
+
+    def patient(command, **options):
+        done = start(command, **options)
+        for _ in range(300):
+            if start(['pgrep', '-f', 'Vw2c_top %s/' % run.B], stdout=subprocess.DEVNULL).returncode:
+                break
+            time.sleep(0.2)
+        return done
+    planting.subprocess.run = patient
+    return planting.simulated(next(b for b in run.bugs() if b['name'] == name))
+
+
 if __name__ == '__main__':
+    if sys.argv[1:2] == ['--plant']:
+        sys.exit(not plant(sys.argv[2]))
     limit = int(os.environ.get('LIMIT', 600))
     sys.exit(not all([scene(name, run.PORT + 3 * n, limit) for n, name in enumerate(sys.argv[1:] or SCENES)]))

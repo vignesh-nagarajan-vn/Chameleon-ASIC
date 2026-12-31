@@ -7,6 +7,7 @@
 # It needs nothing but this clone. The FPGA gets ../pi/debugger.bit.xz, the flash memory of the card stays as it is.
 # Everything lands in ../build/run, and at the end in one file, ~/debugger-HOST.tar.xz.
 # Without a board: SIM=../build.sh's simulation bash all.sh. Then nothing is loaded and no pin is touched.
+{ # bash reads all of this before it begins, so a `git pull` in the middle of a run does no harm
 set -u
 here=$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)
 root=$(cd "$here/../../.." && pwd)
@@ -125,14 +126,18 @@ cause() {
   done
   return 1
 }
+settle() {                                          # bench.py ends before the board has written its recording
+  local k
+  for k in $(seq 300); do pgrep -f "Vw2c_top $RUN/" > /dev/null || return 0; sleep .2; done
+}
 work() {
   case "$1" in
     check) timeout -k 5 120 "$board" check ${WORDS:-} ;;
     planted-device)                                 # the sensor says 0 degrees. The judge must notice
       (cd "$root/fpga/debugger" && B=$RUN/planted PLANT=1:0:0 LIMIT=$LIMIT timeout -k 20 $((LIMIT + 60)) python3 scenes.py session) &&
-        rm -rf "$RUN/planted/planted-device" && mv "$RUN/planted/session" "$RUN/planted/planted-device" ;;
+        settle && rm -rf "$RUN/planted/planted-device" && mv "$RUN/planted/session" "$RUN/planted/planted-device" ;;
     planted-list)                                   # right and wrong swapped: GDB must stop after the fix, and not before
-      (cd "$root/demos/real-bugs" && B=$RUN/planted timeout -k 20 $((2 * LIMIT)) python3 plant.py --run pcf8523) ;;
+      (cd "$root/fpga/debugger" && B=$RUN/planted timeout -k 20 $((2 * LIMIT + 60)) python3 scenes.py --plant pcf8523) ;;
     *)
       case " $SCENES " in
         *" $1 "*) (cd "$root/fpga/debugger" && B=$RUN/w2c LIMIT=$LIMIT timeout -k 20 $((LIMIT + 60)) python3 scenes.py "$1") ;;
@@ -158,6 +163,7 @@ for s in ${@:-$ALL}; do
       job=$!                                        # in the background, or bash would hear Ctrl+C only at its end
       wait "$job"
       code=$? job=
+      settle
       why=$(cause "$RUN/w2c/$s" "$RUN/rb/$s-before" "$RUN/rb/$s-after" "$RUN/planted/$s") || break
       [ $try -lt 3 ] || break
       aside "$s" "$why"
@@ -180,3 +186,5 @@ tar --exclude='*.elf' --exclude=obj --exclude=src --exclude=zephyr-src --exclude
   --exclude=debugger.bit --transform "s|^\.|debugger-$(hostname)|" -C "$RUN" -cJf "$out" . && [ -z "${SUDO_UID:-}" ] || chown "$SUDO_UID:$SUDO_GID" "$out"
 echo "$good of $count steps without a failure. Steps put aside: $(find "$RUN/spoiled" -name why.txt 2> /dev/null | wc -l)"
 echo "Everything is in $out"
+exit
+}

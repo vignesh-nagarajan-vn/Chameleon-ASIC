@@ -126,5 +126,5 @@ checks that they are the ones of these sources. The drivers and the files of Zep
 
 ## Again: the repaired programs
 
-After the runs of [fpga/acorn](../acorn/README.md), five programs of the chip were repaired. [again/README.md](again/README.md) has the rules and the
+After the runs of [fpga/acorn](../acorn/README.md), six programs of the chip were repaired. [again/README.md](again/README.md) has the rules and the
 results of running them on a board again, with the bitstream from there.

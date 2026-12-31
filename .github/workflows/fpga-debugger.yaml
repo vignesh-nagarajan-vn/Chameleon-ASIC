@@ -92,7 +92,8 @@ jobs:
           name: board-sim
       - run: |
           chmod +x board-sim
-          SIM=$PWD/board-sim OUT=$PWD LIMIT=850 WORDS=4096 bash fpga/debugger/pi/all.sh ${{ matrix.steps }}
+          export BOARD=$PWD/board-sim                 # and its recordings come late
+          SIM=$PWD/fpga/debugger/sim/late.sh OUT=$PWD LIMIT=850 WORDS=4096 bash fpga/debugger/pi/all.sh ${{ matrix.steps }}
           mv debugger-*.tar.xz "run-${{ strategy.job-index }}.tar.xz"
           python3 -c 'import tomllib' && PYTHONPATH=fpga/debugger/build/run/py python3 fpga/debugger/results.py read run-*.tar.xz
       - uses: actions/upload-artifact@v7
@@ -100,6 +101,16 @@ jobs:
         with:
           name: run ${{ strategy.job-index }}
           path: run-*.tar.xz
+
+  again:
+    name: The second script, with stand-ins for the parts that need a Pi
+    runs-on: ubuntu-24.04
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v7
+      - run: sudo apt-get update -q && sudo apt-get install -yq verilator g++ make xz-utils
+      - run: fpga/acorn/build.sh sim
+      - run: python3 fpga/debugger/sim/test_again.py
 
   together:
     name: Every step was run, and the page is current
