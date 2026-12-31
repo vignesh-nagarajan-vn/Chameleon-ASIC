@@ -342,8 +342,85 @@ Written by hand after the run. Not every one of them has been shown by a test of
 ## 6. After the Fixes
 
 <!-- fixed: begin -->
-Nothing yet.
+**48 of 61 tests pass every run up to the limit.** 13 fail in at least one of them.
+
+| Test | Rate or speed | Late at the limit | 1/4 | 1/2 | limit | one line alone, at the limit | late for the chip only | for the test only | passes up to | first fails at |
+|---|---|---:|---|---|---|---|---|---|---|---|
+| `chip_i2c_break_cut_ack` | 373 kHz | 0.426 us, 26 clocks | ok | ok | ok | SCL to the controller ok, SDA to the controller ok, SCL to the devices ok, SDA to the devices ok | ok | ok | 1 | 1.5 |
+| `chip_i2c_break_cut_read` | 199 kHz | 0.426 us, 26 clocks | ok | ok | ok | SCL to the controller ok, SDA to the controller ok, SCL to the devices ok, SDA to the devices ok | ok | ok | 1 | 1.5 |
+| `chip_i2c_break_edit_read` | 373 kHz | 0.426 us, 26 clocks | ok | ok | ok | SCL to the controller ok, SDA to the controller ok, SCL to the devices ok, SDA to the devices ok | ok | ok | 2 | 3 |
+| `chip_i2c_break_edit_write` | 373 kHz | 0.426 us, 26 clocks | ok | ok | ok | SCL to the controller ok, SDA to the controller ok, SCL to the devices ok, SDA to the devices ok | ok | ok | 2 | 3 |
+| `chip_i2c_break_full_trace` | 373 kHz | 0.426 us, 26 clocks | ok | ok | ok | SCL to the controller ok, SDA to the controller ok, SCL to the devices ok, SDA to the devices ok | ok | ok | 2 | 3 |
+| `chip_i2c_break_no_pointer` | 373 kHz | 0.426 us, 26 clocks | ok | ok | ok | SCL to the controller ok, SDA to the controller ok, SCL to the devices ok, SDA to the devices ok | ok | ok | 2 | 3 |
+| `chip_i2c_break_positions` | 484 kHz | 0.171 us, 10 clocks | ok | ok | ok | SCL to the controller ok, SDA to the controller ok, SCL to the devices ok, SDA to the devices ok | ok | ok | 2 | 3 |
+| `chip_i2c_break_random` | 373 kHz | 0.426 us, 26 clocks | ok | ok | ok | SCL to the controller ok, SDA to the controller ok, SCL to the devices ok, SDA to the devices ok | ok | ok | 1 | 1.5 |
+| `chip_i2c_break_step_and_remove` | 366 kHz | 0.426 us, 26 clocks | ok | ok | ok | SCL to the controller ok, SDA to the controller ok, SCL to the devices ok, SDA to the devices ok | ok | ok | 2 | 3 |
+| `chip_i2c_break_transparent` | 373 kHz | 0.426 us, 26 clocks | ok | ok | ok | SCL to the controller ok, SDA to the controller ok, SCL to the devices ok, SDA to the devices ok | ok | ok | 2 | 3 |
+| `cross_i2c_break_changed_while_running` | 469 kHz | 0.426 us, 26 clocks | ok | ok | **fails** | SCL to the controller **fails**, SDA to the controller **fails**, SCL to the devices ok, SDA to the devices ok | **fails** | ok | 0.5 | 1 |
+| `cross_i2c_break_controller_reset` | 496 kHz | 0.171 us, 10 clocks | ok | ok | ok | SCL to the controller ok, SDA to the controller ok, SCL to the devices ok, SDA to the devices ok | ok | ok | 2 | 3 |
+| `cross_i2c_break_edit` | 508 kHz | 0.171 us, 10 clocks | ok | ok | ok | SCL to the controller ok, SDA to the controller ok, SCL to the devices ok, SDA to the devices ok | ok | ok | 2 | 3 |
+| `cross_i2c_break_every_byte` | 476 kHz | 0.426 us, 26 clocks | ok | ok | **fails** | SCL to the controller **fails**, SDA to the controller ok, SCL to the devices ok, SDA to the devices ok | **fails** | ok | 0.5 | 1 |
+| `cross_i2c_break_linear` | 429 kHz | 0.426 us, 26 clocks | ok | ok | **fails** | SCL to the controller **fails**, SDA to the controller ok, SCL to the devices ok, SDA to the devices ok | **fails** | ok | 0.5 | 1 |
+| `cross_i2c_break_linear_goes_on` | 480 kHz | 0.426 us, 26 clocks | ok | ok | **fails** | SCL to the controller **fails**, SDA to the controller **fails**, SCL to the devices ok, SDA to the devices ok | **fails** | ok | 0.5 | 1 |
+| `cross_i2c_break_linear_next_device` | 488 kHz | 0.171 us, 10 clocks | ok | ok | ok | SCL to the controller ok, SDA to the controller ok, SCL to the devices ok, SDA to the devices ok | ok | ok | 2 | 3 |
+| `cross_i2c_break_linear_wrap` | 508 kHz | 0.171 us, 10 clocks | ok | ok | ok | SCL to the controller ok, SDA to the controller ok, SCL to the devices ok, SDA to the devices ok | ok | ok | 2 | 3 |
+| `cross_i2c_break_long_stop` | 492 kHz | 0.171 us, 10 clocks | ok | ok | ok | SCL to the controller ok, SDA to the controller ok, SCL to the devices ok, SDA to the devices ok | ok | ok | 2 | 3 |
+| `cross_i2c_break_odd_stops` | 504 kHz | 0.171 us, 10 clocks | ok | ok | ok | SCL to the controller ok, SDA to the controller ok, SCL to the devices ok, SDA to the devices ok | ok | ok | 2 | 3 |
+| `cross_i2c_break_other_pointer` | 472 kHz | 0.426 us, 26 clocks | ok | ok | **fails** | SCL to the controller **fails**, SDA to the controller **fails**, SCL to the devices ok, SDA to the devices ok | **fails** | ok | 0.5 | 1 |
+| `cross_i2c_break_refused_byte` | 465 kHz | 0.426 us, 26 clocks | ok | ok | **fails** | SCL to the controller **fails**, SDA to the controller **fails**, SCL to the devices ok, SDA to the devices ok | **fails** | ok | 0.5 | 1 |
+| `cross_i2c_break_slow_data_line` | 522 kHz | 0.171 us, 10 clocks | ok | ok | ok | SCL to the controller ok, SDA to the controller **fails**, SCL to the devices ok, SDA to the devices ok | ok | ok | 1.5 | 2 |
+| `cross_i2c_break_slow_device_bus` | 480 kHz | 0.426 us, 26 clocks | ok | ok | **fails** | SCL to the controller **fails**, SDA to the controller ok, SCL to the devices ok, SDA to the devices ok | **fails** | ok | 0.5 | 1 |
+| `cross_i2c_break_slow_host` | 429 kHz | 0.426 us, 26 clocks | ok | ok | **fails** | SCL to the controller **fails**, SDA to the controller **fails**, SCL to the devices ok, SDA to the devices ok | **fails** | ok | 0.5 | 1 |
+| `cross_i2c_break_slow_partners` | 129 kHz | 0.426 us, 26 clocks | ok | ok | **fails** | SCL to the controller **fails**, SDA to the controller ok, SCL to the devices ok, SDA to the devices ok | **fails** | ok | 0.5 | 1 |
+| `cross_i2c_break_standard_mode` | 115 kHz | 1.42 us, 85 clocks | ok | ok | ok | SCL to the controller ok, SDA to the controller **fails**, SCL to the devices ok, SDA to the devices ok | ok | ok | 2 | 3 |
+| `cross_i2c_break_transparent` | 465 kHz | 0.426 us, 26 clocks | ok | ok | **fails** | SCL to the controller **fails**, SDA to the controller **fails**, SCL to the devices ok, SDA to the devices ok | **fails** | ok | 0.5 | 1 |
+| `chip_cec_arbitration` | 250 times life | 137 us, 33 clocks | ok | ok | ok |  | ok | ok | 1 | 1.5 |
+| `chip_cec_follower` | 250 times life | 137 us, 33 clocks | ok | ok | ok |  | ok | ok | 1.5 | 2 |
+| `chip_cec_initiator` | 250 times life | 137 us, 33 clocks | ok | ok | ok |  | ok | ok | 1 | 1.5 |
+| `chip_cec_negative` | 250 times life | 137 us, 33 clocks | ok | ok | ok |  | ok | ok | 1 | 1.5 |
+| `cross_cec_follower` | 250 times life | 137 us, 33 clocks | ok | ok | ok |  | ok | ok | 1.5 | 2 |
+| `cross_cec_initiator` | 250 times life | 137 us, 33 clocks | ok | ok | ok |  | ok | ok | 1 | 1.5 |
+| `cross_cec_unregistered` | 250 times life | 137 us, 33 clocks | ok | ok | ok |  | ok | ok | 3 | 4 |
+| `chip_lin_commander` | 12 times life | 6.02 us, 30 clocks | **fails** | **fails** | **fails** |  | ok | **fails** | - | 0.25 |
+| `chip_lin_negative` | 12 times life | 6.02 us, 30 clocks | ok | ok | ok |  | ok | ok | 2 | 3 |
+| `chip_lin_responder` | 12 times life | 6.02 us, 30 clocks | ok | ok | ok |  | ok | ok | 2 | 3 |
+| `cross_lin_after_bad_frames` | 12 times life | 6.02 us, 30 clocks | ok | ok | ok |  | ok | ok | 4 | 6 |
+| `cross_lin_break_after_lone_break` | 12 times life | 6.02 us, 30 clocks | ok | ok | ok |  | ok | ok | 4 | 6 |
+| `cross_lin_commander_next_header` | 12 times life | 6.02 us, 30 clocks | ok | ok | ok |  | ok | ok | 1 | 1.5 |
+| `cross_lin_header_cut_after_sync` | 12 times life | 6.02 us, 30 clocks | ok | ok | ok |  | ok | ok | 4 | 6 |
+| `cross_lin_receive_back_to_back` | 12 times life | 6.02 us, 30 clocks | ok | ok | ok |  | ok | ok | 2 | 3 |
+| `chip_am230x_host` | 7.5 times life | 2.26 us, 18 clocks | ok | ok | ok |  | ok | ok | 1 | 1.5 |
+| `chip_am230x_host_errors` | 7.5 times life | 2.26 us, 18 clocks | ok | ok | ok |  | ok | ok | 8 | not up to 8 |
+| `chip_am230x_negative` | 7.5 times life | 2.26 us, 18 clocks | ok | ok | ok |  | ok | ok | 2 | 3 |
+| `chip_am230x_sensor` | 7.5 times life | 2.26 us, 18 clocks | ok | ok | ok |  | ok | ok | 1.5 | 2 |
+| `cross_host_and_sensor` | 7.5 times life | 2.26 us, 18 clocks | ok | ok | ok |  | ok | ok | 8 | not up to 8 |
+| `cross_host_dead_sensor` | 7.5 times life | 2.26 us, 18 clocks | ok | ok | ok |  | ok | ok | 8 | not up to 8 |
+| `cross_host_limits` | 7.5 times life | 2.26 us, 18 clocks | ok | ok | ok |  | ok | ok | 8 | not up to 8 |
+| `cross_sensor_update` | 7.5 times life | 2.26 us, 18 clocks | ok | ok | ok |  | ok | ok | 2 | 3 |
+| `chip_ps2_device` | 1 times life | 2.26 us, 136 clocks | ok | ok | ok | CLK ok, DATA ok | ok | ok | 1.5 | 2 |
+| `chip_indep_ps2_after_inhibit` | 1 times life | 2.26 us, 136 clocks | ok | ok | ok | CLK ok, DATA ok | ok | ok | 8 | not up to 8 |
+| `chip_indep_ps2_bytes` | 1 times life | 2.26 us, 136 clocks | ok | ok | ok | CLK ok, DATA ok | ok | ok | 3 | 4 |
+| `chip_indep_ps2_clock` | 1 times life | 2.26 us, 136 clocks | ok | ok | ok | CLK ok, DATA ok | ok | ok | 1.5 | 2 |
+| `chip_indep_ps2_inhibit` | 1 times life | 2.26 us, 136 clocks | ok | ok | ok | CLK ok, DATA ok | ok | ok | 3 | 4 |
+| `chip_sle44xx_negative` | 8 times life | 2.26 us, 17 clocks | ok | ok | ok |  | ok | ok | 1.5 | 2 |
+| `chip_sle44xx_real_rate` | 1 times life | 2.26 us, 136 clocks | ok | ok | ok |  | ok | ok | 3 | 4 |
+| `chip_sle44xx_session` | 8 times life | 2.26 us, 17 clocks | ok | ok | ok |  | ok | ok | 1.5 | 2 |
+| `cross_sle44xx_code_and_write` | 8 times life | 2.26 us, 17 clocks | ok | ok | ok |  | ok | ok | 3 | 4 |
+| `cross_sle44xx_reads` | 8 times life | 2.26 us, 17 clocks | ok | ok | ok |  | ok | ok | 3 | 4 |
+
+From run [52867318919](https://github.com/vignesh-nagarajan-vn/Chameleon-ASIC/actions/runs/52867318919) (61 tests).
 <!-- fixed: end -->
+
+This is every test of the 12 modules that use one of the six repaired programs. The same 60 tests had 35 passes before the repairs.
+
+**The 13 that still fail measure something else,** by the verdicts in section 5:
+
+- **12 of `cross_i2c_break`:** SCL or SDA is late for the chip, and the controller of the test allows for no slow wire. None of them fails any more when the lines are late for the test only, which is what FV-85 was. To check the reason, the controller got 0.45 us more for each of its times, and three times that for the low time of SCL. Then 17 of the 18 tests pass with 26 clocks, in all of five settings: all lines late on both sides, for the chip only, for the test only, and SCL or SDA to the controller alone. The 18th, `cross_i2c_break_slow_data_line`, sets its own times and is left out. It has a slow SDA of its own already, and the delay comes on top. For `cross_i2c_break_standard_mode` 26 clocks are less than its limit of 85. These runs were made on the author's machine and have no CI record.
+- **`chip_lin_commander`:** it wants each bit of the sync field within 3 %, and the slow line itself takes 12 %.
+
+**One test passed before and fails now:** `cross_i2c_break_changed_while_running`. The repair did not cause it. The limit goes by the rate that a test measures on its clock, and this one gave 517 kHz in the first run and 469 kHz now. So it got 10 clocks then and 26 now. With 26 clocks the program before the repair fails too, and also with the lines late for the test only.
+
+**A weakness of the rule in section 4.** The controller of these tests runs at its fastest, a little under or over 480 kHz. Above it a test gets the limit of 1 MHz, which is shorter. Six tests of `cross_i2c_break` and the new one were only tested with 10 clocks for that reason. The trial above has them with 26, except the new one.
 
 ## 7. With Noise at the Same Time
 
