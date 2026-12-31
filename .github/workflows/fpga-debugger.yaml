@@ -1,0 +1,121 @@
+name: fpga debugger
+
+# fpga/debugger/ without a board: a Verilator model of its whole top.v runs everything that the board will run,
+# through the same script (pi/all.sh), the same debugger and the same judges. Two steps have a planted fault that
+# has to be noticed, and so has the self-test. The bitstream comes from `fpga debugger bit`.
+on:
+  workflow_dispatch:
+  push:
+    branches: [main, board-debug]
+    paths:
+      - src/chameleon.v
+      - fpga/debugger/**
+      - demos/real-bugs/**
+      - demos/wire-to-code/**
+      - demos/wrong-bytes/**
+      - demos/breakpoints/**
+      - demos/jtag-gdb/**
+      - programs/i2c_break/**
+      - programs/jtag/**
+      - tools/chameleon/**
+      - .github/workflows/fpga-debugger.yaml
+
+permissions:
+  contents: read
+
+concurrency:
+  group: fpga-debugger-${{ github.ref }}
+  cancel-in-progress: true
+
+defaults:
+  run:
+    shell: bash
+
+jobs:
+  build:
+    name: The model, and the programs
+    runs-on: ubuntu-26.04
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v7
+      - run: |
+          sudo apt-get update -q
+          sudo apt-get install -yq --no-install-recommends gcc-riscv64-unknown-elf verilator g++ make python3-venv
+          python3 -m venv "$HOME/venv" && "$HOME/venv/bin/pip" install -q -r test/requirements.txt
+          echo "$HOME/venv/bin" >> "$GITHUB_PATH"
+      - run: fpga/debugger/build.sh sim
+      - name: The packed programs are the ones that these sources make
+        run: fpga/debugger/kit.sh check
+      - name: The self-test passes, repairs a bad link, and notices a deaf recorder
+        run: |
+          board=~/.cache/chameleon/debugger/board
+          $board check 2048
+          LINK_ERRORS=50 $board check 2048 | tee bad.txt
+          grep -q '"check": "pass"' bad.txt && ! grep -q '"repeats": 0,' bad.txt
+          ! DEAF=1 $board check 2048
+      - run: cp -L ~/.cache/chameleon/debugger/board board-sim
+      - uses: actions/upload-artifact@v7
+        with:
+          name: board-sim
+          path: board-sim
+
+  run:
+    name: ${{ matrix.steps }}
+    needs: build
+    runs-on: ubuntu-26.04
+    timeout-minutes: 40
+    strategy:
+      fail-fast: false
+      matrix:
+        steps:
+          - check session fixed
+          - zephyr zephyr-fixed
+          - live letgo zephyr-letgo
+          - planted-device planted-list
+          - mcp9600 pcal6524
+          - max30210 adxl367
+          - 2smpb_02e mmc56x3
+          - bmi270 bma4xx
+          - lsm9ds0_mfd pac194x
+          - icm40627 pcal9539
+          - lp5562 tmag5273
+          - rv8263 pcf8523
+          - lsm9ds0_gyro tsl2540
+          - pcf8563 bq274xx
+    steps:
+      - uses: actions/checkout@v7
+      - run: |
+          sudo apt-get update -q
+          sudo apt-get install -yq --no-install-recommends openocd gdb-multiarch xz-utils
+      - uses: actions/download-artifact@v7
+        with:
+          name: board-sim
+      - run: |
+          chmod +x board-sim
+          SIM=$PWD/board-sim OUT=$PWD LIMIT=850 WORDS=4096 bash fpga/debugger/pi/all.sh ${{ matrix.steps }}
+          mv debugger-*.tar.xz "run-${{ strategy.job-index }}.tar.xz"
+          python3 -c 'import tomllib' && PYTHONPATH=fpga/debugger/build/run/py python3 fpga/debugger/results.py read run-*.tar.xz
+      - uses: actions/upload-artifact@v7
+        if: always()
+        with:
+          name: run ${{ strategy.job-index }}
+          path: run-*.tar.xz
+
+  together:
+    name: Every step was run, and the page is current
+    needs: run
+    runs-on: ubuntu-26.04
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v7
+      - run: |
+          sudo apt-get update -q && sudo apt-get install -yq --no-install-recommends xz-utils
+          python3 fpga/debugger/pi/sigrok.py py
+          echo "PYTHONPATH=$PWD/py" >> "$GITHUB_ENV"
+      - uses: actions/download-artifact@v7
+        with:
+          path: runs
+          merge-multiple: true
+      - run: python3 fpga/debugger/results.py read --all runs/*.tar.xz | tee all.txt | tail -1
+      - run: echo "::notice title=fpga debugger::$(tail -1 all.txt)"
+      - run: python3 fpga/debugger/results.py check
