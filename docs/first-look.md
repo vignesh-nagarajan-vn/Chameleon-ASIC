@@ -238,6 +238,43 @@ Two auditors then compared the text with its sources and with the scripts behind
 
 The page also did not say that most runs of the debugger are simulation. All of this is corrected here, in the full version and in the form. No reader has seen the last changes.
 
+## An eleventh round, From Byte to Code
+
+The website became a documentation site, and the debugger got one name and one figure (D-89, D-90). All readers here are AI agents with a fresh context. None of them can say how a person would read it.
+
+**Ten seconds on the first screen of the website,** two readers, one after the other. What is this, what is special about it, where would you click?
+
+- **The first:** "It goes from a bad byte on a wire back to the line of source code. That is clear and memorable." But the headline was about a wrong byte, and the picture below it started with a UART. It said that they told different stories. This reader may have seen the project's `CLAUDE.md`.
+- **Changed:** the layout starts with the stopped wire.
+- **The second:** "The headline is strong and I got it straight away." It would click "Find the Line". It was not sure which processor was meant, and it said that the site looks like the documentation of a product, while the content is more of a competition entry.
+
+**Five minutes for the new README, Overview and write-up,** three readers: a judge with thirty entries, a hardware engineer who doubts everything, and a software engineer who has never seen a bus.
+
+| | Judge | Hardware engineer | Software engineer |
+|---|---|---|---|
+| Remembers | The frozen bus with the 21, the sealed list, a student without a lab | The 21 and line 30, the sealed list, the slow wire: "that story made me trust the author" | The 21 and line 30, the sealed list, the post office |
+| Unique | "The wire-to-source debugger" | The combination, on hardware that was frozen first. Each part alone is old | "A breakpoint on a wire that ends in a call stack" |
+| Does not believe | The headline says "the line", and on bugs of others it is "a list of suspects" | That the debugger is "one of those programs", when most of it is on the host | The same headline, against 6 of 18 |
+
+- **All three stumbled over one thing.** The memory sends the 21, and the line that wrote it ran earlier. The figure went straight from the held byte to that line. Now its arrow says "back to the write", and the text says that the memory only returns what it was told to store.
+- **Also changed:** the Overview says that part of the debugger runs on a computer next to the chip, and that you say which byte is wrong. The pages say that no JTAG was used on the boards, and that a later repair of the breakpoint program has not run on one. The README has the 48 seconds. "Politely" is explained: with a pause that the protocol allows.
+- **Not answered by words:** the headline still says "the line". That is true for the thermostat and for the random programs. For the bugs of others it is the call stack in 14 of 18, and the text next to it says so. A cheap microcontroller could hold a clock line too, and the [explainer](explainers/22-from-the-wire-to-the-code.md#without-the-chip) says that nobody has tried it here.
+
+**Then one more reader compared the changed sentences with their sources,** by its own estimate about 190 sentences and 60 numbers. It counted the table of the 18 bugs again and got the same. It found these mistakes, and they are corrected:
+
+| The page said | What is true |
+|---|---|
+| I learned the cause of the 58 misses after the first run | I had written it down before that run |
+| Two of the six repaired programs had run on the boards | Two had talked to Linux there. All six were in the replays |
+| Both of the programs for `pymodbus` and `ir-ctl` are from the sealed list | There are more than two. All are from it |
+| One program goes from byte to code | Two do, and the host software |
+| Nothing is lost while the bus is held | A controller can give up, and then a change can get lost |
+| The other results in the README are simulation | Some rows were on boards, and they say so |
+| The breakpoint on a serial line is simulation | It ran on five boards too |
+| The chip has met one real part (two older pages) | A flash memory and an Ethernet part |
+
+It could not check what depends on the date of the freeze, because its copy of the repository had no tag. No reader has seen the last changes.
+
 ## A stranger with the guide
 
 An AI agent that had read nothing else got a fresh clone, [adding-a-protocol.md](adding-a-protocol.md) and the task to send to a TM1637 display, a two-wire bus that is not in the library. After 12 minutes its test passed at the chip's pins, 8 of them spent on the example of the guide. The program has 20 words. Its own decoder and sigrok's `i2c` with reversed bits read the same bytes, and a planted fault failed 4 of its 5 tests. It knew the bus from a description in the task and not from the data sheet. The program is not in the library.

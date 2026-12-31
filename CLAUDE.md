@@ -38,7 +38,7 @@ Groups that measure different things have separate rows and are never added. Tim
 | **2,000 rounds** | of UART, SPI and I2C at the same time: 229,310 bytes and words compared, none wrong, no bus rule broken. About half are the program read back | [testbench](testbench/README.md) |
 | **416 recordings** | of real devices played into the pins. 407 hold a message that sigrok can read, and in 373 of them the chip hears every one | [recordings](docs/recordings.md) |
 
-### From the wire to the code
+### From Byte to Code
 
 | Number | What was done | Evidence |
 | --- | --- | --- |
@@ -118,11 +118,11 @@ AI builds, the owner decides. AI agents, mostly Claude Code and some Codex, writ
 
 **Current state:** the hardware is frozen (tag `rtl-freeze-2` on `4f2eff7`, D-39): ISA v1.4, four engines, two lanes, host SPI, register map, pin crossbar and the program SRAM (`hw/src/chip.ml`). The sealed list is public now, so no session changes `hw/` or `src/`; a real hardware bug goes to the owner. The work left for the owner is in [docs/TODO.md](docs/TODO.md). An agent starts with [docs/HANDOFF.md](docs/HANDOFF.md), then PLAN sections 14 (D-29 to D-81) and 16. Hard deadline 2027-01-18 AoE, planned 2027-01-16.
 
-**The story, in the order of the write-up, the README and the form (D-76, D-79):** the hardware was frozen, and it kept learning. First flexibility, then the debugger (`demos/wire-to-code`), then what real boards added, then why to believe it. The website, the video and its film open with the wrong byte (D-59). The numbers are in STATS above. Rules for whoever writes about them:
+**The story, in the order of the write-up, the README and the form (D-76, D-79):** the hardware was frozen, and it kept learning. First flexibility, then the debugger (`demos/wire-to-code`), then what real boards added, then why to believe it. The website, the video and its film open with the wrong byte (D-59). The debugger is called **From Byte to Code** everywhere (D-90). The numbers are in STATS above. Rules for whoever writes about them:
 
 - **Flexibility.** Never add the sealed list, the two groups of the draw and the random protocols (D-54, D-56, D-57). With the 37, say the 48 seconds. Say 875 (simulation, D-72) and 859 (boards, D-78) together, and that the learner is on the host.
-- **Bugs that others made** (D-69, D-71): always give both numbers, 14 on the call stack and 6 innermost. Never say that Chameleon finds bugs.
-- **Boards** (D-77): always give both 942 and 1,000 of 1,000. The replays run inside the FPGA, not over the wires. The chip plays the devices. The real parts are a flash memory, which it read, and the Ethernet PHY of an Arty (D-82), whose runs are not in the 11,759. `fpga/acorn/results.py` writes the results.
+- **Bugs that others made** (D-69, D-71, D-90): always give both numbers, 14 on the call stack and 6 in the function that sent the byte. The 14 comes first, and the reason for the 6 stands in the same paragraph: most bytes leave through one small function. Never say that Chameleon finds bugs.
+- **Boards** (D-77): `docs/real-hardware.md` is the page for them, and the others point at it. Always give both 942 and 1,000 of 1,000. No JTAG was used there: software on the Pi finds the process. The replays run inside the FPGA, not over the wires. The chip plays the devices. The real parts are a flash memory, which it read, and the Ethernet PHY of an Arty (D-82), whose runs are not in the 11,759. `fpga/acorn/results.py` writes the results.
 - **Judges.** `judge/` holds circuits built from the data sheets alone, by a session that had read neither the compiler nor the first judge (D-63). The recordings of real devices (D-62) also run on the website, five of them, next to a film of 52 seconds without sound (D-70, `scripts/video/minute.cjs`).
 - **Numbers are counted strictly.** Say what a count leaves out. `docs/first-look.md` lists what readers found, and `docs/questions.md` answers a hardware engineer's first questions.
 - **There is no chip.** All but the boards is simulation. The ULX3S build in `fpga/` and the virtual board in `board/` never ran on hardware.
@@ -206,6 +206,7 @@ Scripts:
 | `scripts/bench.py` | The digital bench: lists the demo setups, runs one or `all`, keeps a record in `.bench/`. `--page` writes `docs/bench.md`, `--check` fails if it is stale |
 | `scripts/quickstart.py` | Two protocols on the golden model with the standard library only, for a first-time reader |
 | `playground/build.sh`, `playground/test.sh` | The website's chip (Hardcaml to JavaScript) and its checks |
+| `playground/site.py`, `playground/frame.py` | Builds the website: 27 pages with one frame, from `playground/pages/` and the Markdown files in `GROUPS`. A document has one source, so edit the Markdown. `test_site.py` checks links, old addresses and title case, `test_site.cjs` and `test_page.cjs` need a browser |
 | `demos/breakpoints/wires.py` | The breakpoint demo on bad wires; writes `docs/bad-wires.md`, `--check` is the short run in CI |
 | `demos/wire-to-code/run.sh` | From a byte on the bus to the line of C: nine scenes, judged, five of them on Zephyr's I2C driver. `play` gives a GDB prompt |
 | `demos/wire-to-code/lines/lines.py` | The same on random C programs, against the line the compiler notes. `--short` is the run in CI |
