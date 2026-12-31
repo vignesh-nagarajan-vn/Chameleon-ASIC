@@ -54,7 +54,7 @@ It also works outside this demo. On a real wire, software on the Linux computer 
 | **1,505&nbsp;of&nbsp;1,505** | recordings, replayed inside five real FPGA boards, gave the same pins as the simulation on every clock ([boards](fpga/acorn/README.md)) |
 | **2,000&nbsp;of&nbsp;2,000** | pings from Linux are answered over a real Ethernet cable, on a sixth board. The chip sets up and drives that board's Ethernet part, which makes the signals on the cable ([results](fpga/arty/README.md#results)) |
 | **4&nbsp;billion** | possible instruction words, all there are, are proved to do what the specification says, from every state and for any length of time, with two known exceptions ([proof](docs/explainers/25-the-engine-proof.md)) |
-| **60&nbsp;MHz** | is met by the routed layout, on the largest size allowed. It has no design rule errors and passes the Tiny Tapeout precheck ([layout](docs/writeup.md#6-the-layout)) |
+| **60&nbsp;MHz** | is met by the routed layout, on the largest size allowed. It has no design rule errors and passes the Tiny Tapeout precheck ([layout](docs/writeup.md#7-the-layout)) |
 
 **It has met hardware and software that I did not make.** I am a first-year student without a lab, so I borrowed FPGA boards over the internet from [fpgas.online](https://fpgas.online/). Nine of Linux's own drivers work with the frozen design there, over real wires, and it read a real flash memory. The first day also found a fault that no simulation had shown ([real hardware](docs/real-hardware.md)). No chip has been made yet, and a result here that names no board or real wire is simulation. For each claim, [claims and evidence](docs/evidence.md) links the run behind it, and says what that run does not show.
 

@@ -182,7 +182,7 @@ The form shows this question after the first choice above. It is the run of `{TA
 https://github.com/vignesh-nagarajan-vn/Chameleon-ASIC/actions/runs/{RUN}
 ```
 
-The new run should give the same layout, because `src/` is the same. Two earlier runs from different commits gave the same netlist and no difference between the two GDS files ([netlist-checks.md](netlist-checks.md)). That holds as long as the `ttihp27a` tag brings the same LibreLane version, now 3.1.0. If the numbers change, update section 6 of the [write-up](writeup.md) and section 8 of its [full version](writeup-full.md) first.
+The new run should give the same layout, because `src/` is the same. Two earlier runs from different commits gave the same netlist and no difference between the two GDS files ([netlist-checks.md](netlist-checks.md)). That holds as long as the `ttihp27a` tag brings the same LibreLane version, now 3.1.0. If the numbers change, update section 7 of the [write-up](writeup.md) and section 8 of its [full version](writeup-full.md) first.
 
 ## Flow, Licenses and Shuttle
 

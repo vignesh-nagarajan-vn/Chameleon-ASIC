@@ -74,7 +74,11 @@ bitloop:
 
 A **crossbar** connects engines and lanes to 19 pins, and a host loads the programs over SPI. The chip is made for a Tiny Tapeout shuttle in IHP's 130 nm process, at the largest size on offer. More is in [architecture.md](architecture.md), [isa.md](isa.md) and [six steps to a new protocol](adding-a-protocol.md).
 
-**One source in Hardcaml.** In [Hardcaml](https://github.com/janestreet/hardcaml), a circuit is a value in an OCaml program. So the same source gives the Verilog for the layout and the chip that runs on the website. Hardcaml's own simulator was too slow in a browser, 2,500 clocks per second at best. So a small [backend](../playground/js_backend.ml) prints the circuit as plain JavaScript, more than a hundred times faster, and random circuits check it against that simulator.
+**One source in Hardcaml.** In [Hardcaml](https://github.com/janestreet/hardcaml), a circuit is a value in an OCaml program. So the same source gives the Verilog for the layout and the chip that runs on the website. Hardcaml's own simulator was too slow in a browser, 2,500 clocks per second at best. So a small [backend](../playground/js_backend.ml) of 400 lines prints the circuit as plain JavaScript, more than a hundred times faster. Loading the breakpoint program takes about a second now, and would have taken over half a minute.
+
+A new backend needs its own check. My first one ran random programs on the chip in both simulators and compared the pins. It missed 5 of 13 rules of the backend that I had broken on purpose, because a wrong value deep inside often never reaches a pin. Now 500 random circuits are compared on every signal. They caught all 15 rules that I broke for them, and found one real mistake, in a form that the chip does not use ([how](explainers/19-the-chip-in-a-web-page.md)).
+
+Hardcaml also makes the circuits that judge the invented protocols in [section 4](#4-the-exam). And it has one trap that I met: a `mux` with too few entries repeats the last one. So eight reserved addresses read the status register and not 0. A chip test had read one of them and passed, because that register was 0 at the time. A [proof](explainers/16-the-shell-proof.md) found it. No program uses these addresses, so the frozen chip keeps the fault.
 
 ## 3. No Lab, So I Built One
 
