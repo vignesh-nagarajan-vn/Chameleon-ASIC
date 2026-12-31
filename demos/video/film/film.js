@@ -140,6 +140,14 @@ function dieBox() {
   return dieAt = [x0 / k, y0 / k, (x1 - x0) / k, (y1 - y0) / k];
 }
 
+// The 20 bugs of demos/real-bugs in the order of its list: name, wrong byte (null: none was sent), and
+// how many calls above the sending function the repaired code is (-1: not on the call stack)
+const BUGS = [
+  ['mcp9600', '0x20', -1], ['pcal6524', '0x01', 1], ['max30210', '0x00', 1], ['adxl367', '0x00', 4], ['2smpb_02e', '0x25', 0],
+  ['mmc56x3', '0x01', 2], ['bmi270', '0xCC', -1], ['bma4xx', '0x08', -1], ['lsm9ds0_mfd', '0x14', -1], ['pac194x', '0x40', 0],
+  ['icm40627', null, -1], ['pcal9539', '0x08', 1], ['lp5562', '0xFF', 1], ['tmag5273', '0x02', 0], ['rv8263', '0xF6', 0],
+  ['pcf8523', '0xF6', 2], ['lsm9ds0_gyro', null, -1], ['tsl2540', '0x03', 0], ['pcf8563', '0xC6', 0], ['bq274xx', '0x04', 1],
+];
 const scenes = [];
 
 // 1. Which line wrote it?
@@ -272,7 +280,7 @@ scenes.push((s, at) => {
   source('Waves: recorded pins, docs/images. Ethernet: drawn.', p(2));
 });
 
-// 3. No lab, so I built one
+// 3. No lab, so I built one and borrowed one
 scenes.push((s, at, end) => {
   const p = (i, d = .7, late = 0) => ease((s - at[i] - late) / d);
   alpha(p(0) * (1 - p(2, .5)), () => {
@@ -291,25 +299,13 @@ scenes.push((s, at, end) => {
       if (gone) line([[x - 190, y + 130], [lerp(x - 190, x + 190, gone), lerp(y + 130, y - 130, gone)]], C.bad, 9, 16);
     });
   });
-  alpha(p(2, .5) * (1 - p(3, .5)), () => { big('Almost everything here is simulation.', 540, p(2, .6), 92); alpha(p(2, .6, .5), () => text('Of the RTL, or of the routed netlist', W / 2, 620, 38, C.soft, { align: 'center' })); });
-  // Same blind spot
-  alpha(p(3, .5) * (1 - p(4, .5)), () => {
-    source('Drawing of the problem, not a measurement.');
-    const same = p(3, .6, (at[4] - at[3]) * .62), tested = 28 * clamp((s - at[3] - .4) / ((at[4] - at[3]) * .5));
-    for (const [x, name] of [[620, 'the chip'], [1300, 'its tests']]) {
-      box(x - 220, 330, 440, 330, { edge: same ? C.bad : C.edge, line: 3 }); text(name, x, 730, 42, C.text, { align: 'center', weight: 600 });
-      for (let k = 0; k < 28; k++) { const hot = k === 17; g.fillStyle = hot && same ? C.bad : k < tested ? '#23705a' : '#2a3a56'; g.fillRect(x - 176 + (k % 7) * 52, 372 + Math.floor(k / 7) * 64, 38, 42); if (hot && same) { g.strokeStyle = C.bad; g.lineWidth = 3; g.globalAlpha *= 1; g.strokeRect(x - 184 + (k % 7) * 52, 364 + Math.floor(k / 7) * 64, 54, 58); } }
-    }
-    alpha(tested ? 1 - same : 0, () => text(`${Math.floor(tested)} of 28 tests pass`, W / 2, 850, 40, C.good, { align: 'center' }));
-    alpha(same, () => { text('=', 960, 520, 110, C.bad, { align: 'center' }); text('the same mistake on both sides, and every test passes', W / 2, 850, 40, C.bad, { align: 'center' }); });
-  });
   // The bench
-  const bench = p(4, .6), away = p(5, .6);
+  const bench = p(2, .6), away = p(3, .6);
   alpha(bench * (1 - away), () => {
-    big('So I built a lab from software.', 150, p(4, .6), 66);
+    big('So I built a lab from software.', 150, p(2, .6), 66);
     const parts = [['Linux', 'USB and network drivers', 400, 360], ['sigrok', 'logic analyzer', 400, 740], ['GDB', 'debugger', 1520, 360], ['OpenOCD', 'debug probe software', 1520, 740], ['QEMU', 'machines and devices', 960, 880]];
     parts.forEach(([n, sub, x, y], i) => {
-      const q = ease((s - at[4] - .5 - i * .35) / .5); if (!q) return;
+      const q = ease((s - at[2] - .3 - i * .25) / .5); if (!q) return;
       const dx = x - 960, dy = y - 550;
       line([[960 + dx * .22, 550 + dy * .3], [lerp(960 + dx * .22, x, q), lerp(550 + dy * .3, y, q)]], C.data, 3, 8);
       const k = (s * .55 + i * .2) % 1; g.fillStyle = '#fff'; if (q === 1) { g.beginPath(); g.arc(lerp(960 + dx * .3, x, k), lerp(550 + dy * .3, y, k), 5, 0, 7); g.fill(); }
@@ -319,29 +315,85 @@ scenes.push((s, at, end) => {
     source('Every part and who wrote it: docs/bench.md');
   });
   // USB
-  alpha(away * (1 - p(7, .5)), () => {
+  alpha(away * (1 - p(4, .5)), () => {
     chip(300, 480, 230); text('Chameleon', 300, 690, 34, C.text, { align: 'center', weight: 600 });
     line([[440, 480], [600, 480]], C.data, 4, 10); text('USB', 520, 455, 26, C.soft, { align: 'center' });
     const k = (s * 1.3) % 1; g.fillStyle = '#fff'; g.beginPath(); g.arc(lerp(440, 600, k), 480, 6, 0, 7); g.fill();
-    const hot = p(6, .5);
+    const hot = p(3, .5, 2), says = typed('chameleon typed this', (s - at[3] - 1.6) / 2);
     const lines = DATA.usb.slice(0, 4).map((l, i) => [l.length > 88 ? l.slice(0, 85) + '...' : l, i === 1 && hot > .5 ? '#fff' : C.soft]);
-    if (hot > 0) { }
-    terminal(610, 230, 1250, 330, 'Linux kernel log', lines, (s - at[5]) * 2.6, 23);
-    alpha(hot, () => { g.strokeStyle = C.data; g.lineWidth = 3; g.strokeRect(626, 230 + 88 + 34 - 28, 700, 40); });
+    terminal(610, 230, 1250, 330, 'Linux kernel log', lines, (s - at[3]) * 2.6, 23);
+    alpha(hot, () => { g.strokeStyle = C.data; g.lineWidth = 3; g.strokeRect(626, 230 + 88 + 34 - 28, 716, 40); });
     box(610, 610, 1250, 150, { fill: '#0c1322' }); text('What Linux reads from the keyboard', 640, 655, 24, C.soft);
-    text(typed('chameleon typed this', (s - at[5] - 1.6) / 2), 640, 720, 46, C.good, { mono: true });
-    if ((s * 2 | 0) % 2) { g.fillStyle = C.good; g.fillRect(644 + width(typed('chameleon typed this', (s - at[5] - 1.6) / 2), 46, { mono: true }), 684, 22, 42); }
-    source('Recorded run: demos/usb. A Linux kernel with its own driver, in QEMU.');
+    text(says, 640, 720, 46, C.good, { mono: true });
+    if ((s * 2 | 0) % 2) { g.fillStyle = C.good; g.fillRect(644 + width(says, 46, { mono: true }), 684, 22, 42); }
+    source('Recorded run in simulation: demos/usb. A Linux kernel with its own driver, in QEMU.');
   });
-  // Ping: 508 dots
-  alpha(p(7, .5), () => {
-    terminal(70, 170, 850, 420, 'Linux', DATA.ping.slice(2).map(l => [l, l[0] === '$' ? '#fff' : C.soft]), (s - at[7]) * 2.8, 22);
-    chip(495, 790, 170); line([[495, 590], [495, 690]], C.data, 4, 10); text('10BASE-T Ethernet', 525, 650, 26, C.soft);
-    const n = Math.round(508 * ease((s - at[7] - .8) / Math.max(1, at[8] + (end - at[8]) * .8 - at[7] - .8)));
-    for (let i = 0; i < 508; i++) { g.fillStyle = i < n ? C.good : '#1b2740'; g.beginPath(); g.arc(1020 + (i % 28) * 29.6, 200 + Math.floor(i / 28) * 29.6, 9.5, 0, 7); g.fill(); }
-    text(`${n} of 508`, 1006, 850, 96, n === 508 ? C.good : C.text, { weight: 700 });
-    text('pings answered, with no host involved', 1010, 905, 34, C.soft);
-    source('Recorded run: demos/ping. Linux\u2019s own network stack; the wire between them is a harness.');
+  // The boards: an FPGA over the Raspberry Pi it is wired to
+  alpha(p(4, .6) * (1 - p(6, .5)), () => {
+    text('The frozen design, on real FPGA boards', W / 2, 150, 62, C.text, { align: 'center', weight: 600 });
+    const wired = p(5, .6, -.2);
+    for (let i = 0; i < 5; i++) {
+      const x = 280 + i * 340, q = ease((s - at[4] - .3 - i * .18) / .5); if (!q) continue;
+      alpha(q, () => {
+        node(x, 310, 290, 120, 'FPGA', 'Artix-7, 60 MHz', C.chip, 1);
+        alpha(wired, () => { for (let k = 0; k < 4; k++) { const wx = x - 60 + k * 40, y = 385 + ((s * .9 + k * .27 + i * .13) % 1) * 100; line([[wx, 372], [wx, 498]], C.data, 3, 6); g.fillStyle = '#fff'; g.beginPath(); g.arc(wx, y, 5, 0, 7); g.fill(); } });
+        node(x, 560, 290, 120, 'Linux', 'on a Raspberry Pi', C.data, wired);
+      });
+    }
+    [['0 lines', 'of the hardware changed'], ['9', 'of Linux\u2019s own drivers work'], ['1,505', 'recordings, every clock the same']].forEach(([n, what], i) =>
+      alpha(i ? p(5, .5, .2 + i * .7) : p(4, .5, 1.6), () => { const x = 380 + i * 580; text(n, x, 780, 84, C.good, { align: 'center', weight: 700 }); text(what, x, 835, 32, C.soft, { align: 'center' }); }));
+    source('fpga/acorn/README.md. The boards are lent by fpgas.online. The chip plays the devices for Linux. The recordings run inside the FPGA.');
+  });
+  // The slow wire: data is let go first, the clock 0.13 us later, and data needs 0.4 us to rise
+  alpha(p(6, .5) * (1 - p(8, .5)), () => {
+    big('A fault that every simulation had missed', 150, p(6, .6), 64);
+    const go = clamp((s - at[7] + .2) / 2.4), y1 = 380, y2 = 640, h = 120;
+    [['In my simulation', 90, false], ['On a real wire', 990, true]].forEach(([name, x, real]) => {
+      const q = real ? go : clamp((s - at[6] - .5) / 1.8), bad = real && q > .62, us = 480 / .8, x0 = x + 170, let0 = x0 + 110;
+      box(x, 220, 840, 640, { edge: bad ? C.wrong : C.edge, line: bad ? 4 : 2 });
+      text(name, x + 34, 282, 36, C.text, { weight: 600 });
+      text('Data', x + 34, y1 + 72, 28, C.data); text('Clock', x + 34, y2 + 72, 28, C.clock);
+      const stop = x0 + q * 630, data = [], clock = [];
+      for (let k = x0; k <= stop; k += 2) {
+        const a = (k - let0) / us, b = a - .13;
+        // The threshold, 0.7 of the supply, is reached 0.4 us after the release
+        data.push([k, y1 + h * (a < 0 ? 1 : real ? Math.exp(-a * 1.204 / .4) : 0)]); clock.push([k, y2 + h * (b < 0 ? 1 : 0)]);
+      }
+      g.setLineDash([8, 10]); line([[x0, y1 + h * .3], [x0 + 630, y1 + h * .3]], C.faint, 2); g.setLineDash([]);
+      text('counts as high', x0 + 630, y1 - 22, 22, C.soft, { align: 'right' });
+      if (bad) { g.fillStyle = 'rgba(255,145,71,.18)'; g.fillRect(let0 + .13 * us, y1 - 10, .27 * us, y2 + h - y1 + 20); }
+      line(data, C.data, 5, 10); line(clock, C.clock, 5, 10);
+      alpha(ease((q - .62) / .15), () => text(real ? 'Data still low while the clock is high' : 'Data first, then the clock', x + 420, 820, 32, real ? C.wrong : C.good, { align: 'center', weight: 600 }));
+    });
+    alpha(p(7, .5, 2.2), () => text('My program took the late rise for a \u201cstop\u201d that nobody had sent.', W / 2, 930, 38, C.text, { align: 'center' }));
+    source('Drawing, with the measured order: data needed 0.4 \u00b5s to rise, and the clock came after 0.13 \u00b5s. docs/firmware-verification.md, FV-84');
+  });
+  // Six more programs with the same kind of fault
+  alpha(p(8, .5) * (1 - p(10, .5)), () => {
+    big('More of the same', 170, p(8, .6), 72);
+    ['I2C breakpoint', 'LIN commander', 'HDMI-CEC receiver', 'Humidity sensor', 'PS/2 device', 'SLE44xx card reader'].forEach((name, i) => {
+      const q = out((s - at[8] - .4 - i * .28) / .5), done = ease((s - at[9] - i * .14) / .4), x = 120 + (i % 3) * 570, y = 270 + Math.floor(i / 3) * 260;
+      alpha(q, () => {
+        box(x, y, 540, 220, { edge: done > .5 ? C.good : C.wrong, line: 3, fill: done > .5 ? '#10251f' : C.panel }); text(name, x + 32, y + 62, 34, C.text, { weight: 600 });
+        const pts = []; for (let k = 0; k <= 230; k += 4) pts.push([x + 34 + k, y + 180 - 80 * (k < 50 ? 0 : 1 - Math.exp(-(k - 50) / 55))]);
+        line(pts, done > .5 ? C.good : C.wrong, 4, 8);
+        text(done > .5 ? 'fixed' : 'too early', x + 508, y + 180, 30, done > .5 ? C.good : C.wrong, { align: 'right', weight: 600 });
+      });
+    });
+    alpha(p(9, .5, .6), () => text('New programs. 0 lines of hardware changed.', W / 2, 890, 48, C.good, { align: 'center', weight: 600 }));
+    source('docs/slow-wires.md, by rules written before the run. The curves are drawn.');
+  });
+  // Ping over a cable: 2,000 dots
+  alpha(p(10, .5), () => {
+    node(250, 230, 340, 130, 'Linux', 'ping', C.clock); node(960, 230, 400, 130, 'Ethernet part', 'on the board, not mine', C.data); chip(1620, 230, 190);
+    line([[420, 230], [760, 230]], C.clock, 8, 12); text('a real cable', 590, 205, 28, C.soft, { align: 'center' });
+    line([[1160, 230], [1508, 230]], C.data, 4, 10); text('wires', 1334, 205, 28, C.soft, { align: 'center' });
+    const go = (s * .8) % 2, k = go < 1 ? go : 2 - go; g.fillStyle = '#fff'; for (const [a, b] of [[420, 760], [1160, 1508]]) { g.beginPath(); g.arc(lerp(a, b, k), 230, 6, 0, 7); g.fill(); }
+    const n = Math.round(2000 * ease((s - at[10] - 1) / Math.max(1, at[11] + (end - at[11]) * .6 - at[10] - 1)));
+    for (let i = 0; i < 2000; i++) { g.fillStyle = i < n ? C.good : '#1b2740'; g.fillRect(110 + (i % 80) * 21.3, 400 + Math.floor(i / 80) * 14.4, 16, 9.5); }
+    text(`${n.toLocaleString('en-US')} of 2,000`, 110, 900, 96, n === 2000 ? C.good : C.text, { weight: 700 });
+    text('pings answered by the chip, over a real cable', 110, 960, 36, C.soft);
+    source('fpga/arty/README.md. The Ethernet part makes the signals on the cable. The chip drives it with four data lines each way.');
   });
 });
 
@@ -484,25 +536,38 @@ scenes.push((s, at, end) => {
     alpha(p(10, .4), () => text('delete everything', 150, 770, 32, C.soft)); alpha(p(11, .5, 2.4), () => text('list the files', 1210, 770, 32, C.soft));
     source('Drawing of the run in demos/serial-break, where both ends are Linux.');
   });
-  // Random programs
-  alpha(p(12, .5), () => {
-    big('And the line of code?', 140, p(12, .5), 64);
-    alpha(p(13, .5), () => {
-      const n = Math.round(100 * clamp((s - at[13]) / Math.max(1, (at[14] - at[13]) * .95))), judged = clamp((s - at[14]) / 2.4);
-      const upto = Math.round(judged * 100);
-      DATA.programs.forEach(([seed, right, total], i) => {
-        if (i >= n) return; const x = 120 + (i % 20) * 84, y = 200 + Math.floor(i / 20) * 84, ok = right === total;
-        box(x, y, 70, 70, { r: 8, edge: null, fill: i >= upto ? '#22314c' : ok ? C.good : C.wrong });
-        g.fillStyle = i >= upto ? '#50617f' : '#0d2a1c'; for (let k = 0; k < 5; k++) g.fillRect(x + 11 + (k % 3 ? 8 : 0), y + 13 + k * 10, 14 + rand(seed * 7 + k) * 28, 4);
-      });
-      alpha(p(14, .4), () => {
-        let r = 0; DATA.programs.slice(0, upto).forEach(q => { r += q[1]; });
-        text(r.toLocaleString('en-US'), 120, 790, 120, C.good, { weight: 700 });
-        text('of 3,364 bytes traced to the right line', 120 + width('3,358', 120, { weight: 700 }) + 30, 782, 44);
-        text('In the other six, the optimizer had removed a function from the call stack.', 124, 860, 32, C.wrong);
+  // Random programs on a real wire: 1,000 bytes in each run
+  alpha(p(12, .5) * (1 - p(15, .5)), () => {
+    big('And the line of code?', 130, p(12, .5), 64);
+    alpha(p(13, .4), () => text('Random C programs in Linux, on a real wire', W / 2, 200, 36, C.soft, { align: 'center' }));
+    [[13, 942, 'First run'], [14, 1000, 'After a change to the program in the chip']].forEach(([i, right, name], k) => alpha(p(i, .5), () => {
+      const x = 100 + k * 880, n = Math.round(1000 * ease((s - at[i] - .4) / Math.max(1.5, (at[i + 1] - at[i]) * .75)));
+      box(x, 250, 840, 640, { edge: n === 1000 && right === 1000 ? C.good : C.edge }); text(name, x + 34, 305, 32, C.text, { weight: 600 });
+      let good = 0; const order = [];
+      // The places of the misses are drawn, their number is measured
+      for (let b = 0; b < 1000; b++) { const miss = right < 1000 && Math.floor((b + 1) * 58 / 1000) > Math.floor(b * 58 / 1000); order.push(!miss); if (b < n && !miss) good++; }
+      order.forEach((ok, b) => { g.fillStyle = b >= n ? '#1b2740' : ok ? C.good : C.wrong; g.fillRect(x + 36 + (b % 40) * 19.3, 345 + Math.floor(b / 40) * 15.2, 14, 10); });
+      text(good.toLocaleString('en-US'), x + 34, 845, 96, C.good, { weight: 700 }); text('of 1,000 bytes led to the right line', x + 50 + width(right.toLocaleString('en-US'), 96, { weight: 700 }), 838, 32, C.soft);
+    }));
+    source('fpga/acorn/README.md. 200 programs in each run, all new in the second. The rule for it was pushed first. One dot is one byte. Where the misses sit is drawn.', p(13));
+  });
+  // Bugs that others made
+  alpha(p(15, .5), () => {
+    big('Bugs that others had made and fixed', 130, p(15, .5), 62);
+    const found = p(17, .5), n = Math.round(18 * clamp((s - at[16] - .3) / Math.max(1, (at[17] - at[16]) * .7)));
+    BUGS.forEach(([name, wrong, up], i) => {
+      const q = out((s - at[15] - .3 - i * .07) / .4), x = 90 + (i % 5) * 352, y = 190 + Math.floor(i / 5) * 146, sent = wrong !== null, hit = sent && i < n + BUGS.slice(0, i).filter(b => b[1] === null).length;
+      const color = !sent ? C.edge : found > .5 ? (up === 0 ? C.good : up > 0 ? C.data : C.soft) : hit ? C.wrong : C.edge;
+      alpha(q * (sent ? 1 : lerp(1, .4, p(16, .5))), () => {
+        box(x, y, 334, 128, { r: 12, edge: color, line: hit ? 3.5 : 2 }); text(name, x + 20, y + 46, 27, C.text, { mono: true });
+        if (hit) text(found > .5 ? (up === 0 ? 'sent it itself' : up > 0 ? `${up} call${up > 1 ? 's' : ''} up` : 'not on the stack') : `stopped at ${wrong}`, x + 20, y + 96, 27, color, { weight: 600 });
+        else if (!sent && p(16, .5) > .5) text('sends no wrong byte', x + 20, y + 96, 25, C.soft);
       });
     });
-    source('Results and seeds: demos/wire-to-code/lines. One square is one program. The judge is the compiler\u2019s own line table.', p(13));
+    alpha(p(16, .4) * (1 - found), () => mixed([[`${n} of 18`, C.wrong], ['  wrong bytes stopped on the wire', C.soft]], 92, 880, 64, { weight: 600 }));
+    alpha(found, () => mixed([['14 of 18', C.data], ['  repaired code in the call stack      ', C.soft], ['6 of 18', C.good], ['  it sent the byte itself', C.soft]], 92, 875, 44, { weight: 600 }));
+    alpha(p(17, .5, 1.5), () => text('Most drivers send every byte through one small function. The mistake is often in its caller.', 92, 945, 34));
+    source('In simulation: demos/real-bugs/README.md. 20 fixed bugs of Zephyr, chosen by a rule that was pushed before the first run.');
   });
 });
 
@@ -613,27 +678,26 @@ scenes.push((s, at, end) => {
   const p = (i, d = .7, late = 0) => ease((s - at[i] - late) / d);
   alpha(1 - p(2, .5), () => {
     alpha(p(0, .6) * (1 - p(1, .5)), () => {
-      // The boards: an FPGA over the Raspberry Pi it is wired to
-      const step = (at[1] - at[0]) / 3;
-      text('The frozen design, on real FPGA boards', W / 2, 150, 62, C.text, { align: 'center', weight: 600 });
-      for (let i = 0; i < 5; i++) {
-        const x = 280 + i * 340, q = ease((s - at[0] - .3 - i * .18) / .5); if (!q) continue;
-        alpha(q, () => {
-          node(x, 310, 290, 120, 'FPGA', 'Artix-7, 60 MHz', C.chip, 1);
-          for (let k = 0; k < 4; k++) { const wx = x - 60 + k * 40, y = 385 + ((s * .9 + k * .27 + i * .13) % 1) * 100; line([[wx, 372], [wx, 498]], C.data, 3, 6); g.fillStyle = '#fff'; g.beginPath(); g.arc(wx, y, 5, 0, 7); g.fill(); }
-          node(x, 560, 290, 120, 'Linux', 'on a Raspberry Pi', C.data, 1);
-        });
-      }
-      [['9', 'drivers of Linux work'], ['1,505', 'recordings, every clock the same'], ['942, then 1,000', 'of 1,000 bytes traced to the line of C']].forEach(([n, what], i) =>
-        alpha(p(0, .5, step * (.3 + i * .4)), () => { const x = 380 + i * 580; text(n, x, 780, 84, C.good, { align: 'center', weight: 700 }); text(what, x, 835, 32, C.soft, { align: 'center' }); }));
-      source('fpga/acorn/README.md. The boards are lent by fpgas.online. The recordings ran on five of them. 942 is the first run, 1,000 the one after a change to the firmware.');
+      // Today: two tools, and a gap between them
+      const step = (at[1] - at[0]) / 5;
+      text('Today', W / 2, 150, 62, C.text, { align: 'center', weight: 600 });
+      alpha(p(0, .5, step * .8), () => {
+        box(100, 250, 620, 420, { edge: C.data, line: 3 }); text('One tool shows the wire', 134, 312, 34, C.text, { weight: 600 });
+        wave(SDA, 140, 370, 540, 76, C.data, 1, { line: 4 }); wave(SCL, 140, 500, 540, 76, C.clock, 1, { line: 4 }); mixed([['It says ', C.soft], ['21', C.wrong]], 140, 636, 36);
+      });
+      alpha(p(0, .5, step * 2), () => {
+        box(1200, 250, 620, 420, { edge: C.clock, line: 3 }); text('Another one shows the code', 1234, 312, 34, C.text, { weight: 600 });
+        for (let k = 0; k < 7; k++) { text(28 + k, 1272, 372 + k * 44, 24, C.faint, { mono: true, align: 'right' }); g.fillStyle = '#2a3a56'; g.fillRect(1296 + (k % 3 ? 34 : 0), 354 + k * 44, 170 + rand(k + 3) * 280, 18); }
+      });
+      alpha(p(0, .6, step * 3), () => { text('?', 960, 560, 260, C.wrong, { align: 'center', weight: 700 }); text('and you guess what lies between', 960, 780, 46, C.soft, { align: 'center' }); });
+      source('Drawing.');
     });
     alpha(p(1, .6), () => {
       // All 37 recorded waves run into the chip
       DATA.sealed.forEach(([id], i) => { const side = i % 2, k = Math.floor(i / 2), y = 90 + k * 48, x = side ? 1290 : 60, q = clamp((s - at[1] - k * .05) / 1.6); alpha(.75 * (1 - p(1, .8, 5) * .5), () => wave(DATA.waves[id], x, y, 570, 24, [C.data, C.clock, C.wrong, C.good, C.chip][i % 5], q, { line: 2, glow: 5, head: false })); });
       chip(960, 400, 330, { glow: 70 });
       text('37 protocols I did not pick', 960, 720, 46, C.text, { align: 'center', weight: 600 });
-      alpha(p(1, .6, 3.4), () => text('and a breakpoint on a wire', 960, 785, 46, C.wrong, { align: 'center', weight: 600 }));
+      alpha(p(1, .6, 3.4), () => { text('and from a wrong byte', 960, 790, 46, C.wrong, { align: 'center', weight: 600 }); text('to its line of code', 960, 848, 46, C.wrong, { align: 'center', weight: 600 }); });
     });
   });
   alpha(p(2, .6) * (1 - p(5, .6)), () => {
@@ -658,7 +722,7 @@ scenes.push((s, at, end) => {
     });
     alpha(p(4, .5), () => {
       text('Claims and evidence', 120, 170, 62, C.text, { weight: 600 });
-      const rows = [['Learns protocols it was not designed for', '37 of 37', 'A decoder can be more tolerant than a standard'], ['Finds the line behind a byte', '3,358 of 3,364', 'A program that hands the bus to DMA'], ['The hardware does what the model does', '81.9 million clocks', 'What both sides misread in the same way'], ['Works with real software', '508 of 508 pings', 'Electrical behavior, or any real cable']];
+      const rows = [['Learns protocols it was not designed for', '37 of 37', 'A decoder can be more tolerant than a standard'], ['Finds the line behind a byte', '3,358 of 3,364', 'A program that hands the bus to DMA'], ['The hardware does what the model does', '81.9 million clocks', 'What both sides misread in the same way'], ['Answers Linux over a real cable', '2,000 of 2,000 pings', 'A cable driven by the chip\u2019s own pins']];
       ['Claim', 'Measured', 'What it does not prove'].forEach((h, i) => text(h, [120, 800, 1210][i], 262, 28, i === 2 ? C.wrong : C.soft, { weight: 600 }));
       rows.forEach((r, i) => alpha(ease((s - at[4] - .4 - i * .45) / .4), () => { const y = 290 + i * 142; box(100, y, 1720, 124, { r: 12 }); text(r[0], 128, y + 73, 32); text(r[1], 800, y + 75, 38, C.good, { weight: 700 }); text(r[2], 1210, y + 73, 27, C.text); }));
       source('docs/evidence.md has the full table, with a link to the run behind each number.');

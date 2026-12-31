@@ -140,7 +140,7 @@ Details: https://github.com/vignesh-nagarajan-vn/Chameleon-ASIC/blob/{TAG}/docs/
 The form adds: For example, formal verification, testbenches, hardware testing, etc.
 
 ```text
-I designed Chameleon and directed its construction. AI agents wrote the RTL, tools and tests. No agent was trusted to check itself. One wrote the reference model without reading the RTL, and 57 open questions got written entries. Later sessions checked the finished firmware and found 78 faults in programs that had passed: 76 are fixed, 2 documented.
+I designed Chameleon and directed its construction. AI agents wrote the RTL, tools and tests. No agent was trusted to check itself. One wrote the reference model without reading the RTL, and 57 open questions got written entries. Later sessions checked the finished firmware and found 84 faults in programs that had passed: 82 are fixed, 2 documented.
 
 Software I did not write judges the pins: Linux, GDB, OpenOCD and sigrok. Hardware testing: on borrowed FPGA boards, Linux found one of those faults on the first day. Remaining risk: similar models can misread a sentence the same way.
 

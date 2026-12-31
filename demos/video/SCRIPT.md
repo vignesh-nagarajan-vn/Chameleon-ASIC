@@ -1,6 +1,6 @@
 # Video Script
 
-Length: a little over 5 minutes, in eight sections, about 800 spoken words. The picture is one animated film. It is drawn from recorded data of this repository, and it follows your voice: each picture starts with the sentence it belongs to. So speak at your own pace. Record each section as its own file (`1.wav` to `8.wav`), so one can be redone alone.
+Length: about 6 minutes, in eight sections, about 920 spoken words. The picture is one animated film. It is drawn from recorded data of this repository, and it follows your voice: each picture starts with the sentence it belongs to. So speak at your own pace. Record each section as its own file (`1.wav` to `8.wav`), so one can be redone alone.
 
 Before recording, run `python scripts/evidence.py` and compare the numbers marked **(n)** with [docs/evidence.md](../../docs/evidence.md). Rewrite any sentence that does not sound like you, but keep the number of sentences in a section: the pictures are tied to them.
 
@@ -28,9 +28,9 @@ The layout picture and four pictures of the website are made once: `GDS=path/to/
 
 > This is Chameleon, my entry for the protocol emulator competition. You load a small program, and its pins speak that protocol. UART, I2C, USB, CAN, Ethernet. None of these is in the hardware.
 
-## 3. No lab, so I built one
+## 3. No lab, so I built one and borrowed one
 
-> I am a first-year student, and I could not pay for a lab. No FPGA, no logic analyzer, no box of parts. So almost everything you see here is simulation. But if the chip and its tests come from the same place, both can be wrong in the same way. So I built my lab from software that has never heard of my chip. Linux finds a USB keyboard, and reads what it types. That keyboard is the chip. Linux pings it over Ethernet, and the chip answers by itself. Five hundred and eight pings, five hundred and eight answers **(n)**.
+> I am a first-year student, and I could not pay for a lab. No FPGA, no logic analyzer, no box of parts. So I built one from software that has never heard of my chip. In that simulation, Linux finds a USB keyboard and reads what it types, and the keyboard is my chip. Then I borrowed real FPGA boards over the internet, and put the frozen design into them. Now there was a real wire, and nine of Linux's own drivers at the other end **(n)**. The first day found a fault that every simulation had missed. A real wire rises slowly, and my program did not wait for it. So I looked for more of the same, and found six more programs **(n)**. All of them are fixed, and the hardware did not change. On another board, through a real Ethernet part, Linux pinged the chip over a cable. Two thousand pings, two thousand answers **(n)**.
 
 ## 4. It learned that later
 
@@ -40,7 +40,7 @@ Say the last two groups apart, never as one number.
 
 ## 5. Breakpoints for wires
 
-> What I missed most was a debugger for the wire itself. On an I2C bus, a slow device may hold the clock, and the other side has to wait. So the chip goes in the middle, and can hold both. Here, Linux asks a monitor for its name. GDB stops the bus at each letter, and changes it. And Linux reads: GDB was here. That is Linux's own driver, a monitor from QEMU, and a standard GDB. It works on a serial line, too. One machine types: delete everything. Three letters change on the way, and the other one lists the files instead. And the line of code? A script wrote a hundred random C programs. GDB named the right line for all but six of more than three thousand bytes **(n)**.
+> What I missed most was a debugger for the wire itself. On an I2C bus, a slow device may hold the clock, and the other side has to wait. So the chip goes in the middle, and can hold both. Here, Linux asks a monitor for its name. GDB stops the bus at each letter, and changes it. And Linux reads: GDB was here. That is Linux's own driver, a monitor from QEMU, and a standard GDB. It works on a serial line, too. One machine types: delete everything. Three letters change on the way, and the other one lists the files instead. And the line of code? On a real wire, random C programs ran on Linux, and GDB named the right line for nine hundred and forty-two of a thousand bytes **(n)**. I changed the program in the chip, and with two hundred new ones it was all one thousand **(n)**. Then I took twenty bugs that others had made and fixed, chosen by a written rule. Eighteen of them send a wrong byte, and the chip stopped at every one **(n)**. In fourteen, the repaired code was in the call stack, and in six of those it had sent the byte itself **(n)**.
 
 ## 6. How it works
 
@@ -52,7 +52,7 @@ Say the last two groups apart, never as one number.
 
 ## 8. Try it
 
-> And at the end of December I borrowed real FPGA boards over the internet: the frozen design runs on them, and Linux's own drivers talk to it over real wires. What I have is a chip that learned thirty-seven protocols I did not pick, and how to set a breakpoint on a wire. You can stop a bus yourself, in your browser. That page runs the actual hardware design, compiled to JavaScript. And the evidence page lists the claims of this video, with what each check does not prove. Thanks for watching.
+> Today, when a byte is wrong, one tool shows the wire, another one shows the code, and you guess what lies between them. What I have is a chip that learned thirty-seven protocols I did not pick, and that goes from a wrong byte to the line of code behind it. You can stop a bus yourself, in your browser. That page runs the actual hardware design, compiled to JavaScript. And the evidence page lists the claims of this video, with what each check does not prove. Thanks for watching.
 
 ## Things not to say
 
@@ -62,6 +62,9 @@ Say the last two groups apart, never as one number.
 - Not "no device can tell" about the breakpoints: some controllers give up when the clock is held for long, SMBus ones after 25 ms.
 - Not "the bus runs backwards": the bus stands still, and GDB goes back through the bytes that passed.
 - Not "two Linux machines" over the clip of the page: there the laptop and the server are models. They are Linux in [demos/serial-break](../serial-break/README.md).
+- Not "over Ethernet from its own pins" about the cable: a real Ethernet part makes the signals on it, and the chip drives that part.
+- Not "on a real wire" about the bugs that others made: those eighteen are simulation. The random C programs on Linux are the ones on a real wire.
+- Not "Chameleon finds bugs": it goes from a known wrong byte to the code behind it. Say the fourteen and the six together, and the 942 and the thousand together.
 - Not "nothing here is mine": the chip and the wires between the programs are. In section 1 the thermostat's program and its memory chip are mine too.
 - Not "typed by hand" over the monitor: a script gives the commands, because that Linux driver waits one second for a held clock.
 - Not "any processor" over the line of C: this program makes the bus itself and waits for the clock. With DMA it would not work. The program with the bug and the memory chip are mine, the processor core is not.
