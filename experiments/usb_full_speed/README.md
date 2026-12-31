@@ -1,6 +1,6 @@
 # USB Full Speed on the Frozen Chip
 
-An experiment in simulation, not a supported protocol. The chip speaks USB low speed (1.5 Mbit/s). [PLAN.md](../../docs/PLAN.md) calls receiving at full speed (12 Mbit/s) "marginal", because a bit is only 5 clocks. This folder tries it with programs only. `git diff rtl-freeze-2 -- hw src` stays empty. Nothing here counts in the numbers of the project.
+An experiment in simulation, not a supported protocol. The chip speaks USB low speed (1.5 Mbit/s). [PLAN.md](../../docs/PLAN.md) called receiving at full speed (12 Mbit/s) "marginal" before this experiment, because a bit is only 5 clocks. This folder tries it with programs only. `git diff rtl-freeze-2 -- hw src` stays empty. Nothing here counts in the numbers of the project.
 
 ## What was found
 
