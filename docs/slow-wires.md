@@ -318,26 +318,26 @@ The delay is the time until the line has reached 70 % of the supply, the highest
 From run [52817958897](https://github.com/vignesh-nagarajan-vn/Chameleon-ASIC/actions/runs/52817958897) (128 tests), run [52830119236](https://github.com/vignesh-nagarajan-vn/Chameleon-ASIC/actions/runs/52830119236) (1 tests), run [52831766901](https://github.com/vignesh-nagarajan-vn/Chameleon-ASIC/actions/runs/52831766901) (29 tests), run [52835904505](https://github.com/vignesh-nagarajan-vn/Chameleon-ASIC/actions/runs/52835904505) (4 tests).
 <!-- results: end -->
 
-**It took more than one run.** In the first, three tests had file names of more than 128 characters. The testbench cut them off, found no file with the delays, and their modules stopped. No finished test lost its delay that way, and a missing file stops the run now. The first run was also cancelled while `i2c_break` was still going, because that module was too slow for one job. Later runs take what was missing, and the tests that have no result yet are named under the table. No result was replaced.
+**It took more than one run.** In the first, three tests had file names of more than 128 characters. The testbench cut them off, found no file with the delays, and their modules stopped. No finished test lost its delay that way, and a missing file stops the run now. The first run was also cancelled while `i2c_break` was still going, because that module was too slow for one job. Later runs took what was missing. No result was replaced. `cross_i2c_break_slow_data_line` is not in the table, because it was written with the repair.
 
 ### The Verdicts
 
 Written by hand after the run. Not every one of them has been shown by a test of its own.
 
-**Six faults of programs,** all repaired ([FV-85 to FV-90](firmware-verification.md#slow-wires)): `i2c_break`, `lin_node`, `cec_rx`, `am230x_sensor`, `ps2_device`, `sle44xx_reader`. Their tests in the table: `cross_i2c_break_refused_byte`, `_transparent` and `_slow_device_bus` with SDA late for the test, `cross_lin_commander_next_header`, `chip_lin_commander`, all of `cec` and `cross_cec`, `chip_am230x_sensor`, `chip_ps2_device`, `chip_indep_ps2_clock` and both of `sle44xx`.
+**Six faults of programs,** all repaired ([FV-85 to FV-90](firmware-verification.md#slow-wires)): `i2c_break`, `lin_node`, `cec_rx`, `am230x_sensor`, `ps2_device`, `sle44xx_reader`. Their tests in the table: `chip_i2c_break_positions` and `_random`, `cross_i2c_break` where SDA to the controller is late or all lines are late for the test only, `cross_lin_commander_next_header`, `chip_lin_commander`, all of `cec` and `cross_cec`, `chip_am230x_sensor`, `chip_ps2_device`, `chip_indep_ps2_clock` and both of `sle44xx`.
 
-**The repairs passed the tests that had failed, at the limit.** The whole list has not run again with them, and `cross_i2c_break` had passed 11 of its 20 tests with the repaired program, none failed, when this was pushed.
-
-**The others measure something else, with one exception:**
+**The others measure something else:**
 
 - **`i2c_controller`, two tests:** they run at 1.67 and 1.88 MHz, above every mode of I2C.
 - **`i2c_target_slow_data_line`:** the test has a slow SDA of its own, and this delay comes on top.
-- **`cross_i2c_break` with a line late for the chip:** the controller of the test sets its data 0.1 to 0.25 us before SCL, as I2C asks at the pins. With a slow SDA it would have to begin earlier, and it does not. It also has a rise of its own, up to 0.28 us.
-- **`chip_i2c_break_positions` and `_random`** fail with SDA to the controller late alone. They came last and have not been looked at yet, so they are open and may be FV-85 or the reason above.
+- **`cross_i2c_break` with SCL late for the chip:** the controller of the test keeps SCL high for 0.6 us, the shortest time that I2C allows at 400 kHz. It counts from the moment when it sees SCL high itself. The chip sees it up to 0.43 us later in this testbench, and the rise that the test already has, up to 0.28 us, comes on top. So the chip gets a high time that I2C forbids.
+- **`cross_i2c_break` with SDA late for the chip:** the same with the data. The controller sets it 0.1 us before SCL at 400 kHz. On a slow wire a controller has to begin earlier, and this one does not know that the wire is slow.
 - **1-Wire in overdrive:** the limit is that of a bus at standard speed. The program reads with a rise of up to 0.52 us and fails at 0.55. Its README said 0.6 and is corrected.
 - **SWIM:** the tests measure the length of each low to a fraction of a clock, and a slow rise makes a low longer.
 - **`chip_can_node_clocks`:** the bus is late for the test only, and its clock is 0.5 % off at the same time.
 - **`chip_lin_commander` after the repair:** the test wants each bit of the sync field within 3 %, and the slow line itself takes 12 %.
+
+**The second I2C breakpoint tests with a controller that knows its wire.** `SLOW_SDA=up` or `down` gives SDA of one bus the slowest rise that I2C allows, and leaves every other line fast. The controller then begins its data and its waiting times earlier, as it has to on such a bus. This needs no testbench of its own. With the repaired program all 18 tests pass both ways. With the program before the repair, 17 of the 18 fail for `up`, and `cross_i2c_break_standard_mode` passes, because at 100 kHz the controller holds SCL low long enough. A slow SCL is not in this trial. These runs were made on the author's machine, with a draft of the same change for the old program, and have no CI record.
 
 ## 6. After the Fixes
 

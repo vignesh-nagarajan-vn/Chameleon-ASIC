@@ -2268,6 +2268,476 @@
    "run": 52812409742,
    "sha": "6f7acab",
    "url": "https://github.com/vignesh-nagarajan-vn/Chameleon-ASIC/actions/runs/52812409742"
+  },
+  "52861311083": {
+   "date": "2026-12-30",
+   "results": {
+    "test_ds1307_chip": {
+     "2.0": {
+      "chip_ds1307_clock": "pass",
+      "chip_ds1307_host_and_negative": "pass"
+     },
+     "3.0": {
+      "chip_ds1307_clock": "pass",
+      "chip_ds1307_host_and_negative": "pass"
+     },
+     "4.0": {
+      "chip_ds1307_clock": "pass",
+      "chip_ds1307_host_and_negative": "pass"
+     },
+     "5.0.01": {
+      "chip_ds1307_clock": "pass",
+      "chip_ds1307_host_and_negative": "pass"
+     },
+     "6.-0.01": {
+      "chip_ds1307_clock": "pass",
+      "chip_ds1307_host_and_negative": "pass"
+     }
+    },
+    "test_edid_chip": {
+     "2.0": {
+      "chip_edid_display_and_negative": "pass",
+      "chip_edid_source": "pass"
+     },
+     "3.0": {
+      "chip_edid_display_and_negative": "pass",
+      "chip_edid_source": "pass"
+     },
+     "4.0": {
+      "chip_edid_display_and_negative": "pass",
+      "chip_edid_source": "pass"
+     },
+     "5.0.01": {
+      "chip_edid_display_and_negative": "pass",
+      "chip_edid_source": "pass"
+     },
+     "6.-0.01": {
+      "chip_edid_display_and_negative": "pass",
+      "chip_edid_source": "pass"
+     }
+    },
+    "test_eeprom24xx_chip": {
+     "2.0": {
+      "chip_eeprom_controller": "pass",
+      "chip_eeprom_memory": "pass",
+      "chip_eeprom_negative": "pass"
+     },
+     "3.0": {
+      "chip_eeprom_controller": "pass",
+      "chip_eeprom_memory": "pass",
+      "chip_eeprom_negative": "pass"
+     },
+     "4.0": {
+      "chip_eeprom_controller": "pass",
+      "chip_eeprom_memory": "pass",
+      "chip_eeprom_negative": "pass"
+     },
+     "5.0.01": {
+      "chip_eeprom_controller": "pass",
+      "chip_eeprom_memory": "pass",
+      "chip_eeprom_negative": "pass"
+     },
+     "6.-0.01": {
+      "chip_eeprom_controller": "pass",
+      "chip_eeprom_memory": "pass",
+      "chip_eeprom_negative": "pass"
+     }
+    },
+    "test_flexray_chip": {
+     "2.0": {
+      "chip_flexray_receive": "pass",
+      "chip_flexray_send_and_negative": "pass"
+     },
+     "3.0": {
+      "chip_flexray_receive": "pass",
+      "chip_flexray_send_and_negative": "pass"
+     },
+     "4.0": {
+      "chip_flexray_receive": "pass",
+      "chip_flexray_send_and_negative": "pass"
+     },
+     "5.0.01": {
+      "chip_flexray_receive": "pass",
+      "chip_flexray_send_and_negative": "pass"
+     },
+     "6.-0.01": {
+      "chip_flexray_receive": "pass",
+      "chip_flexray_send_and_negative": "pass"
+     }
+    },
+    "test_hdcp_chip": {
+     "2.0": {
+      "chip_hdcp_sink": "pass",
+      "chip_hdcp_source_and_negative": "pass"
+     },
+     "3.0": {
+      "chip_hdcp_sink": "pass",
+      "chip_hdcp_source_and_negative": "pass"
+     },
+     "4.0": {
+      "chip_hdcp_sink": "pass",
+      "chip_hdcp_source_and_negative": "pass"
+     },
+     "5.0.01": {
+      "chip_hdcp_sink": "pass",
+      "chip_hdcp_source_and_negative": "pass"
+     },
+     "6.-0.01": {
+      "chip_hdcp_sink": "pass",
+      "chip_hdcp_source_and_negative": "pass"
+     }
+    },
+    "test_lfast_chip": {
+     "2.0": {
+      "chip_lfast_receive": "pass",
+      "chip_lfast_send_and_negative": "pass"
+     },
+     "3.0": {
+      "chip_lfast_receive": "pass",
+      "chip_lfast_send_and_negative": "pass"
+     },
+     "4.0": {
+      "chip_lfast_receive": "pass",
+      "chip_lfast_send_and_negative": "pass"
+     },
+     "5.0.01": {
+      "chip_lfast_receive": "pass",
+      "chip_lfast_send_and_negative": "pass"
+     },
+     "6.-0.01": {
+      "chip_lfast_receive": "fail",
+      "chip_lfast_send_and_negative": "pass"
+     }
+    },
+    "test_lm75_chip": {
+     "2.0": {
+      "chip_lm75_host_and_negative": "pass",
+      "chip_lm75_sensor": "pass"
+     },
+     "3.0": {
+      "chip_lm75_host_and_negative": "pass",
+      "chip_lm75_sensor": "pass"
+     },
+     "4.0": {
+      "chip_lm75_host_and_negative": "pass",
+      "chip_lm75_sensor": "pass"
+     },
+     "5.0.01": {
+      "chip_lm75_host_and_negative": "pass",
+      "chip_lm75_sensor": "pass"
+     },
+     "6.-0.01": {
+      "chip_lm75_host_and_negative": "pass",
+      "chip_lm75_sensor": "pass"
+     }
+    },
+    "test_ltc26x7_chip": {
+     "2.0": {
+      "chip_ltc26x7_dac": "pass",
+      "chip_ltc26x7_host_and_negative": "pass"
+     },
+     "3.0": {
+      "chip_ltc26x7_dac": "pass",
+      "chip_ltc26x7_host_and_negative": "pass"
+     },
+     "4.0": {
+      "chip_ltc26x7_dac": "pass",
+      "chip_ltc26x7_host_and_negative": "pass"
+     },
+     "5.0.01": {
+      "chip_ltc26x7_dac": "pass",
+      "chip_ltc26x7_host_and_negative": "pass"
+     },
+     "6.-0.01": {
+      "chip_ltc26x7_dac": "pass",
+      "chip_ltc26x7_host_and_negative": "pass"
+     }
+    },
+    "test_maple_bus_chip": {
+     "2.0": {
+      "chip_maple_exchange": "pass",
+      "chip_maple_negative": "pass"
+     },
+     "3.0": {
+      "chip_maple_exchange": "pass",
+      "chip_maple_negative": "pass"
+     },
+     "4.0": {
+      "chip_maple_exchange": "pass",
+      "chip_maple_negative": "pass"
+     },
+     "5.0.01": {
+      "chip_maple_exchange": "pass",
+      "chip_maple_negative": "pass"
+     },
+     "6.-0.01": {
+      "chip_maple_exchange": "pass",
+      "chip_maple_negative": "pass"
+     }
+    },
+    "test_nunchuk_chip": {
+     "2.0": {
+      "chip_nunchuk_console_and_negative": "pass",
+      "chip_nunchuk_device": "pass"
+     },
+     "3.0": {
+      "chip_nunchuk_console_and_negative": "pass",
+      "chip_nunchuk_device": "pass"
+     },
+     "4.0": {
+      "chip_nunchuk_console_and_negative": "pass",
+      "chip_nunchuk_device": "pass"
+     },
+     "5.0.01": {
+      "chip_nunchuk_console_and_negative": "pass",
+      "chip_nunchuk_device": "pass"
+     },
+     "6.-0.01": {
+      "chip_nunchuk_console_and_negative": "pass",
+      "chip_nunchuk_device": "pass"
+     }
+    },
+    "test_ook_chip": {
+     "2.0": {
+      "chip_ook_receive": "pass",
+      "chip_ook_send_and_negative": "pass"
+     },
+     "3.0": {
+      "chip_ook_receive": "pass",
+      "chip_ook_send_and_negative": "pass"
+     },
+     "4.0": {
+      "chip_ook_receive": "pass",
+      "chip_ook_send_and_negative": "pass"
+     },
+     "5.0.01": {
+      "chip_ook_receive": "pass",
+      "chip_ook_send_and_negative": "pass"
+     },
+     "6.-0.01": {
+      "chip_ook_receive": "pass",
+      "chip_ook_send_and_negative": "pass"
+     }
+    },
+    "test_ook_oregon_chip": {
+     "2.0": {
+      "chip_oregon_sensor_and_negative": "pass",
+      "chip_oregon_station": "pass"
+     },
+     "3.0": {
+      "chip_oregon_sensor_and_negative": "pass",
+      "chip_oregon_station": "pass"
+     },
+     "4.0": {
+      "chip_oregon_sensor_and_negative": "pass",
+      "chip_oregon_station": "pass"
+     },
+     "5.0.01": {
+      "chip_oregon_sensor_and_negative": "pass",
+      "chip_oregon_station": "pass"
+     },
+     "6.-0.01": {
+      "chip_oregon_sensor_and_negative": "pass",
+      "chip_oregon_station": "pass"
+     }
+    },
+    "test_pca9571_chip": {
+     "2.0": {
+      "chip_pca9571_expander": "pass",
+      "chip_pca9571_host_and_negative": "pass"
+     },
+     "3.0": {
+      "chip_pca9571_expander": "pass",
+      "chip_pca9571_host_and_negative": "pass"
+     },
+     "4.0": {
+      "chip_pca9571_expander": "pass",
+      "chip_pca9571_host_and_negative": "pass"
+     },
+     "5.0.01": {
+      "chip_pca9571_expander": "pass",
+      "chip_pca9571_host_and_negative": "pass"
+     },
+     "6.-0.01": {
+      "chip_pca9571_expander": "pass",
+      "chip_pca9571_host_and_negative": "pass"
+     }
+    },
+    "test_rtc8564_chip": {
+     "2.0": {
+      "chip_rtc8564_clock": "pass",
+      "chip_rtc8564_host_and_negative": "pass"
+     },
+     "3.0": {
+      "chip_rtc8564_clock": "pass",
+      "chip_rtc8564_host_and_negative": "pass"
+     },
+     "4.0": {
+      "chip_rtc8564_clock": "pass",
+      "chip_rtc8564_host_and_negative": "pass"
+     },
+     "5.0.01": {
+      "chip_rtc8564_clock": "pass",
+      "chip_rtc8564_host_and_negative": "pass"
+     },
+     "6.-0.01": {
+      "chip_rtc8564_clock": "pass",
+      "chip_rtc8564_host_and_negative": "pass"
+     }
+    },
+    "test_signature_chip": {
+     "2.0": {
+      "chip_signature_analyser_and_negative": "pass",
+      "chip_signature_stimulus": "pass"
+     },
+     "3.0": {
+      "chip_signature_analyser_and_negative": "pass",
+      "chip_signature_stimulus": "pass"
+     },
+     "4.0": {
+      "chip_signature_analyser_and_negative": "pass",
+      "chip_signature_stimulus": "pass"
+     },
+     "5.0.01": {
+      "chip_signature_analyser_and_negative": "pass",
+      "chip_signature_stimulus": "pass"
+     },
+     "6.-0.01": {
+      "chip_signature_analyser_and_negative": "pass",
+      "chip_signature_stimulus": "pass"
+     }
+    },
+    "test_sipi_chip": {
+     "2.0": {
+      "chip_sipi_and_negative": "pass"
+     },
+     "3.0": {
+      "chip_sipi_and_negative": "pass"
+     },
+     "4.0": {
+      "chip_sipi_and_negative": "pass"
+     },
+     "5.0.01": {
+      "chip_sipi_and_negative": "pass"
+     },
+     "6.-0.01": {
+      "chip_sipi_and_negative": "pass"
+     }
+    },
+    "test_spdif_chip": {
+     "2.0": {
+      "chip_spdif_receive": "pass",
+      "chip_spdif_send_and_negative": "pass"
+     },
+     "3.0": {
+      "chip_spdif_receive": "pass",
+      "chip_spdif_send_and_negative": "pass"
+     },
+     "4.0": {
+      "chip_spdif_receive": "pass",
+      "chip_spdif_send_and_negative": "pass"
+     },
+     "5.0.01": {
+      "chip_spdif_receive": "pass",
+      "chip_spdif_send_and_negative": "pass"
+     },
+     "6.-0.01": {
+      "chip_spdif_receive": "pass",
+      "chip_spdif_send_and_negative": "pass"
+     }
+    },
+    "test_stepper_motor_chip": {
+     "2.0": {
+      "chip_stepper_count": "pass",
+      "chip_stepper_drive_and_negative": "pass"
+     },
+     "3.0": {
+      "chip_stepper_count": "pass",
+      "chip_stepper_drive_and_negative": "pass"
+     },
+     "4.0": {
+      "chip_stepper_count": "pass",
+      "chip_stepper_drive_and_negative": "pass"
+     },
+     "5.0.01": {
+      "chip_stepper_count": "pass",
+      "chip_stepper_drive_and_negative": "pass"
+     },
+     "6.-0.01": {
+      "chip_stepper_count": "pass",
+      "chip_stepper_drive_and_negative": "pass"
+     }
+    },
+    "test_tca6408a_chip": {
+     "2.0": {
+      "chip_tca6408a_expander": "pass",
+      "chip_tca6408a_host_and_negative": "pass"
+     },
+     "3.0": {
+      "chip_tca6408a_expander": "pass",
+      "chip_tca6408a_host_and_negative": "pass"
+     },
+     "4.0": {
+      "chip_tca6408a_expander": "pass",
+      "chip_tca6408a_host_and_negative": "pass"
+     },
+     "5.0.01": {
+      "chip_tca6408a_expander": "pass",
+      "chip_tca6408a_host_and_negative": "pass"
+     },
+     "6.-0.01": {
+      "chip_tca6408a_expander": "pass",
+      "chip_tca6408a_host_and_negative": "pass"
+     }
+    },
+    "test_xfp_chip": {
+     "2.0": {
+      "chip_xfp_host": "pass",
+      "chip_xfp_module_and_negative": "pass"
+     },
+     "3.0": {
+      "chip_xfp_host": "pass",
+      "chip_xfp_module_and_negative": "pass"
+     },
+     "4.0": {
+      "chip_xfp_host": "pass",
+      "chip_xfp_module_and_negative": "pass"
+     },
+     "5.0.01": {
+      "chip_xfp_host": "pass",
+      "chip_xfp_module_and_negative": "pass"
+     },
+     "6.-0.01": {
+      "chip_xfp_host": "pass",
+      "chip_xfp_module_and_negative": "pass"
+     }
+    },
+    "test_xy2_100_chip": {
+     "2.0": {
+      "chip_xy2_100_receive": "pass",
+      "chip_xy2_100_send_and_negative": "pass"
+     },
+     "3.0": {
+      "chip_xy2_100_receive": "pass",
+      "chip_xy2_100_send_and_negative": "pass"
+     },
+     "4.0": {
+      "chip_xy2_100_receive": "pass",
+      "chip_xy2_100_send_and_negative": "pass"
+     },
+     "5.0.01": {
+      "chip_xy2_100_receive": "pass",
+      "chip_xy2_100_send_and_negative": "pass"
+     },
+     "6.-0.01": {
+      "chip_xy2_100_receive": "pass",
+      "chip_xy2_100_send_and_negative": "pass"
+     }
+    }
+   },
+   "run": 52861311083,
+   "sha": "e7e8c57",
+   "url": "https://github.com/vignesh-nagarajan-vn/Chameleon-ASIC/actions/runs/52861311083"
   }
  }
 }
