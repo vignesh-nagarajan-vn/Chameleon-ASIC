@@ -57,6 +57,11 @@ the FPGA did not answer over JTAG, another program held the JTAG pins, the recor
 off, by a lost connection or a restart of the Pi, is run again. For any other cause, `all.sh again STEP "WHY"` writes the reason
 into the file, and it is printed below. A wrong answer or a run past its time limit is not a cause.
 
+**Two repairs of the script on 2026-12-31, after the first starts on boards.** The self-test began its pattern before the recorder kept what it saw, so
+six starts stopped there ([what they said](results/before-the-repair/README.md)). And each step was judged about half a second before the board had
+written its recording, which a slower simulation showed. The script waits now. The design, the programs, the judges and the scoring are the same.
+A run that was begun before the second repair keeps its recordings, and only the two planted steps run again.
+
 **5. Nobody types a number.** [results.py](results.py) judges the raw logs again and writes the tables.
 
 **6. Separate counts.** These runs are never added to the 11,759 of [fpga/acorn](../acorn/README.md#results) or to any other number.

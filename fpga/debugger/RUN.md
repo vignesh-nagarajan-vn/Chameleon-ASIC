@@ -1,6 +1,8 @@
 # Run the board kit
 
-For the session with the board. Nothing here needs to be understood or repaired. Last day: 2027-01-08.
+For the session with the board. Nothing here needs to be repaired. Last day: 2027-01-08. **A run begun before commit `9058aeb` shows a false
+`FAIL` at most steps:** the judge read the recording half a second before the board had written it. The recordings themselves are whole. Then: Ctrl+C, `git pull`,
+`all.sh again planted-device "the judge read it too early"`, the same for `planted-list`, then `all.sh`. It judges the other steps again and runs only what is missing.
 
 **1. Claim one Acorn** at `welland`, as for `fpga/acorn`. See that nobody uses it. Log in to its Raspberry Pi with the command on the board's page.
 That login is a `tmux` session already, so the run survives a lost connection. Start:
