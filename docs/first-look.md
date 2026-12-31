@@ -277,7 +277,13 @@ It could not check what depends on the date of the freeze, because its copy of t
 
 ## A twelfth round, the shorter README and the write-up
 
-The README had just been cut to five results, and the write-up had a new section about Hardcaml. Three AI agents with a fresh context read them: a judge with five minutes, an FPGA engineer who doubts, and a student. They were not fully blind, because each got the project's `CLAUDE.md` in its context automatically. The session that changed the pages got a list of their points and not their own words. That list does not say what they remembered, so it is not here.
+The README had just been cut to five results, and the write-up had a new section about Hardcaml. Three AI agents with a fresh context read them: a judge with five minutes, an FPGA engineer who doubts, and a student. They were not fully blind, because each got the project's `CLAUDE.md` in its context automatically.
+
+**What they remembered.** All three: 37 protocols from a sealed list, and the wrong byte that is held on the wire until GDB names the line of C. The judge also kept the four engines that take turns, and the engineer called the slow data line on the real bus the most credible passage.
+
+**What they called unique.** The judge: a chip that sits inside a live talk between two devices, stops it within the rules of the bus, and ties the byte to a call stack. The engineer: exams that the author could not pick, with the misses published.
+
+**What they did not believe.** The judge and the student: that "learns" means one thing. The student: that I designed it, when AI wrote everything. The engineer had a list, below.
 
 **Where they stopped.** The student gave up in section 6 of the write-up, at the paragraph about the `mux`. The judge could not tell which of two ways to build the lanes "bends further". The engineer's first question about the debugger was: why not a Pico? The write-up did not answer it.
 
@@ -313,9 +319,9 @@ The README had just been cut to five results, and the write-up had a new section
 - The titles still say that the chip "learns". The sentences below them say how.
 - Nobody has built the version with a spare microcontroller, so the pages do not say how well it would work.
 - The README has no block diagram. The write-up has one, and the README was meant to stay short.
-- To make room, the write-up lost the public draw, the paragraph about the translator, the fault count of sigrok's decoders, the replays on the boards and the 12 minutes of the AI agent with the guide. All of them are in the [full version](writeup-full.md) or on their own pages.
+- To make room, the write-up lost the command sets of the public draw, the paragraph about the translator, the fault count of sigrok's decoders, the replays on the boards and the 12 minutes of the AI agent with the guide. All of them are in the [full version](writeup-full.md) or on their own pages.
 
-No reader has seen these changes.
+One more agent compared every changed sentence with its source.
 
 ## A stranger with the guide
 

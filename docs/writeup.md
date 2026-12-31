@@ -62,7 +62,7 @@ The PIO of the RP2040 microcontroller chose speed. Its state machines are up to 
 
 When the engines were first measured, they were 50% larger than planned. **I kept all four, and halved the queues between them and the host.**
 
-A protocol can live with a short queue, because the host comes by more often. This paid off: the debugger needs two engines at once.
+A short queue is enough, because the host comes by more often. And the debugger needs two engines at once.
 
 ### A second freeze
 
@@ -79,6 +79,8 @@ If I choose the protocols, I will choose the ones that work. **So I used a seale
 **All 37 pass**, from infrared remotes to USB Power Delivery. A pass needs a test on the design and on the gates of the finished layout, without delays, a sigrok decode of the chip's own pins, and a check that must fail ([rules and results](prereg.md)).
 
 **The list has two weak spots.** Slow protocols were tested faster than in life, with one message each [at the real rate](real-rate.md). About half of the programs use loads and stores. I had specified these [before the hash](https://github.com/vignesh-nagarajan-vn/Chameleon-ASIC/commit/013606a), but their hardware came [48 seconds after it](https://github.com/vignesh-nagarajan-vn/Chameleon-ASIC/commit/d921a96), and a fix later.
+
+**A public draw had no such gap.** Three days after the freeze, it picked 19 more signal formats, and 17 pass ([draw](draw/README.md)).
 
 **So I let a random number choose.** I published a compiler, and only then was the number drawn in public. It invented 1,000 protocols, and the compiler wrote a program for each. **927 pass, none fails, and the rest are refused as too fast** ([results](random-protocols/README.md)).
 
@@ -105,7 +107,7 @@ But a byte does not name its sender. So one program holds the bus, and another d
 
 The chip does this at every byte written, so GDB can also go back. In the thermostat, it finds a log with room for two temperatures, right in front of the limit. The 21 was the third ([the session](../demos/wire-to-code/README.md#what-gdb-shows)).
 
-**Why not a spare microcontroller?** It could hold the clock line too, while any debugger halts the processor. I have not tried that. Here, the chip holds the wire, which is urgent, and carries the JTAG signals. Host software asks for the halt, keeps the history and talks to GDB. What Chameleon shows is that a frozen chip can take on this job, with no hardware made for it. The price is time: a byte takes about 400 times as long, and not every device waits.
+**Why not a spare microcontroller?** It could hold the clock line too, while any debugger halts the processor. I have not tried that. Here, the chip holds the wire, which is urgent, and carries the JTAG signals. Host software asks for the halt, keeps the history and talks to GDB. Chameleon shows that a frozen chip can take on this job, with no hardware made for it. The price is time: a byte takes about 400 times as long, and not every device waits.
 
 **Does it work outside my demo?** The strongest test ran on a real wire: random C programs, as Linux processes, with the design on an FPGA in their bus. It played the devices there too. Linux itself knows which process waits, so no JTAG is needed. GDB named the right line for **942 of 1,000** bytes. I changed the program in the chip, set the rule for a second run, and with new C programs it was **all 1,000** ([results](../fpga/acorn/README.md)). By then I knew the cause of the misses, so 942 is the number to judge by. A later repair of that program has not run on a board.
 
@@ -119,17 +121,17 @@ In two of the other four, the driver had stored the value and sent it later. By 
 
 ## 4. What Real Hardware Taught Me
 
-I am a first-year college student without a lab. So I borrowed five FPGA boards over the internet from [fpgas.online](https://fpgas.online/), each with a small computer at the other end.
+I am a first-year college student without a lab. So I borrowed five FPGA boards over the internet from [fpgas.online](https://fpgas.online/), each with a small computer beside it.
 
 **A real wire found a fault that every test had missed.** Linux read 255 from an I2C program. On I2C, data that rises while the clock is high means "stop". My program let go of the data line first, and of the clock a moment later. But only a weak resistor pulls these lines up, and the real data line needed longer. So my program saw a stop that nobody had sent. In simulation, the line had risen at once.
 
-**So I let every such line rise slowly in simulation,** and [six more programs](slow-wires.md) failed. All are repaired, and the hardware did not change. Give a simulated bus slow edges from the first day.
+**So I let every such line rise slowly in simulation,** and [six more programs](slow-wires.md) failed. All are repaired, without new hardware. Give a simulated bus slow edges from the first day.
 
 **The best judges are parts and software that I did not make.** When the chip plays a memory or a clock for Linux, the judge is a driver that people use every day. Nine work with it. It also read a real flash memory. On another board, it set up a real Ethernet part and answered [2,000 of 2,000](../fpga/arty/README.md#results) pings over a cable, on which that part makes the signals. Not every live run passed ([the misses](../fpga/acorn/README.md#results), [what boards do not show](real-hardware.md#what-it-does-not-show)).
 
 ## 5. How I Tried to Break It
 
-Whoever builds a part does not get to approve it. I looked for faults in four ways:
+I looked for faults in four ways:
 
 **Build it twice.** One AI agent wrote the hardware from a specification. A second wrote a model from the same text, without reading the hardware.
 
