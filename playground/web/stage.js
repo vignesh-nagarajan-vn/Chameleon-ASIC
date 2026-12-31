@@ -68,7 +68,13 @@ export class Stage {
     const set = player.seek(k), c = this.colors[player.clock & 3];
     view.dark(); view.switched(set, n => c[die.block[n]]); view.way.fill(1);
   }
-  draw() { this.view.draw(); this.drawWave(); }
+  // One picture at a time: a resize, a drag or a key may ask for many while a slow machine still draws. Then one more
+  // follows, with what is true by then. `whole` draws each one, for a recording.
+  draw() {
+    this.drawWave();
+    if (this.whole || !this.view.busy()) { this.view.draw(); return; }
+    this.later ||= requestAnimationFrame(() => { this.later = 0; this.draw(); });
+  }
   // The part of the scene that the waveform shows: all of it, or a window that moves along if it would be too dense
   window(width) {
     const {scene} = this, most = Math.max(400, width * (this.dense ?? 9)), n = scene.clocks;

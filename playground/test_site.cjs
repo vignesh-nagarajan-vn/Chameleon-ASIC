@@ -34,6 +34,14 @@ async function open(browser, options, where) {
   p.on('pageerror', e => fault(e.message));
   p.on('console', m => { if (m.type() === 'error') fault(m.text()); });
   p.on('request', r => { if (!r.url().startsWith(URL) && !/^(data|blob):/.test(r.url())) p.away.push(r.url()); });
+  // A page that does not load says what it waits for
+  const waits = new Set(), go = p.goto.bind(p);
+  p.on('request', r => waits.add(r.url()));
+  for (const end of ['requestfinished', 'requestfailed']) p.on(end, r => waits.delete(r.url()));
+  p.goto = async (...a) => {
+    const others = context.browser().contexts().flatMap(c => c.pages()).filter(q => q !== p).map(q => q.url());
+    try { return await go(...a); } catch (e) { throw Error(`${e.message}\nstill open: ${[...waits].join(' ') || 'nothing'}\nother pages: ${others.join(' ')}`); }
+  };
   if (where !== undefined) await p.goto(URL + where);
   p.close2 = async () => { assert.deepEqual(p.faults, []); assert.deepEqual(p.away, [], 'a request to another server'); await context.close(); };
   return p;
@@ -348,7 +356,8 @@ async function queue(browser) {
     await p.evaluate(() => { window.stuck = true; });
     await p.waitForTimeout(300);
     const before = await p.evaluate(() => window.sent);
-    await p.waitForTimeout(1500);
+    for (const width of [1000, 1100, 1200, 1300, 1440]) { await p.setViewportSize({width, height: 900}); await p.waitForTimeout(100); }
+    await p.waitForTimeout(1000);
     const sent = await p.evaluate(() => window.sent) - before;
     assert.equal(sent, 0, `${where || 'the Overview'} sends ${sent} pictures while one is still being drawn`);
     await p.evaluate(() => { window.stuck = false; });

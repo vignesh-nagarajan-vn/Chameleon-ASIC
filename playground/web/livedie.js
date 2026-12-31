@@ -92,7 +92,7 @@ async function start() {
   new IntersectionObserver(e => { seen = e.at(-1).isIntersecting; go(); }, {threshold: .05}).observe(box);
   document.addEventListener('visibilitychange', () => { last = 0; });
   // scripts/livedie/film.cjs takes its pictures one by one, so that none depends on the speed of the machine.
-  if (location.search === '?film') { playing = false; $('pause').hidden = true; box.film = {choose, scenes: SHOW.length, step: ms => { const end = advance(ms); stage.draw(); return end; }}; await choose(0); return; }
+  if (location.search === '?film') { playing = false; stage.whole = true; $('pause').hidden = true; box.film = {choose, scenes: SHOW.length, step: ms => { const end = advance(ms); stage.draw(); return end; }}; await choose(0); return; }
   $('pause').hidden = false; button();
   $('pause').onclick = () => { playing = !playing; button(); go(); };
   calm.addEventListener('change', () => { if (calm.matches) { playing = false; button(); } });
