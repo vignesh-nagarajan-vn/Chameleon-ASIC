@@ -9,7 +9,7 @@ PIDS = {'token': (0xE1, 0x69, 0xA5, 0x2D), 'data': (0xC3, 0x4B), 'handshake': (0
 
 
 def lane_words(lane, pid, ldiv, idle_bits):
-    return [(host.L_DIV, ldiv), (host.L_SYNC, host.lane_sync(1, 6)), (host.L_CRC_POLY, 0x8005 << 16),
+    return [(host.L_DIV, ldiv), (host.L_SYNC, host.lane_sync(1, 4)), (host.L_CRC_POLY, 0x8005 << 16),
             (host.L_CRC_INIT, crc_before(pid) << 16), (host.L_CRC_RESIDUE, 0x800D << 16),
             (host.L_CTRL, host.lane_ctrl(16, stuff_n=6, idle_bits=idle_bits))]
 
@@ -24,7 +24,7 @@ class Receiver(Chip):
                 self.write(host.lane_addr(lane, reg), [value])
         dp, dm = host.in_pin_uio(0), host.in_pin_uio(1)
         self.write(host.X_LANE_IN, [host.lane_input_selects(dp, dm, dp, dm)])
-        self.write(host.engine_addr(0, host.CFG0), host.cfg_words(prog.config(), 0x100, in_right=False))
+        self.write(host.engine_addr(0, host.CFG0), host.cfg_words(dict(prog.config(), entry=prog.labels['start']), 0x100, in_right=False))
         self.write(host.engine_addr(0, host.CONTROL), [host.CTRL_START])
         self.idle(100)
         assert [w & 0xFFFF for w in self.words()] == [0x200]
@@ -45,7 +45,9 @@ class Receiver(Chip):
         return out
 
 
-def some_packet(rng):
+def some_packet(rng, only=None):
+    if only:
+        return link.data_packet(rng.choice(PIDS['data']), [rng.choice(only) for _ in range(rng.randrange(65))]), 1
     kind = rng.choice(('token', 'data', 'data', 'handshake'))
     if kind == 'token':
         return link.token(rng.choice(PIDS[kind]), rng.randrange(128), rng.randrange(16)), 0
@@ -56,12 +58,12 @@ def some_packet(rng):
     return link.data_packet(rng.choice(PIDS[kind]), data), 1
 
 
-def run(count, seed, ldiv=0x4FF, idle_bits=0, **wire):
+def run(count, seed, ldiv=0x4FF, idle_bits=0, only=None, **wire):
     """How many of `count` packets do not come out as they went in."""
     rng, bad = random.Random(seed), 0
     with Receiver(ldiv, idle_bits) as chip:
         for _ in range(count):
-            packet, good = some_packet(rng)
+            packet, good = some_packet(rng, only)
             chip.play(Wire(rng, **wire).clocks(symbols(packet), after=20))
             bad += chip.packets() != [(packet, good)]
     return bad

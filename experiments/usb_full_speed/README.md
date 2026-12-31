@@ -12,3 +12,10 @@ Written and pushed before the run. Seeds from 1000 on, which nobody used before.
 - **R2.** 4,000 data packets with one wrong bit, each followed by a good packet. It passes if no wrong packet is called good and no good one is lost.
 - **R3.** The control. The same with `LDIV` 5.0, the plain setting. It has to fail, or the test does not see anything.
 - **R4 and R5.** Reported without a limit: more jitter, and how close two packets may follow each other.
+
+**The first run failed.** 3 of the 25,000 packets of R1 and one good packet of R2 were lost ([results-rx-first.json](results-rx-first.json)). No wrong packet was called good. The cause was in the program. Data that begins with four bytes FF has a right CRC after them, and there D+ and D- changed a little apart, which looks like the end of a packet for one clock. Pairs also failed, because the program took too long to sort the packets by kind. Both are repaired.
+
+**The second run** has seeds from 2000 on, the same rules, and two stricter ones, pushed before it too:
+
+- **R5** now has to pass: nothing is lost with 2 or more bits between two packets.
+- **R6.** 2,000 more data packets with FF only, or with FF and 00, at the limit. 0 failures.

@@ -10,7 +10,26 @@
 ; Pins: D+ is line_p and D- is line_n of both lanes. DIV 1, IN_RIGHT 0.
 ; Each byte goes to one word, bits 7:0, from 200 hex on. The RX FIFO gets one word for each packet:
 ; bit 16 CRC16 good, 15:0 the address after the last byte. The first word comes at the start.
+; The program does not check that the two halves of a PID agree. The host can.
 .program usb_fs_rx
+kinds:                         ; by PID bits 3:0
+    .word bad
+    .word token                ; OUT
+    .word shake                ; ACK
+    .word data0
+    .word bad
+    .word token                ; SOF
+    .word bad
+    .word bad
+    .word bad
+    .word token                ; IN
+    .word shake                ; NAK
+    .word data1
+    .word bad
+    .word token                ; SETUP
+    .word shake                ; STALL
+    .word bad
+start:
     lane sel 1
     lane mode 0x1BA            ; rx_en, crc_rx, stuff, NRZI, diff, sync
     lane sel 0
@@ -22,31 +41,8 @@ arm:
     lane sel 1
     lane rx arm                ; first the arm: until then bits still go into the CRC
     lane crc reset rx
-    lane sel 0
-    lane rx arm
-    lane crc reset rx
-    mov isr, null
-    in x, 16
-    in y, 16
-    push noblock
-    cmp y, 0x3A0
-    jmp !c, pid
-    set y, 0x200
-pid:
-    in lane, 8
-    st isr, [y++]
-    mov x, isr
-    cmp x, 0x4B
-    jmp z, data1
-    cmp x, 0xC3
-    jmp z, poll                ; DATA0: go on with lane 0
-    jmp short
+    jmp arm0
 .at 0x23
-    mov pc, lane
-data1:
-    lane sel 1
-    in lane, 8                 ; its copy of the PID
-poll:
     mov pc, lane
 .at 0x2B
     mov pc, lane
@@ -56,31 +52,58 @@ poll:
     mov pc, lane
 .at 0x33
     mov pc, lane
-short:                         ; 1 byte, or 3 for a token
-    and x, 3
-    cmp x, 1
-    jmp !z, bad
-    in lane, 8
-    st isr, [y++]
-    jmp third
 .at 0x3B
     mov pc, lane
 .at 0x3F
     in lane, 8
     st isr, [y++]
     mov pc, lane
-third:
+arm0:
+    lane sel 0
+    lane rx arm
+    lane crc reset rx
+report:
+    mov isr, null
+    in x, 16
+    in y, 16
+    push noblock
+    cmp y, 0x3A0
+    jmp !c, pid
+    set y, 0x200
+pid:
+    in lane, 8
+    mov x, isr
+    and x, 15
+    ld pc, [x + kinds]
+data1:
+    lane sel 1
+    in lane, 8                 ; its copy of the PID
+data0:
+    st isr, [y++]
+    mov pc, lane
+token:
+    st isr, [y++]
     in lane, 8
     st isr, [y++]
-    jmp bad
+    in lane, 8
+shake:
+    lane rx arm                ; the next packet may be close
+    lane crc reset rx
+    lane sel 1
+    lane rx arm
+    lane crc reset rx
+    lane sel 0
+    st isr, [y++]
+    set x, 0
+    jmp report
 .at 0x6B                       ; a stuffing error: also seven bits after a packet with a wrong CRC
-    jmp bad
+    jmp broken
 .at 0x6F
-    jmp bad
+    jmp broken
 .at 0x7B
-    jmp bad
+    jmp broken
 .at 0x7F
-    jmp bad
+    jmp broken
 .at 0xAB
     mov pc, lane
 .at 0xAF                       ; a byte and a good CRC: the end, if SE0 follows
@@ -93,15 +116,36 @@ third:
     mov pc, lane
 .at 0xBF
 good:
+    jmp !lane 4, again         ; D+ and D- do not change together: one clock of SE0 is no end
     in lane, 8
+    lane sel 1
+    lane rx arm
+    lane crc reset rx
+    lane sel 0
+    lane rx arm                ; 7 instructions after SE0 was seen, for a packet that follows closely
+    lane crc reset rx
     st isr, [y++]
     set x, 1
-    jmp arm
+    jmp report
+again:                         ; no SE0 any more: an edge inside the packet, or a very short end
+    in lane, 8
+    st isr, [y++]
+    mov x, y                   ; where the packet ends, if it was the end
+    mov pc, lane
+broken:                        ; the line rests, or the packet is damaged
+    cmp x, 0x200
+    jmp !c, bad                ; no good CRC with SE0 was seen
+    sub y, x
+    cmp y, 2
+    mov y, x
+    set x, 1
+    jmp !c, arm                ; at most one byte after the end: the end was real
+    jmp bad
 .at 0xEB
-    jmp bad
+    jmp broken
 .at 0xEF
-    jmp bad
+    jmp broken
 .at 0xFB
-    jmp bad
+    jmp broken
 .at 0xFF
-    jmp bad
+    jmp broken

@@ -27,6 +27,8 @@ if __name__ == '__main__':
         part(f'R4 margin, jitter x{k}', run, 1000, 2, s + 400, edge=4.5 * k, pull=4.75 * k, skew=14)
     for gap in (2, 3, 4, 6, 8):
         part(f'R5 pairs {gap} bits apart', pairs, 250, 2, s + 500, gap=gap, **LIMIT)
+    part('R6 data packets of FF', run, 1000, 1, s + 600, only=(255,), **LIMIT)
+    part('R6 data packets of FF and 00', run, 1000, 1, s + 600, only=(255, 0), **LIMIT)
     build()
     jobs = [(name, job) for name, js in PARTS.items() for job in js]
     with ProcessPoolExecutor(os.cpu_count()) as pool:
