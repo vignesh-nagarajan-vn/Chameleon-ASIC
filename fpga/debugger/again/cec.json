@@ -1,0 +1,27 @@
+{
+"recording-cec-cec_tv_sony_amp_denon_switch_off_seq.sr": {
+"judge": true,
+"clocks": 80104388,
+"entries": 17517
+},
+"recording-cec-cec_tv_sony_amp_denon_switch_on_seq.sr": {
+"judge": true,
+"clocks": 548763656,
+"entries": 92570
+},
+"recording-cec-cec_tv_sony_amp_yamaha_arc_handshake.sr": {
+"judge": true,
+"clocks": 90472316,
+"entries": 20816
+},
+"recording-cec-cec_tv_sony_amp_yamaha_switch_off_seq.sr": {
+"judge": true,
+"clocks": 23637344,
+"entries": 6133
+},
+"recording-cec-cec_tv_sony_amp_yamaha_switch_on_seq.sr": {
+"judge": true,
+"clocks": 307526996,
+"entries": 65247
+}
+}

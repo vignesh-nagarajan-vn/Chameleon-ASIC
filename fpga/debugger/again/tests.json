@@ -1,0 +1,66 @@
+{
+"test-test_am230x_chip": {
+"judge": true,
+"clocks": 365689,
+"entries": 39562,
+"tests": 4,
+"skipped": 0,
+"unknown": 0
+},
+"test-test_cec_chip": {
+"judge": true,
+"clocks": 374838,
+"entries": 58222,
+"tests": 4,
+"skipped": 0,
+"unknown": 0
+},
+"test-test_i2c_break_chip": {
+"judge": true,
+"clocks": 3027783,
+"entries": 288696,
+"tests": 10,
+"skipped": 0,
+"unknown": 6
+},
+"test-test_indep_ps2_chip": {
+"judge": true,
+"clocks": 457027,
+"entries": 22572,
+"tests": 4,
+"skipped": 1,
+"unknown": 0
+},
+"test-test_lin_chip": {
+"judge": true,
+"clocks": 391635,
+"entries": 38627,
+"tests": 3,
+"skipped": 0,
+"unknown": 0
+},
+"test-test_ps2_chip": {
+"judge": true,
+"clocks": 180264,
+"entries": 3212,
+"tests": 1,
+"skipped": 0,
+"unknown": 0
+},
+"test-test_sle44xx_chip": {
+"judge": true,
+"clocks": 301335,
+"entries": 49263,
+"tests": 3,
+"skipped": 0,
+"unknown": 0
+},
+"test-test_uart_break_chip": {
+"judge": true,
+"clocks": 2022598,
+"entries": 140074,
+"tests": 7,
+"skipped": 0,
+"unknown": 6
+}
+}
