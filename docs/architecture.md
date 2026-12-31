@@ -24,7 +24,7 @@ flowchart LR
 Two levels of work:
 
 - **Engines** run the protocol's control flow: framing, addressing, handshakes, timing. They are programmed in the Chameleon ISA.
-- **Lanes** run the bit-level data path at up to the full clock rate: serializing, CRC, bit stuffing, line coding and clock recovery. They are configured, not programmed, and contain nothing specific to any one protocol.
+- **Lanes** run the bit-level data path at up to the full clock rate: serializing, CRC, bit stuffing, line coding and clock recovery. They are configured, not programmed. No whole protocol is built in. The parts are shared by many protocols, though forced and detected `SE0` is there for USB.
 
 This split is what PIO lacks. A PIO state machine spends instructions on every bit and cannot add. Full-speed USB still runs on it, because the RP2040's processor computes the checksums and prepares the stuffed bits ([Pico-PIO-USB](https://github.com/sekigon-gonnoc/Pico-PIO-USB)). Chameleon has no processor next to its engines.
 

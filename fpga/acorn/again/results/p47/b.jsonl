@@ -1,0 +1,30 @@
+{"test": "gdb-i2c", "driver": "at24", "memory": "serial number 197065", "linux_read": "serial number 127065", "result": "pass", "seconds": 0.7}
+{"test": "gdb-history", "driver": "at24", "found": "the write of 44 at 0x30, the fifth entry of a list for four", "result": "pass", "seconds": 0.7}
+{"test": "humidity", "driver": "dht11", "humidity": 54.5, "degrees": -10.6, "good_reads": "10 of 10", "result": "pass", "seconds": 21.5}
+{"test": "gdb-i2c", "driver": "at24", "memory": "serial number 472875", "linux_read": "serial number 442875", "result": "pass", "seconds": 0.7}
+{"test": "gdb-history", "driver": "at24", "found": "the write of 32 at 0x30, the fifth entry of a list for four", "result": "pass", "seconds": 0.7}
+{"test": "humidity", "driver": "dht11", "humidity": 49.2, "degrees": -21.8, "good_reads": "10 of 10", "result": "pass", "seconds": 21.5}
+{"test": "gdb-i2c", "driver": "at24", "memory": "serial number 629003", "linux_read": "serial number 629053", "result": "pass", "seconds": 0.7}
+{"test": "gdb-history", "driver": "at24", "found": "the write of 69 at 0x30, the fifth entry of a list for four", "result": "pass", "seconds": 0.7}
+{"test": "humidity", "driver": "dht11", "humidity": 80.0, "degrees": 14.7, "good_reads": "10 of 10", "result": "pass", "seconds": 21.5}
+{"test": "gdb-i2c", "driver": "at24", "memory": "serial number 532289", "linux_read": "serial number 532219", "result": "pass", "seconds": 0.7}
+{"test": "gdb-history", "driver": "at24", "found": "the write of 42 at 0x30, the fifth entry of a list for four", "result": "pass", "seconds": 0.7}
+{"test": "humidity", "driver": "dht11", "humidity": 79.3, "degrees": 43.4, "good_reads": "10 of 10", "result": "pass", "seconds": 21.5}
+{"test": "gdb-i2c", "driver": "at24", "memory": "serial number 626473", "linux_read": "serial number 623473", "result": "pass", "seconds": 0.7}
+{"test": "gdb-history", "driver": "at24", "found": "the write of 65 at 0x30, the fifth entry of a list for four", "result": "pass", "seconds": 0.7}
+{"test": "humidity", "driver": "dht11", "humidity": 87.0, "degrees": 36.0, "good_reads": "10 of 10", "result": "pass", "seconds": 21.5}
+{"test": "gdb-i2c", "driver": "at24", "memory": "serial number 823525", "linux_read": "serial number 853525", "result": "pass", "seconds": 0.7}
+{"test": "gdb-history", "driver": "at24", "found": "the write of 58 at 0x30, the fifth entry of a list for four", "result": "pass", "seconds": 0.7}
+{"test": "humidity", "driver": "dht11", "humidity": 84.6, "degrees": -26.3, "good_reads": "10 of 10", "result": "pass", "seconds": 21.5}
+{"test": "gdb-i2c", "driver": "at24", "memory": "serial number 191782", "linux_read": "serial number 191742", "result": "pass", "seconds": 0.7}
+{"test": "gdb-history", "driver": "at24", "found": "the write of 33 at 0x30, the fifth entry of a list for four", "result": "pass", "seconds": 0.7}
+{"test": "humidity", "driver": "dht11", "humidity": 20.9, "degrees": 34.9, "good_reads": "10 of 10", "result": "pass", "seconds": 21.5}
+{"test": "gdb-i2c", "driver": "at24", "memory": "serial number 330728", "linux_read": "serial number 337728", "result": "pass", "seconds": 0.7}
+{"test": "gdb-history", "driver": "at24", "found": "the write of 49 at 0x30, the fifth entry of a list for four", "result": "pass", "seconds": 0.7}
+{"test": "humidity", "driver": "dht11", "humidity": 93.9, "degrees": 22.7, "good_reads": "10 of 10", "result": "pass", "seconds": 21.5}
+{"test": "gdb-i2c", "driver": "at24", "memory": "serial number 600984", "linux_read": "serial number 000984", "result": "pass", "seconds": 0.7}
+{"test": "gdb-history", "driver": "at24", "found": "the write of 66 at 0x30, the fifth entry of a list for four", "result": "pass", "seconds": 0.7}
+{"test": "humidity", "driver": "dht11", "humidity": 26.5, "degrees": 2.6, "good_reads": "10 of 10", "result": "pass", "seconds": 21.5}
+{"test": "gdb-i2c", "driver": "at24", "memory": "serial number 609000", "linux_read": "serial number 699000", "result": "pass", "seconds": 0.7}
+{"test": "gdb-history", "driver": "at24", "found": "the write of 57 at 0x30, the fifth entry of a list for four", "result": "pass", "seconds": 0.7}
+{"test": "humidity", "driver": "dht11", "humidity": 72.6, "degrees": 49.5, "good_reads": "10 of 10", "result": "pass", "seconds": 21.5}

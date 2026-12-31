@@ -212,17 +212,17 @@ earlier build (`5cae0657`), on the fifth board only in part, and no clock differ
 (run [52433427547](https://github.com/vignesh-nagarajan-vn/Chameleon-ASIC/actions/runs/52433427547), seed 38, 61.9 MHz).
 
 <!-- results -->
-**In numbers:** 5 boards, and 11,759 recorded runs on them.
+**In numbers:** 5 boards, and 12,203 recorded runs on them.
 
 | Kind of run | Runs |
 | --- | --- |
 | Recordings played, 1,505 on each board | 7,525 |
 | Recordings with one planted error, to see that a board notices | 2,400 |
-| Tests with Linux, GDB and the self-test | 414 |
-| Random C programs, traced from the wire to a line | 400 |
+| Tests with Linux, GDB and the self-test | 458 |
+| Random C programs, traced from the wire to a line | 800 |
 | Invented protocols to learn from the wire | 1,000 |
 | Tests with the flash memory, `pymodbus` and `ir-ctl` | 20 |
-| **Together** | **11,759** |
+| **Together** | **12,203** |
 
 Rehearsals and the first build are not in it. The kinds are very different, so the sum says how much was run and not how well it went. The results follow.
 
@@ -307,6 +307,17 @@ Together 1000 of 1000 pieces, 61,885 bytes, are what openFPGALoader read.
 | p47 | 40 | 200 | 200 | 200 | 199 |
 | **Together** | 200 | 1000 | 1000 | 1000 | 985 |
 
+**The programs that were repaired later**, by [rules of their own](again/README.md):
+
+| Board | The tests of `all.sh` | GDB on I2C and `humidity`, ten times each |
+| --- | --- | --- |
+| p47 | 14 of 14 | 30 of 30 |
+
+| From a byte to the line of C | Programs | Bytes | Right process | Right line | Whole call stack |
+| --- | --- | --- | --- | --- | --- |
+| compiled as before | 200 | 1000 | 1000 | 998 | 984 |
+| compiled so that every call stays | 200 | 1000 | 1000 | 1000 | 1000 |
+
 ### Learning from a real wire
 
 **Learning 1,000 invented protocols from a real wire.** Learned: **859**. The learner gave up on 69, 14 are wrong, and the compiler refuses 58. The simulation learned 864 of the same ones ([run 52481170824](https://github.com/vignesh-nagarajan-vn/Chameleon-ASIC/actions/runs/52481170824)). Randomness of round 35243092: `97029c86a195cef7e6d942a32de0af68e97f4efb9c8abcf76cbbc6ea2c325ac9`.
@@ -360,10 +371,11 @@ This is one kind of part, reached by a few short traces, and the chip only read 
 
 ### Programs that changed after these runs
 
-All runs on this page are from 2026-12-28 and 29. On 2026-12-30 six programs were repaired, because tests with
+The runs on this page are from 2026-12-28 and 29, apart from those with [the repaired programs](again/RESULTS.md). On 2026-12-30 six programs were repaired, because tests with
 [slow wires](../../docs/slow-wires.md) showed faults in them
-([FV-85 to FV-90](../../docs/firmware-verification.md#slow-wires)). The numbers on this page are those of the
-programs as they were. **No repaired program has run on a board.** These runs used one of the six:
+([FV-85 to FV-90](../../docs/firmware-verification.md#slow-wires)). The other numbers on this page are those of the
+programs as they were. **Two of the six have run on one board since** ([results](again/RESULTS.md)), `i2c_break` and `am230x_sensor`:
+in `gdb-i2c`, `gdb-history`, `gdb-process`, `humidity` and 400 C programs. The replays have not been repeated. These older runs used one of the six:
 
 | Runs | Program | How many |
 | --- | --- | --- |

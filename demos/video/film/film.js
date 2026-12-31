@@ -275,7 +275,7 @@ scenes.push((s, at) => {
   }));
   alpha(p(3, .6), () => {
     text('0', 1350, 560, 300, C.text, { align: 'center', weight: 700 });
-    text('of them are in the hardware', 1350, 660, 46, C.soft, { align: 'center' });
+    text('of them are built in', 1350, 660, 46, C.soft, { align: 'center' });
   });
   source('Waves: recorded pins, docs/images. Ethernet: drawn.', p(2));
 });
@@ -600,7 +600,7 @@ scenes.push((s, at, end) => {
       for (let i = 0; i < 19; i++) { const y = 222 + i * 34, on = rand(i * 3 + Math.floor(s * 6 + i)) > .5; g.fillStyle = on ? C.wrong : '#3a2b22'; g.fillRect(1680, y, 80, 8); }
       text('19 pins', 1800, 540, 28, C.soft);
     });
-    big('Nothing in there knows a protocol.', 118, p(5, .5), 54);
+    big('No protocol is built in.', 118, p(5, .5), 54);
     source('docs/architecture.md');
   });
   // The die
@@ -612,7 +612,7 @@ scenes.push((s, at, end) => {
     g.drawImage(im, sx, sy, sw, sh, 70 - ox, 130 - oy, w * z, h * z); g.restore();
     g.strokeStyle = C.edge; g.lineWidth = 3; g.beginPath(); g.roundRect(70, 130, w, h, 14); g.stroke();
     text('The layout', 74, 96, 50, C.text, { weight: 600 });
-    const facts = [[7, '39,530', 'cells and one memory'], [7, '8x4 tiles', 'the largest size'], [8, '60 MHz', 'met in the slow corner'], [8, '0 errors', 'design rules, LVS, antenna']];
+    const facts = [[7, '39,530', 'cells and one memory'], [7, '8x4 tiles', 'the largest size'], [8, '60 MHz', 'slow corner, nominal wires'], [8, '0 errors', 'design rules, LVS, antenna']];
     facts.forEach(([i, n, sub], k) => alpha(p(i, .5, (k % 2) * 1.2), () => { const x = 74 + k * 452; g.fillStyle = C.data; g.fillRect(x, 910, 5, 84); text(n, x + 24, 950, 46, C.text, { weight: 700 }); text(sub, x + 24, 988, 26, C.soft); }));
     alpha(p(6, .5, .5), () => text('IHP SG13CMOS5L, 130 nm, drawn from the GDS', 1850, 96, 27, C.soft, { align: 'right' }));
   });

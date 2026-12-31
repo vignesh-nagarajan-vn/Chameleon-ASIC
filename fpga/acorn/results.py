@@ -16,6 +16,8 @@ results/card/BOARD.jsonl      what pi/flash.py printed, one line for each speed
 results/learn/BOARD.jsonl     what pi/learn.py wrote, one line for each invented protocol
 results/learn/simulation.json the same protocols in the simulation (workflow `learning`), without its sheets
 results/learn/beacon.json     the public random number
+again/results/BOARD/          the repaired programs on a board: a.txt from pi/all.sh, b.jsonl, and c.jsonl from pi/who.py
+again/results/BOARD-keep/     c.jsonl of the second run there, whose programs keep every call
 No number is typed here."""
 import collections
 import glob
@@ -57,6 +59,22 @@ def rows(path):
     return [json.loads(line) for line in open(path, encoding='utf-8')]
 
 
+def repaired():
+    """The runs of again/, with the programs that were repaired on 2026-12-30."""
+    tests, lines, kept = {}, {}, {}
+    for folder in sorted(glob.glob(os.path.join(HERE, 'again', 'results', '*'))):
+        name = os.path.basename(folder)
+        path = os.path.join(folder, 'c.jsonl')
+        if name.endswith('-keep'):
+            kept[name[:-5]] = rows(path)
+        elif not name.endswith('-broken'):
+            said = open(os.path.join(folder, 'a.txt'), encoding='utf-8').read().splitlines()
+            self_test = [dict(test='selftest', result='pass' if s == 'SELF-TEST PASS' else 'FAIL') for s in said if s.startswith('SELF-TEST')]
+            tests[name] = self_test + [json.loads(s) for s in said if s.startswith('{')], rows(os.path.join(folder, 'b.jsonl'))
+            lines[name] = rows(path)
+    return dict(tests=tests, lines=lines, kept=kept)
+
+
 def totals():
     """For scripts/evidence.py too."""
     replay = {b: json.load(open(p)) for b, p in read('replay', '*.json').items()}
@@ -78,7 +96,7 @@ def totals():
         all={g: len(on[g]) for g in GROUPS}, good={g: sum(all(r[1] == 0 for r in by.values()) for by in on[g].values()) for g in GROUPS},
         by={b: {g: sum(b in by for by in on[g].values()) for g in GROUPS} for b in replay},
         devices=len(device), clocks=sum(r[0] for r in every), wrong=sum(r[1] for r in every), played=len(every),
-        control=sum(len(p['control']) for p in replay.values()), live=runs, last=last, lines=lines, others=others, card=card)
+        control=sum(len(p['control']) for p in replay.values()), live=runs, last=last, lines=lines, others=others, card=card, again=repaired())
 
 
 def learned():
@@ -146,8 +164,8 @@ def runs(t):
     return {
         'Recordings played, %s on each board' % format(sum(t['all'].values()), ','): t['played'],
         'Recordings with one planted error, to see that a board notices': t['control'],
-        'Tests with Linux, GDB and the self-test': sum(size(by) for by in t['live'].values()),
-        'Random C programs, traced from the wire to a line': sum(size(by) for by in t['lines'].values()),
+        'Tests with Linux, GDB and the self-test': sum(size(by) for by in t['live'].values()) + sum(len(a) + len(b) for a, b in t['again']['tests'].values()),
+        'Random C programs, traced from the wire to a line': sum(size(by) for by in t['lines'].values()) + size(t['again']['lines']) + size(t['again']['kept']),
         'Invented protocols to learn from the wire': sum(bool(r['board']) for r in learn['row'].values()) if learn else 0,
         'Tests with the flash memory, `pymodbus` and `ir-ctl`': size(t['card']) + size(t['others'])}
 
@@ -211,6 +229,17 @@ def render():
                   '| --- | --- | --- | --- | --- | --- |']
         for name, some in [(b, [r for b2, r in every if b2 == b]) for b in boards] + [('**Together**', [r for _, r in every])]:
             lines.append('| %s | %d | %s |' % (name, len(some), ' | '.join(str(sum(r[k] for r in some)) for k in ('bytes', 'pid', 'line', 'stack'))))
+    new = t['again']
+    if new['tests']:
+        good = lambda some: '%d of %d' % (sum(r['result'] == 'pass' for r in some), len(some))
+        lines += ['', '**The programs that were repaired later**, by [rules of their own](again/README.md):', '',
+                  '| Board | The tests of `all.sh` | GDB on I2C and `humidity`, ten times each |', '| --- | --- | --- |'] + [
+                  '| %s | %s | %s |' % (b, good(one), good(ten)) for b, (one, ten) in new['tests'].items()]
+        lines += ['', '| From a byte to the line of C | Programs | Bytes | Right process | Right line | Whole call stack |', '| --- | --- | --- | --- | --- | --- |']
+        for title, by in ('compiled as before', new['lines']), ('compiled so that every call stays', new['kept']):
+            some = [r for b in by.values() for r in b]
+            if some:
+                lines.append('| %s | %d | %s |' % (title, len(some), ' | '.join(str(sum(r[k] for r in some)) for k in ('bytes', 'pid', 'line', 'stack'))))
     learn = learned()
     if learn:
         lines += [''] + learning(learn)
