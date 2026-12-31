@@ -275,6 +275,48 @@ The website became a documentation site, and the debugger got one name and one f
 
 It could not check what depends on the date of the freeze, because its copy of the repository had no tag. No reader has seen the last changes.
 
+## A twelfth round, the shorter README and the write-up
+
+The README had just been cut to five results, and the write-up had a new section about Hardcaml. Three AI agents with a fresh context read them: a judge with five minutes, an FPGA engineer who doubts, and a student. They were not fully blind, because each got the project's `CLAUDE.md` in its context automatically. The session that changed the pages got a list of their points and not their own words. That list does not say what they remembered, so it is not here.
+
+**Where they stopped.** The student gave up in section 6 of the write-up, at the paragraph about the `mux`. The judge could not tell which of two ways to build the lanes "bends further". The engineer's first question about the debugger was: why not a Pico? The write-up did not answer it.
+
+**What did not hold.** Each point was compared with its source before a sentence changed:
+
+| The page said | What is true |
+|---|---|
+| The hardware knows no protocol | None is built in, and no name is in the code. But the lanes have parts that suit some protocols, and one line state is there for USB |
+| PIO leaves checksums to the processors | The DMA of the RP2040 can compute them. PIO leaves addition and tables to the processors |
+| The chip must halt the processor in time | Only the hold is urgent. The host asks for the halt, and the chip carries the JTAG signals |
+| The proofs miss only five planted faults | That is 155 of 160 in the engines, without the lanes. Outside the engine core it is 527 of 527. The lanes were judged by random tests |
+| The last instruction of the UART is the stop bit | It is half of it. The next `pull` is the other half |
+| An early layout had too many wires | Too many horizontal ones, for the one metal layer that carries them |
+
+**True, but it left something out.** Now the pages say it:
+
+- The sealed list ran on the gates of the layout without delays.
+- 60 MHz counts on nominal wires, and is just missed with all wires 10% worse.
+- Of the 407 recordings that sigrok can read, the chip hears every message in 373.
+- On the real wire the chip also played the devices, and 942 of 1,000 stays the number to judge by.
+- Analyzers and debuggers that trigger each other are old.
+
+**Also changed:**
+
+- The write-up says that a spare microcontroller could hold the wire too, and what Chameleon shows instead: a frozen chip can take on this job.
+- The README says what is inside the chip, and names two limits of the debugger.
+- The `mux` paragraph starts with what a `mux` is.
+- Words such as FPGA, host, UART and JTAG are explained where they first appear. "Precheck", "shuttle" and "backend" are gone from the write-up.
+- "Learned" had two meanings. Now the pages say when somebody wrote a new program, and when software on the host worked out the rules by listening.
+
+**Left as it is:**
+
+- The titles still say that the chip "learns". The sentences below them say how.
+- Nobody has built the version with a spare microcontroller, so the pages do not say how well it would work.
+- The README has no block diagram. The write-up has one, and the README was meant to stay short.
+- To make room, the write-up lost the public draw, the paragraph about the translator, the fault count of sigrok's decoders, the replays on the boards and the 12 minutes of the AI agent with the guide. All of them are in the [full version](writeup-full.md) or on their own pages.
+
+No reader has seen these changes.
+
 ## A stranger with the guide
 
 An AI agent that had read nothing else got a fresh clone, [adding-a-protocol.md](adding-a-protocol.md) and the task to send to a TM1637 display, a two-wire bus that is not in the library. After 12 minutes its test passed at the chip's pins, 8 of them spent on the example of the guide. The program has 20 words. Its own decoder and sigrok's `i2c` with reversed bits read the same bytes, and a planted fault failed 4 of its 5 tests. It knew the bus from a description in the task and not from the data sheet. The program is not in the library.
