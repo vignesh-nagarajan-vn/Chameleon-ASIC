@@ -246,7 +246,9 @@ def main():
         source = program(rng) if k % 2 else rng.choice(small)
         cases.append((damage(rng, source) if k % 4 != 1 else source, rng.choice([0, 0, 40]), settings()))
     wants = [reference(c) for c in cases]
-    assert all(isinstance(w, list) for w in wants[:2 * len(files)])
+    # An experiment may have a directive of its own, which its script takes out first. Both assemblers refuse it alike.
+    whole = [isinstance(w, list) for w in wants[:2 * len(files)]]
+    assert all(ok for ok, p in zip(whole, (p for p in files for _ in range(2))) if p.parts[0] != "experiments")
     good = sum(isinstance(w, list) for w in wants[-MUTATED:])
     crashes = sum(isinstance(w, dict) and w["error"] is None for w in wants)
     assert MUTATED * .2 < good < MUTATED * .8, "the random sources are nearly all right or all wrong"
@@ -259,8 +261,8 @@ def main():
             print("FAIL", json.dumps(case)[:1500] if case else "", "\n  asm.py", json.dumps(want)[:300], "\n  asm.mjs", json.dumps(got)[:300])
         if wrong:
             sys.exit(f"{len(wrong)} differences")
-        total = sum(len(p["words"]) for w in wants[:2 * len(files)] for p in w)
-        print(f"PASS asm.mjs is asm.py on {len(files)} files ({total // 2} words), {MUTATED} random sources "
+        total = sum(len(p["words"]) for w, ok in zip(wants, whole) if ok for p in w)
+        print(f"PASS asm.mjs is asm.py on {len(files)} files, {whole.count(False) // 2} of them refused ({total // 2} words), {MUTATED} random sources "
               f"({good} accepted, {MUTATED - good} refused) and {len(edges())} edge cases, messages included"
               + (f"; asm.py itself crashed on {crashes}" if crashes else ""))
 
