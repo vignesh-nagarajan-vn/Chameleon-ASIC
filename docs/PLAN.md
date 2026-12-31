@@ -957,6 +957,7 @@ For any Claude Code session working in this repo.
 | D-84 | **Every program with a pull-up line was tested with slow edges** ([slow-wires.md](slow-wires.md)), by rules pushed before the run. Six programs had a fault (FV-85 to FV-90), and all six are repaired. No hardware changed. `ps2_device` runs at 15.7 kHz now, not 16.7. Four of the six belong to the sealed list, so their scores were made again. The owner had the work put on `main` before the checks were done |
 | D-85 | **The second reader's tests also ran on the frozen netlist:** 366 of 366 passed ([netlist-checks.md](netlist-checks.md)). The 366th came with FV-85 and ran a day later than the others |
 | D-86 | **`ir_irmp` of the public draw is finished,** five days after the others, when its decoder could be built in CI. The signal formats are 17 of 19, and the page says that this one came late |
+| D-87 | **The write-up teaches, and has about a third of its numbers.** It names the lanes in its first paragraph and shows one lane with the settings of three protocols. The debugger stands there as the best proof of flexibility, because no hardware was made for it. Section 1 is the four decisions of the owner, with what each one cost: one memory, two lanes, shorter queues in place of fewer engines, and the second freeze. Section 5 is about breaking the project's own checks. 54 numbers are left of 153. The table of the 11,759 runs, the table of rates, the second public number and the 71.7 million clocks are in the [full version](writeup-full.md) only. Changes D-79 and D-80 | Decided | 2026-12-30 | Owner. The judges' last contests favored write-ups that teach, results on real hardware, and entrants who tried to break their own tools. Not taken over: that a lane handles any line code. It knows three kinds, and the page says so in its limits |
 
 ---
 
@@ -978,6 +979,8 @@ What Claude Code cannot do: test real silicon or physical boards, make the judgm
 ---
 
 ## 16. Status
+
+**The write-up teaches now, 2026-12-30 (D-87).** No change to `hw/` or `src/`, and no new measurement. The [write-up](writeup.md) has 54 numbers in its text and tables, not 153, and leads with the lanes, the debugger as proof of flexibility, and the owner's four decisions. The fault count was stale there and in the [full version](writeup-full.md): 84 faults, 82 fixed. **Open for the owner:** read it aloud, and rebuild the blog post ([TODO.md](TODO.md)). The film of the video still says 76 fixed.
 
 **The chip at work, slow wires and the second tests on the netlist, 2026-12-30 (D-83 to D-86).** No change to `hw/` or `src/`, and no hardware bug was found. Slow wires found six faults in programs, now repaired. The owner asked to put the work on `main` at 21:30 UTC, before the checks were done. **Open:** the scores of `cec`, `lin`, `am230x` and `sle44xx` in [prereg.md](prereg.md) and of the drawn protocols that use a changed program, the tests in [slow-wires.md](slow-wires.md) that have no result yet, the run with noise, the long proofs of `i2c_break` with its new timing, new attack runs for the 21 drawn protocols that `scripts/draw_attack.py` names, and the full `check`.
 

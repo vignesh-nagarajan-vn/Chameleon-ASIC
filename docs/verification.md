@@ -1,6 +1,6 @@
 # Verification in Detail
 
-Who checked what, how much, and what each check found. The short version is section 4 of the [write-up](writeup.md). [evidence.md](evidence.md) has the CI run behind each number.
+Who checked what, how much, and what each check found. The short version is section 5 of the [write-up](writeup.md). [evidence.md](evidence.md) has the CI run behind each number.
 
 ![Verification flow: one specification, two agents, lockstep between RTL and model, rulings back into the specification, and the checks on RTL and layout](images/verification.svg)
 
