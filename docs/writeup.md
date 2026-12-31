@@ -70,7 +70,7 @@ The first frozen chip had no room for tables, so a USB device needed the host to
 
 ## 2. An Exam I Could Not Pick
 
-If I choose the protocols, I will choose the ones that work. **So I used a sealed list.** The logic analyzer software sigrok has over a hundred decoders. Written rules took out what I had already built, what is too fast, and what only adds meaning on top of another protocol. I published the SHA-256 hash of the rest, froze the chip for good, and only then opened the list.
+If I choose the protocols, I choose what works. **So I used a sealed list.** The logic analyzer software sigrok has over a hundred decoders. Written rules took out what I had already built, what is too fast, and what only adds meaning on top of another protocol. I published the SHA-256 hash of the rest, froze the chip for good, and only then opened the list.
 
 ![The sealed list: 37 of 37 protocols passed](images/sealed.svg)
 
@@ -80,7 +80,7 @@ If I choose the protocols, I will choose the ones that work. **So I used a seale
 
 **The list has two weak spots.** Slow protocols were tested faster than in life, with one message each [at the real rate](real-rate.md). About half of the programs use loads and stores. I had specified these [before the hash](https://github.com/vignesh-nagarajan-vn/Chameleon-ASIC/commit/013606a), but their hardware came [48 seconds after it](https://github.com/vignesh-nagarajan-vn/Chameleon-ASIC/commit/d921a96), and a fix later.
 
-**A public draw had no such gap.** Three days after the freeze, it picked 19 more signal formats, and 17 pass ([draw](draw/README.md)).
+**A public draw had no such gap.** Three days after the freeze, it picked 19 more signal formats. 17 pass, one of them later ([draw](draw/README.md)).
 
 **So I let a random number choose.** I published a compiler, and only then was the number drawn in public. It invented 1,000 protocols, and the compiler wrote a program for each. **927 pass, none fails, and the rest are refused as too fast** ([results](random-protocols/README.md)).
 
