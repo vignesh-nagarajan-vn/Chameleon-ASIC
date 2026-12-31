@@ -9,6 +9,8 @@ in search extracts of TI data sheets (TPS65023B, MCF8316A), the other limits not
 The controller, the devices, the line decoder and the electrical checks below
 are written for this file. Each line has a pull-up with its own rise time."""
 
+import os
+
 import cocotb
 from cocotb.triggers import Timer
 
@@ -22,6 +24,7 @@ IRQ = out(6)
 # UM10204 table 10, in us.
 FAST = dict(low=1.3, high=0.6, hd_sta=0.6, su_sta=0.6, su_sto=0.6, buf=1.3, su_dat=0.1)
 STANDARD = dict(low=4.7, high=4.0, hd_sta=4.0, su_sta=4.7, su_sto=4.0, buf=4.7, su_dat=0.25)
+SDA_RISE = 0.426, 1.421        # us until 70 %, with 300 ns (Fast) and 1000 ns (Standard) from 30 to 70 %
 CLOCK = 0.0167
 
 
@@ -354,6 +357,11 @@ class Rig:
         self.r = r = rng('i2c break ' + name)
         self.t, self.down = t, down
         rise = rise or {p: r.uniform(0.02, 0.28) for p in UP + DN}
+        allow = 0
+        if os.environ.get('SLOW_SDA'):      # up or down: SDA of that bus as slow as I2C allows, all else fast
+            allow = SDA_RISE[t is STANDARD]
+            up = os.environ['SLOW_SDA'] == 'up'
+            rise = dict.fromkeys(UP + DN, 0.02) | ({UP[1]: allow} if up else {DN[1]: SDA_RISE[down is STANDARD]})
         self.b = b = Wires(dut, await reset(dut), rise)
         pins = list(UP + DN)
         self.prog = await b.load(0, 'i2c_break/i2c_break.cham', 1 / 15, outs=pins, ins=pins,
@@ -367,7 +375,8 @@ class Rig:
             await self.slot(wirebreak.empty(self.prog, slot))
         await b.spi.write(host.global_addr(host.G_IRQ_MASK), [1])
         self.regs = regs
-        self.c = Controller(b, r, t, slow)
+        # su_dat and buf count from the moment when SDA is high, so a controller begins earlier on a slow wire
+        self.c = Controller(b, r, dict(t, su_dat=t['su_dat'] + allow, buf=t['buf'] + allow), slow)
         self.d = Devices(b, r, regs, **devices)
         self.stops, self.rx, self.traced = [], [], drain
         await b.start(0)

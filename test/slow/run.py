@@ -125,7 +125,7 @@ ROWS = {(r['module'], r['test']): line for line in (DATA.read_text().splitlines(
 # notices it with this line late up to the limit, and the lines (None is all of them).
 FAULTS = [
     ('FV-84', 'i2c_target/i2c_target.cham', '4d8d53b0^', 'test_i2c_target_chip', 'chip_i2c_target_register_read', 'SDA'),
-    ('FV-85', 'i2c_break/i2c_break.cham', '4ace4840', 'test_cross_i2c_break_chip', 'cross_i2c_break_refused_byte', 'SDA to the controller'),
+    ('FV-85', 'i2c_break/i2c_break.cham', '4ace4840', 'test_i2c_break_chip', 'chip_i2c_break_random', 'SDA to the controller'),
     ('FV-86', 'lin/lin_node.cham', '4ace4840', 'test_cross_lin_chip', 'cross_lin_commander_next_header', None),
     ('FV-87', 'cec/cec_rx.cham', '4ace4840', 'test_cec_chip', 'chip_cec_follower', None),
     ('FV-88', 'am230x/am230x_sensor.cham', '4ace4840', 'test_am230x_chip', 'chip_am230x_sensor', None),
@@ -144,19 +144,17 @@ def late(fault):
 
 def fixed():
     """The programs of today pass the seven tests that found a fault."""
-    bad = 0
-    for fault in FAULTS:
-        why = bench.run(fault[3], 'fixed', lines=late(fault), tests=[fault[4]])[fault[4]]
-        bad += why != ''
+    def one(fault):
+        why = bench.run(fault[3], 'fixed_' + fault[0], lines=late(fault), tests=[fault[4]])[fault[4]]
         print(fault[0], fault[4], why or 'ok', flush=True)
-    sys.exit(bad)
+        return why != ''
+    sys.exit(sum([one(FAULTS[0])] + list(ThreadPoolExecutor(2).map(one, FAULTS[1:]))))
 
 
 def faults():
     """The check of the model: each program as it was before its fix passes on fast wires and fails on slow ones,
-    and the one of today passes on both. The program is replaced for a while, so nothing else may run here."""
-    bad = []
-    for fault in FAULTS:
+    and the one of today passes on both. The programs are replaced for a while, so nothing else may run here."""
+    def one(fault):
         number, path, commit, module, test, _ = fault
         path, seen = 'programs/' + path, []
         now = (bench.ROOT / path).read_text()
@@ -165,12 +163,13 @@ def faults():
             for text in old, now:
                 (bench.ROOT / path).write_text(text)
                 for lines in [(*w[:2], 0, 0) for w in late(fault)], late(fault):
-                    seen.append(bench.run(module, 'faults', lines=lines, tests=[test])[test])
+                    seen.append(bench.run(module, 'faults_' + number, lines=lines, tests=[test])[test])
                     print(number, 'before' if text is old else 'after', f'{lines[0][2]} clocks late:', (seen[-1] or 'ok')[:150], flush=True)
         finally:
             (bench.ROOT / path).write_text(now)
-        if [s == '' for s in seen] != [True, False, True, True]:
-            bad.append(number)
+        return [s == '' for s in seen] == [True, False, True, True]
+    good = [one(FAULTS[0])] + list(ThreadPoolExecutor(4).map(one, FAULTS[1:]))      # the first one builds the simulation
+    bad = [f[0] for f, ok in zip(FAULTS, good) if not ok]
     sys.exit('not as expected: ' + ', '.join(bad) if bad else 0)
 
 
