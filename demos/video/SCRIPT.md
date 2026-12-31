@@ -1,6 +1,6 @@
 # Video Script
 
-Length: about 4 minutes and 40 seconds, in eight sections, about 760 spoken words. The picture is one animated film. It is drawn from recorded data of this repository, and it follows your voice: each picture starts with the sentence it belongs to. So speak at your own pace. Record each section as its own file (`1.wav` to `8.wav`), so one can be redone alone.
+Length: a little over 5 minutes, in eight sections, about 800 spoken words. The picture is one animated film. It is drawn from recorded data of this repository, and it follows your voice: each picture starts with the sentence it belongs to. So speak at your own pace. Record each section as its own file (`1.wav` to `8.wav`), so one can be redone alone.
 
 Before recording, run `python scripts/evidence.py` and compare the numbers marked **(n)** with [docs/evidence.md](../../docs/evidence.md). Rewrite any sentence that does not sound like you, but keep the number of sentences in a section: the pictures are tied to them.
 
@@ -34,7 +34,7 @@ The layout picture and four pictures of the website are made once: `GDS=path/to/
 
 ## 4. It learned that later
 
-> So, can it learn a protocol that nobody planned for? If I pick one myself, you should not believe me. So I did not pick. An open-source logic analyzer, called sigrok, has a hundred and thirty decoders. Written rules left thirty-seven. I published only the fingerprint of that list. I froze the hardware. Then I opened the list. All thirty-seven pass **(n)**, with new programs, and no change to the chip. After that I took the rest, in an order set by a public random number. Of nineteen new signal formats, sixteen pass **(n)**. Of fifty-six command sets for real parts, fifty-five **(n)**.
+> So, can it learn a protocol that nobody planned for? If I pick one myself, you should not believe me. So I did not pick. An open-source logic analyzer, called sigrok, has a hundred and thirty decoders. Written rules left thirty-seven. I published only the fingerprint of that list. I froze the hardware. Then I opened the list. All thirty-seven pass **(n)**, with new programs, and no change to the chip. After that I took the rest, in an order set by a public random number. Of nineteen new signal formats, seventeen pass **(n)**. Of fifty-six command sets for real parts, fifty-five **(n)**.
 
 Say the last two groups apart, never as one number.
 
@@ -48,7 +48,7 @@ Say the last two groups apart, never as one number.
 
 ## 7. Agents that check each other
 
-> AI agents wrote the code, and I made the decisions. So who checks the AI? My rule was: whoever builds a part does not get to approve it. One agent wrote the hardware. A second wrote a model of the same chip, and never read the hardware. They agree on more than seventy million random clocks **(n)**. Then a script broke the hardware around the engines, in five hundred and twenty-seven places, one at a time. A proof caught every one **(n)**. And agents who had not opened the finished programs wrote new tests for them. Together with data sheets, other judges and recordings of real devices, they found seventy-eight mistakes **(n)**. One was in a program that Linux had been happy with. Seventy-six are fixed, and two are written down as limits.
+> AI agents wrote the code, and I made the decisions. So who checks the AI? My rule was: whoever builds a part does not get to approve it. One agent wrote the hardware. A second wrote a model of the same chip, and never read the hardware. They agree on more than eighty million random clocks **(n)**. Then a script broke the hardware around the engines, in five hundred and twenty-seven places, one at a time. A proof caught every one **(n)**. And agents who had not opened the finished programs wrote new tests for them. Together with data sheets, other judges, slow wires and recordings of real devices, they found eighty-four mistakes **(n)**. One was in a program that Linux had been happy with. Eighty-two are fixed, and two are written down as limits.
 
 ## 8. Try it
 

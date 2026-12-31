@@ -203,9 +203,9 @@ Do the checks themselves work? A script breaks the chip, one small change at a t
 | Check | Result |
 |---|---|
 | The engine against its rules | Proved for every instruction word, from every state, with two exceptions |
-| Engines and lanes against the model | 71.7 million random clocks, run once without and once with the lanes, so 143.4 million compared. No mismatch left |
+| Engines and lanes against the model | 81.9 million random clocks, run once without and once with the lanes, so 163.8 million compared. No mismatch left |
 | Faults planted on purpose | Proofs catch 527 of 527 in the host port, register map and crossbar, and 155 of 160 random ones in the engines. The other 5 are harmless. In the engine core with its lanes, the random runs above notice 148 of 150 |
-| Tests through the chip's pins | 832 of 832, reaching every line of the RTL. Two of them pass by showing a known limit. Second readers wrote 386 |
+| Tests through the chip's pins | 837 of 837, reaching every line of the RTL. Two of them pass by showing a known limit. Second readers wrote 387 |
 | The I2C breakpoint program | On clean wires, no byte is lost or changed unless the host asks, in any of 13 million states ([proof](explainers/21-proving-the-breakpoints.md)) |
 | The netlist, after layout | Proved equal to the RTL. All 207 chip tests pass on it too |
 
