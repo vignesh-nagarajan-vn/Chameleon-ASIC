@@ -126,8 +126,10 @@ jobs:
           part() { timeout 900 xvfb-run -a node "playground/$1.cjs" http://127.0.0.1:8783/ "$2" > "$1_$2.txt" 2>&1 || { echo "FAILED $1 $2"; tail -c 3000 "$1_$2.txt"; return 1; }; cat "$1_$2.txt"; }
           export -f part
           { printf 'test_site %s\n' old sizes contrast themes drawer search contents light queue
-            printf 'test_page %s\n' load header opening openingPhone bugs bugsPhone desk phone mistakes links keyboard sealed sealedPhone invented inventedPhone real realPhone translated translatedPhone others othersPhone
-          } | xargs -P 3 -L 1 bash -c 'part "$0" "$1"'
+            printf 'test_page %s\n' load header opening openingPhone bugs bugsPhone desk phone links keyboard sealed sealedPhone invented inventedPhone real realPhone translated translatedPhone others othersPhone
+          } | xargs -P 3 -L 1 bash -c 'part "$0" "$1"' || failed=1
+          part test_page mistakes || failed=1         # it measures how long the page blocks, so it runs alone
+          exit "${failed:-0}"
 
   others:
     needs: build

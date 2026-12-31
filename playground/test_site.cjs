@@ -29,7 +29,7 @@ async function open(browser, options, where) {
   p.faults = [];
   p.away = [];
   // Firefox and WebKit call it an error when a visitor leaves a page that still loads
-  const left = text => kind !== 'chromium' && /NS_BINDING_ABORTED|due to access control checks|Importing a module script failed/.test(text);
+  const left = text => kind !== 'chromium' && /NS_BINDING_ABORTED|due to access control checks|Importing a module script failed|NetworkError when attempting to fetch resource/.test(text);
   const fault = text => { if (!left(text)) p.faults.push(`${p.url()}: ${text}`); };
   p.on('pageerror', e => fault(e.message));
   p.on('console', m => { if (m.type() === 'error') fault(m.text()); });

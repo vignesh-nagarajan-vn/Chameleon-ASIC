@@ -7,7 +7,7 @@ const assert = require('node:assert');
 const URL = process.argv[2] ?? 'http://127.0.0.1:8783/';
 const DESK = {viewport: {width: 1440, height: 900}};
 const PHONE = {viewport: {width: 390, height: 844}, hasTouch: true, ...(kind !== 'firefox' && {isMobile: true})};      // Firefox has no mobile mode
-const LONG = kind === 'firefox' ? 180_000 : 60_000;      // the chip runs several times slower there
+const LONG = kind === 'chromium' ? 60_000 : 180_000;     // the chip runs several times slower in the others
 const TOO_FAST = 'bullet train';                      // words whose protocol the compiler refuses
 const pass = text => console.log('PASS ' + text);
 
@@ -16,8 +16,11 @@ async function page(browser, options, where) {
   const context = await browser.newContext(options);
   const p = await context.newPage();
   p.faults = [];
-  p.on('pageerror', e => p.faults.push(e.message));
-  p.on('console', m => { if (m.type() === 'error' && !/404/.test(m.text())) p.faults.push(m.text()); });
+  // Firefox and WebKit call it an error when a visitor leaves a page that still loads
+  const left = text => kind !== 'chromium' && /NS_BINDING_ABORTED|due to access control checks|Importing a module script failed|NetworkError when attempting to fetch resource/.test(text);
+  const fault = text => { if (!left(text)) p.faults.push(text); };
+  p.on('pageerror', e => fault(e.message));
+  p.on('console', m => { if (m.type() === 'error' && !/404/.test(m.text())) fault(m.text()); });
   await p.goto(URL + where);
   p.close2 = async () => { assert.deepEqual(p.faults, []); await context.close(); };
   p.state = () => p.textContent('#ed-state');
