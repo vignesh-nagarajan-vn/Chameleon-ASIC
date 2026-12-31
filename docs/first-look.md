@@ -309,7 +309,7 @@ The README had just been cut to five results, and the write-up had a new section
 **Also changed:**
 
 - The write-up says that a spare microcontroller could hold the wire too, and what Chameleon shows instead: a frozen chip can take on this job.
-- The README says what is inside the chip, and names two limits of the debugger.
+- The README says what is inside the chip, and names three limits of the debugger.
 - The `mux` paragraph starts with what a `mux` is.
 - Words such as FPGA, host, UART and JTAG are explained where they first appear. "Precheck", "shuttle" and "backend" are gone from the write-up.
 - "Learned" had two meanings. Now the pages say when somebody wrote a new program, and when software on the host worked out the rules by listening.
@@ -319,7 +319,7 @@ The README had just been cut to five results, and the write-up had a new section
 - The titles still say that the chip "learns". The sentences below them say how.
 - Nobody has built the version with a spare microcontroller, so the pages do not say how well it would work.
 - The README has no block diagram. The write-up has one, and the README was meant to stay short.
-- To make room, the write-up lost the command sets of the public draw, the paragraph about the translator, the fault count of sigrok's decoders, the replays on the boards and the 12 minutes of the AI agent with the guide. All of them are in the [full version](writeup-full.md) or on their own pages.
+- To make room, the write-up lost the command sets of the public draw, the paragraph about the translator, the fault count of sigrok's decoders, the replays on the boards, the proof that the netlist is the design, the test with broken gates and the 12 minutes of the AI agent with the guide. All of them are in the [full version](writeup-full.md) or on their own pages.
 
 One more agent compared every changed sentence with its source.
 

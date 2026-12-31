@@ -1,6 +1,6 @@
 # Video Script
 
-Length: about 6 minutes, in eight sections, about 950 spoken words. The picture is one animated film. It is drawn from recorded data of this repository, and it follows your voice: each picture starts with the sentence it belongs to. So speak at your own pace. Record each section as its own file (`1.wav` to `8.wav`), so one can be redone alone.
+Length: about 6 minutes, in eight sections, about 970 spoken words. The picture is one animated film. It is drawn from recorded data of this repository, and it follows your voice: each picture starts with the sentence it belongs to. So speak at your own pace. Record each section as its own file (`1.wav` to `8.wav`), so one can be redone alone.
 
 Before recording, run `python scripts/evidence.py` and compare the numbers marked **(n)** with [docs/evidence.md](../../docs/evidence.md). Rewrite any sentence that does not sound like you, but keep the number of sentences in a section: the pictures are tied to them.
 

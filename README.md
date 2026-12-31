@@ -40,7 +40,7 @@ Today the wire and the code are two worlds. A logic analyzer shows the wrong byt
 
 In this demo, with a bug of my own, a thermostat asks its memory for an alarm limit and gets 21, not 80. Chameleon holds the wires. The memory only returns what it was told to store. So GDB, the standard debugger, goes back to the earlier write that caused it: a temperature, in a log that was already full, right in front of the limit ([the demo](demos/wire-to-code/README.md)).
 
-Only something that speaks the protocol can hold a conversation politely, in the middle of a byte, with a pause that the protocol allows. And this is a program, nearly all of it written after the freeze. The chip does what must happen in time, and software on the host does what can wait. It has two limits: the bus must be able to wait, and you must know which byte is wrong.
+Only something that speaks the protocol can hold a conversation politely, in the middle of a byte, with a pause that the protocol allows. And this is a program, nearly all of it written after the freeze. The chip does what must happen in time, and software on the host does what can wait. It has limits: the bus must be able to wait, the processor must drive it itself, and you must know which byte is wrong.
 
 It also works on a real wire, between Linux and an FPGA, a chip that takes on any circuit. There my design played the devices too. GDB named the right line of C for **942 of 1,000** bytes, and that is the number to judge by. After I had changed the program in the chip, it was **all 1,000** in a new run ([both runs](fpga/acorn/README.md#the-second-run)). A later repair of that program has not run on a board.
 
