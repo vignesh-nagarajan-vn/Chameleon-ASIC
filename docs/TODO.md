@@ -4,7 +4,7 @@ Written 2026-12-28, updated 2026-12-29. The write-up is approved, and no decisio
 
 | # | What | Time |
 |---|---|---|
-| 1 | **Record the voice** for the video, eight files, `demos/video/voice/1.wav` to `8.wav`, from the [script](../demos/video/SCRIPT.md). It changed on 2026-12-28: files 3 and 8 now speak of the FPGA boards. On 2026-12-29 file 7 got a smaller number of random clocks, more than seventy million, in the film too. Then `python scripts/video/assemble.py` | 45 min |
+| 1 | **Record the voice** for the video, eight files, `demos/video/voice/1.wav` to `8.wav`, from the [script](../demos/video/SCRIPT.md). It changed on 2026-12-30: files 3, 5 and 8 are new, with the real boards, the real cable and the bugs that others made (D-88). File 7 says more than eighty million clocks. Then `python scripts/video/assemble.py` | 45 min |
 | 2 | **Watch the video, upload it**, and add the link to the YouTube button at the top of the README, the write-up and its [full version](writeup-full.md) (a comment marks the place in each) and to the comments of the [form](submission-form.md) | 30 min |
 | 3 | **Send the seven sigrok reports**, or some of them, or decide not to. They are on your computer in `.bench/sigrok/`, with a page that gives the steps. [decoder-faults.md](decoder-faults.md) must say what was sent | 2 h |
 | 4 | **Rebuild the blog post, only if the write-up changes again.** It was rebuilt on 2026-12-30 from the write-up of D-87. The command is in `.bench/blog/README.md`, or ask a session | 10 min |
