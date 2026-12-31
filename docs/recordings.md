@@ -1,6 +1,6 @@
 # Recordings of Real Devices
 
-No real sensor, card or charger has ever been connected to Chameleon, because there is no chip yet. The one real part it has met is a flash memory on [FPGA boards](../fpga/acorn/README.md#the-first-real-part). But other people have connected theirs to a logic analyzer. The [sigrok project](https://sigrok.org/wiki/Example_dumps) collects such recordings, and they are in the public domain. This page plays them into the chip.
+No real sensor, card or charger has ever been connected to Chameleon, because there is no chip yet. On FPGA boards it has met [a flash memory and an Ethernet part](real-hardware.md), and no more. But other people have connected theirs to a logic analyzer. The [sigrok project](https://sigrok.org/wiki/Example_dumps) collects such recordings, and they are in the public domain. This page plays them into the chip.
 
 Every edge of a recording goes to a pin of the simulated chip, at its real speed for all but [two programs](#what-this-does-not-show). The chip's program for that protocol listens, and the host reads what it heard over SPI. sigrok's decoder reads the same recording, and a script compares the two lists. Five of them [play in your browser](https://vigneshnagarajan.me/Chameleon-ASIC/#devices). All of them were also played into the chip on [five real FPGA boards](../fpga/acorn/README.md), and its pins did the same there on every clock.
 

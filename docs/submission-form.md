@@ -81,11 +81,11 @@ The hardware is the one of tag `rtl-freeze-2` (`4f2eff7`). What came after it is
 ### What does your chip do, and what makes it unique? (max 100 words)
 
 ```text
-I froze this chip. Then it learned 37 protocols I had not picked, each from a new program, from a list sealed by hash.
+I froze this chip. Then it learned 37 protocols I had not picked, each by a new program, from a hash-sealed list.
 
 It knows no protocol. Four cycle-exact engines share one SRAM, and two lanes do CRC, stuffing, line coding and clock recovery. From a later public draw, 17 of 19 signal formats and 55 of 56 command sets pass.
 
-It also finds the line of code behind a wrong byte: it pauses an I2C bus and halts the processor over JTAG, and unmodified GDB goes back to the write. That takes 233 program words and host software.
+Two programs go from byte to code: they hold an I2C bus with a wrong byte on it, and halt the processor over JTAG. Then unmodified GDB, with host software, names the line behind it. No breakpoint hardware.
 ```
 
 ### Which protocols have you demonstrated? (max 100 words)
@@ -97,7 +97,7 @@ UART, SPI, I2C (both roles), low-speed USB, CAN, 10BASE-T (Linux pings it), JTAG
 
 Chip: bit timing, framing, CRC, handshakes. Host: loads programs, sets registers, moves data over SPI.
 
-New protocol: invent or write one in the browser: https://vigneshnagarajan.me/Chameleon-ASIC/#invent
+New protocol: invent or write one in the browser: https://vigneshnagarajan.me/Chameleon-ASIC/invent-a-protocol.html
 Step by step: https://github.com/vignesh-nagarajan-vn/Chameleon-ASIC/blob/{TAG}/docs/adding-a-protocol.md
 
 To edit one, in a path without spaces: https://github.com/vignesh-nagarajan-vn/Chameleon-ASIC/blob/{TAG}/programs/uart_rx/uart_rx.cham
@@ -113,7 +113,7 @@ The form adds: For each, point us to a test or result at the submitted commit. T
 
 ```text
 1. Sealed list, opened after freeze: 37 of 37 pass: https://github.com/vignesh-nagarajan-vn/Chameleon-ASIC/blob/{TAG}/docs/prereg.md Random protocols: 927 of 1,000 run: https://github.com/vignesh-nagarajan-vn/Chameleon-ASIC/blob/{TAG}/docs/random-protocols/README.md Learned by listening, with host software: 859 of 1,000 on FPGA boards, 875 of others simulated: https://github.com/vignesh-nagarajan-vn/Chameleon-ASIC/blob/{TAG}/docs/learning/README.md
-2. From a wrong byte on a bus to its code. In 18 known Zephyr bugs, the repaired function was among the calls 14 times and sent the byte 6 times: https://github.com/vignesh-nagarajan-vn/Chameleon-ASIC/blob/{TAG}/demos/real-bugs/README.md
+2. From Byte to Code. Simulated: stopped at all 18 wrong bytes of known Zephyr bugs. Repaired code was in the call stack in 14, and sent the byte in 6: https://github.com/vignesh-nagarajan-vn/Chameleon-ASIC/blob/{TAG}/demos/real-bugs/README.md
 3. On FPGA boards, GDB names the Linux process and line behind 942 of 1,000 bytes, all 1,000 after a firmware change: https://github.com/vignesh-nagarajan-vn/Chameleon-ASIC/blob/{TAG}/fpga/acorn/README.md
 
 Rest simulated; devices are models. Untested: silicon.

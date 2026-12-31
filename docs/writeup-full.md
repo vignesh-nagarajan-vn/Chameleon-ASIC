@@ -7,17 +7,23 @@
 
 **I froze a chip. Then it learned 37 protocols that I had not picked.** Chameleon is a protocol emulator, a chip whose pins speak whatever protocol a small program describes. The list was sealed before the freeze and opened after it. The chip learns by getting a new program, and the hardware stays as it is. No chip has been made yet, but the frozen design runs at 60 MHz on five real FPGA boards.
 
-**Jump to:** [What a protocol is](#1-what-a-protocol-is) · [The chip](#2-a-chip-that-knows-no-protocol) · [No lab](#3-no-lab-so-i-built-one) · [Flexibility](#4-the-exam) · [The debugger](#5-a-breakpoint-on-a-wire) · [Real boards](#6-what-real-boards-added) · [Verification](#7-agents-that-check-each-other) · [Layout](#8-the-layout) · [Decisions and use of AI](#9-who-decided-and-who-built) · [Limits](#10-limits) · [Try it](#11-try-it)
+**The most surprising of its programs is a debugger. I call it From Byte to Code.** It holds the wire between other devices with a wrong byte still on it, and asks the processor behind it which line of code is sending.
 
-**It can also stop a wire, and name the line of code behind a wrong byte.** Picture a thermostat. It should sound an alarm at 80 degrees, and it keeps that limit in a small memory chip next to the processor. The two talk over a pair of wires. One day the thermostat asks for the limit, and the memory answers 21. The memory is not broken: it returns exactly what it was told to store. So somewhere in the program, a line of code wrote a 21 over the 80. Which one?
+**Jump to:** [What a protocol is](#1-what-a-protocol-is) · [The chip](#2-a-chip-that-knows-no-protocol) · [No lab](#3-no-lab-so-i-built-one) · [Flexibility](#4-the-exam) · [From Byte to Code](#5-from-byte-to-code) · [Real boards](#6-what-real-boards-added) · [Verification](#7-agents-that-check-each-other) · [Layout](#8-the-layout) · [Decisions and use of AI](#9-who-decided-and-who-built) · [Limits](#10-limits) · [Try it](#11-try-it)
 
-A logic analyzer shows the 21 on the wire, but not the code behind it. A debugger shows the code, but not the wire. Chameleon sits on both. It holds the wires with the 21 on them, and halts the processor through its debug port. GDB, the standard debugger, shows the function that asked for the limit. Then it goes back in time. The chip had paused at every byte written before, so the host has the call stack of each one. The 21 is a temperature, and the program logs those just in front of the limit. The log has room for two, and this was the third:
+**Today the wire and the code are two worlds.** Picture a thermostat. It should sound an alarm at 80 degrees, and it keeps that limit in a small memory chip next to the processor. The two talk over a pair of wires. One day the thermostat asks for the limit, and the memory answers 21. The memory is not broken: it returns exactly what it was told to store. So somewhere in the program, a line of code wrote a 21 over the 80. Which one?
+
+A logic analyzer shows the 21 on the wire, but not who sent it. A debugger shows the code, but not the wire. In between, a person guesses, adds a print, and tries again. Chameleon joins them, and the question changes from "what is on the wire?" to "which line put it there?":
+
+![Today: 21 is on the wire, and a person guesses at the code. With Chameleon: the wire is held, and GDB goes back to thermostat.c, line 30](images/byte-to-code.svg)
+
+It holds the wires with the 21 on them, and halts the processor through its debug port. GDB, the standard debugger, shows the function that asked for the limit. Then it goes back in time. The chip had paused at every byte written before, so the host has the call stack of each one. The 21 is a temperature, and the program logs those just in front of the limit. The log has room for two, and this was the third:
 
 ![Three steps. On the wire, the memory chip answers 21 where 80 should be, and the chip holds the clock. Now, update_alarm at thermostat.c line 37 reads it. Before, log_reading at line 30 wrote it: a third reading in a log for two, and right behind that log sits the limit](images/wire-to-code.svg)
 
-This bug is my own. So I took 20 that others had made and repaired in Zephyr, a small operating system. 18 sent a wrong byte, and the chip stopped at each. In 14, the repaired code was among the calls behind that byte. In 6 of these, it was in the function that sent it ([each one](../demos/real-bugs/README.md)).
+This bug is my own. So I took 20 that others had made and repaired in Zephyr, a small operating system. In most of them, the call stack behind the wrong byte showed the code that was repaired ([section 5](#from-the-wire-to-the-line-of-code)).
 
-The debugger came last. It is two programs for the chip, and a server on the host that answers GDB. One program has 3 words. The other has 230. It first ran the day after the freeze, and was finished a day later. **The hardware never changed, and it kept learning.**
+**Why should a protocol emulator do this?** Only something that speaks the protocol can hold a conversation politely, in the middle of a byte, with a pause that the protocol allows. The chip has no breakpoint hardware. The debugger is two programs for the chip, and a server on the host that answers GDB. One program has 3 words. The other has 230. It first ran the day after the freeze, and was finished a day later. So the debugger is also my best proof that the chip is flexible. **The hardware never changed, and it kept learning.**
 
 ## 1. What a Protocol Is
 
@@ -119,7 +125,7 @@ The learner gave up on 64, was wrong on 7, and 54 were too fast. In 70 of the 87
 - **The random protocols break my first rule.** Compiler and judges are mine. They show how far the chip bends, not that it meets a standard.
 - **A judge can be wrong.** When sigrok and a program disagreed, I opened the document of the part. Sometimes the program was wrong, and for [seven decoders](decoder-faults.md) the judge was. I have changed no result because of it, in either direction.
 
-## 5. A Breakpoint on a Wire
+## 5. From Byte to Code
 
 With no lab, I kept wanting one tool in particular. In a program you can set a **breakpoint**: stop here, look at the values, change one, go on. I wanted that for the wire itself. But a wire does not wait. If you stop one side of a conversation, the other side talks on or gives up.
 
@@ -152,13 +158,23 @@ Here it pays off that four engines can do several things at once. One program si
 
 To know the past, the chip does this at each byte written. Reading the stack over JTAG holds the bus for 42 ms each time, and for 347 ms in the first picture, where GDB asks more. A byte takes 0.1 ms. A program with a deadline would notice, and an SMBus part may give up after 25 ms.
 
-**Why this needs the chip.** The host is too slow to catch a byte. The chip compares each one while the clock is low, holds both sides of the bus, and drives JTAG at the same time. The history and GDB's answers are software on the host. A [spare microcontroller](explainers/22-from-the-wire-to-the-code.md#without-the-chip) can do a part.
+**The chip does what must happen in time, and the host does what can wait.** I chose this split. The host is too slow to catch a byte. So the chip compares each one while the clock is low, holds both sides of the bus, and drives JTAG at the same time. The history and the talk with GDB can wait, so they are software on the host. That is why the debugger needs no hardware of its own. A [spare microcontroller](explainers/22-from-the-wire-to-the-code.md#without-the-chip) can do a part.
 
-**Does it only work because I wrote the program?** I asked twice more, with bugs that others had made and with programs nobody chose:
+**Does it only work because I wrote the program?** So I tried it on programs that nobody chose, and on bugs that others made.
 
-- **Bugs that others made.** A rule that was public before the first run chose the 20 in [Zephyr](https://github.com/zephyrproject-rtos/zephyr), and the fix is the answer key. The kernel is a stand-in of mine. Somebody has to know which byte is wrong. I have not shown that this beats reading the source: on nine of the bugs, an AI agent with only the source and the symptom did [as well](../demos/real-bugs/blind.md). On [the website](https://vigneshnagarajan.me/Chameleon-ASIC/) you can guess the line in three of them.
-- **Programs nobody chose.** A script wrote 100 random C programs, and a compiler noted the true line of every bus call. GDB named the same line for **3,358 of 3,364 bytes**. In the other six, the optimizer had removed the function from the call stack ([method and every seed](../demos/wire-to-code/README.md#random-programs)).
-- **Linux, on a real wire.** 200 more random programs ran as processes of Linux on a Raspberry Pi, with an [FPGA board](#6-what-real-boards-added) on its bus. Two other processes used the same bus. GDB stopped the bus, found the process behind the byte, and named the right line for **942 of 1,000 bytes** ([rules and result](../fpga/acorn/README.md)). The misses came from reads that rely on an address sent in an earlier transfer, after another device was used in between. The program in the chip kept only one such address. Now it keeps one for each device, and in a second run, with 200 new programs and a rule pushed first, GDB named the right line for **all 1,000 bytes**. The hardware did not change.
+**Linux, on a real wire.** 200 more random programs ran as processes of Linux on a Raspberry Pi, with an [FPGA board](#6-what-real-boards-added) on its bus. Two other processes used the same bus. GDB stopped the bus. No JTAG is needed there: software on the Pi asks Linux which process is waiting, and GDB named the right line for **942 of 1,000 bytes** ([rules and result](../fpga/acorn/README.md)). The misses came from reads that rely on an address sent in an earlier transfer, after another device was used in between. The program in the chip kept only one such address. Now it keeps one for each device, and in a second run, with 200 new programs and a rule pushed first, GDB named the right line for **all 1,000 bytes**. The hardware did not change. A [later repair](../fpga/acorn/README.md#programs-that-changed-after-these-runs) of that program has not run on a board.
+
+**Programs nobody chose.** A script wrote 100 random C programs, and a compiler noted the true line of every bus call. GDB named the same line for **3,358 of 3,364 bytes**. In the other six, the optimizer had removed the function from the call stack ([method and every seed](../demos/wire-to-code/README.md#random-programs)).
+
+**Bugs that others made.** A rule that was public before the first run chose the 20 in [Zephyr](https://github.com/zephyrproject-rtos/zephyr), and the fix is the answer key. The kernel is a stand-in of mine. The chip stopped at the wrong byte in all 18 that send one, and in 14 the repaired code was in the call stack it showed. In 6 of these it was in the very function that sent the byte.
+
+A driver is like a post office: most letters leave through one small function, and the code that wrote the letter is a call or more further up. **So the stack is the answer, not only its last line.** `lp5562` shows it best. A program switches an LED off, and it goes to full brightness. One line of the stack sends that byte. The next one up is the bug: `LED_BRIGHTNESS_MAX`, where a 0 belongs.
+
+The misses taught me the limit. `bma4xx` and `bmi270` keep a value and send it later, so the stack shows the sender and not the author. In the others, the fault was in a macro and in a table ([each bug](../demos/real-bugs/README.md)).
+
+Somebody has to know which byte is wrong. I have not shown that this beats reading the source: on nine of the bugs, an AI agent with only the source and the symptom did [as well](../demos/real-bugs/blind.md). What Chameleon adds is a check before anybody changes the driver: in `bma4xx`, a reader changed one variable in GDB, and the right byte came out on the bus. On [the website](https://vigneshnagarajan.me/Chameleon-ASIC/real-bugs.html) you can guess the line in three of the bugs.
+
+**What it opens up.** A bus can have a breakpoint, a watchpoint and a history, like a program. I have shown all of them on I2C, the breakpoint also on a serial line and, in simulation, in a USB cable. To follow a byte through several processors is only an idea.
 
 **What is new.** Holding a bus, changing bytes in flight and running a debugger backwards are all known ideas. [Commercial trace tools](https://repo.lauterbach.com/publications/advanced_debug_with_powerintegrator.pdf) can already line up pins and code by time, if the processor records its steps. Another entry stops an I2C read from GDB, with its chip as one end of the bus. Chameleon stops a conversation between two devices that it does not play, and needs only an ordinary debug port to follow the byte into the code. I have looked, among the public entries and on the web, and I have not found another tool that does this.
 
@@ -166,7 +182,19 @@ It needs a bus and a program that can wait. That rules out CAN, Ethernet, and an
 
 ## 6. What Real Boards Added
 
-I own no FPGA board, so I borrowed five from [fpgas.online](https://fpgas.online/), for free. An FPGA is a chip that takes on the circuit it is given. Each board has one, and a Raspberry Pi at the other end of the wires. The frozen design ran on them at 60 MHz. The rules were pushed before the first board was loaded, and [the page](../fpga/acorn/README.md) has all results.
+I have no lab and no FPGA board, so I borrowed five over the internet from [fpgas.online](https://fpgas.online/), for free. An FPGA is a chip that takes on the circuit it is given. Each board has one, and a Raspberry Pi at the other end of the wires. The frozen design ran on them at 60 MHz, and the rules were pushed before the first board was loaded. [Real hardware](real-hardware.md) goes through everything that was on the other side of the wire.
+
+**The best part was a fault that every test had missed.** On the first day, Linux read 255 from an I2C program that had passed them all. It let the clock line go 0.13 µs after the data line. My simulated lines rise at once, but this real one needs 0.4 µs. Now the program waits for the line. Then I let every line with a pull-up rise slowly in simulation, and ran the tests again. [Six more programs](slow-wires.md) had a fault of this kind, and all six are repaired. So one real wire made the simulation better at finding faults.
+
+**A second limit was in the program that watches the bus.** I had written it down as an expected miss before the run, and the board showed what it costs: the 58 bytes that GDB missed in section 5. Both times I changed a program, and never the hardware.
+
+**The judges were not mine.** When the chip plays a memory or a clock for Linux, the judge is a driver that people use every day, and it does not know that my chip exists. Nine of Linux's own drivers work with it over the wires. It also answered every request of `pymodbus`, an industrial client, and read every infrared key that Linux sent.
+
+**It met its first real part.** Each board has a flash memory, made by Spansion, from which its FPGA starts. My chip read it with a program from before the freeze: the maker, the type, and 1,000 of 1,000 random pieces on five boards, compared with what another tool had read. It never writes there. The boards are not mine, so a guard in the FPGA stops every command that is not a read.
+
+**The second real part was for Ethernet.** A sixth borrowed board, of another kind, has a part from TI that turns bits into the signals on a network cable. My chip set it up with a program from the sealed list, and talked to it with two new ones. Then Linux pinged the chip over a real cable, with up to 1,472 bytes, and [2,000 of 2,000](../fpga/arty/README.md#results) pings were answered. The rules were pushed before that run, and it is not among the 11,759. In rehearsals the part sometimes woke up with a wrong address, because my FPGA build had left one of its pins open. I fixed the build, and the chip did not change. The part makes the signals on the cable, so this does not test 10BASE-T from the chip's own pins.
+
+**The boards also make the simulation worth more.** They repeated 1,505 recordings of my tests and of devices, among them those of all 37 sealed protocols, of the public draw, and of all 927 random ones that run. No output pin differed from the simulation on any clock, 7.5 billion on each board and 37.4 billion in all. One recording differed at first, because the recorder had written its last line twice. To test the comparison itself, I planted one error in each of 2,400 further replays, and the boards reported every one at the right clock. So the hardware does what the simulation did. A replay cannot show that my models of USB or Ethernet are right, and an FPGA is not the final chip.
 
 | On five boards | Runs |
 |---|---|
@@ -179,18 +207,6 @@ I own no FPGA board, so I borrowed five from [fpgas.online](https://fpgas.online
 | **Together** | **[11,759](../fpga/acorn/README.md#results)** |
 
 The sum says how much was run, and not how well it went. The first two rows, 9,925 runs, are replays inside the FPGA, not over the wires. The other 1,834 are live tests. All but the 31 self-tests run over real wires, though the flash memory sits on the board itself. Of the 414 tests 398 passed. Ten of the 16 misses came from one board in one run, where Linux did not get the pins. Of the 1,000 protocols, 859 were learned.
-
-**The first day on a board found a fault that every test had missed.** Linux read 255 from an I2C program that had passed them all. It let the clock line go 0.13 µs after the data line. My simulated lines rise at once, but this real one needs 0.4 µs. Now the program waits for the line. It is one of the 84 faults that the next section counts. Then I let every line with a pull-up rise slowly in simulation, and ran the tests again. [Six more programs](slow-wires.md) had a fault of this kind, and all six are repaired.
-
-**A second limit was in the program that watches the bus.** I had written it down as an expected miss before the run, and the board showed what it costs: the 58 bytes that GDB missed in section 5. Both times I changed a program, and never the hardware.
-
-**The boards also make the simulation worth more.** They repeated 1,505 recordings of my tests and of devices, among them those of all 37 sealed protocols, of the public draw, and of all 927 random ones that run. No output pin differed from the simulation on any clock, 7.5 billion on each board and 37.4 billion in all. One recording differed at first, because the recorder had written its last line twice. To test the comparison itself, I planted one error in each of 2,400 further replays, and the boards reported every one at the right clock. So the hardware does what the simulation did. A replay cannot show that my models of USB or Ethernet are right, and an FPGA is not the final chip.
-
-**Live, over the wires,** nine of Linux's own drivers work with the chip. It also answered 1,000 requests of `pymodbus`, an industrial client that I did not write, and read 320 infrared keys that Linux sent.
-
-**It met its first real part.** Each board has a flash memory, made by Spansion, from which its FPGA starts. My chip read it with a program from before the freeze: the maker, the type, and 1,000 of 1,000 random pieces on five boards, compared with what another tool had read. It never writes there. The boards are not mine, so a guard in the FPGA stops every command that is not a read.
-
-**The second real part was for Ethernet.** A sixth borrowed board, of another kind, has a part from TI that turns bits into the signals on a network cable. My chip set it up with a program from the sealed list, and talked to it with two new ones. Then Linux pinged the chip over a real cable, with up to 1,472 bytes, and [2,000 of 2,000](../fpga/arty/README.md#results) pings were answered. The rules were pushed before that run, and it is not among the 11,759. In rehearsals the part sometimes woke up with a wrong address, because my FPGA build had left one of its pins open. I fixed the build, and the chip did not change. The part makes the signals on the cable, so this does not test 10BASE-T from the chip's own pins.
 
 ## 7. Agents That Check Each Other
 
@@ -271,7 +287,7 @@ The full list, [limitations.md](limitations.md), has one row for each part of th
 
 ## 11. Try It
 
-- **In a browser:** [find the line behind a byte](https://vigneshnagarajan.me/Chameleon-ASIC/), [pause a bus](https://vigneshnagarajan.me/Chameleon-ASIC/#stop), [write a protocol](https://vigneshnagarajan.me/Chameleon-ASIC/#try) or [type at the board's Python prompt](https://vigneshnagarajan.me/Chameleon-ASIC/board/#stopbus)
+- **In a browser:** [find the line behind a byte](https://vigneshnagarajan.me/Chameleon-ASIC/find-the-line.html), [pause a bus](https://vigneshnagarajan.me/Chameleon-ASIC/pause-a-bus.html), [write a protocol](https://vigneshnagarajan.me/Chameleon-ASIC/write-a-program.html) or [type at the board's Python prompt](https://vigneshnagarajan.me/Chameleon-ASIC/board/#stopbus)
 - **In a minute, with only Python:** `python3 scripts/quickstart.py`
 - **The debugger, on Linux:** `bash demos/wire-to-code/run.sh play`
 - **On a borrowed FPGA board:** [one script](../fpga/acorn/README.md#run-it-yourself) loads the design and runs 14 tests
