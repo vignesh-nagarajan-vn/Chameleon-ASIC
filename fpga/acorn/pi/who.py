@@ -1,6 +1,7 @@
 """From a byte on a real wire to the line of C that sent it.
 
     sudo python3 who.py SEED...            random C programs, five bytes of each (HOW=2 for two)
+    sudo KEEP=1 python3 who.py SEED...     the same, and the compiler keeps every call of the source
     sudo python3 who.py thermostat         the story: who broke the limit?
 
 The programs run on the Linux of the Raspberry Pi and use its I2C driver. The chip is in the
@@ -41,6 +42,10 @@ import lines  # noqa: E402
 BUILD = '/tmp/chameleon-lines'
 DEVICE = '/dev/i2c-22'
 DEBUG = 'DEBUG' in os.environ
+# KEEP=1: the compiler keeps every call of the source. PLAIN of lines.py stops it from turning a last
+# call into a jump. -fno-crossjumping stops it from joining two equal calls in two branches into one,
+# as -Os and -O2 may do. After that one instruction stands for two lines, and nothing says which.
+KEEP = (*lines.PLAIN, '-fno-crossjumping') if 'KEEP' in os.environ else ()
 OVERLAY = """/dts-v1/; /plugin/;
 / { compatible = "brcm,bcm2712";
   fragment@0 { target-path = "/"; __overlay__ {
@@ -217,7 +222,7 @@ def draw(seed):
     shutil.rmtree(folder, ignore_errors=True)
     name, true = lines.draw(folder, seed)
     level = lines.LEVELS[seed % 4]
-    compiler(level, '-g', lines.LINES, '-I' + os.path.join(folder, 'host'), 'app.c', 'parts.c', os.path.join(C, 'linux.c'),
+    compiler(level, *KEEP, '-g', lines.LINES, '-I' + os.path.join(folder, 'host'), 'app.c', 'parts.c', os.path.join(C, 'linux.c'),
              '-o', 'program', folder=folder)
     return folder, name, level, true
 
