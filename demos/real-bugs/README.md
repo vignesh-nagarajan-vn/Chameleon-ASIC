@@ -1,6 +1,8 @@
-# Real Driver Bugs, Found on the Wire
+# Real Driver Bugs, From Byte to Code
 
-I took 20 bugs that Zephyr had already fixed, from its public history, by a rule that was written down first. 18 of them sent a wrong byte over I2C, and Chameleon stopped on that byte in **all 18**. In **6 of the 18**, the innermost line of the driver was in the code that the fix changed, which is the strict score. In **14 of the 18**, some line of the call stack was.
+I took 20 bugs that Zephyr had already fixed, from its public history, by a rule that was written down first. 18 of them sent a wrong byte over I2C. **The chip stopped at the wrong byte in all 18, and in 14 the repaired code was in the call stack it showed.** In 6 of these it was in the function that sent the byte, which is the strict score.
+
+**Why these are two numbers.** A driver is like a post office. Most of its bytes leave through one small function, so the innermost line is often the post office. The code that wrote the letter is one to four calls further up, mostly one. So the stack is the answer, not only its last line. [`lp5562`](#one-of-them-in-full) shows it best: one line of the stack sends the byte, and the next one up is the bug.
 
 Everything here is simulation: the chip, the microcontroller, and the devices on the bus.
 
@@ -98,7 +100,7 @@ Value = 255 '\377'
 #16 0x00000b98 in main () at demos/wrong-bytes/target.c:88
 ```
 
-Line #10 is where the driver sends the byte. It is the innermost line of the driver, so the strict score is Elsewhere. Line #11 is the bug:
+Line #10 is where the driver sends the byte, the post office. It is the innermost line of the driver, so the strict score is Elsewhere. Line #11 wrote the letter, and it is the bug:
 
 ```c
 return lp5562_led_set_brightness(dev, led, LED_BRIGHTNESS_MAX);
@@ -127,7 +129,7 @@ In four cases no line of the call stack is in the code that was fixed:
 
 - **`mcp9600`.** The fix changes a macro, the number of bits to shift. The driver uses it a few lines above the line that GDB names, in the same function, and keeps the result in a variable. GDB prints it: `register_value = 32`, where 16 is right. A reader is close. The rule only counts a macro in the named statement itself, so this is a miss.
 - **`lsm9ds0_mfd`.** The fix takes one row out of a table. The function one call up walks through the table and hands over the number of the row. The table is outside of every function, so this is a miss too.
-- **`bma4xx`** and **`bmi270`.** One function of the driver works out the value and stores it. Another one sends it later. The call stack shows who sends it, and nothing in it points back to the first one. This is the real limit of the method: it finds the code that is on the wire at that moment. The next step is a watchpoint in the memory of the processor, and that is not part of the score.
+- **`bma4xx`** and **`bmi270`.** One function of the driver works out the value and stores it. Another one sends it later. The call stack shows who sends it, and nothing in it points back to the first one. This is what these misses taught me, and the real limit of the method: the stack shows the sender, and not always the author. The next step is a watchpoint in the memory of the processor, and that is not part of the score.
 
 Two bugs of the list sent no wrong byte at all:
 
@@ -216,7 +218,7 @@ The two values belong to each other's registers. The fix swaps them.
 
 ## From the Symptom
 
-Up to here somebody knew which byte is wrong. [Blind readers](blind.md) started from the symptom and the data sheet. They were AI agents and not people, and got nine of these bugs. The page has their steps and their score, and a control that takes the shine off it: **an AI that only read the source code did just as well**. So the test says nothing about how much the wire helps. It does show a way from a symptom to the byte, and a way to try a guess on the bus without compiling anything.
+Up to here somebody knew which byte is wrong. [Blind readers](blind.md) started from the symptom and the data sheet. They were AI agents and not people, and got nine of these bugs. The page has their steps and their score, and a control that takes the shine off it: **an AI that only read the source code did just as well**. So the test says nothing about how much the wire helps. What Chameleon adds, and what is shown there, is a check of a guess before anybody changes the driver. In `bma4xx`, a reader changed one variable in GDB, and the right byte came out on the bus. Nothing was compiled. It also shows a way from a symptom to the byte.
 
 ## How It Is Checked
 
@@ -249,7 +251,7 @@ Zephyr is under the Apache License 2.0, copyright of its authors. [The list](lis
 
 - **Finding an unknown bug.** All of these were known. The breakpoint needs somebody who knows which byte is wrong, from a data sheet or a logic analyzer. The breakpoints of the table go from the byte to the code, and not from the symptom to the byte. [This page](blind.md) has the way from the symptom.
 - **All of Zephyr's bugs.** The rule asks for a wrong byte on an I2C bus with register addresses of one byte. Bugs in readings, locks, interrupts and power are out.
-- **Real hardware.** There is no chip and no board yet. The devices are tables, and the kernel is a stand-in. A bug that needs two threads would not show.
+- **Real hardware.** None of these runs was on a board, and there is no chip yet. The devices are tables, and the kernel is a stand-in. A bug that needs two threads would not show.
 - **A bus made by hardware.** The processor makes the bus with its own instructions here. With an I2C block, interrupts or DMA the processor has moved on when the byte is on the wire ([limitations](../../docs/limitations.md)).
 - **A program built for speed.** All of this is compiled with `-Og -fno-inline`. With inlined functions the call stack has fewer lines to name.
 - **The exact line.** "Function" says that the fix is somewhere in the function that GDB names. The sentence below the table says how far away.

@@ -25,7 +25,7 @@ Each page explains one part of Chameleon in plain words, from the question to th
 | [The Chip in a Web Page](19-the-chip-in-a-web-page.md) | The hardware source compiled to JavaScript |
 | [Going Back on a Wire](20-going-back-on-a-wire.md) | Stepping back to an earlier byte |
 | [Proving the Breakpoints](21-proving-the-breakpoints.md) | Why the breakpoints do no harm to a bus |
-| [From the Wire to the Code](22-from-the-wire-to-the-code.md) | From a wrong byte to the line that wrote it |
+| [From Byte to Code](22-from-the-wire-to-the-code.md) | From a wrong byte to the line that wrote it |
 | [Code We Did Not Write](23-code-we-did-not-write.md) | The same on drivers from Zephyr |
 | [Random Protocols](24-random-protocols.md) | A thousand protocols from a random number |
 | [The Engine Proof](25-the-engine-proof.md) | Every instruction, from every state |

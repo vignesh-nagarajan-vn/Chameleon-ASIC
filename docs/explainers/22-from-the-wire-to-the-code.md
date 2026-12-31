@@ -1,7 +1,14 @@
-# 22. From the Wire to the Code
+# 22. From Byte to Code
 
-**The question.** A breakpoint on a wire shows a wrong byte. The next question
-is always the same: which line of the program did that? The wire does not know.
+**The question.** Today the wire and the code are two worlds. A logic analyzer
+shows a wrong byte, but not who sent it. A debugger shows the code, but not the
+wire. In between, a person guesses, adds a print, and tries again. Chameleon
+joins them. The question is no longer "what is on the wire?" but "which line
+put it there?"
+
+**Why a protocol emulator.** Only something that speaks the protocol can hold a
+conversation politely, in the middle of a byte, with a pause that the protocol allows. The chip has no breakpoint
+hardware. This is a program, and nearly all of it was written after the freeze.
 
 **The trick.** On I2C a device may hold the clock line low, and the controller
 has to wait. A small processor that makes the bus with two pins and a loop
@@ -27,6 +34,11 @@ watchpoint away, moves on by one instruction and looks again. Here that would
 let the byte go before anyone has seen it. The program in the middle recognizes
 this one step and answers it without moving anything.
 
+**Who does what.** The chip does what must happen in time: it holds the wire in
+the middle of a byte, and halts the processor. The host does what can wait: it
+keeps the history and talks to GDB. This split is a choice. It is why the
+debugger needs no hardware of its own.
+
 **Going back.** Halting at the wrong byte shows who reads it. Who wrote it was
 earlier, and a processor cannot run backwards. So with `monitor record writes`
 the chip stops at every byte the program writes to a device, and the host copies
@@ -38,6 +50,18 @@ today would look right and be wrong.
 **Why not a watchpoint in the processor?** The processor has watchpoints on its
 own memory. The limit is not in its memory. It is in an EEPROM on the bus, and
 the program that spoils it believes that it writes to a log.
+
+**The stack is the answer, not only its last line.** A driver is like a post
+office. Most of its bytes leave through one small function, and the code that
+wrote the letter is a call or two further up. Sometimes a driver keeps a value
+and sends it later. Then the stack shows the sender and not the author
+([bugs that others made](../../demos/real-bugs/README.md)).
+
+**What it opens up.** A bus can have a breakpoint, a watchpoint and a history,
+like a program. All of them have been shown on I2C. A breakpoint has also been
+shown on a serial line and in a USB cable. Only ideas so far: to follow a
+byte through several processors, and to go on from a stored value to the code
+that stored it.
 
 **Where it does not work.** Many processors have a block that moves the bytes by
 itself, with interrupts or DMA. The program goes on, and the call stack shows

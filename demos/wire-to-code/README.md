@@ -1,8 +1,10 @@
-# From a Byte on a Wire to a Line of C
+# From Byte to Code: From a Byte on a Wire to a Line of C
 
-A value on a bus is wrong. A logic analyzer shows the byte. A debugger shows the program. Neither says which line of the program made that byte.
+A value on a bus is wrong. Today the wire and the code are two worlds. A logic analyzer shows the byte, but not who sent it. A debugger shows the program, but not the wire. In between, a person guesses, adds a print, and tries again.
 
-Here one Chameleon sits on both: in the middle of the I2C bus, and on the JTAG port of the processor that drives it. When a byte hits a breakpoint, the chip holds the clock line low. The program cannot get past the loop that waits for this line. So however long it takes to halt the processor over JTAG, it is still inside the call that moves this byte, and `backtrace` names it. [Explainer 22](../../docs/explainers/22-from-the-wire-to-the-code.md) tells it without code.
+![Today: 21 is on the wire, and a person guesses at the code. With Chameleon: the wire is held, and GDB goes back to thermostat.c, line 30](../../docs/images/byte-to-code.svg)
+
+**With Chameleon the question changes from "what is on the wire?" to "which line put it there?"** The chip sits on both: in the middle of the I2C bus, and on the JTAG port of the processor that drives it. When a byte hits a breakpoint, the chip holds the clock line low. The program cannot get past the loop that waits for this line. So however long it takes to halt the processor over JTAG, it is still inside the call that moves this byte, and `backtrace` names it. [Explainer 22](../../docs/explainers/22-from-the-wire-to-the-code.md) tells it without code.
 
 ```bash
 bash demos/wire-to-code/run.sh          # all scenes, judged
@@ -12,7 +14,11 @@ bash demos/wire-to-code/run.sh play     # a GDB prompt of your own
 
 The same works on a real wire: with the chip on an FPGA board, GDB finds the process of Linux and the line of C behind a byte ([fpga/acorn](../../fpga/acorn/README.md#a-thermostat-on-a-real-wire)). The rest of this page is simulation.
 
-There are two programs. In the first one, the I2C driver is ours. In [the second one](#on-a-driver-we-did-not-write) it is Zephyr's, unchanged.
+**Why a protocol emulator can do this.** Only something that speaks the protocol can hold a conversation politely, in the middle of a byte. The chip has no breakpoint hardware. The debugger is a program like any other, nearly all of it written after the hardware was frozen.
+
+**Who does what.** The chip does what must happen in time: it holds the wire in the middle of a byte, and halts the processor. The host does what can wait: it keeps the history and talks to GDB. That is a choice, and it is why the debugger needs no hardware of its own.
+
+There are two programs here. In the first one, the I2C driver is ours. In [the second one](#on-a-driver-we-did-not-write) it is Zephyr's, unchanged.
 
 ![The held clock, and the two call stacks behind the byte](../../docs/images/wire-to-code.svg)
 
