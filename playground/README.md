@@ -15,6 +15,8 @@ The website is the documentation of the chip, with the chip itself in it. Every 
 
 **To add a page**, put a file into `pages/` or name a Markdown file in `GROUPS`, and add it to the map in [test_site.py](test_site.py) and to the paths in the workflow `playground`.
 
+**One figure is part of the page.** [byte-to-code.svg](../docs/images/byte-to-code.svg) takes its colors from the page, so it follows the switch for light and dark, and its halves stand below each other on a phone (`DRAWN` in `frame.py`). Other figures keep their light colors on a light card.
+
 **Old addresses.** The site was one long page until 2026-12-31. A link such as `/#exam`, `?example=i2c` or a shared program goes to its new page by a script in the head of the Overview (`OLD` in `frame.py`).
 
 **One library.** [markdown-it-py](https://github.com/executablebooks/markdown-it-py) (MIT) turns Markdown into HTML at build time. Its version is in [requirements.txt](requirements.txt). The site loads nothing from another server.
@@ -52,7 +54,7 @@ playground/build.sh
 playground/test.sh
 pip install -r playground/requirements.txt
 python3 playground/site.py
-python3 -m http.server 8783 --bind 127.0.0.1 --directory playground/site
+python3 playground/serve.py playground/site 8783
 ```
 
 With the server running, two more tests use the site in a real browser. They need Playwright. `BROWSER=firefox` or `webkit` takes another one, and a second argument runs one part.
@@ -417,7 +419,7 @@ folder's README. The playground header links to it.
 
 ```sh
 python3 playground/site.py            # writes playground/site
-python3 -m http.server 8784 --bind 127.0.0.1 --directory playground/site
+python3 playground/serve.py playground/site 8784
 ```
 
 [The workflow](../.github/workflows/playground.yaml) runs on pushes to
@@ -429,3 +431,10 @@ source. Only then does the deploy job run; until the owner turns Pages
 on, it is skipped and the workflow stays green. The `viewer` job in
 `gds.yaml` stays disabled. It deploys the layout viewer to the same Pages
 site, so turning both on would make them overwrite each other.
+
+## The recorders of the video
+
+`scripts/video/site.cjs` and `playground.cjs` were written for the one long page. They were not changed, because another session makes the film.
+
+- `site.cjs` takes an address: `node scripts/video/site.cjs https://vigneshnagarajan.me/Chameleon-ASIC/pause-a-bus.html` still clicks, types and takes its four pictures. Its first picture is then the top of that page and no longer the opening of the site.
+- `playground.cjs` opens `playground/dist`, which has no pages now. It needs `playground/site`, with `write-a-program.html`, `run-the-chip.html`, `37-protocols.html` or `pause-a-bus.html` for what it records, and its style rules name parts of the old page.

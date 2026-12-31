@@ -21,7 +21,7 @@
 <section class="hero">
 <a class="over" href="https://blog.janestreet.com/protocol-emulator-asic-competition/">An entry in Jane Street's protocol emulator ASIC competition</a>
 <h1>A wrong byte crosses a wire. <span>Chameleon finds the line of code that wrote it</span></h1>
-<p class="lead">I call it <b>From Byte to Code</b>. Chameleon sits on the wire between two devices. It holds the wire with the wrong byte still on it, and asks the processor that drives the wire which line of code is sending. The chip has no special hardware for this. It learns a protocol by loading a small program, and the debugger is one of those programs.</p>
+<p class="lead"><b>From Byte to Code.</b> Chameleon sits on the wire between two devices. It holds the wire with the wrong byte still on it, and asks the processor that drives the wire which line of code is sending. The chip has no special hardware for this. It learns a protocol by loading a small program. The part of the debugger that has to happen in time is such a program too. The rest is software on a computer next to the chip.</p>
 <div class="actions"><a class="go first" href="find-the-line.html">Find the Line</a> <a class="go" href="write-a-program.html">Write a Program</a> <a class="go" href="writeup.html">Read the Write-up</a></div>
 <figure id="livedie" class="livedie">
     <div class="ld-head">
@@ -39,17 +39,19 @@
   </figure>
   <p class="note">The finished layout, recorded from a simulation of its netlist and slowed down. Each light is a wire that switched. No chip has been made yet. <a href="inside.html">Look inside</a></p>
 </section>
-<h2 class="big">Which Line Wrote the 21?</h2>
-<p>Picture a thermostat. It should sound an alarm at 80 degrees, and it keeps that limit in a small memory chip. One day it asks for the limit, and the memory answers 21. A logic analyzer shows the 21, but not the code behind it. A debugger shows the code, but not the wire. Chameleon sits on both.</p>
-<a href="find-the-line.html"><img class="card" id="codepicture" src="preview.png" width="1200" height="630" loading="lazy" alt="On the bus, the fourth byte of a write is 21 and lands on the limit at 0x18. The line of C behind it is i2c_burst_write in save_reading, thermostat.c line 30"></a>
+<h2 class="big">From Byte to Code</h2>
+<p>Today the wire and the code are two worlds. A logic analyzer shows a wrong byte, but not who sent it. A debugger shows the code, but not the wire. In between, a person guesses, adds a print, and tries again. Chameleon joins them, and the question changes from "what is on the wire?" to <b>"which line put it there?"</b></p>
+<a href="find-the-line.html" class="figure"><!-- figure: docs/images/byte-to-code.svg --></a>
+<p>Here a thermostat asks its memory for an alarm limit of 80 degrees, and the memory answers 21. It only returns what it was told to store. So GDB, the standard debugger, goes back to the write that put it there. You say which byte is wrong, and you get the code that sent it. <a href="find-the-line.html">Ask who wrote the 21</a></p>
+<p>Only something that speaks the protocol can hold a conversation politely, in the middle of a byte, with a pause that the protocol allows. So this belongs in a protocol emulator. And it is a program, nearly all of it written after the hardware was frozen, which makes it my best proof that the chip is flexible.</p>
 <h2 class="big">Where to Go Next</h2>
 <ul class="cards">
 <li><a href="real-bugs.html"><b>Real Bugs</b>The same question for bugs that others made in the drivers of Zephyr. Guess the line first.</a></li>
-<li><a href="pause-a-bus.html"><b>Pause a Bus</b>Stop a sensor in the middle of its answer, change the byte, and let it go on. Linux notices nothing.</a></li>
+<li><a href="pause-a-bus.html"><b>Pause a Bus</b>Stop a sensor in the middle of its answer, change the byte, and let it go on.</a></li>
 <li><a href="37-protocols.html"><b>37 Protocols</b>I sealed a list with a hash, froze the hardware, and opened it. Every one of them is a program. Click a name to run it.</a></li>
 <li><a href="invent-a-protocol.html"><b>Invent a Protocol</b>Type any words. They become a protocol that nobody has used, and the chip speaks it.</a></li>
 <li><a href="board/"><b>Virtual Board</b>If this chip is made, it comes on a small board, and a script tests every pin. The script already runs here.</a></li>
-<li><a href="real-hardware.html"><b>Real Hardware</b>The design ran on borrowed FPGA boards, with Linux on the other side of the wire, and found a fault that no simulation had shown.</a></li>
+<li><a href="real-hardware.html"><b>Real Hardware</b>Linux's own drivers, a real memory and a real Ethernet part, on borrowed FPGA boards. And the fault that no simulation had shown.</a></li>
 </ul>
 <p class="note">This site is a simulation, except where a page says that something was recorded on a board. No chip has been made yet. <a href="limitations.html">What each result does not show</a></p>
 </main>

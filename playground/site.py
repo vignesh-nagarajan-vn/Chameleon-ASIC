@@ -21,8 +21,8 @@ SOURCES = "https://github.com/vignesh-nagarajan-vn/Chameleon-ASIC/tree/main/docs
 SECTIONS = [
     ("On the wire", "wire",
      "Recorded from the chip's pins in simulation. The labels are what the sigrok decoders read "
-     "from them, except in the first four figures: there they are decoded from the edges or printed by GDB.",
-     ["breakpoint", "serial", "usb", "wire-to-code", "trace-uart", "trace-spi", "trace-i2c", "trace-usb", "trace-can", "trace-replay"]),
+     "from them, except in the first five figures: there they are decoded from the edges or printed by GDB.",
+     ["breakpoint", "serial", "usb", "wire-to-code", "byte-to-code", "trace-uart", "trace-spi", "trace-i2c", "trace-usb", "trace-can", "trace-replay"]),
     ("Inside the chip", "chip",
      "Four engines share one pipeline and one program memory. Two lanes do the work that happens "
      "on every bit. A crossbar puts any of them on any pin.",
@@ -174,6 +174,7 @@ def content(page, build):
         return (f'<div class="prose">\n{build.document(m[1], page)}</div>\n<p class="note">This text is '
                 f'<a href="{frame.REPO}/blob/main/{m[1]}"><code>{m[1]}</code></a> of the repository.</p>')
     main = re.sub(r"<!-- markdown: (\S+) -->", put, main)
+    main = re.sub(r"<!-- figure: (\S+) -->", lambda m: frame.halves(m[1]), main)
     left = re.search(r"<!-- (?!size)[^>]*-->", main)
     if left:
         sys.exit(f"site.py: {page.path}: {left[0]} was not filled in")

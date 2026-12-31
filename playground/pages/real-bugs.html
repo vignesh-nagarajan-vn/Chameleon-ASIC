@@ -9,7 +9,9 @@
 <body>
 <main>
 <h1>Real Bugs</h1>
-<p>One bug is one example. So I took 20 that others had made and repaired in Zephyr. 18 sent a wrong byte. In 14 of them the repaired function was among the calls behind that byte, and in 6 of these it was the one that sent it (<a href="https://github.com/vignesh-nagarajan-vn/Chameleon-ASIC/tree/main/demos/real-bugs">each one</a>). And a script wrote 100 random C programs for the same setup. GDB named the right line for <a href="https://github.com/vignesh-nagarajan-vn/Chameleon-ASIC/tree/main/demos/wire-to-code#random-programs">3358 of 3364 bytes</a>. In the other six, the compiler had removed the function from the call stack.</p>
+<p>One bug is one example. So I took 20 that others had made and repaired in Zephyr, and 18 sent a wrong byte. <b>The chip stopped at the wrong byte in all 18, and in 14 the repaired code was in the call stack it showed.</b> In 6 of these it was in the function that sent the byte.</p>
+<p>A driver is like a post office: most letters leave through one small function, and the code that wrote the letter is a call or more further up. So the stack is the answer, not only its last line. The first bug below shows it best.</p>
+<p>Then a script wrote random C programs for the same setup. GDB named the right line for <a href="https://github.com/vignesh-nagarajan-vn/Chameleon-ASIC/tree/main/demos/wire-to-code#random-programs">3358 of 3364 bytes</a>. In the other six, the compiler had removed the function from the call stack.</p>
   <noscript><style>#code,#cases{display:none}</style></noscript>
   <div id="cases" class="tabs" role="group" aria-label="Whose bug" data-first="lp5562">
   <button type="button" data-case="lp5562" aria-pressed="true">An LED that stays on</button>

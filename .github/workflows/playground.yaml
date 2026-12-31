@@ -34,6 +34,7 @@ on:
       - 'docs/prereg.md'
       - 'docs/protocols.md'
       - 'docs/questions.md'
+      - 'docs/real-hardware.md'
       - 'docs/running.md'
       - 'docs/verification.md'
       - 'docs/writeup.md'

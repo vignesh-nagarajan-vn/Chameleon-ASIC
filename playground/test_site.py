@@ -35,7 +35,7 @@ DOCUMENTS = {"docs/running.md": "getting-started.html", "docs/writeup.md": "writ
              "docs/explainers/22-from-the-wire-to-the-code.md": "how-it-works.html", "docs/architecture.md": "architecture.html", "docs/isa.md": "instruction-set.html",
              "docs/host-interface.md": "host-interface.html", "docs/protocols.md": "protocols.html", "docs/adding-a-protocol.md": "add-a-protocol.html",
              "docs/prereg.md": "37-protocols.html", "docs/verification.md": "verification.html", "docs/evidence.md": "evidence.html",
-             "docs/limitations.md": "limitations.html", "docs/questions.md": "questions.html"}
+             "docs/real-hardware.md": "real-hardware.html", "docs/limitations.md": "limitations.html", "docs/questions.md": "questions.html"}
 # What a demo says about itself: what is recorded, what is simulated, what is mine. None may get lost.
 NOTES = {
     "index.html": ["recorded from a simulation of its netlist and slowed down", "No chip has been made yet"],
@@ -58,7 +58,7 @@ NOTES = {
 }
 # The ids of the old page, which tests, the film and links use, and where each one is now.
 IDS = {
-    "index.html": "livedie ld-pause ld-say ld-die ld-places ld-wave codepicture",
+    "index.html": "livedie ld-pause ld-say ld-die ld-places ld-wave",
     "find-the-line.html": "codepicture code when ask says theline bus cfile listing-c gdbdid stack variables recorded minute",
     "real-bugs.html": "cases code when ask says theline bus cfile listing-c gdbdid stack variables recorded",
     "pause-a-bus.html": "stop stage state replay mine wires gdbtitle gdb edit value address step sidetitle command answer unit line type typed linestate linewires linelog change changed got typedline key",

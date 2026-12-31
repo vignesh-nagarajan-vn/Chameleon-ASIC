@@ -138,6 +138,11 @@ main img.card{display:block;margin-top:24px}
 .prose td code{overflow-wrap:normal;white-space:nowrap}
 .prose td:first-child{min-width:96px}
 .prose img{display:block;max-width:100%;height:auto;border-radius:7px}
+/* The figure of before and after, drawn in the colors of the page (frame.py: DRAWN) */
+main .halves{display:flex;flex-wrap:wrap;gap:0 8px;max-width:820px;margin:26px 0;font-family:inherit}
+.halves svg{display:block;flex:1 1 290px;min-width:0;max-width:440px;height:auto}
+a.figure{display:block;color:inherit;text-decoration:none}
+
 /* A figure keeps its own light colors, so it stands on a light card */
 .prose img[src$=".svg"],img.card,figure.part-figure img{background:#fff;padding:14px;border:1px solid var(--line);border-radius:7px}
 [data-theme=dark] .record{background:#fff;padding:14px;border:0;border-radius:7px}

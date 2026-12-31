@@ -58,7 +58,7 @@ GROUPS = [
     ]),
     ("Evidence", [
         Page("37-protocols.html", "37 Protocols", "docs/prereg.md", "37-protocols.html"),
-        Page("real-hardware.html", "Real Hardware", source="real-hardware.html"),
+        Page("real-hardware.html", "Real Hardware", "docs/real-hardware.md"),
         Page("verification.html", "Verification", "docs/verification.md"),
         Page("evidence.html", "Claims and Evidence", "docs/evidence.md"),
         Page("limitations.html", "Limitations", "docs/limitations.md"),
@@ -89,6 +89,20 @@ LOGO = ('<svg viewBox="0 0 46 38" width="36" height="30" aria-hidden="true"><pat
         'c-6 0-9 3-8 7 2 6 11 5 11 0 0-3-4-4-5-2 3 0 3 4 0 4-5 0-5-8 2-8 11 0 9 16-2 16C4 37 0 31 2 25c1-3 3-5 5-6"/>'
         '<circle cx="33" cy="12" r="5" fill="var(--paper)"/><circle cx="34" cy="12" r="2.6" fill="var(--hit)"/>'
         '<path d="M12 12l4 4m1-8 4 5m3-8 2 6" stroke="var(--paper)" stroke-width="2.5" stroke-linecap="round"/></svg>')
+
+
+# This figure has two halves and takes its colors from the page, so it is part of the page:
+# it follows the switch for light and dark, and the halves stand below each other on a phone.
+DRAWN = {"docs/images/byte-to-code.svg"}
+
+
+def halves(picture):
+    text = (ROOT / picture).read_text(encoding="utf-8")
+    width, height = map(int, re.search(r'viewBox="0 0 (\d+) (\d+)"', text).groups())
+    left, right = re.findall(r"<g>\n(.*?)\n</g>", text, re.S)
+    label = re.search(r"<title>(.*?)</title>", text)[1]
+    return (f'<div class="halves" role="img" aria-label="{label}">' + "".join(
+        f'<svg viewBox="{x} 0 {width // 2} {height}" aria-hidden="true">{half}</svg>' for x, half in ((0, left), (width // 2, right))) + "</div>")
 
 
 # Title case
@@ -236,6 +250,11 @@ class Builder:
         # The badges are links that the site has already, drawn by another server
         body = re.sub(r'(?:<a [^>]*>)?<img src="https://(?:img\.shields\.io/|github\.com/)[^>]*>(?:</a>)?\s*', "", body)
         body = re.sub(r"<p>\s*</p>\n?", "", body)
+
+        def drawn(m):
+            picture = posixpath.normpath(posixpath.join(folder, html.unescape(m[1])))
+            return halves(picture) if picture in DRAWN else m[0]
+        body = re.sub(r'<p><img src="([^"]*)"[^>]*></p>', drawn, body)
 
         def image(m):
             address = m[1]
