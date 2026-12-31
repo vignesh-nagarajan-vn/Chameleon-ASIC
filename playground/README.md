@@ -1,8 +1,31 @@
-# Chameleon in the browser
+# The website
 
-The page opens with one question: a memory chip answers 21 where 80 should be, so [which line of C wrote the 21](#which-line-wrote-this-byte)? Below that is one recorded transfer of [demos/breakpoints](../demos/breakpoints/README.md). [hero.js](web/hero.js) decodes and draws it from `scripts/figures/breakpoint.json`, the levels of the chip's pins in that run. It is a recording. **Stop it yourself** then runs the same read live on the chip in the page. [Write your own](#write-your-own) runs a program that the visitor writes, and four more examples follow below.
+The website is the documentation of the chip, with the chip itself in it. Every demo and every document has its own page. The Overview shows the finished layout at work and leads to the page "Find the Line": a memory chip answers 21 where 80 should be, so [which line of C wrote the 21](#which-line-wrote-this-byte)?
 
-The page runs the v1.4 chip from `main` (`ID` reads `0x43480002`). The four examples:
+## How the site is built
+
+[build.sh](build.sh) compiles the chip and puts all scripts, styles and recordings into `dist/`. [site.py](site.py) makes the pages from them and writes them to `site/`.
+
+| Part | What it is |
+| --- | --- |
+| [frame.py](frame.py) | The frame of every page: sidebar, "On This Page", previous and next, themes, search index. `GROUPS` is the map of the site. Markdown becomes HTML here, and links between two pages stay on the site. `title_case` writes the subheadings |
+| [pages/](pages) | The text of each page with a demo |
+| `docs/*.md` | The document pages. They are built from these files, so there is one source |
+| [web/frame.js](web/frame.js), [web/frame.css](web/frame.css) | The menu, the theme and the search in the browser. Colors are variables in [style.css](web/style.css), and [theme.js](web/theme.js) gives them to what is drawn on a canvas |
+
+**To add a page**, put a file into `pages/` or name a Markdown file in `GROUPS`, and add it to the map in [test_site.py](test_site.py) and to the paths in the workflow `playground`.
+
+**Old addresses.** The site was one long page until 2026-12-31. A link such as `/#exam`, `?example=i2c` or a shared program goes to its new page by a script in the head of the Overview (`OLD` in `frame.py`).
+
+**One library.** [markdown-it-py](https://github.com/executablebooks/markdown-it-py) (MIT) turns Markdown into HTML at build time. Its version is in [requirements.txt](requirements.txt). The site loads nothing from another server.
+
+`site.py` stops if a link or an anchor leads nowhere, if an id is there twice, if the sealed list does not have its published hash, or if one of its protocols has not passed.
+
+## Pause a bus
+
+The page "Pause a Bus" starts with one recorded transfer of [demos/breakpoints](../demos/breakpoints/README.md). [hero.js](web/hero.js) decodes and draws it from `scripts/figures/breakpoint.json`, the levels of the chip's pins in that run. It is a recording. **Stop it yourself** then runs the same read live on the chip in the page. [Write your own](#write-your-own) runs a program that the visitor writes, and "Run the Chip" has four finished examples.
+
+The site runs the v1.4 chip from `main` (`ID` reads `0x43480002`). The four examples:
 
 | Example | Programs | What it shows |
 | --- | --- | --- |
@@ -27,13 +50,22 @@ cd ~/chameleon-h3
 export PATH="$HOME/asic/g5/bin:$PATH"
 playground/build.sh
 playground/test.sh
-python3 -m http.server 8783 --bind 127.0.0.1 --directory playground/dist
+pip install -r playground/requirements.txt
+python3 playground/site.py
+python3 -m http.server 8783 --bind 127.0.0.1 --directory playground/site
+```
+
+With the server running, two more tests use the site in a real browser. They need Playwright. `BROWSER=firefox` or `webkit` takes another one, and a second argument runs one part.
+
+```sh
+node playground/test_site.cjs        # old addresses, menu, search, themes, contrast, widths
+node playground/test_page.cjs        # every demo
 ```
 
 Open [the local page](http://127.0.0.1:8783/). Serve the directory over
 HTTP so the browser can fetch the program and start the module worker.
 The first simulation starts automatically. Pick an example above the
-settings, or open it directly with `?example=hex`, `i2c` or `capture`.
+settings, or open it directly with `run-the-chip.html?example=hex`, `i2c` or `capture`.
 Change the settings and press **Run simulation**. In the UART example
 the two-word FIFO holds one byte per word, so it accepts one or two bytes.
 
@@ -72,9 +104,9 @@ The first command is part of the `demos` workflow. It fails if GDB names another
 
 ### Bugs that others made
 
-Above the picture, a visitor can choose one of three bugs that Zephyr had already fixed: an LED that stays on, a sensor that does not average, a clock with a wrong year. The wrong byte comes first. Then the visitor may guess the line, Chameleon names it, and the last step shows what the real fix changed, with a link. The LED is a miss by the strict score of [demos/real-bugs](../demos/real-bugs/README.md), and the page says so.
+On "Real Bugs", a visitor can choose one of three bugs that Zephyr had already fixed: an LED that stays on, a sensor that does not average, a clock with a wrong year. The wrong byte comes first. Then the visitor may guess the line, Chameleon names it, and the last step shows what the real fix changed, with a link. The LED is a miss by the strict score of [demos/real-bugs](../demos/real-bugs/README.md), and the page says so.
 
-[bugs.js](web/bugs.js) and one file for each bug load on the click. [realbugs.py](realbugs.py) makes the files from the recordings of the demo and adds the whole function around each line. Its sentences about what the user saw are written by hand, from the message of each fix. [test_code.mjs](test_code.mjs) compares every line, level and byte with the recording.
+[bugs.js](web/bugs.js) and one file for each bug load on their page. The other two load on the click. [realbugs.py](realbugs.py) makes the files from the recordings of the demo and adds the whole function around each line. Its sentences about what the user saw are written by hand, from the message of each fix. [test_code.mjs](test_code.mjs) compares every line, level and byte with the recording.
 
 ```sh
 bash demos/real-bugs/run.sh lp5562 2smpb_02e pcf8563 && python3 demos/real-bugs/export.py lp5562 2smpb_02e pcf8563
@@ -200,15 +232,12 @@ host reads the RX FIFO over SPI every few hundred clocks, so a program that
 pushes faster than that stalls or loses words, as it would on a board with this
 host. A pin that nobody drives reads as the chosen pull.
 
-The first page load does not include the editor. [try.js](web/try.js) fetches it
-when the visitor scrolls near it, or at once for a link that carries a program.
-In Chromium with an empty cache and gzip, the first load is 159 KB in 34 requests.
-It was 149 KB in 30 before the page opened with the recorded program. The editor is another 32 KB, and a recorded protocol
-about 20 KB without it.
+A page loads only the scripts that it needs, and `test_site.cjs` checks this for 13 pages.
+[try.js](web/try.js) fetches the editor on "Write a Program".
 
 ## Stop it yourself
 
-The top of the page plays a recorded transfer of
+"Pause a Bus" plays a recorded transfer of
 [demos/breakpoints](../demos/breakpoints/README.md). **Stop it yourself**
 runs the same program on the chip in the page. The bus stops, the visitor
 types a byte, and the transfer goes on with it, or stops again one byte later
@@ -303,6 +332,7 @@ on four cores.
 | [test_hero.mjs](test_hero.mjs) | The recorded and the live breakpoint: the sensor's byte on one side, the new one on the other. The same for seven commands on the serial line | The bytes that were set |
 | [test_asm.py](test_asm.py) | The JavaScript assembler: words, settings and error messages | `asm.py` |
 | [test_try.py](test_try.py) | Programs of the editor through the page's own runner, every output and clock. The page's decoders and its explanations | Cyclesim, the golden model, sigrok, an independent receiver for Race |
+| [test_site.py](test_site.py) | The built site: every link, the title case of every subheading, the frame, the search, and that no note of a demo and no paragraph of a document is missing | A second map and a second set of rules, written by hand, and planted faults |
 
 [test_trace.py](test_trace.py) runs the browser bundle under Node and
 compares the output with [the golden model](../tools/chameleon/model.py).
