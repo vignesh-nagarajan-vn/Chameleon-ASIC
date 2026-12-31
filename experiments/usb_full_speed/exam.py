@@ -8,8 +8,8 @@ LIMIT = dict(edge=4.5, pull=4.75, skew=14)
 PARTS = {}
 
 
-def part(name, function, count, jobs, first, **args):
-    PARTS[name] = [(function, dict(args, count=count, seed=first + k)) for k in range(jobs)]
+def part(name, function, count, jobs, seed, **args):
+    PARTS[name] = [(function, dict(args, count=count, seed=seed + k)) for k in range(jobs)]
 
 
 def call(job):
