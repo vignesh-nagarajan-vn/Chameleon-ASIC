@@ -220,9 +220,10 @@ module chameleon_debugger #(
 
   // Its reset is released on its own clock. Its RAM fills itself meanwhile (ram.v): 16,384 of these clocks.
   // `pull` and `lines` cross one bit at a time, each into two flip-flops: those of the chip's inputs, and
-  // sync0 and sync1 of hazard3_soc.v.
+  // sync0 and sync1 of hazard3_soc.v. It starts high, so that the flip-flops on TCK, which has no edges yet,
+  // see it fall.
   reg s0 = 0;
-  (* keep *) reg srst_n = 0;
+  (* keep *) reg srst_n = 1;
   always @(posedge sclk) {srst_n, s0} <= {s0, !hold_soc};
   hazard3_soc soc (
       .clk(sclk), .rst_n(srst_n), .tck(jtck), .tms(j_tms), .tdi(j_tdi), .tdo(tdo), .pull(pull), .level(lines[1:0]));

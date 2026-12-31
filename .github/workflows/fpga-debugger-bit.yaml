@@ -77,6 +77,10 @@ jobs:
           name: synth
           path: fpga/debugger/build
       - run: fpga/debugger/build.sh bit ${{ matrix.seed }} ${{ matrix.mhz }}
+      # So that the result can be read, and a build elsewhere compared, without the files
+      - run: |
+          cd fpga/debugger/build
+          echo "::notice title=seed ${{ matrix.seed }}::$(sed 's/.*clock *//' debugger-*.txt | tr '\n' ' ') sha256 $(sha256sum < debugger-${{ matrix.mhz }}-${{ matrix.seed }}.bit | cut -d' ' -f1)"
       - uses: actions/upload-artifact@v7
         with:
           name: debugger-${{ matrix.mhz }}-${{ matrix.seed }}
