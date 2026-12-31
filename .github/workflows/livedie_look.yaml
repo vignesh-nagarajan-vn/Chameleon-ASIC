@@ -9,6 +9,8 @@ on:
     paths:
       - 'playground/web/**'
       - 'playground/die/**'
+      - 'playground/pages/**'
+      - 'playground/*.py'
       - 'scripts/livedie/look.cjs'
       - '.github/workflows/livedie_look.yaml'
 
@@ -27,7 +29,9 @@ jobs:
           npm install --no-save --prefix "$RUNNER_TEMP/pw" playwright
           (cd "$RUNNER_TEMP/pw" && npx playwright install --with-deps chromium firefox webkit)
       - name: The site without the parts that need OCaml
-        run: bash scripts/livedie/site.sh site
+        run: |
+          python3 -m pip install --break-system-packages -r playground/requirements.txt
+          bash scripts/livedie/site.sh site
       - name: Three browsers
         shell: bash                                        # with pipefail
         run: |

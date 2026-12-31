@@ -6,7 +6,7 @@
 // It opens the built page in Chromium and moves it on by 1/30 s for each picture. It needs playwright and ffmpeg.
 const {execFileSync} = require('node:child_process'), fs = require('node:fs'), http = require('node:http'), path = require('node:path');
 const {chromium} = require('playwright');
-const ROOT = path.join(__dirname, '../..'), SITE = process.env.SITE ?? path.join(ROOT, 'playground/dist'), out = process.argv[2], RATE = 30;
+const ROOT = path.join(__dirname, '../..'), SITE = process.env.SITE ?? path.join(ROOT, 'playground/site'), out = process.argv[2], RATE = 30;
 const TYPES = {'.html': 'text/html', '.js': 'text/javascript', '.mjs': 'text/javascript', '.css': 'text/css', '.svg': 'image/svg+xml', '.json': 'application/json'};
 
 (async () => {

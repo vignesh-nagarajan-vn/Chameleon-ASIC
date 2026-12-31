@@ -1,12 +1,14 @@
 name: Chameleon playground
 
-# Builds the browser playground and the write-up figures into one site and
-# checks every example against the golden model and sigrok. The deploy job
-# runs only when GitHub Pages is enabled with GitHub Actions as its source;
-# until then it is skipped, so the workflow stays green.
+# Builds the website: the demos and the documents of docs/ as pages. Checks every
+# example against the golden model and sigrok, and then uses the finished site in a
+# browser (playground/test_site.cjs and test_page.cjs). Only a site that passes in
+# Chromium is published. Firefox and WebKit run beside it and are reported.
+# The deploy job runs only when GitHub Pages is enabled with GitHub Actions as its
+# source; until then it is skipped, so the workflow stays green.
 on:
   push:
-    branches: [main]
+    branches: [main, docs-site]
     paths:
       - 'playground/**'
       - 'hw/**'
@@ -18,7 +20,23 @@ on:
       - 'docs/images/**'
       - 'docs/prereg/**'
       - 'demos/real-bugs/web/**'
+      - 'demos/video/film/minute*'
+      - 'docs/logo.svg'
+      # the documents that are pages, as playground/frame.py lists them
+      - 'demos/real-bugs/README.md'
+      - 'docs/adding-a-protocol.md'
+      - 'docs/architecture.md'
+      - 'docs/evidence.md'
+      - 'docs/explainers/22-from-the-wire-to-the-code.md'
+      - 'docs/host-interface.md'
+      - 'docs/isa.md'
+      - 'docs/limitations.md'
       - 'docs/prereg.md'
+      - 'docs/protocols.md'
+      - 'docs/questions.md'
+      - 'docs/running.md'
+      - 'docs/verification.md'
+      - 'docs/writeup.md'
       - '.github/workflows/playground.yaml'
   workflow_dispatch:
 
@@ -26,7 +44,7 @@ permissions:
   contents: read
 
 concurrency:
-  group: pages
+  group: pages-${{ github.ref }}
   cancel-in-progress: false
 
 jobs:
@@ -53,8 +71,8 @@ jobs:
       - uses: actions/setup-python@v7
         with:
           python-version: '3.11'
-      - name: Install the sigrok oracle
-        run: python -m pip install -r test/requirements.txt
+      - name: Install the sigrok oracle, and Markdown for the pages
+        run: python -m pip install -r test/requirements.txt -r playground/requirements.txt
       - uses: ocaml/setup-ocaml@v3
         with:
           ocaml-compiler: 5.3.0
@@ -69,9 +87,59 @@ jobs:
       - uses: actions/upload-pages-artifact@v5
         with:
           path: _site
+      - uses: actions/upload-artifact@v7
+        with:
+          name: site
+          path: _site
+          retention-days: 7
+
+  # Every old address, the frame, the contrast, the sizes, and every demo by hand
+  browser:
+    needs: build
+    runs-on: ubuntu-24.04
+    timeout-minutes: 40
+    strategy:
+      fail-fast: false
+      matrix:
+        browser: [chromium]
+    steps: &look
+      - uses: actions/checkout@v7
+      - uses: actions/setup-node@v7
+        with:
+          node-version: 24
+      - uses: actions/download-artifact@v7
+        with:
+          name: site
+          path: _site
+      - run: |
+          npm install --no-save --prefix "$RUNNER_TEMP/pw" playwright@1.63.0
+          (cd "$RUNNER_TEMP/pw" && npx playwright install --with-deps ${{ matrix.browser }})
+      - name: The site in ${{ matrix.browser }}
+        shell: bash
+        env:
+          BROWSER: ${{ matrix.browser }}
+        run: |
+          export NODE_PATH="$RUNNER_TEMP/pw/node_modules"
+          python3 -m http.server 8783 --bind 127.0.0.1 --directory _site > /dev/null 2>&1 &
+          sleep 1
+          part() { timeout 900 xvfb-run -a node "playground/$1.cjs" http://127.0.0.1:8783/ "$2" > "$1_$2.txt" 2>&1 || { echo "FAILED $1 $2"; tail -c 3000 "$1_$2.txt"; return 1; }; cat "$1_$2.txt"; }
+          export -f part
+          { printf 'test_site %s\n' old sizes contrast themes drawer search contents light
+            printf 'test_page %s\n' load header opening openingPhone bugs bugsPhone desk phone mistakes links keyboard sealed sealedPhone invented inventedPhone real realPhone translated translatedPhone others othersPhone
+          } | xargs -P 3 -L 1 bash -c 'part "$0" "$1"'
+
+  others:
+    needs: build
+    runs-on: ubuntu-24.04
+    timeout-minutes: 60
+    strategy:
+      fail-fast: false
+      matrix:
+        browser: [firefox, webkit]
+    steps: *look
 
   deploy:
-    needs: build
+    needs: [build, browser]
     if: needs.build.outputs.pages == 'true' && github.ref == 'refs/heads/main'
     runs-on: ubuntu-24.04
     permissions:
