@@ -1,32 +1,28 @@
 # Run the board kit
 
-For the session with the board. Nothing here needs to be repaired. Last day: 2027-01-08. **A run begun before commit `9058aeb` shows a false
-`FAIL` at most steps:** the judge read the recording half a second before the board had written it. The recordings themselves are whole. Then: Ctrl+C, `git pull`,
-`all.sh again planted-device "the judge read it too early"`, the same for `planted-list`, then `all.sh`. It judges the other steps again and runs only what is missing.
+For a session with a board. The kit [has run](README.md#results), so another run is a repetition, and its results get a row of their own.
 
 **1. Claim one Acorn** at `welland`, as for `fpga/acorn`. See that nobody uses it. Log in to its Raspberry Pi with the command on the board's page.
 That login is a `tmux` session already, so the run survives a lost connection. Start:
 
 ```bash
-git clone --depth 1 -b board-debug https://github.com/vignesh-nagarajan-vn/Chameleon-ASIC && bash Chameleon-ASIC/fpga/debugger/pi/all.sh
+git clone --depth 1 https://github.com/vignesh-nagarajan-vn/Chameleon-ASIC && bash Chameleon-ASIC/fpga/debugger/pi/all.sh
 ```
 
-About 45 minutes. That is an estimate, no board has run it. If it stops, run the second half of the line again: it goes on where it stopped. A good run
-prints rows like `check ok 9s | session ok 60s | fixed ok 40s |` and ends with `30 of 30 steps without a failure. Steps put aside: 0`.
+About eight minutes. If it stops, run the second half of the line again: it goes on where it stopped. A good run
+prints rows like `check ok 8s | session ok 8s | fixed ok 12s |` and ends with `30 of 30 steps without a failure. Steps put aside: 0`.
 
 `FAIL` behind a step is a result. Do not repeat it and do not look into it. `ran` means that it is judged later.
 
-**2. Then, on the same board,** about 35 minutes: `bash Chameleon-ASIC/fpga/debugger/pi/again.sh`
+**2. The repaired programs** have their result, so `again.sh` runs nothing from a fresh clone ([how to run it anyway](again/README.md#how-to-run-it)).
 
-**3. Copy the files before the board resets** (it forgets everything). On your computer, in a clone at the branch `board-debug`, with the PORT of the board's page:
+**3. Copy the files before the board resets** (it forgets everything). On your computer, in a clone, with the PORT of the board's page:
 
 ```bash
-mkdir -p fpga/debugger/results && scp -P PORT 'pi@welland.fpgas.online:debugger-*.tar.xz' fpga/debugger/results/ && scp -r -P PORT pi@welland.fpgas.online:debug-results/again/. fpga/debugger/again/
+mkdir -p fpga/debugger/results && scp -P PORT 'pi@welland.fpgas.online:debugger-*.tar.xz' fpga/debugger/results/
 ```
 
-Commit them as Vignesh Nagarajan without any trailer, and push. Do not run a script on them.
-
-**4. Tell the owner:** "The board results are in". Also if it failed: then push what there is.
+Commit them, also if the run failed. `python3 fpga/debugger/results.py page` then writes the tables.
 
 | What you see | What to do |
 | --- | --- |

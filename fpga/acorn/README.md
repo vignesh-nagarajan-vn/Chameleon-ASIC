@@ -375,7 +375,8 @@ The runs on this page are from 2026-12-28 and 29, apart from those with [the rep
 [slow wires](../../docs/slow-wires.md) showed faults in them
 ([FV-85 to FV-90](../../docs/firmware-verification.md#slow-wires)). The other numbers on this page are those of the
 programs as they were. **Two of the six have run on one board since** ([results](again/RESULTS.md)), `i2c_break` and `am230x_sensor`:
-in `gdb-i2c`, `gdb-history`, `gdb-process`, `humidity` and 400 C programs. The replays have not been repeated. These older runs used one of the six:
+in `gdb-i2c`, `gdb-history`, `gdb-process`, `humidity` and 400 C programs. The 13 recordings that use the six were made again from the repaired programs
+and replayed on one board, without a difference ([rules and result](../debugger/again/README.md)). They are not in the counts of this page. These older runs used one of the six:
 
 | Runs | Program | How many |
 | --- | --- | --- |

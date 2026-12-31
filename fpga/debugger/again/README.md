@@ -1,9 +1,19 @@
 # The recordings of the repaired programs, on a board again
 
-Written and pushed before the run. Results go into this folder, also the bad ones.
+The rules below were written and pushed before the run.
+
+**Result, 2026-12-31, on `pi-sw2-p43`:** 13 of 13 recordings without a difference, on every one of 1,057,625,869 clocks, and 40 of 40
+planted errors reported at their clock. It was the first start of the replay. [summary.txt](summary.txt) is what the script
+says, and [results.jsonl](results.jsonl) has a line for each recording and each planted error.
+
+The live tests had run on another board earlier that day, and [their results](../../acorn/again/RESULTS.md) were not on this branch yet. So the script
+began them again. That was stopped after about a minute and counts for nothing ([how it went](../results/p43-notes/README.md)). The replay
+then ran with `LIVE=no`.
+
+## The rules
 
 On 2026-12-30 I repaired six programs ([FV-85 to FV-90](../../../docs/firmware-verification.md#slow-wires)). No
-board has played a recording of them since. [The live tests](../../acorn/again/README.md) have their own rules, and
+board had played a recording of them when this was written. [The live tests](../../acorn/again/README.md) have their own rules, and
 these are the rules for the replays. The hardware, the bitstream (`bf8c8df8`), the host program and
 the way to compare are those of [the first runs](../../acorn/README.md), unchanged. One board, 60 MHz.
 
@@ -37,7 +47,7 @@ off, everything is played again, and what the broken run said stays in the file.
 **What I expect:** no difference. A replay compares the board with the simulation of the same
 program. So it can show a fault of the hardware on the board, and it cannot show that a repair is right.
 
-The numbers are never added to the 7,525 replays or the 11,759 runs of the first page.
+The numbers are never added to the 7,525 replays or the 12,203 runs of the first page.
 
 ## How to run it
 
@@ -48,7 +58,8 @@ bash fpga/debugger/pi/again.sh
 ```
 
 [again.sh](../pi/again.sh) first runs the live tests, if they have no result yet, and then the recordings
-with [play.py](../pi/play.py). Started again, it goes on where it stopped: finished parts do not run again, and a replay that
+with [play.py](../pi/play.py). Both have a result in this repository now, so from a fresh clone it runs neither. `LIVE=yes` asks for the live tests, and without
+`results.jsonl` in this folder the recordings play again. Started again, it goes on where it stopped: finished parts do not run again, and a replay that
 broke off starts from its beginning. Everything is in
 `~/debug-results/again`: `results.jsonl` has one line for each recording and each planted error.
 
@@ -66,5 +77,5 @@ On the Verilator model of the board (`fpga/acorn/build.sh sim`), with the same P
 - The self-test of the live part passes on the model. **The rest of the live tests cannot run there**, because they need the
   drivers of Linux on a Raspberry Pi.
 
-Not tried: loading the bitstream with this script, its use of `sudo` on a Pi, and the time on a board. The clocks of the
-replay alone take 55 seconds at 60 MHz, with the planted errors. I expect two to four minutes with the loading.
+Not tried there: loading the bitstream with this script, its use of `sudo` on a Pi, and the time on a board. On the board all three
+worked, and the replay with its planted errors took 90 seconds.

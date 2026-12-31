@@ -2,10 +2,11 @@
 
 In [demos/wire-to-code](../../demos/wire-to-code/README.md) and [demos/real-bugs](../../demos/real-bugs/README.md), GDB stops an
 I2C bus at a wrong byte and shows the line of C that sent it. Both are simulation. This folder puts the same thing on a
-real board: the frozen chip, the microcontroller that it debugs, and the devices on the bus. No board has run it yet. The [rules](#what-counts)
-and the [prediction](#what-the-simulation-predicts) come first, and the results go below them.
+real board: the frozen chip, the microcontroller that it debugs, and the devices on the bus. **On 2026-12-31 one board ran all of it.** The chip
+stopped at all 18 wrong bytes, and each of the 20 bugs ended as the simulation had predicted ([results](#results)). The [rules](#what-counts)
+and the [prediction](#what-the-simulation-predicts) were pushed before the run.
 
-**What it would not show.** The microcontroller and the devices are in the same FPGA as the chip, and the devices are models. So the
+**What it does not show.** The microcontroller and the devices are in the same FPGA as the chip, and the devices are models. So the
 I2C bus and the JTAG port are wires inside one FPGA. The four wires to the Raspberry Pi are outputs only: they are a
 recording, and nothing outside takes part in the bus.
 
@@ -62,9 +63,13 @@ six starts stopped there ([what they said](results/before-the-repair/README.md))
 written its recording, which a slower simulation showed. The script waits now. The design, the programs, the judges and the scoring are the same.
 A run that was begun before the second repair keeps its recordings, and only the two planted steps run again.
 
+**That is what happened** ([how the run went](results/p43-notes/README.md)). It also showed a third fault: for a scene and for `planted-device`,
+`all.sh again` put the old files aside and left the mark that the step was done, so nothing ran. The mark was moved by hand then. The script is
+repaired since, and the workflow below tries it.
+
 **5. Nobody types a number.** [results.py](results.py) judges the raw logs again and writes the tables.
 
-**6. Separate counts.** These runs are never added to the 11,759 of [fpga/acorn](../acorn/README.md#results) or to any other number.
+**6. Separate counts.** These runs are never added to the 12,203 of [fpga/acorn](../acorn/README.md#results) or to any other number.
 
 **7. The last day** for a run on a board is 2027-01-08.
 
@@ -177,4 +182,4 @@ checks that they are the ones of these sources. The drivers and the files of Zep
 ## Again: the repaired programs
 
 After the runs of [fpga/acorn](../acorn/README.md), six programs of the chip were repaired. [again/README.md](again/README.md) has the rules and the
-results of running them on a board again, with the bitstream from there.
+results of running them on a board again, with the bitstream from there: 13 of 13 recordings without a difference.

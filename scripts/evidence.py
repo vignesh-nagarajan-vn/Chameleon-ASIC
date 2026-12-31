@@ -584,6 +584,29 @@ def rows(ci):
             '[fpga/arty/README.md](../fpga/arty/README.md#what-counts), with the rule that was pushed first',
             "A DP83848J makes the signals on the cable, and the chip talks to it over MII. So it is not 10BASE-T from the chip's own pins. "
             'The programs for MII are new and not in the library'))
+    page = read('fpga/debugger/README.md')
+    ran = re.search(r'\n(\d+) wrong bytes stopped with every check passed\. The changed code was on the call stack in \*\*(\d+)\*\* and held the '
+                    r'innermost line of the driver in \*\*(\d+)\*\*\. (\d+ of \d+) bugs ended as the simulation predicts', page)
+    row = re.search(r'\n\| `(pi-[\w-]+)` \| \S+ \| all \| pass \| (\d+ of \d+) \| \d+ of \d+ \| (\d+ of \d+) \|', page)
+    if ran and row:                             # both written by fpga/debugger/results.py from the raw logs
+        judges.append((
+            'GDB halts a processor over JTAG at the wrong byte on an FPGA board, for the bugs of others too',
+            f'On 1 board, {row[1]}: {ran[1]} wrong bytes stopped. The changed code is on the call stack in {ran[2]}, and the innermost line of the driver is in it in {ran[3]}. '
+            f'{ran[4]} bugs ended as the simulation predicts, {row[2]} scenes of the thermostat pass, and {row[3]} planted faults were noticed',
+            '[fpga/debugger/README.md](../fpga/debugger/README.md#results), with the rules and the prediction that were pushed first',
+            'The chip, the processor and the devices are in the same FPGA, and the devices are models. So the bus and the JTAG port are wires inside it. '
+            'The same programs and judges as in simulation. Not in the 12,203 or any other count'))
+    played = [json.loads(line) for line in read('fpga/debugger/again/results.jsonl').splitlines()]
+    end = [r for r in played if r['kind'] == 'end' and r['counts']]
+    if end:
+        rows = [r for r in played if r['kind'] == 'recording' and r['run'] == end[0]['run']]
+        planted = [r for r in played if r['kind'] == 'control' and r['run'] == end[0]['run']]
+        neutral.append((
+            'The recordings of the six repaired programs ran on a board again',
+            f"{sum(r['pass'] for r in rows)} of {len(rows)} match the simulation on every one of {sum(r['clocks'] for r in rows):,} clocks, on 1 board. "
+            f"{sum(r['found'] for r in planted)} of {len(planted)} planted errors noticed",
+            '[fpga/debugger/again/README.md](../fpga/debugger/again/README.md), with the rules that were pushed first',
+            'A replay cannot show that a repair is right. Two of the six have met Linux again, the other four have not. Not in the counts above'))
     others = [r for by in boards['others'].values() for r in by]
     count = {k: sum(sum(r[k].values()) for r in others if r['result'] == 'pass' and k in r) for k in ('requests', 'keys')}
     judges.append((

@@ -1,6 +1,6 @@
 # The chip on an FPGA board
 
-**The frozen chip has run on real FPGA boards since 2026-12-28.** That is the build in [acorn/](acorn/README.md), for boards that fpgas.online lends over the internet, with all rules and results.
+**The frozen chip has run on real FPGA boards since 2026-12-28.** That is the build in [acorn/](acorn/README.md), for boards that fpgas.online lends over the internet, with all rules and results. [debugger/](debugger/README.md) puts a processor and models of its devices next to the chip, and [arty/](arty/README.md) connects it to a real Ethernet part.
 
 This page is about an older build for another board. It has never run on one, because I do not own it. The file is built, its timing is computed and its netlist is tested in simulation. Nobody has loaded it yet.
 
