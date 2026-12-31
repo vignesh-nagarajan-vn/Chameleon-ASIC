@@ -7,6 +7,8 @@
 
 **The most surprising of these programs is a debugger. I call it From Byte to Code.** It holds the wire between two other devices with a wrong byte still on it, and asks the processor behind it which line of code is sending.
 
+The [competition's post](https://blog.janestreet.com/protocol-emulator-asic-competition/) says that such a chip is useful for hardware debugging and reverse engineering. This debugger does the first, and a learner the second: the chip listens to an invented protocol, software on the host works out its rules, and the chip speaks it ([section 2](#2-an-exam-i-could-not-pick)).
+
 [![The finished layout runs four programs. The wires that switch light up, and the hardware changes by 0 lines.](images/die.gif)](https://vigneshnagarajan.me/Chameleon-ASIC/inside.html)
 
 Four programs on the finished layout, in a slowed-down simulation. Each light is a wire that switches ([look inside](https://vigneshnagarajan.me/Chameleon-ASIC/inside.html)).
@@ -19,7 +21,7 @@ Four programs on the finished layout, in a slowed-down simulation. Each light is
 
 ## 1. Four Decisions That Made the Chip
 
-**I designed Chameleon and directed its construction.** AI coding agents, mostly Claude Code and some Codex, wrote the code, tests and documents ([every session](ai-log.md)). They worked out the options, and I chose.
+**I designed Chameleon and directed its construction.** AI coding agents, mostly Claude Code and some Codex, wrote the code, tests and documents ([every session](ai-log.md)). They worked out the options, and I chose, or left it to them ([who decided what](PLAN.md#14-decision-log)).
 
 A **protocol** is the grammar of the talk between chips: who speaks when, how long a bit lasts.
 
@@ -60,7 +62,7 @@ The best-known answer, the PIO of the RP2040 microcontroller, chose speed. Its s
 
 When the engines were first measured, they were 50% larger than planned. One engine could have gone. **I kept all four, and halved the queues between them and the host, from four words to two.**
 
-A protocol can live with a short queue, because the host just comes by more often. This paid off later: the debugger needs two engines at once, and the translator in section 2 needs three.
+A protocol can live with a short queue, because the host comes by more often. This paid off: the debugger needs two engines at once, and the translator in section 2 needs three.
 
 ### A second freeze
 
@@ -88,7 +90,7 @@ If I choose the protocols, I will choose the ones that work. **So I used a seale
 
 On FPGA boards it learned [**859 of 1,000**](../fpga/acorn/README.md#learning-from-a-real-wire). In simulation it was [875](learning/README.md) of another thousand. The learner knows only one family, with one wire and one direction. When it fails, it has mostly given up or met a protocol that is too fast, but sometimes it is wrong.
 
-**The chip can also translate.** It hears one invented protocol, and says the same bits in another on a second pin, without help from the host. In simulation, none of 500 random pairs failed, and 29 were refused ([translator](translator/README.md)).
+**The chip can also translate.** It hears one invented protocol, and says the same bits in another, without help from the host. In simulation, none of 500 random pairs failed, and 29 were refused ([translator](translator/README.md)).
 
 **Others can add a protocol.** With [the guide](adding-a-protocol.md), an AI agent new to the project added a display bus in 12 minutes ([notes](first-look.md#a-stranger-with-the-guide)).
 
@@ -109,7 +111,7 @@ But a byte does not name its sender. So one program holds the bus, and another d
 
 The chip does this at every byte written, so GDB can also go back. In the thermostat, it finds a log with room for two temperatures, right in front of the limit. The 21 was the third ([the session](../demos/wire-to-code/README.md#what-gdb-shows)).
 
-**Most of the debugger is host software, by choice.** The chip does what must happen in time: it holds the wire and halts the processor. The host does what can wait: the history, and the talk with GDB. So it needs no extra hardware. The price is time: a byte takes about 400 times as long, and not every device waits.
+**Most of the debugger is host software, by choice.** The chip does what must happen in time: it holds the wire and halts the processor. The host does what can wait: the history, and the talk with GDB. The price is time: a byte takes about 400 times as long, and not every device waits.
 
 **Does it work outside my demo?** The strongest test ran on a real wire: random C programs, as ordinary Linux processes, with an FPGA board on their bus. There, Linux itself knows which process waits, so no JTAG is needed. GDB named the right line for **942 of 1,000** bytes. I changed the program in the chip, set the rule for a second run, and with new C programs it was **all 1,000** ([results](../fpga/acorn/README.md)). A later repair of that program has not run on a board.
 
@@ -119,7 +121,7 @@ Take `lp5562`: switched off, an LED goes to full brightness. One line of the sta
 
 **What it needs.** The bus must be able to wait, so not CAN or Ethernet, and the processor must drive it itself. You must know which byte is wrong. For nine of the bugs, an AI with the source and the symptom found the line [too](../demos/real-bugs/blind.md). What Chameleon adds is a check before anybody changes the driver: in `bma4xx`, a reader changed one variable in GDB, and the right byte came out on the bus.
 
-**What it opens up.** A bus can have a breakpoint, a watchpoint and a history, like a program. I have shown all of them on I2C, the breakpoint also on a [serial line](../demos/serial-break/README.md) and, in simulation, in a [USB cable](../demos/usb-break/README.md). Following a byte through several processors is only an idea.
+**What it opens up.** A bus can have a breakpoint, a watchpoint and a history, like a program. I have shown all of them on I2C, the breakpoint also on a [serial line](../demos/serial-break/README.md) and, in simulation, in a [USB cable](../demos/usb-break/README.md).
 
 [Trace tools](https://repo.lauterbach.com/publications/advanced_debug_with_powerintegrator.pdf) line up pins and code if the processor records its steps. Chameleon stops a talk between two other devices, and needs only an ordinary debug port to find the code. I have looked, and found no other tool that does this.
 
@@ -133,7 +135,7 @@ I am a first-year college student without a lab. So I borrowed five boards over 
 
 **The boards also make the simulation worth more.** 1,505 recordings, replayed inside the FPGA, matched it on every clock. That cannot show that my models of USB or Ethernet are right.
 
-**The best judges are parts and software that I did not make.** When the chip plays a memory or a clock for Linux, the judge is a driver that people use every day, and it does not know that my chip exists. Nine such drivers work with it. It also read a real flash memory. On another board, it set up a real Ethernet part and answered [2,000 of 2,000](../fpga/arty/README.md#results) pings over a cable, on which that part makes the signals. Not every live run passed ([the misses](../fpga/acorn/README.md#results)). [This page](real-hardware.md) says what I learned, and what the boards do not show.
+**The best judges are parts and software that I did not make.** When the chip plays a memory or a clock for Linux, the judge is a driver that people use every day. Nine such drivers work with it. It also read a real flash memory. On another board, it set up a real Ethernet part and answered [2,000 of 2,000](../fpga/arty/README.md#results) pings over a cable, on which that part makes the signals. Not every live run passed ([the misses](../fpga/acorn/README.md#results)). [This page](real-hardware.md) says what I learned, and what the boards do not show.
 
 ## 5. How I Tried to Break It
 
@@ -147,7 +149,7 @@ Whoever builds a part does not get to approve it. I looked for faults in five wa
 
 **Play it real devices.** I played 416 public recordings into the simulated chip. **Six programs failed that had passed every test.** One hung the bus. A controller should refuse the last byte, then stop. The one in a USB thermometer accepts it, so my program waited forever. A standard says what a device should do, and only [a recording](recordings.md) shows what it does.
 
-**Doubt the judge.** When sigrok disagreed with my program, sometimes the program was wrong. But seven of [sigrok's decoders](decoder-faults.md) have faults themselves, and [a script](../scripts/decoder_faults.py) shows each one without my chip.
+**Doubt the judge.** When sigrok disagreed with my program, sometimes the program was wrong. But seven of [sigrok's decoders](decoder-faults.md) have faults themselves.
 
 In all, 84 faults turned up in programs that had passed. [All but two](firmware-verification.md) are fixed. [Every claim](evidence.md) has its run.
 
@@ -155,7 +157,7 @@ In all, 84 faults turned up in programs that had passed. [All but two](firmware-
 
 ![The routed layout, with the program SRAM at the lower left](images/floorplan.svg)
 
-An early layout had too many wires, and spreading the cells out made every wire longer. Most long wires came from buffers that the tool had added for speed. Told to save area instead, it made all wires fit ([the story](explainers/06-making-it-route.md)). I had left this fix to the agents ([who decided what](PLAN.md#14-decision-log)).
+An early layout had too many wires, and spreading the cells out made every wire longer. Most long wires came from buffers that the tool had added for speed. Told to save area instead, it made all wires fit ([the story](explainers/06-making-it-route.md)).
 
 The [layout](https://github.com/vignesh-nagarajan-vn/Chameleon-ASIC/actions/runs/51630964140) has 39,530 cells and one memory. It meets 60 MHz in the slowest corner, and passes the shuttle's precheck.
 

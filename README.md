@@ -24,6 +24,8 @@ Chips talk in protocols, such as USB or I2C, and normally somebody picks them be
 
 The most surprising of its programs is a debugger. I call it **From Byte to Code**: it holds the wire between two other devices with a wrong byte still on it, and asks the processor behind it which line of code is sending. The chip has no special hardware for this.
 
+The [competition's post](https://blog.janestreet.com/protocol-emulator-asic-competition/) says that such a chip is useful for hardware debugging and reverse engineering. This debugger does the first, and a [learner](docs/learning/README.md) the second: the chip listens to an invented protocol, software on the host works out its rules, and the chip speaks it.
+
 [![The finished layout of the chip runs four programs one after another: UART, USB, a USB charger, and a breakpoint that stops a wire. The wires that switch light up, and the signal on the pins runs below. The hardware changes by 0 lines.](docs/images/die.gif)](https://vigneshnagarajan.me/Chameleon-ASIC/inside.html)
 
 Four programs on the finished layout, in a slowed-down simulation. Each light is a wire that switches ([look inside](https://vigneshnagarajan.me/Chameleon-ASIC/inside.html)).

@@ -1,6 +1,6 @@
 # Video Script
 
-Length: about 6 minutes, in eight sections, about 920 spoken words. The picture is one animated film. It is drawn from recorded data of this repository, and it follows your voice: each picture starts with the sentence it belongs to. So speak at your own pace. Record each section as its own file (`1.wav` to `8.wav`), so one can be redone alone.
+Length: about 6 minutes, in eight sections, about 950 spoken words. The picture is one animated film. It is drawn from recorded data of this repository, and it follows your voice: each picture starts with the sentence it belongs to. So speak at your own pace. Record each section as its own file (`1.wav` to `8.wav`), so one can be redone alone.
 
 Before recording, run `python scripts/evidence.py` and compare the numbers marked **(n)** with [docs/evidence.md](../../docs/evidence.md). Rewrite any sentence that does not sound like you, but keep the number of sentences in a section: the pictures are tied to them.
 
@@ -26,7 +26,7 @@ The layout picture and four pictures of the website are made once: `GDS=path/to/
 
 ## 2. What it is
 
-> This is Chameleon, my entry for the protocol emulator competition. You load a small program, and its pins speak that protocol. UART, I2C, USB, CAN, Ethernet. None of these is in the hardware.
+> This is Chameleon, my entry for the protocol emulator competition, whose post says that such a chip is useful for hardware debugging and reverse engineering. You load a small program, and its pins speak that protocol. UART, I2C, USB, CAN, Ethernet. None of these is in the hardware.
 
 ## 3. No lab, so I built one and borrowed one
 
@@ -52,7 +52,7 @@ Say the last two groups apart, never as one number.
 
 ## 8. Try it
 
-> Today, when a byte is wrong, one tool shows the wire, another one shows the code, and you guess what lies between them. What I have is a chip that learned thirty-seven protocols I did not pick, and that goes from a wrong byte to the line of code behind it. You can stop a bus yourself, in your browser. That page runs the actual hardware design, compiled to JavaScript. And the evidence page lists the claims of this video, with what each check does not prove. Thanks for watching.
+> Today, when a byte is wrong, one tool shows the wire, another one shows the code, and you guess what lies between them. What I have is a chip that learned thirty-seven protocols I did not pick, that goes from a wrong byte to the line of code behind it, and that, with a learner on the host, hears an invented protocol and speaks it. You can stop a bus yourself, in your browser. That page runs the actual hardware design, compiled to JavaScript. And the evidence page lists the claims of this video, with what each check does not prove. Thanks for watching.
 
 ## Things not to say
 

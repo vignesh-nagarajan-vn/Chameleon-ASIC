@@ -9,6 +9,8 @@
 
 **The most surprising of its programs is a debugger. I call it From Byte to Code.** It holds the wire between other devices with a wrong byte still on it, and asks the processor behind it which line of code is sending.
 
+The [competition's post](https://blog.janestreet.com/protocol-emulator-asic-competition/) says that such a chip is useful for hardware debugging and reverse engineering. This debugger does the first, and a learner the second: the chip listens to an invented protocol, software on the host works out its data sheet, and then the chip speaks the protocol ([section 4](#4-the-exam)).
+
 **Jump to:** [What a protocol is](#1-what-a-protocol-is) · [The chip](#2-a-chip-that-knows-no-protocol) · [No lab](#3-no-lab-so-i-built-one) · [Flexibility](#4-the-exam) · [From Byte to Code](#5-from-byte-to-code) · [Real boards](#6-what-real-boards-added) · [Verification](#7-agents-that-check-each-other) · [Layout](#8-the-layout) · [Decisions and use of AI](#9-who-decided-and-who-built) · [Limits](#10-limits) · [Try it](#11-try-it)
 
 **Today the wire and the code are two worlds.** Picture a thermostat. It should sound an alarm at 80 degrees, and it keeps that limit in a small memory chip next to the processor. The two talk over a pair of wires. One day the thermostat asks for the limit, and the memory answers 21. The memory is not broken: it returns exactly what it was told to store. So somewhere in the program, a line of code wrote a 21 over the 80. Which one?
