@@ -30,7 +30,7 @@ What Chameleon does not do, and what its checks do not show. The [write-up](writ
 
 | Protocol | Limit |
 |---|---|
-| USB | Functional, not compliant: no analog behavior, suspend or remote wakeup. LED writes are accepted and discarded. In `usb_ls_rx` the status word at the end of a packet can look like data (FV-11) |
+| USB | Functional, not compliant: no analog behavior, suspend or remote wakeup. LED writes are accepted and discarded. Full speed (12 Mbit/s) is an [experiment](../experiments/usb_full_speed/README.md) in simulation, not a supported protocol. In `usb_ls_rx` the status word at the end of a packet can look like data (FV-11) |
 | CAN | No CAN FD, no error flags and no error counters: after an error the node stays silent, as an error-passive node does. Clocks up to 0.6% apart work in arbitration, and crystals are far closer. A glitch right before a frame can cost that frame (FV-03) |
 | 10BASE-T | The receiver takes 8.3 ns of edge jitter ([proved](../formal/timing/README.md) for the lane, without noise). The standard asks for 13.5 ns. No address filter, and never tried with a real transceiver |
 | Ping | Answers only: no fragments, no IP options, no ICMP errors. One answer waits at a time, so short requests right behind a long one can be lost |

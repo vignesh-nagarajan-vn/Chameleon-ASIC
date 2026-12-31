@@ -1,0 +1,156 @@
+; USB full-speed (12 Mbit/s) receiver, for the experiment in this folder.
+; A bit is 5 clocks, so one engine has 1.25 instructions for each bit and 10 for each byte.
+;
+; Both lanes hear the line. Nobody can reset the CRC between the PID and the data in time, so each CRC
+; starts before the packet, from a value that becomes FFFF after one PID: lane 0 for DATA0, lane 1 for DATA1.
+; CRC_OK holds for one bit only, 5 clocks. `mov pc, lane` jumps to the status byte itself: it asks for a
+; full byte, the CRC and SE0 in one instruction, so the CRC it sees belongs to that byte.
+; The words at the status addresses are the branches. IDLE_BITS is 0, so status bit 5 is always 1.
+;
+; Pins: D+ is line_p and D- is line_n of both lanes, and engine inputs 0 and 1. The board wires both to two more pins
+; with a glitch filter of 2 clocks, engine inputs 2 and 3. DIV 1, IN_RIGHT 0.
+; Each byte goes to one word, bits 7:0, from 200 hex on. The RX FIFO gets one word for each packet:
+; bit 16 CRC16 good, 15:0 the address after the last byte. The first word comes at the start.
+; The program does not check that the two halves of a PID agree. The host can.
+.program usb_fs_rx
+kinds:                         ; by PID bits 3:0
+    .word bad
+    .word token                ; OUT
+    .word shake                ; ACK
+    .word data0
+    .word bad
+    .word token                ; SOF
+    .word bad
+    .word bad
+    .word bad
+    .word token                ; IN
+    .word shake                ; NAK
+    .word data1
+    .word bad
+    .word token                ; SETUP
+    .word shake                ; STALL
+    .word bad
+start:
+    lane sel 1
+    lane mode 0x1BA            ; rx_en, crc_rx, stuff, NRZI, diff, sync
+    lane sel 0
+    lane mode 0x1BA
+    set x, 2
+    mov tmo, x
+    set y, 0x200
+bad:
+    set x, 0
+arm:
+    lane sel 1
+    lane rx arm                ; first the arm: until then bits still go into the CRC
+    lane crc reset rx
+    jmp arm0
+.at 0x23
+    mov pc, lane
+.at 0x2B
+    mov pc, lane
+.at 0x2F                       ; a byte, no good CRC
+    in lane, 8
+    st isr, [y++]
+    mov pc, lane
+.at 0x33
+    mov pc, lane
+.at 0x3B
+    mov pc, lane
+.at 0x3F
+    in lane, 8
+    st isr, [y++]
+    mov pc, lane
+arm0:
+    lane sel 0
+    lane rx arm
+    lane crc reset rx
+report:
+    mov isr, null
+    in x, 16
+    in y, 16
+    push noblock
+    cmp y, 0x3A0
+    jmp !c, pid
+    set y, 0x200
+pid:
+    mov osr, null
+    in lane, 8
+    mov x, isr
+    and x, 15
+    ld pc, [x + kinds]
+data1:
+    lane sel 1
+    in lane, 8                 ; its copy of the PID
+data0:
+    st isr, [y++]
+    set x, 0x0F00              ; the pattern: engine inputs 0 to 3 are 0
+    mov pc, lane
+token:
+    st isr, [y++]
+    in lane, 8
+    st isr, [y++]
+    in lane, 8
+shake:
+    lane rx arm                ; the next packet may be close
+    lane crc reset rx
+    lane sel 1
+    lane rx arm
+    lane crc reset rx
+    lane sel 0
+    st isr, [y++]
+    set x, 0
+    jmp report
+.at 0x6B                       ; a stuffing error: also seven bits after a packet with a wrong CRC
+    jmp broken
+.at 0x6F
+    jmp broken
+.at 0x7B
+    jmp broken
+.at 0x7F
+    jmp broken
+.at 0xAB
+    mov pc, lane
+.at 0xAF                       ; a byte and a good CRC: is it the end?
+    jmp end
+.at 0xBB
+    mov pc, lane
+.at 0xBF
+end:                           ; D+ and D- do not change together, so one clock of SE0 is no end. The pattern
+    wait 1 pattern timeout     ; is SE0 now and 2 clocks ago: inputs 2 and 3 are the line through a filter.
+    jmp !t, last               ; Three looks, for the end is one bit later if a stuff bit ends the packet
+    in lane, 8
+    st isr, [y++]
+    mov osr, y                 ; where the packet ends, if this was a very short end
+    mov pc, lane
+last:
+    in lane, 8
+    lane sel 0
+    lane rx arm                ; soon, for a packet that follows closely
+    lane sel 1
+    lane rx arm
+    lane crc reset rx
+    lane sel 0
+    lane crc reset rx
+    st isr, [y++]
+    set x, 1
+    jmp report
+broken:                        ; the line rests, or the packet is damaged
+    mov x, osr
+    cmp x, 0x200
+    jmp !c, bad                ; no good CRC was seen
+    sub y, x
+    cmp y, 2
+    mov y, x
+    set x, 1
+    jmp !c, arm                ; at most one byte after the end: the end was real
+    jmp bad
+.at 0xEB
+    jmp broken
+.at 0xEF
+    jmp broken
+.at 0xFB
+    jmp broken
+.at 0xFF
+    jmp broken
+
