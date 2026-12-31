@@ -1,0 +1,870 @@
+chip: 230 words loaded, the chip is between the two buses
+  (gdb) set pagination off
+  (gdb) set confirm off
+  (gdb) set architecture i386
+chip: GDB connected
+  The target architecture is set to "i386".
+  (gdb) target remote 127.0.0.1:36515
+  warning: No executable has been specified and target does not support
+  determining executable automatically.  Try using the "file" command.
+  0x00000000 in ?? ()
+  (gdb) rwatch *(unsigned char *) 0x50000f
+  Hardware read watchpoint 1: *(unsigned char *) 0x50000f
+  (gdb) continue
+  
+  Hardware read watchpoint 1: *(unsigned char *) 0x50000f
+  
+  Value = 57 '9'
+  0x0050000f in ?? ()
+  (gdb) print *(char *) 0x50000f
+  $1 = 57 '9'
+  (gdb) set var *(char *) 0x50000f = '2'
+chip: read 0x50000f: held for 9.1 ms of bus time, changed from 57 to 50
+  (gdb) delete
+chip: GDB left
+  (gdb) detach
+  [Inferior 1 (Remote target) detached]
+the memory holds   serial number 197065
+Linux read         serial number 127065
+{"test": "gdb-i2c", "driver": "at24", "memory": "serial number 197065", "linux_read": "serial number 127065", "result": "pass", "seconds": 0.7}
+chip: 230 words loaded, the chip is between the two buses
+  (gdb) set pagination off
+  (gdb) set confirm off
+chip: GDB connected
+  (gdb) set architecture i386
+  The target architecture is set to "i386".
+  (gdb) target remote 127.0.0.1:32813
+  warning: No executable has been specified and target does not support
+  determining executable automatically.  Try using the "file" command.
+  0x00000000 in ?? ()
+  (gdb) rwatch *(char *) 0x500030 if *(char *) 0x500030 != 'P'
+  Hardware read watchpoint 1: *(char *) 0x500030
+  (gdb) continue
+  
+  Hardware read watchpoint 1: *(char *) 0x500030
+  
+  Value = 44 ','
+  0x00500030 in ?? ()
+  (gdb) delete
+  (gdb) watch *(char *) 0x500030
+  Hardware watchpoint 2: *(char *) 0x500030
+  (gdb) reverse-continue
+  The bus stays held. This is the past: it can be read, not changed.
+  
+  Hardware watchpoint 2: *(char *) 0x500030
+  
+  Old value = 44 ','
+  New value = 80 'P'
+  0x00500030 in ?? ()
+  (gdb) monitor trace
+  read  0x50000a  0x62   98
+  read  0x50000b  0x65  101
+  read  0x50000c  0x72  114
+  read  0x50000d  0x20   32
+  read  0x50000e  0x39   57
+  read  0x50000f  0x35   53
+  read  0x500010  0x32   50
+  read  0x500011  0x35   53
+  read  0x500012  0x39   57
+  read  0x500013  0x30   48
+  write 0x500030  0x50   80
+  write 0x50002c  0x24   36
+  write 0x50002d  0x30   48
+  write 0x50002e  0x38   56
+  write 0x50002f  0x4c   76
+  write 0x500030  0x2c   44
+  (gdb) delete
+  (gdb) continue
+  
+  No more reverse-execution history.
+  0x00500030 in ?? ()
+  (gdb) set var *(char *) 0x500030 = 'P'
+  (gdb) detach
+chip: read 0x500030: held for 19.2 ms of bus time, changed from 44 to 80
+  [Inferior 1 (Remote target) detached]
+chip: GDB left
+{"test": "gdb-history", "driver": "at24", "found": "the write of 44 at 0x30, the fifth entry of a list for four", "result": "pass", "seconds": 0.7}
+{"test": "humidity", "driver": "dht11", "humidity": 54.5, "degrees": -10.6, "good_reads": "10 of 10", "result": "pass", "seconds": 21.5}
+chip: 230 words loaded, the chip is between the two buses
+  (gdb) set pagination off
+  (gdb) set confirm off
+  (gdb) set architecture i386
+chip: GDB connected
+  The target architecture is set to "i386".
+  (gdb) target remote 127.0.0.1:40861
+  warning: No executable has been specified and target does not support
+  determining executable automatically.  Try using the "file" command.
+  0x00000000 in ?? ()
+  (gdb) rwatch *(unsigned char *) 0x50000f
+  Hardware read watchpoint 1: *(unsigned char *) 0x50000f
+  (gdb) continue
+  
+  Hardware read watchpoint 1: *(unsigned char *) 0x50000f
+  
+  Value = 55 '7'
+  0x0050000f in ?? ()
+  (gdb) print *(char *) 0x50000f
+  $1 = 55 '7'
+  (gdb) set var *(char *) 0x50000f = '4'
+chip: read 0x50000f: held for 13.0 ms of bus time, changed from 55 to 52
+  (gdb) delete
+  (gdb) detach
+chip: GDB left
+  [Inferior 1 (Remote target) detached]
+the memory holds   serial number 472875
+Linux read         serial number 442875
+{"test": "gdb-i2c", "driver": "at24", "memory": "serial number 472875", "linux_read": "serial number 442875", "result": "pass", "seconds": 0.7}
+chip: 230 words loaded, the chip is between the two buses
+  (gdb) set pagination off
+  (gdb) set confirm off
+  (gdb) set architecture i386
+chip: GDB connected
+  The target architecture is set to "i386".
+  (gdb) target remote 127.0.0.1:45793
+  warning: No executable has been specified and target does not support
+  determining executable automatically.  Try using the "file" command.
+  0x00000000 in ?? ()
+  (gdb) rwatch *(char *) 0x500030 if *(char *) 0x500030 != 'P'
+  Hardware read watchpoint 1: *(char *) 0x500030
+  (gdb) continue
+  
+  Hardware read watchpoint 1: *(char *) 0x500030
+  
+  Value = 32 ' '
+  0x00500030 in ?? ()
+  (gdb) delete
+  (gdb) watch *(char *) 0x500030
+  Hardware watchpoint 2: *(char *) 0x500030
+  (gdb) reverse-continue
+  The bus stays held. This is the past: it can be read, not changed.
+  
+  Hardware watchpoint 2: *(char *) 0x500030
+  
+  Old value = 32 ' '
+  New value = 80 'P'
+  0x00500030 in ?? ()
+  (gdb) monitor trace
+  read  0x50000a  0x62   98
+  read  0x50000b  0x65  101
+  read  0x50000c  0x72  114
+  read  0x50000d  0x20   32
+  read  0x50000e  0x36   54
+  read  0x50000f  0x31   49
+  read  0x500010  0x31   49
+  read  0x500011  0x31   49
+  read  0x500012  0x34   52
+  read  0x500013  0x35   53
+  write 0x500030  0x50   80
+  write 0x50002c  0x31   49
+  write 0x50002d  0x4e   78
+  write 0x50002e  0x38   56
+  write 0x50002f  0x4c   76
+  write 0x500030  0x20   32
+  (gdb) delete
+  (gdb) continue
+  
+  No more reverse-execution history.
+  0x00500030 in ?? ()
+  (gdb) set var *(char *) 0x500030 = 'P'
+  (gdb) detach
+chip: read 0x500030: held for 16.5 ms of bus time, changed from 32 to 80
+  [Inferior 1 (Remote target) detached]
+chip: GDB left
+{"test": "gdb-history", "driver": "at24", "found": "the write of 32 at 0x30, the fifth entry of a list for four", "result": "pass", "seconds": 0.7}
+{"test": "humidity", "driver": "dht11", "humidity": 49.2, "degrees": -21.8, "good_reads": "10 of 10", "result": "pass", "seconds": 21.5}
+chip: 230 words loaded, the chip is between the two buses
+  (gdb) set pagination off
+  (gdb) set confirm off
+  (gdb) set architecture i386
+chip: GDB connected
+  The target architecture is set to "i386".
+  (gdb) target remote 127.0.0.1:44753
+  warning: No executable has been specified and target does not support
+  determining executable automatically.  Try using the "file" command.
+  0x00000000 in ?? ()
+  (gdb) rwatch *(unsigned char *) 0x500012
+  Hardware read watchpoint 1: *(unsigned char *) 0x500012
+  (gdb) continue
+  
+  Hardware read watchpoint 1: *(unsigned char *) 0x500012
+  
+  Value = 48 '0'
+  0x00500012 in ?? ()
+  (gdb) print *(char *) 0x500012
+  $1 = 48 '0'
+  (gdb) set var *(char *) 0x500012 = '5'
+  (gdb) delete
+chip: read 0x500012: held for 10.3 ms of bus time, changed from 48 to 53
+  (gdb) detach
+chip: GDB left
+  [Inferior 1 (Remote target) detached]
+the memory holds   serial number 629003
+Linux read         serial number 629053
+{"test": "gdb-i2c", "driver": "at24", "memory": "serial number 629003", "linux_read": "serial number 629053", "result": "pass", "seconds": 0.7}
+chip: 230 words loaded, the chip is between the two buses
+  (gdb) set pagination off
+  (gdb) set confirm off
+  (gdb) set architecture i386
+chip: GDB connected
+  The target architecture is set to "i386".
+  (gdb) target remote 127.0.0.1:41431
+  warning: No executable has been specified and target does not support
+  determining executable automatically.  Try using the "file" command.
+  0x00000000 in ?? ()
+  (gdb) rwatch *(char *) 0x500030 if *(char *) 0x500030 != 'P'
+  Hardware read watchpoint 1: *(char *) 0x500030
+  (gdb) continue
+  
+  Hardware read watchpoint 1: *(char *) 0x500030
+  
+  Value = 69 'E'
+  0x00500030 in ?? ()
+  (gdb) delete
+  (gdb) watch *(char *) 0x500030
+  Hardware watchpoint 2: *(char *) 0x500030
+  (gdb) reverse-continue
+  The bus stays held. This is the past: it can be read, not changed.
+  
+  Hardware watchpoint 2: *(char *) 0x500030
+  
+  Old value = 69 'E'
+  New value = 80 'P'
+  0x00500030 in ?? ()
+  (gdb) monitor trace
+  read  0x50000a  0x62   98
+  read  0x50000b  0x65  101
+  read  0x50000c  0x72  114
+  read  0x50000d  0x20   32
+  read  0x50000e  0x31   49
+  read  0x50000f  0x34   52
+  read  0x500010  0x34   52
+  read  0x500011  0x30   48
+  read  0x500012  0x34   52
+  read  0x500013  0x32   50
+  write 0x500030  0x50   80
+  write 0x50002c  0x40   64
+  write 0x50002d  0x23   35
+  write 0x50002e  0x22   34
+  write 0x50002f  0x48   72
+  write 0x500030  0x45   69
+  (gdb) delete
+  (gdb) continue
+  
+  No more reverse-execution history.
+  0x00500030 in ?? ()
+  (gdb) set var *(char *) 0x500030 = 'P'
+  (gdb) detach
+chip: read 0x500030: held for 28.4 ms of bus time, changed from 69 to 80
+  [Inferior 1 (Remote target) detached]
+chip: GDB left
+{"test": "gdb-history", "driver": "at24", "found": "the write of 69 at 0x30, the fifth entry of a list for four", "result": "pass", "seconds": 0.7}
+{"test": "humidity", "driver": "dht11", "humidity": 80.0, "degrees": 14.7, "good_reads": "10 of 10", "result": "pass", "seconds": 21.5}
+chip: 230 words loaded, the chip is between the two buses
+  (gdb) set pagination off
+  (gdb) set confirm off
+  (gdb) set architecture i386
+chip: GDB connected
+  The target architecture is set to "i386".
+  (gdb) target remote 127.0.0.1:39439
+  warning: No executable has been specified and target does not support
+  determining executable automatically.  Try using the "file" command.
+  0x00000000 in ?? ()
+  (gdb) rwatch *(unsigned char *) 0x500012
+  Hardware read watchpoint 1: *(unsigned char *) 0x500012
+  (gdb) continue
+  
+  Hardware read watchpoint 1: *(unsigned char *) 0x500012
+  
+  Value = 56 '8'
+  0x00500012 in ?? ()
+  (gdb) print *(char *) 0x500012
+  $1 = 56 '8'
+  (gdb) set var *(char *) 0x500012 = '1'
+  (gdb) delete
+chip: read 0x500012: held for 13.6 ms of bus time, changed from 56 to 49
+  (gdb) detach
+chip: GDB left
+  [Inferior 1 (Remote target) detached]
+the memory holds   serial number 532289
+Linux read         serial number 532219
+{"test": "gdb-i2c", "driver": "at24", "memory": "serial number 532289", "linux_read": "serial number 532219", "result": "pass", "seconds": 0.7}
+chip: 230 words loaded, the chip is between the two buses
+  (gdb) set pagination off
+  (gdb) set confirm off
+chip: GDB connected
+  (gdb) set architecture i386
+  The target architecture is set to "i386".
+  (gdb) target remote 127.0.0.1:32951
+  warning: No executable has been specified and target does not support
+  determining executable automatically.  Try using the "file" command.
+  0x00000000 in ?? ()
+  (gdb) rwatch *(char *) 0x500030 if *(char *) 0x500030 != 'P'
+  Hardware read watchpoint 1: *(char *) 0x500030
+  (gdb) continue
+  
+  Hardware read watchpoint 1: *(char *) 0x500030
+  
+  Value = 42 '*'
+  0x00500030 in ?? ()
+  (gdb) delete
+  (gdb) watch *(char *) 0x500030
+  Hardware watchpoint 2: *(char *) 0x500030
+  (gdb) reverse-continue
+  The bus stays held. This is the past: it can be read, not changed.
+  
+  Hardware watchpoint 2: *(char *) 0x500030
+  
+  Old value = 42 '*'
+  New value = 80 'P'
+  0x00500030 in ?? ()
+  (gdb) monitor trace
+  read  0x50000a  0x62   98
+  read  0x50000b  0x65  101
+  read  0x50000c  0x72  114
+  read  0x50000d  0x20   32
+  read  0x50000e  0x30   48
+  read  0x50000f  0x35   53
+  read  0x500010  0x31   49
+  read  0x500011  0x34   52
+  read  0x500012  0x33   51
+  read  0x500013  0x34   52
+  write 0x500030  0x50   80
+  write 0x50002c  0x26   38
+  write 0x50002d  0x3a   58
+  write 0x50002e  0x45   69
+  write 0x50002f  0x4d   77
+  write 0x500030  0x2a   42
+  (gdb) delete
+  (gdb) continue
+  
+  No more reverse-execution history.
+  0x00500030 in ?? ()
+  (gdb) set var *(char *) 0x500030 = 'P'
+chip: read 0x500030: held for 19.5 ms of bus time, changed from 42 to 80
+  (gdb) detach
+chip: GDB left
+  [Inferior 1 (Remote target) detached]
+{"test": "gdb-history", "driver": "at24", "found": "the write of 42 at 0x30, the fifth entry of a list for four", "result": "pass", "seconds": 0.7}
+{"test": "humidity", "driver": "dht11", "humidity": 79.3, "degrees": 43.4, "good_reads": "10 of 10", "result": "pass", "seconds": 21.5}
+chip: 230 words loaded, the chip is between the two buses
+  (gdb) set pagination off
+  (gdb) set confirm off
+chip: GDB connected
+  (gdb) set architecture i386
+  The target architecture is set to "i386".
+  (gdb) target remote 127.0.0.1:44369
+  warning: No executable has been specified and target does not support
+  determining executable automatically.  Try using the "file" command.
+  0x00000000 in ?? ()
+  (gdb) rwatch *(unsigned char *) 0x500010
+  Hardware read watchpoint 1: *(unsigned char *) 0x500010
+  (gdb) continue
+  
+  Hardware read watchpoint 1: *(unsigned char *) 0x500010
+  
+  Value = 54 '6'
+  0x00500010 in ?? ()
+  (gdb) print *(char *) 0x500010
+  $1 = 54 '6'
+  (gdb) set var *(char *) 0x500010 = '3'
+chip: read 0x500010: held for 10.6 ms of bus time, changed from 54 to 51
+  (gdb) delete
+chip: GDB left
+  (gdb) detach
+  [Inferior 1 (Remote target) detached]
+the memory holds   serial number 626473
+Linux read         serial number 623473
+{"test": "gdb-i2c", "driver": "at24", "memory": "serial number 626473", "linux_read": "serial number 623473", "result": "pass", "seconds": 0.7}
+chip: 230 words loaded, the chip is between the two buses
+  (gdb) set pagination off
+  (gdb) set confirm off
+chip: GDB connected
+  (gdb) set architecture i386
+  The target architecture is set to "i386".
+  (gdb) target remote 127.0.0.1:42959
+  warning: No executable has been specified and target does not support
+  determining executable automatically.  Try using the "file" command.
+  0x00000000 in ?? ()
+  (gdb) rwatch *(char *) 0x500030 if *(char *) 0x500030 != 'P'
+  Hardware read watchpoint 1: *(char *) 0x500030
+  (gdb) continue
+  
+  Hardware read watchpoint 1: *(char *) 0x500030
+  
+  Value = 65 'A'
+  0x00500030 in ?? ()
+  (gdb) delete
+  (gdb) watch *(char *) 0x500030
+  Hardware watchpoint 2: *(char *) 0x500030
+  (gdb) reverse-continue
+  The bus stays held. This is the past: it can be read, not changed.
+  
+  Hardware watchpoint 2: *(char *) 0x500030
+  
+  Old value = 65 'A'
+  New value = 80 'P'
+  0x00500030 in ?? ()
+  (gdb) monitor trace
+  read  0x50000a  0x62   98
+  read  0x50000b  0x65  101
+  read  0x50000c  0x72  114
+  read  0x50000d  0x20   32
+  read  0x50000e  0x35   53
+  read  0x50000f  0x39   57
+  read  0x500010  0x39   57
+  read  0x500011  0x32   50
+  read  0x500012  0x31   49
+  read  0x500013  0x34   52
+  write 0x500030  0x50   80
+  write 0x50002c  0x3b   59
+  write 0x50002d  0x4a   74
+  write 0x50002e  0x44   68
+  write 0x50002f  0x34   52
+  write 0x500030  0x41   65
+  (gdb) delete
+  (gdb) continue
+  
+  No more reverse-execution history.
+  0x00500030 in ?? ()
+  (gdb) set var *(char *) 0x500030 = 'P'
+  (gdb) detach
+chip: read 0x500030: held for 19.5 ms of bus time, changed from 65 to 80
+  [Inferior 1 (Remote target) detached]
+chip: GDB left
+{"test": "gdb-history", "driver": "at24", "found": "the write of 65 at 0x30, the fifth entry of a list for four", "result": "pass", "seconds": 0.7}
+{"test": "humidity", "driver": "dht11", "humidity": 87.0, "degrees": 36.0, "good_reads": "10 of 10", "result": "pass", "seconds": 21.5}
+chip: 230 words loaded, the chip is between the two buses
+  (gdb) set pagination off
+  (gdb) set confirm off
+chip: GDB connected
+  (gdb) set architecture i386
+  The target architecture is set to "i386".
+  (gdb) target remote 127.0.0.1:40539
+  warning: No executable has been specified and target does not support
+  determining executable automatically.  Try using the "file" command.
+  0x00000000 in ?? ()
+  (gdb) rwatch *(unsigned char *) 0x50000f
+  Hardware read watchpoint 1: *(unsigned char *) 0x50000f
+  (gdb) continue
+  
+  Hardware read watchpoint 1: *(unsigned char *) 0x50000f
+  
+  Value = 50 '2'
+  0x0050000f in ?? ()
+  (gdb) print *(char *) 0x50000f
+  $1 = 50 '2'
+  (gdb) set var *(char *) 0x50000f = '5'
+  (gdb) delete
+chip: read 0x50000f: held for 9.2 ms of bus time, changed from 50 to 53
+  (gdb) detach
+chip: GDB left
+  [Inferior 1 (Remote target) detached]
+the memory holds   serial number 823525
+Linux read         serial number 853525
+{"test": "gdb-i2c", "driver": "at24", "memory": "serial number 823525", "linux_read": "serial number 853525", "result": "pass", "seconds": 0.7}
+chip: 230 words loaded, the chip is between the two buses
+  (gdb) set pagination off
+  (gdb) set confirm off
+  (gdb) set architecture i386
+chip: GDB connected
+  The target architecture is set to "i386".
+  (gdb) target remote 127.0.0.1:41147
+  warning: No executable has been specified and target does not support
+  determining executable automatically.  Try using the "file" command.
+  0x00000000 in ?? ()
+  (gdb) rwatch *(char *) 0x500030 if *(char *) 0x500030 != 'P'
+  Hardware read watchpoint 1: *(char *) 0x500030
+  (gdb) continue
+  
+  Hardware read watchpoint 1: *(char *) 0x500030
+  
+  Value = 58 ':'
+  0x00500030 in ?? ()
+  (gdb) delete
+  (gdb) watch *(char *) 0x500030
+  Hardware watchpoint 2: *(char *) 0x500030
+  (gdb) reverse-continue
+  The bus stays held. This is the past: it can be read, not changed.
+  
+  Hardware watchpoint 2: *(char *) 0x500030
+  
+  Old value = 58 ':'
+  New value = 80 'P'
+  0x00500030 in ?? ()
+  (gdb) monitor trace
+  read  0x50000a  0x62   98
+  read  0x50000b  0x65  101
+  read  0x50000c  0x72  114
+  read  0x50000d  0x20   32
+  read  0x50000e  0x32   50
+  read  0x50000f  0x36   54
+  read  0x500010  0x31   49
+  read  0x500011  0x32   50
+  read  0x500012  0x30   48
+  read  0x500013  0x39   57
+  write 0x500030  0x50   80
+  write 0x50002c  0x3b   59
+  write 0x50002d  0x22   34
+  write 0x50002e  0x3e   62
+  write 0x50002f  0x43   67
+  write 0x500030  0x3a   58
+  (gdb) delete
+  (gdb) continue
+  
+  No more reverse-execution history.
+  0x00500030 in ?? ()
+  (gdb) set var *(char *) 0x500030 = 'P'
+  (gdb) detach
+chip: read 0x500030: held for 22.9 ms of bus time, changed from 58 to 80
+  [Inferior 1 (Remote target) detached]
+chip: GDB left
+{"test": "gdb-history", "driver": "at24", "found": "the write of 58 at 0x30, the fifth entry of a list for four", "result": "pass", "seconds": 0.7}
+{"test": "humidity", "driver": "dht11", "humidity": 84.6, "degrees": -26.3, "good_reads": "10 of 10", "result": "pass", "seconds": 21.5}
+chip: 230 words loaded, the chip is between the two buses
+  (gdb) set pagination off
+  (gdb) set confirm off
+chip: GDB connected
+  (gdb) set architecture i386
+  The target architecture is set to "i386".
+  (gdb) target remote 127.0.0.1:37227
+  warning: No executable has been specified and target does not support
+  determining executable automatically.  Try using the "file" command.
+  0x00000000 in ?? ()
+  (gdb) rwatch *(unsigned char *) 0x500012
+  Hardware read watchpoint 1: *(unsigned char *) 0x500012
+  (gdb) continue
+  
+  Hardware read watchpoint 1: *(unsigned char *) 0x500012
+  
+  Value = 56 '8'
+  0x00500012 in ?? ()
+  (gdb) print *(char *) 0x500012
+  $1 = 56 '8'
+  (gdb) set var *(char *) 0x500012 = '4'
+chip: read 0x500012: held for 11.4 ms of bus time, changed from 56 to 52
+  (gdb) delete
+chip: GDB left
+  (gdb) detach
+  [Inferior 1 (Remote target) detached]
+the memory holds   serial number 191782
+Linux read         serial number 191742
+{"test": "gdb-i2c", "driver": "at24", "memory": "serial number 191782", "linux_read": "serial number 191742", "result": "pass", "seconds": 0.7}
+chip: 230 words loaded, the chip is between the two buses
+  (gdb) set pagination off
+  (gdb) set confirm off
+  (gdb) set architecture i386
+chip: GDB connected
+  The target architecture is set to "i386".
+  (gdb) target remote 127.0.0.1:46131
+  warning: No executable has been specified and target does not support
+  determining executable automatically.  Try using the "file" command.
+  0x00000000 in ?? ()
+  (gdb) rwatch *(char *) 0x500030 if *(char *) 0x500030 != 'P'
+  Hardware read watchpoint 1: *(char *) 0x500030
+  (gdb) continue
+  
+  Hardware read watchpoint 1: *(char *) 0x500030
+  
+  Value = 33 '!'
+  0x00500030 in ?? ()
+  (gdb) delete
+  (gdb) watch *(char *) 0x500030
+  Hardware watchpoint 2: *(char *) 0x500030
+  (gdb) reverse-continue
+  The bus stays held. This is the past: it can be read, not changed.
+  
+  Hardware watchpoint 2: *(char *) 0x500030
+  
+  Old value = 33 '!'
+  New value = 80 'P'
+  0x00500030 in ?? ()
+  (gdb) monitor trace
+  read  0x50000a  0x62   98
+  read  0x50000b  0x65  101
+  read  0x50000c  0x72  114
+  read  0x50000d  0x20   32
+  read  0x50000e  0x35   53
+  read  0x50000f  0x30   48
+  read  0x500010  0x37   55
+  read  0x500011  0x32   50
+  read  0x500012  0x32   50
+  read  0x500013  0x36   54
+  write 0x500030  0x50   80
+  write 0x50002c  0x34   52
+  write 0x50002d  0x28   40
+  write 0x50002e  0x38   56
+  write 0x50002f  0x36   54
+  write 0x500030  0x21   33
+  (gdb) delete
+  (gdb) continue
+  
+  No more reverse-execution history.
+  0x00500030 in ?? ()
+  (gdb) set var *(char *) 0x500030 = 'P'
+  (gdb) detach
+chip: read 0x500030: held for 18.2 ms of bus time, changed from 33 to 80
+  [Inferior 1 (Remote target) detached]
+chip: GDB left
+{"test": "gdb-history", "driver": "at24", "found": "the write of 33 at 0x30, the fifth entry of a list for four", "result": "pass", "seconds": 0.7}
+{"test": "humidity", "driver": "dht11", "humidity": 20.9, "degrees": 34.9, "good_reads": "10 of 10", "result": "pass", "seconds": 21.5}
+chip: 230 words loaded, the chip is between the two buses
+  (gdb) set pagination off
+  (gdb) set confirm off
+  (gdb) set architecture i386
+chip: GDB connected
+  The target architecture is set to "i386".
+  (gdb) target remote 127.0.0.1:46589
+  warning: No executable has been specified and target does not support
+  determining executable automatically.  Try using the "file" command.
+  0x00000000 in ?? ()
+  (gdb) rwatch *(unsigned char *) 0x500010
+  Hardware read watchpoint 1: *(unsigned char *) 0x500010
+  (gdb) continue
+  
+  Hardware read watchpoint 1: *(unsigned char *) 0x500010
+  
+  Value = 48 '0'
+  0x00500010 in ?? ()
+  (gdb) print *(char *) 0x500010
+  $1 = 48 '0'
+  (gdb) set var *(char *) 0x500010 = '7'
+  (gdb) delete
+chip: read 0x500010: held for 9.0 ms of bus time, changed from 48 to 55
+  (gdb) detach
+chip: GDB left
+  [Inferior 1 (Remote target) detached]
+the memory holds   serial number 330728
+Linux read         serial number 337728
+{"test": "gdb-i2c", "driver": "at24", "memory": "serial number 330728", "linux_read": "serial number 337728", "result": "pass", "seconds": 0.7}
+chip: 230 words loaded, the chip is between the two buses
+  (gdb) set pagination off
+  (gdb) set confirm off
+chip: GDB connected
+  (gdb) set architecture i386
+  The target architecture is set to "i386".
+  (gdb) target remote 127.0.0.1:44057
+  warning: No executable has been specified and target does not support
+  determining executable automatically.  Try using the "file" command.
+  0x00000000 in ?? ()
+  (gdb) rwatch *(char *) 0x500030 if *(char *) 0x500030 != 'P'
+  Hardware read watchpoint 1: *(char *) 0x500030
+  (gdb) continue
+  
+  Hardware read watchpoint 1: *(char *) 0x500030
+  
+  Value = 49 '1'
+  0x00500030 in ?? ()
+  (gdb) delete
+  (gdb) watch *(char *) 0x500030
+  Hardware watchpoint 2: *(char *) 0x500030
+  (gdb) reverse-continue
+  The bus stays held. This is the past: it can be read, not changed.
+  
+  Hardware watchpoint 2: *(char *) 0x500030
+  
+  Old value = 49 '1'
+  New value = 80 'P'
+  0x00500030 in ?? ()
+  (gdb) monitor trace
+  read  0x50000a  0x62   98
+  read  0x50000b  0x65  101
+  read  0x50000c  0x72  114
+  read  0x50000d  0x20   32
+  read  0x50000e  0x35   53
+  read  0x50000f  0x30   48
+  read  0x500010  0x37   55
+  read  0x500011  0x30   48
+  read  0x500012  0x37   55
+  read  0x500013  0x35   53
+  write 0x500030  0x50   80
+  write 0x50002c  0x4b   75
+  write 0x50002d  0x23   35
+  write 0x50002e  0x4b   75
+  write 0x50002f  0x49   73
+  write 0x500030  0x31   49
+  (gdb) delete
+  (gdb) continue
+  
+  No more reverse-execution history.
+  0x00500030 in ?? ()
+  (gdb) set var *(char *) 0x500030 = 'P'
+  (gdb) detach
+chip: read 0x500030: held for 24.2 ms of bus time, changed from 49 to 80
+  [Inferior 1 (Remote target) detached]
+chip: GDB left
+{"test": "gdb-history", "driver": "at24", "found": "the write of 49 at 0x30, the fifth entry of a list for four", "result": "pass", "seconds": 0.7}
+{"test": "humidity", "driver": "dht11", "humidity": 93.9, "degrees": 22.7, "good_reads": "10 of 10", "result": "pass", "seconds": 21.5}
+chip: 230 words loaded, the chip is between the two buses
+  (gdb) set pagination off
+  (gdb) set confirm off
+chip: GDB connected
+  (gdb) set architecture i386
+  The target architecture is set to "i386".
+  (gdb) target remote 127.0.0.1:35983
+  warning: No executable has been specified and target does not support
+  determining executable automatically.  Try using the "file" command.
+  0x00000000 in ?? ()
+  (gdb) rwatch *(unsigned char *) 0x50000e
+  Hardware read watchpoint 1: *(unsigned char *) 0x50000e
+  (gdb) continue
+  
+  Hardware read watchpoint 1: *(unsigned char *) 0x50000e
+  
+  Value = 54 '6'
+  0x0050000e in ?? ()
+  (gdb) print *(char *) 0x50000e
+  $1 = 54 '6'
+  (gdb) set var *(char *) 0x50000e = '0'
+  (gdb) delete
+chip: read 0x50000e: held for 9.1 ms of bus time, changed from 54 to 48
+  (gdb) detach
+chip: GDB left
+  [Inferior 1 (Remote target) detached]
+the memory holds   serial number 600984
+Linux read         serial number 000984
+{"test": "gdb-i2c", "driver": "at24", "memory": "serial number 600984", "linux_read": "serial number 000984", "result": "pass", "seconds": 0.7}
+chip: 230 words loaded, the chip is between the two buses
+  (gdb) set pagination off
+  (gdb) set confirm off
+chip: GDB connected
+  (gdb) set architecture i386
+  The target architecture is set to "i386".
+  (gdb) target remote 127.0.0.1:38195
+  warning: No executable has been specified and target does not support
+  determining executable automatically.  Try using the "file" command.
+  0x00000000 in ?? ()
+  (gdb) rwatch *(char *) 0x500030 if *(char *) 0x500030 != 'P'
+  Hardware read watchpoint 1: *(char *) 0x500030
+  (gdb) continue
+  
+  Hardware read watchpoint 1: *(char *) 0x500030
+  
+  Value = 66 'B'
+  0x00500030 in ?? ()
+  (gdb) delete
+  (gdb) watch *(char *) 0x500030
+  Hardware watchpoint 2: *(char *) 0x500030
+  (gdb) reverse-continue
+  The bus stays held. This is the past: it can be read, not changed.
+  
+  Hardware watchpoint 2: *(char *) 0x500030
+  
+  Old value = 66 'B'
+  New value = 80 'P'
+  0x00500030 in ?? ()
+  (gdb) monitor trace
+  read  0x50000a  0x62   98
+  read  0x50000b  0x65  101
+  read  0x50000c  0x72  114
+  read  0x50000d  0x20   32
+  read  0x50000e  0x34   52
+  read  0x50000f  0x30   48
+  read  0x500010  0x31   49
+  read  0x500011  0x33   51
+  read  0x500012  0x38   56
+  read  0x500013  0x35   53
+  write 0x500030  0x50   80
+  write 0x50002c  0x4d   77
+  write 0x50002d  0x47   71
+  write 0x50002e  0x2e   46
+  write 0x50002f  0x4d   77
+  write 0x500030  0x42   66
+  (gdb) delete
+  (gdb) continue
+  
+  No more reverse-execution history.
+  0x00500030 in ?? ()
+  (gdb) set var *(char *) 0x500030 = 'P'
+  (gdb) detach
+chip: read 0x500030: held for 18.6 ms of bus time, changed from 66 to 80
+  [Inferior 1 (Remote target) detached]
+chip: GDB left
+{"test": "gdb-history", "driver": "at24", "found": "the write of 66 at 0x30, the fifth entry of a list for four", "result": "pass", "seconds": 0.7}
+{"test": "humidity", "driver": "dht11", "humidity": 26.5, "degrees": 2.6, "good_reads": "10 of 10", "result": "pass", "seconds": 21.5}
+chip: 230 words loaded, the chip is between the two buses
+  (gdb) set pagination off
+  (gdb) set confirm off
+  (gdb) set architecture i386
+chip: GDB connected
+  The target architecture is set to "i386".
+  (gdb) target remote 127.0.0.1:35125
+  warning: No executable has been specified and target does not support
+  determining executable automatically.  Try using the "file" command.
+  0x00000000 in ?? ()
+  (gdb) rwatch *(unsigned char *) 0x50000f
+  Hardware read watchpoint 1: *(unsigned char *) 0x50000f
+  (gdb) continue
+  
+  Hardware read watchpoint 1: *(unsigned char *) 0x50000f
+  
+  Value = 48 '0'
+  0x0050000f in ?? ()
+  (gdb) print *(char *) 0x50000f
+  $1 = 48 '0'
+  (gdb) set var *(char *) 0x50000f = '9'
+chip: read 0x50000f: held for 10.5 ms of bus time, changed from 48 to 57
+  (gdb) delete
+chip: GDB left
+  (gdb) detach
+  [Inferior 1 (Remote target) detached]
+the memory holds   serial number 609000
+Linux read         serial number 699000
+{"test": "gdb-i2c", "driver": "at24", "memory": "serial number 609000", "linux_read": "serial number 699000", "result": "pass", "seconds": 0.7}
+chip: 230 words loaded, the chip is between the two buses
+  (gdb) set pagination off
+  (gdb) set confirm off
+chip: GDB connected
+  (gdb) set architecture i386
+  The target architecture is set to "i386".
+  (gdb) target remote 127.0.0.1:43125
+  warning: No executable has been specified and target does not support
+  determining executable automatically.  Try using the "file" command.
+  0x00000000 in ?? ()
+  (gdb) rwatch *(char *) 0x500030 if *(char *) 0x500030 != 'P'
+  Hardware read watchpoint 1: *(char *) 0x500030
+  (gdb) continue
+  
+  Hardware read watchpoint 1: *(char *) 0x500030
+  
+  Value = 57 '9'
+  0x00500030 in ?? ()
+  (gdb) delete
+  (gdb) watch *(char *) 0x500030
+  Hardware watchpoint 2: *(char *) 0x500030
+  (gdb) reverse-continue
+  The bus stays held. This is the past: it can be read, not changed.
+  
+  Hardware watchpoint 2: *(char *) 0x500030
+  
+  Old value = 57 '9'
+  New value = 80 'P'
+  0x00500030 in ?? ()
+  (gdb) monitor trace
+  read  0x50000a  0x62   98
+  read  0x50000b  0x65  101
+  read  0x50000c  0x72  114
+  read  0x50000d  0x20   32
+  read  0x50000e  0x36   54
+  read  0x50000f  0x30   48
+  read  0x500010  0x36   54
+  read  0x500011  0x34   52
+  read  0x500012  0x35   53
+  read  0x500013  0x39   57
+  write 0x500030  0x50   80
+  write 0x50002c  0x2d   45
+  write 0x50002d  0x31   49
+  write 0x50002e  0x23   35
+  write 0x50002f  0x2b   43
+  write 0x500030  0x39   57
+  (gdb) delete
+  (gdb) continue
+  
+  No more reverse-execution history.
+  0x00500030 in ?? ()
+  (gdb) set var *(char *) 0x500030 = 'P'
+  (gdb) detach
+chip: read 0x500030: held for 18.9 ms of bus time, changed from 57 to 80
+  [Inferior 1 (Remote target) detached]
+chip: GDB left
+{"test": "gdb-history", "driver": "at24", "found": "the write of 57 at 0x30, the fifth entry of a list for four", "result": "pass", "seconds": 0.7}
+{"test": "humidity", "driver": "dht11", "humidity": 72.6, "degrees": 49.5, "good_reads": "10 of 10", "result": "pass", "seconds": 21.5}

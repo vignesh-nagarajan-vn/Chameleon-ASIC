@@ -127,8 +127,8 @@ The form adds: Describe any unusual techniques and point us to instructions for 
 ```text
 RTL and an independent model agree for 81.9 million random clocks. 837 tests drive the pins. 30 unbounded proofs pass, one over every instruction. The routed netlist is proved equivalent and passes 207 zero-delay tests.
 
-On five FPGA boards, nine Linux drivers use the frozen RTL and 1,505 replays match simulation: https://github.com/vignesh-nagarajan-vn/Chameleon-ASIC/blob/{TAG}/fpga/acorn/README.md
-On another, it answers all 2,000 Linux pings over a real cable. That board's Ethernet part makes the signals: https://github.com/vignesh-nagarajan-vn/Chameleon-ASIC/blob/{TAG}/fpga/arty/README.md
+On five FPGA boards (12,203 runs), nine Linux drivers use the frozen RTL and 1,505 replays match simulation: https://github.com/vignesh-nagarajan-vn/Chameleon-ASIC/blob/{TAG}/fpga/acorn/README.md
+Another answers all 2,000 Linux pings over a real cable. That board's Ethernet part makes the signals: https://github.com/vignesh-nagarajan-vn/Chameleon-ASIC/blob/{TAG}/fpga/arty/README.md
 
 Unusual: a proof catches all 527 faults planted outside the engine core. Recordings of real devices broke six tested programs, now fixed.
 
