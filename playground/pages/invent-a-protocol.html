@@ -1,0 +1,30 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Invent a protocol and let the chip speak it · Chameleon</title>
+<meta name="description" content="Type any words. Their hash becomes a protocol that nobody has used, the page compiles its data sheet, and the chip sends and hears it.">
+<script type="module" src="invent.js"></script>
+</head>
+<body>
+<main>
+<h1>Invent a Protocol</h1>
+<section id="invent">
+  <p>Type any words. Their hash picks a line code, a frame, a checksum and a speed, so you most likely get a protocol that nobody has ever used. The page compiles its data sheet into two programs. One engine of the chip sends, another one listens.</p>
+  <p>A public random number drew 1,000 such protocols after the chip was frozen: 927 run, 0 fail and 73 are too fast. A second judge agrees: <a href="https://github.com/vignesh-nagarajan-vn/Chameleon-ASIC/blob/main/judge/README.md">a circuit for each protocol</a>, built from its data sheet alone. Type a number from 1 to 1000 to meet one of them.</p>
+  <div class="stage">
+    <div class="stagehead">
+      <form id="inventform" class="edit"><label for="inventwords">Words</label> <input id="inventwords" value="hello jane street" maxlength="40" spellcheck="false" autocomplete="off" autocapitalize="off" required> <button type="submit">Invent</button> <button id="inventany" type="button">Any other</button></form>
+      <span id="inventstate" class="state" role="status">Starting the chip</span>
+    </div>
+    <div class="wires"><svg id="inventwire" class="frame" role="img" aria-label="One frame on the wire"></svg></div>
+    <div class="screens">
+      <div><h2>The data sheet</h2><dl id="inventsheet" class="facts"></dl></div>
+      <div><h2>The chip</h2><dl id="inventresult" class="facts"></dl></div>
+    </div>
+  </div>
+  <p class="note">The Hardcaml chip in this page, a simulation. A slow line plays faster here than in life, at 400,000 symbols a second. <a href="https://github.com/vignesh-nagarajan-vn/Chameleon-ASIC/blob/main/docs/random-protocols/README.md">Rules and results</a></p>
+</section>
+</main>
+</body>
+</html>

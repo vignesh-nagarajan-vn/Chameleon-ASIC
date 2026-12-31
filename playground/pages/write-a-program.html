@@ -1,0 +1,19 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Write a protocol and run it on the chip · Chameleon</title>
+<meta name="description" content="A protocol on this chip is a short text. Change one, press Run, and see what the pins do. The Hardcaml chip runs in this page.">
+<script type="module" src="try.js"></script>
+</head>
+<body>
+<main>
+<h1>Write a Program</h1>
+<section id="try">
+  <p>A protocol on this chip is a short text. Change one of these, or start from nothing, and press Run. The page assembles the text, loads it into the Hardcaml chip through the chip's own host pins, and shows what the pins do. There is nothing to install.</p>
+  <div id="editor" class="stage"><p class="examline">Loading the editor</p></div>
+  <p class="note">A simulation of the hardware description at 60 MHz, clock by clock. Your program runs on engine 0, and its eight pins are the pads uio[0] to uio[7]. A run lasts at most 5 ms of the chip's time. The program stays in your browser, or in the link if you share it. <a href="https://github.com/vignesh-nagarajan-vn/Chameleon-ASIC/blob/main/docs/isa.md">The instructions</a>, <a href="https://github.com/vignesh-nagarajan-vn/Chameleon-ASIC/tree/main/programs">more programs</a>, <a href="https://github.com/vignesh-nagarajan-vn/Chameleon-ASIC/tree/main/playground#write-your-own">how this is tested</a></p>
+</section>
+</main>
+</body>
+</html>

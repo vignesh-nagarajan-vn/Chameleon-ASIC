@@ -30,7 +30,7 @@ const HTML = `
       <label for="ed-div">Clock divider</label><input id="ed-div" type="number" min="1" max="65535.996" step="any" inputmode="decimal" aria-describedby="ed-tick"><small id="ed-tick"></small>
       <label for="ed-us">Run time in µs</label><input id="ed-us" type="number" min="1" max="${LIMITS.us}" step="any" inputmode="decimal">
       <label for="ed-tx">TX words</label><textarea id="ed-tx" rows="2" spellcheck="false" aria-describedby="ed-txhint"></textarea><small id="ed-txhint">Numbers, or text in quotes. The program gets one word at each pull.</small>
-      <h3>Input pins</h3>
+      <h3>Input Pins</h3>
       <div id="ed-inputs"></div>
       <button type="button" id="ed-add">Add a signal</button>
       <label for="ed-pull">A free pin reads</label><select id="ed-pull"><option value="1">high (pull-up)</option><option value="0">low (pull-down)</option></select>
@@ -44,7 +44,7 @@ const HTML = `
       <label for="ed-pushBits">Autopush after</label><select id="ed-pushBits">${sizes}</select>
       <label class="ed-check"><input type="checkbox" id="ed-autopull"> Autopull</label>
       <label class="ed-check"><input type="checkbox" id="ed-autopush"> Autopush</label>
-      <h3>Read the pins as</h3>
+      <h3>Read the Pins As</h3>
       <label for="ed-kind">Decoder</label><select id="ed-kind"><option value="none">none</option><option value="uart">UART</option><option value="spi">SPI</option><option value="pulses">high pulse lengths</option></select>
       <div class="ed-dec" data-for="uart pulses"><label for="ed-pin">Line</label><select id="ed-pin">${pinOptions}</select></div>
       <div class="ed-dec" data-for="uart"><label for="ed-baud">Baud rate</label><input id="ed-baud" type="number" min="300" max="7500000" step="any" inputmode="decimal"></div>
@@ -68,7 +68,7 @@ const HTML = `
       <button type="button" id="ed-out" aria-label="Zoom out">−</button><button type="button" id="ed-in" aria-label="Zoom in">+</button><button type="button" id="ed-whole">Whole run</button></div>
     <canvas id="ed-waves" tabindex="0" role="img" aria-describedby="ed-wavekeys"></canvas>
     <div class="ed-readout"><span id="ed-cursor"></span><small id="ed-wavekeys">Drag, or use the arrow keys, + and −.</small></div>
-    <div class="ed-lists"><div><h3 id="ed-dectitle"></h3><div id="ed-decoded"></div></div><div><h3>RX words</h3><div id="ed-rx"></div></div></div>
+    <div class="ed-lists"><div><h3 id="ed-dectitle"></h3><div id="ed-decoded"></div></div><div><h3>RX Words</h3><div id="ed-rx"></div></div></div>
   </div>
   <details class="ed-more"><summary>Assembled words</summary><pre id="ed-words" tabindex="0" aria-label="Assembled words"></pre></details>
 </div>`;
@@ -372,7 +372,7 @@ export async function start(place) {
     const chips = (items, empty, make) => items.length
       ? [...items.slice(0, 64).map(make), ...(items.length > 64 ? [el('span', {textContent: `and ${(items.length - 64).toLocaleString('en-US')} more`})] : [])]
       : [el('small', {textContent: empty})];
-    $('dectitle').textContent = {none: 'Decoded', uart: `UART on pin ${d.pin}`, spi: `SPI on pin ${d.data}`, pulses: `High pulses on pin ${d.pin}, in steps`}[d.kind];
+    $('dectitle').textContent = {none: 'Decoded', uart: `UART on Pin ${d.pin}`, spi: `SPI on Pin ${d.data}`, pulses: `High Pulses on Pin ${d.pin}, in Steps`}[d.kind];
     $('decoded').replaceChildren(...chips(labels, d.kind === 'none' ? 'Choose a decoder under Settings.' : 'Nothing. Check the line and the rate of the decoder.', l => {
       const b = el('button', {type: 'button', textContent: l.text, className: l.bad ? 'bad' : '', title: 'Show it in the waveform'});
       b.onclick = () => picture.look(l.from, l.to);

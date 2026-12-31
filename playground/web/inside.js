@@ -67,7 +67,7 @@ async function choose(name) {
   const next = await loadScene(entry[0]);
   scene = next; counted = [-1, 0]; free = held = false; stage.view.dark(); stage.play(scene);
   $('state').textContent = '';
-  $('name').textContent = scene.title;
+  $('name').textContent = scene.title.replace(/(^|\s)(?!a\s)([a-z])(?=[a-z]*(\s|,|$))/g, (_, gap, first) => gap + first.toUpperCase());  // a heading is in title case
   $('about').replaceChildren(entry[2] + ' ', link(`programs/${scene.program}.cham`, `The program, ${scene.words} words`), '. Hardware changed: 0 lines.');
   $('wave').style.height = `${22 + Math.min(44, 220 / scene.pins.length) * scene.pins.length}px`;
   $('wave').setAttribute('aria-valuemax', scene.clocks - 1);

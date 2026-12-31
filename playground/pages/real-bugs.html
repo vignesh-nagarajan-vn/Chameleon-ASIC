@@ -1,0 +1,37 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Real bugs: from the wrong byte to the code · Chameleon</title>
+<meta name="description" content="Bugs that others made and repaired in the drivers of Zephyr. Guess the line behind the wrong byte, ask the chip, and see the real fix.">
+<script type="module" src="code.js"></script>
+</head>
+<body>
+<main>
+<h1>Real Bugs</h1>
+<p>One bug is one example. So I took 20 that others had made and repaired in Zephyr. 18 sent a wrong byte. In 14 of them the repaired function was among the calls behind that byte, and in 6 of these it was the one that sent it (<a href="https://github.com/vignesh-nagarajan-vn/Chameleon-ASIC/tree/main/demos/real-bugs">each one</a>). And a script wrote 100 random C programs for the same setup. GDB named the right line for <a href="https://github.com/vignesh-nagarajan-vn/Chameleon-ASIC/tree/main/demos/wire-to-code#random-programs">3358 of 3364 bytes</a>. In the other six, the compiler had removed the function from the call stack.</p>
+  <noscript><style>#code,#cases{display:none}</style></noscript>
+  <div id="cases" class="tabs" role="group" aria-label="Whose bug" data-first="lp5562">
+  <button type="button" data-case="lp5562" aria-pressed="true">An LED that stays on</button>
+  <button type="button" data-case="2smpb_02e" aria-pressed="false">A sensor without its average</button>
+  <button type="button" data-case="pcf8563" aria-pressed="false">A clock with a wrong year</button>
+  <span>Or:</span>
+  <button type="button" data-case="" aria-pressed="false">My thermostat</button>
+</div>
+  <div id="code" class="stage">
+    <div class="stagehead"><span id="when" class="state">Loading the recording</span><button id="ask" type="button">Who wrote the 21?</button></div>
+    <div class="answer" role="status"><p id="says"></p><div id="theline" class="theline"></div></div>
+    <div id="bus" class="bus" role="group" aria-label="The bytes on the bus, in order. Choose one to see the line of C behind it"></div>
+    <div class="behind">
+      <div><h2 id="cfile">thermostat.c</h2><pre id="listing-c" tabindex="0" aria-label="The program"></pre></div>
+      <div><h2>Call stack <span class="as-is">(gdb) <span id="gdbdid">backtrace</span></span></h2><ol id="stack"></ol><h2>Variables</h2><dl id="variables"></dl></div>
+    </div>
+  </div>
+
+  <p class="note"><span id="recorded">Recorded</span> from the pins of the chip's RTL (its source, before it becomes gates), in simulation, and from GDB. The pauses between the bytes are cut. The I2C driver is Zephyr's, unchanged. GDB and the processor core are not mine either. The program with the bug, the few kernel functions that the driver calls and the model of the memory chip are mine. The README tells this story with a smaller driver and another bug. <a href="https://github.com/vignesh-nagarajan-vn/Chameleon-ASIC/tree/main/demos/wire-to-code#on-a-driver-we-did-not-write">How the demo works</a></p>
+  <p class="note realnote">A driver of Zephyr as it was one commit before the fix, unchanged. Recorded from the pins of the chip's RTL, in simulation, and from GDB. The bug was known, and so was the wrong byte. The kernel under the driver, the program that calls it and the model of the device are mine. The code is under the Apache License 2.0, by the authors of Zephyr. <a href="https://github.com/vignesh-nagarajan-vn/Chameleon-ASIC/tree/main/demos/real-bugs">All the bugs, and the misses</a></p>
+<h2 class="big">The Whole Test</h2>
+<!-- markdown: demos/real-bugs/README.md -->
+</main>
+</body>
+</html>

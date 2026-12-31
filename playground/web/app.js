@@ -7,13 +7,13 @@ const hex = n => n.toString(16).toUpperCase().padStart(2, '0');
 let program, result, worker, frame, spi = false, example = 'uart', started = 0;
 
 const EXAMPLES = {
-  uart: {title: 'UART transmitter', engines: 'Engine 0',
+  uart: {title: 'UART Transmitter', engines: 'Engine 0',
          blurb: 'Send bytes through the Hardcaml chip and inspect the output pin, clock by clock.'},
-  hex: {title: 'Hex printer with a lookup table', engines: 'Engine 0',
+  hex: {title: 'Hex Printer With a Lookup Table', engines: 'Engine 0',
         blurb: 'Engine 0 prints 16-bit values as hex on a UART. Each digit comes from a table in program memory (LD); a counter in program memory (ST) is read back over SPI.'},
-  i2c: {title: 'I2C register read', engines: 'Engine 1',
+  i2c: {title: 'I2C Register Read', engines: 'Engine 1',
         blurb: 'Engine 1 runs the I2C controller program against a target model: pointer write, repeated START, then reads. The host polls the FIFOs over SPI.'},
-  capture: {title: 'Capture, then replay', engines: 'Engines 2 and 0',
+  capture: {title: 'Capture, Then Replay', engines: 'Engines 2 and 0',
             blurb: 'Engine 2 samples a UART line into program memory with ST. The host reads the buffer over SPI. Engine 0 plays it back with LD.'},
 };
 
@@ -38,7 +38,7 @@ function display() {
 function i2cView(r) {
   const labels = r.events.map(e => e.end > e.at
     ? {at: e.at, end: e.end, text: e.text + (e.ack ? ' A' : ' N'), bad: !e.ack}
-    : {at: e.at, end: e.at, text: e.text, color: e.kind === 'stop' ? '#59616b' : '#c2410c'});
+    : {at: e.at, end: e.at, text: e.text, quiet: e.kind === 'stop'});
   const from = Math.max(0, r.events[0].at - 120), to = Math.min(r.inputs.length, r.events.at(-1).at + 160);
   return {title: 'I2C · uio[1:0]', scale: '≈375 kHz · open drain', hz: program.hz, from, to, gap: 600,
           caption: `Read "${r.text}" from target 0x${hex(I2C_ADDRESS)} · A = ACK, N = NACK, Sr = repeated START`,
@@ -168,7 +168,7 @@ function receive({data}) {
   spi = false;
   $('decoded').replaceChildren(...decodedList(result));
   $('format').textContent = FORMAT[example](result);
-  $('decodedtitle').textContent = {uart: 'Decoded bytes', hex: 'Decoded text', i2c: 'Bus', capture: 'Result'}[example];
+  $('decodedtitle').textContent = {uart: 'Decoded Bytes', hex: 'Decoded Text', i2c: 'Bus', capture: 'Result'}[example];
   busy(false);
   display();
   status(`Simulation complete · ${result.inputs.length.toLocaleString('en-US')} clocks in ${result.seconds.toFixed(1)} s`, 'done');

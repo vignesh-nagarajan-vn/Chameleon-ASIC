@@ -1,0 +1,24 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Listen to real devices · Chameleon</title>
+<meta name="description" content="Recordings of real devices go into the pins of the simulated chip, edge by edge, and a program says what it hears.">
+<script type="module" src="devices.js"></script>
+</head>
+<body>
+<main>
+<h1>Real Devices</h1>
+<section id="devices">
+  <p>My chip has not met devices like these, because it is not made yet. But other people recorded theirs with a logic analyzer, and gave the recordings away. Pick one. It goes into the chip's pins edge by edge, and a program says what it hears.</p>
+  <div class="stage">
+    <div class="stagehead"><div id="devicelist" class="tabs" role="group" aria-label="Recorded devices"></div><span id="devicestate" class="state" role="status">Starting the chip</span></div>
+    <div id="devicewires"></div>
+    <ol id="devicesaid" class="said" aria-live="polite" aria-label="What the chip hears"></ol>
+    <p id="devicefacts" class="devicefacts"></p>
+  </div>
+  <p class="note">The Hardcaml chip in this page, a simulation, and real signals from the <a href="https://sigrok.org/wiki/Example_dumps">sigrok project</a>. I played 416 of them into the chip, and six programs failed that had passed all of my tests. They are fixed. sigrok finds a message in 407 of the recordings, and in 373 of these the chip hears every one. <a href="https://github.com/vignesh-nagarajan-vn/Chameleon-ASIC/blob/main/docs/recordings.md">What real devices do</a></p>
+</section>
+</main>
+</body>
+</html>

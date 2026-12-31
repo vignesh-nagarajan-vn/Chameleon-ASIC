@@ -315,8 +315,8 @@ export function start(run) {
     cancelAnimationFrame(frame);
     mine.disabled = true;
     button.textContent = 'Recording';
-    $('gdbtitle').textContent = 'The same commands, run by this page';
-    $('sidetitle').textContent = 'The controller read';
+    $('gdbtitle').textContent = 'The Same Commands, Run by This Page';
+    $('sidetitle').textContent = 'The Controller Read';
     $('command').hidden = true;
     $('unit').textContent = 'A model of a bus controller, running in this page with the chip';
     answer.textContent = '';
@@ -347,8 +347,8 @@ export function start(run) {
     if (owed) worker.postMessage({value: 0});
     owed = false;
     to = draw($('wires'), view);
-    $('gdbtitle').textContent = 'GDB, unmodified';
-    $('sidetitle').textContent = 'Linux, unmodified';
+    $('gdbtitle').textContent = 'GDB, Unmodified';
+    $('sidetitle').textContent = 'Linux, Unmodified';
     $('command').hidden = false;
     $('unit').textContent = 'In thousandths of a degree, as Linux prints it';
     play();
@@ -366,7 +366,7 @@ export function start(run) {
   }
 }
 
-if (typeof document !== 'undefined') {
+if (typeof document !== 'undefined' && $('stage')) {
   fetch('run.json').then(r => {
     if (!r.ok) throw new Error(r.status);
     return r.json();

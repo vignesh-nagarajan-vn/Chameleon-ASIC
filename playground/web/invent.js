@@ -82,7 +82,7 @@ function start() {
   go();
 }
 
-if (typeof document !== 'undefined') {
+if (typeof document !== 'undefined' && $('invent')) {
   if (typeof Worker === 'undefined') $('invent').hidden = true;
   else new IntersectionObserver(([entry], watch) => {
     if (!entry.isIntersecting) return;

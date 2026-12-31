@@ -190,10 +190,14 @@ function start(data) {
     show(from + by, {asked: false});
   };
   // Bugs that others made and repaired. Their code and recordings load on a click.
+  // The page about them starts with the one that data-first names.
   let wanted;
-  $('cases')?.addEventListener('click', async e => {
-    const button = e.target.closest('button'), name = button?.dataset.case;
-    if (!button) return;
+  $('cases')?.addEventListener('click', e => {
+    const button = e.target.closest('button');
+    if (button) turn(button);
+  });
+  async function turn(button) {
+    const name = button.dataset.case;
     wanted = name;
     for (const other of $('cases').querySelectorAll('button')) other.setAttribute('aria-pressed', other === button);
     if (!name) {
@@ -208,9 +212,11 @@ function start(data) {
       console.error(error);
       if (wanted === name) $('says').textContent = 'This recording did not load. Reload the page to try again.';
     }
-  });
+  }
   mine();
-  load('bug', {first: true});
+  const first = $('cases')?.dataset.first;
+  if (first) turn($('cases').querySelector(`[data-case="${first}"]`));
+  else load('bug', {first: true});
 }
 
 if (typeof document !== 'undefined') {

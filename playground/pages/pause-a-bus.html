@@ -1,0 +1,49 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Pause a bus, change a byte, let it go on · Chameleon</title>
+<meta name="description" content="Stop an I2C bus in the middle of a byte and change the byte. Then hold a command on a serial line, and catch a key of a USB keyboard. The chip runs in this page.">
+<script type="module" src="hero.js"></script>
+<script type="module" src="serial.js"></script>
+</head>
+<body>
+<main>
+<h1>Pause a Bus</h1>
+<section id="stop">
+  <p>Linux asks a sensor for the temperature. GDB stops the bus in the middle of the answer, changes the byte and lets it go on. The bus can wait because I2C lets a slow device hold the clock low. Linux reports the new value and no error.</p>
+  <div id="stage" class="stage">
+    <div class="stagehead"><span id="state" class="state" role="status">Bus running</span><div class="turns"><button id="replay" type="button">Restart</button><button id="mine" type="button" hidden>Stop it yourself</button></div></div>
+    <div class="wires"><svg id="wires" role="img" aria-label="Clock and data lines on both sides of the chip. The sensor sends 21, the bus stops for 3.5 milliseconds, and Linux receives 91."></svg></div>
+    <div class="screens">
+      <div><h2 id="gdbtitle">GDB, unmodified</h2><div class="screen"><div id="gdb"></div><form id="edit" class="edit" hidden><label for="value"><i>(gdb) </i>set var <span id="address">*(unsigned char *) 0x480000</span> =</label> <input id="value" type="number" min="0" max="125" value="91" required> <button type="submit">Set and continue</button> <button id="step" type="submit">Set and step one byte</button></form></div></div>
+      <div><h2 id="sidetitle">Linux, unmodified</h2><div class="screen"><div id="command"><i>$ </i>cat temp1_input</div><div id="answer"></div><small id="unit">In thousandths of a degree, as Linux prints it</small></div></div>
+    </div>
+  </div>
+  <p class="note">First a recorded transfer, drawn from the pins of the chip's RTL in simulation. <b>Stop it yourself</b> runs the same program on the Hardcaml chip in this page, between models of a controller and a sensor. The <a href="board/#stopbus">virtual board</a> does it from a Python prompt, as the real one will. Each stop is cut short on the page and marked with its length on the bus. <a href="https://github.com/vignesh-nagarajan-vn/Chameleon-ASIC/tree/main/demos/breakpoints">How the demo works</a></p>
+  </section>
+<section id="line">
+  <h2 class="big">Or stop a command</h2>
+  <p>A serial line may rest between two letters for as long as it likes. So a whole command can wait in the chip, and you can change it before the first letter gets out. Another small program, on the same chip.</p>
+  <div class="stage">
+    <div class="stagehead">
+      <form id="type" class="edit"><label for="typed">The laptop types</label> <input id="typed" value="rm -rf /data" maxlength="16" pattern="[ -~]*[!-~][ -~]*" spellcheck="false" autocomplete="off" autocapitalize="off" required> <button type="submit" disabled>Send</button></form>
+      <span id="linestate" class="state" role="status">Starting the chip</span>
+    </div>
+    <div class="wires"><svg id="linewires" role="img" aria-label="A serial line before and after the chip"></svg></div>
+    <div class="screens">
+      <div><h2>What GDB does, done by this page</h2><div class="screen"><div id="linelog"></div><form id="change" class="edit" hidden><label for="changed">Let this out instead:</label> <input id="changed" spellcheck="false" autocomplete="off" autocapitalize="off" pattern="[ -~]*" required> <button type="submit">Set and continue</button></form></div></div>
+      <div><h2>The server gets</h2><div class="screen"><div id="got"></div><div id="typedline"></div><small>The number of letters stays the same. A shorter command is filled up with spaces.</small></div></div>
+    </div>
+  </div>
+  <p class="note">The Hardcaml chip in this page, between models of two UARTs at 460,800 baud. In <a href="https://github.com/vignesh-nagarajan-vn/Chameleon-ASIC/tree/main/demos/serial-break">the full demo</a> they are two Linux machines, and GDB makes the change.</p>
+</section>
+<section id="key">
+  <h2 class="big">Or catch a key</h2>
+  <p>A USB keyboard types the same command at Linux. The chip is in its cable, and GDB stops on the Enter key. USB has a way to wait too: the chip answers “not yet” until I let go. By then Enter is Ctrl+C.</p>
+  <a href="images/usb.svg"><img class="record" src="images/usb.svg" width="800" height="270" loading="lazy" alt="Both cables around the stop: the report with Enter stays in the chip for 0.48 ms while Linux asks and gets NAK, then Linux gets Ctrl+C"></a>
+  <p class="note">Recorded from the pins of the chip's RTL in simulation, with Linux and the keyboard in QEMU and a standard GDB. <a href="https://github.com/vignesh-nagarajan-vn/Chameleon-ASIC/tree/main/demos/usb-break">How the demo works</a></p>
+</section>
+</main>
+</body>
+</html>

@@ -1,0 +1,57 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Chameleon: from a wrong byte to the line of code that wrote it</title>
+<meta name="description" content="A wrong byte crosses a wire. Chameleon finds the line of code that wrote it. A protocol emulator chip: its hardware was frozen, and then it learned 37 protocols I did not pick. Simulated, live in your browser.">
+<meta property="og:type" content="website">
+<meta property="og:url" content="https://vigneshnagarajan.me/Chameleon-ASIC/">
+<meta property="og:title" content="A wrong byte crosses a wire. Which line of code wrote it?">
+<meta property="og:description" content="A wrong byte crosses a wire. Chameleon finds the line of code that wrote it. A protocol emulator chip: its hardware was frozen, and then it learned 37 protocols I did not pick. Simulated, live in your browser.">
+<meta property="og:image" content="https://vigneshnagarajan.me/Chameleon-ASIC/preview.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="A byte on an I2C bus, and the line of C that wrote it">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="stylesheet" href="livedie.css">
+<script type="module" src="livedie.js"></script>
+</head>
+<body>
+<main>
+<section class="hero">
+<a class="over" href="https://blog.janestreet.com/protocol-emulator-asic-competition/">An entry in Jane Street's protocol emulator ASIC competition</a>
+<h1>A wrong byte crosses a wire. <span>Chameleon finds the line of code that wrote it</span></h1>
+<p class="lead"><b>From Byte to Code</b> is what I call this. The chip holds the wire with the wrong byte still on it, and asks the processor who is sending. It can do that because it learns a protocol by loading a small program, and the debugger is one more program.</p>
+<div class="actions"><a class="go first" href="find-the-line.html">Find the Line</a> <a class="go" href="write-a-program.html">Write a Program</a> <a class="go" href="writeup.html">Read the Write-up</a></div>
+<figure id="livedie" class="livedie">
+    <div class="ld-head">
+      <button type="button" data-scene="uart" aria-pressed="true" disabled style="--c:#2f8bff">UART <span>6 words</span></button>
+      <button type="button" data-scene="usb" aria-pressed="false" disabled style="--c:#38cda2">USB <span>18 words</span></button>
+      <button type="button" data-scene="pd" aria-pressed="false" disabled style="--c:#f7bf08">USB charger <span>319 words</span></button>
+      <button type="button" data-scene="break" aria-pressed="false" disabled style="--c:#ff7d3b">Stop a wire <span>230 words</span></button>
+      <button type="button" id="ld-pause" hidden>Pause</button>
+    </div>
+    <p class="ld-say"><span id="ld-say">A program of 6 words: one engine sends the letters H and i.</span> <span class="ld-same">Hardware changed: 0 lines</span></p>
+    <div class="ld-die"><img src="die.jpg" width="1740" height="320" alt="The finished layout of the chip. Its wires light up where a small program works."><canvas id="ld-die" aria-hidden="true"></canvas>
+      <div id="ld-places" aria-hidden="true"><span data-block="memory" style="--c:#e6edf6"><i></i>Program memory</span><span data-block="crossbar" style="--c:#e6edf6"><i></i>Pin crossbar</span><span data-block="engine"><i></i>Engine 0</span><span data-block="lane0" style="--c:#f23fbd"><i></i>Lane 0</span><span data-block="lane1" style="--c:#b29ff8"><i></i>Lane 1</span></div>
+    </div>
+    <canvas id="ld-wave" role="img" aria-label="The signal on the pins of the chip, in step with the picture above"></canvas>
+  </figure>
+  <p class="note">The finished layout, recorded from a simulation of its netlist and slowed down. Each light is a wire that switched. No chip has been made yet. <a href="inside.html">Look inside</a></p>
+</section>
+<h2 class="big">Which Line Wrote the 21?</h2>
+<p>Picture a thermostat. It should sound an alarm at 80 degrees, and it keeps that limit in a small memory chip. One day it asks for the limit, and the memory answers 21. A logic analyzer shows the 21, but not the code behind it. A debugger shows the code, but not the wire. Chameleon sits on both.</p>
+<a href="find-the-line.html"><img class="card" id="codepicture" src="preview.png" width="1200" height="630" loading="lazy" alt="On the bus, the fourth byte of a write is 21 and lands on the limit at 0x18. The line of C behind it is i2c_burst_write in save_reading, thermostat.c line 30"></a>
+<h2 class="big">Where to Go Next</h2>
+<ul class="cards">
+<li><a href="real-bugs.html"><b>Real Bugs</b>The same question for bugs that others made in the drivers of Zephyr. Guess the line first.</a></li>
+<li><a href="pause-a-bus.html"><b>Pause a Bus</b>Stop a sensor in the middle of its answer, change the byte, and let it go on. Linux notices nothing.</a></li>
+<li><a href="37-protocols.html"><b>37 Protocols</b>I sealed a list with a hash, froze the hardware, and opened it. Every one of them is a program. Click a name to run it.</a></li>
+<li><a href="invent-a-protocol.html"><b>Invent a Protocol</b>Type any words. They become a protocol that nobody has used, and the chip speaks it.</a></li>
+<li><a href="board/"><b>Virtual Board</b>If this chip is made, it comes on a small board, and a script tests every pin. The script already runs here.</a></li>
+<li><a href="real-hardware.html"><b>Real Hardware</b>The design ran on borrowed FPGA boards, with Linux on the other side of the wire, and found a fault that no simulation had shown.</a></li>
+</ul>
+<p class="note">This site is a simulation, except where a page says that something was recorded on a board. No chip has been made yet. <a href="limitations.html">What each result does not show</a></p>
+</main>
+</body>
+</html>

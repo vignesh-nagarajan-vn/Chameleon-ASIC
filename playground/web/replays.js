@@ -68,8 +68,8 @@ export async function open(link) {
   link.setAttribute('aria-current', 'true');
   panel.hidden = false;
   panel.dataset.id = id;
-  $('title').textContent = `${id}: ${link.title}`;
-  $('about').textContent = `From the test: “${about}”`;
+  $('title').replaceChildren(Object.assign(document.createElement('code'), {textContent: id}));
+  $('about').textContent = `${link.title}. From the test: “${about}”`;
   $('links').replaceChildren(...[...new Set(programs.map(p => p.file))].map(file => anchor(file.split('/').pop(), file)),
     anchor('the test', `test/test_${id}_chip.py`));
   // Every instruction can be taken out: a nop goes to its address instead.

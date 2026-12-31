@@ -1,0 +1,30 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Let two protocols talk to each other · Chameleon</title>
+<meta name="description" content="Two devices speak different protocols. The chip stands between them: it hears the first and says the same bits in the protocol of the second.">
+<script type="module" src="translate.js"></script>
+</head>
+<body>
+<main>
+<h1>Translate</h1>
+<section id="translate">
+  <p>Two devices that speak different protocols cannot talk to each other. Name them, and the chip stands in between: it hears the first one and says the same bits in the protocol of the second. The host only loads the program.</p>
+  <p>A second public number drew 500 such pairs: 471 work, 0 fail and 29 do not fit the chip.</p>
+  <div class="stage">
+    <div class="stagehead">
+      <form id="transform" class="edit"><label for="transfrom">From</label> <input id="transfrom" value="old thermostat" maxlength="40" spellcheck="false" autocomplete="off" autocapitalize="off" required> <label for="transto">to</label> <input id="transto" value="new radio" maxlength="40" spellcheck="false" autocomplete="off" autocapitalize="off" required> <button type="submit">Translate</button> <button id="transany" type="button">Any other</button></form>
+      <span id="transstate" class="state" role="status">Starting the chip</span>
+    </div>
+    <p class="wirename">The chip hears</p>
+    <div class="wires"><svg id="transin" class="frame" role="img" aria-label="The frame that the chip hears"></svg></div>
+    <p class="wirename" id="transsaid">The chip says</p>
+    <div class="wires"><svg id="transout" class="frame" role="img" aria-label="The frame that the chip says"></svg></div>
+    <dl id="transresult" class="facts"></dl>
+  </div>
+  <p class="note">The bits come across, not what they mean. If they do not fill the last field, zeros do. <a href="https://github.com/vignesh-nagarajan-vn/Chameleon-ASIC/blob/main/docs/translator/README.md">Rules and results</a></p>
+</section>
+</main>
+</body>
+</html>

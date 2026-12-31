@@ -1,0 +1,22 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Real hardware: the design on FPGA boards · Chameleon</title>
+<meta name="description" content="The frozen design on borrowed FPGA boards, with drivers of Linux, GDB, a real flash memory and a real Ethernet part on the other side of the wire.">
+</head>
+<body>
+<main>
+<h1>Real Hardware</h1>
+<section id="boards">
+  <p>Almost everything else on this site is a simulation. An FPGA is a chip whose wiring is loaded like a file, so the frozen design can go into one. I own no such board, so I borrowed five from <a href="https://fpgas.online/">fpgas.online</a>, which lends them over the internet. Each has four wires to a small Linux computer. The design has <b>11,759 recorded runs</b> on them. For Linux my chip plays the memory chip, the clock or the thermometer, and nine drivers that come with Linux work with it.</p>
+  <div class="stage told">
+    <div class="stagehead"><span class="state">Recorded on boards at 60 MHz</span></div>
+    <div class="screens one"><div><h2>All runs together</h2><div class="screen"><div><b>942 of 1,000</b> bytes of 200 random programs led to the right line. After a change to the chip's program it was <b>1,000 of 1,000</b>, with 200 new ones</div><div>&nbsp;</div><div><b>1,505 of 1,505</b> recordings gave the same pins as the simulation on every clock, on five boards</div><div>&nbsp;</div><div><b>859 of 1,000</b> new protocols, invented by a public random number, were learned by listening on a real wire. The learner is software on the computer next to the chip. The simulation learns 864 of them</div><div>&nbsp;</div><div><b>1,000 of 1,000</b> pieces of a real flash memory were read right</div></div></div></div>
+  </div>
+  <p>The thermostat of <a href="find-the-line.html">Find the Line</a> runs there too, as a process of Linux. <a href="on-a-real-wire.html">How GDB finds that process</a></p>
+  <p class="note">The devices are programs of my chip. It has met two real parts. One is the flash memory of the board, which it read. The other is an Ethernet part on a sixth board. Through it, Linux pinged the chip over a real cable, and <a href="https://github.com/vignesh-nagarajan-vn/Chameleon-ASIC/blob/main/fpga/arty/README.md#results">2,000 of 2,000 pings were answered</a>. That part makes the signals on the cable, and not the chip. No sensor was connected. An FPGA is not the finished chip either. The first day found a fault that no simulation had shown: a real wire took 0.4 millionths of a second to rise, and one program did not wait for it. <a href="https://github.com/vignesh-nagarajan-vn/Chameleon-ASIC/blob/main/fpga/acorn/README.md">Rules, results and what went wrong</a></p>
+</section>
+</main>
+</body>
+</html>

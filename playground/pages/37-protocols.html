@@ -1,0 +1,26 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>37 protocols I did not pick · Chameleon</title>
+<meta name="description" content="A list of 37 protocols, sealed by a hash before the hardware was frozen and opened after it. Every one of them is a program. Click a name to run it.">
+<script type="module" src="exam.js"></script>
+</head>
+<body>
+<main>
+<h1>37 Protocols I Did Not Pick</h1>
+<section id="exam">
+  <p>A chip like this should speak protocols that nobody planned for. So I took the catalogue of sigrok, free software with 130 programs that read a protocol from its wires. I let written rules decide which ones count, published the hash of the result and froze the hardware. Its last piece, loads and stores, was specified before the hash and committed 48 seconds after it, and 19 of the programs use it. Then I opened the list. Every protocol on it is a program.</p>
+  <div class="stage">
+    <div class="stagehead"><span id="examstate" class="state" role="status"><!-- exam: state --></span><button id="examplay" type="button" hidden>Play again</button></div>
+    <p id="examline" class="examline"><!-- exam: line --></p>
+    <ul id="names" class="names"><!-- exam: names --></ul>
+  </div>
+  <p>The rules struck out the other names. Three days after the freeze I tried 75 of those too, in an order set by a public random number. Of 19 new signal formats 17 pass, one of them finished five days after the others, and of 56 message formats and command sets 55 do. <a href="https://github.com/vignesh-nagarajan-vn/Chameleon-ASIC/blob/main/docs/draw/README.md">The public draw</a></p>
+  <p class="note">“Passed” means: a test through the pins of the RTL and of the routed netlist, both in simulation, with a sigrok decoder as the judge and a damaged signal that it must reject. A decoder can be more tolerant than a standard. 23 slow protocols were tested faster than in life, and each also ran once at its real rate. A name runs its program on the chip in this page, a simulation too, with the input pins recorded from its RTL test. <a href="https://github.com/vignesh-nagarajan-vn/Chameleon-ASIC/blob/main/docs/prereg.md">Rules, hash and results</a></p>
+</section>
+<h2 class="big">The Rules, the Seal and the Results</h2>
+<!-- markdown: docs/prereg.md -->
+</main>
+</body>
+</html>

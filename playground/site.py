@@ -1,14 +1,18 @@
-"""Assemble the GitHub Pages site: the playground at the root, with the sealed
-list and its results written into it, and the write-up figures from docs/images
-under images/, with an index page.
+"""Assemble the GitHub Pages site: the demos of playground/pages, the documents of docs/
+as pages, the write-up figures under images/, and around each page the same frame
+(frame.py). The sealed list and its results are written into the page 37 Protocols.
 
-Run after playground/build.sh: python3 playground/site.py [OUT]"""
+Run after playground/build.sh: python3 playground/site.py [OUT [DIST]]
+Needs markdown-it-py (playground/requirements.txt)."""
 import hashlib
 import html
 import re
 import shutil
 import sys
 from pathlib import Path
+
+sys.path.insert(0, str(Path(__file__).resolve().parent))
+import frame
 
 ROOT = Path(__file__).resolve().parent.parent
 IMAGES = ROOT / "docs" / "images"
@@ -44,55 +48,29 @@ RULES = {
     "X-UMBRELLA": "have the same bits as a protocol that was done, or bundle many others",
 }
 SKIP = {"playground.png", "chameleon-layout.png"}     # a page of this site; inside floorplan.svg
-PAGE = """<!doctype html>
-<html lang="en">
-<head>
-<meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Chameleon: figures</title>
-<link rel="icon" href="../logo.svg" type="image/svg+xml">
-<link rel="stylesheet" href="../style.css">
-<style>
-a.brand{{font-size:17px}}
-.top{{padding:56px 0 40px}}
-.top p{{max-width:700px;font-size:19px;margin-top:18px}}
-.top a,.part a{{color:inherit}}.top a:hover,.part a:hover{{color:var(--hit)}}
-.part{{display:grid;grid-template-columns:250px minmax(0,1fr);gap:48px;border-top:1px solid var(--ink);padding:28px 0 56px;scroll-margin-top:8px}}
-.part>div:first-child{{position:sticky;top:24px;align-self:start}}
-.part h2{{font-size:26px;letter-spacing:-.5px}}
-.part p{{font-size:15px}}
-figure{{margin:0;padding:0 0 30px}}
-figure+figure{{border-top:1px solid var(--line);padding-top:30px}}
-figure img{{display:block;width:100%;height:auto}}
-.wait img{{clip-path:inset(0 100% 0 0)}}
-.trace img{{transition:clip-path 1.6s linear}}
-@media(max-width:930px){{.part{{grid-template-columns:1fr;gap:24px}}.part>div:first-child{{position:static}}}}
-@media(max-width:760px){{.top{{padding:32px 0 24px}}.top p{{font-size:17px}}}}
+STYLE = """<style>
+.figures{display:grid;grid-template-columns:230px minmax(0,1fr);gap:40px;border-top:1px solid var(--line);padding:28px 0 46px;margin-top:20px}
+.figures>div:first-child{position:sticky;top:80px;align-self:start}
+.figures h2.big{font-size:22px;margin:0}
+.figures p{font-size:15px;color:var(--muted)}
+.figures figure{margin:0 0 26px;padding:16px;background:#fff;border:1px solid var(--line);border-radius:9px}
+.figures img{display:block;width:100%;height:auto}
+.wait img{clip-path:inset(0 100% 0 0)}
+.trace img{transition:clip-path 1.6s linear}
+@container page (max-width:820px){.figures{grid-template-columns:minmax(0,1fr);gap:22px}.figures>div:first-child{position:static}}
 </style>
-</head>
-<body>
-{header}
-<main class="wrap">
-<section class="top">
-<h1>The chip in figures</h1>
-<p>Every number and every edge comes from a recording, a report or the source. <a href="{sources}">How each figure is built</a></p>
-</section>
-{parts}
-</main>
 <script>
 // Traces draw themselves from left to right when they come into view.
-if (!matchMedia('(prefers-reduced-motion: reduce)').matches) {{
-  const seen = new IntersectionObserver(entries => entries.forEach(e => {{
+addEventListener('DOMContentLoaded', () => {
+  if (matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+  const seen = new IntersectionObserver(entries => entries.forEach(e => {
     if (!e.isIntersecting) return;
     e.target.classList.remove('wait');
     seen.unobserve(e.target);
-  }}), {{threshold: .35}});
-  document.querySelectorAll('.trace').forEach(f => {{ f.classList.add('wait'); seen.observe(f); }});
-}}
-</script>
-</body>
-</html>
-"""
+  }), {threshold: .35});
+  document.querySelectorAll('.trace').forEach(f => { f.classList.add('wait'); seen.observe(f); });
+});
+</script>"""
 
 
 def title(path):
@@ -103,17 +81,8 @@ def title(path):
     return "Block diagram of the chip"
 
 
-def header(here="images"):
-    """The bar of the front page, with its links as seen from images/ or board/."""
-    page = (ROOT / "playground" / "web" / "index.html").read_text(encoding="utf-8")
-    bar = re.search(r"<header>.*?</header>", page, re.S)[0]
-    bar = re.sub(r'href="#', 'href="../#', bar).replace('href="images/"', 'href="./"' if here == "images" else 'href="../images/"')
-    bar = bar.replace('href="board/"', 'href="../board/"' if here == "images" else 'href="./"')
-    return re.sub(r'<div class="brand">(.*?)</div>', r'<a class="brand" href="../">\1</a>', bar, count=1, flags=re.S)
-
-
 def exam(page):
-    """The front page with the sealed list in it, as docs/prereg.md scores it."""
+    """The page 37 Protocols with the sealed list in it, as docs/prereg.md scores it."""
     sealed = (ROOT / "docs" / "prereg" / "list.txt").read_bytes()
     text = sealed.decode("utf-8")
     prereg = (ROOT / "docs" / "prereg.md").read_text(encoding="utf-8")
@@ -142,7 +111,7 @@ def exam(page):
                                "Not one gate was changed for them. Choose a name to run its program here.",
     }.items():
         if page.count(mark) != 1:
-            sys.exit(f"site.py: {mark} is not in index.html once")
+            sys.exit(f"site.py: {mark} is not in 37-protocols.html once")
         page = page.replace(mark, new)
     return page
 
@@ -162,42 +131,99 @@ def stamp(out):
             path.write_text(new, encoding="utf-8", newline="\n")
 
 
-def main(out):
-    out = Path(out)
-    if out.exists():
-        shutil.rmtree(out)
-    shutil.copytree(ROOT / "playground" / "dist", out)
-    front = out / "index.html"
-    front.write_text(exam(front.read_text(encoding="utf-8")), encoding="utf-8", newline="\n")
-    (out / "images").mkdir()
+def figures():
+    """The page of all figures, and the names of the files that it needs."""
     files = {p.name for p in IMAGES.iterdir() if p.suffix in (".svg", ".png")}
     placed = {name + ".svg" for *_, names in SECTIONS for name in names}
     if files - SKIP != placed:
         sys.exit(f"site.py: give these figures a place in SECTIONS: {sorted((files - SKIP) ^ placed)}")
-    for name in files:
-        shutil.copy2(IMAGES / name, out / "images" / name)
     parts = []
     for heading, key, text, names in SECTIONS:
-        figures = []
+        rows = []
         for name in names:
             alt = html.escape(title(IMAGES / f"{name}.svg"))
             size = re.search(r'viewBox="0 0 (\d+) (\d+)"', (IMAGES / f"{name}.svg").read_text(encoding="utf-8"))
-            figures.append(f'<figure{" class=trace" if key == "wire" else ""}><a href="{name}.svg">'
-                           f'<img src="{name}.svg" alt="{alt}" width="{size[1]}" height="{size[2]}"></a></figure>')
-        parts.append(f'<section class="part" id="{key}"><div><h2>{heading}</h2><p>{text}</p></div>'
-                     f'<div>{"".join(figures)}</div></section>')
-    (out / "images" / "index.html").write_text(
-        PAGE.format(header=header(), sources=SOURCES, parts="\n".join(parts)), encoding="utf-8")
-    board = out / "board" / "index.html"
-    if board.exists():                     # playground/build.sh leaves it out without a network
-        page = board.read_text(encoding="utf-8")
-        if page.count("<!-- header -->") != 1:
-            sys.exit("site.py: board/index.html has no place for the header")
-        board.write_text(page.replace("<!-- header -->", header("board")), encoding="utf-8", newline="\n")
+            rows.append(f'<figure{" class=trace" if key == "wire" else ""}><a href="{name}.svg">'
+                        f'<img src="{name}.svg" alt="{alt}" width="{size[1]}" height="{size[2]}" loading="lazy"></a></figure>')
+        parts.append(f'<section class="figures"><div><h2 class="big" id="{key}">{heading}</h2><p>{text}</p></div>'
+                     f'<div>{"".join(rows)}</div></section>')
+    main = (f'<h1>Figures</h1>\n<p>Every number and every edge comes from a recording, a report or the source. '
+            f'<a href="{SOURCES}">How each figure is built</a></p>\n' + "\n".join(parts))
+    return main, files
+
+
+def content(page, build):
+    """Title, description, what the head needs, and the inside of <main> of one page."""
+    source = (ROOT / "playground" / "pages" / page.source).read_text(encoding="utf-8") if page.source else ""
+    if page.source == "37-protocols.html":
+        source = exam(source)
+    if page.path == "images/":
+        return "Figures · Chameleon", "The chip in figures: signals on the wire, the parts inside, the layout and the evidence.", [STYLE], figures()[0]
+    folder = "playground/pages"
+    if source:
+        name, about, extra, main = frame.split(source)
+    else:
+        text = (ROOT / page.markdown).read_text(encoding="utf-8")
+        heading = frame.title_case(frame.inline(re.search(r"^# (?:\d+\. )?(.+)$", text, re.M)[1]))
+        main = f"<h1>{heading}</h1>\n<!-- markdown: {page.markdown} -->"
+        name, about, extra = f"{frame.plain(heading)} · Chameleon", frame.first(text), []
+    # The links of the page itself, before those of a document in it
+    main = re.sub(r'(<a\b[^>]*?href=")([^"]*)"', lambda m: m[1] + html.escape(build.link(m[2], folder, page, own=True)) + '"', main)
+
+    def put(m):
+        return (f'<div class="prose">\n{build.document(m[1], page)}</div>\n<p class="note">This text is '
+                f'<a href="{frame.REPO}/blob/main/{m[1]}"><code>{m[1]}</code></a> of the repository.</p>')
+    main = re.sub(r"<!-- markdown: (\S+) -->", put, main)
+    left = re.search(r"<!-- (?!size)[^>]*-->", main)
+    if left:
+        sys.exit(f"site.py: {page.path}: {left[0]} was not filled in")
+    return name, about, extra, main
+
+
+def main(out, dist=ROOT / "playground" / "dist"):
+    out = Path(out)
+    if out.exists():
+        shutil.rmtree(out)
+    shutil.copytree(dist, out)
+    build = frame.Builder(lambda text: sys.exit(f"site.py: {text}"))
+    pages, anchors = [], {}
+    for page in frame.PAGES:
+        if page.path == "board/":              # playground/build.sh leaves it out without a network
+            raw = out / "board" / "index.html"
+            if not raw.exists():
+                print("site.py: the site has no virtual board", file=sys.stderr)
+                continue
+            name, about, extra, main = frame.split(raw.read_text(encoding="utf-8"))
+            extra = [e for e in extra if "../style.css" not in e]
+        else:
+            name, about, extra, main = content(page, build)
+        main, entries, twice = frame.finish(main, page)
+        if twice:
+            sys.exit(f"site.py: {page.path} has an id twice: {twice}")
+        anchors[page.path] = set(re.findall(r'\sid="([^"]+)"', main))
+        pages.append((page, main))
+        target = out / (page.path + "index.html" if page.path.endswith("/") else page.path)
+        target.parent.mkdir(exist_ok=True)
+        target.write_text(frame.wrap(page, name, about, extra, main, entries), encoding="utf-8", newline="\n")
+    known = {page.path for page in frame.PAGES}
+    for here, address in [*build.links, *(("the old addresses", to) for to in frame.OLD.values())]:
+        path, _, anchor = address.partition("#")
+        path = path or "index.html"
+        if path not in known and (out / path).is_file():
+            continue
+        if path not in known or path in anchors and anchor and anchor not in anchors[path]:
+            if not (path == "board/" and anchor in ("selftest", "uart", "thermometer", "stopbus", "strip")):
+                sys.exit(f"site.py: {here} has a link to {address}, which is not on the site")
+    (out / "images").mkdir(exist_ok=True)
+    for name in figures()[1]:
+        shutil.copy2(IMAGES / name, out / "images" / name)
+    for target, source in build.pictures.items():
+        shutil.copy2(ROOT / source, out / target)
+    (out / "search.json").write_text(frame.search_index(pages), encoding="utf-8", newline="\n")
     stamp(out)
     (out / ".nojekyll").write_text("")
-    print(f"{out}: playground and {len(placed)} figures")
+    print(f"{out}: {len(pages)} pages")
 
 
 if __name__ == "__main__":
-    main(sys.argv[1] if len(sys.argv) > 1 else ROOT / "playground" / "site")
+    main(sys.argv[1] if len(sys.argv) > 1 else ROOT / "playground" / "site", *map(Path, sys.argv[2:3]))
