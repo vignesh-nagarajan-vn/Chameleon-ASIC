@@ -552,22 +552,33 @@ scenes.push((s, at, end) => {
     source('fpga/acorn/README.md. 200 programs in each run, all new in the second. The rule for it was pushed first. One dot is one byte. Where the misses sit is drawn.', p(13));
   });
   // Bugs that others made
-  alpha(p(15, .5), () => {
+  alpha(p(15, .5) * (1 - p(17, .5)), () => {
     big('Bugs that others had made and fixed', 130, p(15, .5), 62);
-    const found = p(17, .5), n = Math.round(18 * clamp((s - at[16] - .3) / Math.max(1, (at[17] - at[16]) * .7)));
+    const found = p(16, .5), stops = at[15] + .35 * (at[16] - at[15]), none = ease((s - stops) / .5), n = Math.round(18 * clamp((s - stops - .3) / Math.max(1, (at[16] - stops) * .6)));
     BUGS.forEach(([name, wrong, up], i) => {
       const q = out((s - at[15] - .3 - i * .07) / .4), x = 90 + (i % 5) * 352, y = 190 + Math.floor(i / 5) * 146, sent = wrong !== null, hit = sent && i < n + BUGS.slice(0, i).filter(b => b[1] === null).length;
       const color = !sent ? C.edge : found > .5 ? (up === 0 ? C.good : up > 0 ? C.data : C.soft) : hit ? C.wrong : C.edge;
-      alpha(q * (sent ? 1 : lerp(1, .4, p(16, .5))), () => {
+      alpha(q * (sent ? 1 : lerp(1, .4, none)), () => {
         box(x, y, 334, 128, { r: 12, edge: color, line: hit ? 3.5 : 2 }); text(name, x + 20, y + 46, 27, C.text, { mono: true });
         if (hit) text(found > .5 ? (up === 0 ? 'sent it itself' : up > 0 ? `${up} call${up > 1 ? 's' : ''} up` : 'not on the stack') : `stopped at ${wrong}`, x + 20, y + 96, 27, color, { weight: 600 });
-        else if (!sent && p(16, .5) > .5) text('sends no wrong byte', x + 20, y + 96, 25, C.soft);
+        else if (!sent && none > .5) text('sends no wrong byte', x + 20, y + 96, 25, C.soft);
       });
     });
-    alpha(p(16, .4) * (1 - found), () => mixed([[`${n} of 18`, C.wrong], ['  wrong bytes stopped on the wire', C.soft]], 92, 880, 64, { weight: 600 }));
+    alpha(none * (1 - found), () => mixed([[`${n} of 18`, C.wrong], ['  wrong bytes stopped on the wire', C.soft]], 92, 880, 64, { weight: 600 }));
     alpha(found, () => mixed([['14 of 18', C.data], ['  repaired code in the call stack      ', C.soft], ['6 of 18', C.good], ['  it sent the byte itself', C.soft]], 92, 875, 44, { weight: 600 }));
-    alpha(p(17, .5, 1.5), () => text('Most drivers send every byte through one small function. The mistake is often in its caller.', 92, 945, 34));
+    alpha(p(16, .5, 1.5), () => text('Most drivers send every byte through one small function. The mistake is often in its caller.', 92, 945, 34));
     source('In simulation, then with processor and device model in one FPGA: demos/real-bugs, fpga/debugger. 20 bugs, chosen by a rule pushed first.');
+  });
+  // The code that worked the byte out has returned: 24 other bugs, counted in demos/author/exam
+  alpha(p(17, .5), () => {
+    big('Who worked the byte out?', 130, p(17, .5), 64);
+    DATA.author.forEach(([what, count, color], k) => alpha(out((s - at[17] - .6 - k * .9) / .5), () => {
+      const y = 250 + k * 205, n = Math.round(count * ease((s - at[17] - .9 - k * .9) / .9));
+      text(what, 110, y, 36, C.soft); text(`${n} of 24`, 1810, y, 40, C[color], { align: 'right', weight: 700 });
+      for (let i = 0; i < 24; i++) box(110 + i * 71, y + 24, 58, 84, { r: 8, fill: i < n ? C[color] : '#1b2740', edge: null });
+    }));
+    alpha(p(17, .5, 3.6), () => text('The repaired code was there. A second run on the host follows the byte back.', 110, 905, 34));
+    source('In simulation: demos/author. 24 other bugs of Zephyr, NuttX and esp-idf-lib, chosen by a rule pushed first.');
   });
 });
 

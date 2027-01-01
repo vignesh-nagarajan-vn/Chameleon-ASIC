@@ -80,6 +80,13 @@ def cast(name):
     return text.replace("\r", "").split("\n")
 
 
+def author():
+    """Where the repaired code of the 24 other bugs was: what is counted, how many, and its color in the film."""
+    sums = json.loads(read("demos/author/exam/results.json"))["sums"]
+    return [["In the function that sent the byte", sums["sender"], "good"], ["Somewhere on the call stack", sums["stack"], "data"],
+            ["In the lines that worked the byte out", sums["chain"], "clock"]]
+
+
 def main():
     sealed = (ROOT / "docs/prereg/list.txt").read_bytes()
     text = sealed.decode()
@@ -104,6 +111,7 @@ def main():
         "programs": programs,
         "letters": letters,
         "usb": [re.sub(r"^H1: (dmesg )?", "", l) for l in cast("h1") if any(k in l for k in keep)],
+        "author": author(),
         "ping": [l for l in cast("h4") if l][:9],
     }
     out = ROOT / "demos/video/film/data.json"
