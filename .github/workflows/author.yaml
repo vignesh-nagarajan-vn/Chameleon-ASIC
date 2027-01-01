@@ -40,6 +40,7 @@ jobs:
         run: |
           python3 -m pytest -q demos/author/test_rewind.py
           python3 demos/author/page.py --check
+          python3 demos/author/invented/page.py --check
       - name: Random programs
         shell: bash
         env:

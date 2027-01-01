@@ -1,0 +1,1716 @@
+[
+ {
+  "key": "down to the line again",
+  "index": 0,
+  "out": "its payload is not made of bytes"
+ },
+ {
+  "key": "down to the line again",
+  "index": 1,
+  "out": "its payload is not made of bytes"
+ },
+ {
+  "key": "down to the line again",
+  "index": 2,
+  "out": "its payload is not made of bytes"
+ },
+ {
+  "key": "down to the line again",
+  "index": 3,
+  "out": "its payload is not made of bytes"
+ },
+ {
+  "key": "down to the line again",
+  "index": 4,
+  "out": "its payload is not made of bytes"
+ },
+ {
+  "key": "down to the line again",
+  "index": 5,
+  "out": "its payload is not made of bytes"
+ },
+ {
+  "key": "down to the line again",
+  "index": 6,
+  "out": "its payload is not made of bytes"
+ },
+ {
+  "key": "down to the line again",
+  "index": 7,
+  "out": "its payload is not made of bytes"
+ },
+ {
+  "key": "down to the line again",
+  "index": 8,
+  "out": "its payload is not made of bytes"
+ },
+ {
+  "key": "down to the line again",
+  "index": 9,
+  "out": "its payload is not made of bytes"
+ },
+ {
+  "key": "down to the line again",
+  "index": 10,
+  "out": "its payload is not made of bytes"
+ },
+ {
+  "key": "down to the line again",
+  "index": 11,
+  "out": "its payload is not made of bytes"
+ },
+ {
+  "key": "down to the line again",
+  "index": 12,
+  "out": "its payload is not made of bytes"
+ },
+ {
+  "key": "down to the line again",
+  "index": 13,
+  "out": "its payload is not made of bytes"
+ },
+ {
+  "key": "down to the line again",
+  "index": 14,
+  "out": "too fast for a pin that is moved by hand"
+ },
+ {
+  "key": "down to the line again",
+  "index": 15,
+  "out": "its payload is not made of bytes"
+ },
+ {
+  "key": "down to the line again",
+  "index": 16,
+  "out": "its payload is not made of bytes"
+ },
+ {
+  "key": "down to the line again",
+  "index": 17,
+  "out": "its payload is not made of bytes"
+ },
+ {
+  "key": "down to the line again",
+  "index": 18,
+  "out": "its payload is not made of bytes"
+ },
+ {
+  "key": "down to the line again",
+  "index": 19,
+  "out": "its payload is not made of bytes"
+ },
+ {
+  "key": "down to the line again",
+  "index": 20,
+  "out": "its payload is not made of bytes"
+ },
+ {
+  "key": "down to the line again",
+  "index": 21,
+  "out": "too fast for a pin that is moved by hand"
+ },
+ {
+  "key": "down to the line again",
+  "index": 22,
+  "out": "its payload is not made of bytes"
+ },
+ {
+  "key": "down to the line again",
+  "index": 23,
+  "out": "its payload is not made of bytes"
+ },
+ {
+  "key": "down to the line again",
+  "index": 24,
+  "out": "its payload is not made of bytes"
+ },
+ {
+  "key": "down to the line again",
+  "index": 25,
+  "out": "its payload is not made of bytes"
+ },
+ {
+  "key": "down to the line again",
+  "index": 26,
+  "out": "its payload is not made of bytes"
+ },
+ {
+  "key": "down to the line again",
+  "index": 27,
+  "out": "its payload is not made of bytes"
+ },
+ {
+  "key": "down to the line again",
+  "index": 28,
+  "seed": 5028,
+  "level": "-O0",
+  "code": "pulse",
+  "rate": 213264,
+  "text": "protocol: 213,264 chips/s, line idles low, for 149 chips or more after a frame\nHead: 10010110010, a receiver looks for 0010110010\nLine code: pulse, 1 bit a symbol\n  state 0: 0 = 0000111, 1 = 01111\nPayload whitened by a 6-bit LFSR, polynomial 0x2F, seed 0x14\n  length    9 bits, msb first = units of payload + 4\n  payload   8 bits, lsb first, 1 to 1 units\n  crc      27 bits, msb first, polynomial 0x776429D, from field 2 on, init 0x2F10BD, final XOR 0x0",
+  "values": 52,
+  "right": 0,
+  "unknown": 0,
+  "wrong": [
+   [
+    0,
+    4,
+    "from the table fields, byte 76 0x00 at sheet.h:28, in fields"
+   ],
+   [
+    1,
+    4,
+    "from the table fields, byte 76 0x00 at sheet.h:28, in fields"
+   ],
+   [
+    2,
+    4,
+    "from the table fields, byte 76 0x00 at sheet.h:28, in fields"
+   ],
+   [
+    3,
+    4,
+    "from the table fields, byte 76 0x00 at sheet.h:28, in fields"
+   ],
+   [
+    4,
+    54,
+    "from the table fields, byte 76 0x00 at sheet.h:28, in fields"
+   ],
+   [
+    5,
+    54,
+    "from the table fields, byte 76 0x00 at sheet.h:28, in fields"
+   ],
+   [
+    6,
+    57,
+    "from the table fields, byte 76 0x00 at sheet.h:28, in fields"
+   ],
+   [
+    7,
+    4,
+    "from the table fields, byte 76 0x00 at sheet.h:28, in fields"
+   ],
+   [
+    8,
+    4,
+    "from the table fields, byte 76 0x00 at sheet.h:28, in fields"
+   ],
+   [
+    9,
+    4,
+    "from the table fields, byte 76 0x00 at sheet.h:28, in fields"
+   ],
+   [
+    10,
+    4,
+    "from the table fields, byte 76 0x00 at sheet.h:28, in fields"
+   ],
+   [
+    11,
+    7,
+    "from the table fields, byte 76 0x00 at sheet.h:28, in fields"
+   ],
+   [
+    12,
+    54,
+    "from the table fields, byte 76 0x00 at sheet.h:28, in fields"
+   ],
+   [
+    13,
+    43,
+    "from the table fields, byte 76 0x00 at sheet.h:28, in fields"
+   ],
+   [
+    14,
+    43,
+    "from the table fields, byte 76 0x00 at sheet.h:28, in fields"
+   ],
+   [
+    15,
+    38,
+    "from the table fields, byte 76 0x00 at sheet.h:28, in fields"
+   ],
+   [
+    16,
+    7,
+    "from the table fields, byte 76 0x00 at sheet.h:28, in fields"
+   ],
+   [
+    17,
+    7,
+    "from the table fields, byte 76 0x00 at sheet.h:28, in fields"
+   ],
+   [
+    18,
+    7,
+    "from the table fields, byte 76 0x00 at sheet.h:28, in fields"
+   ],
+   [
+    19,
+    7,
+    "from the table fields, byte 76 0x00 at sheet.h:28, in fields"
+   ],
+   [
+    20,
+    7,
+    "from the table fields, byte 76 0x00 at sheet.h:28, in fields"
+   ],
+   [
+    21,
+    7,
+    "from the table fields, byte 76 0x00 at sheet.h:28, in fields"
+   ],
+   [
+    22,
+    4,
+    "from the table fields, byte 76 0x00 at sheet.h:28, in fields"
+   ],
+   [
+    23,
+    4,
+    "from the table fields, byte 76 0x00 at sheet.h:28, in fields"
+   ],
+   [
+    24,
+    4,
+    "from the table fields, byte 76 0x00 at sheet.h:28, in fields"
+   ],
+   [
+    25,
+    7,
+    "from the table fields, byte 76 0x00 at sheet.h:28, in fields"
+   ],
+   [
+    26,
+    54,
+    "from the table fields, byte 76 0x00 at sheet.h:28, in fields"
+   ],
+   [
+    27,
+    54,
+    "from the table fields, byte 76 0x00 at sheet.h:28, in fields"
+   ],
+   [
+    28,
+    57,
+    "from the table fields, byte 76 0x00 at sheet.h:28, in fields"
+   ],
+   [
+    29,
+    38,
+    "from the table fields, byte 76 0x00 at sheet.h:28, in fields"
+   ],
+   [
+    30,
+    7,
+    "from the table fields, byte 76 0x00 at sheet.h:28, in fields"
+   ],
+   [
+    31,
+    7,
+    "from the table fields, byte 76 0x00 at sheet.h:28, in fields"
+   ],
+   [
+    32,
+    7,
+    "from the table fields, byte 76 0x00 at sheet.h:28, in fields"
+   ],
+   [
+    33,
+    7,
+    "from the table fields, byte 76 0x00 at sheet.h:28, in fields"
+   ],
+   [
+    34,
+    7,
+    "from the table fields, byte 76 0x00 at sheet.h:28, in fields"
+   ],
+   [
+    35,
+    7,
+    "from the table fields, byte 76 0x00 at sheet.h:28, in fields"
+   ],
+   [
+    36,
+    4,
+    "from the table fields, byte 76 0x00 at sheet.h:28, in fields"
+   ],
+   [
+    37,
+    4,
+    "from the table fields, byte 76 0x00 at sheet.h:28, in fields"
+   ],
+   [
+    38,
+    4,
+    "from the table fields, byte 76 0x00 at sheet.h:28, in fields"
+   ],
+   [
+    39,
+    7,
+    "from the table fields, byte 76 0x00 at sheet.h:28, in fields"
+   ],
+   [
+    40,
+    54,
+    "from the table fields, byte 76 0x00 at sheet.h:28, in fields"
+   ],
+   [
+    41,
+    54,
+    "from the table fields, byte 76 0x00 at sheet.h:28, in fields"
+   ],
+   [
+    42,
+    57,
+    "from the table fields, byte 76 0x00 at sheet.h:28, in fields"
+   ],
+   [
+    43,
+    38,
+    "from the table fields, byte 76 0x00 at sheet.h:28, in fields"
+   ],
+   [
+    44,
+    4,
+    "from the table fields, byte 76 0x00 at sheet.h:28, in fields"
+   ],
+   [
+    45,
+    4,
+    "from the table fields, byte 76 0x00 at sheet.h:28, in fields"
+   ],
+   [
+    46,
+    4,
+    "from the table fields, byte 76 0x00 at sheet.h:28, in fields"
+   ],
+   [
+    47,
+    7,
+    "from the table fields, byte 76 0x00 at sheet.h:28, in fields"
+   ],
+   [
+    48,
+    54,
+    "from the table fields, byte 76 0x00 at sheet.h:28, in fields"
+   ],
+   [
+    49,
+    54,
+    "from the table fields, byte 76 0x00 at sheet.h:28, in fields"
+   ],
+   [
+    50,
+    57,
+    "from the table fields, byte 76 0x00 at sheet.h:28, in fields"
+   ],
+   [
+    51,
+    38,
+    "from the table fields, byte 76 0x00 at sheet.h:28, in fields"
+   ]
+  ],
+  "why": null,
+  "edges": 4992,
+  "sent_right": true,
+  "noticed": true,
+  "seconds": 154.6
+ },
+ {
+  "key": "down to the line again",
+  "index": 29,
+  "out": "its payload is not made of bytes"
+ },
+ {
+  "key": "down to the line again",
+  "index": 30,
+  "out": "its payload is not made of bytes"
+ },
+ {
+  "key": "down to the line again",
+  "index": 31,
+  "out": "its payload is not made of bytes"
+ },
+ {
+  "key": "down to the line again",
+  "index": 32,
+  "out": "its payload is not made of bytes"
+ },
+ {
+  "key": "down to the line again",
+  "index": 33,
+  "out": "its payload is not made of bytes"
+ },
+ {
+  "key": "down to the line again",
+  "index": 34,
+  "out": "its payload is not made of bytes"
+ },
+ {
+  "key": "down to the line again",
+  "index": 35,
+  "out": "its payload is not made of bytes"
+ },
+ {
+  "key": "down to the line again",
+  "index": 36,
+  "out": "its payload is not made of bytes"
+ },
+ {
+  "key": "down to the line again",
+  "index": 37,
+  "out": "its payload is not made of bytes"
+ },
+ {
+  "key": "down to the line again",
+  "index": 38,
+  "out": "its payload is not made of bytes"
+ },
+ {
+  "key": "down to the line again",
+  "index": 39,
+  "out": "its payload is not made of bytes"
+ },
+ {
+  "key": "down to the line again",
+  "index": 40,
+  "out": "its payload is not made of bytes"
+ },
+ {
+  "key": "down to the line again",
+  "index": 41,
+  "out": "its payload is not made of bytes"
+ },
+ {
+  "key": "down to the line again",
+  "index": 42,
+  "out": "its payload is not made of bytes"
+ },
+ {
+  "key": "down to the line again",
+  "index": 43,
+  "out": "not learned"
+ },
+ {
+  "key": "down to the line again",
+  "index": 44,
+  "out": "its payload is not made of bytes"
+ },
+ {
+  "key": "down to the line again",
+  "index": 45,
+  "out": "its payload is not made of bytes"
+ },
+ {
+  "key": "down to the line again",
+  "index": 46,
+  "out": "its payload is not made of bytes"
+ },
+ {
+  "key": "down to the line again",
+  "index": 47,
+  "out": "its payload is not made of bytes"
+ },
+ {
+  "key": "down to the line again",
+  "index": 48,
+  "out": "its payload is not made of bytes"
+ },
+ {
+  "key": "down to the line again",
+  "index": 49,
+  "out": "its payload is not made of bytes"
+ },
+ {
+  "key": "down to the line again",
+  "index": 50,
+  "out": "its payload is not made of bytes"
+ },
+ {
+  "key": "down to the line again",
+  "index": 51,
+  "out": "its payload is not made of bytes"
+ },
+ {
+  "key": "down to the line again",
+  "index": 52,
+  "out": "its payload is not made of bytes"
+ },
+ {
+  "key": "down to the line again",
+  "index": 53,
+  "out": "its payload is not made of bytes"
+ },
+ {
+  "key": "down to the line again",
+  "index": 54,
+  "out": "its payload is not made of bytes"
+ },
+ {
+  "key": "down to the line again",
+  "index": 55,
+  "out": "its payload is not made of bytes"
+ },
+ {
+  "key": "down to the line again",
+  "index": 56,
+  "out": "its payload is not made of bytes"
+ },
+ {
+  "key": "down to the line again",
+  "index": 57,
+  "out": "its payload is not made of bytes"
+ },
+ {
+  "key": "down to the line again",
+  "index": 58,
+  "out": "its payload is not made of bytes"
+ },
+ {
+  "key": "down to the line again",
+  "index": 59,
+  "out": "its payload is not made of bytes"
+ },
+ {
+  "key": "down to the line again",
+  "index": 60,
+  "out": "its payload is not made of bytes"
+ },
+ {
+  "key": "down to the line again",
+  "index": 61,
+  "out": "its payload is not made of bytes"
+ },
+ {
+  "key": "down to the line again",
+  "index": 62,
+  "out": "its payload is not made of bytes"
+ },
+ {
+  "key": "down to the line again",
+  "index": 63,
+  "out": "its payload is not made of bytes"
+ },
+ {
+  "key": "down to the line again",
+  "index": 64,
+  "out": "its payload is not made of bytes"
+ },
+ {
+  "key": "down to the line again",
+  "index": 65,
+  "out": "its payload is not made of bytes"
+ },
+ {
+  "key": "down to the line again",
+  "index": 66,
+  "out": "its payload is not made of bytes"
+ },
+ {
+  "key": "down to the line again",
+  "index": 67,
+  "out": "its payload is not made of bytes"
+ },
+ {
+  "key": "down to the line again",
+  "index": 68,
+  "out": "too fast for a pin that is moved by hand"
+ },
+ {
+  "key": "down to the line again",
+  "index": 69,
+  "out": "its payload is not made of bytes"
+ },
+ {
+  "key": "down to the line again",
+  "index": 70,
+  "out": "its payload is not made of bytes"
+ },
+ {
+  "key": "down to the line again",
+  "index": 71,
+  "out": "too fast for a pin that is moved by hand"
+ },
+ {
+  "key": "down to the line again",
+  "index": 72,
+  "out": "its payload is not made of bytes"
+ },
+ {
+  "key": "down to the line again",
+  "index": 73,
+  "out": "its payload is not made of bytes"
+ },
+ {
+  "key": "down to the line again",
+  "index": 74,
+  "out": "its payload is not made of bytes"
+ },
+ {
+  "key": "down to the line again",
+  "index": 75,
+  "out": "its payload is not made of bytes"
+ },
+ {
+  "key": "down to the line again",
+  "index": 76,
+  "out": "its payload is not made of bytes"
+ },
+ {
+  "key": "down to the line again",
+  "index": 77,
+  "out": "its payload is not made of bytes"
+ },
+ {
+  "key": "down to the line again",
+  "index": 78,
+  "out": "its payload is not made of bytes"
+ },
+ {
+  "key": "down to the line again",
+  "index": 79,
+  "out": "its payload is not made of bytes"
+ },
+ {
+  "key": "down to the line again",
+  "index": 80,
+  "out": "its payload is not made of bytes"
+ },
+ {
+  "key": "down to the line again",
+  "index": 81,
+  "seed": 5081,
+  "level": "-Og",
+  "code": "pulse",
+  "rate": 120546,
+  "text": "protocol: 120,546 chips/s, line idles high, for 106 chips or more after a frame\nHead: 00111101110001101111, a receiver looks for 001101111\nLine code: pulse, 1 bit a symbol\n  state 0: 0 = 000111, 1 = 01\n  user     11 bits, msb first\n  payload   8 bits, lsb first, 3 units\n  sum       7 bits, lsb first from field 1 on, init 0x76, final XOR 0x7F",
+  "values": 48,
+  "right": 47,
+  "unknown": 0,
+  "wrong": [
+   [
+    46,
+    59,
+    "None"
+   ]
+  ],
+  "why": null,
+  "edges": 4416,
+  "sent_right": true,
+  "noticed": true,
+  "seconds": 68.0
+ },
+ {
+  "key": "down to the line again",
+  "index": 82,
+  "out": "its payload is not made of bytes"
+ },
+ {
+  "key": "down to the line again",
+  "index": 83,
+  "out": "its payload is not made of bytes"
+ },
+ {
+  "key": "down to the line again",
+  "index": 84,
+  "seed": 5084,
+  "level": "-O0",
+  "code": "pulse",
+  "rate": 50807,
+  "text": "protocol: 50,807 chips/s, line idles low, for 44 chips or more after a frame\nHead: 10010100, a receiver looks for 10010100\nLine code: pulse, 1 bit a symbol\n  state 0: 0 = 001111, 1 = 01\n  length    6 bits, msb first = units of payload + 1\n  user      7 bits, lsb first\n  const     2 bits, lsb first = 0x0\n  payload   8 bits, msb first, 1 to 8 units\n  crc      10 bits, lsb first, polynomial 0x31, from field 4 on, init 0x78, final XOR 0x3FF",
+  "values": 52,
+  "right": 51,
+  "unknown": 0,
+  "wrong": [
+   [
+    6,
+    43,
+    "computed and sent 0x10 at app.c:75, in flush_9"
+   ]
+  ],
+  "why": null,
+  "edges": 4576,
+  "sent_right": true,
+  "noticed": true,
+  "seconds": 112.0
+ },
+ {
+  "key": "down to the line again",
+  "index": 85,
+  "out": "its payload is not made of bytes"
+ },
+ {
+  "key": "down to the line again",
+  "index": 86,
+  "out": "its payload is not made of bytes"
+ },
+ {
+  "key": "down to the line again",
+  "index": 87,
+  "out": "its payload is not made of bytes"
+ },
+ {
+  "key": "down to the line again",
+  "index": 88,
+  "out": "its payload is not made of bytes"
+ },
+ {
+  "key": "down to the line again",
+  "index": 89,
+  "out": "its payload is not made of bytes"
+ },
+ {
+  "key": "down to the line again",
+  "index": 90,
+  "out": "its payload is not made of bytes"
+ },
+ {
+  "key": "down to the line again",
+  "index": 91,
+  "out": "its payload is not made of bytes"
+ },
+ {
+  "key": "down to the line again",
+  "index": 92,
+  "out": "its payload is not made of bytes"
+ },
+ {
+  "key": "down to the line again",
+  "index": 93,
+  "out": "too fast for a pin that is moved by hand"
+ },
+ {
+  "key": "down to the line again",
+  "index": 94,
+  "out": "its payload is not made of bytes"
+ },
+ {
+  "key": "down to the line again",
+  "index": 95,
+  "out": "its payload is not made of bytes"
+ },
+ {
+  "key": "down to the line again",
+  "index": 96,
+  "out": "its payload is not made of bytes"
+ },
+ {
+  "key": "down to the line again",
+  "index": 97,
+  "out": "its payload is not made of bytes"
+ },
+ {
+  "key": "down to the line again",
+  "index": 98,
+  "out": "its payload is not made of bytes"
+ },
+ {
+  "key": "down to the line again",
+  "index": 99,
+  "out": "its payload is not made of bytes"
+ },
+ {
+  "key": "down to the line again",
+  "index": 100,
+  "out": "its payload is not made of bytes"
+ },
+ {
+  "key": "down to the line again",
+  "index": 101,
+  "out": "its payload is not made of bytes"
+ },
+ {
+  "key": "down to the line again",
+  "index": 102,
+  "out": "its payload is not made of bytes"
+ },
+ {
+  "key": "down to the line again",
+  "index": 103,
+  "out": "its payload is not made of bytes"
+ },
+ {
+  "key": "down to the line again",
+  "index": 104,
+  "out": "its payload is not made of bytes"
+ },
+ {
+  "key": "down to the line again",
+  "index": 105,
+  "out": "its payload is not made of bytes"
+ },
+ {
+  "key": "down to the line again",
+  "index": 106,
+  "out": "its payload is not made of bytes"
+ },
+ {
+  "key": "down to the line again",
+  "index": 107,
+  "out": "its payload is not made of bytes"
+ },
+ {
+  "key": "down to the line again",
+  "index": 108,
+  "out": "its payload is not made of bytes"
+ },
+ {
+  "key": "down to the line again",
+  "index": 109,
+  "out": "its payload is not made of bytes"
+ },
+ {
+  "key": "down to the line again",
+  "index": 110,
+  "out": "its payload is not made of bytes"
+ },
+ {
+  "key": "down to the line again",
+  "index": 111,
+  "out": "its payload is not made of bytes"
+ },
+ {
+  "key": "down to the line again",
+  "index": 112,
+  "out": "its payload is not made of bytes"
+ },
+ {
+  "key": "down to the line again",
+  "index": 113,
+  "out": "its payload is not made of bytes"
+ },
+ {
+  "key": "down to the line again",
+  "index": 114,
+  "seed": 5114,
+  "level": "-Os",
+  "code": "biphase",
+  "rate": 12727,
+  "text": "protocol: 12,727 chips/s, line idles low, for 101 chips or more after a frame\nHead: 101000000, a receiver looks for 101000000\nLine code: biphase, 1 bit a symbol\n  state 0: 0 = 10 (then 0), 1 = 01 (then 1)\n  state 1: 0 = 01 (then 1), 1 = 10 (then 0)\nAround every unit: nothing before, even parity, nothing after\n  user      6 bits, msb first\n  length    9 bits, lsb first = units of payload + 0\n  payload   8 bits, lsb first, 1 to 28 units\n  const     7 bits, lsb first = 0x7E",
+  "values": 23,
+  "right": 23,
+  "unknown": 0,
+  "wrong": [],
+  "why": null,
+  "edges": 1690,
+  "sent_right": true,
+  "noticed": true,
+  "seconds": 78.4
+ },
+ {
+  "key": "down to the line again",
+  "index": 115,
+  "out": "its payload is not made of bytes"
+ },
+ {
+  "key": "down to the line again",
+  "index": 116,
+  "out": "its payload is not made of bytes"
+ },
+ {
+  "key": "down to the line again",
+  "index": 117,
+  "out": "its payload is not made of bytes"
+ },
+ {
+  "key": "down to the line again",
+  "index": 118,
+  "out": "its payload is not made of bytes"
+ },
+ {
+  "key": "down to the line again",
+  "index": 119,
+  "out": "its payload is not made of bytes"
+ },
+ {
+  "key": "down to the line again",
+  "index": 120,
+  "out": "its payload is not made of bytes"
+ },
+ {
+  "key": "down to the line again",
+  "index": 121,
+  "out": "its payload is not made of bytes"
+ },
+ {
+  "key": "down to the line again",
+  "index": 122,
+  "out": "its payload is not made of bytes"
+ },
+ {
+  "key": "down to the line again",
+  "index": 123,
+  "out": "its payload is not made of bytes"
+ },
+ {
+  "key": "down to the line again",
+  "index": 124,
+  "out": "its payload is not made of bytes"
+ },
+ {
+  "key": "down to the line again",
+  "index": 125,
+  "out": "its payload is not made of bytes"
+ },
+ {
+  "key": "down to the line again",
+  "index": 126,
+  "out": "too fast for a pin that is moved by hand"
+ },
+ {
+  "key": "down to the line again",
+  "index": 127,
+  "seed": 5127,
+  "level": "-O2",
+  "code": "machine",
+  "rate": 22260,
+  "text": "protocol: 22,260 chips/s, line idles high, for 104 chips or more after a frame\nHead: 00100010111010, a receiver looks for 00100010111010\nLine code: machine, 1 bit a symbol\n  state 0: 0 = 100 (then 1), 1 = 011 (then 1)\n  state 1: 0 = 001 (then 0), 1 = 111 (then 2)\n  state 2: 0 = 110 (then 2), 1 = 001 (then 1)\n  const     6 bits, msb first = 0x9\n  length    6 bits, lsb first = units of payload + 2\n  const     9 bits, msb first = 0xF1\n  payload   8 bits, msb first, 1 to 6 units\n  crc      30 bits, msb first, polynomial 0x1C693AA5, from field 1 on, init 0x48DB5B1, final XOR 0x3FFFFFFF",
+  "values": 22,
+  "right": 22,
+  "unknown": 0,
+  "wrong": [],
+  "why": null,
+  "edges": 2124,
+  "sent_right": true,
+  "noticed": true,
+  "seconds": 59.3
+ },
+ {
+  "key": "down to the line again",
+  "index": 128,
+  "out": "its payload is not made of bytes"
+ },
+ {
+  "key": "down to the line again",
+  "index": 129,
+  "out": "its payload is not made of bytes"
+ },
+ {
+  "key": "down to the line again",
+  "index": 130,
+  "out": "its payload is not made of bytes"
+ },
+ {
+  "key": "down to the line again",
+  "index": 131,
+  "out": "its payload is not made of bytes"
+ },
+ {
+  "key": "down to the line again",
+  "index": 132,
+  "out": "its payload is not made of bytes"
+ },
+ {
+  "key": "down to the line again",
+  "index": 133,
+  "out": "its payload is not made of bytes"
+ },
+ {
+  "key": "down to the line again",
+  "index": 134,
+  "out": "its payload is not made of bytes"
+ },
+ {
+  "key": "down to the line again",
+  "index": 135,
+  "out": "its payload is not made of bytes"
+ },
+ {
+  "key": "down to the line again",
+  "index": 136,
+  "out": "its payload is not made of bytes"
+ },
+ {
+  "key": "down to the line again",
+  "index": 137,
+  "out": "its payload is not made of bytes"
+ },
+ {
+  "key": "down to the line again",
+  "index": 138,
+  "out": "its payload is not made of bytes"
+ },
+ {
+  "key": "down to the line again",
+  "index": 139,
+  "out": "its payload is not made of bytes"
+ },
+ {
+  "key": "down to the line again",
+  "index": 140,
+  "out": "its payload is not made of bytes"
+ },
+ {
+  "key": "down to the line again",
+  "index": 141,
+  "out": "its payload is not made of bytes"
+ },
+ {
+  "key": "down to the line again",
+  "index": 142,
+  "out": "its payload is not made of bytes"
+ },
+ {
+  "key": "down to the line again",
+  "index": 143,
+  "out": "its payload is not made of bytes"
+ },
+ {
+  "key": "down to the line again",
+  "index": 144,
+  "out": "its payload is not made of bytes"
+ },
+ {
+  "key": "down to the line again",
+  "index": 145,
+  "out": "its payload is not made of bytes"
+ },
+ {
+  "key": "down to the line again",
+  "index": 146,
+  "out": "its payload is not made of bytes"
+ },
+ {
+  "key": "down to the line again",
+  "index": 147,
+  "out": "its payload is not made of bytes"
+ },
+ {
+  "key": "down to the line again",
+  "index": 148,
+  "out": "its payload is not made of bytes"
+ },
+ {
+  "key": "down to the line again",
+  "index": 149,
+  "out": "its payload is not made of bytes"
+ },
+ {
+  "key": "down to the line again",
+  "index": 150,
+  "out": "its payload is not made of bytes"
+ },
+ {
+  "key": "down to the line again",
+  "index": 151,
+  "out": "its payload is not made of bytes"
+ },
+ {
+  "key": "down to the line again",
+  "index": 152,
+  "out": "too fast for a pin that is moved by hand"
+ },
+ {
+  "key": "down to the line again",
+  "index": 153,
+  "out": "too fast for a pin that is moved by hand"
+ },
+ {
+  "key": "down to the line again",
+  "index": 154,
+  "out": "its payload is not made of bytes"
+ },
+ {
+  "key": "down to the line again",
+  "index": 155,
+  "out": "its payload is not made of bytes"
+ },
+ {
+  "key": "down to the line again",
+  "index": 156,
+  "out": "its payload is not made of bytes"
+ },
+ {
+  "key": "down to the line again",
+  "index": 157,
+  "out": "its payload is not made of bytes"
+ },
+ {
+  "key": "down to the line again",
+  "index": 158,
+  "out": "its payload is not made of bytes"
+ },
+ {
+  "key": "down to the line again",
+  "index": 159,
+  "out": "its payload is not made of bytes"
+ },
+ {
+  "key": "down to the line again",
+  "index": 160,
+  "out": "its payload is not made of bytes"
+ },
+ {
+  "key": "down to the line again",
+  "index": 161,
+  "out": "its payload is not made of bytes"
+ },
+ {
+  "key": "down to the line again",
+  "index": 162,
+  "out": "its payload is not made of bytes"
+ },
+ {
+  "key": "down to the line again",
+  "index": 163,
+  "out": "its payload is not made of bytes"
+ },
+ {
+  "key": "down to the line again",
+  "index": 164,
+  "out": "its payload is not made of bytes"
+ },
+ {
+  "key": "down to the line again",
+  "index": 165,
+  "out": "its payload is not made of bytes"
+ },
+ {
+  "key": "down to the line again",
+  "index": 166,
+  "out": "its payload is not made of bytes"
+ },
+ {
+  "key": "down to the line again",
+  "index": 167,
+  "out": "its payload is not made of bytes"
+ },
+ {
+  "key": "down to the line again",
+  "index": 168,
+  "out": "its payload is not made of bytes"
+ },
+ {
+  "key": "down to the line again",
+  "index": 169,
+  "out": "its payload is not made of bytes"
+ },
+ {
+  "key": "down to the line again",
+  "index": 170,
+  "out": "its payload is not made of bytes"
+ },
+ {
+  "key": "down to the line again",
+  "index": 171,
+  "out": "its payload is not made of bytes"
+ },
+ {
+  "key": "down to the line again",
+  "index": 172,
+  "seed": 5172,
+  "level": "-O0",
+  "code": "manchester",
+  "rate": 11990,
+  "text": "protocol: 11,990 chips/s, line idles high, for 42 chips or more after a frame\nHead: 000111001001111001110110110, a receiver looks for 01110110110\nLine code: manchester, 1 bit a symbol\n  state 0: 0 = 10, 1 = 01\nAround every unit: 1 before, even parity, 0 after\n  payload   8 bits, msb first, 2 units\n  crc       9 bits, msb first, polynomial 0x1DD, from field 1 on, init 0x19D, final XOR 0x1FF\n  const     5 bits, lsb first = 0x11",
+  "values": 36,
+  "right": 36,
+  "unknown": 0,
+  "wrong": [],
+  "why": null,
+  "edges": 2762,
+  "sent_right": true,
+  "noticed": true,
+  "seconds": 127.9
+ },
+ {
+  "key": "down to the line again",
+  "index": 173,
+  "out": "its payload is not made of bytes"
+ },
+ {
+  "key": "down to the line again",
+  "index": 174,
+  "out": "its payload is not made of bytes"
+ },
+ {
+  "key": "down to the line again",
+  "index": 175,
+  "out": "its payload is not made of bytes"
+ },
+ {
+  "key": "down to the line again",
+  "index": 176,
+  "out": "its payload is not made of bytes"
+ },
+ {
+  "key": "down to the line again",
+  "index": 177,
+  "out": "its payload is not made of bytes"
+ },
+ {
+  "key": "down to the line again",
+  "index": 178,
+  "out": "its payload is not made of bytes"
+ },
+ {
+  "key": "down to the line again",
+  "index": 179,
+  "out": "its payload is not made of bytes"
+ },
+ {
+  "key": "down to the line again",
+  "index": 180,
+  "out": "its payload is not made of bytes"
+ },
+ {
+  "key": "down to the line again",
+  "index": 181,
+  "out": "its payload is not made of bytes"
+ },
+ {
+  "key": "down to the line again",
+  "index": 182,
+  "out": "its payload is not made of bytes"
+ },
+ {
+  "key": "down to the line again",
+  "index": 183,
+  "out": "its payload is not made of bytes"
+ },
+ {
+  "key": "down to the line again",
+  "index": 184,
+  "out": "its payload is not made of bytes"
+ },
+ {
+  "key": "down to the line again",
+  "index": 185,
+  "out": "its payload is not made of bytes"
+ },
+ {
+  "key": "down to the line again",
+  "index": 186,
+  "out": "its payload is not made of bytes"
+ },
+ {
+  "key": "down to the line again",
+  "index": 187,
+  "out": "its payload is not made of bytes"
+ },
+ {
+  "key": "down to the line again",
+  "index": 188,
+  "out": "its payload is not made of bytes"
+ },
+ {
+  "key": "down to the line again",
+  "index": 189,
+  "out": "its payload is not made of bytes"
+ },
+ {
+  "key": "down to the line again",
+  "index": 190,
+  "out": "its payload is not made of bytes"
+ },
+ {
+  "key": "down to the line again",
+  "index": 191,
+  "out": "its payload is not made of bytes"
+ },
+ {
+  "key": "down to the line again",
+  "index": 192,
+  "out": "its payload is not made of bytes"
+ },
+ {
+  "key": "down to the line again",
+  "index": 193,
+  "out": "its payload is not made of bytes"
+ },
+ {
+  "key": "down to the line again",
+  "index": 194,
+  "out": "its payload is not made of bytes"
+ },
+ {
+  "key": "down to the line again",
+  "index": 195,
+  "out": "its payload is not made of bytes"
+ },
+ {
+  "key": "down to the line again",
+  "index": 196,
+  "out": "its payload is not made of bytes"
+ },
+ {
+  "key": "down to the line again",
+  "index": 197,
+  "out": "not learned"
+ },
+ {
+  "key": "down to the line again",
+  "index": 198,
+  "out": "its payload is not made of bytes"
+ },
+ {
+  "key": "down to the line again",
+  "index": 199,
+  "out": "its payload is not made of bytes"
+ },
+ {
+  "key": "down to the line again",
+  "index": 200,
+  "out": "its payload is not made of bytes"
+ },
+ {
+  "key": "down to the line again",
+  "index": 201,
+  "out": "its payload is not made of bytes"
+ },
+ {
+  "key": "down to the line again",
+  "index": 202,
+  "out": "its payload is not made of bytes"
+ },
+ {
+  "key": "down to the line again",
+  "index": 203,
+  "out": "its payload is not made of bytes"
+ },
+ {
+  "key": "down to the line again",
+  "index": 204,
+  "out": "its payload is not made of bytes"
+ },
+ {
+  "key": "down to the line again",
+  "index": 205,
+  "out": "its payload is not made of bytes"
+ },
+ {
+  "key": "down to the line again",
+  "index": 206,
+  "out": "its payload is not made of bytes"
+ },
+ {
+  "key": "down to the line again",
+  "index": 207,
+  "out": "its payload is not made of bytes"
+ },
+ {
+  "key": "down to the line again",
+  "index": 208,
+  "out": "its payload is not made of bytes"
+ },
+ {
+  "key": "down to the line again",
+  "index": 209,
+  "out": "its payload is not made of bytes"
+ },
+ {
+  "key": "down to the line again",
+  "index": 210,
+  "seed": 5210,
+  "level": "-Os",
+  "code": "machine",
+  "rate": 10024,
+  "text": "protocol: 10,024 chips/s, line idles high, for 83 chips or more after a frame\nHead: 000110100010111001100011011, a receiver looks for 0111001100011011\nLine code: machine, 1 bit a symbol\n  state 0: 0 = 011 (then 0), 1 = 101 (then 0)\n  state 1: 0 = 111 (then 1), 1 = 010 (then 1)\n  length   12 bits, lsb first = units of payload + 1\n  payload   8 bits, lsb first, 1 to 27 units\n  crc      30 bits, lsb first, polynomial 0x15325DBB, from field 2 on, init 0x2E5BFD5C, final XOR 0x0\n  const     3 bits, msb first = 0x0",
+  "values": 38,
+  "right": 38,
+  "unknown": 0,
+  "wrong": [],
+  "why": null,
+  "edges": 5168,
+  "sent_right": true,
+  "noticed": true,
+  "seconds": 357.8
+ },
+ {
+  "key": "down to the line again",
+  "index": 211,
+  "out": "its payload is not made of bytes"
+ },
+ {
+  "key": "down to the line again",
+  "index": 212,
+  "out": "its payload is not made of bytes"
+ },
+ {
+  "key": "down to the line again",
+  "index": 213,
+  "out": "its payload is not made of bytes"
+ },
+ {
+  "key": "down to the line again",
+  "index": 214,
+  "out": "its payload is not made of bytes"
+ },
+ {
+  "key": "down to the line again",
+  "index": 215,
+  "out": "its payload is not made of bytes"
+ },
+ {
+  "key": "down to the line again",
+  "index": 216,
+  "out": "its payload is not made of bytes"
+ },
+ {
+  "key": "down to the line again",
+  "index": 217,
+  "out": "its payload is not made of bytes"
+ },
+ {
+  "key": "down to the line again",
+  "index": 218,
+  "out": "its payload is not made of bytes"
+ },
+ {
+  "key": "down to the line again",
+  "index": 219,
+  "out": "its payload is not made of bytes"
+ },
+ {
+  "key": "down to the line again",
+  "index": 220,
+  "out": "its payload is not made of bytes"
+ },
+ {
+  "key": "down to the line again",
+  "index": 221,
+  "out": "its payload is not made of bytes"
+ },
+ {
+  "key": "down to the line again",
+  "index": 222,
+  "out": "its payload is not made of bytes"
+ },
+ {
+  "key": "down to the line again",
+  "index": 223,
+  "out": "its payload is not made of bytes"
+ },
+ {
+  "key": "down to the line again",
+  "index": 224,
+  "out": "its payload is not made of bytes"
+ },
+ {
+  "key": "down to the line again",
+  "index": 225,
+  "out": "its payload is not made of bytes"
+ },
+ {
+  "key": "down to the line again",
+  "index": 226,
+  "out": "its payload is not made of bytes"
+ },
+ {
+  "key": "down to the line again",
+  "index": 227,
+  "seed": 5227,
+  "level": "-O2",
+  "code": "biphase",
+  "rate": 41583,
+  "text": "protocol: 41,583 chips/s, line idles high, for 56 chips or more after a frame\nHead: 000101101100111010001, a receiver looks for 1101100111010001\nLine code: biphase, 1 bit a symbol\n  state 0: 0 = 10 (then 0), 1 = 01 (then 1)\n  state 1: 0 = 01 (then 1), 1 = 10 (then 0)\n  user     12 bits, msb first\n  user     11 bits, msb first\n  length   10 bits, lsb first = units of payload + 4\n  payload   8 bits, msb first, 1 to 12 units\n  crc       5 bits, msb first, polynomial 0x1F, from field 4 on, init 0x7, final XOR 0x3\n  const     7 bits, lsb first = 0x5E",
+  "values": 48,
+  "right": 45,
+  "unknown": 0,
+  "wrong": [
+   [
+    7,
+    23,
+    "None"
+   ],
+   [
+    15,
+    23,
+    "None"
+   ],
+   [
+    23,
+    23,
+    "None"
+   ]
+  ],
+  "why": null,
+  "edges": 5606,
+  "sent_right": true,
+  "noticed": true,
+  "seconds": 106.3
+ },
+ {
+  "key": "down to the line again",
+  "index": 228,
+  "out": "its payload is not made of bytes"
+ },
+ {
+  "key": "down to the line again",
+  "index": 229,
+  "out": "its payload is not made of bytes"
+ },
+ {
+  "key": "down to the line again",
+  "index": 230,
+  "out": "its payload is not made of bytes"
+ },
+ {
+  "key": "down to the line again",
+  "index": 231,
+  "seed": 5231,
+  "level": "-O2",
+  "code": "miller",
+  "rate": 44570,
+  "text": "protocol: 44,570 chips/s, line idles high, for 132 chips or more after a frame\nHead: 01111011111, a receiver looks for 11011111\nLine code: miller, 1 bit a symbol\n  state 0: 0 = 00 (then 2), 1 = 01 (then 1)\n  state 1: 0 = 11 (then 3), 1 = 10 (then 0)\n  state 2: 0 = 11 (then 3), 1 = 01 (then 1)\n  state 3: 0 = 00 (then 2), 1 = 10 (then 0)\n  length    8 bits, msb first = units of payload + 0\n  payload   8 bits, lsb first, 1 to 16 units\n  sum      11 bits, lsb first from field 1 on, init 0x7C0, final XOR 0x0",
+  "values": 32,
+  "right": 32,
+  "unknown": 0,
+  "wrong": [],
+  "why": null,
+  "edges": 1026,
+  "sent_right": true,
+  "noticed": true,
+  "seconds": 45.7
+ },
+ {
+  "key": "down to the line again",
+  "index": 232,
+  "out": "its payload is not made of bytes"
+ },
+ {
+  "key": "down to the line again",
+  "index": 233,
+  "out": "its payload is not made of bytes"
+ },
+ {
+  "key": "down to the line again",
+  "index": 234,
+  "out": "its payload is not made of bytes"
+ },
+ {
+  "key": "down to the line again",
+  "index": 235,
+  "out": "its payload is not made of bytes"
+ },
+ {
+  "key": "down to the line again",
+  "index": 236,
+  "out": "its payload is not made of bytes"
+ },
+ {
+  "key": "down to the line again",
+  "index": 237,
+  "out": "its payload is not made of bytes"
+ },
+ {
+  "key": "down to the line again",
+  "index": 238,
+  "out": "its payload is not made of bytes"
+ },
+ {
+  "key": "down to the line again",
+  "index": 239,
+  "out": "its payload is not made of bytes"
+ },
+ {
+  "key": "down to the line again",
+  "index": 240,
+  "out": "its payload is not made of bytes"
+ },
+ {
+  "key": "down to the line again",
+  "index": 241,
+  "out": "its payload is not made of bytes"
+ },
+ {
+  "key": "down to the line again",
+  "index": 242,
+  "out": "its payload is not made of bytes"
+ },
+ {
+  "key": "down to the line again",
+  "index": 243,
+  "out": "its payload is not made of bytes"
+ },
+ {
+  "key": "down to the line again",
+  "index": 244,
+  "out": "not learned"
+ },
+ {
+  "key": "down to the line again",
+  "index": 245,
+  "out": "its payload is not made of bytes"
+ },
+ {
+  "key": "down to the line again",
+  "index": 246,
+  "out": "its payload is not made of bytes"
+ },
+ {
+  "key": "down to the line again",
+  "index": 247,
+  "out": "too fast for a pin that is moved by hand"
+ },
+ {
+  "key": "down to the line again",
+  "index": 248,
+  "out": "its payload is not made of bytes"
+ },
+ {
+  "key": "down to the line again",
+  "index": 249,
+  "out": "its payload is not made of bytes"
+ },
+ {
+  "key": "down to the line again",
+  "index": 250,
+  "out": "too fast for a pin that is moved by hand"
+ },
+ {
+  "key": "down to the line again",
+  "index": 251,
+  "out": "its payload is not made of bytes"
+ },
+ {
+  "key": "down to the line again",
+  "index": 252,
+  "out": "its payload is not made of bytes"
+ },
+ {
+  "key": "down to the line again",
+  "index": 253,
+  "out": "its payload is not made of bytes"
+ },
+ {
+  "key": "down to the line again",
+  "index": 254,
+  "out": "its payload is not made of bytes"
+ },
+ {
+  "key": "down to the line again",
+  "index": 255,
+  "out": "its payload is not made of bytes"
+ },
+ {
+  "key": "down to the line again",
+  "index": 256,
+  "out": "its payload is not made of bytes"
+ },
+ {
+  "key": "down to the line again",
+  "index": 257,
+  "seed": 5257,
+  "level": "-Og",
+  "code": "pulse",
+  "rate": 96317,
+  "text": "protocol: 96,317 chips/s, line idles low, for 48 chips or more after a frame\nHead: 110010010010011100011011, a receiver looks for 11100011011\nLine code: pulse, 1 bit a symbol\n  state 0: 0 = 0111, 1 = 0000111\n  length    4 bits, lsb first = units of payload + 0\n  const     4 bits, lsb first = 0x5\n  payload   8 bits, msb first, 1 to 15 units\n  crc      22 bits, msb first, polynomial 0x3DB269, from field 3 on, init 0x3B692, final XOR 0x3FFFFF",
+  "values": 48,
+  "right": 48,
+  "unknown": 0,
+  "wrong": [],
+  "why": null,
+  "edges": 5088,
+  "sent_right": true,
+  "noticed": true,
+  "seconds": 99.7
+ },
+ {
+  "key": "down to the line again",
+  "index": 258,
+  "out": "its payload is not made of bytes"
+ }
+]

@@ -107,17 +107,25 @@ But a byte does not name its sender. So one program holds the bus, and another d
 
 The chip does this at every byte written, so GDB can also go back. In the thermostat, it finds a log with room for two temperatures, right in front of the limit. The 21 was the third ([the session](../demos/wire-to-code/README.md#what-gdb-shows)).
 
-**Why not a spare microcontroller?** It could hold the clock line too, while any debugger halts the processor. I have not tried that. Here, the chip holds the wire, which is urgent. Host software asks for the halt, keeps the history and talks to GDB. Chameleon shows that a frozen chip can take on this job, with no hardware made for it. The price is time: a byte takes about 400 times as long, and not every device waits.
+**Why not a spare microcontroller?** It could hold the clock line too. I have not tried that. Chameleon shows that a frozen chip can take on this job, with no hardware made for it. The price is time: a byte takes about 400 times as long.
 
-**Does it work outside my demo?** The strongest test ran on a real wire: random C programs, as Linux processes, with the design on an FPGA in their bus. It played the devices there too. Linux itself knows which process waits, so no JTAG is needed. GDB named the right line for **942 of 1,000** bytes. I changed the program in the chip, set the rule for a second run, and with new C programs it was **all 1,000** ([results](../fpga/acorn/README.md)). By then I knew the cause of the misses, so 942 is the number to judge by. After a later repair, one board gave [998](../fpga/acorn/again/RESULTS.md) of another thousand.
+**Does it work outside my demo?** On a real wire, random C programs ran as Linux processes, with the design on an FPGA in their bus. It played the devices there too. Linux itself knows which process waits, so no JTAG is needed. GDB named the right line for **942 of 1,000** bytes. I changed the program in the chip, set a rule, and with new C programs it was **all 1,000** ([results](../fpga/acorn/README.md)). By then I knew the cause of the misses, so 942 is the number to judge by. A later repair gave [998](../fpga/acorn/again/RESULTS.md).
 
-**Then I tried bugs that others had made.** A rule, set first, chose 20 that the small operating system [Zephyr](https://github.com/zephyrproject-rtos/zephyr) had fixed, and 18 send a wrong byte. In simulation, and then [in one FPGA](../fpga/debugger/README.md) together with the processor and a model of each device, the chip stopped at the wrong byte in all 18, and in 14 the repaired code was in the call stack. In 6 of these it was in the function that sent the byte. A driver is like a post office: most letters leave through one small function, and their author is further up, mostly one call. **The stack is the answer, not only its last line.**
+**Most products let an I2C block move the bytes.** Then the processor does something else when the wire stops. But the thread that asked mostly still waits in its call, because the chip does not let its transfer end. So the debugger asks the operating system who waits. In a simulation with Zephyr's own kernel, two such blocks and three threads, it named the right line for **719 of 731** bytes of random programs. For 11 it said that it could not tell, and one line was wrong ([how](../demos/i2c-block/README.md)).
 
-In two of the other four, the driver had stored the value and sent it later, so its author had left the stack. In the last two, the fault was in a macro and in a table ([each bug](../demos/real-bugs/README.md)).
+**Then I tried bugs that others had made.** A rule, set first, chose 20 that the small operating system [Zephyr](https://github.com/zephyrproject-rtos/zephyr) had fixed, and 18 send a wrong byte. In simulation, and then [in one FPGA](../fpga/debugger/README.md) with the processor and a model of each device, the chip stopped at all 18, and in 14 the repaired code was in the call stack. In 6 of these it was in the function that sent the byte. A driver is like a post office: most letters leave through one small function, and their author is further up ([each bug](../demos/real-bugs/README.md)).
 
-**What it needs.** The bus must be able to wait, so not CAN or Ethernet, and the processor must drive it itself. You must know which byte is wrong. For nine of the bugs, an AI with the source and the symptom found the line [too](../demos/real-bugs/blind.md). Chameleon adds a check: change a variable in GDB, and see which byte comes out.
+**In the other four, the author had left the stack.** So now the host runs the program again, with the recorded bytes as its input, and goes back from a byte to the lines that made it. I built this for those four, so I tried it on 24 other bugs, in simulation. The repaired code was on the stack in 16, and in this chain of lines in **23** ([who computed this byte](../demos/author/README.md)).
 
-[Trace tools](https://repo.lauterbach.com/publications/advanced_debug_with_powerintegrator.pdf) line up pins and code if the processor records its steps, and analyzers and debuggers that trigger each other are old. I looked, and found no other tool that stops a talk between two other devices and finds the code.
+![The call stack shows who sends the byte. The way back finds the table that it came from](images/who-computed.svg)
+
+**Which byte is wrong?** You must know it, or have a recording from when it worked. Then the chip stops at the first byte that differs ([how well](../demos/suspect/README.md)).
+
+**Would reading the source do?** I made five programs in which the source should not settle it. All 10 fresh AI readers with the debugger named the right line. With the source alone it was [7 of 10](../demos/needed/README.md), more than I had expected, but less sure of it.
+
+**The bus must be able to wait,** so not CAN or Ethernet. Where it can, more is possible. While Linux talked, an engine got [another program](../demos/live-swap/README.md) in the middle of a transfer, 1,000 times, and no reading was lost.
+
+Lining up pins and code is not new: [trace tools](https://repo.lauterbach.com/publications/advanced_debug_with_powerintegrator.pdf) do it if the processor records its steps.
 
 ## 4. What Real Hardware Taught Me
 
@@ -125,7 +133,7 @@ I am a first-year college student without a lab. So I borrowed five FPGA boards 
 
 **A real wire found a fault that every test had missed.** Linux read 255 from an I2C program. On I2C, data that rises while the clock is high means "stop". My program let go of the data line first, and of the clock a moment later. But only a weak resistor pulls these lines up, and the real data line needed longer. So my program saw a stop that nobody had sent. In simulation, the line had risen at once.
 
-**So I let every such line rise slowly in simulation,** and [six more programs](slow-wires.md) failed. All are repaired, without new hardware. Give a simulated bus slow edges from the first day.
+**So I let every such line rise slowly in simulation,** and [six more programs](slow-wires.md) failed. All are repaired, without new hardware.
 
 **The best judges are parts and software that I did not make.** When the chip plays a memory or a clock for Linux, the judge is a driver that people use every day. Nine work with it. It also read a real flash memory. On another board, it set up a real Ethernet part and answered [2,000 of 2,000](../fpga/arty/README.md#results) pings over a cable, on which that part makes the signals. Not every live run passed ([the misses](../fpga/acorn/README.md#results), [what boards do not show](real-hardware.md#what-it-does-not-show)).
 
@@ -137,7 +145,7 @@ I am a first-year college student without a lab. So I borrowed five FPGA boards 
 
 **Break the chip on purpose.** A script plants faults in the hardware. Proofs catch all 527 outside the engines and lanes, and 155 of 160 random ones in the engines. The other five [change nothing](../formal/isa/faults.md) that a program can see. For the lanes, [random tests](mutation-core.md) do this job.
 
-**Play it real devices.** I played 416 public [recordings](recordings.md) into the simulated chip. sigrok hears messages in 407, and in 373 of these the chip now hears every one. **At first, six programs failed that had passed every test.** One hung the bus. A controller should refuse the last byte, then stop. The one in a USB thermometer accepts it, so my program waited forever.
+**Play it real devices.** I played 416 public [recordings](recordings.md) into the simulated chip. sigrok hears messages in 407, and in 373 of these the chip now hears every one. **At first, six programs failed that had passed every test.** One waited forever, because the controller in a USB thermometer does not end a read as the standard says.
 
 **Ask who can be late.** For 160 of 161 programs, [a script](../formal/ontime/README.md) says what a slow host delays, and when it must answer. It led to 26 faults, listed there.
 
@@ -168,7 +176,7 @@ The [layout](https://github.com/vignesh-nagarajan-vn/Chameleon-ASIC/actions/runs
 - **No silicon.** On the boards my chip plays the devices for Linux. It has met only two real parts, the flash memory and the Ethernet part.
 - **Lanes know three kinds of line code.** An engine has to make any other one, and it is slower at that.
 - **Functional, not compliant.** Only 6 of the 37 programs were written with the standard open. Most others were [compared later](standards.md). The Ethernet receiver takes [less jitter](../formal/timing/README.md) than the standard asks, and nothing here has had an electrical test.
-- **Some judges are mine.** No outside software knows an invented protocol. And two AI agents can misread a sentence alike.
+- **Some judges are mine.** No outside software knows an invented protocol.
 - **More faults are likely.** Almost every new kind of check found some ([all limits](limitations.md)).
 
 ## 9. Try It

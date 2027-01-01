@@ -112,9 +112,9 @@ Simulated, then replayed on FPGAs.
 The form adds: For each, point us to a test or result at the submitted commit. Tell us what you tested, under what conditions and what's still untested.
 
 ```text
-1. Sealed list, opened after freeze: 37 of 37 pass: https://github.com/vignesh-nagarajan-vn/Chameleon-ASIC/blob/{TAG}/docs/prereg.md Random protocols: 927 of 1,000 run: https://github.com/vignesh-nagarajan-vn/Chameleon-ASIC/blob/{TAG}/docs/random-protocols/README.md Learned by listening, with host software: 859 of 1,000 on FPGA boards, 875 of others simulated: https://github.com/vignesh-nagarajan-vn/Chameleon-ASIC/blob/{TAG}/docs/learning/README.md
-2. From Byte to Code. Simulated, then with processor and device model in one FPGA: stopped at all 18 wrong bytes of known Zephyr bugs. Repaired code: in 14 call stacks, and sending the byte in 6: https://github.com/vignesh-nagarajan-vn/Chameleon-ASIC/blob/{TAG}/demos/real-bugs/README.md
-3. On boards, GDB names the Linux process and line behind 942 of 1,000 bytes, 1,000 after a firmware change: https://github.com/vignesh-nagarajan-vn/Chameleon-ASIC/blob/{TAG}/fpga/acorn/README.md
+1. Sealed list, opened after freeze: 37 of 37: https://github.com/vignesh-nagarajan-vn/Chameleon-ASIC/blob/{TAG}/docs/prereg.md Random protocols: 927 of 1,000 run: https://github.com/vignesh-nagarajan-vn/Chameleon-ASIC/blob/{TAG}/docs/random-protocols/README.md Learned by listening, on the host: 859 of 1,000 on FPGAs, 875 simulated: https://github.com/vignesh-nagarajan-vn/Chameleon-ASIC/blob/{TAG}/docs/learning/README.md
+2. From Byte to Code. Simulated, then with processor and device model in one FPGA: stopped 18 of 18 wrong bytes of Zephyr bugs. Repaired code: in 14 call stacks, sending it in 6: https://github.com/vignesh-nagarajan-vn/Chameleon-ASIC/blob/{TAG}/demos/real-bugs/README.md 23 of 24 others traced, simulated: https://github.com/vignesh-nagarajan-vn/Chameleon-ASIC/blob/{TAG}/demos/author/README.md
+3. On boards, GDB names Linux process and line for 942 of 1,000 bytes, 1,000 after a firmware change: https://github.com/vignesh-nagarajan-vn/Chameleon-ASIC/blob/{TAG}/fpga/acorn/README.md
 
 Rest simulated. Untested: silicon.
 Gaps: https://github.com/vignesh-nagarajan-vn/Chameleon-ASIC/blob/{TAG}/docs/evidence.md

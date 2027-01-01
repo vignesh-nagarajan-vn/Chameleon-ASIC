@@ -107,6 +107,10 @@ A chain has 3 to 8 steps, half of them up to 7, and it names more lines than a c
 | [`esp_ccs811`](https://github.com/UncleRus/esp-idf-lib/commit/f4fb6e18c4af6e4e621512ed04588da5e2c361f6) | Elsewhere | Function | Line, step 2 of 8 |
 <!-- end -->
 
+## From a Protocol That Was Just Invented
+
+The same way back works when the wire speaks a protocol that the chip has only learned by listening. In a second run, 342 of 399 values led to the right line, and I had predicted more. The first run was spoiled by my bench, with 167 of 351 ([both runs](invented/README.md)).
+
 ## What It Does Not Do
 
 - **Inputs that are not on a recorded wire.** A button, an ADC, a second bus, a random number: the second run does not have them. Then it usually sends something else, and the answer is "I do not know".
