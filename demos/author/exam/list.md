@@ -158,6 +158,21 @@ From reading the fixes only. I have seen no call stack.
 - **STACK: 16 of 24.** All but `adxl345`, `pcal6534`, `ads1119`, `bmi160`, `bmi08x_gyro`, `lp5012`, `nx_tca64xx` and `nx_mpu60x0`. In these eight the mistake is in a table, a macro, a constant or a function that had returned before the byte was sent.
 - I make no guess for CHAIN, because I do not know the tool.
 
+## How the tool is asked
+
+This part was added by another session, the one that made the tool. It had not run any of these programs, and the one that made the list had not seen the tool. Both parts were pushed before the run.
+
+[`run.py`](run.py) starts the debugger for each bug. The chip holds the wire at the wrong byte, whose number is in `bytes.json`. GDB gives the call stack there. Then the chain comes from one command, with what somebody knows who has the data sheet:
+
+- `monitor author RIGHT`, if the right byte belongs to the same place.
+- `monitor author register RIGHT`, if the fix sends the byte to another register (`instead` in `bugs.toml`: `pcal6534`, `adp5585`, `lp5012`, `nx_mcp23x17`, `nx_tca64xx`, `esp_pca9557`). Then the question is where the register number came from.
+
+The second run uses the same ELF file as the board, built with the options of the first exam. There is no build without optimization here.
+
+The complete run is done once. If a session breaks for a cause outside of the tool, such as a port that is in use, that bug runs again and the page says so.
+
+**Prediction for the chain**, from the 20 old bugs, with which I made the tool (so they are no result): CHAIN 20 of 24, STRICT CHAIN 17 of 24. CHAIN with only steps that are not on the call stack: 15 of 24. "I do not know": at most 2.
+
 ## Looked at twice and left out
 
 Bugs that point 7 takes out are not named here.

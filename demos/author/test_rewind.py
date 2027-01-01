@@ -139,3 +139,17 @@ def test_the_wires_and_the_trace_give_the_same(tmp_path):
     elf = build(tmp_path, 'int main(void) { send(1, 2); return 0; }\n')
     run = rewind.Rewind(elf, items, bus=wire.Recorded(items))
     assert run.problem is None and [row[5] for row in run.bytes()] == [2]
+
+
+def test_the_register_number_has_an_author_too(tmp_path):
+    text = '''const unsigned char registers[3] = {1, 9, 4};   /* table */
+volatile int pin = 1;
+int main(void)
+{
+	send(registers[pin], 2);
+	return 0;
+}
+'''
+    run = rewind.Rewind(build(tmp_path, text), [(*W, 9, 0, 2)])
+    step = first(run.chain(run.pointer(run.bus.numbers[0]), right=4))
+    assert (step.kind, step.line) == ('table', line(text, '/* table */'))

@@ -322,12 +322,14 @@ class Debugger(Stub):
         sys.path.insert(0, os.path.join(os.path.dirname(os.path.abspath(__file__)), '..', 'author'))
         try:
             import author
-            right = int(words[0], 0) if words else None
-            text = await asyncio.to_thread(author.answer, os.environ.get('PROGRAM'), self.bytes(), right)
+            register = words[:1] == ['register']
+            right = int(words[register], 0) if words[register:] else None
+            text = await asyncio.to_thread(author.answer, os.environ.get('PROGRAM'), self.bytes(), right, register)
         except ImportError as problem:
             text = 'monitor author needs Python\'s %s (pip install pyelftools).\n' % problem.name
         except ValueError:
-            text = 'monitor author [WHAT THE BYTE SHOULD HAVE BEEN]\n'
+            text = ('monitor author [WHAT THE BYTE SHOULD HAVE BEEN]\n'
+                    'monitor author register [WHERE IT SHOULD HAVE GONE]\n')
         return text.encode().hex()
 
     def bytes(self):

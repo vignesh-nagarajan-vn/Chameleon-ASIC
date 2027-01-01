@@ -16,7 +16,8 @@ another one, the answer is "I do not know".
 RECORDING is a file of a bench, "CLOCK LINES" for each change of the wires, or the
 trace of the chip as JSON: [[device, read, register, index, value], ...]. For SPI and UART,
 where the chip only listens, it is the file of listen.py.
-With --right, only the bits that are wrong are followed.
+With --right, only the bits that are wrong are followed. With --register, the question is
+why the byte went to this register.
 
 PROGRAM.elf does not have to be the file that ran. It can be another build of the same source,
 for example without optimization, where every value is computed on its own line. Whether it may
@@ -102,6 +103,13 @@ class Rewind:
                 rows.append((k, item[0], device, pointers.get(device), index, item[1]))
                 index += 1
         return rows
+
+    def pointer(self, k):
+        """The place of the register number in front of data byte k: in the same message, or in the one before a read."""
+        for n in range(k - 1, 0, -1):
+            if self.bus.sent[n - 1][0][0] == 'W' and self.bus.sent[n - 2][0][0] == 'S' and not self.bus.sent[n - 1][0][1] & 1:
+                return n
+        raise Unknown('there is no register number in front of this byte')
 
     # Places -------------------------------------------------------------------
     def own(self, file):
@@ -259,6 +267,7 @@ def main():
     parser.add_argument('elf')
     parser.add_argument('recording')
     parser.add_argument('byte', type=int, nargs='?', help='which data byte, from 1, as GDB counts them')
+    parser.add_argument('--register', action='store_true', help='not the byte, but the register number it went to')
     parser.add_argument('--right', type=lambda s: int(s, 0), help='what the byte should have been')
     o = parser.parse_args()
     run = Rewind(o.elf, load(o.recording))
@@ -278,7 +287,8 @@ def main():
     if not 1 <= o.byte <= len(rows):
         parser.error('the recording has the data bytes 1 to %d' % len(rows))
     try:
-        for step in run.chain(rows[o.byte - 1][0], o.right):
+        k = rows[o.byte - 1][0]
+        for step in run.chain(run.pointer(k) if o.register else k, o.right):
             print(step)
     except Unknown as reason:
         print('I do not know: %s.' % reason)
