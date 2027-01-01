@@ -34,9 +34,7 @@ Four programs on the finished layout, in a slowed-down simulation. Each light is
 
 ## From Byte to Code
 
-Today the wire and the code are two worlds. A logic analyzer shows the wrong byte, but not who sent it. A debugger shows the code, but not the wire. In between, a person guesses. Chameleon joins them, and the question changes from "what is on the wire?" to "which line put it there?":
-
-![Today: 21 is on the wire, and a person guesses at the code. With Chameleon: the wire is held, and GDB goes back to thermostat.c, line 30](docs/images/byte-to-code.svg)
+Today the wire and the code are two worlds. A logic analyzer shows the wrong byte, but not who sent it. A debugger shows the code, but not the wire. In between, a person guesses. Chameleon joins them, and the question changes from "what is on the wire?" to "which line put it there?"
 
 In this demo, with a bug of my own, a thermostat asks its memory for an alarm limit and gets 21, not 80. Chameleon holds the wires. The memory only returns what it was told to store. So GDB, the standard debugger, goes back to the earlier write that caused it: a temperature, in a log that was already full, right in front of the limit ([the demo](demos/wire-to-code/README.md)).
 
@@ -53,6 +51,7 @@ It also works on a real wire, between Linux and an FPGA, a chip that takes on an
 | **859&nbsp;of&nbsp;1,000** | others were learned by listening on real wires, on five FPGA boards with a learner on the host ([boards](fpga/acorn/README.md#learning-from-a-real-wire)). An earlier 1,000 in simulation gave 875 ([rules and results](docs/learning/README.md)) |
 | **18&nbsp;of&nbsp;18** | wrong bytes from known driver bugs were stopped on the wire, in simulation and then on an FPGA board. In 14, the repaired code was in the call stack that the chip showed. In 6 of these it was in the function that sent the byte. A driver sends most bytes through one small function, so the author is often a call further up ([each bug](demos/real-bugs/README.md)). On the board, the chip, the processor and a model of each device shared one FPGA ([the run](fpga/debugger/README.md)) |
 | **9** | of Linux's own drivers work with the frozen design over real wires, on borrowed FPGA boards. On one more, 2,000 of 2,000 pings from Linux were answered over a real Ethernet cable. That board's Ethernet part makes the signals on it ([real hardware](docs/real-hardware.md)) |
+| **All&nbsp;2<sup>32</sup>** | instruction words are proved to do what the instruction set says, from every state of the engines and for any length of time. Two differences are known, and both need code that is overwritten while an engine stands on it. The lanes and the memory are outside this proof ([the proof](formal/isa/README.md)) |
 
 **It has met hardware and software that I did not make.** I am a first-year student without a lab, so I borrowed the boards over the internet from [fpgas.online](https://fpgas.online/). The design also read a real flash memory there, and the first day found [a fault that no simulation had shown](docs/real-hardware.md#the-fault-that-no-simulation-had-shown). No chip has been made yet, and a result here that names no board or real wire is simulation. For each claim, [claims and evidence](docs/evidence.md) links the run behind it, and says what that run does not show.
 
