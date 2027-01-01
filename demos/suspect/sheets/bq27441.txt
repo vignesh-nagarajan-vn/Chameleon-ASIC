@@ -1,0 +1,25 @@
+# bq27441-G1, a gauge for one battery cell
+# SLUUAC9A, December 2013, revised May 2015, www.ti.com/lit/ug/sluuac9a/sluuac9a.pdf (sections 3 to 6)
+# SLUSBH1C, November 2013, revised December 2014, www.ti.com/lit/ds/symlink/bq27441-g1.pdf (section 8.11)
+# My own words and my own choice of rules. Not in here: at most two commands a second, because the
+# sleeps of the programs here are shorter.
+device 0x55                                 # 9.5.4 of the data sheet
+0x00+1 CONTROL, 4.1                         # a number of a command, low byte first
+    15:0 COMMAND 0..2 4 7 8 0xC 0xD 0x11..0x13 0x1B 0x1C 0x20 0x23 0x41..0x44 0x8000
+0x02-0x03 TEMPERATURE, 4.2
+    7:0 VALUE any
+0x04-0x31 READINGS, 4, read-only
+0x3A-0x3D DESIGN_CAPACITY, 5, read-only
+0x3E DATA_CLASS, 3.1 and 5, needs 0x61[7:0]=0 , needs 0x06[4]=1     # bit 4 of Flags(): the settings are open
+    7:0 CLASS any
+0x3F DATA_BLOCK, 3.1 and 5, needs 0x61[7:0]=0
+    7:0 BLOCK any
+0x40-0x5F BLOCK_DATA, 3.1 and 5, needs 0x61[7:0]=0 , needs 0x06[4]=1
+    7:0 VALUE any                           # which setting stands where: see 6.4.2. All their values are legal
+0x60 CHECKSUM, 5.6, needs 0x06[4]=1
+    7:0 SUM any
+0x61 BLOCK_CONTROL, 5.7
+    7:0 CONTROL 0
+0x62-0x7F RESERVED, 5, read-only
+checksum 0x60 of 0x40-0x5F, 5.6
+time bus-free 66 us, 8.11

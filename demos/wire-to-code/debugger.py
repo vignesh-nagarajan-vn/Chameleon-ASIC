@@ -18,6 +18,9 @@ spoiled a value, and `backtrace` works there as well.
 `monitor author` goes on from the line that sent the byte to the line that computed it
 (demos/author). It needs the ELF file in the environment variable PROGRAM.
 
+`monitor suspect FILE` stops at the first byte that good runs or a data sheet do not expect
+(demos/suspect), when nobody knows which byte is wrong.
+
 The wire's half is the server of demos/breakpoints. Everything that is not about
 the bus goes to OpenOCD unchanged.
 """
@@ -118,6 +121,7 @@ class Debugger(Stub):
         self.stepping = self.halting = self.ctrl = False
         self.recording, self.snapshots = False, {}      # by the number of the byte
         self.symbols = {}
+        self.suspects = None        # what `monitor suspect` compares every byte with
         self.lost, self.interrupts = None, 0
         self.busy = asyncio.Lock()  # one conversation with OpenOCD at a time
 
@@ -169,6 +173,8 @@ class Debugger(Stub):
                 return self.record(words[1:])
             if words[:1] == ['author']:
                 return await self.author(words[1:])
+            if words[:1] == ['suspect']:
+                return self.suspect(words[1:])
             if words and words[0] in WORDS:
                 return super().packet(p)
         if kind in 'Dk':
@@ -298,7 +304,7 @@ class Debugger(Stub):
         self.running = False                # OpenOCD has halted the core for GDB
 
     def free(self):
-        self.recording = False
+        self.recording, self.suspects = False, None
         super().free()
 
     # The program's past -------------------------------------------------------
@@ -309,12 +315,34 @@ class Debugger(Stub):
             text = 'GDB has no symbols for %s\n' % ', '.join(SYMBOLS)
         else:
             self.recording = words[0] != 'off' and words[0]
-            self.bus.step(bool(self.recording))         # stop at every byte
+            self.bus.step(bool(self.recording or self.suspects))        # stop at every byte
             text = 'Recording is off.\n'
             if self.recording:
                 text = ('The program halts for a moment at every byte %s.\n' %
                         ('it writes to a device' if self.recording == 'writes' else 'on the bus'))
         return text.encode().hex()
+
+    def suspect(self, words):
+        """Nobody knows which byte is wrong: look at every byte while the chip holds it."""
+        sys.path.insert(0, os.path.join(os.path.dirname(os.path.abspath(__file__)), '..', 'suspect'))
+        try:
+            import suspect
+            if words:
+                self.suspects = None if words == ['off'] else suspect.Live(' '.join(words))
+                self.bus.step(bool(self.suspects or self.recording))
+            text = self.suspects.state(self.bytes()) if self.suspects else 'Nothing is suspected.\n'
+        except (OSError, ValueError) as problem:
+            text = '%s\nmonitor suspect FILE|off\n' % problem
+        return text.encode().hex()
+
+    def hit(self, event, kinds='234'):
+        answer = super().hit(event, kinds)
+        if self.suspects and event is self.bus.pending:
+            found = self.suspects.byte(self.bytes())
+            if found and not self.running:
+                self.say(found)
+            return answer or found and 'T%02x' % SIGTRAP
+        return answer
 
     async def author(self, words):
         """Who computed the byte on the wire? A second run of the program, on this computer,

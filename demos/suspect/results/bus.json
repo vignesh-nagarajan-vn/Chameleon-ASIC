@@ -1,0 +1,147 @@
+{
+ "ltc2451": {
+  "rule": "acknowledge",
+  "planted": false,
+  "before": {
+   "hit": true,
+   "places": 1,
+   "said": [
+    "after byte 2, 7.914 ms, acknowledge: nobody answers the address 0x14. drivers/adc/adc_ltc2451.c:66, in ltc2451_read_latest_conversion"
+   ]
+  },
+  "after": {
+   "hit": false,
+   "places": 0,
+   "said": []
+  }
+ },
+ "cf1133": {
+  "rule": "acknowledge",
+  "planted": false,
+  "before": {
+   "hit": true,
+   "places": 1,
+   "said": [
+    "after byte 0, 1.932 ms, acknowledge: nobody answers the address 0x20. drivers/input/input_cf1133.c:113, in cf1133_get_chip_id"
+   ]
+  },
+  "after": {
+   "hit": true,
+   "places": 1,
+   "said": [
+    "after byte 0, 1.931 ms, acknowledge: nobody answers the address 0x20. 7 times. drivers/input/input_cf1133.c:116, in cf1133_get_chip_id"
+   ]
+  }
+ },
+ "bq274xx-time": {
+  "rule": "bus free",
+  "planted": false,
+  "before": {
+   "hit": true,
+   "places": 13,
+   "said": [
+    "after byte 2, 2.582 ms, bus free: only 16.0 us from STOP to START. The data sheet wants 66 us, section 8.11.",
+    "after byte 4, 3.647 ms, bus free: only 18.6 us from STOP to START. The data sheet wants 66 us, section 8.11.",
+    "after byte 6, 4.447 ms, bus free: only 15.9 us from STOP to START. The data sheet wants 66 us, section 8.11.",
+    "after byte 8, 5.207 ms, bus free: only 16.1 us from STOP to START. The data sheet wants 66 us, section 8.11.",
+    "after byte 10, 5.966 ms, bus free: only 16.1 us from STOP to START. The data sheet wants 66 us, section 8.11."
+   ]
+  },
+  "after": {
+   "hit": true,
+   "places": 7,
+   "said": [
+    "after byte 4, 3.647 ms, bus free: only 18.6 us from STOP to START. The data sheet wants 66 us, section 8.11.",
+    "after byte 12, 7.029 ms, bus free: only 16.3 us from STOP to START. The data sheet wants 66 us, section 8.11.",
+    "after byte 13, 7.552 ms, bus free: only 16.0 us from STOP to START. The data sheet wants 66 us, section 8.11.",
+    "after byte 14, 8.074 ms, bus free: only 15.7 us from STOP to START. The data sheet wants 66 us, section 8.11.",
+    "after byte 47, 16.162 ms, bus free: only 24.9 us from STOP to START. The data sheet wants 66 us, section 8.11."
+   ]
+  }
+ },
+ "fxas21002": {
+  "rule": "acknowledge",
+  "planted": false,
+  "before": {
+   "hit": true,
+   "places": 1,
+   "said": [
+    "after byte 2, 3.149 ms, acknowledge: nobody answers the address 0x20. drivers/sensor/nxp/fxas21002/fxas21002.c:119, in fxas21002_byte_read_i2c"
+   ]
+  },
+  "after": {
+   "hit": false,
+   "places": 0,
+   "said": []
+  }
+ },
+ "hdc302x": {
+  "rule": "acknowledge",
+  "planted": false,
+  "before": {
+   "hit": true,
+   "places": 1,
+   "said": [
+    "after byte 6, 4.392 ms, acknowledge: nobody answers the address 0x44. drivers/sensor/ti/ti_hdc302x/ti_hdc302x.c:291, in read_sensor_data"
+   ]
+  },
+  "after": {
+   "hit": false,
+   "places": 0,
+   "said": []
+  }
+ },
+ "planted-0": {
+  "rule": "",
+  "planted": true,
+  "before": {
+   "hit": false,
+   "places": 0,
+   "said": []
+  }
+ },
+ "planted-1": {
+  "rule": "bus busy",
+  "planted": true,
+  "before": {
+   "hit": true,
+   "places": 1,
+   "said": [
+    "after byte 3, 3.129 ms, bus busy: SCL is low for the rest of the recording. planted.c:29, in pull, called from planted.c:84, in write_byte, called from planted.c:93, in set_register"
+   ]
+  }
+ },
+ "planted-2": {
+  "rule": "data",
+  "planted": true,
+  "before": {
+   "hit": true,
+   "places": 1,
+   "said": [
+    "after byte 0, 1.759 ms, data: SDA changes while SCL is high, after 1 bits of a byte. This is a STOP. 3 times. planted.c:29, in pull, called from planted.c:77, in write_byte, called from planted.c:93, in set_register"
+   ]
+  }
+ },
+ "planted-3": {
+  "rule": "low",
+  "planted": true,
+  "before": {
+   "hit": true,
+   "places": 1,
+   "said": [
+    "after byte 0, 1.762 ms, low: the clock was low for 1.20 us, and Fast-mode wants 1.3 us. 41 times. planted.c:29, in pull, called from planted.c:34, in clock_up, called from planted.c:66, in bit"
+   ]
+  }
+ },
+ "planted-4": {
+  "rule": "setup",
+  "planted": true,
+  "before": {
+   "hit": true,
+   "places": 1,
+   "said": [
+    "after byte 0, 1.761 ms, setup: data before the clock went up for 0.00 us, and Fast-mode wants 0.1 us. 30 times. planted.c:61, in bit, called from planted.c:74, in write_byte, called from planted.c:93, in set_register"
+   ]
+  }
+ }
+}

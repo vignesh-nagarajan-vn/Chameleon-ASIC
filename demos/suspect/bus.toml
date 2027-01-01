@@ -1,0 +1,37 @@
+# The real faults for the third way, the rules of the bus. rules.md says how they were chosen.
+# `files` are the files of the driver. bus.lock has their checksums. busy.h has the devices.
+
+[[bug]]
+name = "ltc2451"
+commit = "758c657fe9fcb5076a52dfbd0d06b4c1cb9fce6c"
+files = ["drivers/adc/adc_ltc2451.c"]
+rule = "acknowledge"
+symptom = "The program reads the converter twice. The second read returns an error."
+
+[[bug]]
+name = "cf1133"
+commit = "b0924657a4c8568ec99f6f39307c8e0996f48528"
+files = ["drivers/input/input_cf1133.c"]
+rule = "acknowledge"
+symptom = "After a reset of the board the touch controller is missing: its driver does not start."
+
+[[bug]]
+name = "bq274xx-time"
+commit = "d049d30d5c0249099e7bf7a38fa6bbcfbc5c0e57"
+files = ["drivers/sensor/ti/bq274xx/bq274xx.c", "drivers/sensor/ti/bq274xx/bq274xx.h"]
+rule = "bus free"
+symptom = "The fuel gauge sometimes keeps its old settings after the driver has written new ones."
+
+[[bug]]
+name = "fxas21002"
+commit = "9375ed20d91f95de14532ea2d747fd6ac7f5e00d"
+files = ["drivers/sensor/nxp/fxas21002/fxas21002.c", "drivers/sensor/nxp/fxas21002/fxas21002.h"]
+rule = "acknowledge"
+symptom = "The driver of the gyroscope does not start. The sensor is there, and its identity can be read."
+
+[[bug]]
+name = "hdc302x"
+commit = "2cd28b73b5d85ff1d7ac381227f1529a37e29b37"
+files = ["drivers/sensor/ti/ti_hdc302x/ti_hdc302x.c"]
+rule = "acknowledge"
+symptom = "Every reading of temperature and humidity returns an error."

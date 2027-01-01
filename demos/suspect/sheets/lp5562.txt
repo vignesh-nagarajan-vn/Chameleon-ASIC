@@ -1,0 +1,41 @@
+# LP5562, a driver for four LEDs with three small program engines
+# SNVS820B, April 2013, revised December 2016, www.ti.com/lit/ds/symlink/lp5562.pdf
+# My own words and my own choice of rules. Not in here: the waits between two writes to 0x00 and to
+# 0x01, because the sleeps of the programs here are 1000 times shorter.
+device 0x30                                 # 7.5.2.5, with both address pins low
+0x00 ENABLE, 7.6.1, reset 0x00
+    7 LOG_EN any
+    6 CHIP_EN any
+    5:0 EXEC any
+0x01 OP_MODE, 7.6.2, reset 0x00
+    7:6 - keep
+    5:0 MODE any
+0x02-0x04 PWM, 7.6.3 to 7.6.5, reset 0x00
+    7:0 PWM any
+0x05-0x07 CURRENT, 7.6.6 to 7.6.8, reset 0xAF
+    7:0 CURRENT any
+0x08 CONFIG, 7.6.9, reset 0x00
+    7 - keep
+    6:5 PWM_HF+PWRSAVE any
+    4:2 - keep
+    1:0 CLOCK any
+0x09 PC_1, 7.6.10 and 7.6.1, needs 0x00[5:4]=0, reset 0x00      # only while the engine is held
+    7:4 - keep
+    3:0 PC any
+0x0A PC_2, 7.6.11 and 7.6.1, needs 0x00[3:2]=0, reset 0x00
+    7:4 - keep
+    3:0 PC any
+0x0B PC_3, 7.6.12 and 7.6.1, needs 0x00[1:0]=0, reset 0x00
+    7:4 - keep
+    3:0 PC any
+0x0C STATUS, 7.6.13, read-only
+0x0D RESET, 7.6.14, clears 0xFF
+    7:0 RESET 0xFF
+0x0E W_PWM, 7.6.15, reset 0x00
+    7:0 PWM any
+0x0F W_CURRENT, 7.6.16, reset 0xAF
+    7:0 CURRENT any
+0x10-0x6F PROGRAM, 7.5.1, needs 0x01[5:4]=1 or 0x01[3:2]=1 or 0x01[1:0]=1       # one engine in load mode
+    7:0 COMMAND any
+0x70 LED_MAP, 7.6.17, reset 0x39
+    7:0 ENGINE any

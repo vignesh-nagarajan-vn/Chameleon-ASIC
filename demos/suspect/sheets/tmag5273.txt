@@ -1,0 +1,39 @@
+# TMAG5273, a Hall sensor with three axes
+# SLYS045C, June 2021, revised April 2026, www.ti.com/lit/ds/symlink/tmag5273.pdf
+# My own words and my own choice of rules.
+device 0x35                                 # 6.3.4, version A
+pointer 6:0                                 # 6.5.1.3.1: bit 7 starts a conversion
+0x00 DEVICE_CONFIG_1, 8.1.1, reset 0x00
+    7 CRC any
+    6:5 TEMPCO 0 1 3
+    4:2 AVERAGE 0..5
+    1:0 READ_MODE 0..2
+0x01 DEVICE_CONFIG_2, 8.1.2, reset 0x00
+    7:5 THRESHOLD_HYST 0 1
+    4:0 MODE any
+0x02 SENSOR_CONFIG_1, 8.1.3, reset 0x00
+    7:4 CHANNELS 0..0xB
+    3:0 SLEEP_TIME 0..0xC
+0x03 SENSOR_CONFIG_2, 8.1.4, reset 0x00
+    7 - keep
+    6:0 RANGE+ANGLE any
+0x04-0x06 THRESHOLD, 8.1.5 to 8.1.7, reset 0x00
+    7:0 THRESHOLD any
+0x07 T_CONFIG, 8.1.8, reset 0x00
+    7:1 THRESHOLD 0 0x1A..0x34
+    0 T_CH_EN any
+0x08 INT_CONFIG_1, 8.1.9, reset 0x00
+    7:5 EVENTS any
+    4:2 INT_MODE 0..4
+    1 - keep
+    0 MASK_INTB any
+0x09-0x0B GAIN+OFFSET, 8.1.10 to 8.1.12, reset 0x00
+    7:0 VALUE any
+0x0C I2C_ADDRESS, 8.1.13, reset 0x6A
+    7:0 ADDRESS any
+0x0D-0x17 IDENTITY+RESULTS, 8.1.14 to 8.1.24, read-only
+0x18 CONV_STATUS, 8.1.25
+    4 POR any
+0x19-0x1B ANGLE+MAGNITUDE, 8.1.26 to 8.1.28, read-only
+0x1C DEVICE_STATUS, 8.1.29
+    3:0 ERRORS any

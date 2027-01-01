@@ -1,0 +1,9 @@
+# TLA2021, TLA2022 and TLA2024, converters of 12 bits
+# SBAS846, November 2017, www.ti.com/lit/ds/symlink/tla2024.pdf
+# My own words and my own choice of rules.
+device 0x48                                 # 8.5.1.1, the address pin at ground
+words big                                   # 8.5.2
+0x00 CONVERSION, 8.6.1, read-only
+0x01 CONFIG, 8.6.2, reset 0x8583
+    15:5 SETTINGS any
+    4:0 - 3                                 # reserved, and always written as 3

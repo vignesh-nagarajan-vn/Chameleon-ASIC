@@ -1,0 +1,17 @@
+# LP5018 and LP5024, drivers for 18 and 24 LEDs
+# SLVSEB8C, October 2018, revised July 2024, www.ti.com/lit/ds/symlink/lp5024.pdf
+# My own words and my own choice of rules.
+device 0x28                                 # 7.5.1.4, both address pins low
+0x00 DEVICE_CONFIG0, 7.6.1, reset 0x00
+    7 - keep
+    6 CHIP_EN any
+    5:0 - keep
+0x01 DEVICE_CONFIG1, 7.6.2, reset 0x3C
+    7:6 - keep
+    5:0 OPTIONS any
+0x02 LED_CONFIG0, 7.6.3, reset 0x00
+    7:0 BANK_EN any
+0x03-0x26 BRIGHTNESS+COLOR, 7.6.4 to 7.6.39
+    7:0 VALUE any
+0x27 RESET, 7.6.40, clears 0xFF
+    7:0 RESET 0xFF
