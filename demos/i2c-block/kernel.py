@@ -306,8 +306,8 @@ class Kernel:
 
     def places(self):
         """(address, size) of all that is read each time, for whoever wants to read it at once."""
-        saved = max(self.saved.values()) + 4
-        return [(self.cpu, 12)] + [(thread, saved) for thread in self.p.threads] + [(thing.address, 24) for device in self.p.devices
+        first, end = min(self.saved.values()), max(self.saved.values()) + 4
+        return [(self.cpu, 12)] + [(thread + first, end - first) for thread in self.p.threads] + [(thing.address, 24) for device in self.p.devices
                                    for thing in device.things]
 
     async def words(self, address, count):
@@ -316,8 +316,11 @@ class Kernel:
 
     async def waiters(self, thing):
         """The threads on the wait queue of this object, the first one first."""
-        head = thing.address + self.queue.get(thing.kind, 0)
-        found, at = [], (await self.words(head, 1))[0]
+        head = thing.address + self.queue[thing.kind]
+        at, last = await self.words(head, 2)
+        if at == last:                      # one or none
+            return [at] if at not in (head, 0) else []
+        found = []
         while at not in (head, 0) and len(found) < MOST:
             found.append(at)
             at = (await self.words(at, 1))[0]

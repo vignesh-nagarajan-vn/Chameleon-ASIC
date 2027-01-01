@@ -1,0 +1,7 @@
+# For the build system of Zephyr and for kernel.py
+jsonschema==4.26.0
+packaging==26.3
+pyelftools==0.33
+pykwalify==1.8.0
+PyYAML==6.0.3
+setuptools==68.1.2

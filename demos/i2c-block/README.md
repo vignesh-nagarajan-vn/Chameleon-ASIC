@@ -1,0 +1,116 @@
+# When hardware moves the bytes
+
+`demos/wire-to-code` stops an I2C bus at a byte, and GDB then shows the line of C that sent it. There, the program moves the two lines of the bus itself. Most products do not. They have an I2C controller in hardware, an operating system, interrupts and often DMA. When such a bus stops, the processor is busy with something else. Our pages said that the method ends there.
+
+It mostly does not. The processor has moved on, but the **caller** has not. Nearly every driver puts the calling thread to sleep until the transfer has ended. The chip holds the clock line, so the transfer cannot end, and the thread still sleeps inside its call. Its stack is the answer. This demo finds that thread.
+
+All of it is a simulation: the Hardcaml chip, a RISC-V processor, two I2C controllers in Verilog and models of the devices. The kernel is the real one of Zephyr, with its scheduler, threads, timer and interrupts.
+
+```
+$ bash demos/i2c-block/run.sh scenes story
+```
+
+```
+(gdb) watch *(unsigned char *) 0xc0500020            the limit in the EEPROM, a place on the bus
+(gdb) reverse-continue
+Thread logger_thread waits for the end of this transfer (sem_rx_ready). It sleeps.
+(gdb) backtrace
+#0  do_swap ...                                      the kernel
+#5  i2c_litex_transfer ...                           the driver of Zephyr
+#9  i2c_reg_write_byte ...
+#10 log_reading (entry=2) at story.c                 the line with the bug
+#11 logger ...
+```
+
+`monitor who` says more: who waits for this transfer, who holds the lock of the bus, and who stands behind that lock. Those threads want the bus and have nothing to do with this byte.
+
+## How it finds the thread
+
+1. The chip stops the bus at a byte and holds the clock line. The debugger halts the processor. That takes about 1.5 ms of bus time.
+2. For a byte that is only recorded, the chip lets go at once. The processor stands still, so its memory cannot change, and the debugger reads it after that. This is why the record works with a controller that has little patience. A stop that you see in GDB holds the wire longer.
+3. `kernel.py` takes from the ELF file which semaphores and locks the driver of this bus owns. It reads over JTAG which threads wait for them. A thread that waits for the **end** of a transfer is the caller. Threads that wait for the **lock** are not.
+4. If the driver polls, nobody waits for an end. Then the owner of the lock is the caller, and it runs, or it was interrupted.
+5. The registers of a sleeping thread are in the kernel's memory. GDB gets those, so a plain `backtrace` shows the right stack.
+6. If neither exists, the debugger says that no thread waits. It does not guess.
+
+OpenOCD 0.12 can list the threads of Zephyr on other processors. On RISC-V it refuses: "Could not find target in Zephyr compatibility list". A list would not say which thread a byte belongs to either.
+
+## The three cases
+
+| Case | Controller | Driver | What the caller does |
+| --- | --- | --- | --- |
+| `sleep` | LiteI2C | `i2c_litex_litei2c.c` of Zephyr, unchanged | sleeps on a semaphore, and an interrupt wakes it |
+| `poll` | OpenCores I2C | `i2c_sifive.c` of Zephyr, unchanged, behind a lock of mine | asks the controller in a loop |
+| `dma` | OpenCores I2C, fed by a small DMA engine of mine | mine | sleeps until the whole transfer is through |
+
+## Random programs
+
+Three random C programs run in three threads and share the bus. Each makes 3 to 5 data bytes. The C compiler on this computer says on which line each call stands. [rules.md](rules.md) has the rules, the seeds and my prediction. I pushed it before the first scored run. One program here means one seed, with its three threads.
+
+<!-- random -->
+<!-- end -->
+
+"Right line" is the line of the random program that made the I2C call. "Register unknown": the chip keeps one register pointer, the last it saw, so a read without a pointer of its own after another thread's transfer has no address. The line can still be right. These numbers are not added to those of `demos/wire-to-code` or of the boards.
+
+## Scenes
+
+`story` is a thermostat. One thread keeps a limit in an EEPROM, one logs temperatures next to it, and one counts hours in another EEPROM. The limit gets lost. `fixed` is the repaired program. In `let-go` the chip does not hold the wire, and the answer has to be wrong. `callback` and `rtio` are calls that return at once.
+
+<!-- scenes -->
+<!-- end -->
+
+With a callback there is no stack to find. The call has returned, and the debugger says so. With RTIO, Zephyr's queue for transfers, a worker thread of Zephyr makes the transfer for somebody else. The debugger names the worker and says that it does not know who asked. In both cases `backtrace` still prints a stack. It is the one of the processor or of the worker, and the message above it says that.
+
+## Patience
+
+How long may the chip hold the clock? `patience/` measures it on the wire. It holds one byte longer and longer until the controller gives up, and then halves the distance. This needs no new program on the chip: `programs/i2c_break` holds for as long as its host likes.
+
+<!-- patience -->
+<!-- end -->
+
+The 25 ms of LiteI2C are a constant in its source. The limit of the DMA case is the timeout that I wrote into my driver. `monitor patience 24000` tells the debugger the number, in microseconds. It then says when a stop takes longer. The stack is still right after that, but the transfer of the program fails.
+
+## What is mine and what is not
+
+| Part | From | License |
+| --- | --- | --- |
+| Processor | [Hazard3](https://github.com/Wren6991/Hazard3), unchanged | Apache-2.0 |
+| I2C controller | [OpenCores I2C](https://github.com/olofk/i2c) by Richard Herveille, unchanged | his own, permissive |
+| I2C controller | [LiteI2C](https://github.com/litex-hub/litei2c), with [LiteX](https://github.com/enjoy-digital/litex) and [Migen](https://github.com/m-labs/migen), unchanged | BSD-2-Clause |
+| Kernel, drivers, build system | [Zephyr](https://github.com/zephyrproject-rtos/zephyr) v4.5.1, unchanged | Apache-2.0 |
+| Bus between them, interrupt wires, 192 KiB of RAM, a port for prints | mine, `rtl/soc.v` and `rtl/ram.v` | as this repository |
+| DMA engine and its driver | mine, `rtl/i2c_dma.v` and `zephyr/drivers/i2c_dma.c` | as this repository |
+| Lock in front of the polling driver | mine, `zephyr/drivers/i2c_locked.c` | as this repository |
+| Definition of the board for Zephyr | mine, `zephyr/soc`, `zephyr/boards` | as this repository |
+| The debugger | mine: `waiting.py` and `kernel.py` add to `demos/wire-to-code/debugger.py` | as this repository |
+
+`build.sh` fetches the others at fixed commits. None of them is in this repository.
+
+## What I learned
+
+- **`i2c_sifive.c` needs help.** It has no lock, so three threads would mix their bytes. It puts the 7-bit address on the wire without a shift, and it sends a START before every message, which breaks a register write in two parts. My lock in front of it evens this out. The driver itself is the one of Zephyr.
+- **A later version of the OpenCores controller loses a STOP here.** It has a slave mode. The chip lets SDA change 0.3 us before it releases SCL, which I2C allows. That controller samples both lines every 0.5 us, sees a START that is none, and resets its byte machine. I use the revision before the slave mode.
+- **25 ms is short.** A stop in GDB takes longer here. Recording does not, because the wire is free again as soon as the processor stands still.
+
+## Limits
+
+- It needs a thread that waits. A callback, or RTIO with a driver that has no thread, leaves none.
+- Somebody has to name the wrong byte.
+- The stack says who asked for the transfer, not who computed the value.
+- It knows a lock from the end of a transfer by the names in the driver's source, such as `lock`, `mutex`, `sync` or `done`. With other names it says that it is not sure.
+- It reads the kernel objects of Zephyr. Another kernel needs another `kernel.py`.
+- The compiler may turn a last call into a jump. Such a call is on no stack.
+- The time in which GDB and OpenOCD think is not counted. JTAG clocks are. On a real board a stop takes longer.
+- Each thread of the random programs has devices of its own. In the story two threads share one.
+- I ran three controllers and drivers, in simulation, on one processor. None of it ran on a board.
+
+## Files
+
+| File | What |
+| --- | --- |
+| `run.sh`, `scenes.py`, `page.py` | run it, judge it, write the tables above |
+| `waiting.py`, `kernel.py`, `bench.py` | the debugger, and the board around it |
+| `random/` | the random programs and their results |
+| `patience/` | how long a controller puts up with a held clock |
+| `rtl/`, `harness.cpp` | the microcontroller, and its simulation |
+| `zephyr/` | board, drivers and programs for Zephyr |

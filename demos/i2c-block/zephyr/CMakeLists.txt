@@ -1,5 +1,5 @@
 # One program of demos/i2c-block with the kernel of Zephyr. ../build.sh calls this.
-#   CASE     poll, sleep, dma or others: which device tree and settings (cases/CASE.overlay, .conf)
+#   CASE     poll, sleep or dma: which device tree and settings (cases/CASE.overlay, .conf)
 #   PROGRAM  the C files of the program, with their folder, separated by ;
 cmake_minimum_required(VERSION 3.20.0)
 

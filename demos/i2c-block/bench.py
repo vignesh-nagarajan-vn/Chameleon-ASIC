@@ -51,10 +51,13 @@ class Bus(wire.Bus):
             self.call('i 60000')                # the byte goes to the device
             self.drain()
             log('%s: the controller had given up. The program on the chip starts anew' % byte)
-            watches, self.watches = list(self.watches), {}
-            self.write(host.engine_addr(self.engine, host.CONTROL), [host.CTRL_STOP | host.CTRL_FIFO_CLEAR])
-            self.load()
-            self.set_watches(watches)
+            self.restart()
+
+    def restart(self):
+        watches, self.watches = list(self.watches), {}
+        self.write(host.engine_addr(self.engine, host.CONTROL), [host.CTRL_STOP | host.CTRL_FIFO_CLEAR])
+        self.load()
+        self.set_watches(watches)
 
     async def run(self):
         """As in ../wire-to-code, but the chip's clock goes slowly while it holds a byte. JTAG clocks are

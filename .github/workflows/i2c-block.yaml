@@ -1,0 +1,71 @@
+name: i2c block
+
+# The bus is made by an I2C controller in hardware, and the program is three threads of the real Zephyr
+# kernel. GDB has to find the thread that waits for the byte on the wire (demos/i2c-block). In simulation.
+# A push runs the scenes in which the thread sleeps, its controls, and the two kinds of transfer that nobody
+# waits for. By hand: all scenes, the patience of the controllers, and random programs of your choice.
+on:
+  workflow_dispatch:
+    inputs:
+      seeds:
+        description: Seeds of random programs, such as 1001-1012. 1-60 counted (rules.md)
+        default: 1001-1012
+  push:
+    branches: [main]
+    paths:
+      - src/chameleon.v
+      - demos/i2c-block/**
+      - demos/wire-to-code/**
+      - demos/breakpoints/**
+      - demos/jtag-gdb/**
+      - programs/i2c_break/**
+      - programs/jtag/**
+      - tools/chameleon/**
+      - .github/workflows/i2c-block.yaml
+
+permissions:
+  contents: read
+
+jobs:
+  run:
+    name: ${{ matrix.what }}
+    runs-on: ubuntu-26.04
+    timeout-minutes: ${{ github.event_name == 'push' && 45 || 350 }}
+    strategy:
+      fail-fast: false
+      matrix:
+        what: ${{ fromJSON(github.event_name == 'push'
+          && '["scenes story let-go", "scenes callback rtio"]'
+          || '["scenes", "patience", "random"]') }}
+    steps:
+      - uses: actions/checkout@v7
+      - name: Install OpenOCD, GDB, the RISC-V compiler, Verilator and what Zephyr needs
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y --no-install-recommends \
+            openocd gdb-multiarch gcc-riscv64-unknown-elf verilator g++ make python3-venv \
+            cmake ninja-build device-tree-compiler
+          python3 -m venv "$HOME/venv"
+          "$HOME/venv/bin/pip" install -q -r test/requirements.txt -r demos/i2c-block/requirements.txt
+          echo "$HOME/venv/bin" >> "$GITHUB_PATH"
+      - name: The tables of the page are those of the result files
+        run: python3 demos/i2c-block/page.py --check
+      - name: Run
+        shell: bash
+        env:
+          WHAT: ${{ matrix.what }}
+          SEEDS: ${{ inputs.seeds }}
+        run: |
+          [ "$WHAT" != random ] || WHAT="random $SEEDS"
+          bash demos/i2c-block/run.sh $WHAT | tee said.txt
+      - name: Show the result
+        if: always()
+        run: |
+          { echo '```text'; cat said.txt; echo '```'; } >> "$GITHUB_STEP_SUMMARY"
+      - uses: actions/upload-artifact@v7
+        if: always()
+        with:
+          name: i2c block ${{ strategy.job-index }}
+          path: |
+            demos/i2c-block/build/**/*.log
+            demos/i2c-block/build/**/result.json
