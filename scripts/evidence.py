@@ -430,7 +430,20 @@ def rows(ci):
         '24 of 26 limits equal the measured ones. All 26 did when the predictions were pushed first. In the other two, '
         'both the slow end of PS/2, the changed test stops listening before a rule is broken',
         '[speed/README.md](../tools/chameleon/speed/README.md)',
-        '14 of the 26 are only the smallest clock divider. A late host is not followed'))
+        '14 of the 26 are only the smallest clock divider. A late host is not followed here'))
+    timed = {n: json.loads(read(f'formal/ontime/{n}.json')) for n in ('predictions', 'model_results', 'rtl_results', 'late_host')}
+    done = [r for r in timed['predictions'].values() if r]
+    dead = collections.Counter(d['right'] for r in timed['model_results'].values() for d in r.get('deadlines', []))
+    many = sum(len(r['deadlines']) for r in done)
+    harm = sum(r['class'] == 'fault' for r in timed['late_host'])
+    neutral.append((
+        'For a program one can say which pin edges can come late, who can cause it, and by when the host must answer',
+        f"{len(done)} of {len(timed['predictions'])} programs followed completely, every certificate accepted by a separate checker. "
+        f"{many} deadlines pushed first: on the model {dead['right']} are right to the clock, {dead['later']} hold with room to spare, "
+        f"{dead['wrong']} are wrong, {many - dead['right'] - dead['later'] - dead['wrong']} were not measured",
+        '[formal/ontime](../formal/ontime/README.md)',
+        'The chip cannot refuse a program. What a protocol allows is a reading of its source. '
+        f'In {harm} places a late host makes a program do harm in silence, and they are not repaired'))
 
     neutral.append((
         "A breakpoint stops an I2C bus from the Python prompt of the demo board",

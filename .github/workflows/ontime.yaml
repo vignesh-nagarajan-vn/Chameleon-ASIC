@@ -1,0 +1,67 @@
+name: on time
+
+# formal/ontime: who can make an edge late. Every certificate is made again and has to be the same, the
+# separate checker has to accept it, and no table may be stale. A short part of the measurements runs again.
+on:
+  workflow_dispatch:
+  push:
+    paths:
+      - 'formal/ontime/**'
+      - 'programs/**/*.cham'
+      - 'tools/chameleon/*.py'
+      - 'src/chameleon.v'
+      - '.github/workflows/ontime.yaml'
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ontime-${{ github.ref }}
+  cancel-in-progress: true
+
+defaults:
+  run:
+    shell: bash
+
+jobs:
+  certificates:
+    name: Certificates and tables
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-python@v7
+        with:
+          python-version: '3.12'
+      - run: pip install -q -r test/requirements.txt z3-solver==5.5.0.0
+      - name: The checker accepts every certificate
+        run: |
+          python formal/ontime/checker.py formal/ontime/certificates/*.gz > accepted.txt
+          tail -n 2 accepted.txt
+          test "$(grep -c ^accept accepted.txt)" = "$(ls formal/ontime/certificates/*.gz | wc -l)"
+          python -m pytest -q formal/ontime/test_checker.py formal/ontime/test_gate.py
+      - name: Every certificate again
+        run: python formal/ontime/library.py --check
+      - name: The predictions and the tables are not stale
+        run: |
+          python formal/ontime/predict.py --check
+          python formal/ontime/link.py --check
+          python formal/ontime/page.py --check
+
+  measurements:
+    name: A part of the measurements
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-python@v7
+        with:
+          python-version: '3.12'
+      - run: |
+          sudo apt-get update -q && sudo apt-get install -y -q iverilog
+          pip install -q -r test/requirements.txt z3-solver==5.5.0.0
+      - run: python formal/ontime/scenarios.py --short
+      - run: python formal/ontime/late_host.py --check
+      - run: python formal/ontime/faults.py --short
+      - run: python formal/ontime/rtl.py --short
+      - run: python formal/ontime/link_measure.py --short
