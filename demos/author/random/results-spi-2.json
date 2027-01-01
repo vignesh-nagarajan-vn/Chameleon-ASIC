@@ -1,0 +1,366 @@
+[
+ {
+  "seed": 241,
+  "bus": "spi",
+  "second": "-O0",
+  "program": "241.0",
+  "level": "-Og",
+  "bytes": 49,
+  "right": 49,
+  "unknown": 0,
+  "stack": 0,
+  "elsewhere": 49,
+  "wrong": [],
+  "noticed": true,
+  "seconds": 10.6
+ },
+ {
+  "seed": 242,
+  "bus": "spi",
+  "second": "-O0",
+  "program": "242.0",
+  "level": "-Os",
+  "bytes": 28,
+  "right": 28,
+  "unknown": 0,
+  "stack": 0,
+  "elsewhere": 28,
+  "wrong": [],
+  "noticed": true,
+  "seconds": 4.0
+ },
+ {
+  "seed": 243,
+  "bus": "spi",
+  "second": "-O0",
+  "program": "243.0",
+  "level": "-O2",
+  "bytes": 30,
+  "right": 30,
+  "unknown": 0,
+  "stack": 0,
+  "elsewhere": 30,
+  "wrong": [],
+  "noticed": true,
+  "seconds": 6.5
+ },
+ {
+  "seed": 244,
+  "bus": "spi",
+  "second": "-O0",
+  "program": "244.0",
+  "level": "-O0",
+  "bytes": 32,
+  "right": 32,
+  "unknown": 0,
+  "stack": 0,
+  "elsewhere": 32,
+  "wrong": [],
+  "noticed": true,
+  "seconds": 10.2
+ },
+ {
+  "seed": 245,
+  "bus": "spi",
+  "second": "-O0",
+  "program": "245.0",
+  "level": "-Og",
+  "bytes": 50,
+  "right": 50,
+  "unknown": 0,
+  "stack": 0,
+  "elsewhere": 50,
+  "wrong": [],
+  "noticed": true,
+  "seconds": 10.3
+ },
+ {
+  "seed": 246,
+  "bus": "spi",
+  "second": "-O0",
+  "program": "246.0",
+  "level": "-Os",
+  "bytes": 30,
+  "right": 30,
+  "unknown": 0,
+  "stack": 0,
+  "elsewhere": 30,
+  "wrong": [],
+  "noticed": true,
+  "seconds": 5.9
+ },
+ {
+  "seed": 247,
+  "bus": "spi",
+  "second": "-O0",
+  "program": "247.0",
+  "level": "-O2",
+  "bytes": 59,
+  "right": 59,
+  "unknown": 0,
+  "stack": 0,
+  "elsewhere": 59,
+  "wrong": [],
+  "noticed": true,
+  "seconds": 10.9
+ },
+ {
+  "seed": 248,
+  "bus": "spi",
+  "second": "-O0",
+  "program": "248.1",
+  "level": "-O0",
+  "bytes": 20,
+  "right": 20,
+  "unknown": 0,
+  "stack": 0,
+  "elsewhere": 20,
+  "wrong": [],
+  "noticed": true,
+  "seconds": 2.6
+ },
+ {
+  "seed": 249,
+  "bus": "spi",
+  "second": "-O0",
+  "program": "249.0",
+  "level": "-Og",
+  "bytes": 32,
+  "right": 31,
+  "unknown": 0,
+  "stack": 0,
+  "elsewhere": 32,
+  "wrong": [
+   [
+    11,
+    49,
+    [
+     "sent 0x04 at app.c:61, in write_7",
+     "stored 0x04 at app.c:59, in write_7",
+     "stored 0x04 at app.c:49, in plan_6",
+     "computed 0x04 at app.c:46, in plan_6"
+    ]
+   ]
+  ],
+  "noticed": true,
+  "seconds": 4.5
+ },
+ {
+  "seed": 250,
+  "bus": "spi",
+  "second": "-O0",
+  "program": "250.0",
+  "level": "-Os",
+  "bytes": 52,
+  "right": 52,
+  "unknown": 0,
+  "stack": 0,
+  "elsewhere": 52,
+  "wrong": [],
+  "noticed": true,
+  "seconds": 9.5
+ },
+ {
+  "seed": 251,
+  "bus": "spi",
+  "second": "-O0",
+  "program": "251.0",
+  "level": "-O2",
+  "bytes": 27,
+  "right": 26,
+  "unknown": 0,
+  "stack": 0,
+  "elsewhere": 27,
+  "wrong": [
+   [
+    4,
+    28,
+    [
+     "sent 0x68 at app.c:84, in flush_10",
+     "stored 0x3468 at app.c:35, in update_5",
+     "computed 0x3468 at app.c:26, in update_5",
+     "computed 0x1A34 at app.c:102, in main"
+    ]
+   ]
+  ],
+  "noticed": true,
+  "seconds": 3.7
+ },
+ {
+  "seed": 252,
+  "bus": "spi",
+  "second": "-O0",
+  "program": "252.0",
+  "level": "-O0",
+  "bytes": 37,
+  "right": 37,
+  "unknown": 0,
+  "stack": 0,
+  "elsewhere": 37,
+  "wrong": [],
+  "noticed": true,
+  "seconds": 5.0
+ },
+ {
+  "seed": 253,
+  "bus": "spi",
+  "second": "-O0",
+  "program": "253.0",
+  "level": "-Og",
+  "bytes": 28,
+  "right": 28,
+  "unknown": 0,
+  "stack": 0,
+  "elsewhere": 28,
+  "wrong": [],
+  "noticed": true,
+  "seconds": 3.4
+ },
+ {
+  "seed": 254,
+  "bus": "spi",
+  "second": "-O0",
+  "program": "254.1",
+  "level": "-Os",
+  "bytes": 42,
+  "right": 39,
+  "unknown": 0,
+  "stack": 0,
+  "elsewhere": 42,
+  "wrong": [
+   [
+    11,
+    39,
+    [
+     "sent 0xE2 at app.c:109, in apply_13",
+     "stored 0xE2 at app.c:107, in apply_13",
+     "stored 0xAE2 at app.c:43, in configure_7",
+     "computed 0xAE2 at app.c:116, in main"
+    ]
+   ],
+   [
+    23,
+    39,
+    [
+     "sent 0xE2 at app.c:86, in commit_11",
+     "stored 0xAE2 at app.c:43, in configure_7",
+     "computed 0xAE2 at app.c:116, in main",
+     "the number 0x4B at app.c:114, in main"
+    ]
+   ],
+   [
+    37,
+    39,
+    [
+     "sent 0xE2 at app.c:109, in apply_13",
+     "stored 0xE2 at app.c:107, in apply_13",
+     "stored 0xAE2 at app.c:43, in configure_7",
+     "computed 0xAE2 at app.c:116, in main"
+    ]
+   ]
+  ],
+  "noticed": true,
+  "seconds": 5.4
+ },
+ {
+  "seed": 255,
+  "bus": "spi",
+  "second": "-O0",
+  "program": "255.2",
+  "level": "-O2",
+  "bytes": 39,
+  "right": 38,
+  "unknown": 0,
+  "stack": 0,
+  "elsewhere": 39,
+  "wrong": [
+   [
+    27,
+    51,
+    [
+     "sent 0x42 at app.c:97, in flush_11",
+     "stored 0x42 at app.c:96, in flush_11",
+     "stored 0x35942 at app.c:51, in plan_7",
+     "computed 0x35942 at app.c:128, in main"
+    ]
+   ]
+  ],
+  "noticed": true,
+  "seconds": 4.7
+ },
+ {
+  "seed": 256,
+  "bus": "spi",
+  "second": "-O0",
+  "program": "256.0",
+  "level": "-O0",
+  "bytes": 24,
+  "right": 24,
+  "unknown": 0,
+  "stack": 0,
+  "elsewhere": 24,
+  "wrong": [],
+  "noticed": true,
+  "seconds": 2.1
+ },
+ {
+  "seed": 257,
+  "bus": "spi",
+  "second": "-O0",
+  "program": "257.0",
+  "level": "-Og",
+  "bytes": 46,
+  "right": 46,
+  "unknown": 0,
+  "stack": 0,
+  "elsewhere": 46,
+  "wrong": [],
+  "noticed": true,
+  "seconds": 6.6
+ },
+ {
+  "seed": 258,
+  "bus": "spi",
+  "second": "-O0",
+  "program": "258.0",
+  "level": "-Os",
+  "bytes": 56,
+  "right": 56,
+  "unknown": 0,
+  "stack": 0,
+  "elsewhere": 56,
+  "wrong": [],
+  "noticed": true,
+  "seconds": 7.0
+ },
+ {
+  "seed": 259,
+  "bus": "spi",
+  "second": "-O0",
+  "program": "259.0",
+  "level": "-O2",
+  "bytes": 42,
+  "right": 42,
+  "unknown": 0,
+  "stack": 0,
+  "elsewhere": 42,
+  "wrong": [],
+  "noticed": true,
+  "seconds": 5.6
+ },
+ {
+  "seed": 260,
+  "bus": "spi",
+  "second": "-O0",
+  "program": "260.0",
+  "level": "-O0",
+  "bytes": 53,
+  "right": 53,
+  "unknown": 0,
+  "stack": 0,
+  "elsewhere": 53,
+  "wrong": [],
+  "noticed": true,
+  "seconds": 6.3
+ }
+]

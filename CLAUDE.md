@@ -227,6 +227,7 @@ Scripts:
 | `testbench/run.sh [RUNS]` | The SystemVerilog testbench and its 18 planted faults. `python3 testbench/programs.py` refreshes the programs in it |
 | `scripts/formal.sh` | Every SymbiYosys task in `formal/*/*.sby` |
 | `formal/ontime/gate.py FILE.cham` | Before loading: which edges of a program can be late, and by when the host must answer. Exit 1 if nobody allowed it. After a change to a program run `library.py`, `predict.py`, `link.py` and `page.py` there too |
+| `bringup/load.py FILE.cham` | Asks that gate, then loads the program onto a demo board. Refuses with exit 1 if an edge can be late and nobody allowed it. `--allow WHO@LINE`, `--allow-late` |
 | `scripts/formal_shell.py` | Splits the engine core out of the chip for `formal/shell` (the rest of the chip against the spec) and `formal/split`. `formal.sh` and `check.sh` call it |
 | `scripts/setup_wsl.sh` | One-time toolchain install without sudo (D-17) |
 | `scripts/rates.py` | The highest rate at which each program passes its chip test; writes `docs/rates.md` |

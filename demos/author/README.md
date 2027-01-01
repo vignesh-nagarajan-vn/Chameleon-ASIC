@@ -55,6 +55,7 @@ One function computes, another one sends later. The C compiler's own line number
 | of these, built with `-O2` | 25 | 894 of 962 | 0 | 68 | 25 of 25 |
 | I2C, a second build with `-O0` | 100 | **3628 of 3667** | 0 | 39 | 100 of 100 |
 | SPI, only listening, first run | 20 | **0 of 740** | 740 | 0 | 20 of 20 |
+| SPI, only listening, new seeds after a repair | 20 | **770 of 776** | 0 | 6 | 20 of 20 |
 | UART, only listening | 20 | **799 of 813** | 0 | 14 | 20 of 20 |
 <!-- end -->
 
