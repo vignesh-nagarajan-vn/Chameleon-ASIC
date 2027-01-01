@@ -56,17 +56,17 @@ But fast protocols do much the same things to a bit. Take **bit stuffing**. A re
 
 So Linux takes the simulated chip for a [USB keyboard](../demos/usb/README.md), and pings it over [10BASE-T](../demos/ping/README.md). Most programs need no lane ([uses](lane-matrix.md), [rates](rates.md)), and UART, SPI and I2C run [all at once](../testbench/README.md). A free pool of parts would be more flexible, but harder to wire. **So I chose two identical lanes.**
 
-The PIO of the RP2040 microcontroller chose speed. Its state machines are up to 13 times as fast as my engines, but four of them share 32 words, and leave addition and tables to the processors. Mine do both, in 1,024 words.
+The PIO of the RP2040 microcontroller chose speed. Its state machines are up to 13 times as fast as my engines, but four of them share 32 words, and leave addition and lookup tables to the processors. Mine do both, in 1,024 words.
 
 ### Shorter queues, not fewer engines
 
 When the engines were first measured, they were 50% larger than planned. **I kept all four, and halved the queues between them and the host.**
 
-A short queue is enough, because the host comes by more often. And the debugger needs two engines at once.
+A short queue is enough if the host refills it more often. And the debugger needs two engines at once.
 
 ### A second freeze
 
-The first frozen chip had no room for tables, so a USB device needed the host to answer for it. But every engine has a fixed moment to fetch an instruction, and a load or store can [borrow it](explainers/08-loads-and-stores.md) without delaying the others. **I opened the design once more for this, then froze it for good** ([architecture](architecture.md), [instruction set](isa.md)).
+The first frozen chip had no room for tables, so a USB device needed the host to answer for it. But every engine has its own fixed moment to read the memory. A load or store [uses that moment](explainers/08-loads-and-stores.md), so only its own engine waits. **I opened the design once more for this, then froze it for good** ([architecture](architecture.md), [instruction set](isa.md)).
 
 ## 2. An Exam I Could Not Pick
 
@@ -78,7 +78,7 @@ If I choose the protocols, I choose what works. **So I used a sealed list.** The
 
 **All 37 pass**, from infrared remotes to USB Power Delivery. A pass needs a test on the design and on the gates of the finished layout, without delays, a sigrok decode of the chip's own pins, and a check that must fail ([rules and results](prereg.md)).
 
-**The list has two weak spots.** Slow protocols were tested faster than in life, with one message each [at the real rate](real-rate.md). About half of the programs use loads and stores. I had specified these [before the hash](https://github.com/vignesh-nagarajan-vn/Chameleon-ASIC/commit/013606a), but their hardware came [48 seconds after it](https://github.com/vignesh-nagarajan-vn/Chameleon-ASIC/commit/d921a96), and a fix later.
+**The list has two weak spots.** Slow protocols were tested much faster than in life, HDMI-CEC 250 times, with one message each [at the real rate](real-rate.md). About half of the programs use loads and stores. I had specified these [before the hash](https://github.com/vignesh-nagarajan-vn/Chameleon-ASIC/commit/013606a), but their hardware came [48 seconds after it](https://github.com/vignesh-nagarajan-vn/Chameleon-ASIC/commit/d921a96), and a fix later.
 
 **A public draw had no such gap.** Three days after the freeze, it picked 19 more signal formats. 17 pass, one of them later ([draw](draw/README.md)).
 
@@ -105,7 +105,7 @@ But a byte does not name its sender. So one program holds the bus, and another d
 3. The host asks for a halt, the chip carries the JTAG signals, and GDB reads the call stack.
 4. Only then does the chip let go of both.
 
-The chip does this at every byte written, so GDB can also go back. In the thermostat, it finds a log with room for two temperatures, right in front of the limit. The 21 was the third ([the session](../demos/wire-to-code/README.md#what-gdb-shows)).
+The chip does this at every byte written, and the host keeps the answers, so GDB can go back to an earlier byte. In the thermostat, it finds a log with room for two temperatures, right in front of the limit. The 21 was the third ([the session](../demos/wire-to-code/README.md#what-gdb-shows)).
 
 **Why not a spare microcontroller?** It could hold the clock line too. I have not tried that. But here a frozen chip took on the job, with no hardware made for it. A byte then takes about 400 times as long.
 
@@ -113,7 +113,7 @@ The chip does this at every byte written, so GDB can also go back. In the thermo
 
 **Most products let an I2C block move the bytes.** Then the processor has gone on when the wire stops. But the thread that asked mostly still waits for its transfer. So the debugger asks the operating system who waits. In simulation, with Zephyr's own kernel, it named the right line for **719 of 731** bytes of random programs, and a wrong one once. For 11 it said that it could not tell ([how](../demos/i2c-block/README.md)).
 
-**Then I tried bugs that others had made.** A rule, set first, chose 20 that the small operating system [Zephyr](https://github.com/zephyrproject-rtos/zephyr) had fixed, and 18 send a wrong byte. In simulation, and then [in one FPGA](../fpga/debugger/README.md) with the processor and a model of each device, the chip stopped at all 18, and in 14 the repaired code was in the call stack. In 6 of these it was in the function that sent the byte. A driver is like a post office: most letters leave through one small function, and their author is further up ([each bug](../demos/real-bugs/README.md)).
+**Then I tried bugs that others had made.** A rule, set first, chose 20 that the small operating system [Zephyr](https://github.com/zephyrproject-rtos/zephyr) had fixed, and 18 send a wrong byte. GDB knew the register and its right value. In simulation, and then [in one FPGA](../fpga/debugger/README.md) with the processor and a model of each device, the chip stopped at all 18, and in 14 the repaired code was in the call stack. In 6 of these it was in the function that sent the byte. A driver is like a post office: most letters leave through one small function, and their author is further up ([each bug](../demos/real-bugs/README.md)).
 
 **In the other four, the stack did not show the author.** So now the host runs the program again, with the recorded bytes as its input, and goes back from a byte to the lines that made it. I built this for those four, so I tried it on 24 other bugs, in simulation. The repaired code was on the stack in 16, and in this chain of lines in **23** ([who computed this byte](../demos/author/README.md)).
 
@@ -147,9 +147,9 @@ I am a first-year college student without a lab. So I borrowed five FPGA boards 
 
 **Play it real devices.** I played 416 public [recordings](recordings.md) into the simulated chip. sigrok hears messages in 407, and in 373 of these the chip now hears every one. **At first, six programs failed that had passed every test.** One waited forever, because the controller in a USB thermometer does not end a read as the standard says.
 
-**Ask who can be late.** For 160 of 161 programs, [a script](../formal/ontime/README.md) says what a slow host delays, and when it must answer. It led to 26 faults, listed there.
+**Ask who can be late.** For 160 of 161 programs, [a script](../formal/ontime/README.md) says what a slow host delays, and when it must answer. It found 26 places where a late host does harm in silence, not repaired.
 
-In all, 85 faults turned up in programs that had passed. [All but two](firmware-verification.md) are fixed. [Every claim](evidence.md) has its run.
+Apart from those, 85 faults turned up in programs that had passed. [All but two](firmware-verification.md) are fixed. [Every claim](evidence.md) has its run.
 
 ## 6. One Source in Hardcaml
 

@@ -19,7 +19,7 @@ the number 0x03 at app.c:12, in call
 
 1. The program runs again, on the host, in a [simulator of its processor](cpu.py). What it reads from the bus comes [from the recording](wire.py).
 2. This second run has to send exactly the bytes of the recording. If one is different, the answer is "I do not know", with the byte where they part.
-3. In the second run every instruction is known. The wrong byte is followed backwards, from the pin to the register, to the memory, to the instruction that made the value ([`slice.py`](slice.py)). It goes bit by bit: with the right value known, only the wrong bits are followed.
+3. In the second run every instruction is known. The wrong byte is followed backwards, from the pin to the register, to the memory, to the instruction that made the value ([`slice.py`](slice.py)). It goes bit by bit. If you say which value was right, only the wrong bits are followed: with 0x4F on the wire and 0x66 expected, bits 0, 3 and 5.
 4. The instructions become lines of C, through the debug information. Tables and constants lead to the line where they stand.
 
 **The second run may use another build of the same source.** An optimized program has lines that do nothing any more, because the compiler worked the value out itself. A build with `-O0` still has them. Whether it may stand in for the program that ran is decided by step 2.
@@ -41,7 +41,7 @@ python3 demos/author/rewind.py PROGRAM.elf trace.json              # the bytes, 
 python3 demos/author/rewind.py PROGRAM.elf trace.json 18 --right 0x38
 ```
 
-It needs `pyelftools`. The ELF file needs debug information.
+It needs `pyelftools`. The ELF file is the program as the compiler writes it, and it needs debug information (`-g`).
 
 ## Random Programs
 
@@ -77,7 +77,7 @@ The true line is never on the call stack here. The programs are made that way, s
 | **In the chain** | 23 of 24 | 19 |
 
 In 7 bugs the chain has the repaired code and the call stack does not. The other way round: 0. "I do not know": 0.
-A chain has 3 to 8 steps, half of them up to 7, and it names more lines than a call stack does. In 6 of the 23 a step is in the fix whose function is not on the call stack at all.
+A chain has 3 to 8 steps, half of them up to 7, and it names more lines than a call stack does. In 6 of the 23, the step that the fix changed is in a function that is nowhere on the call stack.
 
 | Bug | Sent by | Call stack | Chain |
 |---|---|---|---|
