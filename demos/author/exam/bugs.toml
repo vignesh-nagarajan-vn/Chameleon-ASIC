@@ -1,0 +1,377 @@
+# The 24 bugs of list.md, as data, with the keys of ../../real-bugs/bugs.toml. `at`, `right`,
+# `wrong` and `also` mean the same as there. Written before any driver was run.
+#
+# project  whose driver it is
+# n        its number in the output of candidates.py for that project
+# instead  the fix sends the right byte to this place, not to `at`
+# nth      the wrong byte is the n-th one that is written to this place since the program
+#          started. An earlier one can have the same value and be right. The numbers were
+#          counted by reading and checked by bytes.py, but for lsm6dsl, whose 3 comes from
+#          its recording
+
+[[bug]]
+project = "zephyr"
+n = 143
+name = "bq27427"
+commit = "35608e295ddaa304077ef6457364c0e6daa7e711"
+file = "drivers/sensor/ti/bq274xx/bq274xx.c"
+at = [0x55, 0x00, 0]
+right = 0x31
+wrong = 0x30
+nth = 6
+from = "start"
+call = "driver start, battery chemistry B"
+bug = "The chemistry is chosen with the variable of the old one, not of the wanted one: the chip keeps the old chemistry"
+source = "commit message; BQ27427 technical reference, Control() subcommand CHEM_B 0x0031"
+
+[[bug]]
+project = "zephyr"
+n = 150
+name = "as6212"
+commit = "b921db6608bb779d16dba6b8b73b6c033f143cbb"
+file = "drivers/sensor/ti/tmp108/tmp108.c"
+at = [0x48, 0x01, 1]
+right = 0xC0
+wrong = 0x80
+nth = 2
+from = "call"
+call = "sensor_attr_set, sampling frequency 8 Hz"
+bug = "This part has other rates than its relatives: what means 16 Hz there is 8 Hz here. The driver sends 4 Hz"
+source = "commit message; AS6212 data sheet, configuration register, conversion rate in bits 7:6"
+
+[[bug]]
+project = "zephyr"
+n = 157
+name = "adxl345"
+commit = "f8416de09ea1cf24eaa21862c8c391641f786954"
+file = "drivers/sensor/adi/adxl345/adxl345.c"
+at = [0x1D, 0x2C, 0]
+right = 0x0A
+wrong = 0x08
+nth = 2
+from = "start"
+call = "driver start, output data rate 100 Hz"
+bug = "A second line in the configuration sets the rate to 25 Hz again, over the one of the devicetree"
+source = "commit message; ADXL345 data sheet, BW_RATE, rate codes"
+
+[[bug]]
+project = "zephyr"
+n = 164
+name = "pcal6534"
+commit = "a1edfb41fd2f746ff1521bf9413ea28a43eba488"
+file = "drivers/gpio/gpio_pca_series.c"
+at = [0x22, 0x04, 0]
+instead = [0x22, 0x05, 0]
+right = 0xFE
+wrong = 0xFE
+nth = 2
+from = "call"
+call = "gpio_pin_configure, pin 0, output low"
+bug = "The table of registers has the addresses of another layout: the output value goes to an input register"
+source = "commit message; PCAL6534 data sheet, register map, output port 0 at 0x05"
+
+[[bug]]
+project = "zephyr"
+n = 169
+name = "adp5585"
+commit = "c87900aa4090fac09a7592e222d58c2c55a1979c"
+file = "drivers/gpio/gpio_adp5585.c"
+at = [0x34, 0x25, 0]
+instead = [0x34, 0x23, 0]
+right = 0x08
+wrong = 0x08
+nth = 1
+from = "call"
+call = "gpio_pin_configure, pin 3, output high"
+bug = "The first value of the output goes to the register for the kind of output"
+source = "commit message; ADP5585 data sheet, GPO_DATA_OUT_A at 0x23"
+
+[[bug]]
+project = "zephyr"
+n = 171
+name = "rx8130ce"
+commit = "467e15ddd3ea1c58c5f3f514480e63a04e58d5e3"
+file = "drivers/rtc/rtc_rx8130ce.c"
+at = [0x32, 0x1C, 0]
+right = 0xC8
+wrong = 0xC0
+nth = 2
+from = "call"
+call = "rtc_alarm_set_time, with a day of the month"
+bug = "The bit that says whether the alarm is for a day of the month is cleared for it, and has to be set"
+source = "commit message; RX8130CE application manual, extension register, WADA bit"
+
+[[bug]]
+project = "zephyr"
+n = 195
+name = "ds1307"
+commit = "a2e920cf968979ab634d9232ad39d36aefb96905"
+file = "drivers/rtc/rtc_ds1307.c"
+at = [0x68, 0x00, 0]
+right = 0x25
+wrong = 0x00
+nth = 1
+from = "start"
+call = "driver start, the clock stands at 25 seconds"
+bug = "To start the clock, the driver writes the register with everything but the seconds: they become 0"
+source = "commit message; DS1307 data sheet, seconds register, CH in bit 7"
+
+[[bug]]
+project = "zephyr"
+n = 200
+name = "rv3028"
+commit = "7ff72ee55e4a593c27d6d538165c618da1bc654e"
+file = "drivers/rtc/rtc_rv3028.c"
+at = [0x52, 0x07, 0]
+right = 0x80
+wrong = 0x02
+nth = 2
+from = "call"
+call = "rtc_alarm_set_time, hour only"
+bug = "An alarm without a minute writes the minute that was not given, not the bit that switches it off"
+source = "commit message; RV-3028-C7 manual, minutes alarm register, AE_M in bit 7"
+
+[[bug]]
+project = "zephyr"
+n = 223
+name = "ads1119"
+commit = "ba90f160b9865530e6b8d66bbc23d024849a7c9c"
+file = "drivers/adc/adc_ads1119.c"
+at = [0x40, 0x40, 0]
+right = 0x78
+wrong = 0x00
+nth = 1
+from = "call"
+call = "adc_channel_setup, AIN0, gain 4, 330 samples per second"
+bug = "The values are masked, but never shifted to their place: all of them become 0"
+source = "commit message; ADS1119 data sheet, configuration register"
+
+[[bug]]
+project = "zephyr"
+n = 232
+name = "bmi160"
+commit = "c743e727566cb7454583c1e657ff98ed2b36dbe1"
+file = "drivers/sensor/bmi160/bmi160.c"
+at = [0x68, 0x43, 0]
+right = 0x03
+wrong = 0x00
+nth = 2
+from = "call"
+call = "sensor_attr_set, gyroscope, full scale of 250 degrees per second"
+bug = "The table of ranges is in the wrong order for the search in it, which always ends at 2000"
+source = "commit message; BMI160 data sheet, GYR_RANGE"
+
+[[bug]]
+project = "zephyr"
+n = 241
+name = "max17055"
+commit = "22fbd73fab83a6f4f012221d00d4d445b1c5096e"
+file = "drivers/sensor/max17055/max17055.c"
+at = [0x36, 0x3A, 1]
+right = 0x96
+wrong = 0xEA
+nth = 1
+from = "start"
+call = "driver start, empty at 3.0 V"
+bug = "The voltage has the wrong scale, and covers the recovery voltage in the same register"
+source = "commit message; MAX17055 data sheet, VEmpty, 10 mV in bits 15:7"
+
+[[bug]]
+project = "zephyr"
+n = 244
+name = "bmi08x_gyro"
+commit = "7b6b1328a0cb96fe313a5e2bfc57047471df236e"
+file = "drivers/sensor/bmi08x/bmi08x_gyro.c"
+at = [0x68, 0x0F, 0]
+right = 0x01
+wrong = 0x04
+nth = 1
+from = "start"
+call = "driver start, full scale of 1000 degrees per second"
+bug = "The position in the list of ranges is taken for the range itself"
+source = "commit message; BMI088 data sheet, GYRO_RANGE"
+
+[[bug]]
+project = "zephyr"
+n = 248
+name = "lp5012"
+commit = "ce674d90985560c4cba0d3539f08d70b58233598"
+file = "drivers/led/lp50xx.c"
+at = [0x14, 0x07, 0]
+instead = [0x14, 0x08, 0]
+right = 0x7F
+wrong = 0x7F
+nth = 1
+from = "call"
+call = "led_set_brightness, first LED of the devicetree, 50 percent"
+bug = "The place in the devicetree is taken for the number of the output. The LED says another number"
+source = "commit message; LP5012 data sheet, LED1_BRIGHTNESS at 0x08"
+
+[[bug]]
+project = "zephyr"
+n = 249
+name = "bq274xx_energy"
+commit = "71bd63d0071b0c136fcf23624fc9969447e8bc89"
+file = "drivers/sensor/bq274xx/bq274xx.c"
+at = [0x55, 0x4C, 0]
+right = 0x1A
+wrong = 0x15
+nth = 1
+from = "start"
+call = "driver start, a battery of 1800 mAh"
+bug = "The energy is the capacity times 3. It has to be times 3.7"
+source = "commit message; BQ27421 technical reference, design energy"
+
+[[bug]]
+project = "zephyr"
+n = 258
+name = "lsm6dsl"
+commit = "38e81e38f92d1d3b55a65fb0df7fd2a0be99ac22"
+file = "drivers/sensor/lsm6dsl/lsm6dsl.c"
+at = [0x6A, 0x11, 0]
+right = 0x44
+wrong = 0x46
+nth = 3
+from = "call"
+call = "sensor_attr_set, gyroscope, full scale of 500 degrees per second, after 125"
+bug = "The bit for 125 degrees per second stays set when another range is chosen"
+source = "commit message; LSM6DSL data sheet, CTRL2_G, FS_125"
+
+[[bug]]
+project = "nuttx"
+n = 2
+name = "nx_lis2mdl"
+commit = "31c7fa0bc996230023acb8b9cc6f63b540b0d627"
+file = "drivers/sensors/lis2mdl_uorb.c"
+at = [0x1E, 0x62, 0]
+right = 0x00
+wrong = 0x02
+also = [0x01]
+nth = 4
+from = "call"
+call = "the self-test"
+bug = "At its end, the self-test sets its bit once more instead of clearing it"
+source = "commit message; LIS2MDL data sheet, CFG_REG_C"
+
+[[bug]]
+project = "nuttx"
+n = 10
+name = "nx_mcp23x17"
+commit = "db50f0445ad281ed3b469961f530e80862a9a143"
+file = "drivers/ioexpander/mcp23x17.c"
+at = [0x20, 0x12, 0]
+instead = [0x20, 0x14, 0]
+right = 0x08
+wrong = 0x09
+nth = 1
+from = "call"
+call = "IOEXP_WRITEPIN, pin 3, high"
+bug = "Reads and writes the register of the pins, not the one of the output latches"
+source = "commit message; MCP23017 data sheet, OLATA at 0x14"
+
+[[bug]]
+project = "nuttx"
+n = 13
+name = "nx_tca64xx"
+commit = "710bd199e5430d3786da050b2f74ec146c96c261"
+file = "drivers/ioexpander/tca64xx.c"
+at = [0x20, 0x02, 0]
+instead = [0x20, 0x04, 0]
+right = 0x20
+wrong = 0xFF
+nth = 1
+from = "call"
+call = "IOEXP_SETOPTION, pin 5, inverted"
+bug = "The register of the output is written, not the one of the polarity"
+source = "commit message; TCA6416A data sheet, polarity inversion at 0x04"
+
+[[bug]]
+project = "nuttx"
+n = 62
+name = "nx_mpu60x0"
+commit = "e155af891a88c97fd27a7ea94ebf77bd9699d6f5"
+file = "drivers/sensors/mpu60x0.c"
+at = [0x68, 0x1B, 0]
+right = 0x10
+wrong = 0x00
+nth = 1
+from = "start"
+call = "mpu60x0_register"
+bug = "Two missing brackets: the mask takes in the shift, and the range becomes 0"
+source = "commit message; MPU-6000 register map, GYRO_CONFIG, FS_SEL in bits 4:3"
+
+[[bug]]
+project = "esp-idf-lib"
+n = 4
+name = "esp_ads111x_queue"
+commit = "0c2302f648bf04bb326edf241aba9f544d8c2e7f"
+file = "components/ads111x/ads111x.c"
+at = [0x48, 0x01, 1]
+right = 0x81
+wrong = 0x83
+nth = 1
+from = "call"
+call = "ads111x_set_comp_queue, after two conversions"
+bug = "The field starts at bit 0. The driver takes it to start at bit 1"
+source = "ADS1115 data sheet, configuration register, COMP_QUE in bits 1:0"
+
+[[bug]]
+project = "esp-idf-lib"
+n = 11
+name = "esp_ads111x_start"
+commit = "e17c1b4c97f438cf79d6583b45b4a4a22ea66c3e"
+file = "components/ads111x/ads111x.c"
+at = [0x48, 0x01, 0]
+right = 0x03
+wrong = 0x83
+nth = 1
+from = "call"
+call = "ads111x_set_gain, 4.096 V"
+bug = "Bit 15 reads 1 when the device is idle, and is written back. That starts a conversion"
+source = "ADS1115 data sheet, configuration register, OS in bit 15"
+
+[[bug]]
+project = "esp-idf-lib"
+n = 46
+name = "esp_pca9557"
+commit = "0d33b08a2b6387242358e99332b51fdd1c0603d4"
+file = "components/pca9557/pca9557.c"
+at = [0x18, 0x01, 0]
+instead = [0x18, 0x03, 0]
+right = 0xF7
+wrong = 0x00
+nth = 1
+from = "call"
+call = "pca9557_set_mode, pin 3, output"
+bug = "The direction is written to the register of the output"
+source = "PCA9557 data sheet, configuration at 0x03"
+
+[[bug]]
+project = "esp-idf-lib"
+n = 58
+name = "esp_pcf8563"
+commit = "523b0c40851b9e1b4d2dc8c365d96994dcef8917"
+file = "components/pcf8563/pcf8563.c"
+at = [0x51, 0x02, 3]
+right = 0x13
+wrong = 0x02
+nth = 1
+from = "call"
+call = "pcf8563_set_time, Tuesday the 13th"
+bug = "Day of the month and day of the week change places"
+source = "PCF8563 data sheet, registers 0x05 and 0x06"
+
+[[bug]]
+project = "esp-idf-lib"
+n = 62
+name = "esp_ccs811"
+commit = "f4fb6e18c4af6e4e621512ed04588da5e2c361f6"
+file = "components/ccs811/ccs811.c"
+at = [0x5A, 0x05, 0]
+right = 0x78
+wrong = 0x5A
+nth = 1
+from = "call"
+call = "ccs811_set_environmental_data, 20 degrees and 60 percent"
+bug = "Temperature and humidity change places"
+source = "the commit message links to another driver; CCS811 data sheet, ENV_DATA, humidity first"
