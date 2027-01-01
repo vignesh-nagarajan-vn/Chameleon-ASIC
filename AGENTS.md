@@ -214,10 +214,14 @@ Scripts:
 | `scripts/bench.py` | The digital bench: lists the demo setups, runs one or `all`, keeps a record in `.bench/`. `--page` writes `docs/bench.md`, `--check` fails if it is stale |
 | `scripts/quickstart.py` | Two protocols on the golden model with the standard library only, for a first-time reader |
 | `playground/build.sh`, `playground/test.sh` | The website's chip (Hardcaml to JavaScript) and its checks |
-| `playground/site.py`, `playground/frame.py` | Builds the website: 27 pages with one frame, from `playground/pages/` and the Markdown files in `GROUPS`. A document has one source, so edit the Markdown. `test_site.py` checks links, old addresses and title case, `test_site.cjs` and `test_page.cjs` need a browser |
+| `playground/site.py`, `playground/frame.py` | Builds the website: 28 pages with one frame, from `playground/pages/` and the Markdown files in `GROUPS`. A document has one source, so edit the Markdown. `test_site.py` checks links, old addresses and title case, `test_site.cjs` and `test_page.cjs` need a browser |
 | `demos/breakpoints/wires.py` | The breakpoint demo on bad wires; writes `docs/bad-wires.md`, `--check` is the short run in CI |
 | `demos/wire-to-code/run.sh` | From a byte on the bus to the line of C: nine scenes, judged, five of them on Zephyr's I2C driver. `play` gives a GDB prompt |
 | `demos/wire-to-code/lines/lines.py` | The same on random C programs, against the line the compiler notes. `--short` is the run in CI |
+| `demos/author/rewind.py PROGRAM.elf trace.json [N]` | Who computed byte N: the chain of lines behind it, from a recording of the bus. `random/exam.py` and `exam/run.py` are its exams, `page.py` writes the tables |
+| `demos/your-driver/run.sh FILE.c` | The same for every byte of a visitor's driver, on a simulated device |
+| `demos/live-repair/`, `demos/live-swap/`, `demos/live-standin/` | The chip changes a byte, its own program, or answers for a dead device, while Linux talks. Each has `linux.sh`, `rules.md` and `page.py` |
+| `playground/who.py` | The three bugs of the page "Who Computed It?", from the exam's answers |
 | `demos/real-bugs/run.sh [NAME]` | Real driver bugs, before and after their fix, judged; 3 minutes each. `playground/realbugs.py` makes the files of the website |
 | `scripts/video/assemble.py` | Makes the video: renders the film (`demos/video/film/`), times each picture to the sentence it belongs to, adds the owner's voice and captions. `--guide` uses a computer voice, `--stills` gives single pictures |
 | `scripts/video/render.sh` | Records the demos, the playground and the layout into `demos/video/out/`, for the README and for the data of the film (`scripts/video/film_data.py`) |
