@@ -1,0 +1,3 @@
+#define CASE "ads1119"
+#define ADDRESS 0x40
+#define CONFIG_ADC_CONFIGURABLE_INPUTS 1

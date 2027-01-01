@@ -1,0 +1,4 @@
+#define CASE "nx_mpu60x0"
+#define CONFIG_I2C 1
+#define CONFIG_SENSORS_MPU60X0 1
+#define CONFIG_MPU60X0_I2C_FREQ 400000
