@@ -21,7 +21,7 @@ permissions:
   contents: read
 
 env:
-  SHARDS: 40
+  SHARDS: 44     # puts each of the 5 known survivors (docs/mutation-chip.md), which run every test, into a shard of its own
 
 defaults:
   run:

@@ -36,12 +36,14 @@ sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 import chip_modules
 import formal_shell
 import mutate
-from check_jobs import count
+from check_jobs import SPLIT, count
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 TEST = os.path.join(ROOT, 'test')
 REPORT = os.path.join(ROOT, 'docs', 'mutation-chip.md')
 REASONS = os.path.join(ROOT, 'docs', 'mutation-chip.json')   # why each survivor lives
+# A limit for one job of test_jobs(). With the core as an instance Icarus takes about five times as long as with
+# src/chameleon.v (runs 53072172110 and 53107749447), so a slow module has to run test by test.
 TIMEOUT_S = 3000
 PROVE_S = 600
 
@@ -87,15 +89,14 @@ def sites(folder):
 
 
 def test_jobs():
-    """(module, filter) of every chip test module; the sweeps one by one."""
+    """(module, filter) of every chip test module; the slow ones test by test, as in check_jobs.py."""
     mods = chip_modules.base(open(os.path.join(TEST, 'Makefile')).read())
     mods.sort(key=lambda m: FIRST.index(m) if m in FIRST else len(FIRST))
     out = []
     for m in mods:
         text = open(os.path.join(TEST, m + '.py')).read()
         names = re.findall(r'^@cocotb\.test.*\nasync def (\w+)\(', text, re.M)
-        out += [(m, n) for n in names] if m.startswith(('test_crossbar_sweep', 'test_eth10', 'test_can_', 'test_ping')) \
-            else [(m, '')]
+        out += [(m, n) for n in names] if m in SPLIT else [(m, '')]
     return out
 
 
