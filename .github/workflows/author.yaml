@@ -1,0 +1,50 @@
+name: author
+
+# Who computed this byte? (demos/author)
+# Random C programs in which one function computes a value and another one sends it.
+on:
+  workflow_dispatch:
+    inputs:
+      seeds:
+        description: 'Seeds, such as 1-20'
+        default: '1-20'
+  push:
+    branches: [main]
+    paths:
+      - src/chameleon.v
+      - demos/author/**
+      - demos/wire-to-code/**
+      - demos/breakpoints/**
+      - programs/i2c_break/**
+      - tools/chameleon/**
+      - .github/workflows/author.yaml
+
+permissions:
+  contents: read
+
+jobs:
+  random:
+    name: Random programs
+    runs-on: ubuntu-26.04
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v7
+      - name: Install the RISC-V compiler and Verilator
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y --no-install-recommends gcc-riscv64-unknown-elf verilator g++ make python3-venv
+          python3 -m venv "$HOME/venv"
+          "$HOME/venv/bin/pip" install -q -r test/requirements.txt
+          echo "$HOME/venv/bin" >> "$GITHUB_PATH"
+      - name: The second run and the way back
+        run: python3 -m pytest -q demos/author/test_rewind.py
+      - name: Random programs
+        shell: bash
+        env:
+          SEEDS: ${{ inputs.seeds || '1-20' }}
+        run: |
+          python3 demos/author/random/exam.py --seeds "$SEEDS" --min 0.85 --save found.json | tee found.txt
+      - name: Show the result
+        if: always()
+        run: |
+          { tail -n 10 found.txt; } >> "$GITHUB_STEP_SUMMARY"
