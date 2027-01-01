@@ -1,0 +1,22 @@
+name: strangers
+
+# A public random number picks four protocols of a pool (experiments/strangers). It starts with the
+# push of the rules, before the number exists.
+on:
+  push:
+    branches: [main]
+    paths: [experiments/strangers/pool.md, experiments/strangers/draw.py]
+
+permissions:
+  contents: read
+
+jobs:
+  draw:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 60
+    steps:
+      - uses: actions/checkout@v7
+      - run: |
+          git log -1 --format='commit %H, committed %cI'
+          sha256sum experiments/strangers/*.md experiments/strangers/draw.py
+          python3 -u experiments/strangers/draw.py
