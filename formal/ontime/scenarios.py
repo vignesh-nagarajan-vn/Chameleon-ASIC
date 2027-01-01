@@ -19,6 +19,18 @@ import witness
 from predict import timing_of
 
 
+def variants(sc):
+    """The run that was found, then the same with other bits in one host word, the last word first."""
+    yield sc
+    for n in reversed(range(len(sc['words']))):
+        w = sc['words'][n]
+        if w is not None:
+            others = [w ^ 1 << k for k in range(32)] + [w & (1 << k) - 1 for k in range(32)] + [w >> k << k for k in range(1, 32)]
+            for v in dict.fromkeys(others):
+                if v != w:
+                    yield dict(sc, words=sc['words'][:n] + [v] + sc['words'][n + 1:])
+
+
 def one(job):
     key, setup, shared, part = job
     try:
@@ -35,8 +47,17 @@ def one(job):
         row = {'table': d['table'], 'from': d['from'], 'to': d['to']}
         try:
             r = f.deadline(d['table'], d['from'], d['to'])
-            row = dict(row, error='no run found') if r is None else \
-                measure.Case(cert, tm, witness.scenario(r[0], r[3]), d, r[2]).measure()
+            if r is None:
+                row['error'] = 'no run found'
+            for sc in variants(witness.scenario(r[0], r[3])) if r else ():
+                # Data bits that the way leaves free. Whether an edge follows can depend on them.
+                case = measure.Case(cert, tm, sc, d, r[2])
+                if 'right' in row and not case.phase()[0]:
+                    continue                            # other data, another way
+                new = case.measure()
+                row = dict(new, right=right(d, new))
+                if row['right'] != 'wrong':
+                    break
         except Exception:
             row['error'] = traceback.format_exc(limit=-3)
         row['right'] = right(d, row)

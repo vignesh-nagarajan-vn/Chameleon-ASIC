@@ -82,6 +82,10 @@ class Run:
             return clock(t + self.hold[1], self.div)
         return self.when(t)
 
+    def clock_of(self, t):
+        """Clock in which the instruction of scenario tick t is issued, before any hold."""
+        return clock(t, self.div)
+
     def add(self, c, f, order=0):
         self.events.append((max(0, c), order, len(self.events), f))
 
@@ -129,7 +133,7 @@ class Run:
         last = 0
         for r in range(len(real) + 8):
             t, w = real[r] if r < len(real) else (sc['ticks'] + 1 << 30, fill)
-            low = [self.issued(u) for u in empty if u <= t and (r == 0 or u >= real[min(r, len(real)) - 1][0])]
+            low = [self.issued(u) for u in empty if u <= t and (r == 0 or not real or u >= real[min(r, len(real)) - 1][0])]
             if 2 <= r < len(real) + 2:
                 low.append(self.issued(real[r - 2][0]) + 1)
             if self.hold and t == self.hold[0]:
@@ -158,7 +162,10 @@ class Run:
         pushes, pops, popped = list(self.pushes), list(self.pops), 0
         given = len(pops)
         self.taken, self.stop, tx = set(), None, m.engines[0]
+        self.end = None
         for c in range(clocks):
+            if self.end is not None and c > self.end + 2:       # the edges of the last instruction too
+                return self
             while q < len(ev) and ev[q][0] <= c:
                 ev[q][3]()
                 q += 1
@@ -182,17 +189,19 @@ class Run:
             if len(tx.tx) < had + new:
                 self.taken.add(c)
             tr = m.trace
-            if tr['engine'] == 0 and (tr['issue'] or tr['retire']):
+            if self.end is None and tr['engine'] == 0 and (tr['issue'] or tr['retire']):
                 if stop and tr['issue'] and stop(c, tr['pc']):
                     self.end, self.stop = c, tr['pc']
-                    return self
+                    stop = None
+                    continue
                 self.trace.append((c, tr['pc'], tr['issue'], tr['retire']))
-        self.end = clocks
+        self.end = clocks if self.end is None else self.end
         return self
 
 
 FILLS = (0x5A3CC3A5, 0, 0xFFFFFFFF, 0x0F81817E, 0xA5C35A3C)
 LONG = 200_000          # clocks; a longer scenario runs with the whole part of DIV set to 1
+WIGGLE = 400            # ticks behind the deadline in which the inputs may change
 WINDOW = 3000           # ticks behind the deadline that are compared
 
 
@@ -213,10 +222,16 @@ class Case:
         else:
             self.critical = 'word', sum(w is not None for w in sc['words'])
 
-    def run(self, offset, fill=FILLS[0], hold=None, upto=False):
+    def run(self, offset, fill=FILLS[0], hold=None, upto=False, wiggle=False):
         r = Run(self.cert, self.sc, hold or self.hold, self.div)
         r.pushes, r.pops = [], []
         r.environment()
+        if wiggle:
+            # Behind the deadline the inputs change too, at the same ticks of the program in each run.
+            # Some programs make an edge from the level that they read.
+            for n in range(1, WIGGLE):
+                t = r.at(self.l + n) + (offset >= 0)
+                r.add(clock(t, self.div) - 3, lambda v=255 * (n >> 1 & 1): r.m.pad_in.__setitem__(0, v), 1)
         r.sl = r.when(self.l)
         r.sp = r.issued(self.p)
         r.host(self.critical, r.sl + offset, fill)
@@ -252,8 +267,8 @@ class Case:
                'ticks': self.n, 'shortest': self.n == d['ticks'], 'phase': phase, 'from_reset': not self.sc['start'], 'div': self.div, 'scaled': self.scaled}
         if not ok:
             return dict(res, error='the model is not where the scenario says')
-        for fill in FILLS:
-            before, at, late = [self.run(o, fill) for o in (-2, -1, 0)]
+        for fill, wiggle in [(x, False) for x in FILLS] + [(FILLS[0], True)] * (d['late'] == 'moves'):
+            before, at, late = [self.run(o, fill, wiggle=wiggle) for o in (-2, -1, 0)]
             seen = self.compare(at, late)
             if d['late'] != 'moves' or seen['edges']:
                 break
@@ -288,6 +303,11 @@ class Case:
                         res.append((c, p['pad'], v))
         return res
 
+    def side_pads(self, pc):
+        """The pads that the instruction at `pc` sets with its side-set."""
+        side = sum(1 << (self.tm.cfg['side_base'] + i & 7) for i in range(self.tm.cfg['side_count'])) if self.tm.ins[pc]['ss_en'] else 0
+        return {p['pad'] for p in self.cert['pads'] if any(x is not None and side >> x & 1 for x in (p['src'], p['oe']))}
+
     def compare(self, a, b):
         """What one clock later changes: the kind, and the number of pad edges that came one tick later."""
         k = a.sl
@@ -299,14 +319,15 @@ class Case:
             want = [(later[k], self.d['to'], 0, 1)] + [(later[c], pc, i, f) for c, pc, i, f in a.trace if c > k]
             got = [e for e in b.trace if e[0] > k]
             cut = min(len(want), len(got)) if a.stop is None else len(want)
-            d = self.tm.ins[self.d['to']]
-            side = sum(1 << (self.tm.cfg['side_base'] + i & 7) for i in range(self.tm.cfg['side_count'])) if d['ss_en'] else 0
-            now = {p['pad'] for p in self.cert['pads'] if any(x is not None and side >> x & 1 for x in (p['src'], p['oe']))}
+            now = self.side_pads(self.d['to'])
             stays = lambda e: e[0] == k + 2 and e[1] in now
             ea, eb = self.edges(a, k + 2), self.edges(b, k + 2)
             end = min(later.get(a.end, a.end), b.end) + 2
             we = [(later[c - 2] + 2, p, v) for c, p, v in ea if not stays((c, p, v)) and c - 2 in later]
-            we, ge = [e for e in we if e[0] < end], [e for e in eb if not stays(e) and e[0] < end]
+            # The side-set pins of the next wait move at its first tick, whether it has to wait or not.
+            last = self.side_pads(a.stop) if a.stop is not None and a.stop == b.stop and b.end == later.get(a.end) else ()
+            inside = lambda e: e[0] < end or e[0] == end and e[1] in last
+            we, ge = [e for e in we if inside(e)], [e for e in eb if not stays(e) and inside(e)]
             ok = cut > 0 and want[:cut] == got[:cut] and we == ge
             return {'kind': 'one tick later' if ok else 'other', 'edges': len(we) if ok else -1}
         nxt = lambda r: next((pc for c, pc, i, _ in r.trace if c > k and i), r.stop)
@@ -356,7 +377,11 @@ def answer(cert, tm, sc, a, marks):
             [(r.issued(tw) - 3, 1, 0, others(r, sc, tw, k)), (t0, 3, 0, change)]
         r.host()
         r.go(r.when(te) + 1)
-        at = [c for c, pc, i, f in r.trace if pc == name and (f if own else i) and c >= t0]
+        # A wait with a time limit can end by itself before the edge comes. That is no answer to the edge.
+        done = [c for c, pc, i, f in r.trace if pc == a['wait'] and f and c >= r.clock_of(tw)]
+        if not done or done[0] < t0 + 3:
+            continue
+        at = [c for c, pc, i, f in r.trace if pc == name and (f if own else i) and c >= done[0]]
         if at:
             seen.append(at[0] + timing.OUT_PAD - t0)
     return dict(res, kind='waits', runs=len(seen), seen=[min(seen), max(seen)] if seen else None)
