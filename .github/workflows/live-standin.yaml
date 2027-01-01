@@ -1,0 +1,43 @@
+name: live stand-in
+
+# A sensor dies and comes back while Linux talks to it, and the chip answers in its place
+# (demos/live-standin).
+on:
+  workflow_dispatch:
+  push:
+    branches: [main]
+    paths:
+      - src/chameleon.v
+      - demos/live-standin/**
+      - demos/live-repair/**
+      - demos/breakpoints/**
+      - programs/i2c_break/**
+      - tools/chameleon/**
+      - .github/workflows/live-standin.yaml
+
+permissions:
+  contents: read
+
+jobs:
+  linux:
+    name: Linux talks to a sensor that dies
+    runs-on: ubuntu-26.04
+    timeout-minutes: 60
+    steps:
+      - uses: actions/checkout@v7
+      - name: Install QEMU, BusyBox, Verilator and sigrok's decoders
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y --no-install-recommends qemu-system-x86 busybox-static zstd cpio verilator g++ make python3-venv
+          python3 -m venv "$HOME/venv"
+          "$HOME/venv/bin/pip" install -q $(grep -o '^pysigrok[^ ]*' test/requirements.txt)
+      - name: The page
+        run: python3 demos/live-standin/page.py --check
+      - name: With the stand-in, and without
+        shell: bash
+        run: |
+          PYTHON="$HOME/venv/bin/python" bash demos/live-standin/linux.sh 1000 --save | tee found.txt
+          echo "RESULT $(tr -d '\n' < demos/live-standin/linux.json)"
+      - name: Show the result
+        if: always()
+        run: cat found.txt >> "$GITHUB_STEP_SUMMARY"

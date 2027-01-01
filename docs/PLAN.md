@@ -973,6 +973,7 @@ For any Claude Code session working in this repo.
 | D-100 | **A repair can stay in the wire without a host** ([demos/live-repair](../demos/live-repair/README.md)): the host puts up to 12 instructions behind a slot of `i2c_break`, and `monitor repair` does it from GDB. Scored on the 24 bugs of D-99 and by Linux | Provisional | 2027-01-01 | Session |
 | D-101 | **An engine gets another program in the middle of a transfer** ([demos/live-swap](../demos/live-swap/README.md)). The old program stops itself with SCL low at one of four places, so no second engine and no extra wire is needed | Provisional | 2027-01-01 | Session |
 | D-102 | **The line of C behind a value in an invented protocol** ([demos/author/invented](../demos/author/invented/rules.md)): only protocols whose payload is bytes and that a processor can send by hand, ten of them, the others counted | Provisional | 2027-01-01 | Session |
+| D-103 | **A stand-in for a device that dies** ([demos/live-standin](../demos/live-standin/README.md)) keeps a byte only after the device has answered once more, so that no broken byte is kept. It serves old values, and its page says first when that is wrong to use | Provisional | 2027-01-01 | Session |
 
 ---
 

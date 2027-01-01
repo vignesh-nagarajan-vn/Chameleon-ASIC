@@ -25,6 +25,7 @@
 //                      and the EEPROM: the I2C lines of a graphics card in a
 //                      paused QEMU, through its qtest socket at PATH
 //   t MILLIDEGREES     set the temperature
+//   k DEAD             1: the sensor has no power and its pins are open. 0: it has, and starts anew
 //   w RISE NOISE WIDTH GAP HOLD SEED
 //                      bad wires (wires.py): rise time from 30 to 70 % in
 //                      clocks, noise in parts of the supply (one sigma), and
@@ -247,6 +248,7 @@ struct Uart {
 static Uart uart[2];
 static Controller controller;
 static Lm75 lm75;
+static bool dead = false;
 static Eeprom eeprom;
 static Monitor monitor;
 static int last_lines = -1;
@@ -323,7 +325,7 @@ static void tick() {
   top->eval();
   clocks++;
   controller.clock(lines & 1, lines >> 1 & 1);
-  lm75.clock(lines >> 2 & 1, lines >> 3 & 1);
+  if (!dead) lm75.clock(lines >> 2 & 1, lines >> 3 & 1);
   eeprom.clock(lines >> 2 & 1, lines >> 3 & 1);
   uart[0].clock(out >> 2 & 1, out >> 1 & 1);
   uart[1].clock(out & 1, out >> 3 & 1);
@@ -424,6 +426,9 @@ int main(int argc, char **argv) {
       in >> t;
       lm75.reg[0][0] = t / 1000;
       lm75.reg[0][1] = t % 1000 >= 500 ? 0x80 : 0;
+    } else if (cmd == "k") {
+      in >> dead;
+      lm75 = Lm75();
     } else if (cmd == "w") {
       double rise, noise, gap;
       int width;
