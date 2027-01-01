@@ -380,7 +380,8 @@ export async function start(place) {
     }));
     $('rx').replaceChildren(...chips(result.rx, 'None. A program sends them with push, or with autopush.', ({word}) =>
       el('span', {textContent: `${hex(word)}${letter(word) ? ' ' + letter(word) : ''}`})));
-    $('words').textContent = words.map((w, k) => `${hex(k, 3)}  ${hex(w, 8)}  ${(state.source.split('\n')[lines[k] - 1] ?? '').trim()}`).join('\n');
+    const texts = state.source.split('\n');
+    $('words').textContent = words.map((w, k) => `${hex(k, 3)}  ${hex(w, 8)}  ${(texts[lines[k] - 1] ?? '').trim()}`).join('\n');
     $('notes').replaceChildren(...result.notes.map(n => {
       const item = el('li', {className: n.kind, textContent: n.text});
       return item;
