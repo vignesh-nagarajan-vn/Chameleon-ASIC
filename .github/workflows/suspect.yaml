@@ -1,0 +1,62 @@
+name: suspect
+
+# Nobody knows which byte is wrong (demos/suspect)
+# The checks without a board, the rules of the bus with real and planted faults, and one
+# real bug: in GDB the chip has to hold the wrong byte by itself.
+on:
+  workflow_dispatch:
+  push:
+    branches: [main]
+    paths:
+      - src/chameleon.v
+      - demos/suspect/**
+      - demos/author/*.py
+      - demos/wire-to-code/**
+      - demos/breakpoints/**
+      - programs/i2c_break/**
+      - .github/workflows/suspect.yaml
+
+permissions:
+  contents: read
+
+jobs:
+  suspect:
+    name: Suspicious bytes
+    runs-on: ubuntu-26.04
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v7
+      - name: Install the RISC-V compiler, Verilator, OpenOCD and GDB
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y --no-install-recommends gcc-riscv64-unknown-elf verilator g++ make python3-venv openocd gdb-multiarch
+          python3 -m venv "$HOME/venv"
+          "$HOME/venv/bin/pip" install -q -r test/requirements.txt
+          echo "$HOME/venv/bin" >> "$GITHUB_PATH"
+      - name: Checks without the board
+        run: python3 -m pytest -q demos/suspect/test_suspect.py
+      - name: Build the board and the programs
+        run: |
+          CASES=lp5562 bash demos/real-bugs/build.sh
+          bash demos/suspect/build.sh board bus
+      - name: The rules of the bus
+        run: |
+          python3 demos/suspect/exam.py record --bus
+          python3 demos/suspect/exam.py score --bus
+          python3 - <<'PY'
+          import json
+          rows = json.load(open('demos/suspect/results/bus.json'))
+          for name, row in rows.items():
+              print(name, row['before']['said'])
+              assert row['before']['hit'] == bool(row['rule']), name
+          PY
+      - name: One real bug in GDB
+        run: |
+          python3 demos/suspect/exam.py record lp5562
+          python3 demos/suspect/exam.py live lp5562
+          python3 demos/suspect/exam.py score
+          python3 - <<'PY'
+          import json
+          row = json.load(open('demos/suspect/results/first.json'))['lp5562']
+          assert row['good']['verdict'] == 'at the byte' and row['live']['same'] and not row['good']['fixed'], row
+          PY
