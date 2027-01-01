@@ -1,4 +1,4 @@
-"""Writes the tables of README.md and programs.md from the raw results. Nobody types a number there.
+"""Writes the tables of README.md, programs.md and rtl.md from the raw results. Nobody types a number there.
 
     python3 formal/ontime/page.py            # write
     python3 formal/ontime/page.py --check    # fail if a page is stale
@@ -45,6 +45,7 @@ class Data:
         self.library = library.read('library.json')
         self.pred = library.read('predictions.json')
         self.model = raw('model_results.json') or {}
+        self.first = raw('first_model_results.json') or {}
         self.rtl = raw('rtl_results.json')
         self.faults = raw('faults.json')
         self.links = raw('link_predictions.json')
@@ -93,6 +94,13 @@ def summary(d):
         rows.append(('Right on the golden model, to the clock', '%d of %d' % (exact, deads),
                      '%d more hold and have room to spare, because no run on the shortest way was found. %d wrong, %d not measured' % (
                          right['later'], right['wrong'], right['not measured'] + deads - sum(right.values()))))
+        listed = sum(x['right'] == 'right' and not x['from_reset'] for r in d.model.values() for x in r['deadlines'])
+        first = collections.Counter(x['right'] for r in d.first.values() for x in r['deadlines'])
+        rows.append(('The same in the first run', '%d of %d' % (first['right'], deads),
+                     '%d held with room to spare, %d wrong, %d not measured. The measurement was at fault, see below' % (
+                         first['later'], first['wrong'], first['not measured'])))
+        rows.append(('Of the right ones, started in the middle', num(listed),
+                     'the run begins in a state of the certificate that the program may or may not be able to reach'))
         seen = [a for r in d.model.values() for a in r.get('answers', []) if a.get('seen')]
         ok = [a for a in seen if a['least'] <= a['seen'][0] and a['seen'][1] <= a['most']]
         rows.append(('Answer times measured', num(len(seen)), '%d inside the predicted range, in %d both ends are reached' % (
@@ -244,6 +252,47 @@ def link_named(d):
          say[n['result']] + (': ' + n['why'] if n.get('why') else '')) for n in d.links['named']])
 
 
+def link_sets(d):
+    first = {x['set']: x for x in reversed(d.link_results['runs'])}
+    rows = []
+    for name, s in sorted(d.link_results['sets'].items(), key=lambda x: (x[1]['predicted'], x[0])):
+        bad = '; '.join('%s: %s' % (w.split(' ', 1)[1], b[0].split(',')[0]) for w, b in first[name]['wrong'].items())
+        rows.append((name.replace(' ', ', '), s['predicted'], '%d of %d' % (s['right'], s['phases']), bad or 'nothing'))
+    return table(['Programs', 'Predicted', 'Runs as predicted', 'What went wrong at the first phase'], rows)
+
+
+def rtl_count(d):
+    done = [r for r in d.rtl['programs'].values() if r['result'] != 'not measured']
+    c = collections.Counter(r['result'] for r in done)
+    why = collections.Counter(reason(r) for r in d.rtl['programs'].values() if r['result'] == 'not measured')
+    return table(['On the RTL', 'Programs', 'Detail'], [
+        ('Measured, one deadline each', len(done), ', '.join('%d %s' % (n, k) for k, n in collections.Counter(r['seen']['kind'] for r in done).most_common())),
+        ('Right to the clock', c['right'], 'in %d of all measured ones every output pad was equal to the golden model in every clock' % sum(r['like_the_model'] for r in done)),
+        ('Held, with room to spare', c['later'], 'the shortest way was not found, or the real lane took longer'),
+        ('Wrong', c['wrong'], ''),
+        ('With a larger DIV than the test has', sum(r['div'] != r['own_div'] for r in done), 'the link is too slow for the words before the deadline, or the wait could not be seen'),
+        ('Tried and not measured', sum(why.values()), '; '.join('%d: %s' % (n, k) for k, n in why.most_common()))])
+
+
+def reason(r):
+    texts = [w[1] for w in r['passed_over']]
+    for t in ('needs a lane', 'no run from the start of the program found', 'no deadline'):
+        if t in texts:
+            return t
+    return texts[0]
+
+
+def rtl_table(d):
+    rows = []
+    for k, r in d.rtl['programs'].items():
+        if r['result'] == 'not measured':
+            rows.append((link(k), 'not measured: ' + reason(r), '', '', ''))
+        else:
+            rows.append((link(k), r['result'], 'line %d to %d, %s' % (r['from_line'], r['to_line'], r['table']), num(r['last_good']),
+                         '%s, seen at the %s' % (r['seen']['kind'], r['seen']['seen_by'])))
+    return table(['Program', 'Result', 'Deadline', 'Last clock that is on time', 'One clock later'], rows)
+
+
 def link_pairs(d):
     keys = ('fits', 'does not fit', 'open', 'no room')
     rows = [(k[0].upper() + k[1:], *(num(d.links[k]['total'][x]) for x in keys), num(sum(d.links[k]['total'].values())))
@@ -252,7 +301,7 @@ def link_pairs(d):
 
 
 PARTS = {'summary': summary, 'groups': group_table, 'programs': programs, 'engines': lambda d: table(['Program', 'Lines'], engines(d)),
-         'faults_found': faults_found, 'late_summary': late_summary, 'without': without, 'link_named': link_named, 'faults': faults, 'fault_misses': fault_misses, 'fault_certificates': fault_certificates, 'link_pairs': link_pairs}
+         'faults_found': faults_found, 'late_summary': late_summary, 'without': without, 'link_named': link_named, 'faults': faults, 'link_sets': link_sets, 'rtl_count': rtl_count, 'rtl_table': rtl_table, 'fault_misses': fault_misses, 'fault_certificates': fault_certificates, 'link_pairs': link_pairs}
 
 
 def fill(text, d):
@@ -266,7 +315,7 @@ def main():
     ap.add_argument('--check', action='store_true')
     a = ap.parse_args()
     d = Data()
-    for name in ('README.md', 'programs.md'):
+    for name in ('README.md', 'programs.md', 'rtl.md'):
         path = os.path.join(HERE, name)
         with open(path, encoding='utf-8') as f:
             old = f.read()
