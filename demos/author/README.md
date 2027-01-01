@@ -2,6 +2,8 @@
 
 The call stack shows who **sent** a byte. Often the mistake was made earlier, in another function that has returned since. In the exam with [20 bugs of Zephyr](../real-bugs/README.md), the repaired code was on the call stack in 14 of 18 cases. In the other four, the wrong value had been worked out before.
 
+![The call stack shows who sends the byte. The way back finds the table that it came from](../../docs/images/who-computed.svg)
+
 `rewind` goes on from there. It answers with a short chain, from the wire backwards:
 
 ```text

@@ -1,0 +1,39 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 800 438" role="img" font-family="Inter, Arial, sans-serif">
+<title>A motion sensor gets 0x00 where 0x03 should be. The call stack shows line 112, which sends the byte. The way back leads on to line 323, in a function that has returned, and to the table at line 305, which the fix changed.</title>
+<style>svg{--paper:#fff;--ink:#15181c;--muted:#59616b;--line:#d5dade;--faint:#f3f5f7;--hit:#c2410c;--wash:#fdeee3}@media(prefers-color-scheme:dark){svg{--paper:#101317;--ink:#eceff2;--muted:#9aa3ad;--line:#343b43;--faint:#1a1f25;--hit:#ff8a4c;--wash:#3a2113}}</style>
+<rect width="800" height="438" rx="10" fill="var(--paper)"/>
+<g>
+<text x="24" y="42" font-size="26" text-anchor="start" fill="var(--ink)" font-weight="700">Who sent it?</text>
+<text x="24" y="68" font-size="16" text-anchor="start" fill="var(--muted)">The call stack knows: these functions still run.</text>
+<rect x="24" y="92" width="352" height="92" rx="9" fill="var(--faint)" stroke="var(--line)"/>
+<text x="40" y="122" font-size="20" text-anchor="start" fill="var(--ink)" font-weight="700">Sends 0x00</text>
+<text x="40" y="147" font-size="16" text-anchor="start" fill="var(--ink)" font-family="JetBrains Mono, Menlo, Consolas, monospace">bmi160_write_i2c</text>
+<text x="40" y="170" font-size="16" text-anchor="start" fill="var(--muted)" font-family="JetBrains Mono, Menlo, Consolas, monospace">line 112</text>
+<path d="M376 138H412M402 128L414 138L402 148" fill="none" stroke="var(--hit)" stroke-width="5"/>
+<path d="M200 224V196M190 206L200 194L210 206" fill="none" stroke="var(--hit)" stroke-width="5"/>
+<rect x="24" y="224" width="352" height="190" rx="9" fill="var(--faint)" stroke="var(--line)"/>
+<text x="40" y="256" font-size="17" text-anchor="start" fill="var(--muted)">The wire, held by the chip</text>
+<path d="M84 300H94.2V300H105.1V300H116.0V300H127.0V300H137.9V300H148.8V300H159.8V300H170.7V300H181.6V300H192.5V300H203.5V300H214.4V300H225.3V300H236.3V300H247.2V300H258.1V300H269.1V300H280.0V300H352" fill="none" stroke="var(--ink)" stroke-width="2.2"/>
+<path d="M84 338H94.2V314H105.1V338H116.0V314H127.0V338H137.9V314H148.8V338H159.8V314H170.7V338H181.6V314H192.5V338H203.5V314H214.4V338H225.3V314H236.3V338H247.2V314H258.1V338H269.1V314H280.0V338H352" fill="none" stroke="var(--ink)" stroke-width="2.2"/>
+<text x="40" y="294" font-size="15" text-anchor="start" fill="var(--muted)">SDA</text>
+<text x="40" y="332" font-size="15" text-anchor="start" fill="var(--muted)">SCL</text>
+<text x="40" y="372" font-size="22" text-anchor="start" fill="var(--hit)" font-weight="700">0x00 should be 0x03</text>
+<text x="40" y="399" font-size="15" text-anchor="start" fill="var(--muted)">the widest range, not 250 degrees per second</text>
+</g>
+<g>
+<text x="424" y="42" font-size="26" text-anchor="start" fill="var(--hit)" font-weight="700">Who computed it?</text>
+<text x="424" y="68" font-size="16" text-anchor="start" fill="var(--muted)">They have returned. The way back finds them.</text>
+<rect x="424" y="92" width="352" height="92" rx="9" fill="var(--faint)" stroke="var(--line)"/>
+<text x="440" y="122" font-size="20" text-anchor="start" fill="var(--ink)" font-weight="700">Picks the first entry</text>
+<text x="440" y="147" font-size="16" text-anchor="start" fill="var(--ink)" font-family="JetBrains Mono, Menlo, Consolas, monospace">bmi160_range_to_reg_val</text>
+<text x="440" y="170" font-size="16" text-anchor="start" fill="var(--muted)" font-family="JetBrains Mono, Menlo, Consolas, monospace">line 323</text>
+<path d="M376 138H412M402 128L414 138L402 148" fill="none" stroke="var(--hit)" stroke-width="5"/>
+<rect x="424" y="224" width="352" height="92" rx="9" fill="var(--wash)" stroke="var(--hit)"/>
+<text x="440" y="254" font-size="20" text-anchor="start" fill="var(--hit)" font-weight="700">The table begins with 2000</text>
+<text x="440" y="279" font-size="16" text-anchor="start" fill="var(--ink)" font-family="JetBrains Mono, Menlo, Consolas, monospace">bmi160_gyr_range_map</text>
+<text x="440" y="302" font-size="16" text-anchor="start" fill="var(--muted)" font-family="JetBrains Mono, Menlo, Consolas, monospace">line 305</text>
+<path d="M600 184V212M590 202L600 214L610 202" fill="none" stroke="var(--hit)" stroke-width="5"/>
+<text x="440" y="340" font-size="17" text-anchor="start" fill="var(--muted)">The table should begin with 125.</text>
+<text x="440" y="364" font-size="17" text-anchor="start" fill="var(--muted)">That is what the fix changed.</text>
+</g>
+</svg>

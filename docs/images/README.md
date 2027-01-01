@@ -46,6 +46,8 @@ F2 and F4 illustrate the accepted ISA v1.4 specification. The layout and traces 
 
 [From Byte to Code](byte-to-code.svg) is the idea in one picture, before and after. The byte and the line are from the same recording as in the next figure. The gray bars stand for code and are not measured. [byte_to_code.py](../../scripts/figures/byte_to_code.py) draws it, with colors for light and dark.
 
+[Who sent it, and who computed it](who-computed.svg) is one of the 24 bugs of [demos/author](../../demos/author/README.md). The lines and the byte are from its recorded run. [who_computed.py](../../scripts/figures/who_computed.py) draws it.
+
 [The wrong byte and the two lines of C behind it](wire-to-code.svg) come from the session recorded in [demos/wire-to-code](../../demos/wire-to-code/README.md): the clock and data line from the pins, the stacks from GDB's own output. `python scripts/figures/wire_code.py demos/wire-to-code/build/session` takes a new recording; without an argument [wire_code.py](../../scripts/figures/wire_code.py) redraws from the committed `wire_code.json`.
 
 [The same run as a film without sound](minute.gif), 52 seconds, is drawn by [minute.js](../../demos/video/film/minute.js) from [code.json](../../playground/web/code.json) and rendered by [minute.cjs](../../scripts/video/minute.cjs). The website has it as `minute.mp4`.

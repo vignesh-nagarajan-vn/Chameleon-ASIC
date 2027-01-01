@@ -94,7 +94,7 @@ LOGO = ('<svg viewBox="0 0 46 38" width="36" height="30" aria-hidden="true"><pat
 
 # This figure has two halves and takes its colors from the page, so it is part of the page:
 # it follows the switch for light and dark, and the halves stand below each other on a phone.
-DRAWN = {"docs/images/byte-to-code.svg"}
+DRAWN = {"docs/images/byte-to-code.svg", "docs/images/who-computed.svg"}
 
 
 def halves(picture):

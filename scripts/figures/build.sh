@@ -18,6 +18,7 @@ cp scripts/figures/{engine,lane,pin}.svg docs/images/
 python scripts/figures/charts.py "$final"
 python scripts/figures/history.py
 python scripts/figures/byte_to_code.py
+python scripts/figures/who_computed.py
 "$klayout" scripts/render_gds.py "$final"/gds/*.gds "$tmp/layout.png" "$lyp" 1600
 python scripts/figures/diagrams.py "$tmp/layout.png"
 bash scripts/figures/capture.sh "$tmp"
