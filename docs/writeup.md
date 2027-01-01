@@ -115,13 +115,13 @@ The chip does this at every byte written, and the host keeps the answers, so GDB
 
 **Then I tried bugs that others had made.** A rule, set first, chose 20 that the small operating system [Zephyr](https://github.com/zephyrproject-rtos/zephyr) had fixed, and 18 send a wrong byte. GDB knew the register and its right value. In simulation, and then [in one FPGA](../fpga/debugger/README.md) with the processor and a model of each device, the chip stopped at all 18, and in 14 the repaired code was in the call stack. In 6 of these it was in the function that sent the byte. A driver is like a post office: most letters leave through one small function, and their author is further up ([each bug](../demos/real-bugs/README.md)).
 
-**In the other four, the stack did not show the author.** So now the host runs the program again, with the recorded bytes as its input, and goes back from a byte to the lines that made it. I built this for those four, so I tried it on 24 other bugs, in simulation. The repaired code was on the stack in 16, and in this chain of up to eight lines in **23**, in 19 as the changed line or constant itself ([who computed this byte](../demos/author/README.md)).
+**In the other four, the stack did not show the author.** So now, if the program moves the pins itself, the host runs it again, with the recorded bytes as its input, and goes back from a byte to the lines that made it. I built this for those four, so I tried it on 24 other bugs, in simulation. The repaired code was on the stack in 16, and in this chain of up to eight lines in **23**, in 19 as the changed line or constant itself ([who computed this byte](../demos/author/README.md)).
 
 ![The call stack shows who sends the byte. The way back finds the table that it came from](images/who-computed.svg)
 
 **Which byte is wrong?** You must know it, or have a recording from when it worked ([how well](../demos/suspect/README.md) that does).
 
-**Would reading the source do?** I made five programs in which it should not. All 10 fresh AI readers with the debugger named the right line. With only the source it was [7 of 10](../demos/needed/README.md), more than I had expected, and they were less sure. So few readers could be chance, and for nine real bugs the source was enough.
+**Would reading the source do?** I made five programs in which it should not, in simulation. All 10 fresh AI readers with the debugger named the right line. With only the source it was [7 of 10](../demos/needed/README.md), more than I had expected, and they were less sure. So few readers could be chance, and for nine real bugs the source was enough.
 
 **The bus must be able to wait,** so not CAN or Ethernet.
 

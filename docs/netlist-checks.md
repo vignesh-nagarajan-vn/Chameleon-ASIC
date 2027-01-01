@@ -92,6 +92,7 @@ The other five were in the same job, so the first run does not show them.
 
 **SDF slow corner: 104 of 104 chip tests pass**, at `nom_slow_1p08V_125C` and the
 tests' 60 MHz clock, in the same run as EQY.
+The newest run, of 2027-01-01, passed 107 of 107 ([evidence](evidence.md)).
 The breakpoint programs, the CAN node and two of the ping tests are among
 them. Of the 207 tests of the first run above, 108 did not run here. 26 are the demo-board and
 lookup-table modules, which are 275 ms of line time. 82 are marked RTL only.

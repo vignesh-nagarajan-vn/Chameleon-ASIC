@@ -73,7 +73,7 @@ All of this is on clean wires. For slow edges, noise and spikes there are trials
 |---|---|
 | Yosys EQY, routed netlist against RTL | Equivalent. All 4,414 state bits match, with the SRAM as a black box |
 | Chip tests on the netlist | 215 of 215 |
-| The same with the delays of the slow corner | 104 of 104. The longest tests are left out ([netlist-checks.md](netlist-checks.md)) |
+| The same with the delays of the slow corner | 107 of 107, in the newest run. The longest tests are left out ([netlist-checks.md](netlist-checks.md)) |
 
 ## Would the Checks Notice?
 

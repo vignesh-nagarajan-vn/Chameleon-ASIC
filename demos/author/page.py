@@ -53,7 +53,7 @@ def bug_table():
         rows.append('| %s | %d of %d | %d |' % (title, sums[key], total, sums[key + '_strict']))
     rows += ['', 'In %d bugs the chain has the repaired code and the call stack does not. The other way round: %d. "I do not know": %d.' % (
         sums['chain_but_not_stack'], sums['stack_but_not_chain'], sums['unknown']),
-        'A chain has %d to %d steps, half of them up to %d, and it names more lines than a call stack does. In %d of the %d a step is in the fix whose function is not on the call stack at all.' % (
+        'A chain has %d to %d steps, half of them up to %d, and it names more lines than a call stack does. In %d of the %d the step that the fix changed is in a function that is nowhere on the call stack.' % (
             steps[0], steps[-1], steps[(len(steps) - 1) // 2], sums['apart'], sums['chain']), '',
         '| Bug | Sent by | Call stack | Chain |', '|---|---|---|---|']
     best = lambda kinds: next((k for k in ('Line', 'Definition', 'Function') if k in kinds), 'Elsewhere')   # noqa: E731

@@ -77,7 +77,7 @@ The true line is never on the call stack here. The programs are made that way, s
 | **In the chain** | 23 of 24 | 19 |
 
 In 7 bugs the chain has the repaired code and the call stack does not. The other way round: 0. "I do not know": 0.
-A chain has 3 to 8 steps, half of them up to 7, and it names more lines than a call stack does. In 6 of the 23, the step that the fix changed is in a function that is nowhere on the call stack.
+A chain has 3 to 8 steps, half of them up to 7, and it names more lines than a call stack does. In 6 of the 23 the step that the fix changed is in a function that is nowhere on the call stack.
 
 | Bug | Sent by | Call stack | Chain |
 |---|---|---|---|
