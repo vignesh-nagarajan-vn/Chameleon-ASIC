@@ -343,9 +343,12 @@ async function bugs(browser, name, options) {
   assert.deepEqual(files.filter(f => /bug-/.test(f)).map(f => /bug-(\w+)\.json/.exec(f)[1]), [cases[0]], 'only the first bug loads before a visitor asks');
   for (const [k, bug] of cases.entries()) {
     const button = p.locator(`#cases [data-case="${bug}"]`);
+    await p.evaluate(() => { document.querySelector('#bus *').dataset.before = ''; });
     if (k) await button.click();
     else { await button.focus(); await p.keyboard.press('Enter'); }
-    await p.waitForFunction(() => document.querySelector('#code.real #bus .bad') && document.getElementById('ask').textContent === 'Ask Chameleon');
+    // Also the bug that is on the page loads again, so wait until the old bus is gone: an answer before that is taken away.
+    await p.waitForFunction(() => document.querySelector('#code.real #bus .bad') && !document.querySelector('#bus [data-before]')
+      && document.getElementById('ask').textContent === 'Ask Chameleon');
     assert.equal(await p.locator('#cases [aria-pressed=true]').count(), 1);
     assert.match(await p.textContent('#bus .bad b'), /^0x[0-9A-F]{2}$/);
     assert.equal(await p.locator('#listing-c .on').count(), 0, 'the answer is on the page before the question');
