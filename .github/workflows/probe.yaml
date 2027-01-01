@@ -1,0 +1,40 @@
+name: probe of the website tests
+# Temporary. Takes the site that the workflow `Chameleon playground` built.
+on:
+  push:
+    branches: [claude/awesome-heisenberg-s28e42]
+    paths: ['.github/workflows/probe.yaml', 'playground/probe.cjs']
+permissions:
+  contents: read
+  actions: read
+jobs:
+  look:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    strategy:
+      fail-fast: false
+      matrix:
+        part: [webkit1, webkit2, webkit3, webkit4, webkit5, firefox1, firefox2]
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-node@v7
+        with: {node-version: 24}
+      - uses: actions/download-artifact@v7
+        with: {name: site, path: _site, run-id: 53108831423, github-token: '${{ github.token }}'}
+      - run: |
+          export BROWSER=$(echo ${{ matrix.part }} | tr -d 0-9)
+          npm install --no-save --prefix "$RUNNER_TEMP/pw" playwright@1.63.0
+          (cd "$RUNNER_TEMP/pw" && npx playwright install --with-deps $BROWSER) > install.txt 2>&1
+          export NODE_PATH="$RUNNER_TEMP/pw/node_modules"
+          python3 playground/serve.py _site 8783 &
+          sleep 1
+          end=$((SECONDS + 330))
+          if [ $BROWSER = webkit ]; then
+            while [ $SECONDS -lt $end ]; do grep '^cpu ' /proc/stat | awk '{print "STEAL", $9}'; timeout 120 xvfb-run -a node playground/probe.cjs http://127.0.0.1:8783/ mistakes 2>&1 | grep -E "PROBE|FAIL" || true; done
+          else
+            git fetch -q --depth 1 origin 665a877d 2>/dev/null || git fetch -q --depth 1 origin main
+            git show FETCH_HEAD:playground/test_site.cjs > playground/old_site.cjs; git show FETCH_HEAD:playground/test_page.cjs > playground/old_page.cjs
+            one() { timeout 200 xvfb-run -a node playground/$1.cjs http://127.0.0.1:8783/ $2 2>&1 | grep -E "PASS|FAIL|real-bugs" | tr '\n' ' ' | sed "s/^/$1 $2: /"; echo; }
+            export -f one
+            for k in 1 2 3 4 5 6 7 8; do [ $SECONDS -lt $end ] && printf '%s\n' 'old_site old' 'test_site old' 'old_page bugs' 'test_page bugs' 'old_page bugsPhone' 'test_page bugsPhone' | xargs -P 3 -L 1 bash -c 'one "$0" "$1"'; done || true
+          fi
