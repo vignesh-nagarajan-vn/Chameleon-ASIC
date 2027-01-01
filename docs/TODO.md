@@ -1,6 +1,6 @@
 # What Is Left
 
-Written 2026-12-28, updated 2027-01-01. The write-up is approved. Sixteen decisions are provisional in the decision log: D-92 to D-94 about the board kit, and D-97 to D-109 of 2027-01-01, about late hosts, the author of a byte and the new demos, in [PLAN.md](PLAN.md#14-decision-log): say no if you disagree. Everything else is done or runs by itself. This list has only what the owner has to do, in this order. The deadline is 2027-01-18, 11:59 pm AoE, and the plan is to submit by 2027-01-16.
+Written 2026-12-28, updated 2027-01-01. The write-up is approved. Seventeen decisions are provisional in the decision log: D-92 to D-94 about the board kit, and D-96 to D-109 of 2027-01-01, about late hosts, the author of a byte and the new demos, in [PLAN.md](PLAN.md#14-decision-log): say no if you disagree. Everything else is done or runs by itself. This list has only what the owner has to do, in this order. The deadline is 2027-01-18, 11:59 pm AoE, and the plan is to submit by 2027-01-16.
 
 | # | What | Time |
 |---|---|---|
