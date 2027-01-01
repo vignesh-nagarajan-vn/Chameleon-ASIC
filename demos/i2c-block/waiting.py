@@ -10,6 +10,7 @@ wire shows the line that asked for the byte.
     monitor view processor      show what the processor runs, and not the thread that waits
     monitor view caller         back again. GDB keeps registers, so type `maintenance flush
                                 register-cache` after a change of view
+    monitor bus NAME            which controller the chip holds, if the program has more than one
     monitor patience US         how long the controller puts up with a held clock, in microseconds. The
                                 debugger then says when a stop takes longer. patience/ measures it
 """
@@ -217,6 +218,12 @@ class Waiting(Debugger):
                 return text(await self.who())
             if words[:1] == ['view'] and words[1:] in (['caller'], ['processor']):
                 self.caller_view = words[1] == 'caller'
+                return text('Now type: maintenance flush register-cache')
+            if words[:1] == ['bus']:
+                if len(words) != 2 or not self.kernel.choose(words[1]):
+                    return text('monitor bus NAME, with one of: ' + ', '.join(d.name for d in self.program.devices))
+                self.found = None           # look again
+                await self.remember_now()
                 return text('Now type: maintenance flush register-cache')
             if words[:1] == ['patience']:
                 return text(self.set_patience(words[1:]))

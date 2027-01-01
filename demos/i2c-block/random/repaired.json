@@ -1,0 +1,198 @@
+[
+ {
+  "seed": 1,
+  "began": "2027-01-01 16:54 UTC",
+  "case": "poll",
+  "level": "-O0",
+  "priorities": [
+   4,
+   4,
+   5
+  ],
+  "line": 12,
+  "stack": 12,
+  "thread": 12,
+  "named_wrong": 0,
+  "refused": 0,
+  "no_register": 0,
+  "back": 1,
+  "wrong": [],
+  "bytes": 12,
+  "halts": 11,
+  "slowest_halt_ms": 3.49,
+  "states": {
+   "It sleeps": 0,
+   "It runs": 10,
+   "It was interrupted": 1
+  },
+  "seconds": 338
+ },
+ {
+  "seed": 4,
+  "began": "2027-01-01 16:54 UTC",
+  "case": "poll",
+  "level": "-Og",
+  "priorities": [
+   5,
+   5,
+   4
+  ],
+  "line": 13,
+  "stack": 13,
+  "thread": 13,
+  "named_wrong": 0,
+  "refused": 0,
+  "no_register": 0,
+  "back": 1,
+  "wrong": [],
+  "bytes": 13,
+  "halts": 13,
+  "slowest_halt_ms": 1.69,
+  "states": {
+   "It sleeps": 0,
+   "It runs": 13,
+   "It was interrupted": 0
+  },
+  "seconds": 354
+ },
+ {
+  "seed": 10,
+  "began": "2027-01-01 17:05 UTC",
+  "case": "poll",
+  "level": "-O2",
+  "priorities": [
+   5,
+   4,
+   6
+  ],
+  "line": 11,
+  "stack": 11,
+  "thread": 11,
+  "named_wrong": 0,
+  "refused": 0,
+  "no_register": 0,
+  "back": 1,
+  "wrong": [],
+  "bytes": 11,
+  "halts": 10,
+  "slowest_halt_ms": 3.14,
+  "states": {
+   "It sleeps": 0,
+   "It runs": 9,
+   "It was interrupted": 1
+  },
+  "seconds": 700
+ },
+ {
+  "seed": 13,
+  "began": "2027-01-01 17:17 UTC",
+  "case": "poll",
+  "level": "-O0",
+  "priorities": [
+   5,
+   6,
+   6
+  ],
+  "line": 13,
+  "stack": 13,
+  "thread": 13,
+  "named_wrong": 0,
+  "refused": 0,
+  "no_register": 1,
+  "back": 1,
+  "wrong": [],
+  "bytes": 13,
+  "halts": 12,
+  "slowest_halt_ms": 1.49,
+  "states": {
+   "It sleeps": 0,
+   "It runs": 11,
+   "It was interrupted": 1
+  },
+  "seconds": 518
+ },
+ {
+  "seed": 28,
+  "began": "2027-01-01 17:19 UTC",
+  "case": "poll",
+  "level": "-Og",
+  "priorities": [
+   5,
+   4,
+   6
+  ],
+  "line": 12,
+  "stack": 12,
+  "thread": 12,
+  "named_wrong": 0,
+  "refused": 0,
+  "no_register": 0,
+  "back": 1,
+  "wrong": [],
+  "bytes": 12,
+  "halts": 11,
+  "slowest_halt_ms": 1.69,
+  "states": {
+   "It sleeps": 0,
+   "It runs": 11,
+   "It was interrupted": 0
+  },
+  "seconds": 409
+ },
+ {
+  "seed": 49,
+  "began": "2027-01-01 17:26 UTC",
+  "case": "poll",
+  "level": "-O0",
+  "priorities": [
+   6,
+   5,
+   4
+  ],
+  "line": 14,
+  "stack": 14,
+  "thread": 14,
+  "named_wrong": 0,
+  "refused": 0,
+  "no_register": 0,
+  "back": 1,
+  "wrong": [],
+  "bytes": 14,
+  "halts": 11,
+  "slowest_halt_ms": 1.69,
+  "states": {
+   "It sleeps": 0,
+   "It runs": 10,
+   "It was interrupted": 1
+  },
+  "seconds": 270
+ },
+ {
+  "seed": 52,
+  "began": "2027-01-01 17:05 UTC",
+  "case": "poll",
+  "level": "-Og",
+  "priorities": [
+   6,
+   6,
+   6
+  ],
+  "line": 14,
+  "stack": 14,
+  "thread": 14,
+  "named_wrong": 0,
+  "refused": 0,
+  "no_register": 0,
+  "back": 1,
+  "wrong": [],
+  "bytes": 14,
+  "halts": 14,
+  "slowest_halt_ms": 3.35,
+  "states": {
+   "It sleeps": 0,
+   "It runs": 14,
+   "It was interrupted": 0
+  },
+  "seconds": 830
+ }
+]

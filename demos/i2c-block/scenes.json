@@ -14,6 +14,7 @@
    "GDB went back to the byte that broke it": true,
    "logger_thread is named": true,
    "its stack has the line of the bug, log_reading:53": true,
+   "no byte of the session got a wrong thread": true,
    "it runs the transfer itself": true
   }
  },
@@ -24,6 +25,7 @@
    "GDB went back to the byte that broke it": true,
    "logger_thread is named": true,
    "its stack has the line of the bug, log_reading:53": true,
+   "no byte of the session got a wrong thread": true,
    "it sleeps in its call": true
   }
  },
@@ -48,7 +50,7 @@
   "case": "sleep",
   "checks": {
    "the wrong byte is still seen": true,
-   "without the hold, the line of the bug is not on the stack": true
+   "without the hold, most bytes of the session get a wrong thread, here 11 of 13": true
   }
  },
  "story": {
@@ -58,6 +60,7 @@
    "GDB went back to the byte that broke it": true,
    "logger_thread is named": true,
    "its stack has the line of the bug, log_reading:53": true,
+   "no byte of the session got a wrong thread": true,
    "it sleeps in its call": true
   }
  },

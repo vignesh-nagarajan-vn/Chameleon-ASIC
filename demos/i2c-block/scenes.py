@@ -1,8 +1,9 @@
 """The scenes: a story, its controls, and two transfers that nobody waits for. Builds, runs and judges them.
 
-    python3 demos/i2c-block/scenes.py [--save] [SCENE...]
+    python3 demos/i2c-block/scenes.py [--save] [--again] [SCENE...]
 
 A scene fails if anything that JUDGES asks for is not so. --save writes scenes.json for page.py.
+--again only judges what the last run has left in build/.
 """
 
 import json
@@ -39,6 +40,27 @@ def verdict(said, what='back'):
     return last(said, what)['who'].splitlines()[-1] if last(said, what) else ''
 
 
+def owner(byte):
+    """Which thread of story.c sends this byte? Every place on the bus belongs to one of them, by the source."""
+    kind, address = byte[0], int(byte[1], 16)
+    if address >> 16 == 0x51:
+        return 'counter_thread'
+    if address >> 8 == 0x4803 or address == 0x500020 and kind == 'read':
+        return 'control_thread'
+    if address == 0x500020:                 # written by control_thread at first, and then by the bug
+        return None
+    return 'logger_thread'
+
+
+def names(folder):
+    """(right, wrong): the threads that the debugger named, over all bytes of the session."""
+    with open(os.path.join(folder, 'bench.log')) as f:
+        found = re.findall(r'^bench: (read|write) (0x\w+): Thread (\w+) ', f.read(), re.M)
+    found = [(owner(byte), byte[2]) for byte in found if owner(byte)]
+    right = sum(a == b for a, b in found)
+    return dict(what='names', right=right, wrong=len(found) - right)
+
+
 def story(said, waits):
     back = last(said, 'back')
     return {
@@ -47,6 +69,8 @@ def story(said, waits):
         'logger_thread is named': verdict(said).startswith('Thread logger_thread ' + waits),
         'its stack has the line of the bug, %s' % LOG: bool(back) and LOG in back['stack'] and
         back['stack'][-2].startswith('logger:'),
+        'no byte of the session got a wrong thread': last(said, 'names')['right'] > 5 and
+        last(said, 'names')['wrong'] == 0,
         'it %s' % ('runs the transfer itself' if waits == 'holds' else 'sleeps in its call'):
         verdict(said).endswith('It runs.' if waits == 'holds' else 'It sleeps.'),
     }
@@ -58,9 +82,12 @@ def fixed(said):
 
 
 def let_go(said):
-    back = last(said, 'back')
-    return {'the wrong byte is still seen': bool(back) and 'write 0x500020, 21' in back['here'],
-            'without the hold, the line of the bug is not on the stack': bool(back) and LOG not in back['stack']}
+    """The debugger lets a byte go, and holds the next one until the processor has halted. So it is still right
+    if the next byte belongs to the same transfer. The story's own byte can be right by luck, too."""
+    right, wrong = last(said, 'names')['right'], last(said, 'names')['wrong']
+    return {'the wrong byte is still seen': 'write 0x500020, 21' in last(said, 'back')['here'],
+            'without the hold, most bytes of the session get a wrong thread, here %d of %d' % (wrong, right + wrong):
+            wrong > right}
 
 
 def callback(said):
@@ -105,20 +132,27 @@ PLAIN = '-DEXTRA_CFLAGS=-gno-statement-frontiers'
 
 
 def main(words):
-    save, names = '--save' in words, [w for w in words if w != '--save'] or list(SCENES)
+    save, again = '--save' in words, '--again' in words
+    wanted = [w for w in words if w[:2] != '--'] or list(SCENES)
     subprocess.run(['bash', os.path.join(HERE, 'build.sh')], check=True)
     found, bad = {}, 0
     if os.path.exists(RESULTS):
         with open(RESULTS) as f:
             found = json.load(f)
-    for name in names:
+    for name in wanted:
         case, program, settings, script, loose, judge = SCENES[name]
         folder = os.path.join(session.BUILD, 'scenes', name)
-        subprocess.run(['bash', os.path.join(HERE, 'build.sh'), 'app', case, folder, os.path.join('programs', program),
-                        *([] if any('EXTRA_CFLAGS' in s for s in settings) else [PLAIN]), *settings], check=True)
-        said = session.said(session.debug(folder, os.path.join(folder, 'zephyr', 'zephyr.elf'),
-                                          os.path.join(HERE, script), int(os.environ.get('PORT', 9540)),
-                                          let_go=loose, limit=3000))
+        if again:
+            with open(os.path.join(folder, 'gdb.log')) as f:
+                said = session.said(f.read())
+        else:
+            subprocess.run(['bash', os.path.join(HERE, 'build.sh'), 'app', case, folder,
+                            os.path.join('programs', program),
+                            *([] if any('EXTRA_CFLAGS' in s for s in settings) else [PLAIN]), *settings], check=True)
+            said = session.said(session.debug(folder, os.path.join(folder, 'zephyr', 'zephyr.elf'),
+                                              os.path.join(HERE, script), int(os.environ.get('PORT', 9540)),
+                                              let_go=loose, limit=3000))
+        said.append(names(folder))
         try:
             checks = judge(said)
         except TypeError:                   # the session ended early
@@ -133,7 +167,7 @@ def main(words):
             with open(RESULTS, 'w') as f:
                 json.dump(found, f, indent=1)
                 f.write('\n')
-    print('%d scenes, %s' % (len(names), 'all as expected' if not bad else '%d checks failed' % bad))
+    print('%d scenes, %s' % (len(wanted), 'all as expected' if not bad else '%d checks failed' % bad))
     return bad
 
 

@@ -74,6 +74,7 @@ class Device:
     transfer: tuple                         # first and last address of the driver's transfer function
     function: str
     things: list = field(default_factory=list)
+    bus: int = 0                            # address of the device that makes the bus: this one, or the one below
 
 
 @dataclass
@@ -215,6 +216,17 @@ class Program:
             if get['data'] in self.variables:
                 self.find_things(device, self.variables[get['data']], get['data'], '')
             self.devices.append(device)
+        # A lock or a multiplexer in front of a controller has that device in its own configuration
+        below = {}
+        for device in self.devices:
+            config = word(self.initial(device.address + self.offset('device', 'config'), 4))
+            _, end, _ = self.covering(self.objects, config) or (config, config + 4, '')
+            words = [config] + [word(self.initial(a, 4)) for a in range(config, end, 4)]
+            below[device.address] = next((d.address for d in self.devices if d is not device and d.address in words), None)
+        for device in self.devices:
+            device.bus = device.address
+            for _ in self.devices:
+                device.bus = below[device.bus] or device.bus
 
     def find_threads(self):
         self.threads = []
@@ -292,7 +304,7 @@ class Kernel:
 
     def __init__(self, program, read, registers, nudge):
         self.p, self.read, self.registers, self.nudge = program, read, registers, nudge
-        p = program
+        p, self.bus = program, None
         self.cpu = p.symbols['_kernel'] + p.offset('z_kernel', 'cpus')
         self.queue = {kind: p.offset(kind, 'wait_q') for kind in WAITS + ('k_mutex',) if kind in p.offsets}
         self.saved = {name: p.offset('k_thread', 'callee_saved', name)
@@ -300,6 +312,7 @@ class Kernel:
         self.frame = {name: offset for name, (offset, _) in p.offsets['arch_esf'].items()
                       if name in NAMES or name == 'mepc'}
         self.frame_size = p.size(p.structs['arch_esf']) + 15 & ~15
+        self.irq_stack = p.covering(p.objects, p.symbols['z_interrupt_stacks'])[1] - p.symbols['z_interrupt_stacks']
         start = p.symbols['_isr_wrapper']
         later = [f for f, _, _ in p.functions if f > start] + [p.symbols['__text_region_start']]
         self.trap = start, min(later)
@@ -334,19 +347,34 @@ class Kernel:
                      for n in range(33)]
             stack = self.p.covering(self.p.objects, value[SP])
             trap = self.trap[0] <= value[PC] < self.trap[1]
-            if nested or trap or not stack or 'stack' not in stack[2]:
+            if nested:
+                return await self.under_interrupt(nested, value[SP])
+            if trap or not stack or 'stack' not in stack[2]:
                 return None
             return mine, 'it runs', value[SP]
         low = min(self.saved.values())
         data = await self.read(thread + low, max(self.saved.values()) + 4 - low)
         kept = {name: word(data, offset - low) for name, offset in self.saved.items()}
         if self.trap[0] <= kept['ra'] < self.trap[1]:       # an interrupt took the processor from it
-            frame = await self.read(kept['sp'], self.frame_size)
-            kept.update({name: word(frame, offset) for name, offset in self.frame.items()})
-            kept['pc'] = kept.pop('mepc')
-            kept['sp'] += self.frame_size
-            return as_hex(kept), 'it was interrupted', kept['sp']
+            return await self.frame_at(kept['sp'], kept)
         return as_hex(dict(kept, pc=kept['ra'])), 'it sleeps', kept['sp']
+
+    async def frame_at(self, sp, kept):
+        """What the start of an interrupt has put on the stack of the thread."""
+        frame = await self.read(sp, self.frame_size)
+        kept.update({name: word(frame, offset) for name, offset in self.frame.items()})
+        kept['pc'] = kept.pop('mepc')
+        kept['sp'] = sp + self.frame_size
+        return as_hex(kept), 'it was interrupted', kept['sp']
+
+    async def under_interrupt(self, nested, sp):
+        """The running thread, while the processor is in an interrupt. Zephyr keeps the thread's stack
+        pointer at the top of the interrupt stack. s1 to s11 belong to the interrupt now, so they are
+        unknown here."""
+        top = (await self.words(self.cpu, 2))[1]
+        if nested != 1 or not top - self.irq_stack < sp <= top - 16:    # not there yet
+            return None
+        return await self.frame_at((await self.words(top - 16, 1))[0], {})
 
     async def stack(self, registers, sp):
         """((first address, end), bytes from the stack pointer on, call chain)."""
@@ -378,9 +406,17 @@ class Kernel:
                     found.append(thread)
         return found
 
+    def choose(self, name):
+        """Which controller makes the bus that the chip holds? False if there is none of this name."""
+        self.bus = next((d.bus for d in self.p.devices if d.name == name), None)
+        return self.bus is not None
+
     async def who(self, stacks=True):
         """The thread that waits for the transfer on the bus."""
-        for _ in range(8):
+        if self.bus is None and len({d.bus for d in self.p.devices}) > 1:
+            return Found('This program has more than one I2C bus, and I do not know which one I hold. Say it with '
+                         '`monitor bus NAME`: %s.' % ', '.join(d.name for d in self.p.devices))
+        for _ in range(40):                 # the start of an interrupt has about that many instructions
             found = await self.look()
             if found:
                 return found
@@ -421,8 +457,9 @@ class Kernel:
 
     async def look(self):
         nested, _, current = await self.words(self.cpu, 3)
+        devices = [d for d in self.p.devices if self.bus in (None, d.bus)]
         ends, holders, taken, unclear = [], [], [], []
-        for device in self.p.devices:
+        for device in devices:
             for thing in device.things:
                 if thing.lock:
                     owner = await self.owner(thing)
@@ -454,10 +491,10 @@ class Kernel:
                 return no('No thread waits for this transfer. Somebody took the lock of the bus and did not wait: '
                           'the call that asked for these bytes has returned. Look for a callback in %s.' % device.name)
             thread, how = inside[0], 'makes this transfer and has not come to wait for its end'
-        elif any(d.things for d in self.p.devices):
+        elif any(d.things for d in devices):
             return no('No thread waits for this transfer, and nobody holds the lock of the bus.')
-        elif self.p.devices:
-            thread, device = current, self.p.devices[0]
+        elif devices:
+            thread, device = current, devices[0]
             how = 'runs. The driver has no lock and no semaphore, so it has to poll'
         else:
             return no('This program has no I2C device that I know.')

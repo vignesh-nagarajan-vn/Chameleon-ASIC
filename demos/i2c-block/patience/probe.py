@@ -72,7 +72,12 @@ class Probe:
         said = self.report()
         fine = said == self.errors
         before = self.errors
+        tries = 20
         while not fine and (said is None or said != self.errors):
+            tries -= 1
+            if not tries:
+                bench.log('held for %.2f ms: the controller gave up, and the bus did not come back' % ms)
+                return fine
             self.errors = said              # until two reports in a row are the same: the bus works again
             if said is None:                # the chip still waits for a controller that has given up
                 bus.restart()
@@ -85,6 +90,11 @@ class Probe:
     def search(self):
         """(longest hold that was fine, shortest that was not) in ms."""
         good, bad = 0, FIRST
+        if os.environ.get('EXPECTED'):      # the driver's own timeout in ms, if one knows it
+            good, bad = (float(os.environ['EXPECTED']) * k for k in (1 - NEAR / 3, 1 + NEAR / 3))
+            if not self.hold(good) or self.hold(bad):
+                raise ValueError('it is not near %s ms' % os.environ['EXPECTED'])
+            return good, bad
         while self.hold(bad):
             if bad >= MOST:
                 return bad, None

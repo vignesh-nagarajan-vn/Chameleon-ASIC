@@ -1,0 +1,4 @@
+/* Two controllers: the one that the chip holds, and another. For test_two_buses.py, which reads the program
+   and does not run it: rtl/soc.v puts them on the same wires */
+i2c0: &dma { status = "okay"; };
+&litei2c { status = "okay"; };

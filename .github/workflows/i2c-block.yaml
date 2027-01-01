@@ -35,8 +35,8 @@ jobs:
       fail-fast: false
       matrix:
         what: ${{ fromJSON(github.event_name == 'push'
-          && '["scenes story let-go", "scenes callback rtio", "random 1001-1003"]'
-          || '["scenes", "patience", "random"]') }}
+          && '["scenes story let-go", "scenes callback rtio", "random 1001-1003", "buses"]'
+          || '["scenes", "patience", "random", "buses"]') }}
     steps:
       - uses: actions/checkout@v7
       - name: Install OpenOCD, GDB, the RISC-V compiler, Verilator and what Zephyr needs

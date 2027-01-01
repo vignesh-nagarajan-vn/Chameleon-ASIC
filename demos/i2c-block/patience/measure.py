@@ -4,6 +4,8 @@
 
 It doubles the hold until the controller gives up, and then halves the distance. probe.py does it on the
 bus alone. The answer is the number for `monitor patience`.
+
+With EXPECTED=500 in the environment it tries only just above and just below 500 ms.
 """
 
 import json
