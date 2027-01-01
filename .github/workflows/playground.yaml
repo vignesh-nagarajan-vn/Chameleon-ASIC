@@ -26,6 +26,8 @@ on:
       - 'docs/logo.svg'
       # the documents that are pages, as playground/frame.py lists them
       - 'demos/real-bugs/README.md'
+      - 'demos/author/README.md'
+      - 'demos/author/exam/answers/**'
       - 'docs/adding-a-protocol.md'
       - 'docs/architecture.md'
       - 'docs/evidence.md'

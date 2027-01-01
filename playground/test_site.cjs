@@ -9,7 +9,7 @@ const URL = process.argv[2] ?? 'http://127.0.0.1:8783/';
 const DESK = {viewport: {width: 1440, height: 900}};
 const PHONE = {viewport: {width: 390, height: 844}, hasTouch: true, ...(kind !== 'firefox' && {isMobile: true})};
 const pass = text => console.log('PASS ' + text);
-const PAGES = ['', 'getting-started.html', 'writeup.html', 'find-the-line.html', 'real-bugs.html', 'on-a-real-wire.html', 'how-it-works.html',
+const PAGES = ['', 'getting-started.html', 'writeup.html', 'find-the-line.html', 'who-computed-it.html', 'real-bugs.html', 'on-a-real-wire.html', 'how-it-works.html',
   'pause-a-bus.html', 'invent-a-protocol.html', 'translate.html', 'real-devices.html', 'write-a-program.html', 'run-the-chip.html', 'inside.html', 'board/',
   'architecture.html', 'instruction-set.html', 'host-interface.html', 'protocols.html', 'add-a-protocol.html', 'images/',
   '37-protocols.html', 'real-hardware.html', 'verification.html', 'evidence.html', 'limitations.html', 'questions.html'];
@@ -371,7 +371,7 @@ async function queue(browser) {
 async function light(browser) {
   const FRAME = ['frame.js'], THEIRS = {
     '': ['livedie.js', 'die.mjs', 'die_decode.mjs', 'dieview.js', 'stage.js'], 'getting-started.html': [], 'writeup.html': [], 'on-a-real-wire.html': [], 'real-hardware.html': [], 'how-it-works.html': [],
-    'architecture.html': [], 'instruction-set.html': [], 'evidence.html': [], 'images/': [], 'find-the-line.html': ['code.js'], 'real-bugs.html': ['code.js', 'bugs.js'], '37-protocols.html': ['exam.js'],
+    'architecture.html': [], 'instruction-set.html': [], 'evidence.html': [], 'images/': [], 'find-the-line.html': ['code.js'], 'who-computed-it.html': ['who.js', 'code.js', 'bugs.js'], 'real-bugs.html': ['code.js', 'bugs.js'], '37-protocols.html': ['exam.js'],
   };
   const slow = [];
   for (const [where, own] of Object.entries(THEIRS)) {

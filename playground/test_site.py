@@ -21,7 +21,7 @@ SITE = Path(sys.argv[1] if len(sys.argv) > 1 else ROOT / "playground" / "site")
 # The map of the site, written down again. The builder has its own list.
 MENU = {
     "Start": {"./": "Overview", "getting-started.html": "Getting Started", "writeup.html": "Write-up"},
-    "From Byte to Code": {"find-the-line.html": "Find the Line", "real-bugs.html": "Real Bugs", "on-a-real-wire.html": "On a Real Wire", "how-it-works.html": "How It Works"},
+    "From Byte to Code": {"find-the-line.html": "Find the Line", "who-computed-it.html": "Who Computed It?", "real-bugs.html": "Real Bugs", "on-a-real-wire.html": "On a Real Wire", "how-it-works.html": "How It Works"},
     "Try It": {"pause-a-bus.html": "Pause a Bus", "invent-a-protocol.html": "Invent a Protocol", "translate.html": "Translate", "real-devices.html": "Real Devices",
                "write-a-program.html": "Write a Program", "run-the-chip.html": "Run the Chip", "inside.html": "Look Inside", "board/": "Virtual Board"},
     "Design": {"architecture.html": "Architecture", "instruction-set.html": "Instruction Set", "host-interface.html": "Host Interface", "protocols.html": "Protocols",
@@ -31,7 +31,7 @@ MENU = {
 }
 ORDER = [(address, name) for pages in MENU.values() for address, name in pages.items()]
 # Documents that are pages. Each one is named here with a page, so that a copy by hand is noticed.
-DOCUMENTS = {"docs/running.md": "getting-started.html", "docs/writeup.md": "writeup.html", "demos/real-bugs/README.md": "real-bugs.html",
+DOCUMENTS = {"docs/running.md": "getting-started.html", "docs/writeup.md": "writeup.html", "demos/real-bugs/README.md": "real-bugs.html", "demos/author/README.md": "who-computed-it.html",
              "docs/explainers/22-from-the-wire-to-the-code.md": "how-it-works.html", "docs/architecture.md": "architecture.html", "docs/isa.md": "instruction-set.html",
              "docs/host-interface.md": "host-interface.html", "docs/protocols.md": "protocols.html", "docs/adding-a-protocol.md": "add-a-protocol.html",
              "docs/prereg.md": "37-protocols.html", "docs/verification.md": "verification.html", "docs/evidence.md": "evidence.html",
@@ -42,6 +42,7 @@ NOTES = {
     "find-the-line.html": ["in simulation, and from GDB. The pauses between the bytes are cut", "The I2C driver is Zephyr's, unchanged", "the model of the memory chip are mine",
                            "Drawn from the recorded pins of the chip's RTL, in simulation"],
     "real-bugs.html": ["one commit before the fix, unchanged", "The bug was known, and so was the wrong byte", "the model of the device are mine", "Apache License 2.0"],
+    "who-computed-it.html": ["one commit before the fix, unchanged", "The bug was known, and so was the wrong byte", "the model of the device are mine", "Apache License 2.0", "It does not know which of them is wrong"],
     "pause-a-bus.html": ["drawn from the pins of the chip's RTL in simulation", "between models of a controller and a sensor", "Each stop is cut short on the page",
                          "between models of two UARTs at 460,800 baud", "with Linux and the keyboard in QEMU and a standard GDB"],
     "architecture.html": ["Rates from simulation"],
@@ -61,6 +62,7 @@ IDS = {
     "index.html": "livedie ld-pause ld-say ld-die ld-places ld-wave",
     "find-the-line.html": "codepicture code when ask says theline bus cfile listing-c gdbdid stack variables recorded minute",
     "real-bugs.html": "cases code when ask says theline bus cfile listing-c gdbdid stack variables recorded",
+    "who-computed-it.html": "cases code when ask says theline bus cfile listing-c steps calls",
     "pause-a-bus.html": "stop stage state replay mine wires gdbtitle gdb edit value address step sidetitle command answer unit line type typed linestate linewires linelog change changed got typedline key",
     "architecture.html": "inside", "37-protocols.html": "exam examstate examplay examline names",
     "real-devices.html": "devices devicelist devicestate devicewires devicesaid devicefacts", "real-hardware.html": "boards",

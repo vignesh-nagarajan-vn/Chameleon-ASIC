@@ -219,7 +219,7 @@ function start(data) {
   else load('bug', {first: true});
 }
 
-if (typeof document !== 'undefined') {
+if (typeof document !== 'undefined' && document.getElementById('variables')) {        // not on the page of who.js
   fetch('code.json').then(r => {
     if (!r.ok) throw new Error(r.status);
     return r.json();

@@ -115,6 +115,12 @@ bash demos/real-bugs/run.sh lp5562 2smpb_02e pcf8563 && python3 demos/real-bugs/
 python3 playground/realbugs.py demos/real-bugs/build      # needs gh, for the subject of each fix
 ```
 
+"Who Computed It?" has its own script: [who.py](who.py) takes three bugs of [demos/author](../demos/author/README.md) where the call stack does not show the repaired line, and [who.js](web/who.js) draws them with the functions of `code.js` and `bugs.js`. [test_code.mjs](test_code.mjs) compares every step with the saved answers of the exam.
+
+```bash
+python3 playground/who.py      # after bytes.py and run.py in demos/author/exam
+```
+
 ### The film without sound
 
 [minute.js](../demos/video/film/minute.js) draws the same run as a film of 52 seconds, from the same `code.json`. [minute.cjs](../scripts/video/minute.cjs) renders it: `minute.mp4` and its still for the website, and [minute.gif](../docs/images/minute.gif) for the README. The page loads the film only when a visitor presses play.

@@ -34,6 +34,7 @@ GROUPS = [
     ]),
     ("From Byte to Code", [
         Page("find-the-line.html", "Find the Line", source="find-the-line.html"),
+        Page("who-computed-it.html", "Who Computed It?", "demos/author/README.md", "who-computed-it.html"),
         Page("real-bugs.html", "Real Bugs", "demos/real-bugs/README.md", "real-bugs.html"),
         Page("on-a-real-wire.html", "On a Real Wire", source="on-a-real-wire.html"),
         Page("how-it-works.html", "How It Works", "docs/explainers/22-from-the-wire-to-the-code.md"),

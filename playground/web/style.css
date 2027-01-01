@@ -262,6 +262,19 @@ svg.frame .part-crc text,svg.frame .part-sum text,svg.frame .part-xor text{fill:
 #stack .program,#stack .Zephyr{color:var(--ink)}
 #stack .on{color:var(--hit)}
 #stack .on b{font-weight:650}
+.who .behind>div:first-child{display:flex;flex-direction:column}
+.who #listing-c{flex:1;min-height:420px}
+#cfile a{color:inherit}
+#steps,#calls{list-style:none;margin:0 0 14px;padding:0;font:13px/1.45 var(--mono)}
+#steps{counter-reset:step}
+#steps li{counter-increment:step;margin:0 0 4px}
+#steps button{display:grid;grid-template-columns:24px minmax(0,1fr);width:100%;height:auto;min-height:44px;padding:5px 10px;text-align:left;font:inherit;border:1px solid var(--line);background:var(--paper);color:var(--ink);overflow-wrap:anywhere}
+#steps button:before{content:counter(step);grid-row:1/3}
+#steps button b{font-weight:600}
+#steps button span{color:var(--muted);grid-column:2}
+#steps [aria-pressed=true]{border-color:var(--hit);background:var(--wash);color:var(--hit)}
+#steps .answer-step{border-color:var(--good);background:var(--goodwash);color:var(--good)}
+#calls li{display:flex;justify-content:space-between;gap:10px;color:var(--ink);overflow-wrap:anywhere}
 #variables{margin:0;font:13px/1.65 var(--mono);display:flex;flex-wrap:wrap;gap:0 24px}
 #variables div{display:flex;gap:8px}
 #variables dt{color:var(--muted)}
@@ -299,6 +312,7 @@ svg.frame .part-crc text,svg.frame .part-sum text,svg.frame .part-xor text{fill:
  .answer p{font-size:16px;min-height:100px}.theline{font-size:14px;padding:8px 10px;min-height:58px}.theline i{padding-right:10px}
  .lines,.part small span{display:none}
  .behind{grid-template-columns:1fr}.behind>div+div{border-left:none;border-top:1px solid var(--line);padding-left:0}
+ .who .behind>div:first-child{order:2;border-top:1px solid var(--line)}.who .behind>div+div{border-top:none}.who #listing-c{flex:none;height:250px;min-height:0}
  #listing-c{height:230px;font-size:12px;tab-size:2}
  #listing-c code{white-space:pre-wrap;overflow-wrap:anywhere;padding-left:2ch;text-indent:-2ch}
  #listing-c i{min-width:30px;padding-right:10px}

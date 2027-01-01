@@ -1,0 +1,34 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Who computed this byte? · Chameleon</title>
+<meta name="description" content="The line that sends a wrong byte is often innocent. Go back step by step to the statement that made it, in three bugs that others made and repaired.">
+<script type="module" src="who.js"></script>
+</head>
+<body>
+<main>
+<h1>Who Computed It?</h1>
+<p>The chip stops a wrong byte on the wire, and GDB shows the line that sends it. <b>But most drivers send every byte with one small function. The mistake was made earlier, in code that has long returned.</b> Then no call stack shows it.</p>
+<p>So the debugger goes back. It gives you the statement that computed the byte, then what that one was made from, and so on. It does not know which of them is wrong. You read a handful of lines instead of a driver.</p>
+  <noscript><style>#code,#cases{display:none}</style><p><b>This demo needs JavaScript.</b></p></noscript>
+  <div id="cases" class="tabs" role="group" aria-label="Whose bug">
+  <button type="button" data-case="ads1119" aria-pressed="true">A converter without its settings</button>
+  <button type="button" data-case="bmi160" aria-pressed="false">A sensor stuck at its widest range</button>
+  <button type="button" data-case="nx_mpu60x0" aria-pressed="false">A sensor with the wrong range</button>
+</div>
+  <div id="code" class="stage who">
+    <div class="stagehead"><span id="when" class="state">Loading the recording</span><button id="ask" type="button">Who computed it?</button></div>
+    <div class="answer" role="status"><p id="says"></p><div id="theline" class="theline"></div></div>
+    <div id="bus" class="bus" role="img" aria-label="The message on the bus with the wrong byte"></div>
+    <div class="behind">
+      <div><h2 id="cfile">The driver</h2><pre id="listing-c" tabindex="0" aria-label="The code around this step"></pre></div>
+      <div><h2>Back From the Byte</h2><ol id="steps"></ol><h2>Call Stack at That Moment</h2><ol id="calls"></ol></div>
+    </div>
+  </div>
+  <p class="note">Two drivers of Zephyr and one of NuttX as they were one commit before the fix, unchanged. Recorded from the pins of the chip's RTL, in simulation, and from GDB. The pauses between the bytes are cut. The bug was known, and so was the wrong byte. The kernel under the driver, the program that calls it and the model of the device are mine. The code is under the Apache License 2.0, by the authors of Zephyr and of NuttX. In the call stack I leave out the functions of the bus.</p>
+<h2 class="big">How It Works, and How Often</h2>
+<!-- markdown: demos/author/README.md -->
+</main>
+</body>
+</html>

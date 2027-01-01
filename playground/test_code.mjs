@@ -4,6 +4,7 @@
 import assert from 'node:assert/strict';
 import {readFileSync} from 'node:fs';
 import {changes, rows, sentence as said, textOf, wire} from './web/bugs.js';
+import {answer, callsHtml, codeOf, fileOf, listing as around, sentence as told, stepsHtml} from './web/who.js';
 import {behind, busHtml, device, hex, lineHtml, register, sentence, sourceHtml, stackHtml, transfers, variablesHtml} from './web/code.js';
 
 const read = path => readFileSync(new URL(path, import.meta.url));
@@ -123,3 +124,41 @@ const film = html.match(/<video [^>]*>/)?.[0] ?? '';
 for (const word of ['controls', 'muted', 'playsinline', 'preload="none"', 'poster="minute.png"']) assert.ok(film.includes(` ${word}`), `the film: ${word}`);
 assert.doesNotMatch(film, /autoplay|loop/);
 console.log(`opening: ${TRUTH.bug.length + TRUTH.fixed.length} bytes of 2 recorded runs, each with its line of C in the file and on the page, and ${names.length} bugs of others`);
+
+// "Who Computed It?": the recordings against the saved answers and scores of the exam
+// in demos/author, and the steps against a truth written by hand from reading the drivers.
+const EXAM = '../demos/author/exam/', scores = JSON.parse(read(EXAM + 'results.json')).bugs, list = String(read(EXAM + 'bugs.toml'));
+const MADE = {ads1119: [1, 'config |= ADS1119_CONFIG_DR(dr);'], bmi160: [1, 'static const struct bmi160_range bmi160_gyr_range_map[] = {'],
+              nx_mpu60x0: [1, 'uint8_t val = TO_BITFIELD(GYRO_CONFIG__FS_SEL, fs_sel);']};
+for (const [name, [at, code]] of Object.entries(MADE)) {
+  const bug = JSON.parse(read(`./web/who-${name}.json`)), saved = JSON.parse(read(`${EXAM}answers/${name}.json`));
+  assert.deepEqual(bug.steps.map((s, k) => [fileOf(bug, k).file, s.line, `${s.did} at ${fileOf(bug, k).file}:${s.line}, in ${s.function}${s.stack ? '   (on the call stack)' : ''}`]), saved.chain);
+  assert.deepEqual(bug.stack.map(f => [f[1], f[2]]), saved.stack);
+  assert.deepEqual(bug.steps.map(s => s.result), scores[name].chain);
+  assert.ok(!scores[name].numbers.stack && scores[name].numbers.chain, 'the page says that the call stack does not show the repaired line');
+  const entry = list.split('[[bug]]').find(e => e.includes(`name = "${name}"`)), number = key => Number(new RegExp(`^${key} = (\\S+)`, 'm').exec(entry)[1]);
+  assert.deepEqual([bug.right, bug.wrong], [number('right'), number('wrong')]);
+  assert.deepEqual([bug.device.address, bug.register, bug.index], /^at = \[(.*)\]/m.exec(entry)[1].split(', ').map(Number));
+  assert.ok(bug.fix.url.endsWith(/^commit = "(\w+)"/m.exec(entry)[1]));
+  // The wrong byte is on the wire, in the levels too, and after the fix the right one
+  for (const [side, value] of [['bug', bug.wrong], ['fixed', bug.right]]) {
+    const {run} = wire(bug, side), place = run.places[bug.runs[side].at - 1];
+    assert.deepEqual([place.value, place.kind, place.address], [value, 'write', bug.device.address << 16 | bug.register + bug.index], `${name} ${side}`);
+    const sent = run.parts.filter(p => ['to', 'from', 'pointer', 'data'].includes(p[2])).map(p => p[2] === 'to' ? p[3] << 1 : p[2] === 'from' ? p[3] << 1 | 1 : p[3]);
+    assert.deepEqual(levels(run.edges).slice(0, sent.length), sent);
+  }
+  // The steps: one line lit in each, and the step that the fix changed
+  assert.equal(answer(bug), at);
+  assert.equal(codeOf(bug, at), code);
+  for (const k of bug.steps.keys()) {
+    const lit = [...around(bug, k).matchAll(/<div class="on"[^>]*><i>(\d+)<\/i><code>(.*?)<\/code>/g)];
+    assert.deepEqual(lit.map(m => [Number(m[1]), text(m[2]).trim()]), [[bug.steps[k].line, codeOf(bug, k)]]);
+    assert.match(told(bug, k, bug.steps.length), new RegExp(`^Step ${k + 1} of ${bug.steps.length}\\. `));
+  }
+  assert.equal(stepsHtml(bug, 0, 1).match(/<li>/g).length, 1);
+  assert.equal(stepsHtml(bug, 0, bug.steps.length).match(/<li>/g).length, bug.steps.length);
+  assert.ok(text(callsHtml(bug)).startsWith('main') || text(callsHtml(bug)).startsWith('call') || text(callsHtml(bug)).startsWith('prepare'));
+  assert.match(told(bug, at, bug.steps.length, true), new RegExp(`^It was step ${at + 1}, line ${bug.steps[at].line}\\.`));
+  assert.ok(changes(bug.fix.diff).some(row => row.sign === '-'));
+}
+console.log('who: 3 bugs, every step equals the saved answer');

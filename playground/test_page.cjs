@@ -287,6 +287,49 @@ async function sealed(browser, name, options, some) {
   pass(`${name}: ${names.length} recorded protocols equal their recordings${some ? ', a line taken out does not' : ''}; the slowest ran ${times[0][0]} s (${times[0][1]}), the middle one ${times[times.length >> 1][0]} s`);
 }
 
+// "Who Computed It?": three bugs, each step by tap and by keyboard, and the fix
+async function who(browser, name, options) {
+  const p = await page(browser, options, 'who-computed-it.html');
+  const cases = await p.$$eval('#cases button', all => all.map(b => b.dataset.case));
+  for (const bug of cases) {
+    await p.click(`#cases [data-case="${bug}"]`);
+    await p.waitForFunction(() => document.querySelectorAll('#steps button').length === 1 && document.getElementById('ask').textContent === 'Who computed it?');
+    assert.equal(await p.$$eval('#cases [aria-pressed=true]', all => all.map(b => b.dataset.case).join()), bug);
+    assert.equal(await p.locator('#bus .bad').count(), 1);
+    const sender = await p.textContent('#theline i');
+    await p.click('#ask');
+    const steps = await p.locator('#steps button').count();
+    assert.ok(steps > 3);
+    assert.notEqual(await p.textContent('#theline i'), sender);
+    for (let k = 0; k < steps; k++) {
+      await p.click(`#steps [data-step="${k}"]`);
+      const line = await p.textContent('#theline i');
+      assert.equal(await p.textContent('#listing-c .on i'), line);
+      assert.match(await p.textContent(`#steps [data-step="${k}"]`), new RegExp(`:${line}, in `));
+      await p.waitForFunction(() => {
+        const pane = document.getElementById('listing-c').getBoundingClientRect(), row = document.querySelector('#listing-c .on').getBoundingClientRect();
+        return row.top >= pane.top - 1 && row.bottom <= pane.bottom + 1;
+      }, null, {timeout: 5_000});
+    }
+    await p.fits();
+    await p.focus('#steps [data-step="0"]');
+    for (let k = 1; k < steps + 2; k++) await p.keyboard.press('ArrowDown');
+    assert.equal(await p.evaluate(() => document.activeElement.dataset.step), String(steps - 1));
+    assert.equal(await p.$$eval('#steps [aria-pressed=true]', all => all.map(b => b.dataset.step).join()), String(steps - 1));
+    await p.click('#ask');
+    assert.match(await p.textContent('#says'), /^It was step \d, line \d+\./);
+    assert.equal(await p.locator('#steps .answer-step').count(), 1);
+    assert.ok(await p.locator('#listing-c .gone').count() && await p.locator('#listing-c .new').count());
+    assert.equal(await p.locator('#bus .bad').count(), 0);
+    await p.fits();
+    await p.focus('#ask');
+    await p.keyboard.press('Enter');
+    assert.equal(await p.locator('#steps button').count(), 1);
+  }
+  await p.close2();
+  pass(`${name}: ${cases.length} bugs, every step back from the byte by tap and by keyboard, and the fix`);
+}
+
 // The opening: every byte, the button, the keyboard, and a page without JavaScript.
 async function opening(browser, name, options) {
   const p = await page(browser, options, 'find-the-line.html');
@@ -500,6 +543,7 @@ async function translated(browser, name, options) {
   const browser = await engine.launch(), only = process.argv[3];
   const all = {
     load: () => load(browser), header: () => header(browser), opening: () => opening(browser, 'desktop', DESK),
+    who: () => who(browser, 'desktop', DESK), whoPhone: () => who(browser, 'phone', PHONE),
     openingPhone: () => opening(browser, 'phone, reduced motion', {...PHONE, reducedMotion: 'reduce'}),
     bugs: () => bugs(browser, 'desktop', DESK), bugsPhone: () => bugs(browser, 'phone, reduced motion', {...PHONE, reducedMotion: 'reduce'}),
     desk: () => everyStart(browser, 'desktop', DESK), phone: () => everyStart(browser, 'phone', PHONE),
