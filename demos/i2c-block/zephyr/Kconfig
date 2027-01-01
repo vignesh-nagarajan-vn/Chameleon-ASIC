@@ -1,0 +1,21 @@
+config I2C_LOCKED
+	bool
+	default y
+	depends on DT_HAS_HELD_I2C_LOCKED_ENABLED
+
+config I2C_LOCKED_INIT_PRIORITY
+	int
+	default 60
+	depends on I2C_LOCKED
+
+config I2C_HELD_DMA
+	bool
+	default y
+	depends on DT_HAS_HELD_I2C_DMA_ENABLED
+
+config I2C_HELD_DMA_TIMEOUT_MS
+	int "How long a thread waits for the end of a transfer, in ms"
+	default 500
+	depends on I2C_HELD_DMA
+
+source "Kconfig.zephyr"

@@ -1,0 +1,7 @@
+# The microcontroller of demos/i2c-block/rtl/soc.v
+
+config SOC_HELD_MCU
+	bool
+
+config SOC
+	default "held_mcu" if SOC_HELD_MCU

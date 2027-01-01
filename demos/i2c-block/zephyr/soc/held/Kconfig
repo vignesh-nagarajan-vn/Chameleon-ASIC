@@ -1,0 +1,4 @@
+config SOC_HELD_MCU
+	select RISCV
+	select RISCV_PRIVILEGED
+	select INCLUDE_RESET_VECTOR

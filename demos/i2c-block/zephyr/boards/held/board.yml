@@ -1,0 +1,6 @@
+board:
+  name: held
+  full_name: The simulated board of demos/i2c-block
+  vendor: others
+  socs:
+    - name: held_mcu

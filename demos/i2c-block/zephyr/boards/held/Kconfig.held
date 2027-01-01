@@ -1,0 +1,2 @@
+config BOARD_HELD
+	select SOC_HELD_MCU

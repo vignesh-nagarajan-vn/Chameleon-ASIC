@@ -1,0 +1,2 @@
+/* LiteI2C behind Zephyr's i2c_litex_litei2c.c, with its interrupt */
+i2c0: &litei2c { status = "okay"; };

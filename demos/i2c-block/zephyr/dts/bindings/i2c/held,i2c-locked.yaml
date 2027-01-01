@@ -1,0 +1,10 @@
+description: An I2C bus whose driver has no lock, with one around it (demos/i2c-block)
+
+compatible: "held,i2c-locked"
+
+include: i2c-controller.yaml
+
+properties:
+  i2c-parent:
+    type: phandle
+    required: true

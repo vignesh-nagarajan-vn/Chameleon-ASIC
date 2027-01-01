@@ -1,0 +1,12 @@
+/* The OpenCores controller behind Zephyr's i2c_sifive.c, with a lock around it */
+/ {
+	i2c0: locked-i2c {
+		compatible = "held,i2c-locked";
+		i2c-parent = <&opencores>;
+		#address-cells = <1>;
+		#size-cells = <0>;
+		clock-frequency = <I2C_BITRATE_STANDARD>;
+	};
+};
+
+&opencores { status = "okay"; };

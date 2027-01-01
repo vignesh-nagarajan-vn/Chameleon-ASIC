@@ -1,0 +1,88 @@
+/* The simulated board of demos/i2c-block. rtl/soc.v has the same addresses. A program enables one of
+   the two I2C controllers, or our DMA engine for the first of them. */
+/dts-v1/;
+
+#include <skeleton.dtsi>
+#include <zephyr/dt-bindings/i2c/i2c.h>
+
+/ {
+	model = "held";
+	compatible = "held";
+
+	chosen {
+		zephyr,sram = &ram;
+	};
+
+	cpus {
+		#address-cells = <1>;
+		#size-cells = <0>;
+
+		cpu0: cpu@0 {
+			compatible = "riscv";
+			device_type = "cpu";
+			reg = <0>;
+			clock-frequency = <60000000>;
+			riscv,isa-base = "rv32i";
+			riscv,isa-extensions = "i", "m", "c", "zicsr", "zifencei";
+
+			intc: interrupt-controller {
+				compatible = "riscv,cpu-intc";
+				interrupt-controller;
+				#address-cells = <0>;
+				#interrupt-cells = <1>;
+			};
+		};
+	};
+
+	ram: memory@0 {
+		compatible = "mmio-sram";
+		reg = <0x0 0x30000>;
+	};
+
+	soc {
+		compatible = "simple-bus";
+		#address-cells = <1>;
+		#size-cells = <1>;
+		interrupt-parent = <&intc>;
+		ranges;
+
+		mtimer: timer@40010008 {
+			compatible = "riscv,machine-timer";
+			reg = <0x40010008 0x8 0x40010010 0x8>;
+			reg-names = "mtime", "mtimecmp";
+			interrupts-extended = <&intc 7>;
+		};
+
+		opencores: i2c@40020000 {
+			compatible = "sifive,i2c0";
+			reg = <0x40020000 0x1000>;
+			#address-cells = <1>;
+			#size-cells = <0>;
+			clock-frequency = <I2C_BITRATE_STANDARD>;
+			status = "disabled";
+		};
+
+		litei2c: i2c@40030000 {
+			compatible = "litex,litei2c";
+			reg = <0x40030000 0x4>, <0x40030004 0x4>, <0x40030008 0x4>, <0x4003000c 0x4>,
+			      <0x40030010 0x4>, <0x40030014 0x4>, <0x4003001c 0x4>, <0x40030020 0x4>;
+			reg-names = "phy_speed_mode", "master_active", "master_settings", "master_addr",
+				    "master_rxtx", "master_status", "master_ev_pending", "master_ev_enable";
+			#address-cells = <1>;
+			#size-cells = <0>;
+			clock-frequency = <I2C_BITRATE_STANDARD>;
+			interrupts = <11>;
+			status = "disabled";
+		};
+
+		dma: i2c@40040000 {
+			compatible = "held,i2c-dma";
+			reg = <0x40040000 0x1000>, <0x40020000 0x1000>;
+			#address-cells = <1>;
+			#size-cells = <0>;
+			clock-frequency = <I2C_BITRATE_STANDARD>;
+			interrupts = <11>;
+			status = "disabled";
+		};
+	};
+};
