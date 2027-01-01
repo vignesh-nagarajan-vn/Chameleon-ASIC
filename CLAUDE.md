@@ -15,7 +15,7 @@ Groups that measure different things have separate rows and are never added. Tim
 | --- | --- | --- |
 | **0 lines** | changed in the hardware since the freeze: `git diff rtl-freeze-2 -- hw src` prints nothing | tag `rtl-freeze-2` |
 | **37 of 37** | protocols of a list sealed by SHA-256 pass, on the design and on the gates of the finished layout, without delays. The list was opened after the freeze. 19 of the programs use loads and stores, specified four hours before the hash and committed as hardware 48 seconds after it | [prereg](docs/prereg.md) |
-| **16 of 19** | new signal formats of a public draw pass. A 17th, `ir_irmp`, was finished five days later, when its decoder could be built. The hardware had been frozen for three days, and the rules were pushed 41 minutes before the random number existed. 8 of the 16 are a line code, a pulse or the state of parallel lines | [draw](docs/draw/README.md) |
+| **17 of 19** | new signal formats of a public draw pass. 16 in the first round, and `ir_irmp` five days later, when its decoder could be built. The hardware had been frozen for three days, and the rules were pushed 41 minutes before the random number existed. 8 of the 16 are a line code, a pulse or the state of parallel lines | [draw](docs/draw/README.md) |
 | **55 of 56** | message formats and command sets of the same draw pass, most of them on a bus that had a program | [draw](docs/draw/README.md) |
 | **927 of 1,000** | protocols invented by a public random number run, 73 are refused as too fast, 0 fail. The rules were pushed 17 minutes before the number existed | [random protocols](docs/random-protocols/README.md) |
 | **938 of 1,000** | from a second public number run, 62 are refused, 0 fail | [second number](judge/second-number/README.md) |
@@ -34,7 +34,7 @@ Groups that measure different things have separate rows and are never added. Tim
 | **10 Mbit/s** | 10BASE-T Ethernet, sent and received. CAN as a full node at 1 Mbit/s, USB low speed at 1.5 Mbit/s | [rates](docs/rates.md), [protocols](docs/protocols.md) |
 | **508 of 508** | pings from Linux answered over 10BASE-T, up to 1,500-byte packets | [ping](demos/ping/README.md) |
 | **USB keyboard** | Linux binds its own driver to the chip and reads the line that it types | [USB](demos/usb/README.md) |
-| **577,088** | JTAG clocks, all made by one engine, while GDB and OpenOCD debug a RISC-V core through the chip | [JTAG](demos/jtag-gdb/README.md) |
+| **577,472** | JTAG clocks, all made by one engine, while GDB and OpenOCD debug a RISC-V core through the chip | [JTAG](demos/jtag-gdb/README.md) |
 | **2,000 rounds** | of UART, SPI and I2C at the same time: 229,310 bytes and words compared, none wrong, no bus rule broken. About half are the program read back | [testbench](testbench/README.md) |
 | **416 recordings** | of real devices played into the pins. 407 hold a message that sigrok can read, and in 373 of them the chip hears every one | [recordings](docs/recordings.md) |
 
@@ -88,14 +88,14 @@ Groups that measure different things have separate rows and are never added. Tim
 | **780 of 902** | deadlines for the host are right to the clock on the model. They were pushed before the first was measured. 56 more hold with room to spare, 66 were not measured, none is wrong. The first run called 14 wrong, by faults of the measurement. On the RTL 63 of 66 are right, and the other 3 hold | [who can make it late](formal/ontime/README.md#what-was-measured) |
 | **927 of 927** | random protocols that run: both programs of each are followed along every path, and a late host can only delay the start of a frame. The first run said 925, by a fault of the check. Not added to the 160 | [who can make it late](formal/ontime/README.md#programs-written-by-a-compiler) |
 | **26 places** | where a late host makes a program do harm in silence, found by this, and not repaired. They are not in the 85 faults below | [what it found](formal/ontime/README.md#what-it-found) |
-| **163,840,000** | clocks compared with a model whose author never read the RTL, no mismatch left: 81,920,000 random ones, once without and once with the lanes | [evidence](docs/evidence.md) |
+| **184,320,000** | clocks compared with a model whose author never read the RTL, no mismatch left: 92,160,000 random ones, once without and once with the lanes | [evidence](docs/evidence.md) |
 | **57** | written entries for open questions between the two agents | [AI log](docs/ai-log.md) |
 | **837 of 837** | chip tests pass, two of them by showing a known limit. They reach 100% of the 7,390 lines | [evidence](docs/evidence.md) |
 | **280** | of the chip tests let sigrok read the pins, counted on 2026-12-27. Seven of its decoders turned out to have faults themselves | [evidence](docs/evidence.md), [decoder faults](docs/decoder-faults.md) |
 | **527 of 527** | planted faults in the host port, register map and crossbar rejected by a proof | [mutation](docs/mutation-chip.md) |
 | **155 of 160** | random planted faults in the engines, without the lanes, rejected by a proof. The other 5 change nothing that a program can see | [faults](formal/isa/faults.md) |
 | **927 of 927** | random protocols that run agree with circuits built from their data sheets alone, by a session that had not seen the compiler | [second judge](judge/README.md) |
-| **207 of 207** | chip tests pass on the routed netlist without delays, and 104 of 104 with the delays of the slow corner | [netlist checks](docs/netlist-checks.md) |
+| **215 of 215** | chip tests pass on the routed netlist without delays, and 104 of 104 with the delays of the slow corner | [netlist checks](docs/netlist-checks.md) |
 | **4,414** | state bits matched in the proof that the netlist is the design | [netlist checks](docs/netlist-checks.md) |
 | **13 million** | states, all that the I2C breakpoint program can reach on clean wires, and in none does it lose or change a byte by itself | [explainer](docs/explainers/21-proving-the-breakpoints.md) |
 | **85 faults** | found in programs that had passed their tests. 83 are fixed, 2 are documented limits. Six came from [slow wires](docs/slow-wires.md). Six came from the recordings of real devices | [firmware](docs/firmware-verification.md) |

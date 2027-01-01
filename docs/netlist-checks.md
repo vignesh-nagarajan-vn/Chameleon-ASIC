@@ -54,8 +54,9 @@ date stamps.
 in CI, on a layout made again on 2026-12-24
 [run 51786139690](https://github.com/vignesh-nagarajan-vn/Chameleon-ASIC/actions/runs/51786139690).
 
-**Gate level, without delays: 207 of 207 chip tests pass** in CI
-[run 51645960153](https://github.com/vignesh-nagarajan-vn/Chameleon-ASIC/actions/runs/51645960153), one job per
+**Gate level, without delays: 215 of 215 chip tests pass** in CI
+[run 53072235944](https://github.com/vignesh-nagarajan-vn/Chameleon-ASIC/actions/runs/53072235944), and 207 of 207 in the first
+[run 51645960153](https://github.com/vignesh-nagarajan-vn/Chameleon-ASIC/actions/runs/51645960153) with the tests of its day, one job per
 test ([gates.yaml](../.github/workflows/gates.yaml)). This includes the tests
 of the firmware written after the layout, such as CAN, ping and the
 breakpoints, and the long tests that the `gds` workflow leaves out. The
@@ -92,7 +93,7 @@ The other five were in the same job, so the first run does not show them.
 **SDF slow corner: 104 of 104 chip tests pass**, at `nom_slow_1p08V_125C` and the
 tests' 60 MHz clock, in the same run as EQY.
 The breakpoint programs, the CAN node and two of the ping tests are among
-them. Of the 207 tests above, 108 did not run here. 26 are the demo-board and
+them. Of the 207 tests of the first run above, 108 did not run here. 26 are the demo-board and
 lookup-table modules, which are 275 ms of line time. 82 are marked RTL only.
 An earlier run on the 3.1.0rc1 layout passed 73 of 73
 ([run 51035116771](https://github.com/vignesh-nagarajan-vn/Chameleon-ASIC/actions/runs/51035116771)), with this report:

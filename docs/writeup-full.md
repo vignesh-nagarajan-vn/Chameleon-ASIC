@@ -229,11 +229,11 @@ Do the checks themselves work? A script breaks the chip, one small change at a t
 | Check | Result |
 |---|---|
 | The engine against its rules | Proved for every instruction word, from every state, with two exceptions |
-| Engines and lanes against the model | 81.9 million random clocks, run once without and once with the lanes, so 163.8 million compared. No mismatch left |
+| Engines and lanes against the model | 92.2 million random clocks, run once without and once with the lanes, so 184.3 million compared. No mismatch left |
 | Faults planted on purpose | Proofs catch 527 of 527 in the host port, register map and crossbar, and 155 of 160 random ones in the engines. The other 5 are harmless. In the engine core with its lanes, the random runs above notice 148 of 150 |
 | Tests through the chip's pins | 837 of 837, reaching every line of the RTL. Two of them pass by showing a known limit. Second readers wrote 387 |
 | The I2C breakpoint program | On clean wires, no byte is lost or changed unless the host asks, in any of 13 million states ([proof](explainers/21-proving-the-breakpoints.md)) |
-| The netlist, after layout | Proved equal to the RTL. All 207 chip tests pass on it too |
+| The netlist, after layout | Proved equal to the RTL. All 215 chip tests pass on it too |
 
 **Who can make it late?** A program moves its pins at exact times, until it waits for somebody. So I let a script walk through every path of every program. For 160 of 161 it says which edges can come late, who can cause it, and by how many clocks the host must have its next word ready. Another agent wrote a checker from the instruction set alone, and it accepts all 160 answers. I published 902 deadlines before I measured any. On the model, 780 are right to the clock, 56 hold with room to spare, and 66 could not be measured. The compiler that writes programs for invented protocols gets the same answer by machine: for all 927 that it accepts, a late host can only delay the start of a frame. Then I tried what a late host really does, and found 26 places where a program does harm in silence. An audio program swaps left and right for good, and a USB charger program overwrites a message that nobody has read yet. They are [listed](../formal/ontime/README.md#what-it-found), and not repaired, because a changed program loses its score. The chip cannot refuse such a program. A command on the host can warn before it is loaded.
 
