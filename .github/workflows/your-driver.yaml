@@ -18,6 +18,7 @@ on:
       level:
         description: 'The optimization of the compiler'
         type: choice
+        default: '-O0'
         options: ['-O0', '-Og', '-Os', '-O2']
 
 permissions:

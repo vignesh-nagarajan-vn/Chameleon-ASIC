@@ -31,7 +31,7 @@ def build(files, level, out):
         keep = True                     # only what it says about your files, and not about Zephyr's headers
         for row in done.stderr.splitlines():
             if row[:1] not in ' ' and ':' in row:
-                keep = 'error' in row or any(f.name in row for f in files)
+                keep = 'error' in row or 'ld:' in row or any(f.name in row for f in files)
             if keep:
                 print(row)
         sys.exit('Your file does not compile for the board. The messages of the compiler are above.')

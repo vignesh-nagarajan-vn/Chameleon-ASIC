@@ -1,0 +1,37 @@
+{
+ "standin": {
+  "reads": {
+   "right": 474,
+   "cut": 40,
+   "kept": 478,
+   "cut, an error": 8
+  },
+  "writes": {
+   "right": 492,
+   "kept": 472,
+   "cut": 13,
+   "cut, an error": 23
+  },
+  "loops": 1000,
+  "again": 0,
+  "deaths": 84,
+  "linux": "Linux 7.0.0-56-generic"
+ },
+ "nothing": {
+  "reads": {
+   "right": 219,
+   "cut": 9,
+   "an error": 763,
+   "cut, an error": 9
+  },
+  "writes": {
+   "right": 220,
+   "an error": 762,
+   "cut, an error": 18
+  },
+  "loops": 1000,
+  "again": 0,
+  "deaths": 36,
+  "linux": "Linux 7.0.0-56-generic"
+ }
+}

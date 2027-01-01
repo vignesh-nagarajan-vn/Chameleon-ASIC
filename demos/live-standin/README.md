@@ -8,7 +8,17 @@ Everything on this page is simulation. Linux runs in QEMU, a model of a controll
 
 <!-- written by page.py -->
 
-Not run yet.
+| What Linux gets | Reads, with the stand-in | Writes, with the stand-in | Reads, without | Writes, without |
+|---|---|---|---|---|
+| The value of the sensor | 474 | 492 | 219 | 220 |
+| The chip answers with a kept value | 478 | 472 | 0 | 0 |
+| A wrong value | 0 |  | 0 |  |
+| An error | 0 | 0 | 763 | 762 |
+| The sensor dies in this transfer: any value | 40 | 13 | 9 | 0 |
+| The sensor dies in this transfer: an error | 8 | 23 | 9 | 18 |
+| The sensor was dead before two values had passed | 0 |  | 0 |  |
+
+The sensor died 84 times in the first run and 36 times in the second. An error takes Linux less time than an answer, so the two runs differ. The kernel is `Linux 7.0.0-56-generic`.
 
 <!-- end -->
 

@@ -83,7 +83,7 @@ A test that passes means little if it could not have failed. So scripts change o
 |---|---|---|
 | Engine core with both lanes | Lockstep | 148 of 150. A proof shows that the other 2 change nothing ([mutation-core.md](mutation-core.md)) |
 | Engine block | The engine proof | 155 of 160. The other 5 change nothing that a program can see ([formal/isa](../formal/isa/README.md)) |
-| Every operator outside the core | Chip tests | 522 of 527. A host that keeps to the specification cannot see the other 5 ([mutation-chip.md](mutation-chip.md)) |
+| Every operator outside the core | Chip tests | 522 of 527. A host that keeps to the specification cannot see the other 5 ([mutation-chip.md](mutation-chip.md)). I ran all 527 again on 2027-01-01, with the tests of today: the same 522 are noticed and the same 5 are not ([run](https://github.com/vignesh-nagarajan-vn/Chameleon-ASIC/actions/runs/53136041702)) |
 | The same 527 | The proof of that part | 527 of 527 |
 | One instruction in 66 programs | The two tests of the protocol | 247 of 330, and 64 have no effect. Of the rest, 18 were closed with new tests ([mutation-firmware.md](mutation-firmware.md)) |
 
