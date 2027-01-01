@@ -15,6 +15,9 @@ moves this byte, and `backtrace` shows who asked for it.
 variables and the stack. `reverse-continue` then goes back to the byte that
 spoiled a value, and `backtrace` works there as well.
 
+`monitor author` goes on from the line that sent the byte to the line that computed it
+(demos/author). It needs the ELF file in the environment variable PROGRAM.
+
 The wire's half is the server of demos/breakpoints. Everything that is not about
 the bus goes to OpenOCD unchanged.
 """
@@ -164,6 +167,8 @@ class Debugger(Stub):
             words = bytes.fromhex(p[6:]).decode().split()
             if words[:1] == ['record']:
                 return self.record(words[1:])
+            if words[:1] == ['author']:
+                return await self.author(words[1:])
             if words and words[0] in WORDS:
                 return super().packet(p)
         if kind in 'Dk':
@@ -310,6 +315,30 @@ class Debugger(Stub):
                 text = ('The program halts for a moment at every byte %s.\n' %
                         ('it writes to a device' if self.recording == 'writes' else 'on the bus'))
         return text.encode().hex()
+
+    async def author(self, words):
+        """Who computed the byte on the wire? A second run of the program, on this computer,
+        with the bytes that have passed as its input. Nothing is asked of the processor."""
+        sys.path.insert(0, os.path.join(os.path.dirname(os.path.abspath(__file__)), '..', 'author'))
+        try:
+            import author
+            right = int(words[0], 0) if words else None
+            text = await asyncio.to_thread(author.answer, os.environ.get('PROGRAM'), self.bytes(), right)
+        except ImportError as problem:
+            text = 'monitor author needs Python\'s %s (pip install pyelftools).\n' % problem.name
+        except ValueError:
+            text = 'monitor author [WHAT THE BYTE SHOULD HAVE BEEN]\n'
+        return text.encode().hex()
+
+    def bytes(self):
+        """Every byte up to the one where GDB stands: what the program sent, and what it got."""
+        past = self.bus.history
+        rows = [past.event(n) for n in range(past.first, min(self.at[0] + 1, past.end) if self.at else past.end)]
+        if not self.at and self.bus.pending:
+            rows.append(self.bus.pending)
+        if past.first or any(not hasattr(b, 'device') for b in rows):
+            return None                     # some are gone
+        return [(b.device, b.read, b.register, b.index, b.value if b.read else b.original) for b in rows]
 
     def recorded(self, byte):
         return self.recording == 'all' or self.recording == 'writes' and byte.write

@@ -89,7 +89,7 @@ def session(folder, elf, device, script, port, limit=900):
         with open(logs[0], 'w') as f:
             running.append(subprocess.Popen(
                 [sys.executable, str(W2C / 'bench.py'), str(B / 'obj/Vw2c_top'), str(folder / 'lines.txt'),
-                 jtag, openocd, gdb], env=dict(os.environ, DEVICE=device), stdout=f, stderr=f))
+                 jtag, openocd, gdb], env=dict(os.environ, DEVICE=device, PROGRAM=str(elf)), stdout=f, stderr=f))
         ready(logs[0], 'bench: ready', running[0])
         with open(logs[1], 'w') as f:
             running.append(subprocess.Popen(
