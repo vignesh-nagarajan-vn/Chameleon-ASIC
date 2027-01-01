@@ -70,7 +70,9 @@ class Bus(bench.Bus):
             old, new = self.programs[self.now], self.programs[1 - self.now]
             if self.kind == 'swap':
                 self.swap, self.begun = swap.Swap(self, old, new, PARK, RESUME), self.clock
-                self.swap.begin()
+                order = list(self.swap.places)
+                self.random.shuffle(order)
+                self.swap.begin(order)
             else:                               # what a programmer does
                 control = host.engine_addr(0, host.CONTROL)
                 self.write(control, [host.CTRL_STOP])

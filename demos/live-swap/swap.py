@@ -54,15 +54,17 @@ class Swap:
     def register(self, number):
         return host.engine_addr(self.engine, number)
 
-    def begin(self):
-        """The engine stops at the next of the four places that it comes to."""
+    def begin(self, order=None):
+        """The engine stops at the next of the four places that it comes to. In any order: until the last
+        word is written, it may pass one that is not changed yet."""
         parked, text = {}, ''
-        for name, (address, _) in self.places.items():
+        for name in self.places:
             parked[name] = self.park + 3 * len(parked)
             text += '    set pindirs, 1, 1\n    evt irq 1\n    wait 1 flag 7\n'       # no one sets this flag
         self.parked = parked
         self.chip.write(self.park, words(text, self.park))
-        for name, (address, _) in self.places.items():
+        for name in order or self.places:
+            address = self.places[name][0]
             jump = '    jmp y--, %d\n' if name == 'bit' else '    jmp %d\n'
             self.chip.write(address, words(jump % parked[name], address))
 

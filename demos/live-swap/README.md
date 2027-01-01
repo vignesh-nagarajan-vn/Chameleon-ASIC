@@ -8,7 +8,27 @@ Everything on this page is simulation. Linux runs in QEMU, and a model of a cont
 
 <!-- written by page.py -->
 
-Not run yet.
+| Linux, with its own driver | First run |
+|---|---|
+| The engine got another program | **1,000 times** |
+| Temperatures as they have to be | **900 of 900** |
+| Limits that arrived as written | **900 of 900** |
+| Errors in the kernel log | 0 |
+| Places where the old program was stopped | 31 of 34 |
+| SCL was held, in microseconds | 521 to 621 |
+
+The control, where the new program is simply started: wrong or stuck in **100 of 100** trials. The kernel is `Linux 7.0.0-56-generic`.
+
+How often the old program was stopped before each bit, in the first run:
+
+| Before bit | 7 | 6 | 5 | 4 | 3 | 2 | 1 | 0 |
+|---|---|---|---|---|---|---|---|---|
+| of an address | 171 | 0 | 2 | 3 | 7 | 2 | 4 | 3 |
+| of a register number | 38 | 0 | 4 | 9 | 10 | 11 | 12 | 9 |
+| of a byte to the device | 79 | 0 | 12 | 7 | 16 | 13 | 10 | 9 |
+| of a byte to the controller | 127 | 7 | 10 | 8 | 8 | 9 | 15 | 10 |
+
+367 times it was at the ACK of the chip or the device, and 8 times at the ACK of the controller.
 
 <!-- end -->
 

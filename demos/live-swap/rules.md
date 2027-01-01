@@ -20,3 +20,11 @@ Pushed before the run that counts. Before it, I ran `talk.py try` with a control
 bash demos/live-swap/linux.sh 900 --save
 python3 demos/live-swap/talk.py reload 100
 ```
+
+## A Second Run
+
+**The first run** had 1,000 swaps, and all readings and limits were right, as predicted. But only 31 of the 34 places were used: the engine never stopped before bit 6 of an address, a register number or a byte to the device. The host wrote the four changes always in the same order. An engine that had just passed the first place reached the second one before it was changed.
+
+Now the order is random each time. Nothing else is different, and the random numbers are others because of it. Both runs stay on the page.
+
+**Prediction.** 1,000 swaps, 900 and 900 right, 34 of 34 places.

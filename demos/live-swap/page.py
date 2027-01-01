@@ -9,22 +9,25 @@ BEGIN, END = '<!-- written by page.py -->\n', '<!-- end -->'
 
 
 def table():
-    if not (HERE / 'linux.json').exists():
-        return ['Not run yet.']
-    r, control = json.loads((HERE / 'linux.json').read_text()), json.loads((HERE / 'reload.json').read_text())
-    places = {(kind, bit): n for kind, bit, n in r['places']}
-    rows = ['| Linux, with its own driver | |', '|---|---|',
-            '| The engine got another program | **%s times** |' % f"{r['swaps']:,}",
-            '| Temperatures as they have to be | **%d of %d** |' % (r['readings_right'], r['readings']),
-            '| Limits that arrived as written | **%d of %d** |' % (r['limits_right'], r['limits']),
-            '| Errors in the kernel log (`%s`) | %d |' % (r['linux'], r['errors']),
-            '| SCL was held, in microseconds | %d to %d, half of the times up to %d |' % tuple(c // 60 for c in (r['held'][0], r['held'][2], r['held'][1])),
-            '| Control: the new program is simply started | wrong or stuck in **%d of %d** trials |' % (control['bad'], control['trials']),
-            '', 'The old program was stopped at %d of the 34 places:' % len(places), '',
+    runs = [(title, json.loads((HERE / name).read_text())) for title, name in (('First run', 'linux-first.json'), ('Second run', 'linux.json')) if (HERE / name).exists()]
+    control = json.loads((HERE / 'reload.json').read_text())
+
+    def row(text, value):
+        return '| %s | %s |' % (text, ' | '.join(value(r) for _, r in runs))
+    rows = ['| Linux, with its own driver | %s |' % ' | '.join(title for title, _ in runs), '|---' * (len(runs) + 1) + '|',
+            row('The engine got another program', lambda r: '**%s times**' % f"{r['swaps']:,}"),
+            row('Temperatures as they have to be', lambda r: '**%d of %d**' % (r['readings_right'], r['readings'])),
+            row('Limits that arrived as written', lambda r: '**%d of %d**' % (r['limits_right'], r['limits'])),
+            row('Errors in the kernel log', lambda r: str(r['errors'])),
+            row('Places where the old program was stopped', lambda r: '%d of 34' % len(r['places'])),
+            row('SCL was held, in microseconds', lambda r: '%d to %d' % (r['held'][0] // 60, r['held'][2] // 60)),
+            '', 'The control, where the new program is simply started: wrong or stuck in **%d of %d** trials. The kernel is `%s`.' % (
+                control['bad'], control['trials'], runs[-1][1]['linux']),
+            '', 'How often the old program was stopped before each bit, in the %s:' % runs[-1][0].lower(), '',
             '| Before bit | 7 | 6 | 5 | 4 | 3 | 2 | 1 | 0 |', '|---|---|---|---|---|---|---|---|---|']
-    for kind in ('address', 'register', 'data', 'data to the controller'):
-        rows.append('| of %s | %s |' % ({'address': 'an address', 'register': 'a register number', 'data': 'a byte to the device'}.get(kind, 'a byte to the controller'),
-                                        ' | '.join(str(places.get((kind, bit), 0)) for bit in range(7, -1, -1))))
+    places = {(kind, bit): n for kind, bit, n in runs[-1][1]['places']}
+    for kind, text in (('address', 'an address'), ('register', 'a register number'), ('data', 'a byte to the device'), ('data to the controller', 'a byte to the controller')):
+        rows.append('| of %s | %s |' % (text, ' | '.join(str(places.get((kind, bit), 0)) for bit in range(7, -1, -1))))
     return rows + ['', '%d times it was at the ACK of the chip or the device, and %d times at the ACK of the controller.' % (
         places.get(('ACK', None), 0), places.get(('ACK of the controller', None), 0))]
 
