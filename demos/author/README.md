@@ -46,6 +46,14 @@ It needs `pyelftools`. The ELF file needs debug information.
 One function computes, another one sends later. The C compiler's own line numbers are the truth. The [rules and my predictions](rules.md) were pushed before each run. The rows are different exams and are not added up.
 
 <!-- random -->
+| Programs | How many | The line that computed the byte | I do not know | Wrong line | One changed byte noticed |
+|---|---|---|---|---|---|
+| I2C, the file that ran | 100 | **3510 of 3685** | 0 | 175 | 100 of 100 |
+| of these, built with `-O0` | 25 | 885 of 893 | 0 | 8 | 25 of 25 |
+| of these, built with `-Og` | 25 | 834 of 868 | 0 | 34 | 25 of 25 |
+| of these, built with `-Os` | 25 | 897 of 962 | 0 | 65 | 25 of 25 |
+| of these, built with `-O2` | 25 | 894 of 962 | 0 | 68 | 25 of 25 |
+| SPI, only listening | 20 | **0 of 740** | 740 | 0 | 20 of 20 |
 <!-- end -->
 
 The true line is never on the call stack here. The programs are made that way, so this does not say anything about the debugger.
@@ -53,6 +61,7 @@ The true line is never on the call stack here. The programs are made that way, s
 ## Bugs That Others Made
 
 <!-- bugs -->
+Not run yet.
 <!-- end -->
 
 ## What It Does Not Do

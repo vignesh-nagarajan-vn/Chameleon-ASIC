@@ -48,7 +48,7 @@ def main():
     page, text = HERE / 'README.md', (HERE / 'README.md').read_text()
     new = text
     for name, table in (('random', random_table()), ('bugs', bug_table())):
-        new, n = re.subn(r'(<!-- %s -->\n).*?(\n<!-- end -->)' % name, lambda m: m[1] + table + m[2], new, flags=re.S)
+        new, n = re.subn(r'(<!-- %s -->\n).*?(<!-- end -->)' % name, lambda m: m[1] + table + '\n' + m[2], new, flags=re.S)
         assert n == 1, name
     if '--check' in sys.argv:
         if new != text:

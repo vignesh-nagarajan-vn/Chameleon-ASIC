@@ -1,0 +1,3048 @@
+[
+ {
+  "seed": 1,
+  "program": "1.1",
+  "level": "-Og",
+  "bytes": 22,
+  "right": 20,
+  "unknown": 0,
+  "stack": 0,
+  "elsewhere": 22,
+  "wrong": [
+   [
+    9,
+    50,
+    [
+     "sent 0x49 at app.c:75, in apply_10",
+     "stored 0x49 at app.c:73, in apply_10",
+     "computed and stored 0x49 at app.c:55, in update_8",
+     "chosen by the condition at app.c:69, in apply_10"
+    ]
+   ],
+   [
+    12,
+    50,
+    [
+     "sent 0x49 at app.c:75, in apply_10",
+     "stored 0x49 at app.c:73, in apply_10",
+     "computed and stored 0x49 at app.c:55, in update_8",
+     "chosen by the condition at app.c:69, in apply_10"
+    ]
+   ]
+  ],
+  "noticed": true,
+  "seconds": 7.0
+ },
+ {
+  "seed": 2,
+  "program": "2.0",
+  "level": "-Os",
+  "bytes": 22,
+  "right": 18,
+  "unknown": 0,
+  "stack": 0,
+  "elsewhere": 22,
+  "wrong": [
+   [
+    2,
+    3,
+    [
+     "sent 0xBA at app.c:53, in flush_6",
+     "stored 0xBA at app.c:50, in flush_6",
+     "computed and stored 0xBA at app.c:30, in plan_4"
+    ]
+   ],
+   [
+    4,
+    11,
+    [
+     "sent 0xE9 at app.c:53, in flush_6",
+     "stored 0xE9 at app.c:52, in flush_6",
+     "computed and stored 0xE9 at app.c:31, in plan_4"
+    ]
+   ],
+   [
+    8,
+    3,
+    [
+     "sent 0xBA at app.c:53, in flush_6",
+     "stored 0xBA at app.c:50, in flush_6",
+     "computed and stored 0xBA at app.c:30, in plan_4"
+    ]
+   ],
+   [
+    10,
+    11,
+    [
+     "sent 0xE9 at app.c:53, in flush_6",
+     "stored 0xE9 at app.c:52, in flush_6",
+     "computed and stored 0xE9 at app.c:31, in plan_4"
+    ]
+   ]
+  ],
+  "noticed": true,
+  "seconds": 8.8
+ },
+ {
+  "seed": 3,
+  "program": "3.0",
+  "level": "-O2",
+  "bytes": 44,
+  "right": 30,
+  "unknown": 0,
+  "stack": 0,
+  "elsewhere": 44,
+  "wrong": [
+   [
+    1,
+    23,
+    [
+     "sent 0x5E at app.c:57, in flush_8",
+     "stored 0x5E at app.c:55, in flush_8",
+     "stored 0x5E at app.c:37, in adjust_6.constprop.0",
+     "computed and stored 0x5E at app.c:29, in configure_5"
+    ]
+   ],
+   [
+    6,
+    23,
+    [
+     "sent 0x5E at app.c:57, in flush_8",
+     "stored 0x5E at app.c:55, in flush_8",
+     "computed and stored 0x5E at app.c:29, in configure_5",
+     "chosen by the condition at app.c:54, in flush_8"
+    ]
+   ],
+   [
+    9,
+    23,
+    [
+     "sent 0x5E at app.c:57, in flush_8",
+     "stored 0x5E at app.c:55, in flush_8",
+     "stored 0x5E at app.c:37, in adjust_6.constprop.0",
+     "computed and stored 0x5E at app.c:29, in configure_5"
+    ]
+   ],
+   [
+    14,
+    23,
+    [
+     "sent 0x5E at app.c:57, in flush_8",
+     "stored 0x5E at app.c:55, in flush_8",
+     "computed and stored 0x5E at app.c:29, in configure_5",
+     "chosen by the condition at app.c:54, in flush_8"
+    ]
+   ],
+   [
+    16,
+    34,
+    [
+     "sent 0x08 at app.c:46, in write_7",
+     "computed and stored 0x08 at app.c:38, in adjust_6.constprop.0",
+     "chosen by the condition at app.c:43, in write_7"
+    ]
+   ],
+   [
+    17,
+    34,
+    [
+     "sent 0x08 at app.c:46, in write_7",
+     "computed and stored 0x08 at app.c:38, in adjust_6.constprop.0",
+     "chosen by the condition at app.c:43, in write_7"
+    ]
+   ],
+   [
+    18,
+    34,
+    [
+     "sent 0x08 at app.c:46, in write_7",
+     "computed and stored 0x08 at app.c:38, in adjust_6.constprop.0",
+     "chosen by the condition at app.c:43, in write_7"
+    ]
+   ],
+   [
+    20,
+    23,
+    [
+     "sent 0x5E at app.c:57, in flush_8",
+     "stored 0x5E at app.c:55, in flush_8",
+     "stored 0x5E at app.c:37, in adjust_6.constprop.0",
+     "computed and stored 0x5E at app.c:29, in configure_5"
+    ]
+   ],
+   [
+    25,
+    23,
+    [
+     "sent 0x5E at app.c:57, in flush_8",
+     "stored 0x5E at app.c:55, in flush_8",
+     "computed and stored 0x5E at app.c:29, in configure_5",
+     "chosen by the condition at app.c:54, in flush_8"
+    ]
+   ],
+   [
+    27,
+    34,
+    [
+     "sent 0x08 at app.c:46, in write_7",
+     "computed and stored 0x08 at app.c:38, in adjust_6.constprop.0",
+     "chosen by the condition at app.c:43, in write_7"
+    ]
+   ],
+   [
+    29,
+    23,
+    [
+     "sent 0x5E at app.c:57, in flush_8",
+     "stored 0x5E at app.c:55, in flush_8",
+     "stored 0x5E at app.c:37, in adjust_6.constprop.0",
+     "computed and stored 0x5E at app.c:29, in configure_5"
+    ]
+   ],
+   [
+    34,
+    23,
+    [
+     "sent 0x5E at app.c:57, in flush_8",
+     "stored 0x5E at app.c:55, in flush_8",
+     "computed and stored 0x5E at app.c:29, in configure_5",
+     "chosen by the condition at app.c:54, in flush_8"
+    ]
+   ],
+   [
+    37,
+    23,
+    [
+     "sent 0x5E at app.c:65, in commit_9",
+     "stored 0x5E at app.c:37, in adjust_6.constprop.0",
+     "computed and stored 0x5E at app.c:29, in configure_5",
+     "chosen by the condition at app.c:62, in commit_9"
+    ]
+   ],
+   [
+    42,
+    23,
+    [
+     "sent 0x5E at app.c:65, in commit_9",
+     "computed and stored 0x5E at app.c:29, in configure_5",
+     "chosen by the condition at app.c:62, in commit_9",
+     "chosen by the condition at app.c:43, in write_7"
+    ]
+   ]
+  ],
+  "noticed": true,
+  "seconds": 7.9
+ },
+ {
+  "seed": 4,
+  "program": "4.0",
+  "level": "-O0",
+  "bytes": 20,
+  "right": 17,
+  "unknown": 0,
+  "stack": 0,
+  "elsewhere": 20,
+  "wrong": [
+   [
+    2,
+    12,
+    [
+     "sent 0x00 at app.c:47, in commit_6",
+     "stored 0x00 at app.c:46, in commit_6",
+     "stored 0x00 at app.c:21, in plan_4",
+     "chosen by the condition at app.c:41, in commit_6"
+    ]
+   ],
+   [
+    5,
+    12,
+    [
+     "sent 0x00 at app.c:47, in commit_6",
+     "stored 0x00 at app.c:46, in commit_6",
+     "stored 0x00 at app.c:21, in plan_4",
+     "chosen by the condition at app.c:41, in commit_6"
+    ]
+   ],
+   [
+    11,
+    12,
+    [
+     "sent 0x00 at app.c:47, in commit_6",
+     "stored 0x00 at app.c:46, in commit_6",
+     "stored 0x00 at app.c:21, in plan_4",
+     "chosen by the condition at app.c:41, in commit_6"
+    ]
+   ]
+  ],
+  "noticed": true,
+  "seconds": 7.6
+ },
+ {
+  "seed": 5,
+  "program": "5.0",
+  "level": "-Og",
+  "bytes": 32,
+  "right": 28,
+  "unknown": 0,
+  "stack": 0,
+  "elsewhere": 32,
+  "wrong": [
+   [
+    3,
+    31,
+    [
+     "sent 0xEF at app.c:72, in flush_8",
+     "stored 0xEF at app.c:69, in flush_8",
+     "stored 0xEF at app.c:31, in configure_5",
+     "the number 0xEF at app.c:83, in main"
+    ]
+   ],
+   [
+    9,
+    31,
+    [
+     "sent 0xEF at app.c:72, in flush_8",
+     "stored 0xEF at app.c:69, in flush_8",
+     "stored 0xEF at app.c:31, in configure_5",
+     "the number 0xEF at app.c:83, in main"
+    ]
+   ],
+   [
+    15,
+    31,
+    [
+     "sent 0xB9 at app.c:72, in flush_8",
+     "stored 0xB9 at app.c:69, in flush_8",
+     "stored 0xB9 at app.c:31, in configure_5",
+     "computed 0x01 at app.c:89, in main"
+    ]
+   ],
+   [
+    29,
+    31,
+    [
+     "sent 0xB9 at app.c:72, in flush_8",
+     "stored 0xB9 at app.c:69, in flush_8",
+     "stored 0xB9 at app.c:31, in configure_5",
+     "computed 0x01 at app.c:89, in main"
+    ]
+   ]
+  ],
+  "noticed": true,
+  "seconds": 6.9
+ },
+ {
+  "seed": 6,
+  "program": "6.0",
+  "level": "-Os",
+  "bytes": 38,
+  "right": 38,
+  "unknown": 0,
+  "stack": 0,
+  "elsewhere": 38,
+  "wrong": [],
+  "noticed": true,
+  "seconds": 10.6
+ },
+ {
+  "seed": 7,
+  "program": "7.0",
+  "level": "-O2",
+  "bytes": 33,
+  "right": 32,
+  "unknown": 0,
+  "stack": 0,
+  "elsewhere": 33,
+  "wrong": [
+   [
+    28,
+    40,
+    [
+     "sent 0x12 at app.c:78, in write_8",
+     "stored 0x12 at app.c:76, in write_8",
+     "computed and stored 0x12 at app.c:44, in plan_5"
+    ]
+   ]
+  ],
+  "noticed": true,
+  "seconds": 7.2
+ },
+ {
+  "seed": 8,
+  "program": "8.0",
+  "level": "-O0",
+  "bytes": 38,
+  "right": 38,
+  "unknown": 0,
+  "stack": 0,
+  "elsewhere": 38,
+  "wrong": [],
+  "noticed": true,
+  "seconds": 14.3
+ },
+ {
+  "seed": 9,
+  "program": "9.0",
+  "level": "-Og",
+  "bytes": 34,
+  "right": 34,
+  "unknown": 0,
+  "stack": 0,
+  "elsewhere": 34,
+  "wrong": [],
+  "noticed": true,
+  "seconds": 11.5
+ },
+ {
+  "seed": 10,
+  "program": "10.0",
+  "level": "-Os",
+  "bytes": 42,
+  "right": 42,
+  "unknown": 0,
+  "stack": 0,
+  "elsewhere": 42,
+  "wrong": [],
+  "noticed": true,
+  "seconds": 8.7
+ },
+ {
+  "seed": 11,
+  "program": "11.0",
+  "level": "-O2",
+  "bytes": 36,
+  "right": 33,
+  "unknown": 0,
+  "stack": 0,
+  "elsewhere": 36,
+  "wrong": [
+   [
+    6,
+    53,
+    [
+     "sent 0x00 at app.c:73, in flush_9",
+     "stored 0x00 at app.c:71, in flush_9",
+     "stored 0x00 at app.c:53, in configure_7",
+     "chosen by the condition at app.c:70, in flush_9"
+    ]
+   ],
+   [
+    20,
+    53,
+    [
+     "sent 0x00 at app.c:73, in flush_9",
+     "stored 0x00 at app.c:71, in flush_9",
+     "stored 0x00 at app.c:53, in configure_7",
+     "chosen by the condition at app.c:70, in flush_9"
+    ]
+   ],
+   [
+    28,
+    53,
+    [
+     "sent 0x00 at app.c:73, in flush_9",
+     "stored 0x00 at app.c:71, in flush_9",
+     "stored 0x00 at app.c:53, in configure_7",
+     "chosen by the condition at app.c:70, in flush_9"
+    ]
+   ]
+  ],
+  "noticed": true,
+  "seconds": 6.4
+ },
+ {
+  "seed": 12,
+  "program": "12.0",
+  "level": "-O0",
+  "bytes": 41,
+  "right": 41,
+  "unknown": 0,
+  "stack": 0,
+  "elsewhere": 41,
+  "wrong": [],
+  "noticed": true,
+  "seconds": 17.9
+ },
+ {
+  "seed": 13,
+  "program": "13.0",
+  "level": "-Og",
+  "bytes": 35,
+  "right": 31,
+  "unknown": 0,
+  "stack": 0,
+  "elsewhere": 35,
+  "wrong": [
+   [
+    17,
+    23,
+    [
+     "sent 0xB0 at app.c:98, in write_12",
+     "stored 0xB0 at app.c:50, in update_8",
+     "the number 0xB0 at app.c:26, in encode_5",
+     "chosen by the condition at app.c:95, in write_12"
+    ]
+   ],
+   [
+    20,
+    23,
+    [
+     "sent 0xB0 at app.c:98, in write_12",
+     "stored 0xB0 at app.c:53, in update_8",
+     "the number 0xB0 at app.c:26, in encode_5",
+     "chosen by the condition at app.c:95, in write_12"
+    ]
+   ],
+   [
+    22,
+    23,
+    [
+     "sent 0xB0 at app.c:98, in write_12",
+     "stored 0xB0 at app.c:50, in update_8",
+     "the number 0xB0 at app.c:26, in encode_5",
+     "chosen by the condition at app.c:95, in write_12"
+    ]
+   ],
+   [
+    25,
+    23,
+    [
+     "sent 0xB0 at app.c:98, in write_12",
+     "stored 0xB0 at app.c:53, in update_8",
+     "the number 0xB0 at app.c:26, in encode_5",
+     "chosen by the condition at app.c:95, in write_12"
+    ]
+   ]
+  ],
+  "noticed": true,
+  "seconds": 8.1
+ },
+ {
+  "seed": 14,
+  "program": "14.1",
+  "level": "-Os",
+  "bytes": 52,
+  "right": 39,
+  "unknown": 0,
+  "stack": 0,
+  "elsewhere": 52,
+  "wrong": [
+   [
+    1,
+    65,
+    [
+     "sent 0x0E at app.c:109, in commit_12",
+     "stored 0x0E at app.c:107, in commit_12",
+     "stored 0x0E at app.c:45, in adjust_6",
+     "stored 0x0E at app.c:65, in plan_8"
+    ]
+   ],
+   [
+    6,
+    65,
+    [
+     "sent 0x0E at app.c:97, in commit_11",
+     "stored 0x0E at app.c:65, in plan_8",
+     "computed 0x0E at app.c:62, in plan_8",
+     "the number 0xEE at app.c:118, in main"
+    ]
+   ],
+   [
+    9,
+    68,
+    [
+     "sent 0xEE at app.c:97, in commit_11",
+     "stored 0xEE at app.c:69, in plan_8",
+     "the number 0xEE at app.c:118, in main",
+     "chosen by the condition at app.c:94, in commit_11"
+    ]
+   ],
+   [
+    14,
+    65,
+    [
+     "sent 0x00 at app.c:97, in commit_11",
+     "stored 0x00 at app.c:65, in plan_8",
+     "computed 0x00 at app.c:62, in plan_8",
+     "computed 0x00 at app.c:122, in main"
+    ]
+   ],
+   [
+    17,
+    68,
+    [
+     "sent 0x60 at app.c:97, in commit_11",
+     "stored 0x60 at app.c:69, in plan_8",
+     "computed 0x00 at app.c:122, in main",
+     "chosen by the condition at app.c:94, in commit_11"
+    ]
+   ],
+   [
+    22,
+    65,
+    [
+     "sent 0x00 at app.c:97, in commit_11",
+     "stored 0x00 at app.c:65, in plan_8",
+     "computed 0x00 at app.c:62, in plan_8",
+     "computed 0x00 at app.c:122, in main"
+    ]
+   ],
+   [
+    25,
+    68,
+    [
+     "sent 0x60 at app.c:97, in commit_11",
+     "stored 0x60 at app.c:69, in plan_8",
+     "computed 0x00 at app.c:122, in main",
+     "chosen by the condition at app.c:94, in commit_11"
+    ]
+   ],
+   [
+    30,
+    65,
+    [
+     "sent 0x00 at app.c:89, in write_10",
+     "stored 0x00 at app.c:87, in write_10",
+     "stored 0x00 at app.c:65, in plan_8",
+     "computed 0x00 at app.c:62, in plan_8"
+    ]
+   ],
+   [
+    33,
+    68,
+    [
+     "sent 0x60 at app.c:89, in write_10",
+     "stored 0x60 at app.c:87, in write_10",
+     "stored 0x60 at app.c:69, in plan_8",
+     "computed 0x00 at app.c:122, in main"
+    ]
+   ],
+   [
+    38,
+    65,
+    [
+     "sent 0x00 at app.c:97, in commit_11",
+     "stored 0x00 at app.c:65, in plan_8",
+     "computed 0x00 at app.c:62, in plan_8",
+     "computed 0x00 at app.c:122, in main"
+    ]
+   ],
+   [
+    41,
+    68,
+    [
+     "sent 0x60 at app.c:97, in commit_11",
+     "stored 0x60 at app.c:69, in plan_8",
+     "computed 0x00 at app.c:122, in main",
+     "chosen by the condition at app.c:94, in commit_11"
+    ]
+   ],
+   [
+    47,
+    65,
+    [
+     "sent 0x0E at app.c:109, in commit_12",
+     "stored 0x0E at app.c:107, in commit_12",
+     "stored 0x0E at app.c:45, in adjust_6",
+     "stored 0x0E at app.c:65, in plan_8"
+    ]
+   ],
+   [
+    50,
+    65,
+    [
+     "sent 0x00 at app.c:109, in commit_12",
+     "stored 0x00 at app.c:107, in commit_12",
+     "stored 0x00 at app.c:45, in adjust_6",
+     "stored 0x00 at app.c:65, in plan_8"
+    ]
+   ]
+  ],
+  "noticed": true,
+  "seconds": 14.6
+ },
+ {
+  "seed": 15,
+  "program": "15.0",
+  "level": "-O2",
+  "bytes": 40,
+  "right": 31,
+  "unknown": 0,
+  "stack": 0,
+  "elsewhere": 40,
+  "wrong": [
+   [
+    11,
+    11,
+    [
+     "sent 0x18 at app.c:61, in apply_7",
+     "stored 0x18 at app.c:59, in apply_7",
+     "computed and stored 0x18 at app.c:38, in adjust_5",
+     "computed 0x01 at app.c:82, in main"
+    ]
+   ],
+   [
+    19,
+    11,
+    [
+     "sent 0x10 at app.c:61, in apply_7",
+     "stored 0x10 at app.c:59, in apply_7",
+     "computed and stored 0x10 at app.c:38, in adjust_5",
+     "computed 0x00 at app.c:87, in main"
+    ]
+   ],
+   [
+    20,
+    11,
+    [
+     "sent 0x18 at app.c:69, in flush_8",
+     "stored 0x18 at app.c:50, in adjust_6.isra.0",
+     "computed and stored 0x18 at app.c:38, in adjust_5",
+     "computed 0x01 at app.c:82, in main"
+    ]
+   ],
+   [
+    22,
+    11,
+    [
+     "sent 0x18 at app.c:69, in flush_8",
+     "stored 0x18 at app.c:50, in adjust_6.isra.0",
+     "computed and stored 0x18 at app.c:38, in adjust_5",
+     "computed 0x01 at app.c:82, in main"
+    ]
+   ],
+   [
+    24,
+    11,
+    [
+     "sent 0x18 at app.c:69, in flush_8",
+     "stored 0x18 at app.c:50, in adjust_6.isra.0",
+     "computed and stored 0x18 at app.c:38, in adjust_5",
+     "computed 0x01 at app.c:82, in main"
+    ]
+   ],
+   [
+    26,
+    11,
+    [
+     "sent 0x10 at app.c:69, in flush_8",
+     "stored 0x10 at app.c:50, in adjust_6.isra.0",
+     "computed and stored 0x10 at app.c:38, in adjust_5",
+     "computed 0x00 at app.c:87, in main"
+    ]
+   ],
+   [
+    28,
+    11,
+    [
+     "sent 0x10 at app.c:69, in flush_8",
+     "stored 0x10 at app.c:50, in adjust_6.isra.0",
+     "computed and stored 0x10 at app.c:38, in adjust_5",
+     "computed 0x00 at app.c:87, in main"
+    ]
+   ],
+   [
+    30,
+    11,
+    [
+     "sent 0x10 at app.c:69, in flush_8",
+     "stored 0x10 at app.c:50, in adjust_6.isra.0",
+     "computed and stored 0x10 at app.c:38, in adjust_5",
+     "computed 0x00 at app.c:87, in main"
+    ]
+   ],
+   [
+    39,
+    11,
+    [
+     "sent 0x10 at app.c:61, in apply_7",
+     "stored 0x10 at app.c:59, in apply_7",
+     "computed and stored 0x10 at app.c:38, in adjust_5",
+     "computed 0x00 at app.c:87, in main"
+    ]
+   ]
+  ],
+  "noticed": true,
+  "seconds": 7.0
+ },
+ {
+  "seed": 16,
+  "program": "16.0",
+  "level": "-O0",
+  "bytes": 48,
+  "right": 48,
+  "unknown": 0,
+  "stack": 0,
+  "elsewhere": 48,
+  "wrong": [],
+  "noticed": true,
+  "seconds": 23.2
+ },
+ {
+  "seed": 17,
+  "program": "17.0",
+  "level": "-Og",
+  "bytes": 20,
+  "right": 20,
+  "unknown": 0,
+  "stack": 0,
+  "elsewhere": 20,
+  "wrong": [],
+  "noticed": true,
+  "seconds": 5.0
+ },
+ {
+  "seed": 18,
+  "program": "18.0",
+  "level": "-Os",
+  "bytes": 37,
+  "right": 37,
+  "unknown": 0,
+  "stack": 0,
+  "elsewhere": 37,
+  "wrong": [],
+  "noticed": true,
+  "seconds": 12.8
+ },
+ {
+  "seed": 19,
+  "program": "19.0",
+  "level": "-O2",
+  "bytes": 36,
+  "right": 31,
+  "unknown": 0,
+  "stack": 0,
+  "elsewhere": 36,
+  "wrong": [
+   [
+    0,
+    27,
+    [
+     "sent 0x0C at app.c:87, in apply_10",
+     "stored 0x0C at app.c:84, in apply_10",
+     "computed and stored 0x0C at app.c:32, in adjust_5"
+    ]
+   ],
+   [
+    13,
+    64,
+    [
+     "sent 0x08 at app.c:96, in flush_11",
+     "computed and stored 0x608 at app.c:66, in configure_8",
+     "chosen by the condition at app.c:93, in flush_11"
+    ]
+   ],
+   [
+    21,
+    64,
+    [
+     "sent 0x08 at app.c:76, in flush_9",
+     "stored 0x08 at app.c:74, in flush_9",
+     "computed and stored 0x608 at app.c:66, in configure_8",
+     "chosen by the condition at app.c:73, in flush_9"
+    ]
+   ],
+   [
+    22,
+    27,
+    [
+     "sent 0x0C at app.c:87, in apply_10",
+     "stored 0x0C at app.c:84, in apply_10",
+     "computed and stored 0x0C at app.c:32, in adjust_5"
+    ]
+   ],
+   [
+    35,
+    64,
+    [
+     "sent 0x08 at app.c:96, in flush_11",
+     "computed and stored 0x608 at app.c:66, in configure_8",
+     "chosen by the condition at app.c:93, in flush_11"
+    ]
+   ]
+  ],
+  "noticed": true,
+  "seconds": 7.2
+ },
+ {
+  "seed": 20,
+  "program": "20.0",
+  "level": "-O0",
+  "bytes": 36,
+  "right": 36,
+  "unknown": 0,
+  "stack": 0,
+  "elsewhere": 36,
+  "wrong": [],
+  "noticed": true,
+  "seconds": 12.3
+ },
+ {
+  "seed": 21,
+  "program": "21.0",
+  "level": "-Og",
+  "bytes": 36,
+  "right": 35,
+  "unknown": 0,
+  "stack": 0,
+  "elsewhere": 36,
+  "wrong": [
+   [
+    32,
+    12,
+    [
+     "sent 0xA0 at app.c:51, in commit_7",
+     "stored 0x1A0 at app.c:22, in configure_4",
+     "computed 0x1A0 at app.c:15, in encode_3",
+     "from the table codes_1, byte 4 0x34 at app.c:3, in codes_1"
+    ]
+   ]
+  ],
+  "noticed": true,
+  "seconds": 6.6
+ },
+ {
+  "seed": 22,
+  "program": "22.0",
+  "level": "-Os",
+  "bytes": 57,
+  "right": 57,
+  "unknown": 0,
+  "stack": 0,
+  "elsewhere": 57,
+  "wrong": [],
+  "noticed": true,
+  "seconds": 11.9
+ },
+ {
+  "seed": 23,
+  "program": "23.0",
+  "level": "-O2",
+  "bytes": 22,
+  "right": 21,
+  "unknown": 0,
+  "stack": 0,
+  "elsewhere": 22,
+  "wrong": [
+   [
+    8,
+    53,
+    [
+     "sent 0x9D at app.c:69, in flush_8",
+     "computed and stored 0x9D at app.c:61, in update_7"
+    ]
+   ]
+  ],
+  "noticed": true,
+  "seconds": 4.8
+ },
+ {
+  "seed": 24,
+  "program": "24.0",
+  "level": "-O0",
+  "bytes": 30,
+  "right": 30,
+  "unknown": 0,
+  "stack": 0,
+  "elsewhere": 30,
+  "wrong": [],
+  "noticed": true,
+  "seconds": 10.5
+ },
+ {
+  "seed": 25,
+  "program": "25.0",
+  "level": "-Og",
+  "bytes": 36,
+  "right": 32,
+  "unknown": 0,
+  "stack": 0,
+  "elsewhere": 36,
+  "wrong": [
+   [
+    5,
+    21,
+    [
+     "sent 0x14 at app.c:84, in commit_8",
+     "computed and stored 0x14 at app.c:33, in adjust_3",
+     "computed 0x05 at app.c:81, in commit_8"
+    ]
+   ],
+   [
+    16,
+    21,
+    [
+     "sent 0x14 at app.c:84, in commit_8",
+     "computed and stored 0x14 at app.c:33, in adjust_3",
+     "computed 0x05 at app.c:81, in commit_8"
+    ]
+   ],
+   [
+    24,
+    21,
+    [
+     "sent 0x14 at app.c:84, in commit_8",
+     "computed and stored 0x14 at app.c:33, in adjust_3",
+     "computed 0x05 at app.c:81, in commit_8"
+    ]
+   ],
+   [
+    33,
+    21,
+    [
+     "sent 0x14 at app.c:84, in commit_8",
+     "computed and stored 0x14 at app.c:33, in adjust_3",
+     "computed 0x05 at app.c:81, in commit_8"
+    ]
+   ]
+  ],
+  "noticed": true,
+  "seconds": 16.7
+ },
+ {
+  "seed": 26,
+  "program": "26.0",
+  "level": "-Os",
+  "bytes": 28,
+  "right": 28,
+  "unknown": 0,
+  "stack": 0,
+  "elsewhere": 28,
+  "wrong": [],
+  "noticed": true,
+  "seconds": 7.3
+ },
+ {
+  "seed": 27,
+  "program": "27.1",
+  "level": "-O2",
+  "bytes": 31,
+  "right": 31,
+  "unknown": 0,
+  "stack": 0,
+  "elsewhere": 31,
+  "wrong": [],
+  "noticed": true,
+  "seconds": 4.2
+ },
+ {
+  "seed": 28,
+  "program": "28.0",
+  "level": "-O0",
+  "bytes": 37,
+  "right": 37,
+  "unknown": 0,
+  "stack": 0,
+  "elsewhere": 37,
+  "wrong": [],
+  "noticed": true,
+  "seconds": 29.3
+ },
+ {
+  "seed": 29,
+  "program": "29.0",
+  "level": "-Og",
+  "bytes": 40,
+  "right": 40,
+  "unknown": 0,
+  "stack": 0,
+  "elsewhere": 40,
+  "wrong": [],
+  "noticed": true,
+  "seconds": 17.5
+ },
+ {
+  "seed": 30,
+  "program": "30.0",
+  "level": "-Os",
+  "bytes": 28,
+  "right": 26,
+  "unknown": 0,
+  "stack": 0,
+  "elsewhere": 28,
+  "wrong": [
+   [
+    10,
+    4,
+    [
+     "sent 0xD8 at app.c:68, in commit_8",
+     "computed and stored 0xD8 at app.c:58, in adjust_7",
+     "chosen by the condition at app.c:65, in commit_8",
+     "the number 0xCB at app.c:64, in commit_8"
+    ]
+   ],
+   [
+    18,
+    4,
+    [
+     "sent 0xD8 at app.c:68, in commit_8",
+     "computed and stored 0xD8 at app.c:58, in adjust_7",
+     "chosen by the condition at app.c:65, in commit_8",
+     "the number 0xCB at app.c:64, in commit_8"
+    ]
+   ]
+  ],
+  "noticed": true,
+  "seconds": 13.2
+ },
+ {
+  "seed": 31,
+  "program": "31.0",
+  "level": "-O2",
+  "bytes": 54,
+  "right": 48,
+  "unknown": 0,
+  "stack": 0,
+  "elsewhere": 54,
+  "wrong": [
+   [
+    5,
+    25,
+    [
+     "sent 0x61 at app.c:71, in apply_8",
+     "computed and stored 0x61 at app.c:27, in configure_4",
+     "chosen by the condition at app.c:68, in apply_8"
+    ]
+   ],
+   [
+    13,
+    25,
+    [
+     "sent 0x61 at app.c:71, in apply_8",
+     "computed and stored 0x61 at app.c:27, in configure_4",
+     "chosen by the condition at app.c:68, in apply_8"
+    ]
+   ],
+   [
+    21,
+    25,
+    [
+     "sent 0x61 at app.c:71, in apply_8",
+     "computed and stored 0x61 at app.c:27, in configure_4",
+     "chosen by the condition at app.c:68, in apply_8"
+    ]
+   ],
+   [
+    29,
+    25,
+    [
+     "sent 0x61 at app.c:82, in flush_9",
+     "stored 0x61 at app.c:80, in flush_9",
+     "computed and stored 0x61 at app.c:27, in configure_4",
+     "chosen by the condition at app.c:79, in flush_9"
+    ]
+   ],
+   [
+    43,
+    25,
+    [
+     "sent 0x61 at app.c:71, in apply_8",
+     "computed and stored 0x61 at app.c:27, in configure_4",
+     "chosen by the condition at app.c:68, in apply_8"
+    ]
+   ],
+   [
+    51,
+    25,
+    [
+     "sent 0x61 at app.c:82, in flush_9",
+     "stored 0x61 at app.c:80, in flush_9",
+     "computed and stored 0x61 at app.c:27, in configure_4",
+     "chosen by the condition at app.c:79, in flush_9"
+    ]
+   ]
+  ],
+  "noticed": true,
+  "seconds": 28.2
+ },
+ {
+  "seed": 32,
+  "program": "32.0",
+  "level": "-O0",
+  "bytes": 30,
+  "right": 30,
+  "unknown": 0,
+  "stack": 0,
+  "elsewhere": 30,
+  "wrong": [],
+  "noticed": true,
+  "seconds": 28.8
+ },
+ {
+  "seed": 33,
+  "program": "33.0",
+  "level": "-Og",
+  "bytes": 41,
+  "right": 40,
+  "unknown": 0,
+  "stack": 0,
+  "elsewhere": 41,
+  "wrong": [
+   [
+    22,
+    11,
+    [
+     "sent 0x26 at app.c:66, in apply_6",
+     "stored 0x26 at app.c:63, in apply_6",
+     "stored 0x26 at app.c:48, in update_5",
+     "computed 0x26 at app.c:14, in scale_2"
+    ]
+   ]
+  ],
+  "noticed": true,
+  "seconds": 16.3
+ },
+ {
+  "seed": 34,
+  "program": "34.1",
+  "level": "-Os",
+  "bytes": 34,
+  "right": 34,
+  "unknown": 0,
+  "stack": 0,
+  "elsewhere": 34,
+  "wrong": [],
+  "noticed": true,
+  "seconds": 12.0
+ },
+ {
+  "seed": 35,
+  "program": "35.0",
+  "level": "-O2",
+  "bytes": 53,
+  "right": 51,
+  "unknown": 0,
+  "stack": 0,
+  "elsewhere": 53,
+  "wrong": [
+   [
+    18,
+    55,
+    [
+     "sent 0xE2 at app.c:103, in write_13",
+     "stored 0xE2 at app.c:102, in write_13",
+     "computed and stored 0xE2 at app.c:59, in configure_9"
+    ]
+   ],
+   [
+    41,
+    55,
+    [
+     "sent 0xE2 at app.c:103, in write_13",
+     "stored 0xE2 at app.c:102, in write_13",
+     "computed and stored 0xE2 at app.c:59, in configure_9"
+    ]
+   ]
+  ],
+  "noticed": true,
+  "seconds": 9.0
+ },
+ {
+  "seed": 36,
+  "program": "36.0",
+  "level": "-O0",
+  "bytes": 22,
+  "right": 22,
+  "unknown": 0,
+  "stack": 0,
+  "elsewhere": 22,
+  "wrong": [],
+  "noticed": true,
+  "seconds": 8.5
+ },
+ {
+  "seed": 37,
+  "program": "37.0",
+  "level": "-Og",
+  "bytes": 36,
+  "right": 36,
+  "unknown": 0,
+  "stack": 0,
+  "elsewhere": 36,
+  "wrong": [],
+  "noticed": true,
+  "seconds": 8.8
+ },
+ {
+  "seed": 38,
+  "program": "38.0",
+  "level": "-Os",
+  "bytes": 40,
+  "right": 35,
+  "unknown": 0,
+  "stack": 0,
+  "elsewhere": 40,
+  "wrong": [
+   [
+    1,
+    35,
+    [
+     "sent 0x00 at app.c:47, in flush_5",
+     "stored 0x00 at app.c:45, in flush_5",
+     "stored 0x00 at app.c:35, in plan_4"
+    ]
+   ],
+   [
+    7,
+    35,
+    [
+     "sent 0x00 at app.c:47, in flush_5",
+     "stored 0x00 at app.c:45, in flush_5",
+     "stored 0x00 at app.c:35, in plan_4"
+    ]
+   ],
+   [
+    13,
+    35,
+    [
+     "sent 0x00 at app.c:47, in flush_5",
+     "stored 0x00 at app.c:45, in flush_5",
+     "stored 0x00 at app.c:35, in plan_4"
+    ]
+   ],
+   [
+    18,
+    25,
+    [
+     "sent 0x98 at app.c:56, in commit_6",
+     "stored 0x198 at app.c:25, in configure_3.isra.0",
+     "computed 0x198 at app.c:21, in configure_3.isra.0",
+     "computed 0x01 at app.c:71, in main"
+    ]
+   ],
+   [
+    32,
+    25,
+    [
+     "sent 0x98 at app.c:56, in commit_6",
+     "stored 0x198 at app.c:25, in configure_3.isra.0",
+     "computed 0x198 at app.c:21, in configure_3.isra.0",
+     "computed 0x01 at app.c:71, in main"
+    ]
+   ]
+  ],
+  "noticed": true,
+  "seconds": 9.1
+ },
+ {
+  "seed": 39,
+  "program": "39.0",
+  "level": "-O2",
+  "bytes": 56,
+  "right": 56,
+  "unknown": 0,
+  "stack": 0,
+  "elsewhere": 56,
+  "wrong": [],
+  "noticed": true,
+  "seconds": 13.2
+ },
+ {
+  "seed": 40,
+  "program": "40.0",
+  "level": "-O0",
+  "bytes": 38,
+  "right": 38,
+  "unknown": 0,
+  "stack": 0,
+  "elsewhere": 38,
+  "wrong": [],
+  "noticed": true,
+  "seconds": 16.6
+ },
+ {
+  "seed": 41,
+  "program": "41.0",
+  "level": "-Og",
+  "bytes": 28,
+  "right": 23,
+  "unknown": 0,
+  "stack": 0,
+  "elsewhere": 28,
+  "wrong": [
+   [
+    8,
+    11,
+    [
+     "sent 0x00 at app.c:92, in apply_10",
+     "stored 0x00 at app.c:91, in apply_10",
+     "stored 0x00 at app.c:56, in update_7",
+     "computed 0x00 at app.c:14, in scale_2"
+    ]
+   ],
+   [
+    13,
+    57,
+    [
+     "sent 0x61 at app.c:103, in apply_11",
+     "stored 0x61 at app.c:101, in apply_11",
+     "computed and stored 0x61 at app.c:59, in update_7",
+     "chosen by the condition at app.c:100, in apply_11"
+    ]
+   ],
+   [
+    14,
+    11,
+    [
+     "sent 0x00 at app.c:103, in apply_11",
+     "stored 0x00 at app.c:101, in apply_11",
+     "stored 0x00 at app.c:49, in adjust_6",
+     "computed 0x00 at app.c:14, in scale_2"
+    ]
+   ],
+   [
+    21,
+    57,
+    [
+     "sent 0x61 at app.c:111, in apply_12",
+     "computed and stored 0x61 at app.c:59, in update_7",
+     "computed 0x01 at app.c:108, in apply_12"
+    ]
+   ],
+   [
+    22,
+    11,
+    [
+     "sent 0x00 at app.c:111, in apply_12",
+     "stored 0x00 at app.c:49, in adjust_6",
+     "computed 0x00 at app.c:14, in scale_2",
+     "computed 0x00 at app.c:11, in scale_2"
+    ]
+   ]
+  ],
+  "noticed": true,
+  "seconds": 7.7
+ },
+ {
+  "seed": 42,
+  "program": "42.0",
+  "level": "-Os",
+  "bytes": 38,
+  "right": 34,
+  "unknown": 0,
+  "stack": 0,
+  "elsewhere": 38,
+  "wrong": [
+   [
+    9,
+    51,
+    [
+     "sent 0xE1 at app.c:75, in apply_10",
+     "stored 0xE1 at app.c:73, in apply_10",
+     "computed and stored 0xE1 at app.c:55, in adjust_8.isra.0"
+    ]
+   ],
+   [
+    15,
+    51,
+    [
+     "sent 0xE1 at app.c:75, in apply_10",
+     "stored 0xE1 at app.c:73, in apply_10",
+     "computed and stored 0xE1 at app.c:55, in adjust_8.isra.0"
+    ]
+   ],
+   [
+    25,
+    51,
+    [
+     "sent 0xE1 at app.c:75, in apply_10",
+     "stored 0xE1 at app.c:73, in apply_10",
+     "computed and stored 0xE1 at app.c:55, in adjust_8.isra.0"
+    ]
+   ],
+   [
+    34,
+    53,
+    [
+     "sent 0x00 at app.c:84, in flush_11",
+     "stored 0x00 at app.c:53, in adjust_8.isra.0",
+     "chosen by the condition at app.c:81, in flush_11",
+     "the number 0xCA at app.c:80, in flush_11"
+    ]
+   ]
+  ],
+  "noticed": true,
+  "seconds": 14.2
+ },
+ {
+  "seed": 43,
+  "program": "43.0",
+  "level": "-O2",
+  "bytes": 24,
+  "right": 24,
+  "unknown": 0,
+  "stack": 0,
+  "elsewhere": 24,
+  "wrong": [],
+  "noticed": true,
+  "seconds": 5.9
+ },
+ {
+  "seed": 44,
+  "program": "44.0",
+  "level": "-O0",
+  "bytes": 54,
+  "right": 54,
+  "unknown": 0,
+  "stack": 0,
+  "elsewhere": 54,
+  "wrong": [],
+  "noticed": true,
+  "seconds": 39.5
+ },
+ {
+  "seed": 45,
+  "program": "45.0",
+  "level": "-Og",
+  "bytes": 40,
+  "right": 39,
+  "unknown": 0,
+  "stack": 0,
+  "elsewhere": 40,
+  "wrong": [
+   [
+    8,
+    64,
+    [
+     "sent 0x00 at app.c:73, in apply_8",
+     "stored 0x00 at app.c:65, in adjust_7",
+     "chosen by the condition at app.c:70, in apply_8",
+     "stored 0x0A at app.c:27, in adjust_4"
+    ]
+   ]
+  ],
+  "noticed": true,
+  "seconds": 17.2
+ },
+ {
+  "seed": 46,
+  "program": "46.0",
+  "level": "-Os",
+  "bytes": 51,
+  "right": 48,
+  "unknown": 0,
+  "stack": 0,
+  "elsewhere": 51,
+  "wrong": [
+   [
+    15,
+    3,
+    [
+     "sent 0x6A at app.c:104, in commit_10",
+     "computed and stored 0x6A at app.c:51, in update_5.isra.0",
+     "chosen by the condition at app.c:44, in update_5.isra.0",
+     "the number 0xD4 at app.c:125, in main"
+    ]
+   ],
+   [
+    17,
+    3,
+    [
+     "sent 0x6A at app.c:104, in commit_10",
+     "computed and stored 0x6A at app.c:51, in update_5.isra.0",
+     "chosen by the condition at app.c:44, in update_5.isra.0",
+     "computed 0x01 at app.c:124, in main"
+    ]
+   ],
+   [
+    45,
+    11,
+    [
+     "sent 0xC1 at app.c:116, in write_11",
+     "stored 0xC1 at app.c:113, in write_11",
+     "computed and stored 0xC1 at app.c:75, in update_7.constprop.0",
+     "chosen by the condition at app.c:72, in update_7.constprop.0"
+    ]
+   ]
+  ],
+  "noticed": true,
+  "seconds": 14.0
+ },
+ {
+  "seed": 47,
+  "program": "47.0",
+  "level": "-O2",
+  "bytes": 40,
+  "right": 36,
+  "unknown": 0,
+  "stack": 0,
+  "elsewhere": 40,
+  "wrong": [
+   [
+    2,
+    15,
+    [
+     "sent 0x8E at app.c:95, in apply_9",
+     "computed and stored 0x8E at app.c:62, in plan_6.isra.0",
+     "chosen by the condition at app.c:92, in apply_9",
+     "stored 0x02 at app.c:51, in configure_5"
+    ]
+   ],
+   [
+    17,
+    77,
+    [
+     "sent 0x9A at app.c:86, in write_8",
+     "computed and stored 0x19A at app.c:78, in update_7",
+     "chosen by the condition at app.c:83, in write_8",
+     "the number 0x0D at app.c:138, in main"
+    ]
+   ],
+   [
+    23,
+    15,
+    [
+     "sent 0x8E at app.c:95, in apply_9",
+     "computed and stored 0x8E at app.c:62, in plan_6.isra.0",
+     "chosen by the condition at app.c:92, in apply_9",
+     "stored 0x06 at app.c:51, in configure_5"
+    ]
+   ],
+   [
+    28,
+    77,
+    [
+     "sent 0x9A at app.c:106, in apply_10",
+     "stored 0x9A at app.c:104, in apply_10",
+     "computed and stored 0x19A at app.c:78, in update_7",
+     "chosen by the condition at app.c:103, in apply_10"
+    ]
+   ]
+  ],
+  "noticed": true,
+  "seconds": 8.7
+ },
+ {
+  "seed": 48,
+  "program": "48.0",
+  "level": "-O0",
+  "bytes": 30,
+  "right": 30,
+  "unknown": 0,
+  "stack": 0,
+  "elsewhere": 30,
+  "wrong": [],
+  "noticed": true,
+  "seconds": 15.7
+ },
+ {
+  "seed": 49,
+  "program": "49.0",
+  "level": "-Og",
+  "bytes": 40,
+  "right": 40,
+  "unknown": 0,
+  "stack": 0,
+  "elsewhere": 40,
+  "wrong": [],
+  "noticed": true,
+  "seconds": 13.5
+ },
+ {
+  "seed": 50,
+  "program": "50.0",
+  "level": "-Os",
+  "bytes": 44,
+  "right": 44,
+  "unknown": 0,
+  "stack": 0,
+  "elsewhere": 44,
+  "wrong": [],
+  "noticed": true,
+  "seconds": 7.5
+ },
+ {
+  "seed": 51,
+  "program": "51.0",
+  "level": "-O2",
+  "bytes": 57,
+  "right": 57,
+  "unknown": 0,
+  "stack": 0,
+  "elsewhere": 57,
+  "wrong": [],
+  "noticed": true,
+  "seconds": 17.2
+ },
+ {
+  "seed": 52,
+  "program": "52.0",
+  "level": "-O0",
+  "bytes": 40,
+  "right": 40,
+  "unknown": 0,
+  "stack": 0,
+  "elsewhere": 40,
+  "wrong": [],
+  "noticed": true,
+  "seconds": 31.3
+ },
+ {
+  "seed": 53,
+  "program": "53.0",
+  "level": "-Og",
+  "bytes": 30,
+  "right": 30,
+  "unknown": 0,
+  "stack": 0,
+  "elsewhere": 30,
+  "wrong": [],
+  "noticed": true,
+  "seconds": 10.8
+ },
+ {
+  "seed": 54,
+  "program": "54.0",
+  "level": "-Os",
+  "bytes": 44,
+  "right": 38,
+  "unknown": 0,
+  "stack": 0,
+  "elsewhere": 44,
+  "wrong": [
+   [
+    1,
+    37,
+    [
+     "sent 0xC4 at app.c:79, in flush_11",
+     "stored 0xC4 at app.c:77, in flush_11",
+     "computed and stored 0xC4 at app.c:41, in update_7"
+    ]
+   ],
+   [
+    8,
+    4,
+    [
+     "sent 0xDC at app.c:58, in apply_9",
+     "computed and stored 0xDC at app.c:50, in adjust_8.constprop.0",
+     "chosen by the condition at app.c:55, in apply_9",
+     "the number 0x0C at app.c:54, in apply_9"
+    ]
+   ],
+   [
+    16,
+    4,
+    [
+     "sent 0xDC at app.c:58, in apply_9",
+     "computed and stored 0xDC at app.c:50, in adjust_8.constprop.0",
+     "chosen by the condition at app.c:55, in apply_9",
+     "the number 0x0C at app.c:54, in apply_9"
+    ]
+   ],
+   [
+    24,
+    4,
+    [
+     "sent 0xDC at app.c:58, in apply_9",
+     "computed and stored 0xDC at app.c:50, in adjust_8.constprop.0",
+     "chosen by the condition at app.c:55, in apply_9",
+     "the number 0x0C at app.c:54, in apply_9"
+    ]
+   ],
+   [
+    37,
+    27,
+    [
+     "sent 0x5D at app.c:67, in apply_10",
+     "computed and stored 0x5D at app.c:32, in update_6",
+     "chosen by the condition at app.c:64, in apply_10",
+     "stored 0x04 at app.c:49, in adjust_8.constprop.0"
+    ]
+   ],
+   [
+    39,
+    37,
+    [
+     "sent 0xC4 at app.c:79, in flush_11",
+     "stored 0xC4 at app.c:77, in flush_11",
+     "computed and stored 0xC4 at app.c:41, in update_7"
+    ]
+   ]
+  ],
+  "noticed": true,
+  "seconds": 29.9
+ },
+ {
+  "seed": 55,
+  "program": "55.0",
+  "level": "-O2",
+  "bytes": 32,
+  "right": 32,
+  "unknown": 0,
+  "stack": 0,
+  "elsewhere": 32,
+  "wrong": [],
+  "noticed": true,
+  "seconds": 8.8
+ },
+ {
+  "seed": 56,
+  "program": "56.0",
+  "level": "-O0",
+  "bytes": 27,
+  "right": 27,
+  "unknown": 0,
+  "stack": 0,
+  "elsewhere": 27,
+  "wrong": [],
+  "noticed": true,
+  "seconds": 25.5
+ },
+ {
+  "seed": 57,
+  "program": "57.0",
+  "level": "-Og",
+  "bytes": 46,
+  "right": 46,
+  "unknown": 0,
+  "stack": 0,
+  "elsewhere": 46,
+  "wrong": [],
+  "noticed": true,
+  "seconds": 41.0
+ },
+ {
+  "seed": 58,
+  "program": "58.0",
+  "level": "-Os",
+  "bytes": 40,
+  "right": 30,
+  "unknown": 0,
+  "stack": 0,
+  "elsewhere": 40,
+  "wrong": [
+   [
+    1,
+    35,
+    [
+     "sent 0x00 at app.c:85, in apply_9",
+     "stored 0x00 at app.c:83, in apply_9",
+     "stored 0x00 at app.c:35, in plan_5.isra.0",
+     "chosen by the condition at app.c:82, in apply_9"
+    ]
+   ],
+   [
+    2,
+    29,
+    [
+     "sent 0xED at app.c:85, in apply_9",
+     "stored 0xED at app.c:83, in apply_9",
+     "computed and stored 0xED at app.c:36, in plan_5.isra.0",
+     "chosen by the condition at app.c:82, in apply_9"
+    ]
+   ],
+   [
+    9,
+    35,
+    [
+     "sent 0x00 at app.c:93, in apply_10",
+     "stored 0x00 at app.c:35, in plan_5.isra.0",
+     "chosen by the condition at app.c:90, in apply_10"
+    ]
+   ],
+   [
+    10,
+    29,
+    [
+     "sent 0xED at app.c:93, in apply_10",
+     "computed and stored 0xED at app.c:36, in plan_5.isra.0",
+     "chosen by the condition at app.c:90, in apply_10"
+    ]
+   ],
+   [
+    17,
+    35,
+    [
+     "sent 0x00 at app.c:85, in apply_9",
+     "stored 0x00 at app.c:83, in apply_9",
+     "stored 0x00 at app.c:35, in plan_5.isra.0",
+     "chosen by the condition at app.c:82, in apply_9"
+    ]
+   ],
+   [
+    18,
+    29,
+    [
+     "sent 0xED at app.c:85, in apply_9",
+     "stored 0xED at app.c:83, in apply_9",
+     "computed and stored 0xED at app.c:36, in plan_5.isra.0",
+     "chosen by the condition at app.c:82, in apply_9"
+    ]
+   ],
+   [
+    25,
+    35,
+    [
+     "sent 0x00 at app.c:85, in apply_9",
+     "stored 0x00 at app.c:83, in apply_9",
+     "stored 0x00 at app.c:35, in plan_5.isra.0",
+     "chosen by the condition at app.c:82, in apply_9"
+    ]
+   ],
+   [
+    26,
+    29,
+    [
+     "sent 0xED at app.c:85, in apply_9",
+     "stored 0xED at app.c:83, in apply_9",
+     "computed and stored 0xED at app.c:36, in plan_5.isra.0",
+     "chosen by the condition at app.c:82, in apply_9"
+    ]
+   ],
+   [
+    33,
+    35,
+    [
+     "sent 0x00 at app.c:93, in apply_10",
+     "stored 0x00 at app.c:35, in plan_5.isra.0",
+     "chosen by the condition at app.c:90, in apply_10"
+    ]
+   ],
+   [
+    34,
+    29,
+    [
+     "sent 0xED at app.c:93, in apply_10",
+     "computed and stored 0xED at app.c:36, in plan_5.isra.0",
+     "chosen by the condition at app.c:90, in apply_10"
+    ]
+   ]
+  ],
+  "noticed": true,
+  "seconds": 19.2
+ },
+ {
+  "seed": 59,
+  "program": "59.0",
+  "level": "-O2",
+  "bytes": 48,
+  "right": 48,
+  "unknown": 0,
+  "stack": 0,
+  "elsewhere": 48,
+  "wrong": [],
+  "noticed": true,
+  "seconds": 23.0
+ },
+ {
+  "seed": 60,
+  "program": "60.0",
+  "level": "-O0",
+  "bytes": 24,
+  "right": 24,
+  "unknown": 0,
+  "stack": 0,
+  "elsewhere": 24,
+  "wrong": [],
+  "noticed": true,
+  "seconds": 13.5
+ },
+ {
+  "seed": 61,
+  "program": "61.0",
+  "level": "-Og",
+  "bytes": 35,
+  "right": 35,
+  "unknown": 0,
+  "stack": 0,
+  "elsewhere": 35,
+  "wrong": [],
+  "noticed": true,
+  "seconds": 12.3
+ },
+ {
+  "seed": 62,
+  "program": "62.0",
+  "level": "-Os",
+  "bytes": 62,
+  "right": 56,
+  "unknown": 0,
+  "stack": 0,
+  "elsewhere": 62,
+  "wrong": [
+   [
+    0,
+    22,
+    [
+     "sent 0x10 at app.c:86, in flush_10",
+     "stored 0x10 at app.c:64, in plan_8",
+     "computed 0x10 at app.c:61, in plan_8",
+     "the number 0xC7 at app.c:115, in main"
+    ]
+   ],
+   [
+    8,
+    22,
+    [
+     "sent 0x00 at app.c:106, in write_12",
+     "stored 0x00 at app.c:104, in write_12",
+     "stored 0x00 at app.c:64, in plan_8",
+     "computed 0x00 at app.c:61, in plan_8"
+    ]
+   ],
+   [
+    24,
+    22,
+    [
+     "sent 0x00 at app.c:106, in write_12",
+     "stored 0x00 at app.c:104, in write_12",
+     "stored 0x00 at app.c:64, in plan_8",
+     "computed 0x00 at app.c:61, in plan_8"
+    ]
+   ],
+   [
+    36,
+    38,
+    [
+     "sent 0xE0 at app.c:77, in flush_9",
+     "stored 0xE0 at app.c:75, in flush_9",
+     "computed and stored 0xE0 at app.c:41, in adjust_6",
+     "chosen by the condition at app.c:71, in flush_9"
+    ]
+   ],
+   [
+    38,
+    22,
+    [
+     "sent 0x00 at app.c:86, in flush_10",
+     "stored 0x00 at app.c:64, in plan_8",
+     "computed 0x00 at app.c:61, in plan_8",
+     "computed 0x00 at app.c:122, in main"
+    ]
+   ],
+   [
+    54,
+    22,
+    [
+     "sent 0x00 at app.c:106, in write_12",
+     "stored 0x00 at app.c:104, in write_12",
+     "stored 0x00 at app.c:64, in plan_8",
+     "computed 0x00 at app.c:61, in plan_8"
+    ]
+   ]
+  ],
+  "noticed": true,
+  "seconds": 14.4
+ },
+ {
+  "seed": 63,
+  "program": "63.0",
+  "level": "-O2",
+  "bytes": 32,
+  "right": 30,
+  "unknown": 0,
+  "stack": 0,
+  "elsewhere": 32,
+  "wrong": [
+   [
+    9,
+    46,
+    [
+     "sent 0x78 at app.c:85, in write_9",
+     "stored 0x78 at app.c:82, in write_9",
+     "computed and stored 0x78 at app.c:52, in adjust_6.isra.0",
+     "chosen by the condition at app.c:79, in write_9"
+    ]
+   ],
+   [
+    29,
+    46,
+    [
+     "sent 0x78 at app.c:85, in write_9",
+     "stored 0x78 at app.c:82, in write_9",
+     "computed and stored 0x78 at app.c:52, in adjust_6.isra.0",
+     "chosen by the condition at app.c:79, in write_9"
+    ]
+   ]
+  ],
+  "noticed": true,
+  "seconds": 8.1
+ },
+ {
+  "seed": 64,
+  "program": "64.1",
+  "level": "-O0",
+  "bytes": 28,
+  "right": 28,
+  "unknown": 0,
+  "stack": 0,
+  "elsewhere": 28,
+  "wrong": [],
+  "noticed": true,
+  "seconds": 13.8
+ },
+ {
+  "seed": 65,
+  "program": "65.0",
+  "level": "-Og",
+  "bytes": 28,
+  "right": 28,
+  "unknown": 0,
+  "stack": 0,
+  "elsewhere": 28,
+  "wrong": [],
+  "noticed": true,
+  "seconds": 10.4
+ },
+ {
+  "seed": 66,
+  "program": "66.0",
+  "level": "-Os",
+  "bytes": 36,
+  "right": 34,
+  "unknown": 0,
+  "stack": 0,
+  "elsewhere": 36,
+  "wrong": [
+   [
+    11,
+    52,
+    [
+     "sent 0x04 at app.c:79, in commit_10",
+     "stored 0x04 at app.c:76, in commit_10",
+     "stored 0x04 at app.c:52, in plan_8",
+     "computed 0x04 at app.c:39, in configure_7"
+    ]
+   ],
+   [
+    25,
+    52,
+    [
+     "sent 0x04 at app.c:79, in commit_10",
+     "stored 0x04 at app.c:76, in commit_10",
+     "stored 0x04 at app.c:52, in plan_8",
+     "computed 0x04 at app.c:39, in configure_7"
+    ]
+   ]
+  ],
+  "noticed": true,
+  "seconds": 8.4
+ },
+ {
+  "seed": 67,
+  "program": "67.0",
+  "level": "-O2",
+  "bytes": 30,
+  "right": 24,
+  "unknown": 0,
+  "stack": 0,
+  "elsewhere": 30,
+  "wrong": [
+   [
+    12,
+    13,
+    [
+     "sent 0xD2 at app.c:98, in commit_11",
+     "computed and stored 0x6D2 at app.c:62, in plan_9.isra.0",
+     "the number 0xC2 at app.c:129, in main",
+     "chosen by the condition at app.c:95, in commit_11"
+    ]
+   ],
+   [
+    13,
+    13,
+    [
+     "sent 0xD2 at app.c:98, in commit_11",
+     "computed and stored 0x6D2 at app.c:62, in plan_9.isra.0",
+     "the number 0xC2 at app.c:132, in main",
+     "chosen by the condition at app.c:95, in commit_11"
+    ]
+   ],
+   [
+    14,
+    37,
+    [
+     "sent 0x40 at app.c:98, in commit_11",
+     "computed and stored 0x40 at app.c:45, in plan_7",
+     "chosen by the condition at app.c:95, in commit_11",
+     "stored 0x04 at app.c:62, in plan_9.isra.0"
+    ]
+   ],
+   [
+    15,
+    13,
+    [
+     "sent 0xC4 at app.c:98, in commit_11",
+     "computed and stored 0x5C4 at app.c:62, in plan_9.isra.0",
+     "computed 0x00 at app.c:131, in main",
+     "chosen by the condition at app.c:95, in commit_11"
+    ]
+   ],
+   [
+    17,
+    3,
+    [
+     "sent 0xA9 at app.c:109, in write_12",
+     "stored 0xA9 at app.c:107, in write_12",
+     "computed and stored 0xA9 at app.c:44, in plan_7",
+     "chosen by the condition at app.c:106, in write_12"
+    ]
+   ],
+   [
+    23,
+    59,
+    [
+     "sent 0x30 at app.c:109, in write_12",
+     "stored 0x30 at app.c:107, in write_12",
+     "stored 0x30 at app.c:71, in plan_9.isra.0",
+     "the number 0x30 at app.c:70, in plan_9.isra.0"
+    ]
+   ]
+  ],
+  "noticed": true,
+  "seconds": 5.7
+ },
+ {
+  "seed": 68,
+  "program": "68.0",
+  "level": "-O0",
+  "bytes": 52,
+  "right": 52,
+  "unknown": 0,
+  "stack": 0,
+  "elsewhere": 52,
+  "wrong": [],
+  "noticed": true,
+  "seconds": 35.4
+ },
+ {
+  "seed": 69,
+  "program": "69.0",
+  "level": "-Og",
+  "bytes": 36,
+  "right": 36,
+  "unknown": 0,
+  "stack": 0,
+  "elsewhere": 36,
+  "wrong": [],
+  "noticed": true,
+  "seconds": 11.3
+ },
+ {
+  "seed": 70,
+  "program": "70.0",
+  "level": "-Os",
+  "bytes": 23,
+  "right": 23,
+  "unknown": 0,
+  "stack": 0,
+  "elsewhere": 23,
+  "wrong": [],
+  "noticed": true,
+  "seconds": 5.7
+ },
+ {
+  "seed": 71,
+  "program": "71.0",
+  "level": "-O2",
+  "bytes": 34,
+  "right": 30,
+  "unknown": 0,
+  "stack": 0,
+  "elsewhere": 34,
+  "wrong": [
+   [
+    22,
+    49,
+    [
+     "sent 0x0A at app.c:99, in write_10",
+     "stored 0x0A at app.c:49, in plan_7.constprop.0",
+     "the number 0x0A at app.c:48, in plan_7.constprop.0",
+     "computed 0x01 at app.c:117, in main"
+    ]
+   ],
+   [
+    23,
+    46,
+    [
+     "sent 0x01 at app.c:99, in write_10",
+     "computed and stored 0x01 at app.c:60, in plan_7.constprop.0",
+     "chosen by the condition at app.c:96, in write_10"
+    ]
+   ],
+   [
+    24,
+    49,
+    [
+     "sent 0x0A at app.c:99, in write_10",
+     "stored 0x0A at app.c:49, in plan_7.constprop.0",
+     "the number 0x0A at app.c:48, in plan_7.constprop.0",
+     "computed 0x01 at app.c:117, in main"
+    ]
+   ],
+   [
+    25,
+    46,
+    [
+     "sent 0x01 at app.c:99, in write_10",
+     "computed and stored 0x01 at app.c:60, in plan_7.constprop.0",
+     "chosen by the condition at app.c:96, in write_10"
+    ]
+   ]
+  ],
+  "noticed": true,
+  "seconds": 5.7
+ },
+ {
+  "seed": 72,
+  "program": "72.0",
+  "level": "-O0",
+  "bytes": 48,
+  "right": 48,
+  "unknown": 0,
+  "stack": 0,
+  "elsewhere": 48,
+  "wrong": [],
+  "noticed": true,
+  "seconds": 40.1
+ },
+ {
+  "seed": 73,
+  "program": "73.0",
+  "level": "-Og",
+  "bytes": 33,
+  "right": 33,
+  "unknown": 0,
+  "stack": 0,
+  "elsewhere": 33,
+  "wrong": [],
+  "noticed": true,
+  "seconds": 11.2
+ },
+ {
+  "seed": 74,
+  "program": "74.0",
+  "level": "-Os",
+  "bytes": 35,
+  "right": 34,
+  "unknown": 0,
+  "stack": 0,
+  "elsewhere": 35,
+  "wrong": [
+   [
+    9,
+    38,
+    [
+     "sent 0x19 at app.c:90, in commit_11",
+     "stored 0x19 at app.c:44, in update_6.isra.0",
+     "computed 0x01 at app.c:101, in main",
+     "chosen by the condition at app.c:37, in update_6.isra.0"
+    ]
+   ]
+  ],
+  "noticed": true,
+  "seconds": 15.4
+ },
+ {
+  "seed": 75,
+  "program": "75.0",
+  "level": "-O2",
+  "bytes": 26,
+  "right": 23,
+  "unknown": 0,
+  "stack": 0,
+  "elsewhere": 26,
+  "wrong": [
+   [
+    6,
+    81,
+    [
+     "sent 0x1A at app.c:91, in commit_10",
+     "computed and stored 0x1A at app.c:83, in configure_9",
+     "chosen by the condition at app.c:88, in commit_10"
+    ]
+   ],
+   [
+    14,
+    54,
+    [
+     "sent 0x1E at app.c:91, in commit_10",
+     "computed and stored 0x1E at app.c:61, in configure_7",
+     "chosen by the condition at app.c:88, in commit_10"
+    ]
+   ],
+   [
+    22,
+    54,
+    [
+     "sent 0x1E at app.c:91, in commit_10",
+     "computed and stored 0x1E at app.c:61, in configure_7",
+     "chosen by the condition at app.c:88, in commit_10"
+    ]
+   ]
+  ],
+  "noticed": true,
+  "seconds": 10.4
+ },
+ {
+  "seed": 76,
+  "program": "76.0",
+  "level": "-O0",
+  "bytes": 24,
+  "right": 24,
+  "unknown": 0,
+  "stack": 0,
+  "elsewhere": 24,
+  "wrong": [],
+  "noticed": true,
+  "seconds": 12.1
+ },
+ {
+  "seed": 77,
+  "program": "77.0",
+  "level": "-Og",
+  "bytes": 36,
+  "right": 33,
+  "unknown": 0,
+  "stack": 0,
+  "elsewhere": 36,
+  "wrong": [
+   [
+    0,
+    13,
+    [
+     "sent 0xBD at app.c:93, in write_11",
+     "stored 0xBD at app.c:91, in write_11",
+     "stored 0x7BD at app.c:62, in configure_8",
+     "computed 0x7BD at app.c:16, in limit_4"
+    ]
+   ],
+   [
+    14,
+    13,
+    [
+     "sent 0xBD at app.c:70, in apply_9",
+     "stored 0x7BD at app.c:62, in configure_8",
+     "computed 0x7BD at app.c:16, in limit_4",
+     "computed 0x7F8 at app.c:13, in limit_4"
+    ]
+   ],
+   [
+    28,
+    13,
+    [
+     "sent 0xBD at app.c:93, in write_11",
+     "stored 0xBD at app.c:91, in write_11",
+     "stored 0x7BD at app.c:62, in configure_8",
+     "computed 0x7BD at app.c:16, in limit_4"
+    ]
+   ]
+  ],
+  "noticed": true,
+  "seconds": 8.8
+ },
+ {
+  "seed": 78,
+  "program": "78.0",
+  "level": "-Os",
+  "bytes": 32,
+  "right": 32,
+  "unknown": 0,
+  "stack": 0,
+  "elsewhere": 32,
+  "wrong": [],
+  "noticed": true,
+  "seconds": 5.7
+ },
+ {
+  "seed": 79,
+  "program": "79.0",
+  "level": "-O2",
+  "bytes": 47,
+  "right": 44,
+  "unknown": 0,
+  "stack": 0,
+  "elsewhere": 47,
+  "wrong": [
+   [
+    0,
+    15,
+    [
+     "sent 0x40 at app.c:78, in commit_9",
+     "computed and stored 0x40 at app.c:26, in plan_4"
+    ]
+   ],
+   [
+    33,
+    22,
+    [
+     "sent 0xFC at app.c:69, in flush_8",
+     "stored 0xFC at app.c:66, in flush_8",
+     "computed and stored 0xFC at app.c:30, in plan_4"
+    ]
+   ],
+   [
+    36,
+    22,
+    [
+     "sent 0xFC at app.c:69, in flush_8",
+     "stored 0xFC at app.c:66, in flush_8",
+     "computed and stored 0xFC at app.c:30, in plan_4",
+     "chosen by the condition at app.c:63, in flush_8"
+    ]
+   ]
+  ],
+  "noticed": true,
+  "seconds": 15.7
+ },
+ {
+  "seed": 80,
+  "program": "80.0",
+  "level": "-O0",
+  "bytes": 38,
+  "right": 38,
+  "unknown": 0,
+  "stack": 0,
+  "elsewhere": 38,
+  "wrong": [],
+  "noticed": true,
+  "seconds": 18.5
+ },
+ {
+  "seed": 81,
+  "program": "81.0",
+  "level": "-Og",
+  "bytes": 22,
+  "right": 21,
+  "unknown": 0,
+  "stack": 0,
+  "elsewhere": 22,
+  "wrong": [
+   [
+    7,
+    41,
+    [
+     "sent 0x24 at app.c:75, in apply_8",
+     "stored 0x24 at app.c:41, in adjust_5",
+     "computed 0x00 at app.c:99, in main",
+     "chosen by the condition at app.c:72, in apply_8"
+    ]
+   ]
+  ],
+  "noticed": true,
+  "seconds": 11.4
+ },
+ {
+  "seed": 82,
+  "program": "82.0",
+  "level": "-Os",
+  "bytes": 49,
+  "right": 49,
+  "unknown": 0,
+  "stack": 0,
+  "elsewhere": 49,
+  "wrong": [],
+  "noticed": true,
+  "seconds": 19.6
+ },
+ {
+  "seed": 83,
+  "program": "83.0",
+  "level": "-O2",
+  "bytes": 52,
+  "right": 48,
+  "unknown": 0,
+  "stack": 0,
+  "elsewhere": 52,
+  "wrong": [
+   [
+    19,
+    54,
+    [
+     "sent 0xBE at app.c:98, in commit_9",
+     "stored 0xBE at app.c:96, in commit_9",
+     "stored 0xFFFFFDBE at app.c:56, in configure_5",
+     "computed 0xFFFFFDBE at app.c:58, in configure_5"
+    ]
+   ],
+   [
+    27,
+    54,
+    [
+     "sent 0x48 at app.c:87, in flush_8",
+     "stored 0xFFFFFD48 at app.c:56, in configure_5",
+     "computed 0xFFFFFD48 at app.c:58, in configure_5",
+     "computed 0x2B8 at app.c:48, in configure_5"
+    ]
+   ],
+   [
+    41,
+    54,
+    [
+     "sent 0x48 at app.c:87, in flush_8",
+     "stored 0xFFFFFD48 at app.c:56, in configure_5",
+     "computed 0xFFFFFD48 at app.c:58, in configure_5",
+     "computed 0x2B8 at app.c:48, in configure_5"
+    ]
+   ],
+   [
+    49,
+    54,
+    [
+     "sent 0x48 at app.c:98, in commit_9",
+     "stored 0x48 at app.c:96, in commit_9",
+     "stored 0xFFFFFD48 at app.c:56, in configure_5",
+     "computed 0xFFFFFD48 at app.c:58, in configure_5"
+    ]
+   ]
+  ],
+  "noticed": true,
+  "seconds": 20.2
+ },
+ {
+  "seed": 84,
+  "program": "84.0",
+  "level": "-O0",
+  "bytes": 50,
+  "right": 46,
+  "unknown": 0,
+  "stack": 0,
+  "elsewhere": 50,
+  "wrong": [
+   [
+    13,
+    19,
+    [
+     "sent 0x29 at app.c:111, in flush_12",
+     "stored 0x29 at app.c:109, in flush_12",
+     "stored 0x129 at app.c:71, in plan_9",
+     "computed 0x129 at app.c:67, in plan_9"
+    ]
+   ],
+   [
+    21,
+    19,
+    [
+     "sent 0x29 at app.c:111, in flush_12",
+     "stored 0x29 at app.c:109, in flush_12",
+     "stored 0x129 at app.c:71, in plan_9",
+     "computed 0x129 at app.c:67, in plan_9"
+    ]
+   ],
+   [
+    35,
+    19,
+    [
+     "sent 0x29 at app.c:100, in commit_11",
+     "stored 0x129 at app.c:71, in plan_9",
+     "computed 0x129 at app.c:67, in plan_9",
+     "chosen by the condition at app.c:70, in plan_9"
+    ]
+   ],
+   [
+    43,
+    19,
+    [
+     "sent 0x29 at app.c:111, in flush_12",
+     "stored 0x29 at app.c:109, in flush_12",
+     "stored 0x129 at app.c:71, in plan_9",
+     "computed 0x129 at app.c:67, in plan_9"
+    ]
+   ]
+  ],
+  "noticed": true,
+  "seconds": 56.7
+ },
+ {
+  "seed": 85,
+  "program": "85.0",
+  "level": "-Og",
+  "bytes": 40,
+  "right": 36,
+  "unknown": 0,
+  "stack": 0,
+  "elsewhere": 40,
+  "wrong": [
+   [
+    12,
+    35,
+    [
+     "sent 0x72 at app.c:102, in commit_10",
+     "stored 0x72 at app.c:35, in configure_5",
+     "computed 0x00 at app.c:110, in main",
+     "the number 0x00 at app.c:99, in commit_10"
+    ]
+   ],
+   [
+    24,
+    64,
+    [
+     "sent 0x01 at app.c:93, in write_9",
+     "stored 0x01 at app.c:91, in write_9",
+     "computed and stored 0x01 at app.c:66, in update_7",
+     "chosen by the condition at app.c:87, in write_9"
+    ]
+   ],
+   [
+    30,
+    64,
+    [
+     "sent 0x01 at app.c:93, in write_9",
+     "stored 0x01 at app.c:91, in write_9",
+     "computed and stored 0x01 at app.c:66, in update_7",
+     "chosen by the condition at app.c:87, in write_9"
+    ]
+   ],
+   [
+    32,
+    35,
+    [
+     "sent 0x72 at app.c:102, in commit_10",
+     "stored 0x72 at app.c:35, in configure_5",
+     "computed 0x00 at app.c:110, in main",
+     "the number 0x00 at app.c:99, in commit_10"
+    ]
+   ]
+  ],
+  "noticed": true,
+  "seconds": 31.1
+ },
+ {
+  "seed": 86,
+  "program": "86.0",
+  "level": "-Os",
+  "bytes": 31,
+  "right": 29,
+  "unknown": 0,
+  "stack": 0,
+  "elsewhere": 31,
+  "wrong": [
+   [
+    2,
+    12,
+    [
+     "sent 0xCC at app.c:73, in apply_9",
+     "stored 0xCC at app.c:43, in configure_6",
+     "computed 0x00 at app.c:81, in main",
+     "chosen by the condition at app.c:70, in apply_9"
+    ]
+   ],
+   [
+    28,
+    12,
+    [
+     "sent 0x35 at app.c:73, in apply_9",
+     "stored 0x35 at app.c:43, in configure_6",
+     "the number 0x35 at app.c:86, in main",
+     "chosen by the condition at app.c:70, in apply_9"
+    ]
+   ]
+  ],
+  "noticed": true,
+  "seconds": 14.1
+ },
+ {
+  "seed": 87,
+  "program": "87.0",
+  "level": "-O2",
+  "bytes": 21,
+  "right": 21,
+  "unknown": 0,
+  "stack": 0,
+  "elsewhere": 21,
+  "wrong": [],
+  "noticed": true,
+  "seconds": 7.5
+ },
+ {
+  "seed": 88,
+  "program": "88.0",
+  "level": "-O0",
+  "bytes": 34,
+  "right": 34,
+  "unknown": 0,
+  "stack": 0,
+  "elsewhere": 34,
+  "wrong": [],
+  "noticed": true,
+  "seconds": 26.5
+ },
+ {
+  "seed": 89,
+  "program": "89.0",
+  "level": "-Og",
+  "bytes": 39,
+  "right": 36,
+  "unknown": 0,
+  "stack": 0,
+  "elsewhere": 39,
+  "wrong": [
+   [
+    12,
+    12,
+    [
+     "sent 0x77 at app.c:100, in flush_11",
+     "stored 0x177 at app.c:70, in update_8",
+     "computed 0x177 at app.c:15, in limit_3",
+     "computed 0x5DC at app.c:12, in limit_3"
+    ]
+   ],
+   [
+    26,
+    12,
+    [
+     "sent 0x77 at app.c:92, in flush_10",
+     "stored 0x77 at app.c:90, in flush_10",
+     "stored 0x177 at app.c:70, in update_8",
+     "computed 0x177 at app.c:15, in limit_3"
+    ]
+   ],
+   [
+    34,
+    12,
+    [
+     "sent 0x77 at app.c:100, in flush_11",
+     "stored 0x177 at app.c:70, in update_8",
+     "computed 0x177 at app.c:15, in limit_3",
+     "computed 0x5DC at app.c:12, in limit_3"
+    ]
+   ]
+  ],
+  "noticed": true,
+  "seconds": 23.5
+ },
+ {
+  "seed": 90,
+  "program": "90.0",
+  "level": "-Os",
+  "bytes": 35,
+  "right": 35,
+  "unknown": 0,
+  "stack": 0,
+  "elsewhere": 35,
+  "wrong": [],
+  "noticed": true,
+  "seconds": 13.4
+ },
+ {
+  "seed": 91,
+  "program": "91.1",
+  "level": "-O2",
+  "bytes": 30,
+  "right": 30,
+  "unknown": 0,
+  "stack": 0,
+  "elsewhere": 30,
+  "wrong": [],
+  "noticed": true,
+  "seconds": 9.1
+ },
+ {
+  "seed": 92,
+  "program": "92.0",
+  "level": "-O0",
+  "bytes": 46,
+  "right": 46,
+  "unknown": 0,
+  "stack": 0,
+  "elsewhere": 46,
+  "wrong": [],
+  "noticed": true,
+  "seconds": 33.6
+ },
+ {
+  "seed": 93,
+  "program": "93.0",
+  "level": "-Og",
+  "bytes": 46,
+  "right": 46,
+  "unknown": 0,
+  "stack": 0,
+  "elsewhere": 46,
+  "wrong": [],
+  "noticed": true,
+  "seconds": 17.7
+ },
+ {
+  "seed": 94,
+  "program": "94.0",
+  "level": "-Os",
+  "bytes": 24,
+  "right": 18,
+  "unknown": 0,
+  "stack": 0,
+  "elsewhere": 24,
+  "wrong": [
+   [
+    0,
+    4,
+    [
+     "sent 0xAD at app.c:58, in apply_8",
+     "computed and stored 0xAD at app.c:22, in plan_5.constprop.0",
+     "chosen by the condition at app.c:55, in apply_8"
+    ]
+   ],
+   [
+    8,
+    3,
+    [
+     "sent 0x15 at app.c:69, in flush_9",
+     "stored 0x15 at app.c:67, in flush_9",
+     "computed and stored 0x15 at app.c:26, in plan_5.constprop.0",
+     "chosen by the condition at app.c:66, in flush_9"
+    ]
+   ],
+   [
+    9,
+    4,
+    [
+     "sent 0xC6 at app.c:49, in commit_7",
+     "stored 0xC6 at app.c:46, in commit_7",
+     "computed and stored 0xC6 at app.c:38, in configure_6"
+    ]
+   ],
+   [
+    12,
+    3,
+    [
+     "sent 0x0C at app.c:49, in commit_7",
+     "stored 0x0C at app.c:46, in commit_7",
+     "computed and stored 0x0C at app.c:23, in plan_5.constprop.0",
+     "chosen by the condition at app.c:43, in commit_7"
+    ]
+   ],
+   [
+    15,
+    4,
+    [
+     "sent 0xAD at app.c:58, in apply_8",
+     "computed and stored 0xAD at app.c:22, in plan_5.constprop.0",
+     "chosen by the condition at app.c:55, in apply_8"
+    ]
+   ],
+   [
+    23,
+    3,
+    [
+     "sent 0x15 at app.c:69, in flush_9",
+     "stored 0x15 at app.c:67, in flush_9",
+     "computed and stored 0x15 at app.c:26, in plan_5.constprop.0",
+     "chosen by the condition at app.c:66, in flush_9"
+    ]
+   ]
+  ],
+  "noticed": true,
+  "seconds": 8.0
+ },
+ {
+  "seed": 95,
+  "program": "95.0",
+  "level": "-O2",
+  "bytes": 32,
+  "right": 32,
+  "unknown": 0,
+  "stack": 0,
+  "elsewhere": 32,
+  "wrong": [],
+  "noticed": true,
+  "seconds": 11.4
+ },
+ {
+  "seed": 96,
+  "program": "96.0",
+  "level": "-O0",
+  "bytes": 26,
+  "right": 26,
+  "unknown": 0,
+  "stack": 0,
+  "elsewhere": 26,
+  "wrong": [],
+  "noticed": true,
+  "seconds": 37.1
+ },
+ {
+  "seed": 97,
+  "program": "97.0",
+  "level": "-Og",
+  "bytes": 37,
+  "right": 36,
+  "unknown": 0,
+  "stack": 0,
+  "elsewhere": 37,
+  "wrong": [
+   [
+    29,
+    11,
+    [
+     "sent 0x02 at app.c:92, in apply_10",
+     "stored 0x02 at app.c:90, in apply_10",
+     "stored 0x02 at app.c:42, in configure_5",
+     "computed 0x02 at app.c:14, in encode_2"
+    ]
+   ]
+  ],
+  "noticed": true,
+  "seconds": 25.0
+ },
+ {
+  "seed": 98,
+  "program": "98.0",
+  "level": "-Os",
+  "bytes": 40,
+  "right": 39,
+  "unknown": 0,
+  "stack": 0,
+  "elsewhere": 40,
+  "wrong": [
+   [
+    1,
+    11,
+    [
+     "sent 0x08 at app.c:82, in commit_7",
+     "stored 0x08 at app.c:80, in commit_7",
+     "computed and stored 0x408 at app.c:58, in update_5"
+    ]
+   ]
+  ],
+  "noticed": true,
+  "seconds": 17.6
+ },
+ {
+  "seed": 99,
+  "program": "99.0",
+  "level": "-O2",
+  "bytes": 52,
+  "right": 51,
+  "unknown": 0,
+  "stack": 0,
+  "elsewhere": 52,
+  "wrong": [
+   [
+    3,
+    45,
+    [
+     "sent 0x50 at app.c:93, in apply_9",
+     "stored 0x50 at app.c:90, in apply_9",
+     "stored 0x50 at app.c:45, in adjust_5",
+     "the number 0x50 at app.c:102, in main"
+    ]
+   ]
+  ],
+  "noticed": true,
+  "seconds": 31.1
+ },
+ {
+  "seed": 100,
+  "program": "100.0",
+  "level": "-O0",
+  "bytes": 32,
+  "right": 31,
+  "unknown": 0,
+  "stack": 0,
+  "elsewhere": 32,
+  "wrong": [
+   [
+    22,
+    44,
+    [
+     "sent 0xCA at app.c:64, in write_9",
+     "stored 0xCA at app.c:44, in adjust_7",
+     "the number 0xCA at app.c:82, in main",
+     "chosen by the condition at app.c:61, in write_9"
+    ]
+   ]
+  ],
+  "noticed": true,
+  "seconds": 26.1
+ }
+]
