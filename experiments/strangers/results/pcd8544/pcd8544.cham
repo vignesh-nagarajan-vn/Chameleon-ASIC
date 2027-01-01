@@ -1,0 +1,26 @@
+; Writes to a PCD8544 display: commands and data, mixed, in one transfer.
+; Engine pins (all outputs): 0 CLK, 1 DIN, 2 D/C, 3 CE (low in a transfer).
+; TX word, one for each byte: bits 7:0 the byte, bit 8 D/C (0 command, 1 data),
+; bit 9 is 1 for the last byte of the transfer, bits 15:10 are 0. No RX words.
+; CE stays low between the words until the last one. A late host only makes CLK
+; rest low between two bytes.
+; Config: DIV 0x100 (one tick is 1/15 us, a bit is 4 ticks: 3.75 MHz),
+; SIDE_BASE 0, OUT_BASE 1, OUT_RIGHT 0, PULL_BITS 16.
+.program pcd8544
+.side_set 1
+    set pins, 14, 8     side 0      ; CE high before the pins drive
+    set pindirs, 15, 15 side 0
+.wrap_target
+byte:
+    pull block          side 0      ; may wait for the host, with CLK low
+    out y, 7            side 0      ; not 0: this byte is the last
+    set pins, 8, 0      side 0      ; CE low
+    out pins, 2         side 0 [1]  ; D/C and bit 7 of the byte
+bit:
+    nop                 side 1 [1]  ; the display takes the bit
+    out pins, 1         side 0      ; next bit, as CLK falls
+    jmp !osre, bit      side 0
+    jmp !y, byte        side 1 [1]  ; bit 0 is taken here, and D/C with it
+    nop                 side 0
+    set pins, 8, 8      side 0      ; CE high, for at least 3 ticks
+.wrap

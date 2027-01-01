@@ -17,7 +17,7 @@ pip install -r test/requirements.txt hypothesis
 python3 scripts/check_jobs.py --no-ocaml --only uart_rx
 ```
 
-The path of the clone must have no spaces, and the clone must be a full one: with `--depth 1` a check in step 6 fails. The last command takes under a minute. It runs one protocol's test on the chip's Verilog and ends with `1 of 1 jobs passed`.
+The path of the clone must have no spaces, and the clone must be a full one: with `--depth 1` two checks in step 6 fail (`blind`, and two tests of `pytest`), and say only that a page is stale. The last command takes under a minute. It runs one protocol's test on the chip's Verilog and ends with `1 of 1 jobs passed`.
 
 ## 2. Write the program
 
@@ -264,7 +264,7 @@ python3 scripts/lane_matrix.py
 python3 scripts/check_jobs.py --no-ocaml --only 'hx711|^(lint|evidence|blind|pytest)$'
 ```
 
-The last command must say `5 of 5 jobs passed`. It takes 1 to 8 minutes, most of them in `pytest`, and covers all that a new program and its test can break. The script starts one job per core. `--jobs 2` limits that. Run one `check_jobs.py` at a time: each run deletes the logs of the one before in `.check/`.
+The last command must say `5 of 5 jobs passed`. It takes 1 to 8 minutes, most of them in `pytest`, and more than 20 on a busy machine. It covers all that a new program and its test can break. The script starts one job per core. `--jobs 2` limits that. Run one `check_jobs.py` at a time: each run deletes the logs of the one before in `.check/`.
 
 The full check also runs the tests of every other protocol. That is more than four hours of processor time, so well over an hour on four cores:
 
@@ -331,6 +331,17 @@ The template's README is about a list of protocols that was sealed before the ch
 | `autopull`, `autopush` | `False` | `out` pulls and `in` pushes by itself at the word size |
 | `side_base`, `out_base`, `in_base` | 0 | The first engine pin of `side`, `out pins` and `in pins`. Bit 0 of the value is that pin. `set pins`, `wait pin` and `jmp pin` count from pin 0 |
 
+### Waiting, and who may be late
+
+- A wait can give up: `mov tmo, x` sets the number of ticks, a `wait` with a timeout sets T, and `jmp t` goes on from there ([isa.md](isa.md), section on `WAIT`).
+- `out pins, 2` with `out_right=False` puts the first of the two bits on the higher pin.
+- An input takes a few clocks to get to the engine. So `in pins` in the same instruction as a side-set edge takes the value from before this edge ([architecture.md](architecture.md), "Input path").
+- `python3 formal/ontime/gate.py FILE.cham` lists every pin edge that can come late, and who can cause it. It ends with exit code 1 until you allow it. A program that waits for the host at rest is meant to do that.
+
+### A slow protocol
+
+A frame of 50 ms takes 12 to 25 minutes, at 15 to 30 seconds for each millisecond. Two ways help. Run the engine faster than in life, with a smaller `div` and all times of the partner divided by the same number, as [blind_bench.py](../test/blind_bench.py) does, and say so in the README. And run one frame at its real rate in Verilator, with [test/realrate/board.py](../test/realrate/board.py).
+
 ### Engine or lane
 
 A lane is worth it when a protocol needs bit-level work at a high rate: CRC, bit stuffing, NRZI or Manchester, clock recovery or a sync pattern. Everything else is engine code. The HX711 is engine only. CAN is a lane job: the lane does CRC15 and stuffing after 5 identical bits from register settings ([programs/can](../programs/can)). [lane-matrix.md](lane-matrix.md) shows which program uses which lane feature. Start from one that is close to yours.
@@ -367,6 +378,9 @@ Test what happens around a frame too. The PS/2 program passed its first test and
 - **No edge on the pin:** read `await spi.read(host.engine_addr(ENGINE, host.DEBUG0), 6)`. The words are PC, X, Y, OSR, ISR and status. The PC is the address of the instruction that waits. `status & 7` is 0 stopped, 1 running, 2 halted, 3 illegal instruction, 4 stack fault.
 - **The RX word is 0:** an empty RX FIFO also reads 0. Look at `FIFO_STATUS` first, as the example does. Its bits 3:2 are the number of words in the RX FIFO.
 - **Words are missing on the way out:** a write to a full TX FIFO is dropped. It holds 2 words, and bits 1:0 of `FIFO_STATUS` are how many are in it.
+- **`SimTimeoutError`:** the test waited for an edge that never came, or the limit is too short for your frame. The message does not say which. Raise the limit once. If it is still there, look for the edge.
+- **Words are missing on the way in:** if the host does not read in time, a program with `push noblock` loses them. Bits 11:8 of `IRQ_STATUS` say so, one for each engine ([host-interface.md](host-interface.md)).
+- **One test of a module:** put `COCOTB_TEST_FILTER=chip_hx711` in front of the `make` line of step 5.
 - **All bits are there, in the wrong order:** see `out_right`, `in_right` and the word size above.
 - **A check says that a page is stale:** run the two scripts of step 6 again.
 

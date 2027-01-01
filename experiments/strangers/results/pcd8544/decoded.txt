@@ -1,0 +1,14 @@
+# each line: D/C (0 command, 1 data), then the byte in hex
+0 21
+0 bf
+0 20
+0 0c
+1 00
+1 ff
+1 81
+0 aa
+0 43
+1 7e
+1 01
+0 0d
+# broken rules: none

@@ -1,0 +1,42 @@
+; Reads the position of a BiSS-C encoder, one frame for each word of the host.
+; Engine pin 0 is MA (clock, output), engine pin 1 is SLO (data, input).
+; Both lines rest high. The encoder changes SLO at rising edges of MA.
+; TX word: any value starts one read.
+; RX word: bits 25:0 are the 26 bits of the frame, first bit highest: position
+;   in 25:8, error in 7, warning in 6, CRC in 5:0. Bit 26 is the clock after the
+;   start bit, so it is 0. 0xFFFFFFFF: no start bit came, or SLO rested low.
+; Config: DIV 0x780 (one tick is 0.5 us, half a clock of MA), SIDE_BASE 0,
+;   IN_BASE 1, IN_RIGHT 0.
+; SLO is always taken in the tick that raises MA, just before the encoder sees
+; that edge. So the encoder and its cable have almost a whole clock to answer.
+.program biss_c
+.side_set 1
+    set pindirs, 1, 1      side 1   ; drive MA, high from the first moment
+.wrap_target
+    set x, 40              side 1
+    mov tmo, x             side 1
+    wait ticks             side 1   ; MA rests high for 20 us
+    pull block             side 1   ; may wait for the host, with MA high
+    wait 1 pin 1 timeout   side 1   ; SLO must rest high, allow 20 us more
+    jmp t, fail            side 1
+    set x, 63              side 0   ; first falling edge. X counts the clocks left
+fall:
+    jmp !pin 1, low        side 1   ; has SLO gone low?
+    jmp x--, fall          side 0
+    jmp fail               side 1
+seek:
+    jmp pin 1, start       side 1   ; is this the start bit?
+low:
+    jmp x--, seek          side 0
+fail:
+    mov isr, ~null         side 1
+    jmp done               side 1
+start:
+    set x, 25              side 0
+bit:
+    in pins, 1             side 1   ; the low clock after the start bit, then 25 bits
+    jmp x--, bit           side 0
+    in pins, 1             side 1   ; the last bit. MA stays high from here
+done:
+    push block             side 1   ; may wait for the host, with MA high
+.wrap

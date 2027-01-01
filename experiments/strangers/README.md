@@ -19,4 +19,25 @@ Pushed before the random number existed.
 
 ## Result
 
-Not run yet.
+<!-- results: score.py -->
+| Protocol | Minutes | Words | Own test, run again | Planted fault noticed | The judge reads the same values | Rules that the judge found broken | Done |
+|---|---|---|---|---|---|---|---|
+| [pcd8544](results/pcd8544) | 33 | 12 | 4 of 4 | Yes | Yes (12 values) | None | **Yes** |
+| [ev1527](results/ev1527) | 44 | 46 | 3 of 3 | Yes | Yes (9 values) | None | **Yes** |
+| [sent](results/sent) | 50 | 45 | 3 of 3 | Yes | Yes (5 values) | None | **Yes** |
+| [biss_c](results/biss_c) | 34 | 20 | 4 of 4 | Yes | Yes (5 values) | None | **Yes** |
+<!-- end of results -->
+
+- **The judge agreed with all four,** and I had predicted three. It did not know the values, and its decoders were written from the pool's text alone.
+- **The time counts from the start to the report.** The first own test passed after 2, 5, 9 and 33 minutes. Most of the rest was the last step of the guide, which took more than 20 minutes because the computer was busy with other work.
+- **What they handed in** is in [results](results), as it was. I only repaired the links in their pages.
+- **They guessed the same kinds of things:** how a wait gives up, when an input is sampled, and what to do with a frame that lasts 50 ms. [The guide](../../docs/adding-a-protocol.md) says them now. No stranger has tried it since.
+- **A mistake of mine:** I gave them clones without the history, and the guide says that two checks fail then. They did, in all four clones, and each stranger had to find out why.
+
+## What This Does Not Show
+
+- **The strangers know these protocols,** from their training, and so does the judge. Nobody here tests a protocol that is in no book.
+- **The texts of the pool are mine,** written from memory. So this shows that the chip does what the text says, and not that a real display or sensor works with it.
+- **Each of them got this project's `CLAUDE.md` in its context by itself,** and could read all other programs. The one for `pcd8544` read [`st7735`](../../programs/st7735/README.md), a bus of the same kind.
+- **Not fully apart:** at the end, the stranger of `pcd8544` started a check of this repository in the clones of the other three, to see if it failed there too. Its own program was done then, and it did not open theirs.
+- It is a simulation, and two of the four are receivers, whose sender is a model that the stranger wrote.

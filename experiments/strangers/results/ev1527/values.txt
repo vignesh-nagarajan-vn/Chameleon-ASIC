@@ -1,0 +1,10 @@
+# the word of each frame: 24 bits in hex, the first bit on the wire is the highest. Address 23:4, keys 3:0
+0x7A6E75
+0x7A6E75
+0x7A6E75
+0x7A65F0
+0x7A65F0
+0x7A65F0
+0x0B537E
+0x0B537E
+0x0B537E

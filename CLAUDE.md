@@ -25,6 +25,7 @@ Groups that measure different things have separate rows and are never added. Tim
 | **126 of 134** | program folders are newer than the first freeze, of 2026-12-20. The hardware changed once more after that one | [evidence](docs/evidence.md) |
 | **0** | protocol names in the code of the 10 Hardcaml files | [evidence](docs/evidence.md) |
 | **12 minutes** | an AI agent that had never seen the project needed to add a display bus, with a program of 20 words that passed at the pins | [notes](docs/first-look.md#a-stranger-with-the-guide) |
+| **4 of 4** | fresh AI agents taught the chip a protocol each in 33 to 50 minutes, with the guide and the repository. A public random number had picked the four from a pool of twelve. A judge that saw only the texts and the pins read the same values. Not in the library or in any count. In simulation | [strangers](experiments/strangers/README.md) |
 
 ### Protocols demonstrated
 

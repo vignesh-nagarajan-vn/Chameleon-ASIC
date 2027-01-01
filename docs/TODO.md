@@ -18,7 +18,7 @@ Written 2026-12-28, updated 2027-01-01. The write-up is approved. Seventeen deci
 A session can do this part. Ask for it.
 
 - `test`, `check`, `proofs`, `demos`, `real bugs`, `playground` and `testbench` are green on the commit.
-- `python3 scripts/evidence.py --fetch`, and the numbers of the write-up, the README and the form agree with [evidence.md](evidence.md).
+- `python3 scripts/evidence.py --fetch` (the cloud session of 2027-01-01 could not reach the files of the runs, so the links are older), and the numbers of the write-up, the README and the form agree with [evidence.md](evidence.md).
 - `git diff rtl-freeze-2 -- hw src` prints nothing.
 - The Tiny Tapeout action tag `ttihp27a` still brings LibreLane 3.1.0. If it moved, section 7 of the write-up (cells) and the table in section 8 of its full version need the numbers of the last run.
 - One more search for another entry that goes from a byte on a wire to a line of code. The last one was on 2026-12-29, at 10:20 UTC, and found none.

@@ -1,0 +1,71 @@
+; Receives the 24 bits of an EV1527 remote control for a door, at any unit T
+; from 200 to 450 us.
+; Engine input 0 is the output of the radio receiver.
+; RX word: the 24 bits in 23:0, the first one in bit 23. So the address is
+; 23:4 and the keys are 3:0. No TX words. One word for each frame.
+; Config: DIV 0xF00 (one tick is 1 us), IN_RIGHT 0, PUSH_BITS 32.
+;
+; The low time after the sync pulse is 31 T. A sixteenth of it, 1.94 T, is the
+; limit between short (1 T) and long (3 T) for this frame. It stays in Y, in
+; turns of a loop of 2 ticks, and in TMO, in ticks. A bit counts only if one of
+; its halves is short and the other one long, and no half exceeds 3.9 T.
+; OSR only counts the bits: it is empty after 24.
+.program ev1527
+.wrap_target
+hunt:
+    mov osr, null             ; not empty: no frame is complete
+    wait 1 pin 0
+    wait 0 pin 0
+    set x, 8000               ; measure the low time, up to 16 ms
+gap:
+    jmp pin 0, rose
+    jmp x--, gap
+    jmp !osre, hunt           ; the line is at rest
+done:
+    push noblock              ; a full FIFO loses this word, not the timing
+    jmp hunt
+rose:
+    set y, 8000
+    sub y, x
+    cmp y, 2800               ; 5.6 ms: shorter is no sync
+    jmp !c, hunt
+    shr y, 4
+    mov x, y
+    add x, x
+    mov tmo, x
+    mov isr, null
+    mov osr, null
+    out null, 8               ; 24 bits to come
+bit:                          ; the line has just gone high
+    mov x, y
+high:
+    jmp !pin 0, zero
+    jmp x--, high
+    wait 0 pin 0 timeout
+    jmp t, hunt               ; high for too long
+    set x, 1
+    in x, 1
+    out null, 1
+    jmp osre, done
+    wait 1 pin 0 timeout      ; the low half of a 1 is short
+    jmp !t, bit
+    set x, 8000
+    jmp gap1
+zero:
+    in null, 1
+    out null, 1
+    mov x, y
+low:
+    jmp pin 0, hunt           ; the low half of a 0 must be long
+    jmp x--, low
+    wait 1 pin 0 timeout
+    jmp t, long
+    jmp !osre, bit
+    jmp done
+long:                         ; this was no 0 but the sync pulse, or the last
+    set x, 8000               ; bit before the line rests: go on measuring
+    sub x, y
+gap1:
+    sub x, y
+    jmp gap
+.wrap

@@ -1,0 +1,9 @@
+# one frame a line: 8 nibbles in hex, in order: status, 6 data, CRC
+01234562
+789abcd2
+ef0f0e13
+ff0f0e13
+1b7d68fa
+# broken rules: none
+# note: 175000 ns at 1582903 is as long as a calibration pulse, but no frame follows it: taken as rest
+# note: 46500 ns at 3045203 between frames: taken as rest

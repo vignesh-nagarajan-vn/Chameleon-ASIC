@@ -1,0 +1,11 @@
+# one frame a line: 24 bits in hex, first bit highest (5 digits address, 1 digit keys); repeats kept
+7a6e75
+7a6e75
+7a6e75
+7a65f0
+7a65f0
+7a65f0
+0b537e
+0b537e
+0b537e
+# broken rules: none

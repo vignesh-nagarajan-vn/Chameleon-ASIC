@@ -1,0 +1,73 @@
+; SENT (SAE J2716) receiver: one sensor wire to the chip, 3 us ticks.
+; Engine pin 0 is the wire (input, rests high). Nothing is driven.
+; RX word: one frame, 8 nibbles: status in bits 31:28, the 6 data nibbles
+; in 27:4 (first one highest), the CRC in 3:0. The host checks the CRC.
+; No TX words.
+; Config: DIV 0x100 (one tick is 1/15 us), IN_RIGHT 0.
+;
+; Times are in clocks of 60 MHz, taken from CYCLES at each falling edge.
+; 16 bits hold 1092 us, and the wait gives up after 200 us.
+; An interval of 120 us or more is a calibration pulse, in any place. Even at
+; +10% a nibble has only 89 us, and at -10% the calibration still has 151 us.
+; With C the calibration and T a nibble, the ticks of the nibble are
+; 56 * T / C = 7T / (C / 8), rounded. The subtractions for it take 10 us
+; at most, and the next edge is at least 32 us away.
+;
+; OSR holds no data: its bit count is 4 for each nibble that is still to come,
+; so "osre" means that no frame is open.
+.program sent
+    set x, 3000
+    mov tmo, x                  ; 200 us
+lost:
+    out null, 32                ; no frame is open
+    wait 0 edge 0               ; the line may rest here for any time
+    mov x, cycles
+    st x, [mark]
+.wrap_target
+next:
+    wait 0 edge 0 timeout
+    mov x, cycles
+    jmp t, lost
+    ld y, [mark]
+    st x, [mark]
+    sub x, y                    ; clocks since the falling edge before
+    cmp x, 7200                 ; 120 us
+    jmp c, calibration
+    jmp osre, next              ; a nibble without a calibration pulse
+    mov y, x
+    shl x, 3
+    sub x, y                    ; 7T
+    ld y, [half]
+    add x, y                    ; to round
+    set y, 0
+divide:
+    sub x, 1                    ; "calibration" writes C / 8 into this word
+    jmp !c, divided
+    add y, 1
+    jmp divide
+divided:
+    sub y, 12                   ; the value, if it is 0 to 15
+    cmp y, 16
+    jmp c, bad
+    in y, 4
+    out null, 4
+    jmp !osre, next
+    push noblock                ; never stall: the next edge needs its time
+.wrap
+bad:
+    out null, 32                ; drop the frame, wait for a calibration pulse
+    jmp next
+calibration:
+    mov y, x
+    shr y, 4
+    st y, [half]                ; C / 16
+    shr x, 3                    ; C / 8
+    set y, 0x8800               ; upper half of the word "sub x, imm16"
+    st xy, [divide]
+    mov isr, null
+    mov osr, null               ; 32 bits: 8 nibbles to come
+    jmp next
+mark:
+    .word 0                     ; time of the last falling edge
+half:
+    .word 0

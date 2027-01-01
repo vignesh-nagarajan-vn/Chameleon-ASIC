@@ -1008,6 +1008,7 @@ What Claude Code cannot do: test real silicon or physical boards, make the judgm
 - **A bus made by an I2C block** ([demos/i2c-block](../demos/i2c-block/README.md)): the thread that waits leads to the right line for 719 of 731 bytes, with Zephyr's own kernel, by polling, with interrupts and with DMA. A kit for the Pi's and a microcontroller's own controller is in [fpga/acorn/controller](../fpga/acorn/controller/RUN.md). It never ran on a board.
 - **Which byte is wrong** ([demos/suspect](../demos/suspect/README.md)): 17 of 20 and 19 of 24 against a good run, with false stops after a warm start.
 - **Is it needed?** ([demos/needed](../demos/needed/README.md)): 10 of 10 readers with the debugger, 7 of 10 with the source alone. I had expected 3.
+- **Strangers** ([experiments/strangers](../experiments/strangers/README.md)): four AI agents wrote a program each with the guide alone, and a judge read the right values from the pins of all four.
 - **The chip at work under Linux:** it [repairs a byte](../demos/live-repair/README.md), gets [another program](../demos/live-swap/README.md) in the middle of a transfer, and [answers for a dead sensor](../demos/live-standin/README.md).
 - **Also:** a gate before loading in [bringup](../bringup/README.md), [recordings of remotes](../test/remotes/README.md), 198 of 244 read right, and [your own driver](../demos/your-driver/README.md).
 
