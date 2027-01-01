@@ -166,6 +166,7 @@ class Cpu:
         self.r, self.made = [0] * 32, [START] * 32      # the registers, and who made them
         self.stored = {}                                # address: the instruction that wrote this byte
         self.pc, self.cycles = 0, 0
+        self.pause = getattr(device, 'pause', None)           # a bus may know when nothing is missed
         self.pcs, self.values, self.deps, self.where, self.frames = [], [], [], [], []
         self.code = {}
         self.inputs = {}                                # instruction: what the device said it is
@@ -265,6 +266,6 @@ class Cpu:
         """Only time passes. Each look at the clock costs a while, so that loops
         which wait for it are short."""
         if number & 0xFFF in (0xB00, 0xC00, 0xC01):
-            self.cycles += 40
+            self.cycles += self.pause() if self.pause else 40
             return len(self.pcs) + self.cycles & M
         return 0
