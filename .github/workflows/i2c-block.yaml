@@ -2,8 +2,8 @@ name: i2c block
 
 # The bus is made by an I2C controller in hardware, and the program is three threads of the real Zephyr
 # kernel. GDB has to find the thread that waits for the byte on the wire (demos/i2c-block). In simulation.
-# A push runs the scenes in which the thread sleeps, its controls, and the two kinds of transfer that nobody
-# waits for. By hand: all scenes, the patience of the controllers, and random programs of your choice.
+# A push runs the story, a control, the two kinds of transfer that nobody waits for, and one random program
+# of each case. By hand: all scenes, the patience of the controllers, and random programs of your choice.
 on:
   workflow_dispatch:
     inputs:
@@ -35,7 +35,7 @@ jobs:
       fail-fast: false
       matrix:
         what: ${{ fromJSON(github.event_name == 'push'
-          && '["scenes story let-go", "scenes callback rtio"]'
+          && '["scenes story let-go", "scenes callback rtio", "random 1001-1003"]'
           || '["scenes", "patience", "random"]') }}
     steps:
       - uses: actions/checkout@v7

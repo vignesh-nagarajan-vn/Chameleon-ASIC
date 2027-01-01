@@ -117,8 +117,8 @@ def run(seed, port, keep=False):
     shutil.rmtree(folder, ignore_errors=True)
     pick = random.Random('threads %d' % seed)
     priorities = [pick.choice([4, 5, 5, 5, 6]) for _ in THREADS]
-    result = dict(seed=seed, case=case, level=level, priorities=priorities, line=0, stack=0, thread=0, named_wrong=0,
-                  refused=0, no_register=0, back=0, wrong=[])
+    result = dict(seed=seed, began=time.strftime('%Y-%m-%d %H:%M UTC', time.gmtime()), case=case, level=level, priorities=priorities,
+                  line=0, stack=0, thread=0, named_wrong=0, refused=0, no_register=0, back=0, wrong=[])
     sources, true = draw(folder, seed)
     result['bytes'] = sum(map(len, true))
     back_thread = pick.randrange(3)

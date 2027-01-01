@@ -66,6 +66,11 @@ With a callback there is no stack to find. The call has returned, and the debugg
 How long may the chip hold the clock? `patience/` measures it on the wire. It holds one byte longer and longer until the controller gives up, and then halves the distance. This needs no new program on the chip: `programs/i2c_break` holds for as long as its host likes.
 
 <!-- patience -->
+
+| Controller | Driver | Longest hold that was fine | Shortest that was not |
+| --- | --- | --- | --- |
+| LiteI2C | `i2c_litex_litei2c.c`, unchanged | 24.8 ms | 25.0 ms |
+
 <!-- end -->
 
 The 25 ms of LiteI2C are a constant in its source. The limit of the DMA case is the timeout that I wrote into my driver. `monitor patience 24000` tells the debugger the number, in microseconds. It then says when a stop takes longer. The stack is still right after that, but the transfer of the program fails.

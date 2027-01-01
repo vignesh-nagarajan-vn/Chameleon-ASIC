@@ -7,6 +7,7 @@ A scene fails if anything that JUDGES asks for is not so. --save writes scenes.j
 
 import json
 import os
+import re
 import subprocess
 import sys
 
@@ -26,6 +27,7 @@ def line(program, text):
 
 
 LOG = 'log_reading:%d' % line('story.c', 'LOG + entry, degrees[0]')
+STORE = 'store_limit:%d' % line('story.c', 'LIMIT, degrees);')
 
 
 def last(said, what):
@@ -76,6 +78,17 @@ def rtio(said):
             not any(s.startswith('sender:') for s in last(said, 'stop')['stack'])}
 
 
+def late(said):
+    first, second = last(said, 'first'), last(said, 'second')
+    held = re.search(r'been held for ([\d.]+) ms', first['patience'])
+    return {'the stop took longer than the 24 ms of the controller, and the debugger knows it':
+            bool(held) and float(held[1]) > 24,
+            'control_thread is named': verdict(said, 'first').startswith('Thread control_thread waits'),
+            'its stack has the line that stores the limit, %s' % STORE: STORE in first['stack'],
+            'the bus works again, and the next stop is right, too': bool(second) and 'write 0x500020, 21' in
+            second['here'] and LOG in second['stack']}
+
+
 FIXED = '-DEXTRA_CFLAGS=-gno-statement-frontiers -DFIXED'
 # name: (case, program, settings, GDB script, let go?, judge)
 SCENES = {
@@ -84,6 +97,7 @@ SCENES = {
     'story-dma': ('dma', 'story.c', [], 'story.gdb', False, lambda s: story(s, 'waits')),
     'fixed': ('sleep', 'story.c', [FIXED], 'story.gdb', False, fixed),
     'let-go': ('sleep', 'story.c', [], 'story.gdb', True, let_go),
+    'late': ('sleep', 'story.c', [], 'late.gdb', False, late),
     'callback': ('dma', 'callback.c', ['-DCONFIG_I2C_CALLBACK=y'], 'callback.gdb', False, callback),
     'rtio': ('sleep', 'rtio.c', ['-DCONFIG_I2C_RTIO=y'], 'callback.gdb', False, rtio),
 }
