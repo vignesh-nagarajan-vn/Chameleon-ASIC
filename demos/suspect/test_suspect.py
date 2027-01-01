@@ -271,5 +271,12 @@ def test_where_the_first_stop_is():
     assert exam.verdict(look(run), bug, 5) == 'earlier' and exam.verdict(look(run), bug, 0) == 'later'
 
 
+def test_an_earlier_byte_with_the_same_value_is_not_the_wrong_one():
+    """As in lp5562: the light goes on with 0xFF, and then off with 0xFF. Only the second one is wrong."""
+    bug = {'name': 'light', 'at': [DEVICE, 4, 0], 'wrong': 0xFF}
+    run = w(4, 0xFF) + w(4, 0xFF)
+    assert exam.target(bug, run, 2) == 2 and exam.target(bug, run, None) is None and exam.target(bug, run) == 1
+
+
 def test_the_page_has_the_results():
     assert page.main(check=True) == 0

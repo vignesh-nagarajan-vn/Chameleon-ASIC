@@ -1,0 +1,917 @@
+{
+ "bq27427": {
+  "target": 88,
+  "pushed": "at the byte",
+  "good": {
+   "verdict": "at the byte",
+   "first": 88,
+   "said": [
+    "byte 88, write, device 0x55, register 0x00, value 0x30: the good runs had 0x31 here."
+   ],
+   "suspicious": 1,
+   "unchecked": [
+    1,
+    56
+   ],
+   "vary": [
+    3,
+    4
+   ],
+   "differ": true,
+   "fixed": 0,
+   "of": 3,
+   "fixed_said": [],
+   "warm": [
+    "byte 48, write, device 0x55, register 0x00, value 0x20: the good runs went on with: read, device 0x55, register 0x40; or write, device 0x55, register 0x40, value 0x01. 5 messages were left out.",
+    "byte 50, write, device 0x55, register 0x00, value 0x0C: the good runs went on with: read, device 0x55, register 0x00. 1 message was left out.",
+    "the end, after byte 51: the good runs went on with: write, device 0x55, register 0x00, value 0x42."
+   ]
+  },
+  "live": {
+   "byte": 88,
+   "said": "Suspicious: byte 88, write, device 0x55, register 0x00, value 0x30: the good runs had 0x31 here.",
+   "same": true,
+   "stack": true,
+   "chain": true
+  },
+  "bus": {
+   "before": [],
+   "after": []
+  }
+ },
+ "as6212": {
+  "target": 8,
+  "pushed": "at the byte",
+  "good": {
+   "verdict": "at the byte",
+   "first": 8,
+   "said": [
+    "byte 8, write, device 0x48, register 0x01, byte 1, value 0x80: the good runs had 0xC0 here."
+   ],
+   "suspicious": 1,
+   "unchecked": [
+    0,
+    4
+   ],
+   "vary": [
+    0,
+    0
+   ],
+   "differ": false,
+   "fixed": 0,
+   "of": 3,
+   "fixed_said": [],
+   "warm": []
+  },
+  "live": {
+   "byte": 8,
+   "said": "Suspicious: byte 8, write, device 0x48, register 0x01, byte 1, value 0x80: the good runs had 0xC0 here.",
+   "same": true,
+   "stack": true,
+   "chain": true
+  },
+  "bus": {
+   "before": [],
+   "after": []
+  }
+ },
+ "adxl345": {
+  "target": 7,
+  "pushed": "at the byte",
+  "good": {
+   "verdict": "at the byte",
+   "first": 7,
+   "said": [
+    "byte 7, write, device 0x1D, register 0x2C, value 0x08: the good runs had 0x0A here."
+   ],
+   "suspicious": 1,
+   "unchecked": [
+    0,
+    7
+   ],
+   "vary": [
+    0,
+    0
+   ],
+   "differ": false,
+   "fixed": 0,
+   "of": 3,
+   "fixed_said": [],
+   "warm": []
+  },
+  "live": {
+   "byte": 7,
+   "said": "Suspicious: byte 7, write, device 0x1D, register 0x2C, value 0x08: the good runs had 0x0A here.",
+   "same": true,
+   "stack": false,
+   "chain": true
+  },
+  "bus": {
+   "before": [],
+   "after": []
+  }
+ },
+ "pcal6534": {
+  "target": 73,
+  "pushed": "earlier",
+  "good": {
+   "verdict": "earlier",
+   "first": 1,
+   "said": [
+    "byte 1, read, device 0x22, register 0x04, value 0x5F: the good runs went on with: read, device 0x22, register 0x05.",
+    "byte 5, read, device 0x22, register 0x0C, value 0x00: the good runs went on with: read, device 0x22, register 0x05.",
+    "byte 9, read, device 0x22, register 0x40, value 0x00: the good runs went on with: read, device 0x22, register 0x05.",
+    "byte 17, read, device 0x22, register 0x48, value 0x00: the good runs went on with: read, device 0x22, register 0x05.",
+    "byte 21, read, device 0x22, register 0x4C, value 0x00: the good runs went on with: read, device 0x22, register 0x05."
+   ],
+   "suspicious": 19,
+   "unchecked": [
+    0,
+    48
+   ],
+   "vary": [
+    0,
+    0
+   ],
+   "differ": false,
+   "fixed": 0,
+   "of": 3,
+   "fixed_said": [],
+   "warm": []
+  },
+  "live": {
+   "byte": 1,
+   "said": "Suspicious: byte 1, read, device 0x22, register 0x04, value 0x5F: the good runs went on with: read, device 0x22, register 0x05.",
+   "same": true,
+   "stack": false,
+   "chain": false
+  },
+  "bus": {
+   "before": [],
+   "after": []
+  }
+ },
+ "adp5585": {
+  "target": 9,
+  "pushed": "at the byte",
+  "good": {
+   "verdict": "at the byte",
+   "first": 9,
+   "said": [
+    "byte 9, write, device 0x34, register 0x25, value 0x08: the good runs went on with: read, device 0x34, register 0x17; or write, device 0x34, register 0x23, value 0x08.",
+    "byte 10, read, device 0x34, register 0x27, value 0x00: the good runs went on with: read, device 0x34, register 0x17; or write, device 0x34, register 0x23, value 0x08. 1 message was left out."
+   ],
+   "suspicious": 2,
+   "unchecked": [
+    0,
+    6
+   ],
+   "vary": [
+    0,
+    0
+   ],
+   "differ": false,
+   "fixed": 0,
+   "of": 3,
+   "fixed_said": [],
+   "warm": [
+    "the end, after byte 10: the good runs went on with: read, device 0x34, register 0x27; or write, device 0x34, register 0x27, value 0x08."
+   ]
+  },
+  "live": {
+   "byte": 9,
+   "said": "Suspicious: byte 9, write, device 0x34, register 0x25, value 0x08: the good runs went on with: read, device 0x34, register 0x17; or write, device 0x34, register 0x23, value 0x08.",
+   "same": true,
+   "stack": true,
+   "chain": true
+  },
+  "bus": {
+   "before": [],
+   "after": []
+  }
+ },
+ "rx8130ce": {
+  "target": 16,
+  "pushed": "at the byte",
+  "good": {
+   "verdict": "at the byte",
+   "first": 16,
+   "said": [
+    "byte 16, write, device 0x32, register 0x1C, value 0xC0: the good runs had 0xC8 here.",
+    "byte 18, write, device 0x32, register 0x1C, byte 2, value 0x08: the good runs had 0x00 here."
+   ],
+   "suspicious": 2,
+   "unchecked": [
+    0,
+    11
+   ],
+   "vary": [
+    0,
+    0
+   ],
+   "differ": false,
+   "fixed": 0,
+   "of": 3,
+   "fixed_said": [],
+   "warm": []
+  },
+  "live": {
+   "byte": 16,
+   "said": "Suspicious: byte 16, write, device 0x32, register 0x1C, value 0xC0: the good runs had 0xC8 here.",
+   "same": true,
+   "stack": true,
+   "chain": true
+  },
+  "bus": {
+   "before": [],
+   "after": []
+  }
+ },
+ "ds1307": {
+  "target": 2,
+  "pushed": "at the byte",
+  "good": {
+   "verdict": "at the byte",
+   "first": 2,
+   "said": [
+    "byte 2, write, device 0x68, register 0x00, value 0x00: the good runs went on with: read, device 0x68, register 0x00. 1 message was left out."
+   ],
+   "suspicious": 1,
+   "unchecked": [
+    0,
+    2
+   ],
+   "vary": [
+    0,
+    0
+   ],
+   "differ": false,
+   "fixed": 0,
+   "of": 3,
+   "fixed_said": [],
+   "warm": [
+    "the end, after byte 2: the good runs went on with: read, device 0x68, register 0x00; or write, device 0x68, register 0x00, value 0x25."
+   ]
+  },
+  "live": {
+   "byte": 2,
+   "said": "Suspicious: byte 2, write, device 0x68, register 0x00, value 0x00: the good runs went on with: read, device 0x68, register 0x00. 1 message was left out.",
+   "same": true,
+   "stack": true,
+   "chain": true
+  },
+  "bus": {
+   "before": [],
+   "after": []
+  }
+ },
+ "rv3028": {
+  "target": 33,
+  "pushed": "at the byte",
+  "good": {
+   "verdict": "at the byte",
+   "first": 33,
+   "said": [
+    "byte 33, write, device 0x52, register 0x07, value 0x02: the good runs had 0x80 here."
+   ],
+   "suspicious": 1,
+   "unchecked": [
+    0,
+    16
+   ],
+   "vary": [
+    0,
+    0
+   ],
+   "differ": false,
+   "fixed": 0,
+   "of": 3,
+   "fixed_said": [],
+   "warm": [
+    "byte 13, read, device 0x52, register 0x37, value 0x00: the good runs went on with: read, device 0x52, register 0x35; or read, device 0x52, register 0x0F. 9 messages were left out.",
+    "byte 15, read, device 0x52, register 0x10, value 0x00: the good runs went on with: read, device 0x52, register 0x0F; or write, device 0x52, register 0x0F, value 0x20. 1 message was left out."
+   ]
+  },
+  "live": {
+   "byte": 33,
+   "said": "Suspicious: byte 33, write, device 0x52, register 0x07, value 0x02: the good runs had 0x80 here.",
+   "same": true,
+   "stack": true,
+   "chain": true
+  },
+  "bus": {
+   "before": [],
+   "after": []
+  }
+ },
+ "ads1119": {
+  "target": 2,
+  "pushed": "at the byte",
+  "good": {
+   "verdict": "at the byte",
+   "first": 2,
+   "said": [
+    "byte 2, write, device 0x40, register 0x40, value 0x00: the good runs had 0x78 here."
+   ],
+   "suspicious": 1,
+   "unchecked": [
+    0,
+    1
+   ],
+   "vary": [
+    0,
+    0
+   ],
+   "differ": false,
+   "fixed": 0,
+   "of": 3,
+   "fixed_said": [],
+   "warm": []
+  },
+  "live": {
+   "byte": 2,
+   "said": "Suspicious: byte 2, write, device 0x40, register 0x40, value 0x00: the good runs had 0x78 here.",
+   "same": true,
+   "stack": false,
+   "chain": true
+  },
+  "bus": {
+   "before": [],
+   "after": []
+  }
+ },
+ "bmi160": {
+  "target": 18,
+  "pushed": "at the byte",
+  "good": {
+   "verdict": "at the byte",
+   "first": 18,
+   "said": [
+    "byte 18, write, device 0x68, register 0x43, value 0x00: the good runs had 0x03 here."
+   ],
+   "suspicious": 1,
+   "unchecked": [
+    0,
+    10
+   ],
+   "vary": [
+    0,
+    0
+   ],
+   "differ": false,
+   "fixed": 0,
+   "of": 3,
+   "fixed_said": [],
+   "warm": []
+  },
+  "live": {
+   "byte": 18,
+   "said": "Suspicious: byte 18, write, device 0x68, register 0x43, value 0x00: the good runs had 0x03 here.",
+   "same": true,
+   "stack": false,
+   "chain": true
+  },
+  "bus": {
+   "before": [],
+   "after": []
+  }
+ },
+ "max17055": {
+  "target": 20,
+  "pushed": "earlier",
+  "good": {
+   "verdict": "earlier",
+   "first": 19,
+   "said": [
+    "byte 19, write, device 0x36, register 0x3A, value 0x60: the good runs went on with: read, device 0x36, register 0x3A. 1 message was left out.",
+    "byte 20, write, device 0x36, register 0x3A, byte 1, value 0xEA: the good runs had 0x96 here."
+   ],
+   "suspicious": 2,
+   "unchecked": [
+    0,
+    22
+   ],
+   "vary": [
+    0,
+    0
+   ],
+   "differ": false,
+   "fixed": 0,
+   "of": 3,
+   "fixed_said": [],
+   "warm": [
+    "the end, after byte 2: the good runs went on with: read, device 0x36, register 0x00; or read, device 0x36, register 0x3D."
+   ]
+  },
+  "live": {
+   "byte": 19,
+   "said": "Suspicious: byte 19, write, device 0x36, register 0x3A, value 0x60: the good runs went on with: read, device 0x36, register 0x3A. 1 message was left out.",
+   "same": true,
+   "stack": true,
+   "chain": true
+  },
+  "bus": {
+   "before": [],
+   "after": []
+  }
+ },
+ "bmi08x_gyro": {
+  "target": 3,
+  "pushed": "at the byte",
+  "good": {
+   "verdict": "at the byte",
+   "first": 3,
+   "said": [
+    "byte 3, write, device 0x68, register 0x0F, value 0x04: the good runs had 0x01 here."
+   ],
+   "suspicious": 1,
+   "unchecked": [
+    0,
+    3
+   ],
+   "vary": [
+    0,
+    0
+   ],
+   "differ": false,
+   "fixed": 0,
+   "of": 3,
+   "fixed_said": [],
+   "warm": []
+  },
+  "live": {
+   "byte": 3,
+   "said": "Suspicious: byte 3, write, device 0x68, register 0x0F, value 0x04: the good runs had 0x01 here.",
+   "same": true,
+   "stack": false,
+   "chain": false
+  },
+  "bus": {
+   "before": [],
+   "after": []
+  }
+ },
+ "lp5012": {
+  "target": 5,
+  "pushed": "at the byte",
+  "good": {
+   "verdict": "at the byte",
+   "first": 5,
+   "said": [
+    "byte 5, write, device 0x14, register 0x07, value 0x7F: the good runs went on with: write, device 0x14, register 0x08, value 0x7F.",
+    "the end, after byte 5: the good runs went on with: write, device 0x14, register 0x08, value 0x7F."
+   ],
+   "suspicious": 2,
+   "unchecked": [
+    0,
+    4
+   ],
+   "vary": [
+    0,
+    0
+   ],
+   "differ": false,
+   "fixed": 0,
+   "of": 3,
+   "fixed_said": [],
+   "warm": [
+    "byte 4, write, device 0x14, register 0x08, value 0x7F: the good runs went on with: read, device 0x14, register 0x00; or write, device 0x14, register 0x00, value 0x40. 1 message was left out."
+   ]
+  },
+  "live": {
+   "byte": 5,
+   "said": "Suspicious: byte 5, write, device 0x14, register 0x07, value 0x7F: the good runs went on with: write, device 0x14, register 0x08, value 0x7F.",
+   "same": true,
+   "stack": false,
+   "chain": true
+  },
+  "bus": {
+   "before": [],
+   "after": []
+  }
+ },
+ "bq274xx_energy": {
+  "target": 51,
+  "pushed": "at the byte",
+  "good": {
+   "verdict": "at the byte",
+   "first": 51,
+   "said": [
+    "byte 51, write, device 0x55, register 0x4C, value 0x15: the good runs had 0x1A here.",
+    "byte 52, write, device 0x55, register 0x4D, value 0x18: the good runs had 0x04 here."
+   ],
+   "suspicious": 2,
+   "unchecked": [
+    1,
+    26
+   ],
+   "vary": [
+    7,
+    1
+   ],
+   "differ": true,
+   "fixed": 0,
+   "of": 3,
+   "fixed_said": [],
+   "warm": []
+  },
+  "live": {
+   "byte": 51,
+   "said": "Suspicious: byte 51, write, device 0x55, register 0x4C, value 0x15: the good runs had 0x1A here.",
+   "same": true,
+   "stack": true,
+   "chain": true
+  },
+  "sheet": {
+   "file": "bq27441",
+   "verdict": "never",
+   "said": [],
+   "fixed": 0,
+   "of": 3,
+   "fixed_said": [],
+   "planted": [
+    3952,
+    6630
+   ]
+  },
+  "bus": {
+   "before": [],
+   "after": []
+  }
+ },
+ "lsm6dsl": {
+  "target": 19,
+  "pushed": "at the byte",
+  "good": {
+   "verdict": "at the byte",
+   "first": 19,
+   "said": [
+    "byte 19, write, device 0x6A, register 0x11, value 0x46: the good runs had 0x44 here."
+   ],
+   "suspicious": 1,
+   "unchecked": [
+    0,
+    8
+   ],
+   "vary": [
+    0,
+    0
+   ],
+   "differ": false,
+   "fixed": 0,
+   "of": 3,
+   "fixed_said": [],
+   "warm": [
+    "byte 2, read, device 0x6A, register 0x0F, value 0x6A: the good runs went on with: read, device 0x6A, register 0x12; or write, device 0x6A, register 0x12, value 0x80. 1 message was left out.",
+    "byte 5, read, device 0x6A, register 0x11, value 0x44: the good runs went on with: read, device 0x6A, register 0x10; or write, device 0x6A, register 0x10, value 0x40. 1 message was left out.",
+    "byte 8, read, device 0x6A, register 0x0A, value 0x00: the good runs went on with: read, device 0x6A, register 0x11; or write, device 0x6A, register 0x11, value 0x42. 1 message was left out.",
+    "byte 10, read, device 0x6A, register 0x15, value 0x10: the good runs went on with: read, device 0x6A, register 0x12; or write, device 0x6A, register 0x12, value 0xC4. 1 message was left out.",
+    "byte 11, read, device 0x6A, register 0x16, value 0x80: the good runs went on with: read, device 0x6A, register 0x15; or write, device 0x6A, register 0x15, value 0x10. 1 message was left out."
+   ]
+  },
+  "live": {
+   "byte": 19,
+   "said": "Suspicious: byte 19, write, device 0x6A, register 0x11, value 0x46: the good runs had 0x44 here.",
+   "same": true,
+   "stack": true,
+   "chain": true
+  },
+  "bus": {
+   "before": [],
+   "after": []
+  }
+ },
+ "nx_lis2mdl": {
+  "target": 910,
+  "pushed": "at the byte",
+  "good": {
+   "verdict": "at the byte",
+   "first": 910,
+   "said": [
+    "byte 910, write, device 0x1E, register 0x62, value 0x02: the good runs had 0x00 here."
+   ],
+   "suspicious": 1,
+   "unchecked": [
+    0,
+    7
+   ],
+   "vary": [
+    16,
+    0
+   ],
+   "differ": true,
+   "fixed": 0,
+   "of": 3,
+   "fixed_said": [],
+   "warm": []
+  },
+  "live": {
+   "byte": 910,
+   "said": "Suspicious: byte 910, write, device 0x1E, register 0x62, value 0x02: the good runs had 0x00 here.",
+   "same": true,
+   "stack": true,
+   "chain": true
+  },
+  "bus": {
+   "before": [],
+   "after": []
+  }
+ },
+ "nx_mcp23x17": {
+  "target": 6,
+  "pushed": "earlier",
+  "good": {
+   "verdict": "earlier",
+   "first": 5,
+   "said": [
+    "byte 5, read, device 0x20, register 0x12, value 0x01: the good runs went on with: read, device 0x20, register 0x14.",
+    "byte 6, write, device 0x20, register 0x12, value 0x09: the good runs went on with: read, device 0x20, register 0x14.",
+    "the end, after byte 6: the good runs went on with: read, device 0x20, register 0x14."
+   ],
+   "suspicious": 3,
+   "unchecked": [
+    0,
+    3
+   ],
+   "vary": [
+    0,
+    0
+   ],
+   "differ": false,
+   "fixed": 0,
+   "of": 3,
+   "fixed_said": [],
+   "warm": []
+  },
+  "live": {
+   "byte": 5,
+   "said": "Suspicious: byte 5, read, device 0x20, register 0x12, value 0x01: the good runs went on with: read, device 0x20, register 0x14.",
+   "same": true,
+   "stack": true,
+   "chain": false
+  },
+  "bus": {
+   "before": [],
+   "after": []
+  }
+ },
+ "nx_tca64xx": {
+  "target": 2,
+  "pushed": "earlier",
+  "good": {
+   "verdict": "earlier",
+   "first": 1,
+   "said": [
+    "byte 1, read, device 0x20, register 0x02, value 0xFF: the good runs went on with: read, device 0x20, register 0x04.",
+    "byte 2, write, device 0x20, register 0x02, value 0xFF: the good runs went on with: read, device 0x20, register 0x04.",
+    "the end, after byte 2: the good runs went on with: read, device 0x20, register 0x04."
+   ],
+   "suspicious": 3,
+   "unchecked": [
+    0,
+    1
+   ],
+   "vary": [
+    0,
+    0
+   ],
+   "differ": false,
+   "fixed": 0,
+   "of": 3,
+   "fixed_said": [],
+   "warm": []
+  },
+  "live": {
+   "byte": 1,
+   "said": "Suspicious: byte 1, read, device 0x20, register 0x02, value 0xFF: the good runs went on with: read, device 0x20, register 0x04.",
+   "same": true,
+   "stack": false,
+   "chain": false
+  },
+  "bus": {
+   "before": [],
+   "after": []
+  }
+ },
+ "nx_mpu60x0": {
+  "target": 7,
+  "pushed": "at the byte",
+  "good": {
+   "verdict": "at the byte",
+   "first": 7,
+   "said": [
+    "byte 7, write, device 0x68, register 0x1B, value 0x00: the good runs had 0x10 here.",
+    "byte 8, write, device 0x68, register 0x1C, value 0x00: the good runs had 0x10 here."
+   ],
+   "suspicious": 2,
+   "unchecked": [
+    0,
+    8
+   ],
+   "vary": [
+    0,
+    0
+   ],
+   "differ": false,
+   "fixed": 0,
+   "of": 3,
+   "fixed_said": [],
+   "warm": []
+  },
+  "live": {
+   "byte": 7,
+   "said": "Suspicious: byte 7, write, device 0x68, register 0x1B, value 0x00: the good runs had 0x10 here.",
+   "same": true,
+   "stack": false,
+   "chain": true
+  },
+  "bus": {
+   "before": [],
+   "after": []
+  }
+ },
+ "esp_ads111x_queue": {
+  "target": 4,
+  "pushed": "at the byte",
+  "good": {
+   "verdict": "at the byte",
+   "first": 4,
+   "said": [
+    "byte 4, write, device 0x48, register 0x01, byte 1, value 0x83: the good runs had 0x81 here."
+   ],
+   "suspicious": 1,
+   "unchecked": [
+    0,
+    2
+   ],
+   "vary": [
+    0,
+    0
+   ],
+   "differ": false,
+   "fixed": 0,
+   "of": 3,
+   "fixed_said": [],
+   "warm": []
+  },
+  "live": {
+   "byte": 4,
+   "said": "Suspicious: byte 4, write, device 0x48, register 0x01, byte 1, value 0x83: the good runs had 0x81 here.",
+   "same": true,
+   "stack": true,
+   "chain": true
+  },
+  "bus": {
+   "before": [],
+   "after": []
+  }
+ },
+ "esp_ads111x_start": {
+  "target": 3,
+  "pushed": "at the byte",
+  "good": {
+   "verdict": "at the byte",
+   "first": 3,
+   "said": [
+    "byte 3, write, device 0x48, register 0x01, value 0x83: the good runs had 0x03 here."
+   ],
+   "suspicious": 1,
+   "unchecked": [
+    0,
+    2
+   ],
+   "vary": [
+    0,
+    0
+   ],
+   "differ": false,
+   "fixed": 0,
+   "of": 3,
+   "fixed_said": [],
+   "warm": []
+  },
+  "live": {
+   "byte": 3,
+   "said": "Suspicious: byte 3, write, device 0x48, register 0x01, value 0x83: the good runs had 0x03 here.",
+   "same": true,
+   "stack": true,
+   "chain": true
+  },
+  "bus": {
+   "before": [],
+   "after": []
+  }
+ },
+ "esp_pca9557": {
+  "target": 2,
+  "pushed": "earlier",
+  "good": {
+   "verdict": "earlier",
+   "first": 1,
+   "said": [
+    "byte 1, read, device 0x18, register 0x01, value 0x00: the good runs went on with: read, device 0x18, register 0x03.",
+    "byte 2, write, device 0x18, register 0x01, value 0x00: the good runs went on with: read, device 0x18, register 0x03.",
+    "the end, after byte 2: the good runs went on with: read, device 0x18, register 0x03."
+   ],
+   "suspicious": 3,
+   "unchecked": [
+    0,
+    1
+   ],
+   "vary": [
+    0,
+    0
+   ],
+   "differ": false,
+   "fixed": 0,
+   "of": 3,
+   "fixed_said": [],
+   "warm": []
+  },
+  "live": {
+   "byte": 1,
+   "said": "Suspicious: byte 1, read, device 0x18, register 0x01, value 0x00: the good runs went on with: read, device 0x18, register 0x03.",
+   "same": true,
+   "stack": true,
+   "chain": false
+  },
+  "bus": {
+   "before": [],
+   "after": []
+  }
+ },
+ "esp_pcf8563": {
+  "target": 4,
+  "pushed": "at the byte",
+  "good": {
+   "verdict": "at the byte",
+   "first": 4,
+   "said": [
+    "byte 4, write, device 0x51, register 0x02, byte 3, value 0x02: the good runs had 0x13 here.",
+    "byte 5, write, device 0x51, register 0x02, byte 4, value 0x13: the good runs had 0x02 here."
+   ],
+   "suspicious": 2,
+   "unchecked": [
+    0,
+    7
+   ],
+   "vary": [
+    0,
+    0
+   ],
+   "differ": false,
+   "fixed": 0,
+   "of": 3,
+   "fixed_said": [],
+   "warm": []
+  },
+  "live": {
+   "byte": 4,
+   "said": "Suspicious: byte 4, write, device 0x51, register 0x02, byte 3, value 0x02: the good runs had 0x13 here.",
+   "same": true,
+   "stack": true,
+   "chain": true
+  },
+  "bus": {
+   "before": [],
+   "after": []
+  }
+ },
+ "esp_ccs811": {
+  "target": 1,
+  "pushed": "at the byte",
+  "good": {
+   "verdict": "at the byte",
+   "first": 1,
+   "said": [
+    "byte 1, write, device 0x5A, register 0x05, value 0x5A: the good runs had 0x78 here.",
+    "byte 3, write, device 0x5A, register 0x05, byte 2, value 0x78: the good runs had 0x5A here."
+   ],
+   "suspicious": 2,
+   "unchecked": [
+    0,
+    4
+   ],
+   "vary": [
+    0,
+    0
+   ],
+   "differ": false,
+   "fixed": 0,
+   "of": 3,
+   "fixed_said": [],
+   "warm": []
+  },
+  "live": {
+   "byte": 1,
+   "said": "Suspicious: byte 1, write, device 0x5A, register 0x05, value 0x5A: the good runs had 0x78 here.",
+   "same": true,
+   "stack": true,
+   "chain": true
+  },
+  "bus": {
+   "before": [],
+   "after": []
+  }
+ }
+}

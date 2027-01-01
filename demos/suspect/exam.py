@@ -146,8 +146,18 @@ def live(rows, names):
 
 
 # The score ------------------------------------------------------------------------
-def target(bug, events):
-    """The number of the wrong byte in this run, or None if the program does not send it (rules.md)."""
+def target(bug, events, known=()):
+    """The number of the wrong byte in this run, or None if the program does not send it (rules.md).
+
+    known: the number where GDB stopped in ../real-bugs, for the list that has no `nth`, or None if
+    the program sends no wrong byte. A place can rightly get
+    the same value earlier, as in lp5562, where the light goes on before it goes off."""
+    if known is None:
+        return None
+    if known:
+        device, read, *place, value = events[known - 1]
+        assert [device, *place] == bug['at'] and not read and value == bug['wrong'], bug['name']
+        return known
     device, register, index = bug['at']
     here = [(n, e[4]) for n, e in enumerate(events, 1) if not e[1] and [e[0], *e[2:4]] == [device, register, index]]
     if 'nth' in bug:
@@ -193,13 +203,14 @@ def short(found):
 
 def score(rows):
     out = {}
+    known = {b['name']: b.get('byte') for b in json.loads((HERE.parent / 'real-bugs/results.json').read_text()).values()} if rows.name == 'first' else {}
     for bug in rows.bugs:
         name = bug['name']
         place = rows.place / name
         if not (place / 'warm' / 'trace.json').exists():
             continue
         events = rows.trace(bug, 'bug')
-        number = target(bug, events)
+        number = target(bug, events, known.get(name, ()))
         picture = goodrun.Picture([rows.trace(bug, 'good%d' % seed) for seed in GOOD])
 
         def against(run):
@@ -207,9 +218,10 @@ def score(rows):
         found = against('bug')
         fixed = [against('again%d' % seed) for seed in AGAIN]
         warm = against('warm')
-        row = out[name] = dict(target=number, good=dict(
+        pushed = target(bug, events)                # as the score was before the run. The page says where it differs
+        row = out[name] = dict(target=number, pushed=verdict(found, bug, pushed), good=dict(
             verdict=verdict(found, bug, number), first=found[0].byte if found else None, said=short(found), suspicious=len(found),
-            unchecked=picture.unchecked(), vary=varying(picture), fixed=sum(map(bool, fixed)), of=len(fixed),
+            unchecked=picture.unchecked(), vary=varying(picture), differ=rows.trace(bug, 'good1') != rows.trace(bug, 'good2'), fixed=sum(map(bool, fixed)), of=len(fixed),
             fixed_said=short(sum(fixed, [])), warm=short(warm)))
         if (place / 'live.json').exists():
             live = json.loads((place / 'live.json').read_text())

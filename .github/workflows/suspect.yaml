@@ -39,16 +39,19 @@ jobs:
         run: |
           CASES=lp5562 bash demos/real-bugs/build.sh
           bash demos/suspect/build.sh board bus
+      # The scored run is in results/. Here the same has to come out, hit or miss
       - name: The rules of the bus
         run: |
+          cp -r demos/suspect/results saved
           python3 demos/suspect/exam.py record --bus
           python3 demos/suspect/exam.py score --bus
           python3 - <<'PY'
           import json
-          rows = json.load(open('demos/suspect/results/bus.json'))
-          for name, row in rows.items():
-              print(name, row['before']['said'])
-              assert row['before']['hit'] == bool(row['rule']), name
+          new, old = (json.load(open(place + '/bus.json')) for place in ('demos/suspect/results', 'saved'))
+          for name, row in old.items():
+              print(name, new[name]['before']['said'])
+              for side in 'before', 'after':
+                  assert side not in row or new[name][side]['hit'] == row[side]['hit'], (name, side)
           PY
       - name: One real bug in GDB
         run: |
@@ -57,6 +60,10 @@ jobs:
           python3 demos/suspect/exam.py score
           python3 - <<'PY'
           import json
-          row = json.load(open('demos/suspect/results/first.json'))['lp5562']
-          assert row['good']['verdict'] == 'at the byte' and row['live']['same'] and not row['good']['fixed'], row
+          new, old = (json.load(open(place + '/first.json'))['lp5562'] for place in ('demos/suspect/results', 'saved'))
+          print(new['good'], new['live'], sep='\n')
+          for key in 'verdict', 'first', 'fixed', 'warm':
+              assert new['good'][key] == old['good'][key], key
+          assert new['target'] == old['target'] and new['live']['byte'] == old['live']['byte'] and new['live']['same'] == old['live']['same']
+          assert new['sheet']['verdict'] == old['sheet']['verdict'] and new['bus'] == old['bus']
           PY

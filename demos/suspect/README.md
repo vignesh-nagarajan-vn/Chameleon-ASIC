@@ -20,56 +20,59 @@ Suspicious: byte 3, write, device 0x40, register 0x00, value 0x38: the good runs
 | Against the data sheet | `monitor suspect sheets/lp5562.txt` | `suspect.py sheet sheets/lp5562.txt trace.json` |
 | Against the rules of I2C | | `suspect.py bus lines.txt program.elf` |
 
-- `suspect.py learn good.json a.json b.json` makes the first file from two or more good runs. What differs between them may differ again: readings, the number of polls, bits that the driver keeps as the device had them.
-- `monitor suspect` alone says what the good runs did next. That helps when the program sends nothing. `monitor suspect off` ends it.
-- A sheet is a small text file, in my own words, with the section of the document behind each rule. [`sheet.py`](sheet.py) explains the language.
-- The third way reads the two wires: nobody answers, no STOP, SDA changes at the wrong time, a time is too short. With the program it names the line of C, by a second run ([author](../author)).
-- `trace.json` and `lines.txt` come from [`runs.py`](runs.py). `build.sh` builds the board.
+- `suspect.py learn good.json a.json b.json` makes the first file. What differs between good runs may differ again: readings, the number of polls, bits that the driver keeps.
+- `monitor suspect` alone says what the good runs did next, for a program that sends nothing.
+- A [sheet](sheets) has the rules in my own words, each with its section. [`sheet.py`](sheet.py) explains the language.
+- The third way finds a missing acknowledge or STOP, SDA that changes while the clock is high, and times that are too short. It names the line of C by a second run ([author](../author)).
+- `build.sh` builds the board, and [`runs.py`](runs.py) makes the recordings.
 
 ## Results
 
 The [rules](rules.md) were pushed before the first scored run. The bugs are real ones that others had already fixed.
 
-**Read this first.** The good runs are the repaired driver with other readings. So the first way is for a regression: it worked in the last release. For a bug that was there from the start no good run exists, and it cannot help. It is also an easy case, because the two programs differ in the fix only.
+**The good runs are the repaired driver.** So the first way is for a regression: it worked in the last release. For a bug that was there from the start no good run exists. It is also an easy case: the two programs differ in the fix only.
 
 <!-- summary -->
-|  | the 20 of [real-bugs](../real-bugs/list.md) | the 24 of [author](../author/exam/list.md) |
-| --- | --- | --- |
-| good runs: where the first stop is, at the byte |  |  |
-| good runs: where the first stop is, missing byte named |  |  |
-| good runs: where the first stop is, earlier |  |  |
-| good runs: where the first stop is, later |  |  |
-| good runs: where the first stop is, never |  |  |
-| good runs: where the first stop is, somewhere else |  |  |
-| the same in GDB, live |  |  |
-| the call stack there has code that the fix changed |  |  |
-| the stack or the chain of `monitor author` has it |  |  |
-| **false stops:** runs of the repaired driver with other readings that were stopped |  |  |
-| **false stops:** the same after a warm start |  |  |
-| bus: recordings with a broken rule, before the fix |  |  |
-| **false stops:** the same with the repaired driver |  |  |
-<!-- end -->
-
-The first list, bug by bug:
-
-<!-- each -->
-| bug | good runs | first stop: byte | the wrong byte | code of the fix | false stops, of 4 | sheet, and its false stops of 3 |
-| --- | --- | --- | --- | --- | --- | --- |
-<!-- end -->
-
-False stops with drivers that poll and read values:
-
-<!-- readings -->
-<!-- end -->
-
-**The data sheet.** A wrong value that is legal looks fine to a sheet.
-
-<!-- sheets -->
-| bug | sheet | first stop | repaired driver stopped | of all other values, in any byte, the sheet refuses |
+|  | the 20 of [real-bugs](../real-bugs/list.md) | predicted | the 24 of [author](../author/exam/list.md) | predicted |
 | --- | --- | --- | --- | --- |
+| **Good runs:** at the byte | 17 | 17 or 18 | 19 | 21 to 24 |
+| the byte that is missing is named | 2 | 2 | 0 |  |
+| earlier, useful: the fix is in the code there | 1 |  | 3 |  |
+| earlier, harmless: it is not | 0 |  | 2 |  |
+| later | 0 |  | 0 |  |
+| nothing, or something else | 0 |  | 0 |  |
+| at the byte, as scored first ([why](#results)) | 14 |  | 19 |  |
+| the same stop in GDB, live | 20 of 20 |  | 24 of 24 |  |
+| the fix is on the call stack there | 14 of 20 |  | 16 of 24 |  |
+| on the stack, or in the chain of `monitor author` | 18 of 20 |  | 21 of 24 |  |
+| programs whose two good runs differ at all | 4 of 20 |  | 3 of 24 |  |
+| *false stops: runs of the repaired driver* | 0 of 60 | 0 to 2 of 60 | 0 of 72 | 0 to 4 of 72 |
+| *false stops: after a warm start* | 5 of 20 | 2 to 6 of 20 | 7 of 24 | 2 to 6 of 24 |
+| **Data sheet:** at the byte | 0 of 3 |  | 0 of 1 |  |
+| nothing, because the wrong value is legal | 3 of 3 |  | 1 of 1 |  |
+| *false stops: runs of the repaired driver* | 0 of 9 | 0 | 0 of 3 | 0 |
+| **Rules of the bus:** bugs that break one | none |  | none |  |
+| recordings in which one is named | 0 of 20 | 0 | 0 of 24 | 0 to 2 |
+| *the same with the repaired driver* | 0 of 20 | 0 | 0 of 24 | 0 to 2 |
 <!-- end -->
 
-**The rules of the bus.** I ran these while I wrote the tool, so they show what it says and are no exam.
+**The score had a fault, and I repaired it after the run.** The first list does not say which one of several equal bytes is the wrong one. My score took the first. In `lp5562` that was the light going on, which is right. Now it takes the byte where GDB had stopped in [real-bugs](../real-bugs/results.json), days before. Four results changed. The tool and the recordings did not.
+
+<!-- early -->
+First stops that were not at the byte: `pcal9539` at 37, before 39, `pcal6534` at 1, before 73 (harmless), `max17055` at 19, before 20, `nx_mcp23x17` at 5, before 6, `nx_tca64xx` at 1, before 2 (harmless), `esp_pca9557` at 1, before 2.
+<!-- end -->
+
+**The false stops say little.** Most of these programs only set up a device, so their good runs are the same byte for byte. After a warm start the driver finds other registers and does other things. So I also counted with drivers that read values, 8 runs each.
+<!-- readings -->
+The four drivers that I wrote the tool with (`ina219`, `bmp180`, `th02`, `dht20`): 0 of 32 runs stopped. Four others (`ens210`, `max17262`, `pmsa003i`, `bq27z746`): 0 of 32 runs stopped, predicted 0 to 6.
+<!-- end -->
+
+**The data sheet** noticed none of the wrong values, because all are legal. To see what a sheet can notice, I changed each byte of the repaired driver to its 255 other values.
+<!-- sheets -->
+It refuses 24% for `lp5562`, 46% for `tmag5273`, 31% for `bq274xx`, 60% for `bq274xx_energy`. I predicted 10% to 50%.
+<!-- end -->
+
+**The rules of the bus.** None of the 44 breaks one. These five real bugs and four planted faults do. I ran them while I wrote the tool, so this is no exam:
 
 <!-- bus -->
 | driver | rule | named | places before | places after the fix |
@@ -82,10 +85,12 @@ False stops with drivers that poll and read values:
 | planted by me: bus busy, data, low, setup |  | 4 of 4 | 4 | 0 |
 <!-- end -->
 
+The repaired CF1133 driver asks until the device answers, so that is a false alarm. The repaired BQ274xx driver still leaves less time in some places than the data sheet asks for.
+
 ## What It Does Not Do
 
-- It does not say what is wrong in the program. It says where to look first.
-- It does not see a wrong calculation after a read, or anything that never reaches the bus.
+- It says where to look first, not what is wrong. It sees nothing that never reaches the bus.
+- An intended change between two releases is a stop too. I did not measure how many.
 - A byte that differs between the good runs, and does not follow the device, is not checked. `learn` says how many there are.
-- Only three of the five sheets met a bug. Those of LP5024 and TLA2024 have only been tried with bytes that I made up. Most other makers' sheets could not be opened from here.
-- The times of the bus are judged by the limits for 100 and 400 kHz, and the chip in the middle adds some of its own.
+- Of the five sheets, LP5024 and TLA2024 met no bug. They were only tried with bytes that I made up.
+- Times are judged by the limits for 100 and 400 kHz. The chip in the middle adds some of its own.

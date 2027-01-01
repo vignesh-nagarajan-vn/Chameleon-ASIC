@@ -1,0 +1,113 @@
+{
+ "ina219": {
+  "tried": true,
+  "stops": 0,
+  "runs": 8,
+  "said": [],
+  "unchecked": [
+   0,
+   10
+  ],
+  "lengths": [
+   50,
+   52
+  ]
+ },
+ "bmp180": {
+  "tried": true,
+  "stops": 0,
+  "runs": 8,
+  "said": [],
+  "unchecked": [
+   0,
+   7
+  ],
+  "lengths": [
+   53,
+   54,
+   55,
+   56
+  ]
+ },
+ "th02": {
+  "tried": true,
+  "stops": 0,
+  "runs": 8,
+  "said": [],
+  "unchecked": [
+   0,
+   6
+  ],
+  "lengths": [
+   26,
+   27,
+   28,
+   29
+  ]
+ },
+ "dht20": {
+  "tried": true,
+  "stops": 0,
+  "runs": 8,
+  "said": [],
+  "unchecked": [
+   0,
+   2
+  ],
+  "lengths": [
+   28
+  ]
+ },
+ "ens210": {
+  "tried": false,
+  "stops": 0,
+  "runs": 8,
+  "said": [],
+  "unchecked": [
+   0,
+   4
+  ],
+  "lengths": [
+   26
+  ]
+ },
+ "max17262": {
+  "tried": false,
+  "stops": 0,
+  "runs": 8,
+  "said": [],
+  "unchecked": [
+   0,
+   18
+  ],
+  "lengths": [
+   104
+  ]
+ },
+ "pmsa003i": {
+  "tried": false,
+  "stops": 0,
+  "runs": 8,
+  "said": [],
+  "unchecked": [
+   0,
+   0
+  ],
+  "lengths": [
+   96
+  ]
+ },
+ "bq27z746": {
+  "tried": false,
+  "stops": 0,
+  "runs": 8,
+  "said": [],
+  "unchecked": [
+   0,
+   0
+  ],
+  "lengths": [
+   30
+  ]
+ }
+}
