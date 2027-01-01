@@ -1,0 +1,887 @@
+[
+ {
+  "name": "bq27427",
+  "other_place": false,
+  "no_wrong_byte": false,
+  "place": true,
+  "bug_shows": false,
+  "settings": true,
+  "bytes": true,
+  "ended": true,
+  "clocks": [
+   1593056,
+   1602892
+  ],
+  "count": [
+   97,
+   97,
+   97
+  ]
+ },
+ {
+  "name": "as6212",
+  "other_place": false,
+  "no_wrong_byte": false,
+  "place": true,
+  "bug_shows": true,
+  "settings": true,
+  "bytes": false,
+  "ended": true,
+  "clocks": [
+   290720,
+   300556
+  ],
+  "count": [
+   8,
+   8,
+   8
+  ]
+ },
+ {
+  "name": "adxl345",
+  "other_place": false,
+  "no_wrong_byte": false,
+  "place": true,
+  "bug_shows": true,
+  "settings": true,
+  "bytes": false,
+  "ended": true,
+  "clocks": [
+   532640,
+   542476
+  ],
+  "count": [
+   12,
+   12,
+   12
+  ]
+ },
+ {
+  "name": "pcal6534",
+  "other_place": true,
+  "no_wrong_byte": false,
+  "place": false,
+  "bug_shows": true,
+  "settings": false,
+  "bytes": false,
+  "ended": true,
+  "clocks": [
+   1343072,
+   1352908
+  ],
+  "count": [
+   80,
+   80,
+   80
+  ],
+  "different": {
+   "0x22 register 0x04 byte 0": [
+    254,
+    254,
+    null
+   ],
+   "0x22 register 0x04 byte 1": [
+    255,
+    255,
+    null
+   ],
+   "0x22 register 0x04 byte 2": [
+    255,
+    255,
+    null
+   ],
+   "0x22 register 0x04 byte 3": [
+    255,
+    255,
+    null
+   ],
+   "0x22 register 0x05 byte 0": [
+    null,
+    null,
+    254
+   ],
+   "0x22 register 0x05 byte 1": [
+    null,
+    null,
+    255
+   ],
+   "0x22 register 0x05 byte 2": [
+    null,
+    null,
+    255
+   ],
+   "0x22 register 0x05 byte 3": [
+    null,
+    null,
+    255
+   ],
+   "0x22 register 0x0C byte 0": [
+    254,
+    254,
+    null
+   ],
+   "0x22 register 0x0C byte 1": [
+    255,
+    255,
+    null
+   ],
+   "0x22 register 0x0C byte 2": [
+    255,
+    255,
+    null
+   ],
+   "0x22 register 0x0C byte 3": [
+    255,
+    255,
+    null
+   ],
+   "0x22 register 0x0F byte 0": [
+    null,
+    null,
+    254
+   ],
+   "0x22 register 0x0F byte 1": [
+    null,
+    null,
+    255
+   ],
+   "0x22 register 0x0F byte 2": [
+    null,
+    null,
+    255
+   ],
+   "0x22 register 0x0F byte 3": [
+    null,
+    null,
+    255
+   ],
+   "0x22 register 0x30 byte 0": [
+    null,
+    null,
+    255
+   ],
+   "0x22 register 0x30 byte 1": [
+    null,
+    null,
+    255
+   ],
+   "0x22 register 0x30 byte 2": [
+    null,
+    null,
+    255
+   ],
+   "0x22 register 0x30 byte 3": [
+    null,
+    null,
+    255
+   ],
+   "0x22 register 0x30 byte 4": [
+    null,
+    null,
+    255
+   ],
+   "0x22 register 0x30 byte 5": [
+    null,
+    null,
+    255
+   ],
+   "0x22 register 0x30 byte 6": [
+    null,
+    null,
+    255
+   ],
+   "0x22 register 0x30 byte 7": [
+    null,
+    null,
+    255
+   ],
+   "0x22 register 0x3A byte 0": [
+    null,
+    null,
+    0
+   ],
+   "0x22 register 0x3A byte 1": [
+    null,
+    null,
+    0
+   ],
+   "0x22 register 0x3A byte 2": [
+    null,
+    null,
+    0
+   ],
+   "0x22 register 0x3A byte 3": [
+    null,
+    null,
+    0
+   ],
+   "0x22 register 0x3F byte 0": [
+    null,
+    null,
+    0
+   ],
+   "0x22 register 0x3F byte 1": [
+    null,
+    null,
+    0
+   ],
+   "0x22 register 0x3F byte 2": [
+    null,
+    null,
+    0
+   ],
+   "0x22 register 0x3F byte 3": [
+    null,
+    null,
+    0
+   ],
+   "0x22 register 0x40 byte 0": [
+    255,
+    255,
+    null
+   ],
+   "0x22 register 0x40 byte 1": [
+    255,
+    255,
+    null
+   ],
+   "0x22 register 0x40 byte 2": [
+    255,
+    255,
+    null
+   ],
+   "0x22 register 0x40 byte 3": [
+    255,
+    255,
+    null
+   ],
+   "0x22 register 0x40 byte 4": [
+    255,
+    255,
+    null
+   ],
+   "0x22 register 0x40 byte 5": [
+    255,
+    255,
+    null
+   ],
+   "0x22 register 0x40 byte 6": [
+    255,
+    255,
+    null
+   ],
+   "0x22 register 0x40 byte 7": [
+    255,
+    255,
+    null
+   ],
+   "0x22 register 0x44 byte 0": [
+    null,
+    null,
+    255
+   ],
+   "0x22 register 0x44 byte 1": [
+    null,
+    null,
+    255
+   ],
+   "0x22 register 0x44 byte 2": [
+    null,
+    null,
+    255
+   ],
+   "0x22 register 0x44 byte 3": [
+    null,
+    null,
+    255
+   ],
+   "0x22 register 0x48 byte 0": [
+    0,
+    0,
+    null
+   ],
+   "0x22 register 0x48 byte 1": [
+    0,
+    0,
+    null
+   ],
+   "0x22 register 0x48 byte 2": [
+    0,
+    0,
+    null
+   ],
+   "0x22 register 0x48 byte 3": [
+    0,
+    0,
+    null
+   ],
+   "0x22 register 0x4C byte 0": [
+    0,
+    0,
+    null
+   ],
+   "0x22 register 0x4C byte 1": [
+    0,
+    0,
+    null
+   ],
+   "0x22 register 0x4C byte 2": [
+    0,
+    0,
+    null
+   ],
+   "0x22 register 0x4C byte 3": [
+    0,
+    0,
+    null
+   ],
+   "0x22 register 0x50 byte 0": [
+    255,
+    255,
+    null
+   ],
+   "0x22 register 0x50 byte 1": [
+    255,
+    255,
+    null
+   ],
+   "0x22 register 0x50 byte 2": [
+    255,
+    255,
+    null
+   ],
+   "0x22 register 0x50 byte 3": [
+    255,
+    255,
+    null
+   ],
+   "0x22 register 0x68 byte 0": [
+    null,
+    null,
+    0
+   ],
+   "0x22 register 0x68 byte 1": [
+    null,
+    null,
+    0
+   ],
+   "0x22 register 0x68 byte 2": [
+    null,
+    null,
+    0
+   ],
+   "0x22 register 0x68 byte 3": [
+    null,
+    null,
+    0
+   ],
+   "0x22 register 0x70 byte 0": [
+    0,
+    0,
+    null
+   ],
+   "0x22 register 0x70 byte 1": [
+    0,
+    0,
+    null
+   ],
+   "0x22 register 0x70 byte 2": [
+    0,
+    0,
+    null
+   ],
+   "0x22 register 0x70 byte 3": [
+    0,
+    0,
+    null
+   ]
+  }
+ },
+ {
+  "name": "adp5585",
+  "other_place": true,
+  "no_wrong_byte": false,
+  "place": false,
+  "bug_shows": true,
+  "settings": false,
+  "bytes": false,
+  "ended": true,
+  "clocks": [
+   403616,
+   413452
+  ],
+  "count": [
+   11,
+   11,
+   11
+  ],
+  "different": {
+   "0x34 register 0x23 byte 0": [
+    null,
+    null,
+    8
+   ],
+   "0x34 register 0x25 byte 0": [
+    8,
+    8,
+    null
+   ]
+  }
+ },
+ {
+  "name": "rx8130ce",
+  "other_place": false,
+  "no_wrong_byte": false,
+  "place": true,
+  "bug_shows": true,
+  "settings": false,
+  "bytes": false,
+  "ended": true,
+  "clocks": [
+   419744,
+   429580
+  ],
+  "count": [
+   19,
+   19,
+   19
+  ],
+  "different": {
+   "0x32 register 0x1C byte 2": [
+    8,
+    8,
+    0
+   ]
+  }
+ },
+ {
+  "name": "ds1307",
+  "other_place": false,
+  "no_wrong_byte": false,
+  "place": true,
+  "bug_shows": true,
+  "settings": true,
+  "bytes": false,
+  "ended": true,
+  "clocks": [
+   165728,
+   175564
+  ],
+  "count": [
+   2,
+   2,
+   3
+  ]
+ },
+ {
+  "name": "rv3028",
+  "other_place": false,
+  "no_wrong_byte": false,
+  "place": true,
+  "bug_shows": true,
+  "settings": true,
+  "bytes": true,
+  "ended": true,
+  "clocks": [
+   1258400,
+   1268236
+  ],
+  "count": [
+   35,
+   35,
+   35
+  ]
+ },
+ {
+  "name": "ads1119",
+  "other_place": false,
+  "no_wrong_byte": false,
+  "place": true,
+  "bug_shows": true,
+  "settings": true,
+  "bytes": true,
+  "ended": true,
+  "clocks": [
+   177824,
+   187660
+  ],
+  "count": [
+   2,
+   2,
+   2
+  ]
+ },
+ {
+  "name": "bmi160",
+  "other_place": false,
+  "no_wrong_byte": false,
+  "place": true,
+  "bug_shows": true,
+  "settings": true,
+  "bytes": false,
+  "ended": true,
+  "clocks": [
+   758432,
+   768268
+  ],
+  "count": [
+   18,
+   18,
+   18
+  ]
+ },
+ {
+  "name": "max17055",
+  "other_place": false,
+  "no_wrong_byte": false,
+  "place": true,
+  "bug_shows": true,
+  "settings": false,
+  "bytes": false,
+  "ended": true,
+  "clocks": [
+   814880,
+   824716
+  ],
+  "count": [
+   32,
+   32,
+   34
+  ],
+  "different": {
+   "0x36 register 0x3A byte 0": [
+    96,
+    96,
+    97
+   ]
+  }
+ },
+ {
+  "name": "bmi08x_gyro",
+  "other_place": false,
+  "no_wrong_byte": false,
+  "place": true,
+  "bug_shows": true,
+  "settings": true,
+  "bytes": true,
+  "ended": true,
+  "clocks": [
+   242336,
+   252172
+  ],
+  "count": [
+   4,
+   4,
+   4
+  ]
+ },
+ {
+  "name": "lp5012",
+  "other_place": true,
+  "no_wrong_byte": false,
+  "place": false,
+  "bug_shows": true,
+  "settings": false,
+  "bytes": false,
+  "ended": true,
+  "clocks": [
+   270560,
+   280396
+  ],
+  "count": [
+   5,
+   5,
+   5
+  ],
+  "different": {
+   "0x14 register 0x07 byte 0": [
+    127,
+    127,
+    null
+   ],
+   "0x14 register 0x08 byte 0": [
+    null,
+    null,
+    127
+   ]
+  }
+ },
+ {
+  "name": "bq274xx_energy",
+  "other_place": false,
+  "no_wrong_byte": false,
+  "place": true,
+  "bug_shows": true,
+  "settings": false,
+  "bytes": false,
+  "ended": true,
+  "clocks": [
+   1705952,
+   1715788
+  ],
+  "count": [
+   98,
+   98,
+   98
+  ],
+  "different": {
+   "0x55 register 0x4D byte 0": [
+    24,
+    24,
+    4
+   ],
+   "0x55 register 0x60 byte 0": [
+    111,
+    106,
+    126
+   ]
+  }
+ },
+ {
+  "name": "lsm6dsl",
+  "other_place": false,
+  "no_wrong_byte": false,
+  "place": true,
+  "bug_shows": true,
+  "settings": true,
+  "bytes": true,
+  "ended": true,
+  "clocks": [
+   818912,
+   828748
+  ],
+  "count": [
+   19,
+   19,
+   19
+  ]
+ },
+ {
+  "name": "nx_lis2mdl",
+  "other_place": false,
+  "no_wrong_byte": false,
+  "place": true,
+  "bug_shows": true,
+  "settings": true,
+  "bytes": false,
+  "ended": true,
+  "clocks": [
+   16749344,
+   16759180
+  ],
+  "count": [
+   914,
+   914,
+   914
+  ]
+ },
+ {
+  "name": "nx_mcp23x17",
+  "other_place": true,
+  "no_wrong_byte": false,
+  "place": false,
+  "bug_shows": true,
+  "settings": false,
+  "bytes": false,
+  "ended": true,
+  "clocks": [
+   322976,
+   332812
+  ],
+  "count": [
+   6,
+   6,
+   6
+  ],
+  "different": {
+   "0x20 register 0x12 byte 0": [
+    9,
+    8,
+    null
+   ],
+   "0x20 register 0x14 byte 0": [
+    null,
+    null,
+    8
+   ]
+  }
+ },
+ {
+  "name": "nx_tca64xx",
+  "other_place": true,
+  "no_wrong_byte": false,
+  "place": false,
+  "bug_shows": true,
+  "settings": false,
+  "bytes": false,
+  "ended": true,
+  "clocks": [
+   177824,
+   187660
+  ],
+  "count": [
+   2,
+   2,
+   2
+  ],
+  "different": {
+   "0x20 register 0x02 byte 0": [
+    255,
+    32,
+    null
+   ],
+   "0x20 register 0x04 byte 0": [
+    null,
+    null,
+    32
+   ]
+  }
+ },
+ {
+  "name": "nx_mpu60x0",
+  "other_place": false,
+  "no_wrong_byte": false,
+  "place": true,
+  "bug_shows": true,
+  "settings": false,
+  "bytes": false,
+  "ended": true,
+  "clocks": [
+   403616,
+   413452
+  ],
+  "count": [
+   9,
+   9,
+   9
+  ],
+  "different": {
+   "0x68 register 0x1C byte 0": [
+    0,
+    0,
+    16
+   ]
+  }
+ },
+ {
+  "name": "esp_ads111x_queue",
+  "other_place": false,
+  "no_wrong_byte": false,
+  "place": true,
+  "bug_shows": true,
+  "settings": true,
+  "bytes": true,
+  "ended": true,
+  "clocks": [
+   197984,
+   207820
+  ],
+  "count": [
+   4,
+   4,
+   4
+  ]
+ },
+ {
+  "name": "esp_ads111x_start",
+  "other_place": false,
+  "no_wrong_byte": false,
+  "place": true,
+  "bug_shows": true,
+  "settings": true,
+  "bytes": true,
+  "ended": true,
+  "clocks": [
+   197984,
+   207820
+  ],
+  "count": [
+   4,
+   4,
+   4
+  ]
+ },
+ {
+  "name": "esp_pca9557",
+  "other_place": true,
+  "no_wrong_byte": false,
+  "place": false,
+  "bug_shows": true,
+  "settings": false,
+  "bytes": false,
+  "ended": true,
+  "clocks": [
+   177824,
+   187660
+  ],
+  "count": [
+   2,
+   2,
+   2
+  ],
+  "different": {
+   "0x18 register 0x01 byte 0": [
+    0,
+    247,
+    null
+   ],
+   "0x18 register 0x03 byte 0": [
+    null,
+    null,
+    247
+   ]
+  }
+ },
+ {
+  "name": "esp_pcf8563",
+  "other_place": false,
+  "no_wrong_byte": false,
+  "place": true,
+  "bug_shows": true,
+  "settings": false,
+  "bytes": false,
+  "ended": true,
+  "clocks": [
+   193952,
+   203788
+  ],
+  "count": [
+   7,
+   7,
+   7
+  ],
+  "different": {
+   "0x51 register 0x02 byte 4": [
+    19,
+    19,
+    2
+   ]
+  }
+ },
+ {
+  "name": "esp_ccs811",
+  "other_place": false,
+  "no_wrong_byte": false,
+  "place": true,
+  "bug_shows": true,
+  "settings": false,
+  "bytes": false,
+  "ended": true,
+  "clocks": [
+   165728,
+   175564
+  ],
+  "count": [
+   4,
+   4,
+   4
+  ],
+  "different": {
+   "0x5A register 0x05 byte 2": [
+    120,
+    120,
+    90
+   ]
+  }
+ }
+]
