@@ -17,7 +17,21 @@ text = open(sys.argv[1]).read()
 mark = 'static const std::map<std::string, Entry> TABLE = {\n'
 assert text.count(mark) == 1
 start = ', '.join('{%d, %d}' % (n, (37 * n + 11) & 255) for n in range(256))
-text = text.replace(mark, mark + '  {"author", {0x50, {%s}, {}}},\n' % start)
+text = text.replace(mark, mark + '  {"author", {0x50, {%s}, {}}},\n  {"yours", yours()},\n' % start)
+# The device of ../your-driver: its address and its registers come from the environment
+text = text.replace(mark, '''static Entry yours() {
+  const char *said = getenv("YOURS");             // ADDRESS, then REGISTER=VALUE, all in hexadecimal
+  Entry e{0x50, {}, {}, {}};
+  std::istringstream words(said ? said : "50");
+  std::string word;
+  words >> word;
+  e.address = std::stoi(word, nullptr, 16);
+  while (words >> word) e.start[std::stoi(word, nullptr, 16)] = std::stoi(word.substr(word.find('=') + 1), nullptr, 16);
+  return e;
+}
+
+''' + mark)
+text = '#include <cstdlib>\n#include <sstream>\n' + text
 open(sys.argv[2], 'w').write(text.replace('"../wrong-bytes/models.h"', '"models.h"'))
 PY
   ROOT="$HERE/../.." H2="$HERE/../jtag-gdb" W2C="$HERE/../wire-to-code" HZ="${HAZARD3:-$BUGS/build/hazard3}" D="$HZ/hdl/debug"

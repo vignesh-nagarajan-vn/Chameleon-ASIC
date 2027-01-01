@@ -1,0 +1,52 @@
+name: your driver
+
+# For a fork: which line of C computed each byte that your driver sends? (demos/your-driver)
+# It starts only by hand, by somebody who may write to the repository. It has no secrets and can
+# only read.
+on:
+  workflow_dispatch:
+    inputs:
+      files:
+        description: 'Your C file in this repository. Several with spaces between them'
+        default: 'demos/your-driver/example.c'
+      at:
+        description: 'The 7-bit address of your device, hexadecimal'
+        default: '2F'
+      regs:
+        description: 'What its registers have at the start, hexadecimal, such as FE=5D 01=80'
+        default: 'FE=5D'
+      level:
+        description: 'The optimization of the compiler'
+        type: choice
+        options: ['-Og', '-O0', '-Os', '-O2']
+
+permissions:
+  contents: read
+
+jobs:
+  run:
+    name: Which line computed each byte?
+    runs-on: ubuntu-26.04
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          persist-credentials: false
+      - name: Install the RISC-V compiler and Verilator
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y --no-install-recommends gcc-riscv64-unknown-elf verilator g++ make
+      - name: Run it
+        shell: bash
+        env:
+          FILES: ${{ inputs.files }}
+          AT: ${{ inputs.at }}
+          REGS: ${{ inputs.regs }}
+          LEVEL: ${{ inputs.level }}
+        run: |
+          read -ra files <<< "$FILES"
+          bash demos/your-driver/run.sh "${files[@]}" --at "$AT" --regs "$REGS" --level="$LEVEL" | tee found.txt
+      - name: Show the result
+        if: always()
+        run: |
+          { echo '```'; sed 's/```/` ` `/g' found.txt; echo '```'; } >> "$GITHUB_STEP_SUMMARY"
