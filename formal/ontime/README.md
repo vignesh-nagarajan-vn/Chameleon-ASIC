@@ -253,6 +253,25 @@ So in 60 of the 107 misses a time does change, and the tables of the rules do no
 
 The 16 accepted certificates are still true: explored again with the changed setting or pad, the program gives the same tables. All of them change a setting or a pad that makes no difference for this program. So this run does not show that the checker notices a wrong pad that matters. [test_pads.py](test_pads.py) tries that apart from the count: it takes the pads out of each small certificate, and the checker refuses every one whose tables have an edge.
 
+## Programs Written by a Compiler
+
+After the freeze, a public random number made up 1,000 protocols, and a compiler wrote the programs ([random protocols](../../docs/random-protocols/README.md)). Nobody had looked at the timing of their waits. [random_protocols.py](random_protocols.py) follows the sender and the receiver of each. No new number was drawn.
+
+<!-- random_count -->
+| The 1,000 random protocols | Protocols |
+|---|---|
+| The host can be late between frames only | 927 |
+| Refused by the compiler | 73 |
+| The host can be late between frames only, in the first run | 925 |
+| Both certificates accepted by the checker | 927 |
+| Least time for the next word, over all senders | 1,111 clocks |
+| Least time to read a word, over all receivers | 311 clocks |
+<!-- end -->
+
+So for each of these the only late edge is the start of a frame, and the protocol allows that. Inside a frame nobody can make the sender late. A word that the host does not read in time is dropped.
+
+I had expected this for all 927 that the compiler does not refuse. The first run called two of them wrong. That was a fault of my check, which forgot the bits that still wait in the queue of the lane ([rules.md](rules.md#10-changes-after-the-push)). I repaired it and ran all 1,000 again.
+
 ## What Is Assumed
 
 - **The settings** are those of one chip test for each program ([chosen.json](chosen.json)). With another DIV the ticks stay and the clocks change. With other shift, FIFO or side-set settings the certificate does not hold, and the gate has to run again. Many tests run faster than the protocol does, so their deadlines in clocks are shorter than in real use.

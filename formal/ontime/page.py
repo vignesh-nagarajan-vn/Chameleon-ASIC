@@ -245,6 +245,22 @@ def fault_certificates(d):
     return table(['Change in the certificate', 'Planted', 'Rejected'], [(k[0].upper() + k[1:], *c[k]) for k in sorted(c)])
 
 
+def random_count(d):
+    res = raw('random_results.json')
+    old = raw('random_first_results.json')['count']
+    c, rows = res['count'], [r for r in res['rows'].values() if 'refused' not in r]
+    done = [r for r in rows if 'open' not in r['sender'] and 'open' not in r['receiver']]
+    order = sorted(c, key=lambda k: -c[k])
+    out = [(k[0].upper() + k[1:], num(c[k])) for k in order]
+    out.append(('The host can be late between frames only, in the first run', num(old['the host can be late between frames only'])))
+    ok = [r for r in done if r['sender']['checker'] == r['receiver']['checker'] == 'accept']
+    out.append(('Both certificates accepted by the checker', num(len(ok))))
+    if done:
+        out.append(('Least time for the next word, over all senders', '%s clocks' % num(min(r['sender']['deadline'] for r in done if r['sender']['deadline'] is not None))))
+        out.append(('Least time to read a word, over all receivers', '%s clocks' % num(min(r['receiver']['deadline'] for r in done if r['receiver']['deadline'] is not None))))
+    return table(['The 1,000 random protocols', 'Protocols'], out)
+
+
 def link_named(d):
     say = {'fits': 'fits', 'open': 'open', 'does not fit': 'does not fit'}
     return table(['Set', 'Programs', 'One host'], [
@@ -301,7 +317,7 @@ def link_pairs(d):
 
 
 PARTS = {'summary': summary, 'groups': group_table, 'programs': programs, 'engines': lambda d: table(['Program', 'Lines'], engines(d)),
-         'faults_found': faults_found, 'late_summary': late_summary, 'without': without, 'link_named': link_named, 'faults': faults, 'link_sets': link_sets, 'rtl_count': rtl_count, 'rtl_table': rtl_table, 'fault_misses': fault_misses, 'fault_certificates': fault_certificates, 'link_pairs': link_pairs}
+         'faults_found': faults_found, 'late_summary': late_summary, 'without': without, 'link_named': link_named, 'faults': faults, 'random_count': random_count, 'link_sets': link_sets, 'rtl_count': rtl_count, 'rtl_table': rtl_table, 'fault_misses': fault_misses, 'fault_certificates': fault_certificates, 'link_pairs': link_pairs}
 
 
 def fill(text, d):
