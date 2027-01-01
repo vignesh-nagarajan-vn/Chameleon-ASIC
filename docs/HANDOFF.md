@@ -87,7 +87,9 @@ Work through PLAN section 17. On the final commit: `test`, `check` and the `gds`
 |---|---|
 | `main` | Everything |
 | `proof-engine`, `judge-first`, `speed-first`, `second-number` | Keep them, and push nothing to them. Their dates show what was written before the results were seen |
-| `fresh-check`, `fresh-demos`, `gdb-user` | Reports by sessions that saw the project for the first time, and a random tester for the GDB prompt. Not merged. The owner decides |
+| `fresh-check`, `fresh-demos`, `gdb-user` | Reports of 2026-12-24 by sessions that saw the project for the first time. Their findings were worked into the pages and the GDB server then, and `tools/fuzz_gdb.py` is on `main` in a newer form. Nothing left to merge |
+| `live-die-data`, `slow-wires-data` | Raw data. `scripts/livedie/make.sh` and `test/slow/page.py --fetch` read them, so keep them. The results are on `main` |
+| `live-die-shots`, `fetched-scores` | Pictures of a website test, and scores that are the same on `main`. Nothing to merge |
 
 The finished branches were deleted on 2026-12-25. The commits of `claude/h1-usb-bridge` are still in [pull request 1](https://github.com/vignesh-nagarajan-vn/Chameleon-ASIC/pull/1).
 
