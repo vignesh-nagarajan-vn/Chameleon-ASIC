@@ -287,6 +287,13 @@ in a form that the chip does not use. I then broke 15 rules of the backend
 one at a time, and the fuzzer caught all 15. Comparing only the chip's pins
 had missed five of the first 13, which is why the fuzzer exists.
 
+The backend cuts the chip into functions of at most 4,000 characters. With
+16,000, the page stood still for 1 to 2 seconds in 29 of 153 long runs in
+WebKit, although the chip runs in a worker: the last compiler of WebKit was
+busy with one large function, and everything waited for it. With that compiler
+off, or with the smaller functions, it did not happen again (0 of 59 and 0 of
+101 runs, on 2027-01-01), and the chip runs about twice as fast there.
+
 [The Python build step](firmware.py) uses the repo assembler and host
 helpers to encode the programs and the configuration frames. [The
 worker's driver](simulate.mjs) clocks SPI in mode 0 at six clocks per
