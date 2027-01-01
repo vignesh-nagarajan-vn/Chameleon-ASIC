@@ -1,0 +1,84 @@
+# The true lines of each case, and the byte that goes wrong. The readers do not get this file,
+# and nobody is told what is in it before the last reader has answered.
+#
+# lines    any of these is right. They are all in one function
+# function its first and its last line
+# at       device, register and index of the wrong byte, and nth: the n-th one written to this place
+# right    what it should have been
+# others   why the same symptom fits other places in the source
+# source   where the mistake is from: planted, or the commit that repaired it
+
+[[case]]
+name = "relays"
+kind = "stale"
+source = "planted"
+file = "src/air.c"
+lines = [13, 16]
+function = [7, 20]
+what = "The thread copies the state of all relays, waits, and writes the copy back. The heater and its fan went off in between"
+others = "`water.c`, `lamp.c` and `horn.c` do the same with their own relays. What is set in the EEPROM and the temperature decide which one hits"
+at = [0x20, 0x01, 0]
+nth = 17
+byte = 45
+wrong = 0x03
+right = 0x00
+
+[[case]]
+name = "station"
+kind = "overwritten"
+source = "planted"
+file = "src/average.c"
+lines = [9, 10]
+function = [5, 18]
+what = "The average is set to 11 samples, and there is room for 6. The last one lands on the limit of the alarm"
+others = "The number of days in `peaks.c` and the length of the table in `corrections.c` can do it too, and the night and the radio set the limit in their own ways"
+at = [0x48, 0x03, 0]
+nth = 11
+byte = 89
+wrong = 0x18
+right = 0x2D
+
+[[case]]
+name = "panel"
+kind = "order"
+source = "planted"
+file = "src/resume.c"
+lines = [27]
+function = [11, 30]
+what = "The clock is ready last, so the brightness from before the loss of power covers the one of the menu"
+others = "`display.c`, `power.c` and `light.c` set a dim value too, and each of them can be late"
+at = [0x3C, 0x10, 0]
+nth = 1
+byte = 24
+wrong = 0x16
+right = 0xD0
+
+[[case]]
+name = "matrix"
+kind = "thread"
+source = "planted"
+file = "src/dimmer.c"
+lines = [18]
+function = [11, 22]
+what = "The thread chooses its own bank after the meter has chosen one, and before the meter sends its bar"
+others = "`text.c`, `keys.c` and `status.c` choose a bank in the same way. When each has its turn is in the EEPROM"
+at = [0x74, 0xFD, 0]
+nth = 8
+byte = 46
+wrong = 0x0B
+right = 0x01
+
+[[case]]
+name = "lights"
+kind = "shared"
+source = "https://github.com/zephyrproject-rtos/zephyr/commit/3e56dc681647dd27403009b19aa97fb1bd5b1b52"
+file = "src/drivers/led/lp50xx.c"
+lines = [181, 182, 184]
+function = [163, 185]
+what = "The driver builds each message in one buffer for all threads. While the first one waits for the bus, another one fills it"
+others = "`night.c` can make the dark colour blue, `colour.c` gives all threads the same three bytes, and `mood.c` lights as many lamps as the EEPROM says"
+at = [0x14, 0x11, 3]
+nth = 1
+byte = 38
+wrong = 0x05
+right = 0x00

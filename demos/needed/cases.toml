@@ -1,0 +1,31 @@
+# What the readers are told about each case, besides its source.
+
+[[case]]
+name = "relays"
+device = "the controller of a small greenhouse"
+symptom = """In the morning the heater warms the greenhouse up to the set temperature and goes off, with the inner fan, as it should. \
+A moment later both are on again, and they stay on. It got far too warm in there. After a restart it is the same the next morning."""
+
+[[case]]
+name = "station"
+device = "a monitor for the temperature of a room"
+symptom = """I set the alarm to 45 degrees. After some time the alarm lamp of the sensor comes on, although the room has 24 degrees as always. \
+It stays on. After a restart everything is right for a while, and then it happens again. The temperature that it reports is right all the time."""
+
+[[case]]
+name = "panel"
+device = "the front panel of a machine"
+symptom = """I have set the display to very bright in the menu. This morning I switched the machine on, and the display was so dark that I could hardly read it. \
+When I press the key for brighter a few times, it is fine."""
+
+[[case]]
+name = "matrix"
+device = "a panel with a running text, a level meter, lamps in the keys and a few other lamps"
+symptom = """The level meter follows the music. But once in a while its bar stands still for one step, although the music goes on. \
+I only see it if I look closely. The rest of the panel looks right to me."""
+
+[[case]]
+name = "lights"
+device = "the lamps at a front door"
+symptom = """The lamp of the door has to be dark while the door is closed. The door was closed all evening. \
+Still, its lamp began to shine in a weak blue after a while, and did not go off any more."""
