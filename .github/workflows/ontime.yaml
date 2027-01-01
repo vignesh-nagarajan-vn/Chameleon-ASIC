@@ -40,6 +40,7 @@ jobs:
           tail -n 2 accepted.txt
           test "$(grep -c ^accept accepted.txt)" = "$(ls formal/ontime/certificates/*.gz | wc -l)"
           python -m pytest -q formal/ontime/test_checker.py formal/ontime/test_gate.py formal/ontime/test_pads.py
+          python formal/ontime/test_random.py
       - name: Every certificate again
         run: python formal/ontime/library.py --check
       - name: The predictions and the tables are not stale

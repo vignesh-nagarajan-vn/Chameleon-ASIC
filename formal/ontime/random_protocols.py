@@ -60,34 +60,57 @@ def one(index):
         except checker.Reject as e:
             ok = str(e)
         tm = Timing(cert)
-        frame = inside(cert, tm)
-        rows = [r for r in tm.lanes({str(engine): [ldiv]}) if r['bits'] and (r['from'], r['to']) in frame]
+        spare = queued(tm, *inside(cert, tm), ldiv)
         waits = [(w['who'], w['how'], tm.text(a)) for a, w in tm.waits.items() if 'host' in w['who']]
         res[name] = {'states': len(cert['states']), 'checker': ok, 'forgotten': len(ex.widened), 'host': waits,
                      'deadline': min((d['clocks'] for d in tm.deadlines()), default=None),
-                     'lane_spare': None if any('spare' not in r for r in rows) else min((r['spare'] for r in rows), default=None),
-                     'feeds': len(rows), 'seconds': round(time.time() - t, 1)}
+                     'lane_spare': spare, 'seconds': round(time.time() - t, 1)}
     return index, res
 
 
 def inside(cert, tm):
-    """Pairs of places that feed the lane with no wait for the host between them: the way stays inside a frame."""
+    """Pairs of places that feed the lane with no wait for the host between them: the way stays inside a frame. Then the
+    places that feed it first, behind the start or behind a wait for the host."""
     feed = {r[i] for r in cert['times']['lane'] for i in (0, 1)}
     host = {a for a, w in tm.waits.items() if 'host' in w['who'] and w['how'] == 'stalls'}
     pc = [s[0] for s in cert['states']]
-    pairs = set()
-    for p in feed:
-        seen, todo = set(), [j for i, a in enumerate(pc) if a == p for j in cert['next'][i]]
+    pairs, first = set(), set()
+    for p in feed | host | {'start'}:
+        begin = [0] if p == 'start' else [j for i, a in enumerate(pc) if a == p for j in cert['next'][i]]
+        seen, todo = set(), list(begin)
         while todo:
             i = todo.pop()
             if i in seen or pc[i] in host:
                 continue
             seen.add(i)
-            if pc[i] in feed:
+            if pc[i] not in feed:
+                todo += cert['next'][i]
+            elif p in feed:
                 pairs.add((p, pc[i]))
             else:
-                todo += cert['next'][i]
-    return pairs
+                first.add(pc[i])
+    return pairs, first
+
+
+def queued(tm, frame, first, ldiv):
+    """The least number of clocks for which the lane still has bits when the program brings the next ones, or None if it is
+    not known. The queue holds 32 bits, and a bit takes LDIV/256 clocks or more. Negative: the lane can run empty."""
+    rows = [r for r in tm.lanes({}) if (r['from'], r['to']) in frame]
+    if not rows or any(not r['bits'] or r['ticks'] is None for r in rows):
+        return None
+    # Before the first bits of a frame the queue is empty. Every other place starts at a full queue, and the least over
+    # all ways to it is taken until nothing changes. Everything is in 1/256 clock.
+    full = 32 * ldiv
+    left = {a: 0 if a in first else full for r in rows for a in (r['from'], r['to'])}
+    worst, change = full, True
+    while change:
+        change = False
+        for r in rows:
+            least = min(left[r['from']] + r['bits'] * ldiv, full) - 256 * tm.most(r['ticks'])
+            worst = min(worst, least)
+            if max(least, 0) < left[r['to']]:
+                left[r['to']], change = max(least, 0), True
+    return worst // 256 if first else None
 
 
 def main():

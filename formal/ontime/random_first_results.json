@@ -1,0 +1,95 @@
+{
+ "count": {
+  "other": 2,
+  "refused by the compiler": 73,
+  "the host can be late between frames only": 925
+ },
+ "rows": {
+  "714": {
+   "receiver": {
+    "checker": "accept",
+    "deadline": 623,
+    "feeds": 0,
+    "forgotten": 0,
+    "host": [
+     [
+      [
+       "host"
+      ],
+      "drops the word",
+      "push noblock"
+     ]
+    ],
+    "lane_spare": null,
+    "states": 184
+   },
+   "sender": {
+    "checker": "accept",
+    "deadline": 1111,
+    "feeds": 5,
+    "forgotten": 0,
+    "host": [
+     [
+      [
+       "host"
+      ],
+      "stalls",
+      "pull block"
+     ],
+     [
+      [
+       "host"
+      ],
+      "drops the word",
+      "push noblock"
+     ]
+    ],
+    "lane_spare": -11,
+    "states": 83
+   }
+  },
+  "977": {
+   "receiver": {
+    "checker": "accept",
+    "deadline": 735,
+    "feeds": 0,
+    "forgotten": 0,
+    "host": [
+     [
+      [
+       "host"
+      ],
+      "drops the word",
+      "push noblock"
+     ]
+    ],
+    "lane_spare": null,
+    "states": 115
+   },
+   "sender": {
+    "checker": "accept",
+    "deadline": 2167,
+    "feeds": 8,
+    "forgotten": 0,
+    "host": [
+     [
+      [
+       "host"
+      ],
+      "stalls",
+      "pull block"
+     ],
+     [
+      [
+       "host"
+      ],
+      "drops the word",
+      "push noblock"
+     ]
+    ],
+    "lane_spare": -1,
+    "states": 124
+   }
+  }
+ }
+}
