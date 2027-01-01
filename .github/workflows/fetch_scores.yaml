@@ -1,7 +1,7 @@
 name: fetch scores
 
 # Reads the results of the workflows draw, draw attack and blind, and writes the tables that come from them. The
-# changed files go to the branch fetched-scores, for a session that cannot download artifacts. It changes no score.
+# changed files go to a new branch fetched-scores-RUN, for a session that cannot download artifacts. It changes no score.
 on:
   workflow_dispatch:
   push:
@@ -38,9 +38,9 @@ jobs:
           git diff --name-only | xargs -r cp --parents -t out
           cd out
           echo "run $GITHUB_RUN_ID, commit $GITHUB_SHA" > source.txt
-          git init -q -b fetched-scores
+          git init -q -b "fetched-scores-$GITHUB_RUN_ID"
           git config user.name 'Vignesh Nagarajan'
           git config user.email nrvignesh08@gmail.com
           git add .
           git commit -q -m "Scores read from CI"
-          git push -q -f "https://x-access-token:$GH_TOKEN@github.com/$GITHUB_REPOSITORY" fetched-scores
+          git push -q "https://x-access-token:$GH_TOKEN@github.com/$GITHUB_REPOSITORY" "fetched-scores-$GITHUB_RUN_ID"
