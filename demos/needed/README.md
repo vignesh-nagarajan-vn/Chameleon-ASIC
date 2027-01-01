@@ -150,7 +150,7 @@ What all of them have in common:
 - **With the tool, 10 of 10, and sure: 90 to 99.** It took 1 to 4 sessions of the 6. So what the tool adds here is mostly the end of the doubt, and not the idea.
 - Ten readers in each group are few. 10 against 7 alone could be chance.
 
-**What else happened.** All twenty gave an answer, and nobody was started twice. The computer was busy with other work, so a session took up to 20 minutes. Six sessions of TOOL readers ended without a result, because the reader had stopped waiting. They count as used. I searched the commands of all readers for the folder of this repository, and none had opened it. The rules of this page were committed before the search for cases, and pushed to `main` after it, but before any reader.
+**What else happened.** All twenty gave an answer, and nobody was started twice. The computer was busy with other work, so a session took up to 20 minutes. Six sessions of TOOL readers ended without a result, because the reader had stopped waiting. They count as used. I searched the commands of all readers for the folder of this repository, and none had opened it. Every agent here also gets this project's `CLAUDE.md` in its context by itself. It describes the debugger, and said nothing about these five programs. The rules of this page were committed before the search for cases, and pushed to `main` after it, but before any reader.
 
 ## What this does not show
 
