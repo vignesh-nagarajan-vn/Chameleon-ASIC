@@ -151,7 +151,7 @@ static void frame(const unsigned char *data, int length)
 	}
 	until(t);
 	PIN = !IDLE;
-	until(t + 200000);                              /* 3 ms, and the host empties the chip's memory */
+	until(t + 2 * REST + 150000);                   /* the rest that the protocol asks for, and time to empty the chip's memory */
 }
 
 void wires_begin(void)

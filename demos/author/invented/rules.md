@@ -23,3 +23,18 @@ Pushed before the scored run. The first complete run counts.
 ```bash
 python3 demos/author/invented/exam.py --key "down to the line" --save demos/author/invented/results.json
 ```
+
+## A Second Run
+
+Written after the first run, and pushed before the second one. The first run stays in `results.json` and on the page.
+
+**What was wrong.** All of it is in my bench and in two guesses of my tool, and nothing in the chip's program:
+
+- The C program rested for 200,000 clocks between two messages. Slow protocols ask for more, up to 493,000. So two messages were heard as one. Now it rests as long as the inventor's data sheet says, and the time to empty the memory comes on top.
+- The bench emptied the chip's memory in the middle of a slow message, because it took a long bit for the end.
+- The learner cannot hear if a 1 is a 1 for the program, or a 0. It took the other way round for one protocol, which is as good for speaking. Then `invented.py` looked for values that the program never had. Now it also looks for the value with all bits turned over, as it already did for the order of the bits.
+- Some protocols lay a fixed pattern over their bits. The learner can take it for a part of the values, and then no value of its data sheet is in the program. I saw that in protocol 270 of the key `dev`, which had 0 of 46. Now `invented.py` notices it from eight values, and then follows only the way of the bits. After that, 12 of the first 12 values are right there, and also in protocol 109 of the first run.
+
+**The second run** has the key `down to the line again` and the numbers from 0 on, so other protocols and other programs. Everything else is as above. It runs on GitHub's machines ([the workflow](../../../.github/workflows/invented.yaml)).
+
+**Prediction.** 94% or more of 250 to 450 values right, and the control 10 of 10. I expect misses where the compiler works out a value itself, such as `a - a`.

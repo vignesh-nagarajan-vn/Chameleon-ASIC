@@ -54,6 +54,11 @@ def shape(sheet):
     return n, min(1, n - 1)
 
 
+def rest(sheet):
+    """Clocks: a line that is still for longer is between two messages"""
+    return round(60e6 / sheet['chip_rate'] * max(sheet['gap'], sheets.max_run(sheet) + 1))
+
+
 def header(sheet):
     code, stuff, wrap, white = sheet['code'], sheet['stuff'], sheet['wrap'], sheet['whiten']
     n, at = shape(sheet)
@@ -74,6 +79,7 @@ def header(sheet):
         '#define WHITEN_SEED %du' % (white['seed'] if white else 0), '#define WHITEN_MASK %du' % ((1 << white['width']) - 1 if white else 0),
         '#define HEAD_N %d' % len(sheet['head']), '#define FIELDS %d' % len(sheet['fields']), '#define IDLE %d' % sheet['idle'],
         '#define CHIP %d' % round(60e6 / sheet['chip_rate']), '#define LENGTH_HERE %d' % n, '#define AT %d' % at,
+        '#define REST %d' % rest(sheet),
         'static const unsigned char head_chips[] = %s;' % chars(sheet['head']),
         'static const unsigned char wrap_before[] = %s, wrap_after[] = %s;' % (chars(wrap['before'] if wrap else ''), chars(wrap['after'] if wrap else '')),
         'static const struct word table[%d][%d] = {' % (len(code['table']), 1 << code['bits']),
@@ -88,8 +94,9 @@ def build(folder, level, out):
                   AUTHOR / 'random/end.c', HERE / 'driver.c', HERE / 'memory.c', '-lgcc', '-o', out)
 
 
-def hear(harness, elf, folder):
-    """The edges of the wire as the chip stamped them: [(clock, level)], with the level before first."""
+def hear(harness, elf, folder, rest):
+    """The edges of the wire as the chip stamped them: [(clock, level)], with the level before first.
+    `rest`: a line that is still for longer, in clocks, is between two messages."""
     binary = folder / 'program.bin'
     subprocess.run([CROSS + 'objcopy', '-O', 'binary', str(elf), str(binary)], check=True)
     os.environ['DEVICE'] = 'author'
@@ -103,20 +110,18 @@ def hear(harness, elf, folder):
     board.call('l %s' % binary)
     board.call('i 20000')                   # the program waits 60,000 clocks with the wire at rest
     board.write(control, [host.CTRL_START])
-    edges, quiet, before = None, 0, 0
-    while quiet < 60:                       # 8 ms without an edge
+    edges, now, moved = None, 0, 0
+    while not now and board.clock < 3_000_000 or board.clock - moved < 3 * rest + 600_000:     # a long time without an edge is the end
         board.call('i 8000')
-        now = board.read(count)[0]
-        if now != before or not now:
-            quiet, before = 0 if now != before else quiet + 1, now
-            continue
-        quiet += 1
-        if now > 300:                       # the line rests, so there is time to empty the memory
+        was, now = now, board.read(count)[0]
+        if now != was:
+            moved = board.clock
+        elif now > 300 and board.clock - moved > 1.5 * rest:        # between two messages there is time to empty the memory
             edges = take(board, edges, level, stamps, now)
             board.write(control, [host.CTRL_STOP])
             board.write(control, [host.CTRL_START])
-            before = 0
-    edges = take(board, edges, level, stamps, before)
+            now, moved = 0, board.clock
+    edges = take(board, edges, level, stamps, now)
     board.sim.stdin.close()
     board.sim.wait()
     return edges
@@ -152,7 +157,7 @@ def one(task):
     (folder / 'learned.json').write_text(json.dumps(mine))
     build(folder, level, 'program.elf')
     build(folder, '-O0', 'second.elf')
-    edges = hear(B / 'obj/Vw2c_top', folder / 'program.elf', folder)
+    edges = hear(B / 'obj/Vw2c_top', folder / 'program.elf', folder, rest(truth))
     (folder / 'edges.json').write_text(json.dumps(edges))
     n, at = shape(truth)
     row.update(seed=seed, level=level, code=truth['code']['name'], rate=truth['chip_rate'], text=sheets.text(truth), values=len(true), right=0, unknown=0, wrong=[], why=None,

@@ -96,6 +96,7 @@ class Learned(wire.Listened):
 
 class Rewind(rewind.Rewind):
     def __init__(self, elf, edges, sheet, plumbing=('driver.c',)):
+        self.others = None
         super().__init__(elf, Learned(edges, sheet), plumbing=(*rewind.PLUMBING, *plumbing))
         if self.problem is None:
             try:
@@ -107,17 +108,35 @@ class Rewind(rewind.Rewind):
         _, _, text, behind = self.bus.units[k]
         if None in behind:
             raise rewind.Unknown('a bit of this value has no edge of its own')
+        # Nobody can hear from the wire from which end a program reads a byte, or if a 1 is a 1 for it
+        other = ''.join('10'[int(b)] for b in text)
         for limit in 400, 6000:
-            for order in text, text[::-1]:  # the sheet cannot know from which end the program reads a byte
-                n = self.unit_of(behind, order, order is not text, limit)
-                if n is not None:
-                    return n
+            for bits in (None,) if self.other_values() else (text, other):
+                for turned in False, True:
+                    n = self.unit_of(behind, bits[::-1] if turned and bits else bits, turned, limit)
+                    if n is not None:
+                        return n
         raise rewind.Unknown('no instruction of the second run has this value')
+
+    def other_values(self):
+        """The learner can take a fixed pattern, which the sender lays over its bits, for a part of the
+        values. Then no value of the sheet is in the program. In that case the value does not count, and
+        only the way of its bits does. Decided once, from eight values of the recording."""
+        if self.others is None:
+            self.others = False
+            some = self.bus.units[::max(1, len(self.bus.units) // 8)][:8]
+            hits = 0
+            for _, _, text, behind in some:
+                flipped = ''.join('10'[int(b)] for b in text)
+                hits += None in behind or any(self.unit_of(behind, bits[::-1] if turned else bits, turned, 400) is not None
+                                              for bits in (text, flipped) for turned in (False, True))
+            self.others = 2 * hits < len(some)
+        return self.others
 
     def unit_of(self, stores, text, turned, limit):
         """As slice.byte_of, with two differences. Chips come out of a table, so an address counts
         too. And in a code with symbols of several bits, all of them decide about its chips."""
-        size, cut = len(text), self.slice
+        size, cut = len(stores), self.slice
         step, common = self.bus.sheet['code']['bits'], None
         for j, store in enumerate(stores):
             want = 0
@@ -129,7 +148,7 @@ class Rewind(rewind.Rewind):
                 if (n, mask) in seen or n == START:
                     continue
                 seen.add((n, mask))
-                if mask == want and cut.op(n)[0] not in BRANCH and self.cpu.values[n] is not None and self.cpu.values[n] & (1 << size) - 1 == int(text, 2):
+                if mask == want and cut.op(n)[0] not in BRANCH and self.cpu.values[n] is not None and (text is None or self.cpu.values[n] & (1 << size) - 1 == int(text, 2)):
                     exact.add(n)
                 parts = cut.operands(n, mask, strict=True)
                 fixed = all(role != 'value' for _, _, role in parts)      # a table: what it gives depends on the row

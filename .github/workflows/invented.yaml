@@ -1,0 +1,44 @@
+name: invented protocols to code
+
+# A protocol that a random number invented, learned from the wire, and then the line of C that
+# computed a value (demos/author/invented). It starts by hand, or when its rules change.
+on:
+  workflow_dispatch:
+    inputs:
+      key:
+        description: 'The key of the draw'
+        default: 'down to the line again'
+      count:
+        description: 'How many protocols take the exam'
+        default: '10'
+  push:
+    branches: [main]
+    paths: [demos/author/invented/rules.md]
+
+permissions:
+  contents: read
+
+jobs:
+  exam:
+    name: From an invented protocol to the line of C
+    runs-on: ubuntu-26.04
+    timeout-minutes: 240
+    steps:
+      - uses: actions/checkout@v7
+      - name: Install Verilator, the RISC-V compiler and the tools
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y --no-install-recommends gcc-riscv64-unknown-elf verilator g++ make python3-venv
+          python3 -m venv "$HOME/venv"
+          "$HOME/venv/bin/pip" install -q -r test/requirements.txt
+      - name: The exam
+        env:
+          KEY: ${{ inputs.key || 'down to the line again' }}
+          COUNT: ${{ inputs.count || '10' }}
+        run: |
+          export PATH="$HOME/venv/bin:$PATH"
+          bash demos/author/build.sh
+          python3 -u demos/author/invented/exam.py --key "$KEY" --count "$COUNT" --jobs 4 --save found.json
+      - name: Print the result for the page
+        if: always()
+        run: echo "RESULT $(tr -d '\n' < found.json)"
