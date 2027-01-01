@@ -1,0 +1,64 @@
+name: live repair
+
+# The chip changes one byte of a live I2C bus by itself (demos/live-repair): Linux reads a sensor
+# that lies, and the programs with bugs that others made run with the repair in the wire.
+on:
+  workflow_dispatch:
+    inputs:
+      reads:
+        description: 'How often Linux reads the sensor'
+        default: '10000'
+  push:
+    branches: [main]
+    paths:
+      - src/chameleon.v
+      - demos/live-repair/**
+      - demos/breakpoints/**
+      - programs/i2c_break/**
+      - tools/chameleon/**
+      - .github/workflows/live-repair.yaml
+
+permissions:
+  contents: read
+
+jobs:
+  linux:
+    name: Linux reads a sensor that lies
+    runs-on: ubuntu-26.04
+    timeout-minutes: 90
+    steps:
+      - uses: actions/checkout@v7
+      - name: Install QEMU, BusyBox, Verilator and sigrok's decoders
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y --no-install-recommends qemu-system-x86 busybox-static zstd cpio verilator g++ make python3-venv
+          python3 -m venv "$HOME/venv"
+          "$HOME/venv/bin/pip" install -q $(grep -o '^pysigrok[^ ]*' test/requirements.txt)
+      - name: Both runs
+        shell: bash
+        env:
+          READS: ${{ inputs.reads || '1000' }}
+        run: |
+          PYTHON="$HOME/venv/bin/python" bash demos/live-repair/linux.sh "$READS" --save | tee found.txt
+          echo "RESULT $(tr -d '\n' < demos/live-repair/linux.json)"
+      - name: Show the result
+        if: always()
+        run: cat found.txt >> "$GITHUB_STEP_SUMMARY"
+  products:
+    name: Programs with a bug, repaired in the wire
+    runs-on: ubuntu-26.04
+    timeout-minutes: 40
+    steps:
+      - uses: actions/checkout@v7
+      - name: Install the RISC-V compiler, Verilator and sigrok's decoders
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y --no-install-recommends gcc-riscv64-unknown-elf verilator g++ make python3-venv
+          python3 -m venv "$HOME/venv"
+          "$HOME/venv/bin/pip" install -q -r test/requirements.txt
+          echo "$HOME/venv/bin" >> "$GITHUB_PATH"
+      - name: Three of the bugs
+        run: |
+          CASES="bma4xx pcf8563 lp5562" bash demos/real-bugs/build.sh
+          python3 demos/live-repair/products.py old bma4xx pcf8563 lp5562 | tee found.txt
+          grep -q 'place 3, settings 3' found.txt
