@@ -141,10 +141,17 @@ def main():
             for d in r.get('deadlines', []) + r.get('answers', []):
                 print(k, json.dumps(d))
     elif a.short:
+        # The search for a run has a time limit, so a slow machine can find fewer runs. What was right has to be right again.
         want = library.read('model_results.json')
-        for k in res:
-            if res[k] != want.get(k):
-                sys.exit('model_results.json differs for ' + k)
+        name = lambda d: (d['table'], d['from'], d['to'])
+        for k, r in res.items():
+            old = {name(d): d['right'] for d in want[k]['deadlines']}
+            for d in r['deadlines']:
+                if d['right'] == 'wrong' or old[name(d)] == 'right' and d['right'] != 'right':
+                    sys.exit('%s: %s is %s now' % (k, name(d), d['right']))
+            for x in r['answers']:
+                if x.get('seen') and not x['least'] <= x['seen'][0] <= x['seen'][1] <= x['most']:
+                    sys.exit('%s: an answer time is out of its range: %s' % (k, x))
     else:
         library.write('model_results.json', res)
 

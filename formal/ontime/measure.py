@@ -376,14 +376,19 @@ def answer(cert, tm, sc, a, marks):
         r.events = [ev for ev in r.events if not (ev[1] == 1 and ev[0] == r.issued(tw) - 3)] + \
             [(r.issued(tw) - 3, 1, 0, others(r, sc, tw, k)), (t0, 3, 0, change)]
         r.host()
-        r.go(r.when(te) + 1)
+        r.go(r.when(te) + 3)
         # A wait with a time limit can end by itself before the edge comes. That is no answer to the edge.
         done = [c for c, pc, i, f in r.trace if pc == a['wait'] and f and c >= r.clock_of(tw)]
         if not done or done[0] < t0 + 3:
             continue
         at = [c for c, pc, i, f in r.trace if pc == name and (f if own else i) and c >= done[0]]
-        if at:
-            seen.append(at[0] + timing.OUT_PAD - t0)
+        # The instruction can come by earlier and write the level that is there already. That is no edge. If this run
+        # has no edge there at all, because of its data, the last visit counts: the one that the scenario leads to.
+        moved = {c for c, _ in r.pads}
+        at = [c for c in at if c <= r.when(te)]
+        edge = [c for c in at if c + timing.OUT_PAD in moved] or at[-1:]
+        if edge:
+            seen.append(edge[0] + timing.OUT_PAD - t0)
     return dict(res, kind='waits', runs=len(seen), seen=[min(seen), max(seen)] if seen else None)
 
 

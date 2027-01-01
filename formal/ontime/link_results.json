@@ -1,0 +1,2525 @@
+{
+ "control": [
+  {
+   "clocks": 60002,
+   "frames": 17,
+   "host": "edf",
+   "link_busy": 0.22,
+   "phase": 0,
+   "predicted": "fits",
+   "set": "dmx512_rx",
+   "words": {
+    "0 dmx512_rx": [
+     0,
+     18
+    ]
+   },
+   "wrong": {}
+  },
+  {
+   "clocks": 60470,
+   "frames": 59,
+   "host": "edf",
+   "link_busy": 0.98,
+   "phase": 0,
+   "predicted": "open",
+   "set": "i2s_controller",
+   "words": {
+    "0 i2s_controller": [
+     2,
+     94
+    ]
+   },
+   "wrong": {}
+  },
+  {
+   "clocks": 60002,
+   "frames": 19,
+   "host": "edf",
+   "link_busy": 0.246,
+   "phase": 0,
+   "predicted": "fits",
+   "set": "i2s_target",
+   "words": {
+    "0 i2s_target": [
+     0,
+     19
+    ]
+   },
+   "wrong": {}
+  },
+  {
+   "clocks": 60704,
+   "frames": 50,
+   "host": "edf",
+   "link_busy": 0.881,
+   "phase": 0,
+   "predicted": "open",
+   "set": "lane_uart_rx",
+   "words": {
+    "0 lane_uart_rx": [
+     0,
+     89
+    ]
+   },
+   "wrong": {}
+  },
+  {
+   "clocks": 60004,
+   "frames": 34,
+   "host": "edf",
+   "link_busy": 0.418,
+   "phase": 0,
+   "predicted": "fits",
+   "set": "spi_target",
+   "words": {
+    "0 spi_target": [
+     19,
+     16
+    ]
+   },
+   "wrong": {}
+  },
+  {
+   "clocks": 60348,
+   "frames": 64,
+   "host": "edf",
+   "link_busy": 0.779,
+   "phase": 0,
+   "predicted": "fits",
+   "set": "tdm_controller",
+   "words": {
+    "0 tdm_controller": [
+     34,
+     32
+    ]
+   },
+   "wrong": {}
+  },
+  {
+   "clocks": 60548,
+   "frames": 64,
+   "host": "edf",
+   "link_busy": 0.822,
+   "phase": 0,
+   "predicted": "open",
+   "set": "tlc5620_dac",
+   "words": {
+    "0 tlc5620_dac": [
+     0,
+     65
+    ]
+   },
+   "wrong": {}
+  },
+  {
+   "clocks": 60152,
+   "frames": 50,
+   "host": "edf",
+   "link_busy": 0.889,
+   "phase": 0,
+   "predicted": "open",
+   "set": "uart_rx",
+   "words": {
+    "0 uart_rx": [
+     0,
+     90
+    ]
+   },
+   "wrong": {}
+  },
+  {
+   "clocks": 60002,
+   "frames": 25,
+   "host": "edf",
+   "link_busy": 0.291,
+   "phase": 0,
+   "predicted": "fits",
+   "set": "ws2812",
+   "words": {
+    "0 ws2812": [
+     26,
+     0
+    ]
+   },
+   "wrong": {}
+  },
+  {
+   "clocks": 26726,
+   "frames": 25,
+   "host": "edf",
+   "link_busy": 0.954,
+   "phase": 0,
+   "predicted": "open",
+   "set": "i2s_controller i2s_target",
+   "words": {
+    "0 i2s_controller": [
+     2,
+     37
+    ],
+    "1 i2s_target": [
+     0,
+     6
+    ]
+   },
+   "wrong": {
+    "0 i2s_controller": [
+     "received word 27 is 0xBBC9 and not 0x7F6B, clock 19138",
+     "RX_OVERFLOW"
+    ],
+    "1 i2s_target": [
+     "received word 2 is 0xA8A4 and not 0x75BB, clock 18902",
+     "RX_OVERFLOW"
+    ]
+   }
+  },
+  {
+   "clocks": 23522,
+   "frames": 23,
+   "host": "edf",
+   "link_busy": 0.993,
+   "phase": 0,
+   "predicted": "open",
+   "set": "i2s_controller spi_target",
+   "words": {
+    "0 i2s_controller": [
+     2,
+     32
+    ],
+    "1 spi_target": [
+     4,
+     4
+    ]
+   },
+   "wrong": {
+    "0 i2s_controller": [
+     "received word 22 is 0x496D and not 0xD630, clock 16007",
+     "RX_OVERFLOW"
+    ],
+    "1 spi_target": [
+     "received word 3 is 0x6B and not 0x6D, clock 22094",
+     "sent word 2 is 0xFF and not 0x43, clock 18894"
+    ]
+   }
+  },
+  {
+   "clocks": 60554,
+   "frames": 39,
+   "host": "edf",
+   "link_busy": 0.501,
+   "phase": 0,
+   "predicted": "open",
+   "set": "i2s_target i2s_target",
+   "words": {
+    "0 i2s_target": [
+     0,
+     20
+    ],
+    "1 i2s_target": [
+     0,
+     20
+    ]
+   },
+   "wrong": {}
+  },
+  {
+   "clocks": 60318,
+   "frames": 53,
+   "host": "edf",
+   "link_busy": 0.661,
+   "phase": 0,
+   "predicted": "open",
+   "set": "i2s_target spi_target",
+   "words": {
+    "0 i2s_target": [
+     0,
+     20
+    ],
+    "1 spi_target": [
+     19,
+     17
+    ]
+   },
+   "wrong": {}
+  },
+  {
+   "clocks": 60192,
+   "frames": 58,
+   "host": "edf",
+   "link_busy": 0.872,
+   "phase": 0,
+   "predicted": "open",
+   "set": "i2s_target spi_target spi_target",
+   "words": {
+    "0 i2s_target": [
+     0,
+     19
+    ],
+    "1 spi_target": [
+     18,
+     17
+    ],
+    "2 spi_target": [
+     17,
+     16
+    ]
+   },
+   "wrong": {}
+  },
+  {
+   "clocks": 37982,
+   "frames": 39,
+   "host": "edf",
+   "link_busy": 0.953,
+   "phase": 0,
+   "predicted": "open",
+   "set": "i2s_target tdm_controller spi_target",
+   "words": {
+    "0 i2s_target": [
+     0,
+     10
+    ],
+    "1 tdm_controller": [
+     20,
+     20
+    ],
+    "2 spi_target": [
+     7,
+     8
+    ]
+   },
+   "wrong": {
+    "0 i2s_target": [
+     "received word 6 is 0xF352 and not 0x5B44, clock 27898",
+     "RX_OVERFLOW"
+    ],
+    "1 tdm_controller": [
+     "received word 14 is 0xA28E2FDD and not 0x3636C17, clock 28855",
+     "sent word 12 is 0x0 and not 0x9EE969CE, clock 25103",
+     "RX_OVERFLOW"
+    ],
+    "2 spi_target": [
+     "received word 6 is 0xF5 and not 0xF4, clock 34157",
+     "sent word 3 is 0xFF and not 0xA0, clock 24557"
+    ]
+   }
+  },
+  {
+   "clocks": 25154,
+   "frames": 17,
+   "host": "edf",
+   "link_busy": 0.709,
+   "phase": 0,
+   "predicted": "open",
+   "set": "lane_uart_rx i2s_target",
+   "words": {
+    "0 lane_uart_rx": [
+     0,
+     27
+    ],
+    "1 i2s_target": [
+     0,
+     6
+    ]
+   },
+   "wrong": {
+    "0 lane_uart_rx": [
+     "received word 18 is 0x79 and not 0x3F, clock 18093"
+    ],
+    "1 i2s_target": [
+     "received word 2 is 0xA3 and not 0x391C, clock 16970",
+     "RX_OVERFLOW"
+    ]
+   }
+  },
+  {
+   "clocks": 25970,
+   "frames": 19,
+   "host": "edf",
+   "link_busy": 0.769,
+   "phase": 0,
+   "predicted": "open",
+   "set": "lane_uart_rx spi_target",
+   "words": {
+    "0 lane_uart_rx": [
+     0,
+     29
+    ],
+    "1 spi_target": [
+     4,
+     4
+    ]
+   },
+   "wrong": {
+    "0 lane_uart_rx": [
+     "received word 20 is 0x4A and not 0xD5, clock 19046"
+    ],
+    "1 spi_target": [
+     "received word 3 is 0x1B and not 0x71, clock 24440",
+     "sent word 2 is 0xFF and not 0x3C, clock 21240"
+    ]
+   }
+  },
+  {
+   "clocks": 32302,
+   "frames": 35,
+   "host": "edf",
+   "link_busy": 0.989,
+   "phase": 0,
+   "predicted": "open",
+   "set": "tdm_controller spi_target spi_target",
+   "words": {
+    "0 tdm_controller": [
+     16,
+     16
+    ],
+    "1 spi_target": [
+     7,
+     7
+    ],
+    "2 spi_target": [
+     5,
+     6
+    ]
+   },
+   "wrong": {
+    "0 tdm_controller": [
+     "received word 11 is 0xDBCC47CB and not 0x83F7AD0, clock 23237",
+     "sent word 12 is 0x0 and not 0x8B132CB1, clock 25113",
+     "RX_OVERFLOW"
+    ],
+    "1 spi_target": [
+     "received word 3 is 0xA and not 0xB, clock 22172",
+     "sent word 5 is 0xFF and not 0xD6, clock 28572"
+    ],
+    "2 spi_target": [
+     "received word 4 is 0xDB and not 0xDA, clock 27791",
+     "sent word 3 is 0xFF and not 0xEC, clock 24591"
+    ]
+   }
+  },
+  {
+   "clocks": 23622,
+   "frames": 17,
+   "host": "edf",
+   "link_busy": 0.747,
+   "phase": 0,
+   "predicted": "open",
+   "set": "uart_rx spi_target",
+   "words": {
+    "0 uart_rx": [
+     0,
+     25
+    ],
+    "1 spi_target": [
+     4,
+     4
+    ]
+   },
+   "wrong": {
+    "0 uart_rx": [
+     "received word 16 is 0x6B and not 0x2B, clock 16614"
+    ],
+    "1 spi_target": [
+     "received word 3 is 0xCC and not 0x5C, clock 21922",
+     "sent word 2 is 0xFF and not 0x3B, clock 18722"
+    ]
+   }
+  },
+  {
+   "clocks": 22266,
+   "frames": 19,
+   "host": "edf",
+   "link_busy": 0.763,
+   "phase": 0,
+   "predicted": "open",
+   "set": "ws2812 dmx512_rx tlc5620_dac",
+   "words": {
+    "0 ws2812": [
+     8,
+     0
+    ],
+    "1 dmx512_rx": [
+     0,
+     3
+    ],
+    "2 tlc5620_dac": [
+     0,
+     18
+    ]
+   },
+   "wrong": {
+    "1 dmx512_rx": [
+     "received word 2 is 0x60A and not 0x453, clock 21402",
+     "RX_OVERFLOW"
+    ],
+    "2 tlc5620_dac": [
+     "received word 10 is 0x67BC and not 0x7EAC, clock 15232",
+     "RX_OVERFLOW"
+    ]
+   }
+  },
+  {
+   "clocks": 21198,
+   "frames": 17,
+   "host": "edf",
+   "link_busy": 0.778,
+   "phase": 0,
+   "predicted": "open",
+   "set": "ws2812 lane_uart_rx",
+   "words": {
+    "0 ws2812": [
+     9,
+     0
+    ],
+    "1 lane_uart_rx": [
+     0,
+     20
+    ]
+   },
+   "wrong": {
+    "0 ws2812": [
+     "bit 0 of word 5 comes 918 clocks late at clock 13952"
+    ],
+    "1 lane_uart_rx": [
+     "received word 11 is 0xB1 and not 0x26, clock 14393"
+    ]
+   }
+  },
+  {
+   "clocks": 60124,
+   "frames": 56,
+   "host": "edf",
+   "link_busy": 0.672,
+   "phase": 0,
+   "predicted": "fits",
+   "set": "ws2812 spi_target",
+   "words": {
+    "0 ws2812": [
+     25,
+     0
+    ],
+    "1 spi_target": [
+     18,
+     16
+    ]
+   },
+   "wrong": {}
+  },
+  {
+   "clocks": 21576,
+   "frames": 18,
+   "host": "edf",
+   "link_busy": 0.818,
+   "phase": 0,
+   "predicted": "open",
+   "set": "ws2812 uart_rx",
+   "words": {
+    "0 ws2812": [
+     9,
+     0
+    ],
+    "1 uart_rx": [
+     0,
+     22
+    ]
+   },
+   "wrong": {
+    "0 ws2812": [
+     "bit 0 of word 5 comes 1231 clocks late at clock 14330"
+    ],
+    "1 uart_rx": [
+     "received word 13 is 0x2B and not 0xB8, clock 14804"
+    ]
+   }
+  },
+  {
+   "clocks": 60590,
+   "frames": 65,
+   "host": "edf",
+   "link_busy": 0.77,
+   "phase": 0,
+   "predicted": "fits",
+   "set": "ws2812 ws2812 dmx512_rx",
+   "words": {
+    "0 ws2812": [
+     25,
+     0
+    ],
+    "1 ws2812": [
+     26,
+     0
+    ],
+    "2 dmx512_rx": [
+     0,
+     17
+    ]
+   },
+   "wrong": {}
+  },
+  {
+   "clocks": 20222,
+   "frames": 17,
+   "host": "edf",
+   "link_busy": 0.825,
+   "phase": 0,
+   "predicted": "open",
+   "set": "ws2812 ws2812 tlc5620_dac",
+   "words": {
+    "0 ws2812": [
+     7,
+     0
+    ],
+    "1 ws2812": [
+     7,
+     0
+    ],
+    "2 tlc5620_dac": [
+     0,
+     16
+    ]
+   },
+   "wrong": {
+    "0 ws2812": [
+     "bit 0 of word 5 comes 226 clocks late at clock 16463"
+    ],
+    "1 ws2812": [
+     "bit 0 of word 3 comes 563 clocks late at clock 13068"
+    ],
+    "2 tlc5620_dac": [
+     "received word 8 is 0x5DC4 and not 0x6CC4, clock 13406",
+     "RX_OVERFLOW"
+    ]
+   }
+  }
+ ],
+ "runs": [
+  {
+   "clocks": 182280,
+   "frames": 228,
+   "host": "timed",
+   "link_busy": 1.0,
+   "phase": 0,
+   "predicted": "fits",
+   "right": true,
+   "set": "ws2812 ws2812 dmx512_rx",
+   "words": {
+    "0 ws2812": [
+     62,
+     0
+    ],
+    "1 ws2812": [
+     63,
+     0
+    ],
+    "2 dmx512_rx": [
+     0,
+     49
+    ]
+   },
+   "wrong": {}
+  },
+  {
+   "clocks": 182184,
+   "frames": 228,
+   "host": "timed",
+   "link_busy": 1.0,
+   "phase": 1,
+   "predicted": "fits",
+   "right": true,
+   "set": "ws2812 ws2812 dmx512_rx",
+   "words": {
+    "0 ws2812": [
+     63,
+     0
+    ],
+    "1 ws2812": [
+     63,
+     0
+    ],
+    "2 dmx512_rx": [
+     0,
+     48
+    ]
+   },
+   "wrong": {}
+  },
+  {
+   "clocks": 182462,
+   "frames": 227,
+   "host": "timed",
+   "link_busy": 1.0,
+   "phase": 2,
+   "predicted": "fits",
+   "right": true,
+   "set": "ws2812 ws2812 dmx512_rx",
+   "words": {
+    "0 ws2812": [
+     63,
+     0
+    ],
+    "1 ws2812": [
+     62,
+     0
+    ],
+    "2 dmx512_rx": [
+     0,
+     49
+    ]
+   },
+   "wrong": {}
+  },
+  {
+   "clocks": 181002,
+   "frames": 225,
+   "host": "timed",
+   "link_busy": 1.0,
+   "phase": 3,
+   "predicted": "fits",
+   "right": true,
+   "set": "ws2812 ws2812 dmx512_rx",
+   "words": {
+    "0 ws2812": [
+     62,
+     0
+    ],
+    "1 ws2812": [
+     62,
+     0
+    ],
+    "2 dmx512_rx": [
+     0,
+     49
+    ]
+   },
+   "wrong": {}
+  },
+  {
+   "clocks": 189510,
+   "frames": 231,
+   "host": "timed",
+   "link_busy": 1.0,
+   "phase": 0,
+   "predicted": "fits",
+   "right": true,
+   "set": "can_tx can_tx uart_tx uart_tx",
+   "words": {
+    "0 can_tx": [
+     36,
+     0
+    ],
+    "1 can_tx": [
+     36,
+     0
+    ],
+    "2 uart_tx": [
+     55,
+     0
+    ],
+    "3 uart_tx": [
+     56,
+     0
+    ]
+   },
+   "wrong": {}
+  },
+  {
+   "clocks": 192228,
+   "frames": 234,
+   "host": "timed",
+   "link_busy": 1.0,
+   "phase": 1,
+   "predicted": "fits",
+   "right": true,
+   "set": "can_tx can_tx uart_tx uart_tx",
+   "words": {
+    "0 can_tx": [
+     36,
+     0
+    ],
+    "1 can_tx": [
+     36,
+     0
+    ],
+    "2 uart_tx": [
+     56,
+     0
+    ],
+    "3 uart_tx": [
+     56,
+     0
+    ]
+   },
+   "wrong": {}
+  },
+  {
+   "clocks": 187272,
+   "frames": 228,
+   "host": "timed",
+   "link_busy": 1.0,
+   "phase": 2,
+   "predicted": "fits",
+   "right": true,
+   "set": "can_tx can_tx uart_tx uart_tx",
+   "words": {
+    "0 can_tx": [
+     36,
+     0
+    ],
+    "1 can_tx": [
+     36,
+     0
+    ],
+    "2 uart_tx": [
+     54,
+     0
+    ],
+    "3 uart_tx": [
+     56,
+     0
+    ]
+   },
+   "wrong": {}
+  },
+  {
+   "clocks": 191258,
+   "frames": 233,
+   "host": "timed",
+   "link_busy": 1.0,
+   "phase": 3,
+   "predicted": "fits",
+   "right": true,
+   "set": "can_tx can_tx uart_tx uart_tx",
+   "words": {
+    "0 can_tx": [
+     36,
+     0
+    ],
+    "1 can_tx": [
+     36,
+     0
+    ],
+    "2 uart_tx": [
+     55,
+     0
+    ],
+    "3 uart_tx": [
+     54,
+     0
+    ]
+   },
+   "wrong": {}
+  },
+  {
+   "clocks": 236472,
+   "frames": 300,
+   "host": "asking",
+   "link_busy": 1.0,
+   "phase": 0,
+   "predicted": "fits",
+   "right": true,
+   "set": "dmx512_rx dmx512_tx uart_tx uart_tx",
+   "words": {
+    "0 dmx512_rx": [
+     0,
+     48
+    ],
+    "1 dmx512_tx": [
+     21,
+     0
+    ],
+    "2 uart_tx": [
+     16,
+     0
+    ],
+    "3 uart_tx": [
+     16,
+     0
+    ]
+   },
+   "wrong": {}
+  },
+  {
+   "clocks": 233072,
+   "frames": 296,
+   "host": "asking",
+   "link_busy": 1.0,
+   "phase": 1,
+   "predicted": "fits",
+   "right": true,
+   "set": "dmx512_rx dmx512_tx uart_tx uart_tx",
+   "words": {
+    "0 dmx512_rx": [
+     0,
+     48
+    ],
+    "1 dmx512_tx": [
+     21,
+     0
+    ],
+    "2 uart_tx": [
+     16,
+     0
+    ],
+    "3 uart_tx": [
+     14,
+     0
+    ]
+   },
+   "wrong": {}
+  },
+  {
+   "clocks": 236866,
+   "frames": 301,
+   "host": "asking",
+   "link_busy": 1.0,
+   "phase": 2,
+   "predicted": "fits",
+   "right": true,
+   "set": "dmx512_rx dmx512_tx uart_tx uart_tx",
+   "words": {
+    "0 dmx512_rx": [
+     0,
+     49
+    ],
+    "1 dmx512_tx": [
+     21,
+     0
+    ],
+    "2 uart_tx": [
+     16,
+     0
+    ],
+    "3 uart_tx": [
+     15,
+     0
+    ]
+   },
+   "wrong": {}
+  },
+  {
+   "clocks": 232976,
+   "frames": 296,
+   "host": "asking",
+   "link_busy": 1.0,
+   "phase": 3,
+   "predicted": "fits",
+   "right": true,
+   "set": "dmx512_rx dmx512_tx uart_tx uart_tx",
+   "words": {
+    "0 dmx512_rx": [
+     0,
+     48
+    ],
+    "1 dmx512_tx": [
+     21,
+     0
+    ],
+    "2 uart_tx": [
+     16,
+     0
+    ],
+    "3 uart_tx": [
+     15,
+     0
+    ]
+   },
+   "wrong": {}
+  },
+  {
+   "clocks": 234324,
+   "frames": 306,
+   "host": "timed",
+   "link_busy": 1.0,
+   "phase": 0,
+   "predicted": "fits",
+   "right": true,
+   "set": "ws2812 dmx512_tx dmx512_tx uart_tx",
+   "words": {
+    "0 ws2812": [
+     63,
+     0
+    ],
+    "1 dmx512_tx": [
+     21,
+     0
+    ],
+    "2 dmx512_tx": [
+     21,
+     0
+    ],
+    "3 uart_tx": [
+     34,
+     0
+    ]
+   },
+   "wrong": {}
+  },
+  {
+   "clocks": 234324,
+   "frames": 306,
+   "host": "timed",
+   "link_busy": 1.0,
+   "phase": 1,
+   "predicted": "fits",
+   "right": true,
+   "set": "ws2812 dmx512_tx dmx512_tx uart_tx",
+   "words": {
+    "0 ws2812": [
+     63,
+     0
+    ],
+    "1 dmx512_tx": [
+     21,
+     0
+    ],
+    "2 dmx512_tx": [
+     21,
+     0
+    ],
+    "3 uart_tx": [
+     34,
+     0
+    ]
+   },
+   "wrong": {}
+  },
+  {
+   "clocks": 238992,
+   "frames": 312,
+   "host": "timed",
+   "link_busy": 1.0,
+   "phase": 2,
+   "predicted": "fits",
+   "right": true,
+   "set": "ws2812 dmx512_tx dmx512_tx uart_tx",
+   "words": {
+    "0 ws2812": [
+     63,
+     0
+    ],
+    "1 dmx512_tx": [
+     21,
+     0
+    ],
+    "2 dmx512_tx": [
+     21,
+     0
+    ],
+    "3 uart_tx": [
+     34,
+     0
+    ]
+   },
+   "wrong": {}
+  },
+  {
+   "clocks": 234324,
+   "frames": 306,
+   "host": "timed",
+   "link_busy": 1.0,
+   "phase": 3,
+   "predicted": "fits",
+   "right": true,
+   "set": "ws2812 dmx512_tx dmx512_tx uart_tx",
+   "words": {
+    "0 ws2812": [
+     63,
+     0
+    ],
+    "1 dmx512_tx": [
+     21,
+     0
+    ],
+    "2 dmx512_tx": [
+     21,
+     0
+    ],
+    "3 uart_tx": [
+     34,
+     0
+    ]
+   },
+   "wrong": {}
+  },
+  {
+   "clocks": 185628,
+   "frames": 246,
+   "host": "timed",
+   "link_busy": 1.0,
+   "phase": 0,
+   "predicted": "fits",
+   "right": true,
+   "set": "ws2812 spi_target",
+   "words": {
+    "0 ws2812": [
+     62,
+     0
+    ],
+    "1 spi_target": [
+     48,
+     45
+    ]
+   },
+   "wrong": {}
+  },
+  {
+   "clocks": 185926,
+   "frames": 247,
+   "host": "timed",
+   "link_busy": 1.0,
+   "phase": 1,
+   "predicted": "fits",
+   "right": true,
+   "set": "ws2812 spi_target",
+   "words": {
+    "0 ws2812": [
+     63,
+     0
+    ],
+    "1 spi_target": [
+     47,
+     44
+    ]
+   },
+   "wrong": {}
+  },
+  {
+   "clocks": 183198,
+   "frames": 243,
+   "host": "timed",
+   "link_busy": 1.0,
+   "phase": 2,
+   "predicted": "fits",
+   "right": true,
+   "set": "ws2812 spi_target",
+   "words": {
+    "0 ws2812": [
+     63,
+     0
+    ],
+    "1 spi_target": [
+     48,
+     45
+    ]
+   },
+   "wrong": {}
+  },
+  {
+   "clocks": 184072,
+   "frames": 244,
+   "host": "timed",
+   "link_busy": 1.0,
+   "phase": 3,
+   "predicted": "fits",
+   "right": true,
+   "set": "ws2812 spi_target",
+   "words": {
+    "0 ws2812": [
+     63,
+     0
+    ],
+    "1 spi_target": [
+     47,
+     44
+    ]
+   },
+   "wrong": {}
+  },
+  {
+   "clocks": 181486,
+   "frames": 235,
+   "host": "timed",
+   "link_busy": 1.0,
+   "phase": 0,
+   "predicted": "fits",
+   "right": true,
+   "set": "ws2812 ws2812 uart_tx uart_tx",
+   "words": {
+    "0 ws2812": [
+     64,
+     0
+    ],
+    "1 ws2812": [
+     62,
+     0
+    ],
+    "2 uart_tx": [
+     34,
+     0
+    ],
+    "3 uart_tx": [
+     34,
+     0
+    ]
+   },
+   "wrong": {}
+  },
+  {
+   "clocks": 181294,
+   "frames": 235,
+   "host": "timed",
+   "link_busy": 1.0,
+   "phase": 1,
+   "predicted": "fits",
+   "right": true,
+   "set": "ws2812 ws2812 uart_tx uart_tx",
+   "words": {
+    "0 ws2812": [
+     64,
+     0
+    ],
+    "1 ws2812": [
+     64,
+     0
+    ],
+    "2 uart_tx": [
+     34,
+     0
+    ],
+    "3 uart_tx": [
+     34,
+     0
+    ]
+   },
+   "wrong": {}
+  },
+  {
+   "clocks": 180516,
+   "frames": 234,
+   "host": "timed",
+   "link_busy": 1.0,
+   "phase": 2,
+   "predicted": "fits",
+   "right": true,
+   "set": "ws2812 ws2812 uart_tx uart_tx",
+   "words": {
+    "0 ws2812": [
+     61,
+     0
+    ],
+    "1 ws2812": [
+     63,
+     0
+    ],
+    "2 uart_tx": [
+     33,
+     0
+    ],
+    "3 uart_tx": [
+     34,
+     0
+    ]
+   },
+   "wrong": {}
+  },
+  {
+   "clocks": 181188,
+   "frames": 234,
+   "host": "timed",
+   "link_busy": 1.0,
+   "phase": 3,
+   "predicted": "fits",
+   "right": true,
+   "set": "ws2812 ws2812 uart_tx uart_tx",
+   "words": {
+    "0 ws2812": [
+     63,
+     0
+    ],
+    "1 ws2812": [
+     61,
+     0
+    ],
+    "2 uart_tx": [
+     36,
+     0
+    ],
+    "3 uart_tx": [
+     34,
+     0
+    ]
+   },
+   "wrong": {}
+  },
+  {
+   "clocks": 22234,
+   "frames": 15,
+   "host": "edf",
+   "link_busy": 0.706,
+   "phase": 0,
+   "predicted": "does not fit",
+   "right": true,
+   "set": "lane_uart_rx i2s_target spi_target",
+   "words": {
+    "0 lane_uart_rx": [
+     0,
+     22
+    ],
+    "1 i2s_target": [
+     0,
+     2
+    ],
+    "2 spi_target": [
+     4,
+     4
+    ]
+   },
+   "wrong": {
+    "0 lane_uart_rx": [
+     "received word 13 is 0x53 and not 0xE4, clock 15371"
+    ],
+    "1 i2s_target": [
+     "2 of 4 received words are missing",
+     "RX_OVERFLOW"
+    ],
+    "2 spi_target": [
+     "received word 2 is 0x49 and not 0x48, clock 17554",
+     "sent word 2 is 0xFF and not 0xDC, clock 17554"
+    ]
+   }
+  },
+  {
+   "clocks": 26642,
+   "frames": 19,
+   "host": "edf",
+   "link_busy": 0.753,
+   "phase": 1,
+   "predicted": "does not fit",
+   "right": true,
+   "set": "lane_uart_rx i2s_target spi_target",
+   "words": {
+    "0 lane_uart_rx": [
+     0,
+     29
+    ],
+    "1 i2s_target": [
+     0,
+     4
+    ],
+    "2 spi_target": [
+     2,
+     4
+    ]
+   },
+   "wrong": {
+    "0 lane_uart_rx": [
+     "received word 20 is 0x47 and not 0x9A, clock 19619"
+    ],
+    "1 i2s_target": [
+     "received word 2 is 0xA3A9 and not 0x7133, clock 20430",
+     "RX_OVERFLOW"
+    ],
+    "2 spi_target": [
+     "received word 2 is 0x61 and not 0x60, clock 17955",
+     "sent word 2 is 0xFF and not 0x13, clock 17955"
+    ]
+   }
+  },
+  {
+   "clocks": 24932,
+   "frames": 18,
+   "host": "edf",
+   "link_busy": 0.758,
+   "phase": 2,
+   "predicted": "does not fit",
+   "right": true,
+   "set": "lane_uart_rx i2s_target spi_target",
+   "words": {
+    "0 lane_uart_rx": [
+     0,
+     27
+    ],
+    "1 i2s_target": [
+     0,
+     4
+    ],
+    "2 spi_target": [
+     2,
+     4
+    ]
+   },
+   "wrong": {
+    "0 lane_uart_rx": [
+     "received word 18 is 0x3E and not 0xD8, clock 17874"
+    ],
+    "1 i2s_target": [
+     "received word 2 is 0x977A and not 0xC00D, clock 17150",
+     "RX_OVERFLOW"
+    ],
+    "2 spi_target": [
+     "received word 3 is 0x17 and not 0x2, clock 23589",
+     "sent word 2 is 0xFF and not 0xE2, clock 20389"
+    ]
+   }
+  },
+  {
+   "clocks": 24574,
+   "frames": 17,
+   "host": "edf",
+   "link_busy": 0.718,
+   "phase": 3,
+   "predicted": "does not fit",
+   "right": true,
+   "set": "lane_uart_rx i2s_target spi_target",
+   "words": {
+    "0 lane_uart_rx": [
+     0,
+     23
+    ],
+    "1 i2s_target": [
+     0,
+     4
+    ],
+    "2 spi_target": [
+     4,
+     4
+    ]
+   },
+   "wrong": {
+    "0 lane_uart_rx": [
+     "received word 16 is 0x65 and not 0x97, clock 17571"
+    ],
+    "1 i2s_target": [
+     "received word 2 is 0xE0F8 and not 0xD8B0, clock 18815",
+     "RX_OVERFLOW"
+    ],
+    "2 spi_target": [
+     "received word 3 is 0x86 and not 0xC7, clock 22920",
+     "sent word 2 is 0xFF and not 0x2D, clock 19720"
+    ]
+   }
+  },
+  {
+   "clocks": 31058,
+   "frames": 33,
+   "host": "edf",
+   "link_busy": 1.0,
+   "phase": 0,
+   "predicted": "does not fit",
+   "right": true,
+   "set": "i2s_target tdm_controller spi_target spi_target",
+   "words": {
+    "0 i2s_target": [
+     0,
+     7
+    ],
+    "1 tdm_controller": [
+     16,
+     16
+    ],
+    "2 spi_target": [
+     5,
+     6
+    ],
+    "3 spi_target": [
+     3,
+     6
+    ]
+   },
+   "wrong": {
+    "0 i2s_target": [
+     "received word 3 is 0xAB51 and not 0x14FA, clock 19507",
+     "RX_OVERFLOW"
+    ],
+    "1 tdm_controller": [
+     "received word 10 is 0x6344886F and not 0x5036F684, clock 21364",
+     "sent word 10 is 0x0 and not 0xDA9E7386, clock 21364",
+     "RX_OVERFLOW"
+    ],
+    "2 spi_target": [
+     "1 of 7 received words are missing",
+     "sent word 3 is 0xFF and not 0xBE, clock 20627"
+    ],
+    "3 spi_target": [
+     "received word 2 is 0x3 and not 0x2, clock 18134",
+     "sent word 3 is 0x3F and not 0x71, clock 21334"
+    ]
+   }
+  },
+  {
+   "clocks": 29590,
+   "frames": 31,
+   "host": "edf",
+   "link_busy": 1.0,
+   "phase": 1,
+   "predicted": "does not fit",
+   "right": true,
+   "set": "i2s_target tdm_controller spi_target spi_target",
+   "words": {
+    "0 i2s_target": [
+     0,
+     6
+    ],
+    "1 tdm_controller": [
+     15,
+     14
+    ],
+    "2 spi_target": [
+     5,
+     7
+    ],
+    "3 spi_target": [
+     4,
+     6
+    ]
+   },
+   "wrong": {
+    "0 i2s_target": [
+     "received word 2 is 0xB99A and not 0x60E3, clock 20142",
+     "RX_OVERFLOW"
+    ],
+    "1 tdm_controller": [
+     "received word 10 is 0x17EF73C3 and not 0x577F565A, clock 21357",
+     "sent word 11 is 0x0 and not 0x13895E2A, clock 23233",
+     "RX_OVERFLOW"
+    ],
+    "2 spi_target": [
+     "received word 5 is 0x1 and not 0x0, clock 25797",
+     "sent word 5 is 0xFF and not 0x38, clock 25797"
+    ],
+    "3 spi_target": [
+     "received word 5 is 0x12 and not 0xE8, clock 29278",
+     "sent word 4 is 0xFF and not 0xCD, clock 26078"
+    ]
+   }
+  },
+  {
+   "clocks": 30676,
+   "frames": 32,
+   "host": "edf",
+   "link_busy": 0.977,
+   "phase": 2,
+   "predicted": "does not fit",
+   "right": true,
+   "set": "i2s_target tdm_controller spi_target spi_target",
+   "words": {
+    "0 i2s_target": [
+     0,
+     7
+    ],
+    "1 tdm_controller": [
+     14,
+     15
+    ],
+    "2 spi_target": [
+     4,
+     6
+    ],
+    "3 spi_target": [
+     5,
+     6
+    ]
+   },
+   "wrong": {
+    "0 i2s_target": [
+     "received word 5 is 0x9FD0 and not 0x3974, clock 24448",
+     "RX_OVERFLOW"
+    ],
+    "1 tdm_controller": [
+     "received word 9 is 0x831F9928 and not 0x8B8251E7, clock 19482",
+     "sent word 12 is 0x0 and not 0xCF9C3AF1, clock 25110",
+     "RX_OVERFLOW"
+    ],
+    "2 spi_target": [
+     "received word 3 is 0x77 and not 0xBB, clock 24639",
+     "sent word 3 is 0x32 and not 0x64, clock 24639"
+    ],
+    "3 spi_target": [
+     "received word 3 is 0x84 and not 0xA1, clock 22861",
+     "sent word 3 is 0xFF and not 0xEA, clock 22861"
+    ]
+   }
+  },
+  {
+   "clocks": 29512,
+   "frames": 32,
+   "host": "edf",
+   "link_busy": 1.0,
+   "phase": 3,
+   "predicted": "does not fit",
+   "right": true,
+   "set": "i2s_target tdm_controller spi_target spi_target",
+   "words": {
+    "0 i2s_target": [
+     0,
+     6
+    ],
+    "1 tdm_controller": [
+     16,
+     15
+    ],
+    "2 spi_target": [
+     4,
+     7
+    ],
+    "3 spi_target": [
+     4,
+     4
+    ]
+   },
+   "wrong": {
+    "0 i2s_target": [
+     "received word 4 is 0x672 and not 0x37AC, clock 24318",
+     "RX_OVERFLOW"
+    ],
+    "1 tdm_controller": [
+     "received word 9 is 0x44DD9E0C and not 0xE816A1C2, clock 19475",
+     "sent word 12 is 0x0 and not 0x88C44C8F, clock 25103",
+     "RX_OVERFLOW"
+    ],
+    "2 spi_target": [
+     "received word 4 is 0xDC and not 0x6E, clock 23567",
+     "sent word 4 is 0x7F and not 0x4F, clock 23567"
+    ],
+    "3 spi_target": [
+     "received word 2 is 0x49 and not 0x48, clock 21053",
+     "sent word 3 is 0x2F and not 0xBC, clock 24253"
+    ]
+   }
+  },
+  {
+   "clocks": 21188,
+   "frames": 20,
+   "host": "edf",
+   "link_busy": 0.92,
+   "phase": 0,
+   "predicted": "does not fit",
+   "right": true,
+   "set": "uart_rx tdm_controller",
+   "words": {
+    "0 uart_rx": [
+     0,
+     17
+    ],
+    "1 tdm_controller": [
+     10,
+     9
+    ]
+   },
+   "wrong": {
+    "0 uart_rx": [
+     "received word 10 is 0xF7 and not 0xCF, clock 13120"
+    ],
+    "1 tdm_controller": [
+     "received word 5 is 0xD3E47141 and not 0x2E9C60EE, clock 11983",
+     "sent word 6 is 0x0 and not 0x2898D5F6, clock 13859",
+     "RX_OVERFLOW"
+    ]
+   }
+  },
+  {
+   "clocks": 17798,
+   "frames": 17,
+   "host": "edf",
+   "link_busy": 0.905,
+   "phase": 1,
+   "predicted": "does not fit",
+   "right": true,
+   "set": "uart_rx tdm_controller",
+   "words": {
+    "0 uart_rx": [
+     0,
+     14
+    ],
+    "1 tdm_controller": [
+     8,
+     8
+    ]
+   },
+   "wrong": {
+    "0 uart_rx": [
+     "received word 7 is 0x13B and not 0x1C, clock 10885"
+    ],
+    "1 tdm_controller": [
+     "received word 4 is 0x6C2F962A and not 0x2FA3F445, clock 10106",
+     "sent word 6 is 0x0 and not 0xE27F39A3, clock 13858",
+     "RX_OVERFLOW"
+    ]
+   }
+  },
+  {
+   "clocks": 17798,
+   "frames": 17,
+   "host": "edf",
+   "link_busy": 0.905,
+   "phase": 2,
+   "predicted": "does not fit",
+   "right": true,
+   "set": "uart_rx tdm_controller",
+   "words": {
+    "0 uart_rx": [
+     0,
+     14
+    ],
+    "1 tdm_controller": [
+     8,
+     8
+    ]
+   },
+   "wrong": {
+    "0 uart_rx": [
+     "received word 7 is 0x10B and not 0x93, clock 10879"
+    ],
+    "1 tdm_controller": [
+     "received word 4 is 0x2B3D52EF and not 0xDFE63E1B, clock 10106",
+     "sent word 6 is 0x0 and not 0x5BB1F59C, clock 13858",
+     "RX_OVERFLOW"
+    ]
+   }
+  },
+  {
+   "clocks": 21582,
+   "frames": 21,
+   "host": "edf",
+   "link_busy": 0.922,
+   "phase": 3,
+   "predicted": "does not fit",
+   "right": true,
+   "set": "uart_rx tdm_controller",
+   "words": {
+    "0 uart_rx": [
+     0,
+     17
+    ],
+    "1 tdm_controller": [
+     10,
+     9
+    ]
+   },
+   "wrong": {
+    "0 uart_rx": [
+     "received word 10 is 0xA6 and not 0x86, clock 13512"
+    ],
+    "1 tdm_controller": [
+     "received word 5 is 0x2BF47345 and not 0xCEFF448B, clock 11981",
+     "sent word 6 is 0x0 and not 0xBA7C8669, clock 13857",
+     "RX_OVERFLOW"
+    ]
+   }
+  },
+  {
+   "clocks": 22310,
+   "frames": 19,
+   "host": "edf",
+   "link_busy": 0.813,
+   "phase": 0,
+   "predicted": "does not fit",
+   "right": true,
+   "set": "ws2812 ws2812 dmx512_rx tlc5620_dac",
+   "words": {
+    "0 ws2812": [
+     7,
+     0
+    ],
+    "1 ws2812": [
+     8,
+     0
+    ],
+    "2 dmx512_rx": [
+     0,
+     2
+    ],
+    "3 tlc5620_dac": [
+     0,
+     17
+    ]
+   },
+   "wrong": {
+    "0 ws2812": [
+     "bit 0 of word 5 comes 624 clocks late at clock 18556"
+    ],
+    "1 ws2812": [
+     "bit 0 of word 4 comes 699 clocks late at clock 15161"
+    ],
+    "3 tlc5620_dac": [
+     "received word 9 is 0x55DC and not 0x6694, clock 15443",
+     "RX_OVERFLOW"
+    ]
+   }
+  },
+  {
+   "clocks": 21460,
+   "frames": 20,
+   "host": "edf",
+   "link_busy": 0.859,
+   "phase": 1,
+   "predicted": "does not fit",
+   "right": true,
+   "set": "ws2812 ws2812 dmx512_rx tlc5620_dac",
+   "words": {
+    "0 ws2812": [
+     9,
+     0
+    ],
+    "1 ws2812": [
+     7,
+     0
+    ],
+    "2 dmx512_rx": [
+     0,
+     2
+    ],
+    "3 tlc5620_dac": [
+     0,
+     16
+    ]
+   },
+   "wrong": {
+    "0 ws2812": [
+     "bit 0 of word 5 comes 896 clocks late at clock 14309"
+    ],
+    "1 ws2812": [
+     "bit 0 of word 5 comes 713 clocks late at clock 18858"
+    ],
+    "2 dmx512_rx": [
+     "1 of 3 received words are missing",
+     "RX_OVERFLOW"
+    ],
+    "3 tlc5620_dac": [
+     "received word 8 is 0x632C and not 0x6954, clock 14128",
+     "RX_OVERFLOW"
+    ]
+   }
+  },
+  {
+   "clocks": 21404,
+   "frames": 22,
+   "host": "edf",
+   "link_busy": 0.925,
+   "phase": 2,
+   "predicted": "does not fit",
+   "right": true,
+   "set": "ws2812 ws2812 dmx512_rx tlc5620_dac",
+   "words": {
+    "0 ws2812": [
+     9,
+     0
+    ],
+    "1 ws2812": [
+     9,
+     0
+    ],
+    "2 dmx512_rx": [
+     0,
+     2
+    ],
+    "3 tlc5620_dac": [
+     0,
+     16
+    ]
+   },
+   "wrong": {
+    "0 ws2812": [
+     "bit 0 of word 7 comes 555 clocks late at clock 18807"
+    ],
+    "1 ws2812": [
+     "bit 0 of word 5 comes 210 clocks late at clock 15412"
+    ],
+    "3 tlc5620_dac": [
+     "received word 8 is 0x7F84 and not 0x4D94, clock 13653",
+     "RX_OVERFLOW"
+    ]
+   }
+  },
+  {
+   "clocks": 22070,
+   "frames": 23,
+   "host": "edf",
+   "link_busy": 0.928,
+   "phase": 3,
+   "predicted": "does not fit",
+   "right": true,
+   "set": "ws2812 ws2812 dmx512_rx tlc5620_dac",
+   "words": {
+    "0 ws2812": [
+     9,
+     0
+    ],
+    "1 ws2812": [
+     10,
+     0
+    ],
+    "2 dmx512_rx": [
+     0,
+     2
+    ],
+    "3 tlc5620_dac": [
+     0,
+     16
+    ]
+   },
+   "wrong": {
+    "0 ws2812": [
+     "bit 0 of word 7 comes 678 clocks late at clock 19477"
+    ],
+    "1 ws2812": [
+     "bit 0 of word 6 comes 746 clocks late at clock 16082"
+    ],
+    "3 tlc5620_dac": [
+     "received word 8 is 0x634C and not 0x6C64, clock 14368",
+     "RX_OVERFLOW"
+    ]
+   }
+  },
+  {
+   "clocks": 22162,
+   "frames": 19,
+   "host": "edf",
+   "link_busy": 0.862,
+   "phase": 0,
+   "predicted": "does not fit",
+   "right": true,
+   "set": "ws2812 uart_rx spi_target",
+   "words": {
+    "0 ws2812": [
+     9,
+     0
+    ],
+    "1 uart_rx": [
+     0,
+     23
+    ],
+    "2 spi_target": [
+     2,
+     2
+    ]
+   },
+   "wrong": {
+    "0 ws2812": [
+     "bit 0 of word 5 comes 1157 clocks late at clock 14919"
+    ],
+    "1 uart_rx": [
+     "received word 14 is 0xAB and not 0xE4, clock 15428"
+    ],
+    "2 spi_target": [
+     "1 of 3 received words are missing",
+     "sent word 2 is 0xFF and not 0xB0, clock 19929"
+    ]
+   }
+  },
+  {
+   "clocks": 21238,
+   "frames": 17,
+   "host": "edf",
+   "link_busy": 0.795,
+   "phase": 1,
+   "predicted": "does not fit",
+   "right": true,
+   "set": "ws2812 uart_rx spi_target",
+   "words": {
+    "0 ws2812": [
+     8,
+     0
+    ],
+    "1 uart_rx": [
+     0,
+     20
+    ],
+    "2 spi_target": [
+     2,
+     2
+    ]
+   },
+   "wrong": {
+    "0 ws2812": [
+     "bit 0 of word 4 comes 735 clocks late at clock 13992"
+    ],
+    "1 uart_rx": [
+     "received word 11 is 0x5 and not 0x95, clock 14429"
+    ],
+    "2 spi_target": [
+     "sent word 2 is 0xFF and not 0x2C, clock 21304"
+    ]
+   }
+  },
+  {
+   "clocks": 22202,
+   "frames": 19,
+   "host": "edf",
+   "link_busy": 0.847,
+   "phase": 2,
+   "predicted": "does not fit",
+   "right": true,
+   "set": "ws2812 uart_rx spi_target",
+   "words": {
+    "0 ws2812": [
+     7,
+     0
+    ],
+    "1 uart_rx": [
+     0,
+     22
+    ],
+    "2 spi_target": [
+     2,
+     4
+    ]
+   },
+   "wrong": {
+    "0 ws2812": [
+     "bit 0 of word 5 comes 797 clocks late at clock 14861"
+    ],
+    "1 uart_rx": [
+     "received word 13 is 0xA5 and not 0xC2, clock 15336"
+    ],
+    "2 spi_target": [
+     "received word 2 is 0x67 and not 0x66, clock 17246",
+     "sent word 2 is 0xFF and not 0x2B, clock 17246"
+    ]
+   }
+  },
+  {
+   "clocks": 22242,
+   "frames": 19,
+   "host": "edf",
+   "link_busy": 0.846,
+   "phase": 3,
+   "predicted": "does not fit",
+   "right": true,
+   "set": "ws2812 uart_rx spi_target",
+   "words": {
+    "0 ws2812": [
+     7,
+     0
+    ],
+    "1 uart_rx": [
+     0,
+     22
+    ],
+    "2 spi_target": [
+     2,
+     4
+    ]
+   },
+   "wrong": {
+    "0 ws2812": [
+     "bit 0 of word 5 comes 1142 clocks late at clock 14903"
+    ],
+    "1 uart_rx": [
+     "received word 13 is 0xEB and not 0x2D, clock 15374"
+    ],
+    "2 spi_target": [
+     "received word 3 is 0x30 and not 0x6, clock 22264",
+     "sent word 2 is 0xFF and not 0x59, clock 19064"
+    ]
+   }
+  },
+  {
+   "clocks": 22564,
+   "frames": 18,
+   "host": "edf",
+   "link_busy": 0.804,
+   "phase": 0,
+   "predicted": "does not fit",
+   "right": true,
+   "set": "ws2812 lane_uart_rx spi_target",
+   "words": {
+    "0 ws2812": [
+     6,
+     0
+    ],
+    "1 lane_uart_rx": [
+     0,
+     22
+    ],
+    "2 spi_target": [
+     2,
+     4
+    ]
+   },
+   "wrong": {
+    "0 ws2812": [
+     "bit 0 of word 4 comes 1007 clocks late at clock 15224"
+    ],
+    "1 lane_uart_rx": [
+     "received word 13 is 0xE4 and not 0xAF, clock 15703"
+    ],
+    "2 spi_target": [
+     "received word 3 is 0xF9 and not 0x7E, clock 22956",
+     "sent word 2 is 0xFF and not 0xAB, clock 19756"
+    ]
+   }
+  },
+  {
+   "clocks": 21958,
+   "frames": 19,
+   "host": "edf",
+   "link_busy": 0.857,
+   "phase": 1,
+   "predicted": "does not fit",
+   "right": true,
+   "set": "ws2812 lane_uart_rx spi_target",
+   "words": {
+    "0 ws2812": [
+     7,
+     0
+    ],
+    "1 lane_uart_rx": [
+     0,
+     22
+    ],
+    "2 spi_target": [
+     2,
+     4
+    ]
+   },
+   "wrong": {
+    "0 ws2812": [
+     "bit 0 of word 5 comes 856 clocks late at clock 14618"
+    ],
+    "1 lane_uart_rx": [
+     "received word 13 is 0x4F and not 0xB4, clock 15098"
+    ],
+    "2 spi_target": [
+     "received word 2 is 0x11 and not 0x10, clock 18680",
+     "sent word 2 is 0xFF and not 0xD4, clock 18680"
+    ]
+   }
+  },
+  {
+   "clocks": 21952,
+   "frames": 16,
+   "host": "edf",
+   "link_busy": 0.777,
+   "phase": 2,
+   "predicted": "does not fit",
+   "right": true,
+   "set": "ws2812 lane_uart_rx spi_target",
+   "words": {
+    "0 ws2812": [
+     5,
+     0
+    ],
+    "1 lane_uart_rx": [
+     0,
+     22
+    ],
+    "2 spi_target": [
+     2,
+     4
+    ]
+   },
+   "wrong": {
+    "0 ws2812": [
+     "bit 0 of word 3 comes 752 clocks late at clock 14612"
+    ],
+    "1 lane_uart_rx": [
+     "received word 13 is 0x13 and not 0xC4, clock 14987"
+    ],
+    "2 spi_target": [
+     "received word 2 is 0xF and not 0xE, clock 16627",
+     "sent word 2 is 0xFF and not 0x12, clock 16627"
+    ]
+   }
+  },
+  {
+   "clocks": 21490,
+   "frames": 17,
+   "host": "edf",
+   "link_busy": 0.785,
+   "phase": 3,
+   "predicted": "does not fit",
+   "right": true,
+   "set": "ws2812 lane_uart_rx spi_target",
+   "words": {
+    "0 ws2812": [
+     8,
+     0
+    ],
+    "1 lane_uart_rx": [
+     0,
+     20
+    ],
+    "2 spi_target": [
+     2,
+     2
+    ]
+   },
+   "wrong": {
+    "0 ws2812": [
+     "bit 0 of word 4 comes 863 clocks late at clock 14245"
+    ],
+    "1 lane_uart_rx": [
+     "received word 11 is 0x63 and not 0x8D, clock 14687"
+    ],
+    "2 spi_target": [
+     "1 of 3 received words are missing",
+     "sent word 2 is 0xFF and not 0x19, clock 20146"
+    ]
+   }
+  },
+  {
+   "clocks": 26320,
+   "frames": 18,
+   "host": "edf",
+   "link_busy": 0.722,
+   "phase": 0,
+   "predicted": "does not fit",
+   "right": true,
+   "set": "lane_uart_rx i2s_target i2s_target",
+   "words": {
+    "0 lane_uart_rx": [
+     0,
+     27
+    ],
+    "1 i2s_target": [
+     0,
+     6
+    ],
+    "2 i2s_target": [
+     0,
+     4
+    ]
+   },
+   "wrong": {
+    "0 lane_uart_rx": [
+     "received word 20 is 0xEB and not 0x19, clock 19299"
+    ],
+    "1 i2s_target": [
+     "received word 2 is 0xA856 and not 0xC207, clock 18375",
+     "RX_OVERFLOW"
+    ],
+    "2 i2s_target": [
+     "received word 2 is 0xCAE3 and not 0xE41, clock 19913",
+     "RX_OVERFLOW"
+    ]
+   }
+  },
+  {
+   "clocks": 28446,
+   "frames": 19,
+   "host": "edf",
+   "link_busy": 0.709,
+   "phase": 1,
+   "predicted": "does not fit",
+   "right": true,
+   "set": "lane_uart_rx i2s_target i2s_target",
+   "words": {
+    "0 lane_uart_rx": [
+     0,
+     29
+    ],
+    "1 i2s_target": [
+     0,
+     5
+    ],
+    "2 i2s_target": [
+     0,
+     4
+    ]
+   },
+   "wrong": {
+    "0 lane_uart_rx": [
+     "received word 20 is 0x4F and not 0x4A, clock 20262"
+    ],
+    "1 i2s_target": [
+     "received word 2 is 0x27A1 and not 0xCB4E, clock 19471",
+     "RX_OVERFLOW"
+    ],
+    "2 i2s_target": [
+     "received word 2 is 0xF565 and not 0x4DFA, clock 20482",
+     "RX_OVERFLOW"
+    ]
+   }
+  },
+  {
+   "clocks": 25610,
+   "frames": 17,
+   "host": "edf",
+   "link_busy": 0.696,
+   "phase": 2,
+   "predicted": "does not fit",
+   "right": true,
+   "set": "lane_uart_rx i2s_target i2s_target",
+   "words": {
+    "0 lane_uart_rx": [
+     0,
+     25
+    ],
+    "1 i2s_target": [
+     0,
+     5
+    ],
+    "2 i2s_target": [
+     0,
+     4
+    ]
+   },
+   "wrong": {
+    "0 lane_uart_rx": [
+     "received word 18 is 0xE3 and not 0xBC, clock 18552"
+    ],
+    "1 i2s_target": [
+     "received word 2 is 0xA35F and not 0xE14B, clock 16973",
+     "RX_OVERFLOW"
+    ],
+    "2 i2s_target": [
+     "received word 2 is 0x847F and not 0xD795, clock 19744",
+     "RX_OVERFLOW"
+    ]
+   }
+  },
+  {
+   "clocks": 29746,
+   "frames": 21,
+   "host": "edf",
+   "link_busy": 0.756,
+   "phase": 3,
+   "predicted": "does not fit",
+   "right": true,
+   "set": "lane_uart_rx i2s_target i2s_target",
+   "words": {
+    "0 lane_uart_rx": [
+     0,
+     33
+    ],
+    "1 i2s_target": [
+     0,
+     6
+    ],
+    "2 i2s_target": [
+     0,
+     4
+    ]
+   },
+   "wrong": {
+    "0 lane_uart_rx": [
+     "received word 24 is 0x3 and not 0x60, clock 21640"
+    ],
+    "1 i2s_target": [
+     "received word 2 is 0xB7F7 and not 0x5A5A, clock 20760",
+     "RX_OVERFLOW"
+    ],
+    "2 i2s_target": [
+     "received word 2 is 0xEEC2 and not 0x3065, clock 21196",
+     "RX_OVERFLOW"
+    ]
+   }
+  },
+  {
+   "clocks": 23526,
+   "frames": 23,
+   "host": "edf",
+   "link_busy": 0.993,
+   "phase": 0,
+   "predicted": "does not fit",
+   "right": true,
+   "set": "i2s_controller i2s_target spi_target",
+   "words": {
+    "0 i2s_controller": [
+     2,
+     30
+    ],
+    "1 i2s_target": [
+     0,
+     4
+    ],
+    "2 spi_target": [
+     4,
+     4
+    ]
+   },
+   "wrong": {
+    "0 i2s_controller": [
+     "received word 22 is 0xAD96 and not 0xB528, clock 16012",
+     "RX_OVERFLOW"
+    ],
+    "1 i2s_target": [
+     "received word 2 is 0xEE5A and not 0x508, clock 20884",
+     "RX_OVERFLOW"
+    ],
+    "2 spi_target": [
+     "received word 2 is 0xF8 and not 0xF9, clock 18876",
+     "sent word 2 is 0xFF and not 0xCB, clock 18876"
+    ]
+   }
+  },
+  {
+   "clocks": 23626,
+   "frames": 23,
+   "host": "edf",
+   "link_busy": 0.993,
+   "phase": 1,
+   "predicted": "does not fit",
+   "right": true,
+   "set": "i2s_controller i2s_target spi_target",
+   "words": {
+    "0 i2s_controller": [
+     2,
+     32
+    ],
+    "1 i2s_target": [
+     0,
+     4
+    ],
+    "2 spi_target": [
+     2,
+     4
+    ]
+   },
+   "wrong": {
+    "0 i2s_controller": [
+     "received word 22 is 0x9904 and not 0x4943, clock 16013",
+     "RX_OVERFLOW"
+    ],
+    "1 i2s_target": [
+     "received word 2 is 0x4251 and not 0xFE19, clock 20519",
+     "RX_OVERFLOW"
+    ],
+    "2 spi_target": [
+     "1 of 5 received words are missing",
+     "sent word 2 is 0xFF and not 0xE8, clock 15897"
+    ]
+   }
+  },
+  {
+   "clocks": 25562,
+   "frames": 25,
+   "host": "edf",
+   "link_busy": 0.994,
+   "phase": 2,
+   "predicted": "does not fit",
+   "right": true,
+   "set": "i2s_controller i2s_target spi_target",
+   "words": {
+    "0 i2s_controller": [
+     2,
+     35
+    ],
+    "1 i2s_target": [
+     0,
+     4
+    ],
+    "2 spi_target": [
+     2,
+     4
+    ]
+   },
+   "wrong": {
+    "0 i2s_controller": [
+     "received word 25 is 0x76C3 and not 0x14AB, clock 17885",
+     "RX_OVERFLOW"
+    ],
+    "1 i2s_target": [
+     "received word 2 is 0x3A27 and not 0x9C00, clock 20252",
+     "RX_OVERFLOW"
+    ],
+    "2 spi_target": [
+     "received word 3 is 0x43 and not 0xA1, clock 20558",
+     "sent word 2 is 0xFF and not 0x8F, clock 17358"
+    ]
+   }
+  },
+  {
+   "clocks": 24784,
+   "frames": 24,
+   "host": "edf",
+   "link_busy": 0.994,
+   "phase": 3,
+   "predicted": "does not fit",
+   "right": true,
+   "set": "i2s_controller i2s_target spi_target",
+   "words": {
+    "0 i2s_controller": [
+     2,
+     32
+    ],
+    "1 i2s_target": [
+     0,
+     6
+    ],
+    "2 spi_target": [
+     2,
+     4
+    ]
+   },
+   "wrong": {
+    "0 i2s_controller": [
+     "received word 24 is 0x2901 and not 0x7ED8, clock 17260",
+     "RX_OVERFLOW"
+    ],
+    "1 i2s_target": [
+     "received word 2 is 0x6B7A and not 0xCAC7, clock 16734",
+     "RX_OVERFLOW"
+    ],
+    "2 spi_target": [
+     "received word 3 is 0x60 and not 0x30, clock 24118",
+     "sent word 2 is 0xFF and not 0x9B, clock 20918"
+    ]
+   }
+  }
+ ],
+ "sets": {
+  "can_tx can_tx uart_tx uart_tx": {
+   "phases": 4,
+   "predicted": "fits",
+   "right": 4
+  },
+  "dmx512_rx dmx512_tx uart_tx uart_tx": {
+   "phases": 4,
+   "predicted": "fits",
+   "right": 4
+  },
+  "i2s_controller i2s_target spi_target": {
+   "phases": 4,
+   "predicted": "does not fit",
+   "right": 4
+  },
+  "i2s_target tdm_controller spi_target spi_target": {
+   "phases": 4,
+   "predicted": "does not fit",
+   "right": 4
+  },
+  "lane_uart_rx i2s_target i2s_target": {
+   "phases": 4,
+   "predicted": "does not fit",
+   "right": 4
+  },
+  "lane_uart_rx i2s_target spi_target": {
+   "phases": 4,
+   "predicted": "does not fit",
+   "right": 4
+  },
+  "uart_rx tdm_controller": {
+   "phases": 4,
+   "predicted": "does not fit",
+   "right": 4
+  },
+  "ws2812 dmx512_tx dmx512_tx uart_tx": {
+   "phases": 4,
+   "predicted": "fits",
+   "right": 4
+  },
+  "ws2812 lane_uart_rx spi_target": {
+   "phases": 4,
+   "predicted": "does not fit",
+   "right": 4
+  },
+  "ws2812 spi_target": {
+   "phases": 4,
+   "predicted": "fits",
+   "right": 4
+  },
+  "ws2812 uart_rx spi_target": {
+   "phases": 4,
+   "predicted": "does not fit",
+   "right": 4
+  },
+  "ws2812 ws2812 dmx512_rx": {
+   "phases": 4,
+   "predicted": "fits",
+   "right": 4
+  },
+  "ws2812 ws2812 dmx512_rx tlc5620_dac": {
+   "phases": 4,
+   "predicted": "does not fit",
+   "right": 4
+  },
+  "ws2812 ws2812 uart_tx uart_tx": {
+   "phases": 4,
+   "predicted": "fits",
+   "right": 4
+  }
+ }
+}

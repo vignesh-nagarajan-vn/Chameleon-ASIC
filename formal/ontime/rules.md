@@ -110,6 +110,17 @@ For each miss, both programs run in the same random worlds on the golden model. 
 
 **2027-01-01, a longer search.** [witness.py](witness.py) looks for more ways and for more time than in the commit of the rules: the start in a listed state may also take a longer way. No definition and no prediction changed.
 
+**2027-01-01, the measurement on the model, after its first run.** The first run called 14 of 902 predictions wrong, all of the kind `moves`: the program waited one tick, as predicted, but no edge moved. It also put 7 answer times out of their range and failed to run 66 deadlines. The predictions stay as they are. These six faults were in [measure.py](measure.py) and [scenarios.py](scenarios.py):
+
+1. The run stopped at the next wait, two clocks before the side-set edge of that wait was at the pad (`dcf77_source`, `jtag`).
+2. The inputs stood still behind the deadline. `qi_tx` inverts what it reads from its own pad, so it made no edge.
+3. The data found by z3 led to a way without an edge. Now other bits of the same words are tried until an edge follows (`i2c_transfer`, `ade77xx_spi`, `spi_stream_mode1`).
+4. A wait with a time limit ended by itself before the edge came, and that was taken for an answer (`sae_j1850_vpw_tx`, `swim_host`).
+5. A scenario that looks at an empty FIFO before the first word ended with an error.
+6. The time of an answer was taken where the instruction ran, also if it wrote the level that was there already (`swim_host`).
+
+The third one makes a prediction `moves` weaker than it sounds: an edge moves for some data, not for all. The first results stay in [first_model_results.json](first_model_results.json), and the page gives both numbers.
+
 **2027-01-01, the planted faults.** `faults.py` was not in the commit of the rules, only what it does. After the first results its text for "other order" was corrected, and "not reached" got a list of its own, because it is open and not a fault of the tool. The run was repeated, and every fault, verdict and category stayed the same. The page also counts two more tables of times now. Both numbers are there.
 
 **2027-01-01, before the run: the 1,000 random protocols.** [random_protocols.py](random_protocols.py) takes the programs that the compiler made for the [random protocols](../../docs/random-protocols/README.md), a sender and a receiver for each. It starts no new round. Each program is followed and its certificate checked as above. A protocol counts if both certificates are accepted, if the sender stands still for the host in one place only, which is between two frames, and if the lane has bits until the end of each frame, on the longest way between any two places that feed it. Data behind the code counts as unknown. I expect this for all 927 that run. I had tried the script on the first six before I wrote this down, and they passed.
