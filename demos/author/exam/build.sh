@@ -62,7 +62,8 @@ if [ ! -x "$B/obj/Vw2c_top" ] || [ -n "$(find "$HERE/devices.h" "$WRONG/harness.
 fi
 
 CC=("${CROSS}gcc" -march=rv32imac_zicsr -mabi=ilp32 -Og -g -ffreestanding -fno-inline -ffunction-sections -fdata-sections
-  -nostdlib -std=gnu17 -Werror=implicit-function-declaration -Wno-builtin-declaration-mismatch)
+  -nostdlib -std=gnu17 -Werror=implicit-function-declaration -Wno-builtin-declaration-mismatch
+  -Wno-error=incompatible-pointer-types -Wno-error=int-conversion)   # GCC 14 and newer stop at these
 ZEPHYR=(-I"$FIRST" -I"$HERE/shim" -I"$FIRST/shim" -I"$B/generated" -I"$W2C/zephyr/shim" -I"$Z/include" -I"$WRONG/shim/libc"
   -I"$Z/lib/libc/minimal/include" -I"$Z/drivers/i2c"
   -DCONFIG_RISCV -DCONFIG_LITTLE_ENDIAN -DCONFIG_ATOMIC_OPERATIONS_BUILTIN -DCONFIG_SYS_CLOCK_HW_CYCLES_PER_SEC=60000000

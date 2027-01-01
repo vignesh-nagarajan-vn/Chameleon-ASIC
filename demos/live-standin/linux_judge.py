@@ -15,6 +15,7 @@ def one(folder, kind, loops):
     text, bench = (folder / (kind + '.guest')).read_text(errors='replace'), json.loads((folder / (kind + '.json')).read_text())
     assert 'linux: RESULT done' in text, text[-2000:]
     got, wrote = (re.findall(r'^%s (\S+)$' % k, text, re.M) for k in 'rw')
+    assert len(bench['readings']) - loops in (0, 1, 2), 'Linux read %d times' % len(bench['readings'])
     readings = bench['readings'][-loops:]               # the driver may read before the first line
     assert len(got) == len(wrote) == len(readings) == loops, (len(got), len(wrote), len(readings))
     reads = collections.Counter(talk.verdict(None if v == 'error' else int(v), r) for v, r in zip(got, readings))

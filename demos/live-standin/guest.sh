@@ -5,7 +5,8 @@ t=$(dirname $(ls $a/*-0048/hwmon/hwmon*/temp1_input)) || fail 'no sensor'
 echo "linux: ready"
 i=0
 while [ $i -lt READS ]; do
-  v=$(cat $t/temp1_input 2>/dev/null) || v=error
+  v=; read v < $t/temp1_input
+  v=${v:-error}
   echo "r $v"
   w=$((i * 37 % 250 * 500))
   if echo $w 2>/dev/null > $t/temp1_max; then echo "w ok"; else echo "w error"; fi

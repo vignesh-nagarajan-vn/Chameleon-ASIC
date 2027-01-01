@@ -23,3 +23,7 @@ A write is right, kept, cut or an error in the same way. Linux does not see if a
 ```bash
 bash demos/live-standin/linux.sh 1000 --save
 ```
+
+## The First Run Was Spoiled
+
+The judge said "246 wrong" with the stand-in. It also said "302 wrong" without it, where the chip only passes the bytes on, so the judge was wrong. `cat` of BusyBox reads a file twice, and then Linux asks the sensor twice for one line of output. The judge took the readings in pairs that did not belong together. Now the shell reads the file itself, and the judge stops if Linux has read more often than the guest says. The chip's part, the seed and the score are the same. What the writes said was not touched by this: no error outside of the transfers in which the sensor died.
