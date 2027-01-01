@@ -91,6 +91,7 @@ The chip also learned 859 of 1,000 invented protocols by listening on a real wir
 - **It has met two real parts:** the flash memory, which it only read, and the Ethernet part.
 - **The Ethernet part makes the signals on the cable.** So this says nothing about Ethernet from the chip's own pins.
 - **Only two of the six repaired programs have met Linux since,** the I2C breakpoint program and the humidity sensor, on one board ([results](../fpga/acorn/again/RESULTS.md)). The 13 recordings that use the six were made again and replayed on one board, without a difference ([results](../fpga/debugger/again/README.md)). A replay says that the hardware does what the simulation did, and not that a repair is right. The older results are those of the programs before the repair ([which ones](../fpga/acorn/README.md#programs-that-changed-after-these-runs)).
+- **The bus of the Linux processes was made by software.** There Linux moved the pins itself (`i2c-gpio`). The Raspberry Pi 5 also has an I2C controller in hardware, which works while the process sleeps. [A script for that](../fpga/acorn/controller/RUN.md) is ready, with [its rules](../fpga/acorn/controller/rules.md). It has run in simulation only, and not on a board.
 - **Not every live run passed.** [The results](../fpga/acorn/README.md#results) list each miss with its cause, where I know it.
 
 ## Do It Yourself
