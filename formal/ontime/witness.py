@@ -485,7 +485,8 @@ class Finder:
         else:
             passes, ends = (lambda i, f: f.take), (lambda i, f: f.ask)
         args = (lambda i, f: passes(i, f) and pc[i] == src), passes, ends, dst, 0 if table == 'take1' else 1
-        return self.find(*args) or self.find(*args, greedy=True) or self.find(*args, listed=True)
+        return self.find(*args) or self.find(*args, greedy=True) or self.find(*args, listed=True) or \
+            self.find(*args, listed=True, greedy=True)
 
     def answer(self, wait, edge):
         """From the completion of the wait at `wait` by its condition to the edge, with no other wait between."""
@@ -528,7 +529,7 @@ class Finder:
                         heapq.heappush(heap, (v + w, i, nl))
         return dist
 
-    def find(self, first, passes, ends, dst, middle, budget=60000, tries=40, greedy=False, seconds=10, listed=False):
+    def find(self, first, passes, ends, dst, middle, budget=30000, tries=40, greedy=False, seconds=40, listed=False):
         """The run with the fewest ticks that z3 can fill: (Sym, ticks, marks, z3 model), or None.
         marks: (address, tick, layer) of every start and pass on the way.
         `greedy` takes the first run that it can fill, which need not be the one with the fewest ticks.

@@ -1,0 +1,472 @@
+[
+ {
+  "class": "fault",
+  "line": "171-187",
+  "program": "usb_power_delivery/usb_pd",
+  "readme": "programs/usb_power_delivery/README.md:24 and 34 (one of four buffers; with a full FIFO the message is dropped and the sender tries again). Neither says that an unread message can be overwritten.",
+  "seen_late": "message 1: header 1561 with object 33333333. Reports: 2, status [0]",
+  "seen_on_time": "message 1: header 1161 with object 11111111. Reports: 3, status [0]",
+  "told": "nothing: the report still says good message",
+  "what": "Two good messages wait in the FIFO. The sender repeats a third one three times. The third time it lands in the buffer of the first message, which the host has not read yet."
+ },
+ {
+  "class": "fault",
+  "line": "251-254",
+  "program": "usb_power_delivery/usb_pd",
+  "readme": "programs/usb_power_delivery/README.md:24 and 34, as above",
+  "seen_late": "message 1: header 1561 with object 11111111",
+  "seen_on_time": "message 1: header 1161 with object 11111111",
+  "told": "nothing: the report still says good message",
+  "what": "The same, and the host reads the first message while the third one is being written over it."
+ },
+ {
+  "class": "documented limit",
+  "line": "219",
+  "program": "usb_power_delivery/usb_pd",
+  "readme": "programs/usb_power_delivery/README.md:34",
+  "seen_late": "packets on the wire: 5, messages reported: 2",
+  "seen_on_time": "packets on the wire: 3, messages reported: 3",
+  "told": "nothing",
+  "what": "A message that finds the FIFO full gets no GoodCRC. If the host is late for all three tries, it is lost."
+ },
+ {
+  "class": "documented limit",
+  "line": "279",
+  "program": "usb_power_delivery/usb_pd",
+  "readme": "docs/isa.md:197 (PUSH noblock on a full FIFO drops the word and sets RX_OVERFLOW). README.md:34 speaks of messages only, and nobody repeats a reset.",
+  "seen_late": "status of the reports: [0, 0]",
+  "seen_on_time": "status of the reports: [0, 0, 1]",
+  "told": "RX_OVERFLOW",
+  "what": "A hard reset that comes while two reports wait is not reported."
+ },
+ {
+  "class": "fault",
+  "line": "62-66",
+  "program": "sae_j1850_vpw/sae_j1850_vpw_tx",
+  "readme": "programs/sae_j1850_vpw/README.md:21-22 (reply 2: the host was late with a byte). Nothing about the rest.",
+  "seen_late": "a receiver hears 68 6A F1 100 01 00 F2 101. Replies [2, 1]",
+  "seen_on_time": "a receiver hears 68 6A F1 01 00 17 101. Replies [1]",
+  "told": "reply 2 for the cut frame, then reply 1 (sent) for the rest",
+  "what": "A byte comes late. The program cuts the frame off and says so, but it does not drop the rest. The bytes that come later go out as a frame of their own with a right CRC. After a lost arbitration the rest is dropped."
+ },
+ {
+  "class": "fault",
+  "line": "23-48, 99-100",
+  "program": "pocsag/pocsag_tx",
+  "readme": "programs/pocsag/README.md:48-49 (late words start a new transmission; its first word must be an address word). Nothing says that the word is lost and the transmitter stays on.",
+  "seen_late": "1 batches, not idle: ['address 96B43', 'message 0001F']; then still on after 5 batches, not idle: []",
+  "seen_on_time": "1 batches, not idle: ['address 96B43', 'message 0001F', 'message 2469F']",
+  "told": "nothing",
+  "what": "The last message word comes after the transmission has ended. It starts a new one, but is never sent, and it keeps the transmitter on with batches of idle code words until the host writes another word."
+ },
+ {
+  "class": "fault",
+  "line": "37",
+  "program": "i2s/i2s_controller",
+  "readme": "programs/i2s/README.md:51 (the right word must come within half a frame), but README.md:27 and i2s_controller.cham:8-10 say that left and right cannot swap.",
+  "seen_late": "L=A1 R=B1 L=A2 R=B2 L=A3 R=00 L=00 R=00 L=B3 R=A4 L=B4 R=A5 L=B5 R=A6",
+  "seen_on_time": "L=A1 R=B1 L=A2 R=B2 L=A3 R=B3 L=A4 R=B4 L=A5 R=B5 L=A6 R=B6 L=A7 R=B7",
+  "told": "nothing",
+  "what": "The right word comes more than half a frame after the left one. Zeros go out for it, and then it is sent as the left word of the next frame. Left and right stay swapped from then on."
+ },
+ {
+  "class": "fault",
+  "line": "37",
+  "program": "i2s/i2s_target",
+  "readme": "programs/i2s/README.md:51 (the right word must come within half a frame), but README.md:27 says that the channels cannot swap",
+  "seen_late": "L=A1 R=B1 L=A2 R=B2 L=A3 R=00 L=00 R=00 L=B3 R=A4 L=B4 R=A5 L=B5 R=A6",
+  "seen_on_time": "L=A1 R=B1 L=A2 R=B2 L=A3 R=B3 L=A4 R=B4 L=A5 R=B5 L=A6 R=B6 L=A7 R=B7",
+  "told": "nothing",
+  "what": "The right word comes more than half a frame after the left one. Zeros go out for it, and then it is sent as the left word of the next frame. Left and right stay swapped from then on."
+ },
+ {
+  "class": "documented limit",
+  "line": "35, 46",
+  "program": "tdm_audio/tdm_controller",
+  "readme": "programs/tdm_audio/README.md:57-58",
+  "seen_late": "01 02 03 04 | 05 00 00 00 | 00 00 00 06",
+  "seen_on_time": "01 02 03 04 | 05 06 07 08 | 09 0A 0B 0C",
+  "told": "nothing",
+  "what": "A missing word goes out as zeros, and all later words are one slot late for good."
+ },
+ {
+  "class": "documented limit",
+  "line": "17, 36, 45",
+  "program": "tdm_audio/tdm_target",
+  "readme": "programs/tdm_audio/README.md:57-58",
+  "seen_late": "01 02 03 04 | 05 00 06 07 | 08 09 0A 0B",
+  "seen_on_time": "01 02 03 04 | 05 06 07 08 | 09 0A 0B 0C",
+  "told": "nothing",
+  "what": "A missing word goes out as zeros, and all later words are one slot late for good."
+ },
+ {
+  "class": "documented limit",
+  "line": "23",
+  "program": "dcf77/dcf77_source",
+  "readme": "programs/dcf77/README.md:19 and 29-31 (two words in one write, in time)",
+  "seen_late": "longest pulse in the first 50 s: 9084 ms",
+  "seen_on_time": "longest pulse in the first 50 s: 200 ms",
+  "told": "nothing",
+  "what": "The second word of a minute is not there at second 31. The output then stays high until it comes."
+ },
+ {
+  "class": "documented limit",
+  "line": "26",
+  "program": "can/can_tx",
+  "readme": "programs/can/README.md:58-60",
+  "seen_late": "frames that can_rx delivers: 0",
+  "seen_on_time": "frames that can_rx delivers: 1",
+  "told": "nothing",
+  "what": "The second data word is late. The queue of the lane runs empty inside the frame, and no receiver gets it."
+ },
+ {
+  "class": "documented limit",
+  "line": "92-101",
+  "program": "can/can_rx",
+  "readme": "programs/can/README.md:93-94. It says that nothing tells the host. can_rx.cham:14-15 is right: the word `dropped` does.",
+  "seen_late": "acknowledged 4, delivered 2, `dropped` = 2",
+  "seen_on_time": "acknowledged 4, delivered 4, `dropped` = 0",
+  "told": "the word `dropped` in memory",
+  "what": "With two frames unread, a third is acknowledged and dropped. The program counts it in its word `dropped`."
+ },
+ {
+  "class": "documented limit",
+  "line": "38",
+  "program": "ax25/ax25_tx",
+  "readme": "programs/ax25/README.md:48",
+  "seen_late": "longest time without an edge while the transmitter is on: 27 bits",
+  "seen_on_time": "longest time without an edge while the transmitter is on: 7 bits",
+  "told": "nothing",
+  "what": "A late word leaves the line at 1 inside the frame."
+ },
+ {
+  "class": "fault",
+  "line": "48",
+  "program": "cec/cec_tx",
+  "readme": "programs/cec/README.md:15-17 (queue the whole frame always; reply 0 is sent). The FIFO has room for two blocks.",
+  "seen_late": "a follower gets 0F 87 01. Reply [0]",
+  "seen_on_time": "a follower gets 0F 87 01 02 03. Reply [0]",
+  "told": "reply 0 (sent), which is wrong",
+  "what": "A block of a broadcast comes 10 ms late. The acknowledge bit before it gets too long, a follower gives the frame up, and the program reports that it was sent."
+ },
+ {
+  "class": "fault",
+  "line": "24, 64",
+  "program": "em4100/em4100_tag",
+  "readme": "programs/em4100/README.md:17-20 (two words per tag, the frame repeats without a gap)",
+  "seen_late": "longest level between two edges: 122 half bits",
+  "seen_on_time": "longest level between two edges: 11 half bits",
+  "told": "nothing",
+  "what": "Only the first word of a new tag is there at the end of a frame. The program takes it, and the line stays high until the second one comes. With both words in time a change of the tag takes 11 half bits."
+ },
+ {
+  "class": "fault",
+  "line": "11",
+  "program": "lpc/lpc_host",
+  "readme": "programs/lpc/lpc_host.cham:5 says that the clock stops low between words. README.md:22 says only that it stops.",
+  "seen_late": "longest level of LCLK between two edges: 1 for more than 2,000 clocks",
+  "seen_on_time": "longest level of LCLK between two edges: 0 for 36 clocks",
+  "told": "nothing",
+  "what": "The clock stops between words, but high and not low."
+ },
+ {
+  "class": "documented limit",
+  "line": "21, 100",
+  "program": "swd/swd",
+  "readme": "programs/swd/README.md:27-28",
+  "seen_late": "idle clocks before the clock stops: 0. Status words [7]",
+  "seen_on_time": "idle clocks before the clock stops: 32. Status words [7]",
+  "told": "nothing",
+  "what": "The clock stops right after a transfer, without the 8 idle clocks of ADIv5, until the host writes the idle word."
+ },
+ {
+  "class": "documented limit",
+  "line": "97",
+  "program": "swd/swd",
+  "readme": "programs/swd/README.md:27-28",
+  "seen_late": "idle clocks before the clock stops: 0. Status words [7]",
+  "seen_on_time": "idle clocks before the clock stops: 32. Status words [7]",
+  "told": "nothing",
+  "what": "The clock stops right after a transfer, without the 8 idle clocks of ADIv5, until the host writes the data of a write that was refused."
+ },
+ {
+  "class": "documented limit",
+  "line": "87",
+  "program": "swd/swd",
+  "readme": "programs/swd/README.md:27-28",
+  "seen_late": "idle clocks before the clock stops: 0. Status words [4, 4, 4]",
+  "seen_on_time": "idle clocks before the clock stops: 32. Status words [4, 4, 4]",
+  "told": "nothing",
+  "what": "The clock stops right after a transfer, without the 8 idle clocks of ADIv5, until the host reads a status word."
+ },
+ {
+  "class": "not so",
+  "line": "15",
+  "program": "jtag/jtag",
+  "readme": null,
+  "seen_late": "TCK stands longest at 1, for 4976 clocks. All bits come back right: True",
+  "seen_on_time": "TCK stands longest at 1, for 32 clocks. All bits come back right: True",
+  "told": "nothing",
+  "what": "While the FIFO is full TCK stands still at 1. No bit is lost or added. No source in the repository forbids a stop at 1, and its pages do not say where TCK stops."
+ },
+ {
+  "class": "documented limit",
+  "line": "12",
+  "program": "spi_controller/spi_stream",
+  "readme": "programs/spi_controller/README.md:24-27 (refill in time for the longest pause of the target), programs/rgb_led_spi/README.md:11-12 (500 us)",
+  "seen_late": "colors that the first LED takes: 112233 445566. SCK stands at 1 for up to 0.3 us",
+  "seen_on_time": "colors that the first LED takes: 112233. SCK stands at 1 for up to 0.3 us",
+  "told": "nothing",
+  "what": "As the controller of WS2801 LEDs: a data word is 600 us late. The LED takes the rest for a new frame, so the first LED shows the color of the second."
+ },
+ {
+  "class": "not so",
+  "line": "16",
+  "program": "spi_controller/spi_stream",
+  "readme": "programs/spi_controller/README.md:24-27, as above",
+  "seen_late": "colors that the first LED takes: 112233. SCK stands at 1 for up to 611.5 us",
+  "seen_on_time": "colors that the first LED takes: 112233. SCK stands at 1 for up to 0.3 us",
+  "told": "nothing",
+  "what": "The same with a host that is late to read: SCK stands still at 1 for 600 us. The LED of the library looks for a pause only while SCK is 0, so it does not start again. The repository does not say what a real WS2801 does."
+ },
+ {
+  "class": "fault",
+  "line": "7-11",
+  "program": "capture_replay/replay",
+  "readme": "programs/capture_replay/README.md:31-34 (the second word has the levels to hold before the first sample, 0xFF for a UART). Nothing says that the pins are 0 until then.",
+  "seen_late": "a UART receiver reads 100 048 069",
+  "seen_on_time": "a UART receiver reads 048 069",
+  "told": "nothing",
+  "what": "The second word, with the idle level, is late. The output stays at 0 until then, and a UART receiver takes that for a byte with a framing error. With both words there at the start the output is 0 only from the reset to the first instructions."
+ },
+ {
+  "class": "fault",
+  "line": "57-62",
+  "program": "dali/dali_gear",
+  "readme": "programs/dali/dali_gear.cham:9-11 (a word that comes too late is dropped when the next frame arrives)",
+  "seen_late": "lamp 1 answers nothing, lamp 2 answers 11",
+  "seen_on_time": "lamp 1 answers 11, lamp 2 answers 22",
+  "told": "nothing",
+  "what": "The answer to a frame is written after the next frame has ended, within 5.7 ms. It goes out as the answer to that frame."
+ },
+ {
+  "class": "fault",
+  "line": "31",
+  "program": "avr_pdi/pdi_target",
+  "readme": "programs/avr_pdi/README.md:54-55 and 82 (queue the answer when the request is complete; its time depends on the host). Nothing says that an old answer is kept.",
+  "seen_late": "request 80 is answered with nothing, request 81 with 7F",
+  "seen_on_time": "request 80 is answered with 7F, request 81 with 7E",
+  "told": "nothing",
+  "what": "The answer to a request is written after the programmer has given up and sent the next request. It goes out as the answer to that one."
+ },
+ {
+  "class": "documented limit",
+  "line": "49, 60",
+  "program": "avr_pdi/pdi_programmer",
+  "readme": "programs/avr_pdi/README.md:75 (a full FIFO stretches CLK), 43-44 and 52 (the target ends the link after 100 us without a clock)",
+  "seen_late": "the programmer reads 01 02 03 05 no answer. CLK stands still for up to 309.7 us. Link off at the target: True",
+  "seen_on_time": "the programmer reads 01 02 03 04 05. CLK stands still for up to 0.5 us. Link off at the target: False",
+  "told": "RX word 0xFFFFFFFF at the end, but not which frame is missing",
+  "what": "The host reads late. CLK stands still until then, and the target ends the link after 100 us. Frames of the answer are lost."
+ },
+ {
+  "class": "fault",
+  "line": "42-44",
+  "program": "pjdl/pjdl_receive",
+  "readme": "programs/pjdl/README.md:47-48 and pjdl_receive.cham:8-9 (an answer that comes too late is dropped at the next frame)",
+  "seen_late": "answers that the sender gets: 100 06 (06 yes, 15 no, 100 none)",
+  "seen_on_time": "answers that the sender gets: 06 15 (06 yes, 15 no, 100 none)",
+  "told": "nothing",
+  "what": "The answer to a frame is written when the next frame has begun. It goes out as the answer to that frame."
+ },
+ {
+  "class": "fault",
+  "line": "82-94",
+  "program": "pjdl/pjdl_receive",
+  "readme": "programs/pjdl/README.md:87-88 (the end word is never lost) and 45 (0x203 if the sender gave up first)",
+  "seen_late": "clocks in which both sides drive the wire to different levels: 793. Words of the receiver: 01 02 201",
+  "seen_on_time": "clocks in which both sides drive the wire to different levels: 0. Words of the receiver: 01 02 201 55 55 55 55 55 55 201",
+  "told": "nothing",
+  "what": "The host reads late, so the program stands still at line 82 while the sender gives up and sends the next frame. Then it takes that frame for the old sender, and the answer is driven into it."
+ },
+ {
+  "class": "documented limit",
+  "line": "10-12",
+  "program": "usb_request/usb_ack",
+  "readme": "programs/usb_request/usb_ack.cham:5 (the word before each IN token)",
+  "seen_late": "the ACK begins never. Words of the packet: 4",
+  "seen_on_time": "the ACK begins 4.0 bit times after the packet. Words of the packet: 4",
+  "told": "nothing",
+  "what": "The word for the ACK comes after the data packet. The device gets no ACK."
+ },
+ {
+  "class": "fault",
+  "line": "28, 34",
+  "program": "usb_request/usb_host_rx",
+  "readme": "programs/usb_request/README.md:12-14 (the receiver sets a flag, so that the ACK comes within 16 bit times). Nothing says that it waits for the host.",
+  "seen_late": "the ACK begins 57.0 bit times after the packet. Words of the packet: 4",
+  "seen_on_time": "the ACK begins 4.0 bit times after the packet. Words of the packet: 4",
+  "told": "nothing",
+  "what": "A packet of 8 data bytes gives four words, and the FIFO holds two. Flag 0, which starts the ACK, comes after the third. If the host has not read one by then, the ACK waits for it."
+ },
+ {
+  "class": "fault",
+  "line": "9",
+  "program": "z80/z80_data",
+  "readme": null,
+  "seen_late": "the memory is written with nothing, and the host gets 72 (sent: 55, 71 and 72)",
+  "seen_on_time": "the memory is written with 55, and the host gets 71 72 (sent: 55, 71 and 72)",
+  "told": "nothing: the reply looks like any other",
+  "what": "The word for the data lines comes after the word for the control lines. The cycle runs without the data: a write puts nothing on the bus, and the reply to a read has the byte of a later cycle or of none."
+ },
+ {
+  "class": "fault",
+  "line": "23",
+  "program": "z80/z80_data",
+  "readme": null,
+  "seen_late": "the memory gives 71 72 73 74, and the host gets 71 72 73 FF",
+  "seen_on_time": "the memory gives 71 72 73 74, and the host gets 71 72 73 74",
+  "told": "nothing: the reply looks like any other",
+  "what": "Two replies wait, so the program stands still with the third. The next read cycle passes without it, and the reply has what is on the bus after that cycle."
+ },
+ {
+  "class": "fault",
+  "line": "13",
+  "program": "lane_uart/lane_uart_rx",
+  "readme": "programs/lane_uart/README.md:21 (no check of the framing). Nothing about a late host.",
+  "seen_late": "sent 11 22 33 44 55 66 77 88, received 11 22 33 95 D6 17 FC",
+  "seen_on_time": "sent 11 22 33 44 55 66 77 88, received 11 22 33 44 55 66 77 88",
+  "told": "nothing: RX_OVERFLOW stays 0",
+  "what": "While the FIFO is full the lane is not armed. Bytes are lost, and the program starts again in the middle of a byte."
+ },
+ {
+  "class": "fault",
+  "line": "102",
+  "program": "10base_t/eth10_rx",
+  "readme": "programs/10base_t/README.md:72-74 (`dropped` counts frames that found no free buffer) and 127-128 (the host is slower than the line). Nothing says that frames can be lost without being counted.",
+  "seen_late": "frames sent 5, reported [0, 1, 2, 4], `dropped` = 0, `no_sfd` = 0",
+  "seen_on_time": "frames sent 5, reported [0, 1, 2, 3, 4], `dropped` = 0, `no_sfd` = 0",
+  "told": "nothing",
+  "what": "Two reports wait, so the program stands still with the third. Frames that pass meanwhile are lost, also with a free buffer, and are not counted in `dropped`."
+ },
+ {
+  "class": "documented limit",
+  "line": "27-31",
+  "program": "modbus/modbus_rx",
+  "readme": "programs/modbus/README.md:13",
+  "seen_late": "frames sent 1 to 4, reported [1, 2, 4] with status [0, 0, 0]",
+  "seen_on_time": "frames sent 1 to 4, reported [1, 2, 3, 4] with status [0, 0, 0, 0]",
+  "told": "nothing",
+  "what": "No buffer is there when a frame begins. The frame is skipped, and nothing counts or reports it."
+ },
+ {
+  "class": "fault",
+  "line": "142-147",
+  "program": "modbus/modbus_rx",
+  "readme": "programs/modbus/README.md:13 (a frame is skipped while no buffer is posted). modbus_rx.cham:145 says that a slow host makes it look for a silence again, not that frames are lost.",
+  "seen_late": "frames sent 1 to 4, reported [1, 2, 3] with status [0, 0, 0]",
+  "seen_on_time": "frames sent 1 to 4, reported [1, 2, 3, 4] with status [0, 0, 0, 0]",
+  "told": "nothing",
+  "what": "Two reports wait, so the program stands still with the third. The next frame is lost, also with a free buffer."
+ },
+ {
+  "class": "fault",
+  "line": "19-55",
+  "program": "miller/miller_rx",
+  "readme": null,
+  "seen_late": "72 bits sent. The count says 65, and from bit 48 on they are wrong",
+  "seen_on_time": "72 bits sent. The count says 73, and they are right",
+  "told": "nothing",
+  "what": "The host reads late in the middle of a frame. The program stands still at a 16th bit and misses pauses. The frame then has too few or wrong bits, and the bit count agrees with them."
+ },
+ {
+  "class": "fault",
+  "line": "92, 141",
+  "program": "lin/lin_node",
+  "readme": "programs/lin/README.md:65-66 (the host must not change a buffer while its frame is on the bus). Nothing about reading one late.",
+  "seen_late": "first report 011, data B1 A2. Reports: 2",
+  "seen_on_time": "first report 011, data A1 A2. Reports: 2",
+  "told": "nothing",
+  "what": "The next frame with the same ID is stored in the same buffer. A host that reads during it gets one byte of each, with the report of a good frame."
+ },
+ {
+  "class": "documented limit",
+  "line": "141",
+  "program": "lin/lin_node",
+  "readme": "docs/isa.md:197 (PUSH noblock on a full FIFO drops the word and sets RX_OVERFLOW)",
+  "seen_late": "frames sent 3, reports 2",
+  "seen_on_time": "frames sent 3, reports 3",
+  "told": "RX_OVERFLOW",
+  "what": "With two reports unread, the third is dropped."
+ },
+ {
+  "class": "fault",
+  "line": "22-26",
+  "program": "ac97/ac97_controller",
+  "readme": "programs/ac97/README.md:10 (both repeat a frame from memory and store the one they receive). Nothing says how long it stays.",
+  "seen_late": "the 16 words are of frame 1 (9 words) and 2 (7 words)",
+  "seen_on_time": "the 16 words are of frame 1 (16 words)",
+  "told": "nothing",
+  "what": "The next frame follows without a pause and is stored in the same 16 words. A host that begins to read a third of a frame late gets words of two frames."
+ },
+ {
+  "class": "fault",
+  "line": "30-34",
+  "program": "ac97/ac97_codec",
+  "readme": "programs/ac97/README.md:10 (both repeat a frame from memory and store the one they receive). Nothing says how long it stays.",
+  "seen_late": "the 16 words are of frame 1 (10 words) and 2 (6 words)",
+  "seen_on_time": "the 16 words are of frame 1 (16 words)",
+  "told": "nothing",
+  "what": "The next frame follows without a pause and is stored in the same 16 words. A host that begins to read a third of a frame late gets words of two frames."
+ },
+ {
+  "class": "fault",
+  "line": "32, 36",
+  "program": "maple_bus/maple_rx",
+  "readme": "programs/maple_bus/maple_rx.cham:6 (a ring of 64 words). README.md says nothing about it.",
+  "seen_late": "of the first 32 words of frame 1, right: 2",
+  "seen_on_time": "of the first 32 words of frame 1, right: 32",
+  "told": "nothing",
+  "what": "The ring has 64 words. Three frames of 33 words run over the first one, which the host has not read yet."
+ },
+ {
+  "class": "fault without a late host",
+  "line": "15, 32, 36",
+  "program": "maple_bus/maple_rx",
+  "readme": "programs/maple_bus/maple_rx.cham:6 (a ring of 64 words, a frame starts at a new word)",
+  "seen_late": "words behind the ring that were written: 18",
+  "seen_on_time": "words behind the ring that were written: 0",
+  "told": "nothing",
+  "what": "No late host is needed here. The address turns round at the start of a frame only. Two frames of 41 words, or of 21 on the other run: the second long one writes past the end of the ring."
+ },
+ {
+  "class": "fault",
+  "line": "47-51",
+  "program": "wiegand/wiegand_controller",
+  "readme": "programs/wiegand/README.md:30-32 (three words for each frame). Nothing about the time to read them.",
+  "seen_late": "two frames of 26 bits. Counts ['1A', 'F'], second frame 0005555",
+  "seen_on_time": "two frames of 26 bits. Counts ['1A', '1A'], second frame 1555555",
+  "told": "nothing",
+  "what": "A frame gives three words and the FIFO holds two. The host has to read one before the next frame begins. If not, the first bits of that frame are missing, and its error bit is 0."
+ },
+ {
+  "class": "documented limit",
+  "line": "21, 27",
+  "program": "xy2_100/xy2_100_rx",
+  "readme": "programs/xy2_100/README.md:17-19",
+  "seen_late": "the word in the FIFO is of frame 0, the word in memory of frame 1",
+  "seen_on_time": "the word in the FIFO is of frame 0, the word in memory of frame 0",
+  "told": "nothing",
+  "what": "The host has the last 4 pairs of one frame from the FIFO and the first 16 pairs of a later one from memory."
+ },
+ {
+  "class": "documented limit",
+  "line": "58, 66",
+  "program": "qi/qi_rx",
+  "readme": "docs/isa.md:197 (PUSH noblock on a full FIFO drops the word and sets RX_OVERFLOW). programs/qi/README.md:20-22 does not say it.",
+  "seen_late": "words 01 50 51 02 10 12 end",
+  "seen_on_time": "words 01 50 51 end 02 10 12 end",
+  "told": "RX_OVERFLOW",
+  "what": "The word that marks the end of a packet is dropped when two bytes wait. The bytes of two packets then follow each other without a mark."
+ }
+]

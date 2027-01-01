@@ -78,14 +78,16 @@ def jobs(only, short):
             continue
         parts = 1 if short or found[key]['states'] > 3000 else 4
         res += [(key, chosen[key], found[key]['shared'], (p, parts)) for p in range(parts)]
-    return res
+    # The long ones first.
+    return sorted(res, key=lambda j: -found[j[0]]['states'])
 
 
-def run(todo):
+def run(todo, workers=None):
     found = {}
-    with multiprocessing.Pool() as pool:
+    with multiprocessing.Pool(workers) as pool:
         for key, part, r in pool.imap_unordered(one, todo, chunksize=1):
             found.setdefault(key, []).append((part, r))
+            print(key, part, count({key: r}), flush=True)
     res = {}
     for key, rows in sorted(found.items()):
         rows.sort(key=lambda r: r[0])
@@ -109,8 +111,9 @@ def main():
     ap = argparse.ArgumentParser()
     ap.add_argument('--short', action='store_true')
     ap.add_argument('--only', default='')
+    ap.add_argument('--jobs', type=int)
     a = ap.parse_args()
-    res = run(jobs(a.only, a.short))
+    res = run(jobs(a.only, a.short), a.jobs)
     print(count(res))
     if a.only:
         for k, r in res.items():

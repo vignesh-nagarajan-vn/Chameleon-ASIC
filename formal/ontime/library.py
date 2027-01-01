@@ -1,11 +1,13 @@
 """Certificates of all programs in programs/, each with the settings of chosen.json.
 
     python3 formal/ontime/library.py            # explore all, write certificates/ and library.json
+    python3 formal/ontime/library.py --check    # do the same, write nothing, fail if something differs
     python3 formal/ontime/library.py --only can # the programs whose name holds this text
 """
 
 import argparse
 import gzip
+import hashlib
 import json
 import multiprocessing
 import os
@@ -114,7 +116,7 @@ def stores_of(others):
 
 
 def build(job):
-    key, setup, others = job
+    key, setup, others, write_it = job
     t = time.time()
     shared, loose = stores_of(others)
     shared |= set(setup.get('rewritten', ()))       # words that the host writes again while the program runs
@@ -122,7 +124,7 @@ def build(job):
         cert, ex, g = explore(key, setup, shared)
     except explorer.Open as e:
         return key, {'open': str(e), 'seconds': round(time.time() - t, 1)}
-    size, digest = explorer.save(cert, path(key))
+    size, digest = explorer.save(cert, path(key) if write_it else os.devnull)
     return key, {'states': len(cert['states']), 'widened': {str(a): sorted(r) for a, r in ex.widened.items()},
                  'loose_stores': cert['loose_stores'], 'constants': len(cert['constants']), 'cells': len(cert['cells']),
                  'shared': sorted(shared), 'partner_stores_not_bounded': loose, 'bytes': size, 'sha256': digest,
@@ -133,11 +135,12 @@ def main():
     ap = argparse.ArgumentParser()
     ap.add_argument('--only', default='')
     ap.add_argument('--jobs', type=int, default=os.cpu_count())
+    ap.add_argument('--check', action='store_true', help='write nothing, fail if a certificate or library.json differs')
     a = ap.parse_args()
     chosen = read('chosen.json')
     setups = {s['test']: s for s in read('settings.json')}
     os.makedirs(CERTS, exist_ok=True)
-    jobs = [(k, chosen[k], partners(k, chosen, setups)) for k in sorted(chosen) if a.only in k]
+    jobs = [(k, chosen[k], partners(k, chosen, setups), not a.check) for k in sorted(chosen) if a.only in k]
     result = {}
     with multiprocessing.Pool(a.jobs) as pool:
         for key, r in pool.imap_unordered(build, jobs):
@@ -149,7 +152,18 @@ def main():
         result = old
     for r in result.values():
         r.pop('seconds', None)
-    write('library.json', result)
+    if a.check:
+        old = read('library.json')
+        bad = [k for k in result if result[k] != old.get(k)]
+        for k in result:
+            if 'open' not in result[k]:
+                with gzip.open(path(k)) as f:
+                    if hashlib.sha256(f.read()).hexdigest() != result[k]['sha256']:
+                        bad.append(k)
+        if bad or not a.only and set(result) != set(old):
+            sys.exit('stale: ' + ' '.join(sorted(set(bad)) or ['library.json']))
+    else:
+        write('library.json', result)
     closed = [r for r in result.values() if 'open' not in r]
     print('%d of %d followed completely, %d states' % (len(closed), len(result), sum(r['states'] for r in closed)))
 
