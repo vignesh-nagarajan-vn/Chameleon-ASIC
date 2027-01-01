@@ -71,6 +71,7 @@ def check(path):
 
 if __name__ == '__main__':
     out = os.path.join(BUILD, 'two')
+    subprocess.run(['bash', os.path.join(HERE, 'build.sh')], check=True)     # fetches Zephyr
     subprocess.run(['bash', os.path.join(HERE, 'build.sh'), 'app', 'two', out, 'programs/callback.c',
                     '-DCONFIG_I2C_CALLBACK=y'], check=True)
     check(os.path.join(out, 'zephyr', 'zephyr.elf'))
