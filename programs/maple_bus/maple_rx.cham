@@ -3,9 +3,10 @@
 ; and SDCKB as data, one the other way round. The first gets the odd bits,
 ; the second the even bits. DIV 1.0, up to 2 Mbit/s.
 ; Engine input 0 is the clock line, engine input 1 the data line.
-; Words go to the ring `ring` (64 words), a frame starts at a new word. After
-; 3 us without an edge the host gets (next word << 5 | free bits - 1 of the
-; last word), and the last word has one extra bit at the end. The start pattern
+; Words go to the ring `ring` (64 words), a frame starts at a new word and may go
+; on at the start of the ring. After 3 us without an edge the host gets (next
+; word << 5 | free bits - 1 of the last word), with 64 for word 0, and the last
+; word has one extra bit at the end. The start pattern
 ; gives 1 bit in the first engine and 5 in the second, the end pattern 2 more in
 ; the first and 1 in the second. The host takes them off.
 ; Config: IN_BASE 1, IN_RIGHT 0.
@@ -30,6 +31,7 @@ bit:
     jmp t, done
     jmp x--, bit
     st isr, [y++ + ring]
+    and y, 63                  ; the ring turns round inside a frame too
     set x, 31
 .wrap
 done:

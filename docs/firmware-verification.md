@@ -1,6 +1,6 @@
 # Firmware Verification by a Second Session
 
-**84 faults found so far in programs that were believed to pass all their tests. 82 are fixed, and 2 are documented limits** ([the count](#slow-wires)). This page has them in the order in which they were found, so it starts with the first two rounds.
+**85 faults found so far in programs that were believed to pass all their tests. 83 are fixed, and 2 are documented limits** ([the count](#a-late-host)). This page has them in the order in which they were found, so it starts with the first two rounds.
 
 The session that wrote each protocol program also wrote the model of the device on the other side. One wrong reading of a standard could then sit in both and never show. So a second session wrote a second set of tests, from the standards and the program READMEs. It did not open the firmware, the RTL or the first tests. What it read is in [ai-log.md](ai-log.md), Notes on independence.
 
@@ -399,9 +399,19 @@ FV-84 is one of a class, so every program with a pull-up line ran its tests agai
 
 `python3 test/slow/run.py --faults` runs each test on the program as it was and on the one of today. `--fixed` is the short form, in `scripts/check.sh`.
 
-**The count.** With FV-01 to FV-61, seven of the second tests and FV-75 to FV-90 that makes 84 faults. 82 are fixed, and FV-03 and FV-11 stay as documented limits. The five wrong texts of the second tests are not in that number.
+## A Late Host
 
-**A late host, since 2027-01-01.** [formal/ontime](../formal/ontime/README.md#what-it-found) lists 26 places where a program does harm in silence when the host is late, and one in `maple_rx` that needs no late host. They are not in the 84, have no FV number yet, and are not repaired.
+Since 2027-01-01 [formal/ontime](../formal/ontime/README.md#what-it-found) says for each program who can make it late. The runs for that showed one fault that needs no late host:
+
+| Nr | Program | What happened | Source | Test | State |
+|---|---|---|---|---|---|
+| FV-91 | `maple_rx` | A frame that reached the end of the ring of 64 words went on behind it. The address turned round at the start of a frame only. What the host had put behind the ring was written over, and the host read old words at the start of the ring. No test came to the end: the frames of the second one fill 38 words of each ring, and its comment said "more than a ring" | The comment of the program: a ring of 64 words. The byte for the length of a frame allows 255 words of data, which is 129 words for one engine | `chip_maple_ring_end` | Fixed: the address turns round after each word |
+
+Before the repair the new test found 8 words behind the ring that had changed, after it none. It was written by the session that made the repair.
+
+There are also 26 places where a program does harm in silence when the host is late. They are not repaired and have no FV number. The README of each program says what the host has to do, and by when.
+
+**The count.** With FV-01 to FV-61, seven of the second tests, FV-75 to FV-90 and FV-91 that makes 85 faults. 83 are fixed, and FV-03 and FV-11 stay as documented limits. Neither the five wrong texts of the second tests nor the 26 places are in that number.
 
 ## What This Does Not Show
 

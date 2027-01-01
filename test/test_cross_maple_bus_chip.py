@@ -165,7 +165,8 @@ class Reader:
 @cocotb.test()
 async def cross_maple_receive(dut):
     """Frames with the timing of the document, slower, with short and long start
-    pulses, 6 us apart, more than a ring in all."""
+    pulses, 6 us apart, 38 words of each ring in all. chip_maple_ring_end goes over
+    the end of the ring."""
     r = rng('receive')
     frames_ = [bytes(4), b'\xff' * 4] + [r.randbytes(4 * n) for n in (1, 2, 3, 7, 8, 9, 30, 1)]
     await receive(dut, frames_, [dict(), dict(phase=.8, hold=.4), dict(sync=.3), dict(sync=.55),

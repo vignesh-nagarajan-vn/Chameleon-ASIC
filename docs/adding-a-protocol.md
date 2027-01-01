@@ -352,7 +352,7 @@ python3 -c "from importlib.metadata import entry_points as e; print(*sorted(x.na
 
 ### Around the frame
 
-Test what happens around a frame too. The PS/2 program passed its first test and still broke two timing rules. Many of the [84 faults](firmware-verification.md) that later checks found in this library were outside the frame:
+Test what happens around a frame too. The PS/2 program passed its first test and still broke two timing rules. Many of the [85 faults](firmware-verification.md) that later checks found in this library were outside the frame:
 
 - two frames queued together: is the gap between them long enough;
 - a frame of several words: how does the program know the last one? A spare bit of the TX word can say so;

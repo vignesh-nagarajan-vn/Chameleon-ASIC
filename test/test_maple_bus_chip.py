@@ -100,14 +100,17 @@ async def receive(b, rx, where):
     streams = []
     for engine, head, tail in ((ODD, 1, 2), (EVEN, 4, 1)):
         info = (await b.get(engine, 1))[0]
-        end, free = info >> 5, (info & 31) + 1
-        words = await b.spi.read(rx[engine].labels['ring'] + where[engine], end - where[engine])
+        end, free = info >> 5 & 63, (info & 31) + 1
+        ring, at = rx[engine].labels['ring'], where[engine]
+        words = await b.spi.read(ring + at, (end if end > at else 64) - at)
+        if 0 < end <= at:                       # the frame goes on at the start of the ring
+            words += await b.spi.read(ring, end)
         seen = [w >> k & 1 for w in words[:-1] for k in range(31, -1, -1)]
         seen += [words[-1] >> k & 1 for k in range(32 - free, 0, -1)]
         if engine == EVEN:                      # SDCKB falls once more if the first bit is 0
             head += 1 - streams[0][0]
         streams.append(seen[head:len(seen) - tail])
-        where[engine] = end & 63
+        where[engine] = end
     odd, even = streams
     assert len(odd) == len(even) and len(odd) % 4 == 0, (len(odd), len(even))
     stream = [v for pair in zip(odd, even) for v in pair]
@@ -162,3 +165,34 @@ async def chip_maple_negative(dut):
     fall = [t for t, v in b.edges(A) if not v][6]
     dut._log.info(refused(check, b.samples((A, B), RATE, flip=[(B, fall - 0.05, fall + 0.1)]),
                           [request]))
+
+
+@cocotb.test(timeout_time=20, timeout_unit='ms')
+async def chip_maple_ring_end(dut):
+    """Two frames of 70 data words, 36 words of the ring each, then a short one.
+    The second long one goes over the end of the ring. The host reads each frame
+    before the next. The 16 words behind each ring stay as they were (FV-91)."""
+    b, r = DrawBench(dut, await reset(dut)), rng('ring end')
+    pull_up(b, A, B)
+    prog, rx = await start(b)
+    mark = [0x5A5A0000 + k for k in range(16)]
+    for engine in (ODD, EVEN):
+        await b.spi.write(rx[engine].labels['ring'] + 40, [0] * 24 + mark + [0])
+    where = {ODD: 0, EVEN: 0}
+    request = frame(12, 0x20, 0x00, [r.randrange(1 << 32) for _ in range(70)])
+    await send(b, prog, request)
+    await b.wait(1100)
+    assert await receive(b, rx, where) == request
+    answer = frame(8, 0x00, 0x20, [r.randrange(1 << 32) for _ in range(70)])
+    await peripheral(b, answer)
+    await b.wait(5)
+    for engine in (ODD, EVEN):
+        behind = await b.spi.read(rx[engine].labels['ring'] + 64, 16)
+        written = [k for k in range(16) if behind[k] != mark[k]]
+        assert not written, f'engine {engine} wrote {len(written)} words behind its ring: {written}'
+    assert where == {ODD: 36, EVEN: 36}, where
+    assert await receive(b, rx, where) == answer
+    assert where == {ODD: 8, EVEN: 8}, where
+    last, _ = frames(r)
+    await send(b, prog, last)
+    assert await receive(b, rx, where) == last

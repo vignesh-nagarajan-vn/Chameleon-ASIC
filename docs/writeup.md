@@ -141,7 +141,7 @@ I am a first-year college student without a lab. So I borrowed five FPGA boards 
 
 **Ask who can be late.** For 160 of 161 programs, [a script](../formal/ontime/README.md) says what a slow host delays, and when it must answer. It led to 26 faults, listed there.
 
-Earlier, 84 faults turned up in programs that had passed. [All but two](firmware-verification.md) are fixed. [Every claim](evidence.md) has its run.
+In all, 85 faults turned up in programs that had passed. [All but two](firmware-verification.md) are fixed. [Every claim](evidence.md) has its run.
 
 ## 6. One Source in Hardcaml
 
