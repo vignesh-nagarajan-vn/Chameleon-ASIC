@@ -1,0 +1,92 @@
+{
+ "name": "esp_pcf8563",
+ "stack": [
+  [
+   "drivers/i2c/i2c_bitbang.c",
+   86
+  ],
+  [
+   "drivers/i2c/i2c_bitbang.c",
+   171
+  ],
+  [
+   "drivers/i2c/i2c_bitbang.c",
+   190
+  ],
+  [
+   "drivers/i2c/i2c_bitbang.c",
+   263
+  ],
+  [
+   "demos/wrong-bytes/target.c",
+   32
+  ],
+  [
+   "include/zephyr/drivers/i2c.h",
+   1020
+  ],
+  [
+   "generated/zephyr/syscalls/i2c.h",
+   36
+  ],
+  [
+   "demos/author/exam/shim-esp/esp.c",
+   16
+  ],
+  [
+   "components/pcf8563/pcf8563.c",
+   174
+  ],
+  [
+   "demos/real-bugs/board.c",
+   20
+  ],
+  [
+   "demos/wrong-bytes/target.c",
+   88
+  ]
+ ],
+ "chain": [
+  [
+   "bridge.c",
+   25,
+   "sent 0x02 at bridge.c:25, in bridge   (on the call stack)"
+  ],
+  [
+   "components/pcf8563/pcf8563.c",
+   86,
+   "computed 0x02 at components/pcf8563/pcf8563.c:86, in dec2bcd"
+  ],
+  [
+   "demos/author/exam/cases/esp_pcf8563.c",
+   10,
+   "the number 0x02 at demos/author/exam/cases/esp_pcf8563.c:10, in call"
+  ],
+  [
+   "components/pcf8563/pcf8563.c",
+   159,
+   "chosen by the condition at components/pcf8563/pcf8563.c:159, in pcf8563_set_time"
+  ],
+  [
+   "demos/author/exam/cases/esp_pcf8563.c",
+   13,
+   "computed 0xFFAC at demos/author/exam/cases/esp_pcf8563.c:13, in call   (on the call stack)"
+  ],
+  [
+   "demos/author/exam/cases/esp_pcf8563.c",
+   9,
+   "computed 0xFFA0 at demos/author/exam/cases/esp_pcf8563.c:9, in call"
+  ],
+  [
+   "demos/author/exam/cases/esp_pcf8563.c",
+   6,
+   "computed 0xFFE0 at demos/author/exam/cases/esp_pcf8563.c:6, in prepare"
+  ],
+  [
+   "components/pcf8563/pcf8563.c",
+   148,
+   "computed 0xFFD0 at components/pcf8563/pcf8563.c:148, in pcf8563_init_desc"
+  ]
+ ],
+ "unknown": null
+}

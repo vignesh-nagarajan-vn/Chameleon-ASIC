@@ -1,0 +1,108 @@
+{
+ "name": "nx_tca64xx",
+ "stack": [
+  [
+   "demos/wrong-bytes/target.c",
+   22
+  ],
+  [
+   "drivers/i2c/i2c_bitbang.c",
+   86
+  ],
+  [
+   "drivers/i2c/i2c_bitbang.c",
+   171
+  ],
+  [
+   "drivers/i2c/i2c_bitbang.c",
+   190
+  ],
+  [
+   "drivers/i2c/i2c_bitbang.c",
+   263
+  ],
+  [
+   "demos/wrong-bytes/target.c",
+   32
+  ],
+  [
+   "include/zephyr/drivers/i2c.h",
+   1020
+  ],
+  [
+   "generated/zephyr/syscalls/i2c.h",
+   36
+  ],
+  [
+   "demos/author/exam/bridge.c",
+   25
+  ],
+  [
+   "demos/author/exam/shim-nuttx/nuttx.c",
+   18
+  ],
+  [
+   "drivers/ioexpander/tca64xx.c",
+   339
+  ],
+  [
+   "drivers/ioexpander/tca64xx.c",
+   525
+  ],
+  [
+   "demos/author/exam/cases/nx_tca64xx.c",
+   15
+  ],
+  [
+   "demos/real-bugs/board.c",
+   20
+  ],
+  [
+   "demos/wrong-bytes/target.c",
+   88
+  ]
+ ],
+ "chain": [
+  [
+   "bridge.c",
+   25,
+   "sent 0x02 at bridge.c:25, in bridge   (on the call stack)"
+  ],
+  [
+   "drivers/ioexpander/tca64xx.c",
+   239,
+   "computed 0x02 at drivers/ioexpander/tca64xx.c:239, in tca64_polarity_reg"
+  ],
+  [
+   "drivers/ioexpander/tca64xx.c",
+   128,
+   "from the table g_tca64_parts, byte 9 0x02 at drivers/ioexpander/tca64xx.c:128, in g_tca64_parts"
+  ],
+  [
+   "drivers/ioexpander/tca64xx.c",
+   504,
+   "chosen by the condition at drivers/ioexpander/tca64xx.c:504, in tca64_option"
+  ],
+  [
+   "drivers/ioexpander/tca64xx.c",
+   302,
+   "the number 0x00 at drivers/ioexpander/tca64xx.c:302, in tca64_getreg"
+  ],
+  [
+   "demos/author/exam/cases/nx_tca64xx.c",
+   15,
+   "the number 0x05 at demos/author/exam/cases/nx_tca64xx.c:15, in call   (on the call stack)"
+  ],
+  [
+   "drivers/ioexpander/tca64xx.c",
+   174,
+   "computed 0x06 at drivers/ioexpander/tca64xx.c:174, in tca64_getpart"
+  ],
+  [
+   "drivers/ioexpander/tca64xx.c",
+   292,
+   "chosen by the condition at drivers/ioexpander/tca64xx.c:292, in tca64_getreg"
+  ]
+ ],
+ "unknown": null
+}

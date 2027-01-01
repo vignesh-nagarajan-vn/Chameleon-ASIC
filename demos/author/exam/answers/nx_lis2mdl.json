@@ -1,0 +1,112 @@
+{
+ "name": "nx_lis2mdl",
+ "stack": [
+  [
+   "demos/wrong-bytes/target.c",
+   22
+  ],
+  [
+   "drivers/i2c/i2c_bitbang.c",
+   86
+  ],
+  [
+   "drivers/i2c/i2c_bitbang.c",
+   171
+  ],
+  [
+   "drivers/i2c/i2c_bitbang.c",
+   190
+  ],
+  [
+   "drivers/i2c/i2c_bitbang.c",
+   263
+  ],
+  [
+   "demos/wrong-bytes/target.c",
+   32
+  ],
+  [
+   "include/zephyr/drivers/i2c.h",
+   1020
+  ],
+  [
+   "generated/zephyr/syscalls/i2c.h",
+   36
+  ],
+  [
+   "demos/author/exam/bridge.c",
+   25
+  ],
+  [
+   "demos/author/exam/shim-nuttx/nuttx.c",
+   18
+  ],
+  [
+   "drivers/sensors/lis2mdl_uorb.c",
+   303
+  ],
+  [
+   "drivers/sensors/lis2mdl_uorb.c",
+   418
+  ],
+  [
+   "drivers/sensors/lis2mdl_uorb.c",
+   940
+  ],
+  [
+   "demos/author/exam/cases/nx_lis2mdl.c",
+   18
+  ],
+  [
+   "demos/real-bugs/board.c",
+   20
+  ],
+  [
+   "demos/wrong-bytes/target.c",
+   88
+  ]
+ ],
+ "chain": [
+  [
+   "bridge.c",
+   25,
+   "sent 0x02 at bridge.c:25, in bridge   (on the call stack)"
+  ],
+  [
+   "drivers/sensors/lis2mdl_uorb.c",
+   415,
+   "computed 0x02 at drivers/sensors/lis2mdl_uorb.c:415, in lis2mdl_set_bit"
+  ],
+  [
+   "drivers/sensors/lis2mdl_uorb.c",
+   411,
+   "computed 0x02 at drivers/sensors/lis2mdl_uorb.c:411, in lis2mdl_set_bit"
+  ],
+  [
+   "drivers/sensors/lis2mdl_uorb.c",
+   940,
+   "the number 0x01 at drivers/sensors/lis2mdl_uorb.c:940, in lis2mdl_selftest   (on the call stack)"
+  ],
+  [
+   "drivers/sensors/lis2mdl_uorb.c",
+   413,
+   "chosen by the condition at drivers/sensors/lis2mdl_uorb.c:413, in lis2mdl_set_bit"
+  ],
+  [
+   "drivers/sensors/lis2mdl_uorb.c",
+   404,
+   "chosen by the condition at drivers/sensors/lis2mdl_uorb.c:404, in lis2mdl_set_bit"
+  ],
+  [
+   "drivers/sensors/lis2mdl_uorb.c",
+   910,
+   "chosen by the condition at drivers/sensors/lis2mdl_uorb.c:910, in lis2mdl_selftest"
+  ],
+  [
+   "drivers/sensors/lis2mdl_uorb.c",
+   920,
+   "chosen by the condition at drivers/sensors/lis2mdl_uorb.c:920, in lis2mdl_selftest"
+  ]
+ ],
+ "unknown": null
+}

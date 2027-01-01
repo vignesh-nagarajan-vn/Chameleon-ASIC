@@ -1,0 +1,924 @@
+{
+ "total": 24,
+ "sums": {
+  "sender": 6,
+  "stack": 16,
+  "chain": 23,
+  "sender_strict": 3,
+  "stack_strict": 7,
+  "chain_strict": 19,
+  "beside": 21,
+  "beside_strict": 13,
+  "apart": 6,
+  "unknown": 0,
+  "chain_but_not_stack": 7,
+  "stack_but_not_chain": 0,
+  "unknown_and_chain": 0
+ },
+ "bugs": {
+  "bq27427": {
+   "sender": "Elsewhere",
+   "stack": [
+    "Elsewhere",
+    "Function",
+    "Elsewhere",
+    "Elsewhere"
+   ],
+   "chain": [
+    "Elsewhere",
+    "Line",
+    "Elsewhere",
+    "Elsewhere",
+    "Elsewhere",
+    "Function",
+    "Elsewhere"
+   ],
+   "numbers": {
+    "sender": false,
+    "stack": true,
+    "chain": true,
+    "sender_strict": false,
+    "stack_strict": false,
+    "chain_strict": true,
+    "beside": true,
+    "beside_strict": true,
+    "apart": false,
+    "unknown": false
+   },
+   "sizes": {
+    "steps": 7,
+    "cut": 0,
+    "lines": 7,
+    "functions": 4,
+    "stack": 4,
+    "stack_functions": 4
+   },
+   "unknown": null
+  },
+  "as6212": {
+   "sender": "Elsewhere",
+   "stack": [
+    "Elsewhere",
+    "Elsewhere",
+    "Function"
+   ],
+   "chain": [
+    "Elsewhere",
+    "Elsewhere",
+    "Elsewhere",
+    "Elsewhere",
+    "Elsewhere",
+    "Function",
+    "Elsewhere",
+    "Elsewhere"
+   ],
+   "numbers": {
+    "sender": false,
+    "stack": true,
+    "chain": true,
+    "sender_strict": false,
+    "stack_strict": false,
+    "chain_strict": false,
+    "beside": false,
+    "beside_strict": false,
+    "apart": false,
+    "unknown": false
+   },
+   "sizes": {
+    "steps": 8,
+    "cut": 0,
+    "lines": 8,
+    "functions": 5,
+    "stack": 3,
+    "stack_functions": 3
+   },
+   "unknown": null
+  },
+  "adxl345": {
+   "sender": "Elsewhere",
+   "stack": [
+    "Elsewhere",
+    "Elsewhere",
+    "Elsewhere",
+    "Elsewhere",
+    "Elsewhere",
+    "Elsewhere",
+    "Elsewhere"
+   ],
+   "chain": [
+    "Elsewhere",
+    "Elsewhere",
+    "Elsewhere",
+    "Elsewhere",
+    "Elsewhere",
+    "Definition",
+    "Elsewhere"
+   ],
+   "numbers": {
+    "sender": false,
+    "stack": false,
+    "chain": true,
+    "sender_strict": false,
+    "stack_strict": false,
+    "chain_strict": true,
+    "beside": true,
+    "beside_strict": true,
+    "apart": true,
+    "unknown": false
+   },
+   "sizes": {
+    "steps": 7,
+    "cut": 0,
+    "lines": 7,
+    "functions": 4,
+    "stack": 7,
+    "stack_functions": 7
+   },
+   "unknown": null
+  },
+  "pcal6534": {
+   "sender": "Elsewhere",
+   "stack": [
+    "Elsewhere",
+    "Elsewhere"
+   ],
+   "chain": [
+    "Elsewhere",
+    "Definition",
+    "Elsewhere",
+    "Elsewhere",
+    "Elsewhere"
+   ],
+   "numbers": {
+    "sender": false,
+    "stack": false,
+    "chain": true,
+    "sender_strict": false,
+    "stack_strict": false,
+    "chain_strict": true,
+    "beside": true,
+    "beside_strict": true,
+    "apart": true,
+    "unknown": false
+   },
+   "sizes": {
+    "steps": 5,
+    "cut": 0,
+    "lines": 5,
+    "functions": 4,
+    "stack": 2,
+    "stack_functions": 2
+   },
+   "unknown": null
+  },
+  "adp5585": {
+   "sender": "Line",
+   "stack": [
+    "Line"
+   ],
+   "chain": [
+    "Line",
+    "Function",
+    "Function",
+    "not the driver",
+    "Function",
+    "Function",
+    "Function",
+    "Function"
+   ],
+   "numbers": {
+    "sender": true,
+    "stack": true,
+    "chain": true,
+    "sender_strict": true,
+    "stack_strict": true,
+    "chain_strict": true,
+    "beside": true,
+    "beside_strict": false,
+    "apart": false,
+    "unknown": false
+   },
+   "sizes": {
+    "steps": 8,
+    "cut": 0,
+    "lines": 8,
+    "functions": 1,
+    "stack": 1,
+    "stack_functions": 1
+   },
+   "unknown": null
+  },
+  "rx8130ce": {
+   "sender": "Function",
+   "stack": [
+    "Function"
+   ],
+   "chain": [
+    "Function",
+    "Line",
+    "Function",
+    "Function",
+    "Function"
+   ],
+   "numbers": {
+    "sender": true,
+    "stack": true,
+    "chain": true,
+    "sender_strict": false,
+    "stack_strict": false,
+    "chain_strict": true,
+    "beside": true,
+    "beside_strict": true,
+    "apart": false,
+    "unknown": false
+   },
+   "sizes": {
+    "steps": 5,
+    "cut": 0,
+    "lines": 5,
+    "functions": 1,
+    "stack": 1,
+    "stack_functions": 1
+   },
+   "unknown": null
+  },
+  "ds1307": {
+   "sender": "Line",
+   "stack": [
+    "Line"
+   ],
+   "chain": [
+    "Line",
+    "Function",
+    "Elsewhere"
+   ],
+   "numbers": {
+    "sender": true,
+    "stack": true,
+    "chain": true,
+    "sender_strict": true,
+    "stack_strict": true,
+    "chain_strict": true,
+    "beside": true,
+    "beside_strict": false,
+    "apart": false,
+    "unknown": false
+   },
+   "sizes": {
+    "steps": 3,
+    "cut": 0,
+    "lines": 3,
+    "functions": 2,
+    "stack": 1,
+    "stack_functions": 1
+   },
+   "unknown": null
+  },
+  "rv3028": {
+   "sender": "Elsewhere",
+   "stack": [
+    "Elsewhere",
+    "Function"
+   ],
+   "chain": [
+    "Elsewhere",
+    "Line",
+    "Function",
+    "not the driver",
+    "Function",
+    "not the driver",
+    "not the driver"
+   ],
+   "numbers": {
+    "sender": false,
+    "stack": true,
+    "chain": true,
+    "sender_strict": false,
+    "stack_strict": false,
+    "chain_strict": true,
+    "beside": true,
+    "beside_strict": true,
+    "apart": false,
+    "unknown": false
+   },
+   "sizes": {
+    "steps": 7,
+    "cut": 0,
+    "lines": 7,
+    "functions": 2,
+    "stack": 2,
+    "stack_functions": 2
+   },
+   "unknown": null
+  },
+  "ads1119": {
+   "sender": "Elsewhere",
+   "stack": [
+    "Elsewhere",
+    "Elsewhere"
+   ],
+   "chain": [
+    "Elsewhere",
+    "Definition",
+    "Elsewhere",
+    "Elsewhere",
+    "Elsewhere",
+    "Elsewhere",
+    "Elsewhere",
+    "not the driver"
+   ],
+   "numbers": {
+    "sender": false,
+    "stack": false,
+    "chain": true,
+    "sender_strict": false,
+    "stack_strict": false,
+    "chain_strict": true,
+    "beside": true,
+    "beside_strict": true,
+    "apart": false,
+    "unknown": false
+   },
+   "sizes": {
+    "steps": 8,
+    "cut": 0,
+    "lines": 8,
+    "functions": 3,
+    "stack": 2,
+    "stack_functions": 2
+   },
+   "unknown": null
+  },
+  "bmi160": {
+   "sender": "Elsewhere",
+   "stack": [
+    "Elsewhere",
+    "Elsewhere",
+    "Elsewhere",
+    "Elsewhere",
+    "Elsewhere",
+    "Elsewhere"
+   ],
+   "chain": [
+    "Elsewhere",
+    "Definition",
+    "Elsewhere",
+    "Elsewhere",
+    "Elsewhere",
+    "Definition"
+   ],
+   "numbers": {
+    "sender": false,
+    "stack": false,
+    "chain": true,
+    "sender_strict": false,
+    "stack_strict": false,
+    "chain_strict": true,
+    "beside": true,
+    "beside_strict": true,
+    "apart": true,
+    "unknown": false
+   },
+   "sizes": {
+    "steps": 6,
+    "cut": 0,
+    "lines": 6,
+    "functions": 4,
+    "stack": 6,
+    "stack_functions": 6
+   },
+   "unknown": null
+  },
+  "max17055": {
+   "sender": "Elsewhere",
+   "stack": [
+    "Elsewhere",
+    "Function",
+    "Elsewhere",
+    "Elsewhere"
+   ],
+   "chain": [
+    "Elsewhere",
+    "Function",
+    "Line",
+    "Function",
+    "Line",
+    "Elsewhere"
+   ],
+   "numbers": {
+    "sender": false,
+    "stack": true,
+    "chain": true,
+    "sender_strict": false,
+    "stack_strict": false,
+    "chain_strict": true,
+    "beside": true,
+    "beside_strict": true,
+    "apart": true,
+    "unknown": false
+   },
+   "sizes": {
+    "steps": 6,
+    "cut": 0,
+    "lines": 6,
+    "functions": 4,
+    "stack": 4,
+    "stack_functions": 4
+   },
+   "unknown": null
+  },
+  "bmi08x_gyro": {
+   "sender": "Elsewhere",
+   "stack": [
+    "Elsewhere",
+    "Elsewhere",
+    "Elsewhere",
+    "Elsewhere",
+    "Elsewhere"
+   ],
+   "chain": [
+    "Elsewhere",
+    "Elsewhere",
+    "Elsewhere",
+    "Elsewhere",
+    "Elsewhere",
+    "Elsewhere"
+   ],
+   "numbers": {
+    "sender": false,
+    "stack": false,
+    "chain": false,
+    "sender_strict": false,
+    "stack_strict": false,
+    "chain_strict": false,
+    "beside": false,
+    "beside_strict": false,
+    "apart": false,
+    "unknown": false
+   },
+   "sizes": {
+    "steps": 6,
+    "cut": 0,
+    "lines": 6,
+    "functions": 4,
+    "stack": 5,
+    "stack_functions": 5
+   },
+   "unknown": null
+  },
+  "lp5012": {
+   "sender": "Elsewhere",
+   "stack": [
+    "Elsewhere"
+   ],
+   "chain": [
+    "Elsewhere",
+    "Elsewhere",
+    "Elsewhere",
+    "Elsewhere",
+    "not the driver",
+    "Elsewhere",
+    "Line",
+    "Line"
+   ],
+   "numbers": {
+    "sender": false,
+    "stack": false,
+    "chain": true,
+    "sender_strict": false,
+    "stack_strict": false,
+    "chain_strict": true,
+    "beside": true,
+    "beside_strict": true,
+    "apart": true,
+    "unknown": false
+   },
+   "sizes": {
+    "steps": 8,
+    "cut": 0,
+    "lines": 8,
+    "functions": 3,
+    "stack": 1,
+    "stack_functions": 1
+   },
+   "unknown": null
+  },
+  "bq274xx_energy": {
+   "sender": "Function",
+   "stack": [
+    "Function",
+    "Elsewhere"
+   ],
+   "chain": [
+    "Function",
+    "Function",
+    "Line",
+    "Elsewhere",
+    "Function",
+    "Function",
+    "Function",
+    "Elsewhere"
+   ],
+   "numbers": {
+    "sender": true,
+    "stack": true,
+    "chain": true,
+    "sender_strict": false,
+    "stack_strict": false,
+    "chain_strict": true,
+    "beside": true,
+    "beside_strict": true,
+    "apart": false,
+    "unknown": false
+   },
+   "sizes": {
+    "steps": 8,
+    "cut": 0,
+    "lines": 8,
+    "functions": 3,
+    "stack": 2,
+    "stack_functions": 2
+   },
+   "unknown": null
+  },
+  "lsm6dsl": {
+   "sender": "Elsewhere",
+   "stack": [
+    "Elsewhere",
+    "Line",
+    "Elsewhere",
+    "Elsewhere",
+    "Elsewhere"
+   ],
+   "chain": [
+    "Elsewhere",
+    "Line",
+    "Function",
+    "Elsewhere",
+    "Elsewhere",
+    "Elsewhere",
+    "Elsewhere",
+    "not the driver"
+   ],
+   "numbers": {
+    "sender": false,
+    "stack": true,
+    "chain": true,
+    "sender_strict": false,
+    "stack_strict": true,
+    "chain_strict": true,
+    "beside": true,
+    "beside_strict": false,
+    "apart": false,
+    "unknown": false
+   },
+   "sizes": {
+    "steps": 8,
+    "cut": 0,
+    "lines": 8,
+    "functions": 5,
+    "stack": 5,
+    "stack_functions": 5
+   },
+   "unknown": null
+  },
+  "nx_lis2mdl": {
+   "sender": "Elsewhere",
+   "stack": [
+    "Elsewhere",
+    "Elsewhere",
+    "Line"
+   ],
+   "chain": [
+    "not the driver",
+    "Elsewhere",
+    "Elsewhere",
+    "Line",
+    "Elsewhere",
+    "Elsewhere",
+    "Function",
+    "Function"
+   ],
+   "numbers": {
+    "sender": false,
+    "stack": true,
+    "chain": true,
+    "sender_strict": false,
+    "stack_strict": true,
+    "chain_strict": true,
+    "beside": true,
+    "beside_strict": false,
+    "apart": false,
+    "unknown": false
+   },
+   "sizes": {
+    "steps": 8,
+    "cut": 0,
+    "lines": 8,
+    "functions": 2,
+    "stack": 3,
+    "stack_functions": 3
+   },
+   "unknown": null
+  },
+  "nx_mcp23x17": {
+   "sender": "Elsewhere",
+   "stack": [
+    "Elsewhere",
+    "Elsewhere",
+    "Line"
+   ],
+   "chain": [
+    "not the driver",
+    "Line",
+    "Elsewhere",
+    "Elsewhere",
+    "Function",
+    "Function",
+    "not the driver"
+   ],
+   "numbers": {
+    "sender": false,
+    "stack": true,
+    "chain": true,
+    "sender_strict": false,
+    "stack_strict": true,
+    "chain_strict": true,
+    "beside": true,
+    "beside_strict": false,
+    "apart": false,
+    "unknown": false
+   },
+   "sizes": {
+    "steps": 7,
+    "cut": 0,
+    "lines": 7,
+    "functions": 2,
+    "stack": 3,
+    "stack_functions": 3
+   },
+   "unknown": null
+  },
+  "nx_tca64xx": {
+   "sender": "Elsewhere",
+   "stack": [
+    "Elsewhere",
+    "Elsewhere"
+   ],
+   "chain": [
+    "not the driver",
+    "Function",
+    "Elsewhere",
+    "Elsewhere",
+    "Elsewhere",
+    "not the driver",
+    "Elsewhere",
+    "Elsewhere"
+   ],
+   "numbers": {
+    "sender": false,
+    "stack": false,
+    "chain": true,
+    "sender_strict": false,
+    "stack_strict": false,
+    "chain_strict": false,
+    "beside": true,
+    "beside_strict": false,
+    "apart": true,
+    "unknown": false
+   },
+   "sizes": {
+    "steps": 8,
+    "cut": 0,
+    "lines": 8,
+    "functions": 5,
+    "stack": 2,
+    "stack_functions": 2
+   },
+   "unknown": null
+  },
+  "nx_mpu60x0": {
+   "sender": "Elsewhere",
+   "stack": [
+    "Elsewhere",
+    "Elsewhere",
+    "Elsewhere",
+    "Elsewhere",
+    "Elsewhere"
+   ],
+   "chain": [
+    "not the driver",
+    "Definition",
+    "Elsewhere",
+    "Elsewhere",
+    "Elsewhere",
+    "not the driver",
+    "Elsewhere",
+    "Elsewhere"
+   ],
+   "numbers": {
+    "sender": false,
+    "stack": false,
+    "chain": true,
+    "sender_strict": false,
+    "stack_strict": false,
+    "chain_strict": true,
+    "beside": true,
+    "beside_strict": true,
+    "apart": false,
+    "unknown": false
+   },
+   "sizes": {
+    "steps": 8,
+    "cut": 0,
+    "lines": 8,
+    "functions": 3,
+    "stack": 5,
+    "stack_functions": 5
+   },
+   "unknown": null
+  },
+  "esp_ads111x_queue": {
+   "sender": "Elsewhere",
+   "stack": [
+    "Elsewhere",
+    "Elsewhere",
+    "Definition"
+   ],
+   "chain": [
+    "not the driver",
+    "Elsewhere",
+    "Definition",
+    "not the driver",
+    "Elsewhere"
+   ],
+   "numbers": {
+    "sender": false,
+    "stack": true,
+    "chain": true,
+    "sender_strict": false,
+    "stack_strict": true,
+    "chain_strict": true,
+    "beside": false,
+    "beside_strict": false,
+    "apart": false,
+    "unknown": false
+   },
+   "sizes": {
+    "steps": 5,
+    "cut": 0,
+    "lines": 5,
+    "functions": 2,
+    "stack": 3,
+    "stack_functions": 3
+   },
+   "unknown": null
+  },
+  "esp_ads111x_start": {
+   "sender": "Elsewhere",
+   "stack": [
+    "Elsewhere",
+    "Function",
+    "Elsewhere"
+   ],
+   "chain": [
+    "not the driver",
+    "Elsewhere",
+    "Function",
+    "Elsewhere",
+    "Function",
+    "Elsewhere",
+    "Elsewhere"
+   ],
+   "numbers": {
+    "sender": false,
+    "stack": true,
+    "chain": true,
+    "sender_strict": false,
+    "stack_strict": false,
+    "chain_strict": false,
+    "beside": true,
+    "beside_strict": false,
+    "apart": false,
+    "unknown": false
+   },
+   "sizes": {
+    "steps": 7,
+    "cut": 0,
+    "lines": 7,
+    "functions": 4,
+    "stack": 3,
+    "stack_functions": 3
+   },
+   "unknown": null
+  },
+  "esp_pca9557": {
+   "sender": "Line",
+   "stack": [
+    "Line",
+    "Elsewhere"
+   ],
+   "chain": [
+    "not the driver",
+    "Line",
+    "Line"
+   ],
+   "numbers": {
+    "sender": true,
+    "stack": true,
+    "chain": true,
+    "sender_strict": true,
+    "stack_strict": true,
+    "chain_strict": true,
+    "beside": true,
+    "beside_strict": true,
+    "apart": false,
+    "unknown": false
+   },
+   "sizes": {
+    "steps": 3,
+    "cut": 0,
+    "lines": 3,
+    "functions": 1,
+    "stack": 2,
+    "stack_functions": 2
+   },
+   "unknown": null
+  },
+  "esp_pcf8563": {
+   "sender": "Function",
+   "stack": [
+    "Function"
+   ],
+   "chain": [
+    "not the driver",
+    "Elsewhere",
+    "not the driver",
+    "Function",
+    "not the driver",
+    "not the driver",
+    "not the driver",
+    "Elsewhere"
+   ],
+   "numbers": {
+    "sender": true,
+    "stack": true,
+    "chain": true,
+    "sender_strict": false,
+    "stack_strict": false,
+    "chain_strict": false,
+    "beside": true,
+    "beside_strict": false,
+    "apart": false,
+    "unknown": false
+   },
+   "sizes": {
+    "steps": 8,
+    "cut": 0,
+    "lines": 8,
+    "functions": 3,
+    "stack": 1,
+    "stack_functions": 1
+   },
+   "unknown": null
+  },
+  "esp_ccs811": {
+   "sender": "Elsewhere",
+   "stack": [
+    "Elsewhere",
+    "Function"
+   ],
+   "chain": [
+    "not the driver",
+    "Line",
+    "not the driver",
+    "not the driver",
+    "Function",
+    "not the driver",
+    "not the driver",
+    "not the driver"
+   ],
+   "numbers": {
+    "sender": false,
+    "stack": true,
+    "chain": true,
+    "sender_strict": false,
+    "stack_strict": false,
+    "chain_strict": true,
+    "beside": true,
+    "beside_strict": true,
+    "apart": false,
+    "unknown": false
+   },
+   "sizes": {
+    "steps": 8,
+    "cut": 0,
+    "lines": 8,
+    "functions": 1,
+    "stack": 2,
+    "stack_functions": 2
+   },
+   "unknown": null
+  }
+ }
+}

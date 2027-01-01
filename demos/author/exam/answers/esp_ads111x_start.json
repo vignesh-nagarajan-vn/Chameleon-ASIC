@@ -1,0 +1,103 @@
+{
+ "name": "esp_ads111x_start",
+ "stack": [
+  [
+   "drivers/i2c/i2c_bitbang.c",
+   86
+  ],
+  [
+   "drivers/i2c/i2c_bitbang.c",
+   171
+  ],
+  [
+   "drivers/i2c/i2c_bitbang.c",
+   190
+  ],
+  [
+   "drivers/i2c/i2c_bitbang.c",
+   263
+  ],
+  [
+   "demos/wrong-bytes/target.c",
+   32
+  ],
+  [
+   "include/zephyr/drivers/i2c.h",
+   1020
+  ],
+  [
+   "generated/zephyr/syscalls/i2c.h",
+   36
+  ],
+  [
+   "demos/author/exam/bridge.c",
+   25
+  ],
+  [
+   "demos/author/exam/shim-esp/esp.c",
+   16
+  ],
+  [
+   "components/ads111x/ads111x.c",
+   106
+  ],
+  [
+   "components/ads111x/ads111x.c",
+   142
+  ],
+  [
+   "components/ads111x/ads111x.c",
+   239
+  ],
+  [
+   "demos/author/exam/cases/esp_ads111x_start.c",
+   8
+  ],
+  [
+   "demos/real-bugs/board.c",
+   20
+  ],
+  [
+   "demos/wrong-bytes/target.c",
+   88
+  ]
+ ],
+ "chain": [
+  [
+   "bridge.c",
+   25,
+   "sent 0x83 at bridge.c:25, in bridge   (on the call stack)"
+  ],
+  [
+   "components/ads111x/ads111x.c",
+   104,
+   "computed 0x83 at components/ads111x/ads111x.c:104, in write_reg"
+  ],
+  [
+   "components/ads111x/ads111x.c",
+   142,
+   "computed 0xFFFF8383 at components/ads111x/ads111x.c:142, in write_conf_bits   (on the call stack)"
+  ],
+  [
+   "components/ads111x/ads111x.c",
+   97,
+   "computed and stored 0x8583 at components/ads111x/ads111x.c:97, in read_reg"
+  ],
+  [
+   "components/ads111x/ads111x.c",
+   141,
+   "chosen by the condition at components/ads111x/ads111x.c:141, in write_conf_bits"
+  ],
+  [
+   "components/ads111x/ads111x.c",
+   92,
+   "chosen by the condition at components/ads111x/ads111x.c:92, in read_reg"
+  ],
+  [
+   "components/ads111x/ads111x.c",
+   239,
+   "the number 0x09 at components/ads111x/ads111x.c:239, in ads111x_set_gain   (on the call stack)"
+  ]
+ ],
+ "unknown": null
+}

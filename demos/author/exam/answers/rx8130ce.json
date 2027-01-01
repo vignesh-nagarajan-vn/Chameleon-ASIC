@@ -1,0 +1,93 @@
+{
+ "name": "rx8130ce",
+ "stack": [
+  [
+   "drivers/i2c/i2c_bitbang.c",
+   86
+  ],
+  [
+   "drivers/i2c/i2c_bitbang.c",
+   171
+  ],
+  [
+   "drivers/i2c/i2c_bitbang.c",
+   190
+  ],
+  [
+   "drivers/i2c/i2c_bitbang.c",
+   263
+  ],
+  [
+   "demos/wrong-bytes/target.c",
+   32
+  ],
+  [
+   "include/zephyr/drivers/i2c.h",
+   1020
+  ],
+  [
+   "generated/zephyr/syscalls/i2c.h",
+   36
+  ],
+  [
+   "include/zephyr/drivers/i2c.h",
+   1760
+  ],
+  [
+   "include/zephyr/drivers/i2c.h",
+   1782
+  ],
+  [
+   "drivers/rtc/rtc_rx8130ce.c",
+   381
+  ],
+  [
+   "include/zephyr/drivers/rtc.h",
+   335
+  ],
+  [
+   "generated/zephyr/syscalls/rtc.h",
+   28
+  ],
+  [
+   "demos/author/exam/cases/rx8130ce.c",
+   10
+  ],
+  [
+   "demos/real-bugs/board.c",
+   20
+  ],
+  [
+   "demos/wrong-bytes/target.c",
+   88
+  ]
+ ],
+ "chain": [
+  [
+   "drivers/rtc/rtc_rx8130ce.c",
+   381,
+   "sent 0xC0 at drivers/rtc/rtc_rx8130ce.c:381, in rx8130ce_alarm_set_time   (on the call stack)"
+  ],
+  [
+   "drivers/rtc/rtc_rx8130ce.c",
+   361,
+   "computed and stored 0xC0 at drivers/rtc/rtc_rx8130ce.c:361, in rx8130ce_alarm_set_time"
+  ],
+  [
+   "drivers/rtc/rtc_rx8130ce.c",
+   342,
+   "chosen by the condition at drivers/rtc/rtc_rx8130ce.c:342, in rx8130ce_alarm_set_time"
+  ],
+  [
+   "drivers/rtc/rtc_rx8130ce.c",
+   336,
+   "computed 0x00 at drivers/rtc/rtc_rx8130ce.c:336, in rx8130ce_alarm_set_time"
+  ],
+  [
+   "drivers/rtc/rtc_rx8130ce.c",
+   337,
+   "chosen by the condition at drivers/rtc/rtc_rx8130ce.c:337, in rx8130ce_alarm_set_time"
+  ]
+ ],
+ "unknown": null
+}

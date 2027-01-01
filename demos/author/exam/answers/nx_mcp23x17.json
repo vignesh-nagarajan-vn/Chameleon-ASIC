@@ -1,0 +1,103 @@
+{
+ "name": "nx_mcp23x17",
+ "stack": [
+  [
+   "drivers/i2c/i2c_bitbang.c",
+   86
+  ],
+  [
+   "drivers/i2c/i2c_bitbang.c",
+   171
+  ],
+  [
+   "drivers/i2c/i2c_bitbang.c",
+   190
+  ],
+  [
+   "drivers/i2c/i2c_bitbang.c",
+   263
+  ],
+  [
+   "demos/wrong-bytes/target.c",
+   32
+  ],
+  [
+   "include/zephyr/drivers/i2c.h",
+   1020
+  ],
+  [
+   "generated/zephyr/syscalls/i2c.h",
+   36
+  ],
+  [
+   "demos/author/exam/bridge.c",
+   25
+  ],
+  [
+   "demos/author/exam/shim-nuttx/nuttx.c",
+   18
+  ],
+  [
+   "drivers/ioexpander/mcp23x17.c",
+   157
+  ],
+  [
+   "drivers/ioexpander/mcp23x17.c",
+   241
+  ],
+  [
+   "drivers/ioexpander/mcp23x17.c",
+   421
+  ],
+  [
+   "demos/author/exam/cases/nx_mcp23x17.c",
+   15
+  ],
+  [
+   "demos/real-bugs/board.c",
+   20
+  ],
+  [
+   "demos/wrong-bytes/target.c",
+   88
+  ]
+ ],
+ "chain": [
+  [
+   "bridge.c",
+   25,
+   "sent 0x12 at bridge.c:25, in bridge   (on the call stack)"
+  ],
+  [
+   "drivers/ioexpander/mcp23x17.c",
+   421,
+   "the number 0x12 at drivers/ioexpander/mcp23x17.c:421, in mcp23x17_writepin   (on the call stack)"
+  ],
+  [
+   "drivers/ioexpander/mcp23x17.c",
+   203,
+   "chosen by the condition at drivers/ioexpander/mcp23x17.c:203, in mcp23x17_setbit"
+  ],
+  [
+   "drivers/ioexpander/mcp23x17.c",
+   199,
+   "chosen by the condition at drivers/ioexpander/mcp23x17.c:199, in mcp23x17_setbit"
+  ],
+  [
+   "drivers/ioexpander/mcp23x17.c",
+   416,
+   "chosen by the condition at drivers/ioexpander/mcp23x17.c:416, in mcp23x17_writepin"
+  ],
+  [
+   "drivers/ioexpander/mcp23x17.c",
+   415,
+   "the number 0x00 at drivers/ioexpander/mcp23x17.c:415, in mcp23x17_writepin"
+  ],
+  [
+   "demos/author/exam/cases/nx_mcp23x17.c",
+   15,
+   "the number 0x03 at demos/author/exam/cases/nx_mcp23x17.c:15, in call   (on the call stack)"
+  ]
+ ],
+ "unknown": null
+}

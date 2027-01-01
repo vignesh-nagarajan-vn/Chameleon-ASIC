@@ -65,7 +65,8 @@ class Slice:
             math, second, fixed = op, None, False
             sources = list(deps)
         elif op in BRANCH:
-            return [(d, M, 'value') for d, r in zip(deps, (a, b)) if r]
+            sign = op in ('blt', 'bge') and not b       # "is it negative" asks for one bit
+            return [(d, 1 << 31 if sign else M, 'value') for d, r in zip(deps, (a, b)) if r]
         elif op == 'jalr':
             return [(deps[0], M, 'value')]
         else:
@@ -98,7 +99,8 @@ class Slice:
         elif math in ('add', 'sub', 'mul'):
             masks = (mask, mask) if not fixed and 0 in (a, b) or fixed and not number else (below(mask),) * 2
         else:
-            masks = M, M
+            sign = math == 'slt' and (fixed and not number or not fixed and not b)
+            masks = 1 << 31 if sign else M, M
         registers = (a,) if fixed else (a, b)
         if strict:                      # above a byte there is nothing that could have been the bit
             masks = [m & ~self.zeros(d) for d, m in zip(sources, masks)]

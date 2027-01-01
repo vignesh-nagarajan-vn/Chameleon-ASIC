@@ -1,0 +1,107 @@
+{
+ "name": "rv3028",
+ "stack": [
+  [
+   "drivers/i2c/i2c_bitbang.c",
+   86
+  ],
+  [
+   "drivers/i2c/i2c_bitbang.c",
+   171
+  ],
+  [
+   "drivers/i2c/i2c_bitbang.c",
+   190
+  ],
+  [
+   "drivers/i2c/i2c_bitbang.c",
+   263
+  ],
+  [
+   "demos/wrong-bytes/target.c",
+   32
+  ],
+  [
+   "include/zephyr/drivers/i2c.h",
+   1020
+  ],
+  [
+   "generated/zephyr/syscalls/i2c.h",
+   36
+  ],
+  [
+   "include/zephyr/drivers/i2c.h",
+   1544
+  ],
+  [
+   "include/zephyr/drivers/i2c.h",
+   1563
+  ],
+  [
+   "drivers/rtc/rtc_rv3028.c",
+   214
+  ],
+  [
+   "drivers/rtc/rtc_rv3028.c",
+   601
+  ],
+  [
+   "include/zephyr/drivers/rtc.h",
+   335
+  ],
+  [
+   "generated/zephyr/syscalls/rtc.h",
+   28
+  ],
+  [
+   "demos/author/exam/cases/rv3028.c",
+   10
+  ],
+  [
+   "demos/real-bugs/board.c",
+   20
+  ],
+  [
+   "demos/wrong-bytes/target.c",
+   88
+  ]
+ ],
+ "chain": [
+  [
+   "drivers/rtc/rtc_rv3028.c",
+   214,
+   "sent 0x02 at drivers/rtc/rtc_rv3028.c:214, in rv3028_write_regs   (on the call stack)"
+  ],
+  [
+   "drivers/rtc/rtc_rv3028.c",
+   582,
+   "the number 0x02 at drivers/rtc/rtc_rv3028.c:582, in rv3028_alarm_set_time"
+  ],
+  [
+   "drivers/rtc/rtc_rv3028.c",
+   579,
+   "chosen by the condition at drivers/rtc/rtc_rv3028.c:579, in rv3028_alarm_set_time"
+  ],
+  [
+   "demos/author/exam/cases/rv3028.c",
+   10,
+   "the number 0x04 at demos/author/exam/cases/rv3028.c:10, in call   (on the call stack)"
+  ],
+  [
+   "drivers/rtc/rtc_rv3028.c",
+   574,
+   "chosen by the condition at drivers/rtc/rtc_rv3028.c:574, in rv3028_alarm_set_time"
+  ],
+  [
+   "drivers/rtc/rtc_utils.c",
+   57,
+   "the number 0x01 at drivers/rtc/rtc_utils.c:57, in rtc_utils_validate_rtc_time"
+  ],
+  [
+   "drivers/rtc/rtc_utils.c",
+   52,
+   "chosen by the condition at drivers/rtc/rtc_utils.c:52, in rtc_utils_validate_rtc_time"
+  ]
+ ],
+ "unknown": null
+}

@@ -1,0 +1,102 @@
+{
+ "name": "max17055",
+ "stack": [
+  [
+   "demos/wrong-bytes/target.c",
+   22
+  ],
+  [
+   "drivers/i2c/i2c_bitbang.c",
+   86
+  ],
+  [
+   "drivers/i2c/i2c_bitbang.c",
+   171
+  ],
+  [
+   "drivers/i2c/i2c_bitbang.c",
+   190
+  ],
+  [
+   "drivers/i2c/i2c_bitbang.c",
+   263
+  ],
+  [
+   "demos/wrong-bytes/target.c",
+   32
+  ],
+  [
+   "include/zephyr/drivers/i2c.h",
+   1020
+  ],
+  [
+   "generated/zephyr/syscalls/i2c.h",
+   36
+  ],
+  [
+   "include/zephyr/drivers/i2c.h",
+   1544
+  ],
+  [
+   "include/zephyr/drivers/i2c.h",
+   1563
+  ],
+  [
+   "drivers/sensor/max17055/max17055.c",
+   56
+  ],
+  [
+   "drivers/sensor/max17055/max17055.c",
+   356
+  ],
+  [
+   "drivers/sensor/max17055/max17055.c",
+   388
+  ],
+  [
+   "drivers/sensor/max17055/max17055.c",
+   431
+  ],
+  [
+   "demos/real-bugs/board.c",
+   15
+  ],
+  [
+   "demos/wrong-bytes/target.c",
+   88
+  ]
+ ],
+ "chain": [
+  [
+   "drivers/sensor/max17055/max17055.c",
+   56,
+   "sent 0xEA at drivers/sensor/max17055/max17055.c:56, in max17055_reg_write   (on the call stack)"
+  ],
+  [
+   "drivers/sensor/max17055/max17055.c",
+   347,
+   "computed 0xEA60 at drivers/sensor/max17055/max17055.c:347, in max17055_write_config"
+  ],
+  [
+   "drivers/sensor/max17055/max17055.c",
+   341,
+   "computed 0xEA600000 at drivers/sensor/max17055/max17055.c:341, in max17055_write_config"
+  ],
+  [
+   "drivers/sensor/max17055/max17055.c",
+   123,
+   "computed 0xEA60 at drivers/sensor/max17055/max17055.c:123, in voltage_mV_to_max17055"
+  ],
+  [
+   "drivers/sensor/max17055/max17055.c",
+   122,
+   "computed 0x3A98 at drivers/sensor/max17055/max17055.c:122, in voltage_mV_to_max17055"
+  ],
+  [
+   "drivers/sensor/max17055/max17055.c",
+   470,
+   "from the table max17055_config_0, byte 20 0xBB8 at drivers/sensor/max17055/max17055.c:470, in max17055_config_0"
+  ]
+ ],
+ "unknown": null
+}

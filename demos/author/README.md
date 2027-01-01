@@ -53,15 +53,55 @@ One function computes, another one sends later. The C compiler's own line number
 | of these, built with `-Og` | 25 | 834 of 868 | 0 | 34 | 25 of 25 |
 | of these, built with `-Os` | 25 | 897 of 962 | 0 | 65 | 25 of 25 |
 | of these, built with `-O2` | 25 | 894 of 962 | 0 | 68 | 25 of 25 |
-| SPI, only listening | 20 | **0 of 740** | 740 | 0 | 20 of 20 |
+| I2C, a second build with `-O0` | 100 | **3628 of 3667** | 0 | 39 | 100 of 100 |
+| SPI, only listening, first run | 20 | **0 of 740** | 740 | 0 | 20 of 20 |
+| UART, only listening | 20 | **799 of 813** | 0 | 14 | 20 of 20 |
 <!-- end -->
+
+The first run on SPI failed completely, by a mistake of mine that [the rules explain](rules.md#part-4-spi-once-more). The second one has other programs.
 
 The true line is never on the call stack here. The programs are made that way, so this does not say anything about the debugger.
 
 ## Bugs That Others Made
 
+24 bugs that were repaired in public, 15 in Zephyr and 9 in NuttX and esp-idf-lib. None was used here before. [One session made the list](exam/list.md) without seeing `rewind`, and [another one made the tool](exam/list.md#how-the-tool-is-asked) without running the list. Both were pushed before the run, and this is the first complete run. It is a simulation, as for the [first 20 bugs](../real-bugs/README.md). The chip stops the wire at the wrong byte, and the question is asked with the right byte known. I had predicted 20 of 24 for the chain.
+
 <!-- bugs -->
-Not run yet.
+| Where the repaired code is | Bugs | Of these, a changed line or the definition of a changed constant |
+|---|---|---|
+| The line that sent the byte | 6 of 24 | 3 |
+| Anywhere on the call stack | 16 of 24 | 7 |
+| **In the chain** | 23 of 24 | 19 |
+
+In 7 bugs the chain has the repaired code and the call stack does not. The other way round: 0. "I do not know": 0.
+A chain has 3 to 8 steps, half of them up to 7, and it names more lines than a call stack does. In 6 of the 23 a step is in the fix whose function is not on the call stack at all.
+
+| Bug | Sent by | Call stack | Chain |
+|---|---|---|---|
+| [`bq27427`](https://github.com/zephyrproject-rtos/zephyr/commit/35608e295ddaa304077ef6457364c0e6daa7e711) | Elsewhere | Function | Line, step 2 of 7 |
+| [`as6212`](https://github.com/zephyrproject-rtos/zephyr/commit/b921db6608bb779d16dba6b8b73b6c033f143cbb) | Elsewhere | Function | Function, step 6 of 8 |
+| [`adxl345`](https://github.com/zephyrproject-rtos/zephyr/commit/f8416de09ea1cf24eaa21862c8c391641f786954) | Elsewhere | Elsewhere | Definition, step 6 of 7 |
+| [`pcal6534`](https://github.com/zephyrproject-rtos/zephyr/commit/a1edfb41fd2f746ff1521bf9413ea28a43eba488) | Elsewhere | Elsewhere | Definition, step 2 of 5 |
+| [`adp5585`](https://github.com/zephyrproject-rtos/zephyr/commit/c87900aa4090fac09a7592e222d58c2c55a1979c) | Line | Line | Line, step 1 of 8 |
+| [`rx8130ce`](https://github.com/zephyrproject-rtos/zephyr/commit/467e15ddd3ea1c58c5f3f514480e63a04e58d5e3) | Function | Function | Line, step 2 of 5 |
+| [`ds1307`](https://github.com/zephyrproject-rtos/zephyr/commit/a2e920cf968979ab634d9232ad39d36aefb96905) | Line | Line | Line, step 1 of 3 |
+| [`rv3028`](https://github.com/zephyrproject-rtos/zephyr/commit/7ff72ee55e4a593c27d6d538165c618da1bc654e) | Elsewhere | Function | Line, step 2 of 7 |
+| [`ads1119`](https://github.com/zephyrproject-rtos/zephyr/commit/ba90f160b9865530e6b8d66bbc23d024849a7c9c) | Elsewhere | Elsewhere | Definition, step 2 of 8 |
+| [`bmi160`](https://github.com/zephyrproject-rtos/zephyr/commit/c743e727566cb7454583c1e657ff98ed2b36dbe1) | Elsewhere | Elsewhere | Definition, step 2 of 6 |
+| [`max17055`](https://github.com/zephyrproject-rtos/zephyr/commit/22fbd73fab83a6f4f012221d00d4d445b1c5096e) | Elsewhere | Function | Line, step 3 of 6 |
+| [`bmi08x_gyro`](https://github.com/zephyrproject-rtos/zephyr/commit/7b6b1328a0cb96fe313a5e2bfc57047471df236e) | Elsewhere | Elsewhere | Elsewhere |
+| [`lp5012`](https://github.com/zephyrproject-rtos/zephyr/commit/ce674d90985560c4cba0d3539f08d70b58233598) | Elsewhere | Elsewhere | Line, step 7 of 8 |
+| [`bq274xx_energy`](https://github.com/zephyrproject-rtos/zephyr/commit/71bd63d0071b0c136fcf23624fc9969447e8bc89) | Function | Function | Line, step 3 of 8 |
+| [`lsm6dsl`](https://github.com/zephyrproject-rtos/zephyr/commit/38e81e38f92d1d3b55a65fb0df7fd2a0be99ac22) | Elsewhere | Line | Line, step 2 of 8 |
+| [`nx_lis2mdl`](https://github.com/apache/nuttx/commit/31c7fa0bc996230023acb8b9cc6f63b540b0d627) | Elsewhere | Line | Line, step 4 of 8 |
+| [`nx_mcp23x17`](https://github.com/apache/nuttx/commit/db50f0445ad281ed3b469961f530e80862a9a143) | Elsewhere | Line | Line, step 2 of 7 |
+| [`nx_tca64xx`](https://github.com/apache/nuttx/commit/710bd199e5430d3786da050b2f74ec146c96c261) | Elsewhere | Elsewhere | Function, step 2 of 8 |
+| [`nx_mpu60x0`](https://github.com/apache/nuttx/commit/e155af891a88c97fd27a7ea94ebf77bd9699d6f5) | Elsewhere | Elsewhere | Definition, step 2 of 8 |
+| [`esp_ads111x_queue`](https://github.com/UncleRus/esp-idf-lib/commit/0c2302f648bf04bb326edf241aba9f544d8c2e7f) | Elsewhere | Definition | Definition, step 3 of 5 |
+| [`esp_ads111x_start`](https://github.com/UncleRus/esp-idf-lib/commit/e17c1b4c97f438cf79d6583b45b4a4a22ea66c3e) | Elsewhere | Function | Function, step 3 of 7 |
+| [`esp_pca9557`](https://github.com/UncleRus/esp-idf-lib/commit/0d33b08a2b6387242358e99332b51fdd1c0603d4) | Line | Line | Line, step 2 of 3 |
+| [`esp_pcf8563`](https://github.com/UncleRus/esp-idf-lib/commit/523b0c40851b9e1b4d2dc8c365d96994dcef8917) | Function | Function | Function, step 4 of 8 |
+| [`esp_ccs811`](https://github.com/UncleRus/esp-idf-lib/commit/f4fb6e18c4af6e4e621512ed04588da5e2c361f6) | Elsewhere | Function | Line, step 2 of 8 |
 <!-- end -->
 
 ## What It Does Not Do
@@ -73,6 +113,7 @@ Not run yet.
 - **Other processors.** It is RV32IMAC and nothing else.
 - **Long programs.** It runs about a million instructions per second, keeps all of them, and gives up after 20 million.
 - **Optimized code** without a second build: the compiler moves the computing to another line, or does it itself. The table shows how often.
+- **A number that is only compared.** In `bmi08x_gyro`, the one miss, the configuration has a wrong number, and a loop compares it with a table. The chain has the table and the condition, and not the line where the number of the configuration stands.
 - **It does not know what is right.** It says where a value came from, and not which step of the chain is the mistake.
 
 ## Where the Ideas Are From

@@ -1,0 +1,136 @@
+{
+ "name": "lsm6dsl",
+ "stack": [
+  [
+   "demos/wrong-bytes/target.c",
+   22
+  ],
+  [
+   "drivers/i2c/i2c_bitbang.c",
+   86
+  ],
+  [
+   "drivers/i2c/i2c_bitbang.c",
+   171
+  ],
+  [
+   "drivers/i2c/i2c_bitbang.c",
+   190
+  ],
+  [
+   "drivers/i2c/i2c_bitbang.c",
+   263
+  ],
+  [
+   "demos/wrong-bytes/target.c",
+   32
+  ],
+  [
+   "include/zephyr/drivers/i2c.h",
+   1020
+  ],
+  [
+   "generated/zephyr/syscalls/i2c.h",
+   36
+  ],
+  [
+   "include/zephyr/drivers/i2c.h",
+   1544
+  ],
+  [
+   "include/zephyr/drivers/i2c.h",
+   1853
+  ],
+  [
+   "include/zephyr/drivers/i2c.h",
+   1912
+  ],
+  [
+   "include/zephyr/drivers/i2c.h",
+   1933
+  ],
+  [
+   "drivers/sensor/lsm6dsl/lsm6dsl_i2c.c",
+   50
+  ],
+  [
+   "drivers/sensor/lsm6dsl/lsm6dsl.c",
+   149
+  ],
+  [
+   "drivers/sensor/lsm6dsl/lsm6dsl.c",
+   267
+  ],
+  [
+   "drivers/sensor/lsm6dsl/lsm6dsl.c",
+   286
+  ],
+  [
+   "drivers/sensor/lsm6dsl/lsm6dsl.c",
+   309
+  ],
+  [
+   "include/zephyr/drivers/sensor.h",
+   863
+  ],
+  [
+   "generated/zephyr/syscalls/sensor.h",
+   6
+  ],
+  [
+   "demos/author/exam/cases/lsm6dsl.c",
+   11
+  ],
+  [
+   "demos/real-bugs/board.c",
+   20
+  ],
+  [
+   "demos/wrong-bytes/target.c",
+   88
+  ]
+ ],
+ "chain": [
+  [
+   "drivers/sensor/lsm6dsl/lsm6dsl_i2c.c",
+   50,
+   "computed and sent 0x46 at drivers/sensor/lsm6dsl/lsm6dsl_i2c.c:50, in lsm6dsl_i2c_update_reg   (on the call stack)"
+  ],
+  [
+   "drivers/sensor/lsm6dsl/lsm6dsl.c",
+   149,
+   "the number 0x0C at drivers/sensor/lsm6dsl/lsm6dsl.c:149, in lsm6dsl_gyro_set_fs_raw   (on the call stack)"
+  ],
+  [
+   "drivers/sensor/lsm6dsl/lsm6dsl.c",
+   141,
+   "chosen by the condition at drivers/sensor/lsm6dsl/lsm6dsl.c:141, in lsm6dsl_gyro_set_fs_raw"
+  ],
+  [
+   "drivers/sensor/lsm6dsl/lsm6dsl.c",
+   81,
+   "computed 0x01 at drivers/sensor/lsm6dsl/lsm6dsl.c:81, in lsm6dsl_gyro_range_to_fs_val"
+  ],
+  [
+   "drivers/sensor/lsm6dsl/lsm6dsl.c",
+   263,
+   "chosen by the condition at drivers/sensor/lsm6dsl/lsm6dsl.c:263, in lsm6dsl_gyro_range_set"
+  ],
+  [
+   "drivers/sensor/lsm6dsl/lsm6dsl.c",
+   82,
+   "chosen by the condition at drivers/sensor/lsm6dsl/lsm6dsl.c:82, in lsm6dsl_gyro_range_to_fs_val"
+  ],
+  [
+   "drivers/sensor/lsm6dsl/lsm6dsl.c",
+   74,
+   "from the table lsm6dsl_gyro_fs_map, byte 2 0x1F4 at drivers/sensor/lsm6dsl/lsm6dsl.c:74, in lsm6dsl_gyro_fs_map"
+  ],
+  [
+   "../../../../../gcc-13.2.0/libgcc/libgcc2.c",
+   1062,
+   "computed 0x1F4 at ../../../../../gcc-13.2.0/libgcc/libgcc2.c:1062, in __udivmoddi4"
+  ]
+ ],
+ "unknown": null
+}

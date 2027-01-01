@@ -1,0 +1,104 @@
+{
+ "name": "bq274xx_energy",
+ "stack": [
+  [
+   "drivers/i2c/i2c_bitbang.c",
+   86
+  ],
+  [
+   "drivers/i2c/i2c_bitbang.c",
+   171
+  ],
+  [
+   "drivers/i2c/i2c_bitbang.c",
+   190
+  ],
+  [
+   "drivers/i2c/i2c_bitbang.c",
+   263
+  ],
+  [
+   "demos/wrong-bytes/target.c",
+   32
+  ],
+  [
+   "include/zephyr/drivers/i2c.h",
+   1020
+  ],
+  [
+   "generated/zephyr/syscalls/i2c.h",
+   36
+  ],
+  [
+   "include/zephyr/drivers/i2c.h",
+   1544
+  ],
+  [
+   "include/zephyr/drivers/i2c.h",
+   1853
+  ],
+  [
+   "include/zephyr/drivers/i2c.h",
+   1872
+  ],
+  [
+   "drivers/sensor/bq274xx/bq274xx.c",
+   242
+  ],
+  [
+   "drivers/sensor/bq274xx/bq274xx.c",
+   601
+  ],
+  [
+   "demos/real-bugs/board.c",
+   15
+  ],
+  [
+   "demos/wrong-bytes/target.c",
+   88
+  ]
+ ],
+ "chain": [
+  [
+   "drivers/sensor/bq274xx/bq274xx.c",
+   242,
+   "sent 0x15 at drivers/sensor/bq274xx/bq274xx.c:242, in bq274xx_gauge_configure   (on the call stack)"
+  ],
+  [
+   "drivers/sensor/bq274xx/bq274xx.c",
+   221,
+   "computed 0x15 at drivers/sensor/bq274xx/bq274xx.c:221, in bq274xx_gauge_configure"
+  ],
+  [
+   "drivers/sensor/bq274xx/bq274xx.c",
+   143,
+   "computed 0x1518 at drivers/sensor/bq274xx/bq274xx.c:143, in bq274xx_gauge_configure"
+  ],
+  [
+   "drivers/sensor/bq274xx/bq274xx.c",
+   746,
+   "from the table bq274xx_config_0, byte 10 0x708 at drivers/sensor/bq274xx/bq274xx.c:746, in bq274xx_config_0"
+  ],
+  [
+   "drivers/sensor/bq274xx/bq274xx.c",
+   214,
+   "chosen by the condition at drivers/sensor/bq274xx/bq274xx.c:214, in bq274xx_gauge_configure"
+  ],
+  [
+   "drivers/sensor/bq274xx/bq274xx.c",
+   213,
+   "the number 0x00 at drivers/sensor/bq274xx/bq274xx.c:213, in bq274xx_gauge_configure"
+  ],
+  [
+   "drivers/sensor/bq274xx/bq274xx.c",
+   148,
+   "chosen by the condition at drivers/sensor/bq274xx/bq274xx.c:148, in bq274xx_gauge_configure"
+  ],
+  [
+   "drivers/sensor/bq274xx/bq274xx.c",
+   73,
+   "the number 0x00 at drivers/sensor/bq274xx/bq274xx.c:73, in bq274xx_ctrl_reg_write"
+  ]
+ ],
+ "unknown": null
+}

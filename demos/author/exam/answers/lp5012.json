@@ -1,0 +1,108 @@
+{
+ "name": "lp5012",
+ "stack": [
+  [
+   "drivers/i2c/i2c_bitbang.c",
+   86
+  ],
+  [
+   "drivers/i2c/i2c_bitbang.c",
+   171
+  ],
+  [
+   "drivers/i2c/i2c_bitbang.c",
+   190
+  ],
+  [
+   "drivers/i2c/i2c_bitbang.c",
+   263
+  ],
+  [
+   "demos/wrong-bytes/target.c",
+   32
+  ],
+  [
+   "include/zephyr/drivers/i2c.h",
+   1020
+  ],
+  [
+   "generated/zephyr/syscalls/i2c.h",
+   36
+  ],
+  [
+   "include/zephyr/drivers/i2c.h",
+   1544
+  ],
+  [
+   "include/zephyr/drivers/i2c.h",
+   1563
+  ],
+  [
+   "drivers/led/lp50xx.c",
+   146
+  ],
+  [
+   "include/zephyr/drivers/led.h",
+   257
+  ],
+  [
+   "generated/zephyr/syscalls/led.h",
+   16
+  ],
+  [
+   "demos/author/exam/cases/lp5012.c",
+   6
+  ],
+  [
+   "demos/real-bugs/board.c",
+   20
+  ],
+  [
+   "demos/wrong-bytes/target.c",
+   88
+  ]
+ ],
+ "chain": [
+  [
+   "drivers/led/lp50xx.c",
+   146,
+   "sent 0x07 at drivers/led/lp50xx.c:146, in lp50xx_set_brightness   (on the call stack)"
+  ],
+  [
+   "drivers/led/lp50xx.c",
+   143,
+   "computed 0x07 at drivers/led/lp50xx.c:143, in lp50xx_set_brightness"
+  ],
+  [
+   "drivers/led/lp50xx.c",
+   412,
+   "from the table lp5012_leds_0, byte 20 0x00 at drivers/led/lp50xx.c:412, in lp5012_leds_0"
+  ],
+  [
+   "drivers/led/lp50xx.c",
+   133,
+   "chosen by the condition at drivers/led/lp50xx.c:133, in lp50xx_set_brightness"
+  ],
+  [
+   "demos/author/exam/cases/lp5012.c",
+   6,
+   "the number 0x32 at demos/author/exam/cases/lp5012.c:6, in call   (on the call stack)"
+  ],
+  [
+   "drivers/led/lp50xx.c",
+   129,
+   "chosen by the condition at drivers/led/lp50xx.c:129, in lp50xx_set_brightness"
+  ],
+  [
+   "drivers/led/lp50xx.c",
+   100,
+   "computed 0xC8C at drivers/led/lp50xx.c:100, in lp50xx_led_to_info"
+  ],
+  [
+   "drivers/led/lp50xx.c",
+   99,
+   "computed 0x01 at drivers/led/lp50xx.c:99, in lp50xx_led_to_info"
+  ]
+ ],
+ "unknown": null
+}

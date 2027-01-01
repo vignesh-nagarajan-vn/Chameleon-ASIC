@@ -56,3 +56,15 @@ The same kind of program, with the bytes on SPI (seeds 201 to 220) and on UART (
 python3 demos/author/random/exam.py --bus spi --second=-O0 --seeds 201-220 --save demos/author/random/results-spi.json
 python3 demos/author/random/exam.py --bus uart --second=-O0 --seeds 221-240 --save demos/author/random/results-uart.json
 ```
+
+## Part 4: SPI Once More
+
+**The first run on SPI named no line: 0 of 740, each time with "I do not know".** The build with `-O0` tests the highest bit of a byte with a signed load and "is it negative". `slice.py` took that question for one about the whole byte. I had developed SPI without a second build, and did not try the two together before the run. The mistake was mine and not one of the setup, so that result stays in the table.
+
+`slice.py` is repaired, with a test that fails without it. The new run has seeds that were not used before, 241 to 260. Everything else is as in part 3. The other exams ran before the repair and are not repeated.
+
+**Prediction.** 96% to 99% right, and the control 20 of 20.
+
+```bash
+python3 demos/author/random/exam.py --bus spi --second=-O0 --seeds 241-260 --save demos/author/random/results-spi-2.json
+```

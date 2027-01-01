@@ -1,0 +1,102 @@
+{
+ "name": "bmi08x_gyro",
+ "stack": [
+  [
+   "drivers/i2c/i2c_bitbang.c",
+   86
+  ],
+  [
+   "drivers/i2c/i2c_bitbang.c",
+   171
+  ],
+  [
+   "drivers/i2c/i2c_bitbang.c",
+   190
+  ],
+  [
+   "drivers/i2c/i2c_bitbang.c",
+   263
+  ],
+  [
+   "demos/wrong-bytes/target.c",
+   32
+  ],
+  [
+   "include/zephyr/drivers/i2c.h",
+   1020
+  ],
+  [
+   "generated/zephyr/syscalls/i2c.h",
+   36
+  ],
+  [
+   "include/zephyr/drivers/i2c.h",
+   1544
+  ],
+  [
+   "include/zephyr/drivers/i2c.h",
+   1563
+  ],
+  [
+   "drivers/sensor/bmi08x/bmi08x_gyro.c",
+   38
+  ],
+  [
+   "drivers/sensor/bmi08x/bmi08x_gyro.c",
+   98
+  ],
+  [
+   "drivers/sensor/bmi08x/bmi08x_gyro.c",
+   113
+  ],
+  [
+   "drivers/sensor/bmi08x/bmi08x_gyro.c",
+   175
+  ],
+  [
+   "drivers/sensor/bmi08x/bmi08x_gyro.c",
+   393
+  ],
+  [
+   "demos/real-bugs/board.c",
+   15
+  ],
+  [
+   "demos/wrong-bytes/target.c",
+   88
+  ]
+ ],
+ "chain": [
+  [
+   "drivers/sensor/bmi08x/bmi08x_gyro.c",
+   38,
+   "sent 0x04 at drivers/sensor/bmi08x/bmi08x_gyro.c:38, in bmi08x_gyro_transceive_i2c   (on the call stack)"
+  ],
+  [
+   "drivers/sensor/bmi08x/bmi08x_gyro.c",
+   137,
+   "from the table bmi08x_gyr_range_map, byte 2 0x04 at drivers/sensor/bmi08x/bmi08x_gyro.c:137, in bmi08x_gyr_range_map"
+  ],
+  [
+   "drivers/sensor/bmi08x/bmi08x_gyro.c",
+   171,
+   "chosen by the condition at drivers/sensor/bmi08x/bmi08x_gyro.c:171, in bmi08x_gyr_range_set"
+  ],
+  [
+   "drivers/sensor/bmi08x/bmi08x.c",
+   54,
+   "computed 0x00 at drivers/sensor/bmi08x/bmi08x.c:54, in bmi08x_range_to_reg_val"
+  ],
+  [
+   "drivers/sensor/bmi08x/bmi08x.c",
+   53,
+   "the number 0x00 at drivers/sensor/bmi08x/bmi08x.c:53, in bmi08x_range_to_reg_val"
+  ],
+  [
+   "drivers/sensor/bmi08x/bmi08x_gyro.c",
+   168,
+   "the number 0x05 at drivers/sensor/bmi08x/bmi08x_gyro.c:168, in bmi08x_gyr_range_set"
+  ]
+ ],
+ "unknown": null
+}

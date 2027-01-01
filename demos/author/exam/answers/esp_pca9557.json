@@ -1,0 +1,75 @@
+{
+ "name": "esp_pca9557",
+ "stack": [
+  [
+   "drivers/i2c/i2c_bitbang.c",
+   86
+  ],
+  [
+   "drivers/i2c/i2c_bitbang.c",
+   171
+  ],
+  [
+   "drivers/i2c/i2c_bitbang.c",
+   190
+  ],
+  [
+   "drivers/i2c/i2c_bitbang.c",
+   263
+  ],
+  [
+   "demos/wrong-bytes/target.c",
+   32
+  ],
+  [
+   "include/zephyr/drivers/i2c.h",
+   1020
+  ],
+  [
+   "demos/author/exam/bridge.c",
+   25
+  ],
+  [
+   "demos/author/exam/shim-esp/esp.c",
+   16
+  ],
+  [
+   "components/pca9557/pca9557.c",
+   93
+  ],
+  [
+   "components/pca9557/pca9557.c",
+   163
+  ],
+  [
+   "demos/author/exam/cases/esp_pca9557.c",
+   8
+  ],
+  [
+   "demos/real-bugs/board.c",
+   20
+  ],
+  [
+   "demos/wrong-bytes/target.c",
+   88
+  ]
+ ],
+ "chain": [
+  [
+   "bridge.c",
+   25,
+   "sent 0x01 at bridge.c:25, in bridge   (on the call stack)"
+  ],
+  [
+   "components/pca9557/pca9557.c",
+   93,
+   "the number 0x01 at components/pca9557/pca9557.c:93, in write_bit   (on the call stack)"
+  ],
+  [
+   "components/pca9557/pca9557.c",
+   91,
+   "chosen by the condition at components/pca9557/pca9557.c:91, in write_bit"
+  ]
+ ],
+ "unknown": null
+}

@@ -1,0 +1,116 @@
+{
+ "name": "ads1119",
+ "stack": [
+  [
+   "drivers/i2c/i2c_bitbang.c",
+   86
+  ],
+  [
+   "drivers/i2c/i2c_bitbang.c",
+   171
+  ],
+  [
+   "drivers/i2c/i2c_bitbang.c",
+   190
+  ],
+  [
+   "drivers/i2c/i2c_bitbang.c",
+   263
+  ],
+  [
+   "demos/wrong-bytes/target.c",
+   32
+  ],
+  [
+   "include/zephyr/drivers/i2c.h",
+   1020
+  ],
+  [
+   "generated/zephyr/syscalls/i2c.h",
+   36
+  ],
+  [
+   "include/zephyr/drivers/i2c.h",
+   1544
+  ],
+  [
+   "include/zephyr/drivers/i2c.h",
+   1853
+  ],
+  [
+   "include/zephyr/drivers/i2c.h",
+   1872
+  ],
+  [
+   "drivers/adc/adc_ads1119.c",
+   116
+  ],
+  [
+   "drivers/adc/adc_ads1119.c",
+   277
+  ],
+  [
+   "include/zephyr/drivers/adc.h",
+   1091
+  ],
+  [
+   "generated/zephyr/syscalls/adc.h",
+   18
+  ],
+  [
+   "demos/author/exam/cases/ads1119.c",
+   13
+  ],
+  [
+   "demos/real-bugs/board.c",
+   20
+  ],
+  [
+   "demos/wrong-bytes/target.c",
+   88
+  ]
+ ],
+ "chain": [
+  [
+   "drivers/adc/adc_ads1119.c",
+   116,
+   "sent 0x00 at drivers/adc/adc_ads1119.c:116, in ads1119_write_reg   (on the call stack)"
+  ],
+  [
+   "drivers/adc/adc_ads1119.c",
+   262,
+   "computed 0x00 at drivers/adc/adc_ads1119.c:262, in ads1119_channel_setup"
+  ],
+  [
+   "drivers/adc/adc_ads1119.c",
+   217,
+   "computed 0x00 at drivers/adc/adc_ads1119.c:217, in ads1119_channel_setup"
+  ],
+  [
+   "drivers/adc/adc_ads1119.c",
+   143,
+   "the number 0x02 at drivers/adc/adc_ads1119.c:143, in ads1119_acq_time_to_dr"
+  ],
+  [
+   "drivers/adc/adc_ads1119.c",
+   258,
+   "chosen by the condition at drivers/adc/adc_ads1119.c:258, in ads1119_channel_setup"
+  ],
+  [
+   "drivers/adc/adc_ads1119.c",
+   133,
+   "chosen by the condition at drivers/adc/adc_ads1119.c:133, in ads1119_acq_time_to_dr"
+  ],
+  [
+   "drivers/adc/adc_ads1119.c",
+   124,
+   "computed 0x02 at drivers/adc/adc_ads1119.c:124, in ads1119_acq_time_to_dr"
+  ],
+  [
+   "demos/author/exam/cases/ads1119.c",
+   8,
+   "computed 0xFFFFC002 at demos/author/exam/cases/ads1119.c:8, in call"
+  ]
+ ],
+ "unknown": null
+}

@@ -1,0 +1,116 @@
+{
+ "name": "nx_mpu60x0",
+ "stack": [
+  [
+   "drivers/i2c/i2c_bitbang.c",
+   86
+  ],
+  [
+   "drivers/i2c/i2c_bitbang.c",
+   171
+  ],
+  [
+   "drivers/i2c/i2c_bitbang.c",
+   190
+  ],
+  [
+   "drivers/i2c/i2c_bitbang.c",
+   263
+  ],
+  [
+   "demos/wrong-bytes/target.c",
+   32
+  ],
+  [
+   "include/zephyr/drivers/i2c.h",
+   1020
+  ],
+  [
+   "generated/zephyr/syscalls/i2c.h",
+   36
+  ],
+  [
+   "demos/author/exam/bridge.c",
+   25
+  ],
+  [
+   "demos/author/exam/shim-nuttx/nuttx.c",
+   18
+  ],
+  [
+   "drivers/sensors/mpu60x0.c",
+   462
+  ],
+  [
+   "drivers/sensors/mpu60x0.c",
+   538
+  ],
+  [
+   "drivers/sensors/mpu60x0.c",
+   625
+  ],
+  [
+   "drivers/sensors/mpu60x0.c",
+   753
+  ],
+  [
+   "drivers/sensors/mpu60x0.c",
+   1012
+  ],
+  [
+   "demos/author/exam/cases/nx_mpu60x0.c",
+   10
+  ],
+  [
+   "demos/real-bugs/board.c",
+   17
+  ],
+  [
+   "demos/wrong-bytes/target.c",
+   88
+  ]
+ ],
+ "chain": [
+  [
+   "bridge.c",
+   25,
+   "sent 0x00 at bridge.c:25, in bridge   (on the call stack)"
+  ],
+  [
+   "drivers/sensors/mpu60x0.c",
+   624,
+   "computed 0x00 at drivers/sensors/mpu60x0.c:624, in __mpu_write_gyro_config"
+  ],
+  [
+   "drivers/sensors/mpu60x0.c",
+   753,
+   "the number 0x02 at drivers/sensors/mpu60x0.c:753, in mpu_reset   (on the call stack)"
+  ],
+  [
+   "drivers/sensors/mpu60x0.c",
+   702,
+   "chosen by the condition at drivers/sensors/mpu60x0.c:702, in mpu_reset"
+  ],
+  [
+   "drivers/sensors/mpu60x0.c",
+   995,
+   "stored 0xA60 at drivers/sensors/mpu60x0.c:995, in mpu60x0_register"
+  ],
+  [
+   "demos/author/exam/cases/nx_mpu60x0.c",
+   8,
+   "computed 0xA60 at demos/author/exam/cases/nx_mpu60x0.c:8, in prepare"
+  ],
+  [
+   "drivers/sensors/mpu60x0.c",
+   982,
+   "chosen by the condition at drivers/sensors/mpu60x0.c:982, in mpu60x0_register"
+  ],
+  [
+   "drivers/sensors/mpu60x0.c",
+   981,
+   "computed 0xA70 at drivers/sensors/mpu60x0.c:981, in mpu60x0_register"
+  ]
+ ],
+ "unknown": null
+}

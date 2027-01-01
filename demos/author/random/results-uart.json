@@ -1,0 +1,443 @@
+[
+ {
+  "seed": 221,
+  "bus": "uart",
+  "second": "-O0",
+  "program": "221.0",
+  "level": "-Og",
+  "bytes": 34,
+  "right": 32,
+  "unknown": 0,
+  "stack": 0,
+  "elsewhere": 34,
+  "wrong": [
+   [
+    32,
+    18,
+    [
+     "sent 0x75 at app.c:71, in apply_8",
+     "stored 0x75 at app.c:22, in plan_3",
+     "the number 0x75 at app.c:77, in main",
+     "chosen by the condition at app.c:68, in apply_8"
+    ]
+   ],
+   [
+    33,
+    18,
+    [
+     "sent 0x11 at app.c:71, in apply_8",
+     "stored 0x2711 at app.c:22, in plan_3",
+     "computed 0x2711 at app.c:83, in main",
+     "computed 0x10E at app.c:79, in main"
+    ]
+   ]
+  ],
+  "noticed": true,
+  "seconds": 8.4
+ },
+ {
+  "seed": 222,
+  "bus": "uart",
+  "second": "-O0",
+  "program": "222.0",
+  "level": "-Os",
+  "bytes": 42,
+  "right": 42,
+  "unknown": 0,
+  "stack": 0,
+  "elsewhere": 42,
+  "wrong": [],
+  "noticed": true,
+  "seconds": 9.8
+ },
+ {
+  "seed": 223,
+  "bus": "uart",
+  "second": "-O0",
+  "program": "223.0",
+  "level": "-O2",
+  "bytes": 40,
+  "right": 40,
+  "unknown": 0,
+  "stack": 0,
+  "elsewhere": 40,
+  "wrong": [],
+  "noticed": true,
+  "seconds": 8.1
+ },
+ {
+  "seed": 224,
+  "bus": "uart",
+  "second": "-O0",
+  "program": "224.0",
+  "level": "-O0",
+  "bytes": 47,
+  "right": 43,
+  "unknown": 0,
+  "stack": 0,
+  "elsewhere": 47,
+  "wrong": [
+   [
+    2,
+    26,
+    [
+     "sent 0x80 at app.c:111, in write_13",
+     "stored 0x180 at app.c:62, in plan_8",
+     "computed 0x180 at app.c:23, in scale_5",
+     "computed 0x31 at app.c:61, in plan_8"
+    ]
+   ],
+   [
+    16,
+    26,
+    [
+     "sent 0x70 at app.c:82, in commit_10",
+     "stored 0x70 at app.c:80, in commit_10",
+     "stored 0x70 at app.c:62, in plan_8",
+     "computed 0x70 at app.c:23, in scale_5"
+    ]
+   ],
+   [
+    24,
+    26,
+    [
+     "sent 0x70 at app.c:82, in commit_10",
+     "stored 0x70 at app.c:80, in commit_10",
+     "stored 0x70 at app.c:62, in plan_8",
+     "computed 0x70 at app.c:23, in scale_5"
+    ]
+   ],
+   [
+    41,
+    26,
+    [
+     "sent 0x70 at app.c:111, in write_13",
+     "stored 0x70 at app.c:62, in plan_8",
+     "computed 0x70 at app.c:23, in scale_5",
+     "computed 0x834F at app.c:61, in plan_8"
+    ]
+   ]
+  ],
+  "noticed": true,
+  "seconds": 12.0
+ },
+ {
+  "seed": 225,
+  "bus": "uart",
+  "second": "-O0",
+  "program": "225.0",
+  "level": "-Og",
+  "bytes": 47,
+  "right": 47,
+  "unknown": 0,
+  "stack": 0,
+  "elsewhere": 47,
+  "wrong": [],
+  "noticed": true,
+  "seconds": 10.9
+ },
+ {
+  "seed": 226,
+  "bus": "uart",
+  "second": "-O0",
+  "program": "226.0",
+  "level": "-Os",
+  "bytes": 30,
+  "right": 30,
+  "unknown": 0,
+  "stack": 0,
+  "elsewhere": 30,
+  "wrong": [],
+  "noticed": true,
+  "seconds": 6.8
+ },
+ {
+  "seed": 227,
+  "bus": "uart",
+  "second": "-O0",
+  "program": "227.0",
+  "level": "-O2",
+  "bytes": 48,
+  "right": 48,
+  "unknown": 0,
+  "stack": 0,
+  "elsewhere": 48,
+  "wrong": [],
+  "noticed": true,
+  "seconds": 11.0
+ },
+ {
+  "seed": 228,
+  "bus": "uart",
+  "second": "-O0",
+  "program": "228.0",
+  "level": "-O0",
+  "bytes": 48,
+  "right": 48,
+  "unknown": 0,
+  "stack": 0,
+  "elsewhere": 48,
+  "wrong": [],
+  "noticed": true,
+  "seconds": 10.4
+ },
+ {
+  "seed": 229,
+  "bus": "uart",
+  "second": "-O0",
+  "program": "229.0",
+  "level": "-Og",
+  "bytes": 50,
+  "right": 50,
+  "unknown": 0,
+  "stack": 0,
+  "elsewhere": 50,
+  "wrong": [],
+  "noticed": true,
+  "seconds": 14.4
+ },
+ {
+  "seed": 230,
+  "bus": "uart",
+  "second": "-O0",
+  "program": "230.0",
+  "level": "-Os",
+  "bytes": 29,
+  "right": 29,
+  "unknown": 0,
+  "stack": 0,
+  "elsewhere": 29,
+  "wrong": [],
+  "noticed": true,
+  "seconds": 7.0
+ },
+ {
+  "seed": 231,
+  "bus": "uart",
+  "second": "-O0",
+  "program": "231.2",
+  "level": "-O2",
+  "bytes": 52,
+  "right": 52,
+  "unknown": 0,
+  "stack": 0,
+  "elsewhere": 52,
+  "wrong": [],
+  "noticed": true,
+  "seconds": 21.4
+ },
+ {
+  "seed": 232,
+  "bus": "uart",
+  "second": "-O0",
+  "program": "232.0",
+  "level": "-O0",
+  "bytes": 30,
+  "right": 30,
+  "unknown": 0,
+  "stack": 0,
+  "elsewhere": 30,
+  "wrong": [],
+  "noticed": true,
+  "seconds": 7.5
+ },
+ {
+  "seed": 233,
+  "bus": "uart",
+  "second": "-O0",
+  "program": "233.0",
+  "level": "-Og",
+  "bytes": 30,
+  "right": 30,
+  "unknown": 0,
+  "stack": 0,
+  "elsewhere": 30,
+  "wrong": [],
+  "noticed": true,
+  "seconds": 11.0
+ },
+ {
+  "seed": 234,
+  "bus": "uart",
+  "second": "-O0",
+  "program": "234.0",
+  "level": "-Os",
+  "bytes": 38,
+  "right": 38,
+  "unknown": 0,
+  "stack": 0,
+  "elsewhere": 38,
+  "wrong": [],
+  "noticed": true,
+  "seconds": 13.3
+ },
+ {
+  "seed": 235,
+  "bus": "uart",
+  "second": "-O0",
+  "program": "235.0",
+  "level": "-O2",
+  "bytes": 53,
+  "right": 53,
+  "unknown": 0,
+  "stack": 0,
+  "elsewhere": 53,
+  "wrong": [],
+  "noticed": true,
+  "seconds": 18.1
+ },
+ {
+  "seed": 236,
+  "bus": "uart",
+  "second": "-O0",
+  "program": "236.0",
+  "level": "-O0",
+  "bytes": 46,
+  "right": 46,
+  "unknown": 0,
+  "stack": 0,
+  "elsewhere": 46,
+  "wrong": [],
+  "noticed": true,
+  "seconds": 20.6
+ },
+ {
+  "seed": 237,
+  "bus": "uart",
+  "second": "-O0",
+  "program": "237.0",
+  "level": "-Og",
+  "bytes": 40,
+  "right": 40,
+  "unknown": 0,
+  "stack": 0,
+  "elsewhere": 40,
+  "wrong": [],
+  "noticed": true,
+  "seconds": 16.1
+ },
+ {
+  "seed": 238,
+  "bus": "uart",
+  "second": "-O0",
+  "program": "238.1",
+  "level": "-Os",
+  "bytes": 42,
+  "right": 38,
+  "unknown": 0,
+  "stack": 0,
+  "elsewhere": 42,
+  "wrong": [
+   [
+    5,
+    22,
+    [
+     "sent 0x00 at app.c:90, in apply_10",
+     "stored 0x00 at app.c:24, in plan_4",
+     "computed 0x05 at app.c:87, in apply_10"
+    ]
+   ],
+   [
+    13,
+    22,
+    [
+     "sent 0x00 at app.c:101, in flush_11",
+     "stored 0x00 at app.c:99, in flush_11",
+     "stored 0x00 at app.c:24, in plan_4",
+     "chosen by the condition at app.c:98, in flush_11"
+    ]
+   ],
+   [
+    31,
+    22,
+    [
+     "sent 0x00 at app.c:90, in apply_10",
+     "stored 0x00 at app.c:24, in plan_4",
+     "computed 0x05 at app.c:87, in apply_10"
+    ]
+   ],
+   [
+    39,
+    22,
+    [
+     "sent 0x00 at app.c:101, in flush_11",
+     "stored 0x00 at app.c:99, in flush_11",
+     "stored 0x00 at app.c:24, in plan_4",
+     "chosen by the condition at app.c:98, in flush_11"
+    ]
+   ]
+  ],
+  "noticed": true,
+  "seconds": 19.7
+ },
+ {
+  "seed": 239,
+  "bus": "uart",
+  "second": "-O0",
+  "program": "239.0",
+  "level": "-O2",
+  "bytes": 26,
+  "right": 26,
+  "unknown": 0,
+  "stack": 0,
+  "elsewhere": 26,
+  "wrong": [],
+  "noticed": true,
+  "seconds": 8.5
+ },
+ {
+  "seed": 240,
+  "bus": "uart",
+  "second": "-O0",
+  "program": "240.0",
+  "level": "-O0",
+  "bytes": 41,
+  "right": 37,
+  "unknown": 0,
+  "stack": 0,
+  "elsewhere": 41,
+  "wrong": [
+   [
+    10,
+    52,
+    [
+     "sent 0x00 at app.c:87, in write_10",
+     "stored 0x00 at app.c:85, in write_10",
+     "stored 0x00 at app.c:52, in adjust_7",
+     "chosen by the condition at app.c:84, in write_10"
+    ]
+   ],
+   [
+    18,
+    52,
+    [
+     "sent 0x00 at app.c:87, in write_10",
+     "stored 0x00 at app.c:85, in write_10",
+     "stored 0x00 at app.c:52, in adjust_7",
+     "chosen by the condition at app.c:84, in write_10"
+    ]
+   ],
+   [
+    27,
+    52,
+    [
+     "sent 0x00 at app.c:87, in write_10",
+     "stored 0x00 at app.c:85, in write_10",
+     "stored 0x00 at app.c:52, in adjust_7",
+     "chosen by the condition at app.c:84, in write_10"
+    ]
+   ],
+   [
+    35,
+    52,
+    [
+     "sent 0x00 at app.c:95, in apply_11",
+     "stored 0x00 at app.c:52, in adjust_7",
+     "computed 0x02 at app.c:92, in apply_11"
+    ]
+   ]
+  ],
+  "noticed": true,
+  "seconds": 13.1
+ }
+]

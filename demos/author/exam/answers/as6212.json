@@ -1,0 +1,120 @@
+{
+ "name": "as6212",
+ "stack": [
+  [
+   "demos/wrong-bytes/target.c",
+   43
+  ],
+  [
+   "drivers/i2c/i2c_bitbang.c",
+   86
+  ],
+  [
+   "drivers/i2c/i2c_bitbang.c",
+   171
+  ],
+  [
+   "drivers/i2c/i2c_bitbang.c",
+   190
+  ],
+  [
+   "drivers/i2c/i2c_bitbang.c",
+   263
+  ],
+  [
+   "demos/wrong-bytes/target.c",
+   32
+  ],
+  [
+   "include/zephyr/drivers/i2c.h",
+   1020
+  ],
+  [
+   "generated/zephyr/syscalls/i2c.h",
+   36
+  ],
+  [
+   "include/zephyr/drivers/i2c.h",
+   1544
+  ],
+  [
+   "include/zephyr/drivers/i2c.h",
+   1563
+  ],
+  [
+   "drivers/sensor/ti/tmp108/tmp108.c",
+   47
+  ],
+  [
+   "drivers/sensor/ti/tmp108/tmp108.c",
+   70
+  ],
+  [
+   "drivers/sensor/ti/tmp108/tmp108.c",
+   286
+  ],
+  [
+   "include/zephyr/drivers/sensor.h",
+   863
+  ],
+  [
+   "generated/zephyr/syscalls/sensor.h",
+   6
+  ],
+  [
+   "demos/author/exam/cases/as6212.c",
+   10
+  ],
+  [
+   "demos/real-bugs/board.c",
+   20
+  ],
+  [
+   "demos/wrong-bytes/target.c",
+   88
+  ]
+ ],
+ "chain": [
+  [
+   "drivers/sensor/ti/tmp108/tmp108.c",
+   47,
+   "sent 0x80 at drivers/sensor/ti/tmp108/tmp108.c:47, in tmp108_reg_write   (on the call stack)"
+  ],
+  [
+   "drivers/sensor/ti/tmp108/tmp108.c",
+   68,
+   "computed 0x80 at drivers/sensor/ti/tmp108/tmp108.c:68, in tmp108_write_config"
+  ],
+  [
+   "drivers/sensor/ti/tmp108/tmp108.c",
+   67,
+   "computed 0x00 at drivers/sensor/ti/tmp108/tmp108.c:67, in tmp108_write_config"
+  ],
+  [
+   "drivers/sensor/ti/tmp108/tmp108.c",
+   423,
+   "from the table tmp108_config_0AMS_AS6212, byte 16 0x80 at drivers/sensor/ti/tmp108/tmp108.c:423, in tmp108_config_0AMS_AS6212"
+  ],
+  [
+   "drivers/sensor/ti/tmp108/tmp108.c",
+   33,
+   "computed and stored 0x80 at drivers/sensor/ti/tmp108/tmp108.c:33, in tmp108_reg_read"
+  ],
+  [
+   "drivers/sensor/ti/tmp108/tmp108.c",
+   286,
+   "computed 0xFFFFFF3F at drivers/sensor/ti/tmp108/tmp108.c:286, in tmp108_attr_set   (on the call stack)"
+  ],
+  [
+   "drivers/sensor/ti/tmp108/tmp108.c",
+   63,
+   "chosen by the condition at drivers/sensor/ti/tmp108/tmp108.c:63, in tmp108_write_config"
+  ],
+  [
+   "drivers/sensor/ti/tmp108/tmp108.c",
+   35,
+   "the number 0x00 at drivers/sensor/ti/tmp108/tmp108.c:35, in tmp108_reg_read"
+  ]
+ ],
+ "unknown": null
+}

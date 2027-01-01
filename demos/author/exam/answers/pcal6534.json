@@ -1,0 +1,97 @@
+{
+ "name": "pcal6534",
+ "stack": [
+  [
+   "demos/wrong-bytes/target.c",
+   22
+  ],
+  [
+   "drivers/i2c/i2c_bitbang.c",
+   86
+  ],
+  [
+   "drivers/i2c/i2c_bitbang.c",
+   171
+  ],
+  [
+   "drivers/i2c/i2c_bitbang.c",
+   190
+  ],
+  [
+   "drivers/i2c/i2c_bitbang.c",
+   263
+  ],
+  [
+   "demos/wrong-bytes/target.c",
+   32
+  ],
+  [
+   "include/zephyr/drivers/i2c.h",
+   1020
+  ],
+  [
+   "generated/zephyr/syscalls/i2c.h",
+   36
+  ],
+  [
+   "include/zephyr/drivers/i2c.h",
+   1385
+  ],
+  [
+   "drivers/gpio/gpio_pca_series.c",
+   371
+  ],
+  [
+   "drivers/gpio/gpio_pca_series.c",
+   1001
+  ],
+  [
+   "include/zephyr/drivers/gpio.h",
+   1192
+  ],
+  [
+   "generated/zephyr/syscalls/gpio.h",
+   25
+  ],
+  [
+   "demos/author/exam/cases/pcal6534.c",
+   6
+  ],
+  [
+   "demos/real-bugs/board.c",
+   20
+  ],
+  [
+   "demos/wrong-bytes/target.c",
+   88
+  ]
+ ],
+ "chain": [
+  [
+   "drivers/gpio/gpio_pca_series.c",
+   371,
+   "sent 0x04 at drivers/gpio/gpio_pca_series.c:371, in gpio_pca_series_reg_write   (on the call stack)"
+  ],
+  [
+   "drivers/gpio/gpio_pca_series.c",
+   2141,
+   "from the table gpio_pca_series_reg_pcal6534, byte 1 0x04 at drivers/gpio/gpio_pca_series.c:2141, in gpio_pca_series_reg_pcal6534"
+  ],
+  [
+   "drivers/gpio/gpio_pca_series.c",
+   1001,
+   "the number 0x01 at drivers/gpio/gpio_pca_series.c:1001, in gpio_pca_series_pin_configure   (on the call stack)"
+  ],
+  [
+   "drivers/gpio/gpio_pca_series.c",
+   985,
+   "chosen by the condition at drivers/gpio/gpio_pca_series.c:985, in gpio_pca_series_pin_configure"
+  ],
+  [
+   "drivers/gpio/gpio_pca_series.c",
+   527,
+   "the number 0x00 at drivers/gpio/gpio_pca_series.c:527, in gpio_pca_series_reg_cache_read"
+  ]
+ ],
+ "unknown": null
+}

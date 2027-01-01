@@ -1,0 +1,103 @@
+{
+ "name": "bq27427",
+ "stack": [
+  [
+   "drivers/i2c/i2c_bitbang.c",
+   86
+  ],
+  [
+   "drivers/i2c/i2c_bitbang.c",
+   171
+  ],
+  [
+   "drivers/i2c/i2c_bitbang.c",
+   190
+  ],
+  [
+   "drivers/i2c/i2c_bitbang.c",
+   263
+  ],
+  [
+   "demos/wrong-bytes/target.c",
+   32
+  ],
+  [
+   "include/zephyr/drivers/i2c.h",
+   1020
+  ],
+  [
+   "generated/zephyr/syscalls/i2c.h",
+   36
+  ],
+  [
+   "include/zephyr/drivers/i2c.h",
+   1544
+  ],
+  [
+   "include/zephyr/drivers/i2c.h",
+   1563
+  ],
+  [
+   "drivers/sensor/ti/bq274xx/bq274xx.c",
+   110
+  ],
+  [
+   "drivers/sensor/ti/bq274xx/bq274xx.c",
+   381
+  ],
+  [
+   "drivers/sensor/ti/bq274xx/bq274xx.c",
+   480
+  ],
+  [
+   "drivers/sensor/ti/bq274xx/bq274xx.c",
+   743
+  ],
+  [
+   "demos/real-bugs/board.c",
+   15
+  ],
+  [
+   "demos/wrong-bytes/target.c",
+   88
+  ]
+ ],
+ "chain": [
+  [
+   "drivers/sensor/ti/bq274xx/bq274xx.c",
+   110,
+   "sent 0x30 at drivers/sensor/ti/bq274xx/bq274xx.c:110, in bq274xx_ctrl_reg_write   (on the call stack)"
+  ],
+  [
+   "drivers/sensor/ti/bq274xx/bq274xx.c",
+   366,
+   "the number 0x30 at drivers/sensor/ti/bq274xx/bq274xx.c:366, in bq274xx_ensure_chemistry"
+  ],
+  [
+   "drivers/sensor/ti/bq274xx/bq274xx.c",
+   95,
+   "stored 0x3230 at drivers/sensor/ti/bq274xx/bq274xx.c:95, in bq274xx_cmd_reg_read"
+  ],
+  [
+   "drivers/sensor/ti/bq274xx/bq274xx.c",
+   89,
+   "computed 0x00 at drivers/sensor/ti/bq274xx/bq274xx.c:89, in bq274xx_cmd_reg_read"
+  ],
+  [
+   "drivers/sensor/ti/bq274xx/bq274xx.c",
+   90,
+   "chosen by the condition at drivers/sensor/ti/bq274xx/bq274xx.c:90, in bq274xx_cmd_reg_read"
+  ],
+  [
+   "drivers/sensor/ti/bq274xx/bq274xx.c",
+   358,
+   "chosen by the condition at drivers/sensor/ti/bq274xx/bq274xx.c:358, in bq274xx_ensure_chemistry"
+  ],
+  [
+   "drivers/sensor/ti/bq274xx/bq274xx.c",
+   413,
+   "stored 0x1628 at drivers/sensor/ti/bq274xx/bq274xx.c:413, in bq274xx_gauge_configure"
+  ]
+ ],
+ "unknown": null
+}

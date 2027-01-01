@@ -1,0 +1,118 @@
+{
+ "name": "bmi160",
+ "stack": [
+  [
+   "drivers/i2c/i2c_bitbang.c",
+   86
+  ],
+  [
+   "drivers/i2c/i2c_bitbang.c",
+   171
+  ],
+  [
+   "drivers/i2c/i2c_bitbang.c",
+   190
+  ],
+  [
+   "drivers/i2c/i2c_bitbang.c",
+   263
+  ],
+  [
+   "demos/wrong-bytes/target.c",
+   32
+  ],
+  [
+   "include/zephyr/drivers/i2c.h",
+   1020
+  ],
+  [
+   "generated/zephyr/syscalls/i2c.h",
+   36
+  ],
+  [
+   "include/zephyr/drivers/i2c.h",
+   1760
+  ],
+  [
+   "include/zephyr/drivers/i2c.h",
+   1782
+  ],
+  [
+   "drivers/sensor/bmi160/bmi160.c",
+   112
+  ],
+  [
+   "drivers/sensor/bmi160/bmi160.c",
+   155
+  ],
+  [
+   "drivers/sensor/bmi160/bmi160.c",
+   161
+  ],
+  [
+   "drivers/sensor/bmi160/bmi160.c",
+   585
+  ],
+  [
+   "drivers/sensor/bmi160/bmi160.c",
+   679
+  ],
+  [
+   "drivers/sensor/bmi160/bmi160.c",
+   710
+  ],
+  [
+   "include/zephyr/drivers/sensor.h",
+   863
+  ],
+  [
+   "generated/zephyr/syscalls/sensor.h",
+   6
+  ],
+  [
+   "demos/author/exam/cases/bmi160.c",
+   11
+  ],
+  [
+   "demos/real-bugs/board.c",
+   20
+  ],
+  [
+   "demos/wrong-bytes/target.c",
+   88
+  ]
+ ],
+ "chain": [
+  [
+   "drivers/sensor/bmi160/bmi160.c",
+   112,
+   "sent 0x00 at drivers/sensor/bmi160/bmi160.c:112, in bmi160_write_i2c   (on the call stack)"
+  ],
+  [
+   "drivers/sensor/bmi160/bmi160.c",
+   305,
+   "from the table bmi160_gyr_range_map, byte 2 0x00 at drivers/sensor/bmi160/bmi160.c:305, in bmi160_gyr_range_map"
+  ],
+  [
+   "drivers/sensor/bmi160/bmi160.c",
+   564,
+   "chosen by the condition at drivers/sensor/bmi160/bmi160.c:564, in bmi160_gyr_range_set"
+  ],
+  [
+   "drivers/sensor/bmi160/bmi160.c",
+   323,
+   "computed 0x00 at drivers/sensor/bmi160/bmi160.c:323, in bmi160_range_to_reg_val"
+  ],
+  [
+   "drivers/sensor/bmi160/bmi160.c",
+   322,
+   "the number 0x00 at drivers/sensor/bmi160/bmi160.c:322, in bmi160_range_to_reg_val"
+  ],
+  [
+   "drivers/sensor/bmi160/bmi160.c",
+   560,
+   "the number 0x05 at drivers/sensor/bmi160/bmi160.c:560, in bmi160_gyr_range_set"
+  ]
+ ],
+ "unknown": null
+}

@@ -1,0 +1,112 @@
+{
+ "name": "adp5585",
+ "stack": [
+  [
+   "drivers/i2c/i2c_bitbang.c",
+   86
+  ],
+  [
+   "drivers/i2c/i2c_bitbang.c",
+   171
+  ],
+  [
+   "drivers/i2c/i2c_bitbang.c",
+   190
+  ],
+  [
+   "drivers/i2c/i2c_bitbang.c",
+   263
+  ],
+  [
+   "demos/wrong-bytes/target.c",
+   32
+  ],
+  [
+   "include/zephyr/drivers/i2c.h",
+   1020
+  ],
+  [
+   "generated/zephyr/syscalls/i2c.h",
+   36
+  ],
+  [
+   "include/zephyr/drivers/i2c.h",
+   1544
+  ],
+  [
+   "include/zephyr/drivers/i2c.h",
+   1853
+  ],
+  [
+   "include/zephyr/drivers/i2c.h",
+   1872
+  ],
+  [
+   "drivers/gpio/gpio_adp5585.c",
+   152
+  ],
+  [
+   "include/zephyr/drivers/gpio.h",
+   1192
+  ],
+  [
+   "generated/zephyr/syscalls/gpio.h",
+   25
+  ],
+  [
+   "demos/author/exam/cases/adp5585.c",
+   13
+  ],
+  [
+   "demos/real-bugs/board.c",
+   20
+  ],
+  [
+   "demos/wrong-bytes/target.c",
+   88
+  ]
+ ],
+ "chain": [
+  [
+   "drivers/gpio/gpio_adp5585.c",
+   152,
+   "sent 0x25 at drivers/gpio/gpio_adp5585.c:152, in gpio_adp5585_config   (on the call stack)"
+  ],
+  [
+   "drivers/gpio/gpio_adp5585.c",
+   109,
+   "computed 0x25 at drivers/gpio/gpio_adp5585.c:109, in gpio_adp5585_config"
+  ],
+  [
+   "drivers/gpio/gpio_adp5585.c",
+   84,
+   "computed 0x00 at drivers/gpio/gpio_adp5585.c:84, in gpio_adp5585_config"
+  ],
+  [
+   "demos/author/exam/cases/adp5585.c",
+   13,
+   "the number 0x03 at demos/author/exam/cases/adp5585.c:13, in call   (on the call stack)"
+  ],
+  [
+   "drivers/gpio/gpio_adp5585.c",
+   98,
+   "chosen by the condition at drivers/gpio/gpio_adp5585.c:98, in gpio_adp5585_config"
+  ],
+  [
+   "drivers/gpio/gpio_adp5585.c",
+   93,
+   "chosen by the condition at drivers/gpio/gpio_adp5585.c:93, in gpio_adp5585_config"
+  ],
+  [
+   "drivers/gpio/gpio_adp5585.c",
+   88,
+   "chosen by the condition at drivers/gpio/gpio_adp5585.c:88, in gpio_adp5585_config"
+  ],
+  [
+   "drivers/gpio/gpio_adp5585.c",
+   79,
+   "chosen by the condition at drivers/gpio/gpio_adp5585.c:79, in gpio_adp5585_config"
+  ]
+ ],
+ "unknown": null
+}

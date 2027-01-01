@@ -1,0 +1,96 @@
+{
+ "name": "esp_ccs811",
+ "stack": [
+  [
+   "drivers/i2c/i2c_bitbang.c",
+   86
+  ],
+  [
+   "drivers/i2c/i2c_bitbang.c",
+   171
+  ],
+  [
+   "drivers/i2c/i2c_bitbang.c",
+   190
+  ],
+  [
+   "drivers/i2c/i2c_bitbang.c",
+   263
+  ],
+  [
+   "demos/wrong-bytes/target.c",
+   32
+  ],
+  [
+   "include/zephyr/drivers/i2c.h",
+   1020
+  ],
+  [
+   "generated/zephyr/syscalls/i2c.h",
+   36
+  ],
+  [
+   "demos/author/exam/shim-esp/esp.c",
+   16
+  ],
+  [
+   "components/ccs811/ccs811.c",
+   133
+  ],
+  [
+   "components/ccs811/ccs811.c",
+   488
+  ],
+  [
+   "demos/real-bugs/board.c",
+   20
+  ],
+  [
+   "demos/wrong-bytes/target.c",
+   88
+  ]
+ ],
+ "chain": [
+  [
+   "bridge.c",
+   25,
+   "sent 0x5A at bridge.c:25, in bridge   (on the call stack)"
+  ],
+  [
+   "components/ccs811/ccs811.c",
+   484,
+   "computed 0x5A at components/ccs811/ccs811.c:484, in ccs811_set_environmental_data"
+  ],
+  [
+   "../../../../../gcc-13.2.0/libgcc/soft-fp/fixunssfsi.c",
+   41,
+   "computed 0x5A00 at ../../../../../gcc-13.2.0/libgcc/soft-fp/fixunssfsi.c:41, in __fixunssfsi"
+  ],
+  [
+   "../../../../../gcc-13.2.0/libgcc/soft-fp/fixunssfsi.c",
+   40,
+   "computed 0x340000 at ../../../../../gcc-13.2.0/libgcc/soft-fp/fixunssfsi.c:40, in __fixunssfsi"
+  ],
+  [
+   "components/ccs811/ccs811.c",
+   478,
+   "chosen by the condition at components/ccs811/ccs811.c:478, in ccs811_set_environmental_data"
+  ],
+  [
+   "demos/author/exam/cases/esp_ccs811.c",
+   8,
+   "computed 0xDF8 at demos/author/exam/cases/esp_ccs811.c:8, in call   (on the call stack)"
+  ],
+  [
+   "../../../../../gcc-13.2.0/libgcc/soft-fp/mulsf3.c",
+   45,
+   "computed 0x46B40000 at ../../../../../gcc-13.2.0/libgcc/soft-fp/mulsf3.c:45, in __mulsf3"
+  ],
+  [
+   "../../../../../gcc-13.2.0/libgcc/soft-fp/mulsf3.c",
+   44,
+   "computed 0x5A00000 at ../../../../../gcc-13.2.0/libgcc/soft-fp/mulsf3.c:44, in __mulsf3"
+  ]
+ ],
+ "unknown": null
+}

@@ -153,3 +153,26 @@ int main(void)
     run = rewind.Rewind(build(tmp_path, text), [(*W, 9, 0, 2)])
     step = first(run.chain(run.pointer(run.bus.numbers[0]), right=4))
     assert (step.kind, step.line) == ('table', line(text, '/* table */'))
+
+
+@pytest.mark.parametrize('level', ['-O0', '-O2'])
+def test_a_wire_that_asks_for_the_top_bit_with_a_sign(tmp_path, level):
+    """SPI by hand asks "is it negative" for each bit. The first run on SPI found no byte because of that."""
+    text = '''#undef PINS
+#define PINS (*(volatile unsigned int *) 0x40000000)
+volatile int pin = 9;
+int main(void)
+{
+	unsigned char b = pin * 5;              /* computed */
+	for (int k = 0; k < 8; k++) {
+		unsigned int low = b & 0x80 ? 0 : 2;
+		PINS = low | 1;
+		PINS = low;
+		b <<= 1;
+	}
+	return 0;
+}
+'''
+    run = rewind.Rewind(build(tmp_path, text, level), rewind.wire.Clocked([45]))
+    assert run.problem is None
+    assert any(step.line == line(text, '/* computed */') for step in run.chain(0))

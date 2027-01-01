@@ -1,0 +1,1896 @@
+[
+ {
+  "seed": 101,
+  "bus": "i2c",
+  "second": "-O0",
+  "program": "101.0",
+  "level": "-Og",
+  "bytes": 38,
+  "right": 38,
+  "unknown": 0,
+  "stack": 0,
+  "elsewhere": 38,
+  "wrong": [],
+  "noticed": true,
+  "seconds": 16.4
+ },
+ {
+  "seed": 102,
+  "bus": "i2c",
+  "second": "-O0",
+  "program": "102.0",
+  "level": "-Os",
+  "bytes": 34,
+  "right": 34,
+  "unknown": 0,
+  "stack": 0,
+  "elsewhere": 34,
+  "wrong": [],
+  "noticed": true,
+  "seconds": 15.0
+ },
+ {
+  "seed": 103,
+  "bus": "i2c",
+  "second": "-O0",
+  "program": "103.0",
+  "level": "-O2",
+  "bytes": 42,
+  "right": 42,
+  "unknown": 0,
+  "stack": 0,
+  "elsewhere": 42,
+  "wrong": [],
+  "noticed": true,
+  "seconds": 35.1
+ },
+ {
+  "seed": 104,
+  "bus": "i2c",
+  "second": "-O0",
+  "program": "104.0",
+  "level": "-O0",
+  "bytes": 48,
+  "right": 48,
+  "unknown": 0,
+  "stack": 0,
+  "elsewhere": 48,
+  "wrong": [],
+  "noticed": true,
+  "seconds": 36.7
+ },
+ {
+  "seed": 105,
+  "bus": "i2c",
+  "second": "-O0",
+  "program": "105.1",
+  "level": "-Og",
+  "bytes": 32,
+  "right": 28,
+  "unknown": 0,
+  "stack": 0,
+  "elsewhere": 32,
+  "wrong": [
+   [
+    5,
+    31,
+    [
+     "sent 0xAF at app.c:63, in apply_9",
+     "stored 0xAF at app.c:35, in plan_6",
+     "from the table steps_3, byte 1 0xAF at app.c:5, in steps_3",
+     "computed 0x01 at app.c:29, in plan_6"
+    ]
+   ],
+   [
+    13,
+    31,
+    [
+     "sent 0xAF at app.c:63, in apply_9",
+     "stored 0xAF at app.c:35, in plan_6",
+     "from the table steps_3, byte 1 0xAF at app.c:5, in steps_3",
+     "computed 0x01 at app.c:29, in plan_6"
+    ]
+   ],
+   [
+    21,
+    31,
+    [
+     "sent 0xAF at app.c:55, in write_8",
+     "stored 0xAF at app.c:53, in write_8",
+     "stored 0xAF at app.c:35, in plan_6",
+     "from the table steps_3, byte 1 0xAF at app.c:5, in steps_3"
+    ]
+   ],
+   [
+    29,
+    31,
+    [
+     "sent 0xAF at app.c:63, in apply_9",
+     "stored 0xAF at app.c:35, in plan_6",
+     "from the table steps_3, byte 1 0xAF at app.c:5, in steps_3",
+     "computed 0x01 at app.c:29, in plan_6"
+    ]
+   ]
+  ],
+  "noticed": true,
+  "seconds": 21.4
+ },
+ {
+  "seed": 106,
+  "bus": "i2c",
+  "second": "-O0",
+  "program": "106.0",
+  "level": "-Os",
+  "bytes": 47,
+  "right": 47,
+  "unknown": 0,
+  "stack": 0,
+  "elsewhere": 47,
+  "wrong": [],
+  "noticed": true,
+  "seconds": 38.2
+ },
+ {
+  "seed": 107,
+  "bus": "i2c",
+  "second": "-O0",
+  "program": "107.0",
+  "level": "-O2",
+  "bytes": 28,
+  "right": 24,
+  "unknown": 0,
+  "stack": 0,
+  "elsewhere": 28,
+  "wrong": [
+   [
+    6,
+    48,
+    [
+     "sent 0x06 at app.c:66, in write_7",
+     "stored 0x06 at app.c:64, in write_7",
+     "stored 0x06 at app.c:48, in adjust_6",
+     "computed 0x06 at app.c:47, in adjust_6"
+    ]
+   ],
+   [
+    7,
+    48,
+    [
+     "sent 0x07 at app.c:66, in write_7",
+     "stored 0x07 at app.c:64, in write_7",
+     "stored 0x07 at app.c:48, in adjust_6",
+     "computed 0x07 at app.c:47, in adjust_6"
+    ]
+   ],
+   [
+    20,
+    48,
+    [
+     "sent 0x06 at app.c:66, in write_7",
+     "stored 0x06 at app.c:64, in write_7",
+     "stored 0x06 at app.c:48, in adjust_6",
+     "computed 0x06 at app.c:47, in adjust_6"
+    ]
+   ],
+   [
+    21,
+    48,
+    [
+     "sent 0x07 at app.c:66, in write_7",
+     "stored 0x07 at app.c:64, in write_7",
+     "stored 0x07 at app.c:48, in adjust_6",
+     "computed 0x07 at app.c:47, in adjust_6"
+    ]
+   ]
+  ],
+  "noticed": true,
+  "seconds": 16.7
+ },
+ {
+  "seed": 108,
+  "bus": "i2c",
+  "second": "-O0",
+  "program": "108.0",
+  "level": "-O0",
+  "bytes": 22,
+  "right": 22,
+  "unknown": 0,
+  "stack": 0,
+  "elsewhere": 22,
+  "wrong": [],
+  "noticed": true,
+  "seconds": 8.2
+ },
+ {
+  "seed": 109,
+  "bus": "i2c",
+  "second": "-O0",
+  "program": "109.0",
+  "level": "-Og",
+  "bytes": 40,
+  "right": 40,
+  "unknown": 0,
+  "stack": 0,
+  "elsewhere": 40,
+  "wrong": [],
+  "noticed": true,
+  "seconds": 55.2
+ },
+ {
+  "seed": 110,
+  "bus": "i2c",
+  "second": "-O0",
+  "program": "110.1",
+  "level": "-Os",
+  "bytes": 38,
+  "right": 38,
+  "unknown": 0,
+  "stack": 0,
+  "elsewhere": 38,
+  "wrong": [],
+  "noticed": true,
+  "seconds": 33.7
+ },
+ {
+  "seed": 111,
+  "bus": "i2c",
+  "second": "-O0",
+  "program": "111.0",
+  "level": "-O2",
+  "bytes": 38,
+  "right": 38,
+  "unknown": 0,
+  "stack": 0,
+  "elsewhere": 38,
+  "wrong": [],
+  "noticed": true,
+  "seconds": 37.5
+ },
+ {
+  "seed": 112,
+  "bus": "i2c",
+  "second": "-O0",
+  "program": "112.0",
+  "level": "-O0",
+  "bytes": 39,
+  "right": 39,
+  "unknown": 0,
+  "stack": 0,
+  "elsewhere": 39,
+  "wrong": [],
+  "noticed": true,
+  "seconds": 40.5
+ },
+ {
+  "seed": 113,
+  "bus": "i2c",
+  "second": "-O0",
+  "program": "113.0",
+  "level": "-Og",
+  "bytes": 40,
+  "right": 40,
+  "unknown": 0,
+  "stack": 0,
+  "elsewhere": 40,
+  "wrong": [],
+  "noticed": true,
+  "seconds": 38.6
+ },
+ {
+  "seed": 114,
+  "bus": "i2c",
+  "second": "-O0",
+  "program": "114.1",
+  "level": "-Os",
+  "bytes": 22,
+  "right": 22,
+  "unknown": 0,
+  "stack": 0,
+  "elsewhere": 22,
+  "wrong": [],
+  "noticed": true,
+  "seconds": 8.9
+ },
+ {
+  "seed": 115,
+  "bus": "i2c",
+  "second": "-O0",
+  "program": "115.0",
+  "level": "-O2",
+  "bytes": 52,
+  "right": 52,
+  "unknown": 0,
+  "stack": 0,
+  "elsewhere": 52,
+  "wrong": [],
+  "noticed": true,
+  "seconds": 42.3
+ },
+ {
+  "seed": 116,
+  "bus": "i2c",
+  "second": "-O0",
+  "program": "116.0",
+  "level": "-O0",
+  "bytes": 24,
+  "right": 24,
+  "unknown": 0,
+  "stack": 0,
+  "elsewhere": 24,
+  "wrong": [],
+  "noticed": true,
+  "seconds": 18.2
+ },
+ {
+  "seed": 117,
+  "bus": "i2c",
+  "second": "-O0",
+  "program": "117.0",
+  "level": "-Og",
+  "bytes": 46,
+  "right": 46,
+  "unknown": 0,
+  "stack": 0,
+  "elsewhere": 46,
+  "wrong": [],
+  "noticed": true,
+  "seconds": 28.5
+ },
+ {
+  "seed": 118,
+  "bus": "i2c",
+  "second": "-O0",
+  "program": "118.0",
+  "level": "-Os",
+  "bytes": 30,
+  "right": 30,
+  "unknown": 0,
+  "stack": 0,
+  "elsewhere": 30,
+  "wrong": [],
+  "noticed": true,
+  "seconds": 16.9
+ },
+ {
+  "seed": 119,
+  "bus": "i2c",
+  "second": "-O0",
+  "program": "119.1",
+  "level": "-O2",
+  "bytes": 36,
+  "right": 36,
+  "unknown": 0,
+  "stack": 0,
+  "elsewhere": 36,
+  "wrong": [],
+  "noticed": true,
+  "seconds": 22.2
+ },
+ {
+  "seed": 120,
+  "bus": "i2c",
+  "second": "-O0",
+  "program": "120.0",
+  "level": "-O0",
+  "bytes": 44,
+  "right": 44,
+  "unknown": 0,
+  "stack": 0,
+  "elsewhere": 44,
+  "wrong": [],
+  "noticed": true,
+  "seconds": 28.7
+ },
+ {
+  "seed": 121,
+  "bus": "i2c",
+  "second": "-O0",
+  "program": "121.0",
+  "level": "-Og",
+  "bytes": 40,
+  "right": 40,
+  "unknown": 0,
+  "stack": 0,
+  "elsewhere": 40,
+  "wrong": [],
+  "noticed": true,
+  "seconds": 30.4
+ },
+ {
+  "seed": 122,
+  "bus": "i2c",
+  "second": "-O0",
+  "program": "122.0",
+  "level": "-Os",
+  "bytes": 48,
+  "right": 42,
+  "unknown": 0,
+  "stack": 0,
+  "elsewhere": 48,
+  "wrong": [
+   [
+    6,
+    31,
+    [
+     "sent 0x00 at app.c:78, in commit_9",
+     "stored 0x00 at app.c:76, in commit_9",
+     "stored 0x00 at app.c:33, in plan_5",
+     "chosen by the condition at app.c:75, in commit_9"
+    ]
+   ],
+   [
+    14,
+    31,
+    [
+     "sent 0x00 at app.c:67, in apply_8",
+     "stored 0x00 at app.c:33, in plan_5",
+     "computed 0x06 at app.c:64, in apply_8"
+    ]
+   ],
+   [
+    22,
+    31,
+    [
+     "sent 0x00 at app.c:67, in apply_8",
+     "stored 0x00 at app.c:33, in plan_5",
+     "computed 0x06 at app.c:64, in apply_8"
+    ]
+   ],
+   [
+    30,
+    31,
+    [
+     "sent 0x00 at app.c:67, in apply_8",
+     "stored 0x00 at app.c:33, in plan_5",
+     "computed 0x06 at app.c:64, in apply_8"
+    ]
+   ],
+   [
+    38,
+    31,
+    [
+     "sent 0x00 at app.c:67, in apply_8",
+     "stored 0x00 at app.c:33, in plan_5",
+     "computed 0x06 at app.c:64, in apply_8"
+    ]
+   ],
+   [
+    46,
+    31,
+    [
+     "sent 0x00 at app.c:78, in commit_9",
+     "stored 0x00 at app.c:76, in commit_9",
+     "stored 0x00 at app.c:33, in plan_5",
+     "chosen by the condition at app.c:75, in commit_9"
+    ]
+   ]
+  ],
+  "noticed": true,
+  "seconds": 39.4
+ },
+ {
+  "seed": 123,
+  "bus": "i2c",
+  "second": "-O0",
+  "program": "123.0",
+  "level": "-O2",
+  "bytes": 38,
+  "right": 38,
+  "unknown": 0,
+  "stack": 0,
+  "elsewhere": 38,
+  "wrong": [],
+  "noticed": true,
+  "seconds": 19.1
+ },
+ {
+  "seed": 124,
+  "bus": "i2c",
+  "second": "-O0",
+  "program": "124.1",
+  "level": "-O0",
+  "bytes": 31,
+  "right": 31,
+  "unknown": 0,
+  "stack": 0,
+  "elsewhere": 31,
+  "wrong": [],
+  "noticed": true,
+  "seconds": 36.2
+ },
+ {
+  "seed": 125,
+  "bus": "i2c",
+  "second": "-O0",
+  "program": "125.0",
+  "level": "-Og",
+  "bytes": 52,
+  "right": 52,
+  "unknown": 0,
+  "stack": 0,
+  "elsewhere": 52,
+  "wrong": [],
+  "noticed": true,
+  "seconds": 64.6
+ },
+ {
+  "seed": 126,
+  "bus": "i2c",
+  "second": "-O0",
+  "program": "126.0",
+  "level": "-Os",
+  "bytes": 29,
+  "right": 29,
+  "unknown": 0,
+  "stack": 0,
+  "elsewhere": 29,
+  "wrong": [],
+  "noticed": true,
+  "seconds": 25.9
+ },
+ {
+  "seed": 127,
+  "bus": "i2c",
+  "second": "-O0",
+  "program": "127.0",
+  "level": "-O2",
+  "bytes": 46,
+  "right": 43,
+  "unknown": 0,
+  "stack": 0,
+  "elsewhere": 46,
+  "wrong": [
+   [
+    9,
+    50,
+    [
+     "sent 0x00 at app.c:85, in apply_10",
+     "stored 0x00 at app.c:50, in update_7",
+     "chosen by the condition at app.c:45, in update_7",
+     "computed 0x01 at app.c:102, in main"
+    ]
+   ],
+   [
+    11,
+    50,
+    [
+     "sent 0x00 at app.c:85, in apply_10",
+     "stored 0x00 at app.c:50, in update_7",
+     "chosen by the condition at app.c:45, in update_7",
+     "computed 0x00 at app.c:107, in main"
+    ]
+   ],
+   [
+    13,
+    50,
+    [
+     "sent 0x00 at app.c:85, in apply_10",
+     "stored 0x00 at app.c:50, in update_7",
+     "chosen by the condition at app.c:45, in update_7",
+     "computed 0x00 at app.c:107, in main"
+    ]
+   ]
+  ],
+  "noticed": true,
+  "seconds": 38.2
+ },
+ {
+  "seed": 128,
+  "bus": "i2c",
+  "second": "-O0",
+  "program": "128.0",
+  "level": "-O0",
+  "bytes": 25,
+  "right": 25,
+  "unknown": 0,
+  "stack": 0,
+  "elsewhere": 25,
+  "wrong": [],
+  "noticed": true,
+  "seconds": 28.5
+ },
+ {
+  "seed": 129,
+  "bus": "i2c",
+  "second": "-O0",
+  "program": "129.0",
+  "level": "-Og",
+  "bytes": 45,
+  "right": 45,
+  "unknown": 0,
+  "stack": 0,
+  "elsewhere": 45,
+  "wrong": [],
+  "noticed": true,
+  "seconds": 36.4
+ },
+ {
+  "seed": 130,
+  "bus": "i2c",
+  "second": "-O0",
+  "program": "130.0",
+  "level": "-Os",
+  "bytes": 31,
+  "right": 31,
+  "unknown": 0,
+  "stack": 0,
+  "elsewhere": 31,
+  "wrong": [],
+  "noticed": true,
+  "seconds": 21.9
+ },
+ {
+  "seed": 131,
+  "bus": "i2c",
+  "second": "-O0",
+  "program": "131.0",
+  "level": "-O2",
+  "bytes": 40,
+  "right": 40,
+  "unknown": 0,
+  "stack": 0,
+  "elsewhere": 40,
+  "wrong": [],
+  "noticed": true,
+  "seconds": 16.4
+ },
+ {
+  "seed": 132,
+  "bus": "i2c",
+  "second": "-O0",
+  "program": "132.0",
+  "level": "-O0",
+  "bytes": 40,
+  "right": 40,
+  "unknown": 0,
+  "stack": 0,
+  "elsewhere": 40,
+  "wrong": [],
+  "noticed": true,
+  "seconds": 53.8
+ },
+ {
+  "seed": 133,
+  "bus": "i2c",
+  "second": "-O0",
+  "program": "133.0",
+  "level": "-Og",
+  "bytes": 54,
+  "right": 54,
+  "unknown": 0,
+  "stack": 0,
+  "elsewhere": 54,
+  "wrong": [],
+  "noticed": true,
+  "seconds": 101.3
+ },
+ {
+  "seed": 134,
+  "bus": "i2c",
+  "second": "-O0",
+  "program": "134.0",
+  "level": "-Os",
+  "bytes": 38,
+  "right": 33,
+  "unknown": 0,
+  "stack": 0,
+  "elsewhere": 38,
+  "wrong": [
+   [
+    2,
+    42,
+    [
+     "sent 0x00 at app.c:91, in commit_9",
+     "stored 0x00 at app.c:50, in plan_5",
+     "computed 0x02 at app.c:88, in commit_9"
+    ]
+   ],
+   [
+    6,
+    31,
+    [
+     "sent 0x9E at app.c:91, in commit_9",
+     "stored 0x9E at app.c:33, in configure_4",
+     "the number 0x9E at app.c:97, in main",
+     "computed 0x06 at app.c:88, in commit_9"
+    ]
+   ],
+   [
+    14,
+    31,
+    [
+     "sent 0x9E at app.c:91, in commit_9",
+     "stored 0x9E at app.c:33, in configure_4",
+     "the number 0x9E at app.c:97, in main",
+     "computed 0x06 at app.c:88, in commit_9"
+    ]
+   ],
+   [
+    23,
+    42,
+    [
+     "sent 0x00 at app.c:91, in commit_9",
+     "stored 0x00 at app.c:50, in plan_5",
+     "computed 0x02 at app.c:88, in commit_9"
+    ]
+   ],
+   [
+    32,
+    42,
+    [
+     "sent 0x00 at app.c:91, in commit_9",
+     "stored 0x00 at app.c:50, in plan_5",
+     "computed 0x02 at app.c:88, in commit_9"
+    ]
+   ]
+  ],
+  "noticed": true,
+  "seconds": 57.0
+ },
+ {
+  "seed": 135,
+  "bus": "i2c",
+  "second": "-O0",
+  "program": "135.0",
+  "level": "-O2",
+  "bytes": 36,
+  "right": 36,
+  "unknown": 0,
+  "stack": 0,
+  "elsewhere": 36,
+  "wrong": [],
+  "noticed": true,
+  "seconds": 31.6
+ },
+ {
+  "seed": 136,
+  "bus": "i2c",
+  "second": "-O0",
+  "program": "136.0",
+  "level": "-O0",
+  "bytes": 38,
+  "right": 38,
+  "unknown": 0,
+  "stack": 0,
+  "elsewhere": 38,
+  "wrong": [],
+  "noticed": true,
+  "seconds": 38.4
+ },
+ {
+  "seed": 137,
+  "bus": "i2c",
+  "second": "-O0",
+  "program": "137.0",
+  "level": "-Og",
+  "bytes": 28,
+  "right": 27,
+  "unknown": 0,
+  "stack": 0,
+  "elsewhere": 28,
+  "wrong": [
+   [
+    22,
+    11,
+    [
+     "sent 0x00 at app.c:98, in flush_10",
+     "stored 0x00 at app.c:95, in flush_10",
+     "stored 0x00 at app.c:58, in adjust_6",
+     "chosen by the condition at app.c:92, in flush_10"
+    ]
+   ]
+  ],
+  "noticed": true,
+  "seconds": 18.4
+ },
+ {
+  "seed": 138,
+  "bus": "i2c",
+  "second": "-O0",
+  "program": "138.0",
+  "level": "-Os",
+  "bytes": 44,
+  "right": 44,
+  "unknown": 0,
+  "stack": 0,
+  "elsewhere": 44,
+  "wrong": [],
+  "noticed": true,
+  "seconds": 26.9
+ },
+ {
+  "seed": 139,
+  "bus": "i2c",
+  "second": "-O0",
+  "program": "139.0",
+  "level": "-O2",
+  "bytes": 26,
+  "right": 26,
+  "unknown": 0,
+  "stack": 0,
+  "elsewhere": 26,
+  "wrong": [],
+  "noticed": true,
+  "seconds": 16.3
+ },
+ {
+  "seed": 140,
+  "bus": "i2c",
+  "second": "-O0",
+  "program": "140.0",
+  "level": "-O0",
+  "bytes": 28,
+  "right": 28,
+  "unknown": 0,
+  "stack": 0,
+  "elsewhere": 28,
+  "wrong": [],
+  "noticed": true,
+  "seconds": 25.3
+ },
+ {
+  "seed": 141,
+  "bus": "i2c",
+  "second": "-O0",
+  "program": "141.0",
+  "level": "-Og",
+  "bytes": 30,
+  "right": 30,
+  "unknown": 0,
+  "stack": 0,
+  "elsewhere": 30,
+  "wrong": [],
+  "noticed": true,
+  "seconds": 23.4
+ },
+ {
+  "seed": 142,
+  "bus": "i2c",
+  "second": "-O0",
+  "program": "142.0",
+  "level": "-Os",
+  "bytes": 62,
+  "right": 62,
+  "unknown": 0,
+  "stack": 0,
+  "elsewhere": 62,
+  "wrong": [],
+  "noticed": true,
+  "seconds": 115.6
+ },
+ {
+  "seed": 143,
+  "bus": "i2c",
+  "second": "-O0",
+  "program": "143.0",
+  "level": "-O2",
+  "bytes": 28,
+  "right": 28,
+  "unknown": 0,
+  "stack": 0,
+  "elsewhere": 28,
+  "wrong": [],
+  "noticed": true,
+  "seconds": 34.7
+ },
+ {
+  "seed": 144,
+  "bus": "i2c",
+  "second": "-O0",
+  "program": "144.0",
+  "level": "-O0",
+  "bytes": 42,
+  "right": 42,
+  "unknown": 0,
+  "stack": 0,
+  "elsewhere": 42,
+  "wrong": [],
+  "noticed": true,
+  "seconds": 66.4
+ },
+ {
+  "seed": 145,
+  "bus": "i2c",
+  "second": "-O0",
+  "program": "145.0",
+  "level": "-Og",
+  "bytes": 42,
+  "right": 42,
+  "unknown": 0,
+  "stack": 0,
+  "elsewhere": 42,
+  "wrong": [],
+  "noticed": true,
+  "seconds": 26.4
+ },
+ {
+  "seed": 146,
+  "bus": "i2c",
+  "second": "-O0",
+  "program": "146.0",
+  "level": "-Os",
+  "bytes": 42,
+  "right": 42,
+  "unknown": 0,
+  "stack": 0,
+  "elsewhere": 42,
+  "wrong": [],
+  "noticed": true,
+  "seconds": 29.5
+ },
+ {
+  "seed": 147,
+  "bus": "i2c",
+  "second": "-O0",
+  "program": "147.1",
+  "level": "-O2",
+  "bytes": 24,
+  "right": 24,
+  "unknown": 0,
+  "stack": 0,
+  "elsewhere": 24,
+  "wrong": [],
+  "noticed": true,
+  "seconds": 12.6
+ },
+ {
+  "seed": 148,
+  "bus": "i2c",
+  "second": "-O0",
+  "program": "148.0",
+  "level": "-O0",
+  "bytes": 46,
+  "right": 46,
+  "unknown": 0,
+  "stack": 0,
+  "elsewhere": 46,
+  "wrong": [],
+  "noticed": true,
+  "seconds": 26.3
+ },
+ {
+  "seed": 149,
+  "bus": "i2c",
+  "second": "-O0",
+  "program": "149.0",
+  "level": "-Og",
+  "bytes": 40,
+  "right": 40,
+  "unknown": 0,
+  "stack": 0,
+  "elsewhere": 40,
+  "wrong": [],
+  "noticed": true,
+  "seconds": 19.0
+ },
+ {
+  "seed": 150,
+  "bus": "i2c",
+  "second": "-O0",
+  "program": "150.0",
+  "level": "-Os",
+  "bytes": 48,
+  "right": 48,
+  "unknown": 0,
+  "stack": 0,
+  "elsewhere": 48,
+  "wrong": [],
+  "noticed": true,
+  "seconds": 32.5
+ },
+ {
+  "seed": 151,
+  "bus": "i2c",
+  "second": "-O0",
+  "program": "151.0",
+  "level": "-O2",
+  "bytes": 38,
+  "right": 38,
+  "unknown": 0,
+  "stack": 0,
+  "elsewhere": 38,
+  "wrong": [],
+  "noticed": true,
+  "seconds": 20.8
+ },
+ {
+  "seed": 152,
+  "bus": "i2c",
+  "second": "-O0",
+  "program": "152.0",
+  "level": "-O0",
+  "bytes": 29,
+  "right": 29,
+  "unknown": 0,
+  "stack": 0,
+  "elsewhere": 29,
+  "wrong": [],
+  "noticed": true,
+  "seconds": 13.0
+ },
+ {
+  "seed": 153,
+  "bus": "i2c",
+  "second": "-O0",
+  "program": "153.0",
+  "level": "-Og",
+  "bytes": 35,
+  "right": 35,
+  "unknown": 0,
+  "stack": 0,
+  "elsewhere": 35,
+  "wrong": [],
+  "noticed": true,
+  "seconds": 16.3
+ },
+ {
+  "seed": 154,
+  "bus": "i2c",
+  "second": "-O0",
+  "program": "154.0",
+  "level": "-Os",
+  "bytes": 32,
+  "right": 32,
+  "unknown": 0,
+  "stack": 0,
+  "elsewhere": 32,
+  "wrong": [],
+  "noticed": true,
+  "seconds": 13.6
+ },
+ {
+  "seed": 155,
+  "bus": "i2c",
+  "second": "-O0",
+  "program": "155.0",
+  "level": "-O2",
+  "bytes": 28,
+  "right": 26,
+  "unknown": 0,
+  "stack": 0,
+  "elsewhere": 28,
+  "wrong": [
+   [
+    24,
+    11,
+    [
+     "sent 0x00 at app.c:90, in apply_9",
+     "stored 0x00 at app.c:38, in plan_4",
+     "computed 0x04 at app.c:87, in apply_9"
+    ]
+   ],
+   [
+    25,
+    11,
+    [
+     "sent 0x00 at app.c:90, in apply_9",
+     "stored 0x00 at app.c:58, in update_6",
+     "chosen by the condition at app.c:55, in update_6",
+     "computed 0x05 at app.c:87, in apply_9"
+    ]
+   ]
+  ],
+  "noticed": true,
+  "seconds": 8.5
+ },
+ {
+  "seed": 156,
+  "bus": "i2c",
+  "second": "-O0",
+  "program": "156.0",
+  "level": "-O0",
+  "bytes": 32,
+  "right": 32,
+  "unknown": 0,
+  "stack": 0,
+  "elsewhere": 32,
+  "wrong": [],
+  "noticed": true,
+  "seconds": 14.7
+ },
+ {
+  "seed": 157,
+  "bus": "i2c",
+  "second": "-O0",
+  "program": "157.0",
+  "level": "-Og",
+  "bytes": 47,
+  "right": 47,
+  "unknown": 0,
+  "stack": 0,
+  "elsewhere": 47,
+  "wrong": [],
+  "noticed": true,
+  "seconds": 24.2
+ },
+ {
+  "seed": 158,
+  "bus": "i2c",
+  "second": "-O0",
+  "program": "158.0",
+  "level": "-Os",
+  "bytes": 29,
+  "right": 29,
+  "unknown": 0,
+  "stack": 0,
+  "elsewhere": 29,
+  "wrong": [],
+  "noticed": true,
+  "seconds": 8.9
+ },
+ {
+  "seed": 159,
+  "bus": "i2c",
+  "second": "-O0",
+  "program": "159.0",
+  "level": "-O2",
+  "bytes": 32,
+  "right": 32,
+  "unknown": 0,
+  "stack": 0,
+  "elsewhere": 32,
+  "wrong": [],
+  "noticed": true,
+  "seconds": 13.6
+ },
+ {
+  "seed": 160,
+  "bus": "i2c",
+  "second": "-O0",
+  "program": "160.0",
+  "level": "-O0",
+  "bytes": 32,
+  "right": 32,
+  "unknown": 0,
+  "stack": 0,
+  "elsewhere": 32,
+  "wrong": [],
+  "noticed": true,
+  "seconds": 15.1
+ },
+ {
+  "seed": 161,
+  "bus": "i2c",
+  "second": "-O0",
+  "program": "161.0",
+  "level": "-Og",
+  "bytes": 34,
+  "right": 34,
+  "unknown": 0,
+  "stack": 0,
+  "elsewhere": 34,
+  "wrong": [],
+  "noticed": true,
+  "seconds": 10.4
+ },
+ {
+  "seed": 162,
+  "bus": "i2c",
+  "second": "-O0",
+  "program": "162.1",
+  "level": "-Os",
+  "bytes": 33,
+  "right": 33,
+  "unknown": 0,
+  "stack": 0,
+  "elsewhere": 33,
+  "wrong": [],
+  "noticed": true,
+  "seconds": 13.0
+ },
+ {
+  "seed": 163,
+  "bus": "i2c",
+  "second": "-O0",
+  "program": "163.0",
+  "level": "-O2",
+  "bytes": 30,
+  "right": 30,
+  "unknown": 0,
+  "stack": 0,
+  "elsewhere": 30,
+  "wrong": [],
+  "noticed": true,
+  "seconds": 9.5
+ },
+ {
+  "seed": 164,
+  "bus": "i2c",
+  "second": "-O0",
+  "program": "164.0",
+  "level": "-O0",
+  "bytes": 27,
+  "right": 27,
+  "unknown": 0,
+  "stack": 0,
+  "elsewhere": 27,
+  "wrong": [],
+  "noticed": true,
+  "seconds": 7.4
+ },
+ {
+  "seed": 165,
+  "bus": "i2c",
+  "second": "-O0",
+  "program": "165.0",
+  "level": "-Og",
+  "bytes": 48,
+  "right": 48,
+  "unknown": 0,
+  "stack": 0,
+  "elsewhere": 48,
+  "wrong": [],
+  "noticed": true,
+  "seconds": 21.5
+ },
+ {
+  "seed": 166,
+  "bus": "i2c",
+  "second": "-O0",
+  "program": "166.0",
+  "level": "-Os",
+  "bytes": 45,
+  "right": 45,
+  "unknown": 0,
+  "stack": 0,
+  "elsewhere": 45,
+  "wrong": [],
+  "noticed": true,
+  "seconds": 20.3
+ },
+ {
+  "seed": 167,
+  "bus": "i2c",
+  "second": "-O0",
+  "program": "167.0",
+  "level": "-O2",
+  "bytes": 37,
+  "right": 37,
+  "unknown": 0,
+  "stack": 0,
+  "elsewhere": 37,
+  "wrong": [],
+  "noticed": true,
+  "seconds": 13.0
+ },
+ {
+  "seed": 168,
+  "bus": "i2c",
+  "second": "-O0",
+  "program": "168.0",
+  "level": "-O0",
+  "bytes": 20,
+  "right": 20,
+  "unknown": 0,
+  "stack": 0,
+  "elsewhere": 20,
+  "wrong": [],
+  "noticed": true,
+  "seconds": 7.2
+ },
+ {
+  "seed": 169,
+  "bus": "i2c",
+  "second": "-O0",
+  "program": "169.0",
+  "level": "-Og",
+  "bytes": 26,
+  "right": 26,
+  "unknown": 0,
+  "stack": 0,
+  "elsewhere": 26,
+  "wrong": [],
+  "noticed": true,
+  "seconds": 8.1
+ },
+ {
+  "seed": 170,
+  "bus": "i2c",
+  "second": "-O0",
+  "program": "170.0",
+  "level": "-Os",
+  "bytes": 46,
+  "right": 46,
+  "unknown": 0,
+  "stack": 0,
+  "elsewhere": 46,
+  "wrong": [],
+  "noticed": true,
+  "seconds": 20.3
+ },
+ {
+  "seed": 171,
+  "bus": "i2c",
+  "second": "-O0",
+  "program": "171.0",
+  "level": "-O2",
+  "bytes": 37,
+  "right": 37,
+  "unknown": 0,
+  "stack": 0,
+  "elsewhere": 37,
+  "wrong": [],
+  "noticed": true,
+  "seconds": 18.4
+ },
+ {
+  "seed": 172,
+  "bus": "i2c",
+  "second": "-O0",
+  "program": "172.0",
+  "level": "-O0",
+  "bytes": 45,
+  "right": 45,
+  "unknown": 0,
+  "stack": 0,
+  "elsewhere": 45,
+  "wrong": [],
+  "noticed": true,
+  "seconds": 26.4
+ },
+ {
+  "seed": 173,
+  "bus": "i2c",
+  "second": "-O0",
+  "program": "173.0",
+  "level": "-Og",
+  "bytes": 44,
+  "right": 44,
+  "unknown": 0,
+  "stack": 0,
+  "elsewhere": 44,
+  "wrong": [],
+  "noticed": true,
+  "seconds": 19.4
+ },
+ {
+  "seed": 174,
+  "bus": "i2c",
+  "second": "-O0",
+  "program": "174.0",
+  "level": "-Os",
+  "bytes": 32,
+  "right": 32,
+  "unknown": 0,
+  "stack": 0,
+  "elsewhere": 32,
+  "wrong": [],
+  "noticed": true,
+  "seconds": 14.0
+ },
+ {
+  "seed": 175,
+  "bus": "i2c",
+  "second": "-O0",
+  "program": "175.1",
+  "level": "-O2",
+  "bytes": 43,
+  "right": 43,
+  "unknown": 0,
+  "stack": 0,
+  "elsewhere": 43,
+  "wrong": [],
+  "noticed": true,
+  "seconds": 19.6
+ },
+ {
+  "seed": 176,
+  "bus": "i2c",
+  "second": "-O0",
+  "program": "176.0",
+  "level": "-O0",
+  "bytes": 50,
+  "right": 50,
+  "unknown": 0,
+  "stack": 0,
+  "elsewhere": 50,
+  "wrong": [],
+  "noticed": true,
+  "seconds": 23.7
+ },
+ {
+  "seed": 177,
+  "bus": "i2c",
+  "second": "-O0",
+  "program": "177.0",
+  "level": "-Og",
+  "bytes": 40,
+  "right": 40,
+  "unknown": 0,
+  "stack": 0,
+  "elsewhere": 40,
+  "wrong": [],
+  "noticed": true,
+  "seconds": 19.5
+ },
+ {
+  "seed": 178,
+  "bus": "i2c",
+  "second": "-O0",
+  "program": "178.0",
+  "level": "-Os",
+  "bytes": 42,
+  "right": 39,
+  "unknown": 0,
+  "stack": 0,
+  "elsewhere": 42,
+  "wrong": [
+   [
+    1,
+    43,
+    [
+     "sent 0x06 at app.c:106, in write_13",
+     "stored 0x06 at app.c:47, in adjust_7",
+     "computed 0x06 at app.c:40, in adjust_7",
+     "computed 0x00 at app.c:114, in main"
+    ]
+   ],
+   [
+    18,
+    43,
+    [
+     "sent 0x06 at app.c:106, in write_13",
+     "stored 0x06 at app.c:47, in adjust_7",
+     "computed 0x06 at app.c:40, in adjust_7",
+     "computed 0x00 at app.c:114, in main"
+    ]
+   ],
+   [
+    19,
+    43,
+    [
+     "sent 0x33 at app.c:106, in write_13",
+     "stored 0x33 at app.c:47, in adjust_7",
+     "computed 0x33 at app.c:40, in adjust_7",
+     "computed 0x01 at app.c:122, in main"
+    ]
+   ]
+  ],
+  "noticed": true,
+  "seconds": 20.4
+ },
+ {
+  "seed": 179,
+  "bus": "i2c",
+  "second": "-O0",
+  "program": "179.0",
+  "level": "-O2",
+  "bytes": 54,
+  "right": 54,
+  "unknown": 0,
+  "stack": 0,
+  "elsewhere": 54,
+  "wrong": [],
+  "noticed": true,
+  "seconds": 28.2
+ },
+ {
+  "seed": 180,
+  "bus": "i2c",
+  "second": "-O0",
+  "program": "180.0",
+  "level": "-O0",
+  "bytes": 29,
+  "right": 29,
+  "unknown": 0,
+  "stack": 0,
+  "elsewhere": 29,
+  "wrong": [],
+  "noticed": true,
+  "seconds": 8.8
+ },
+ {
+  "seed": 181,
+  "bus": "i2c",
+  "second": "-O0",
+  "program": "181.0",
+  "level": "-Og",
+  "bytes": 35,
+  "right": 32,
+  "unknown": 0,
+  "stack": 0,
+  "elsewhere": 35,
+  "wrong": [
+   [
+    8,
+    58,
+    [
+     "sent 0xD2 at app.c:75, in commit_9",
+     "stored 0xD2 at app.c:73, in commit_9",
+     "stored 0xD2 at app.c:65, in configure_8",
+     "computed 0x00 at app.c:105, in main"
+    ]
+   ],
+   [
+    22,
+    58,
+    [
+     "sent 0xD2 at app.c:75, in commit_9",
+     "stored 0xD2 at app.c:73, in commit_9",
+     "stored 0xD2 at app.c:65, in configure_8",
+     "computed 0x00 at app.c:105, in main"
+    ]
+   ],
+   [
+    30,
+    58,
+    [
+     "sent 0xD2 at app.c:92, in flush_11",
+     "stored 0xD2 at app.c:65, in configure_8",
+     "computed 0x00 at app.c:105, in main",
+     "computed 0x03 at app.c:89, in flush_11"
+    ]
+   ]
+  ],
+  "noticed": true,
+  "seconds": 15.8
+ },
+ {
+  "seed": 182,
+  "bus": "i2c",
+  "second": "-O0",
+  "program": "182.0",
+  "level": "-Os",
+  "bytes": 34,
+  "right": 34,
+  "unknown": 0,
+  "stack": 0,
+  "elsewhere": 34,
+  "wrong": [],
+  "noticed": true,
+  "seconds": 14.2
+ },
+ {
+  "seed": 183,
+  "bus": "i2c",
+  "second": "-O0",
+  "program": "183.0",
+  "level": "-O2",
+  "bytes": 38,
+  "right": 38,
+  "unknown": 0,
+  "stack": 0,
+  "elsewhere": 38,
+  "wrong": [],
+  "noticed": true,
+  "seconds": 12.0
+ },
+ {
+  "seed": 184,
+  "bus": "i2c",
+  "second": "-O0",
+  "program": "184.0",
+  "level": "-O0",
+  "bytes": 43,
+  "right": 43,
+  "unknown": 0,
+  "stack": 0,
+  "elsewhere": 43,
+  "wrong": [],
+  "noticed": true,
+  "seconds": 24.3
+ },
+ {
+  "seed": 185,
+  "bus": "i2c",
+  "second": "-O0",
+  "program": "185.0",
+  "level": "-Og",
+  "bytes": 46,
+  "right": 46,
+  "unknown": 0,
+  "stack": 0,
+  "elsewhere": 46,
+  "wrong": [],
+  "noticed": true,
+  "seconds": 24.8
+ },
+ {
+  "seed": 186,
+  "bus": "i2c",
+  "second": "-O0",
+  "program": "186.0",
+  "level": "-Os",
+  "bytes": 30,
+  "right": 30,
+  "unknown": 0,
+  "stack": 0,
+  "elsewhere": 30,
+  "wrong": [],
+  "noticed": true,
+  "seconds": 10.7
+ },
+ {
+  "seed": 187,
+  "bus": "i2c",
+  "second": "-O0",
+  "program": "187.0",
+  "level": "-O2",
+  "bytes": 24,
+  "right": 22,
+  "unknown": 0,
+  "stack": 0,
+  "elsewhere": 24,
+  "wrong": [
+   [
+    6,
+    49,
+    [
+     "sent 0xE5 at app.c:62, in apply_8",
+     "stored 0xE5 at app.c:60, in apply_8",
+     "stored 0xE5 at app.c:49, in configure_7",
+     "the number 0xE5 at app.c:76, in main"
+    ]
+   ],
+   [
+    22,
+    49,
+    [
+     "sent 0x52 at app.c:62, in apply_8",
+     "stored 0x52 at app.c:60, in apply_8",
+     "stored 0x52 at app.c:49, in configure_7",
+     "computed 0x00 at app.c:87, in main"
+    ]
+   ]
+  ],
+  "noticed": true,
+  "seconds": 10.5
+ },
+ {
+  "seed": 188,
+  "bus": "i2c",
+  "second": "-O0",
+  "program": "188.0",
+  "level": "-O0",
+  "bytes": 38,
+  "right": 38,
+  "unknown": 0,
+  "stack": 0,
+  "elsewhere": 38,
+  "wrong": [],
+  "noticed": true,
+  "seconds": 16.2
+ },
+ {
+  "seed": 189,
+  "bus": "i2c",
+  "second": "-O0",
+  "program": "189.0",
+  "level": "-Og",
+  "bytes": 44,
+  "right": 44,
+  "unknown": 0,
+  "stack": 0,
+  "elsewhere": 44,
+  "wrong": [],
+  "noticed": true,
+  "seconds": 21.7
+ },
+ {
+  "seed": 190,
+  "bus": "i2c",
+  "second": "-O0",
+  "program": "190.0",
+  "level": "-Os",
+  "bytes": 20,
+  "right": 20,
+  "unknown": 0,
+  "stack": 0,
+  "elsewhere": 20,
+  "wrong": [],
+  "noticed": true,
+  "seconds": 5.3
+ },
+ {
+  "seed": 191,
+  "bus": "i2c",
+  "second": "-O0",
+  "program": "191.0",
+  "level": "-O2",
+  "bytes": 21,
+  "right": 21,
+  "unknown": 0,
+  "stack": 0,
+  "elsewhere": 21,
+  "wrong": [],
+  "noticed": true,
+  "seconds": 7.0
+ },
+ {
+  "seed": 192,
+  "bus": "i2c",
+  "second": "-O0",
+  "program": "192.0",
+  "level": "-O0",
+  "bytes": 23,
+  "right": 19,
+  "unknown": 0,
+  "stack": 0,
+  "elsewhere": 23,
+  "wrong": [
+   [
+    11,
+    22,
+    [
+     "sent 0x00 at app.c:100, in write_11",
+     "stored 0x00 at app.c:70, in configure_8",
+     "chosen by the condition at app.c:97, in write_11",
+     "stored 0x03 at app.c:58, in configure_7"
+    ]
+   ],
+   [
+    12,
+    22,
+    [
+     "sent 0x00 at app.c:100, in write_11",
+     "stored 0x00 at app.c:70, in configure_8",
+     "chosen by the condition at app.c:97, in write_11",
+     "stored 0x03 at app.c:58, in configure_7"
+    ]
+   ],
+   [
+    13,
+    22,
+    [
+     "sent 0x00 at app.c:100, in write_11",
+     "stored 0x00 at app.c:70, in configure_8",
+     "chosen by the condition at app.c:97, in write_11",
+     "stored 0x03 at app.c:58, in configure_7"
+    ]
+   ],
+   [
+    14,
+    22,
+    [
+     "sent 0x00 at app.c:100, in write_11",
+     "stored 0x00 at app.c:70, in configure_8",
+     "chosen by the condition at app.c:97, in write_11",
+     "stored 0x03 at app.c:58, in configure_7"
+    ]
+   ]
+  ],
+  "noticed": true,
+  "seconds": 9.6
+ },
+ {
+  "seed": 193,
+  "bus": "i2c",
+  "second": "-O0",
+  "program": "193.0",
+  "level": "-Og",
+  "bytes": 43,
+  "right": 43,
+  "unknown": 0,
+  "stack": 0,
+  "elsewhere": 43,
+  "wrong": [],
+  "noticed": true,
+  "seconds": 20.6
+ },
+ {
+  "seed": 194,
+  "bus": "i2c",
+  "second": "-O0",
+  "program": "194.0",
+  "level": "-Os",
+  "bytes": 36,
+  "right": 36,
+  "unknown": 0,
+  "stack": 0,
+  "elsewhere": 36,
+  "wrong": [],
+  "noticed": true,
+  "seconds": 14.0
+ },
+ {
+  "seed": 195,
+  "bus": "i2c",
+  "second": "-O0",
+  "program": "195.0",
+  "level": "-O2",
+  "bytes": 28,
+  "right": 28,
+  "unknown": 0,
+  "stack": 0,
+  "elsewhere": 28,
+  "wrong": [],
+  "noticed": true,
+  "seconds": 8.8
+ },
+ {
+  "seed": 196,
+  "bus": "i2c",
+  "second": "-O0",
+  "program": "196.0",
+  "level": "-O0",
+  "bytes": 50,
+  "right": 50,
+  "unknown": 0,
+  "stack": 0,
+  "elsewhere": 50,
+  "wrong": [],
+  "noticed": true,
+  "seconds": 25.4
+ },
+ {
+  "seed": 197,
+  "bus": "i2c",
+  "second": "-O0",
+  "program": "197.0",
+  "level": "-Og",
+  "bytes": 22,
+  "right": 20,
+  "unknown": 0,
+  "stack": 0,
+  "elsewhere": 22,
+  "wrong": [
+   [
+    13,
+    44,
+    [
+     "sent 0x37 at app.c:58, in flush_6",
+     "stored 0x37 at app.c:50, in update_5",
+     "computed 0x01 at app.c:83, in main",
+     "chosen by the condition at app.c:55, in flush_6"
+    ]
+   ],
+   [
+    15,
+    44,
+    [
+     "sent 0x37 at app.c:58, in flush_6",
+     "stored 0x37 at app.c:50, in update_5",
+     "computed 0x01 at app.c:83, in main",
+     "chosen by the condition at app.c:55, in flush_6"
+    ]
+   ]
+  ],
+  "noticed": true,
+  "seconds": 5.7
+ },
+ {
+  "seed": 198,
+  "bus": "i2c",
+  "second": "-O0",
+  "program": "198.0",
+  "level": "-Os",
+  "bytes": 28,
+  "right": 28,
+  "unknown": 0,
+  "stack": 0,
+  "elsewhere": 28,
+  "wrong": [],
+  "noticed": true,
+  "seconds": 11.8
+ },
+ {
+  "seed": 199,
+  "bus": "i2c",
+  "second": "-O0",
+  "program": "199.0",
+  "level": "-O2",
+  "bytes": 34,
+  "right": 34,
+  "unknown": 0,
+  "stack": 0,
+  "elsewhere": 34,
+  "wrong": [],
+  "noticed": true,
+  "seconds": 10.1
+ },
+ {
+  "seed": 200,
+  "bus": "i2c",
+  "second": "-O0",
+  "program": "200.0",
+  "level": "-O0",
+  "bytes": 33,
+  "right": 33,
+  "unknown": 0,
+  "stack": 0,
+  "elsewhere": 33,
+  "wrong": [],
+  "noticed": true,
+  "seconds": 10.7
+ }
+]

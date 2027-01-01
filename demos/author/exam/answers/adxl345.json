@@ -1,0 +1,115 @@
+{
+ "name": "adxl345",
+ "stack": [
+  [
+   "drivers/i2c/i2c_bitbang.c",
+   86
+  ],
+  [
+   "drivers/i2c/i2c_bitbang.c",
+   171
+  ],
+  [
+   "drivers/i2c/i2c_bitbang.c",
+   190
+  ],
+  [
+   "drivers/i2c/i2c_bitbang.c",
+   263
+  ],
+  [
+   "demos/wrong-bytes/target.c",
+   32
+  ],
+  [
+   "include/zephyr/drivers/i2c.h",
+   1020
+  ],
+  [
+   "generated/zephyr/syscalls/i2c.h",
+   36
+  ],
+  [
+   "include/zephyr/drivers/i2c.h",
+   1760
+  ],
+  [
+   "include/zephyr/drivers/i2c.h",
+   1782
+  ],
+  [
+   "drivers/sensor/adi/adxl345/adxl345.c",
+   34
+  ],
+  [
+   "drivers/sensor/adi/adxl345/adxl345.c",
+   74
+  ],
+  [
+   "drivers/sensor/adi/adxl345/adxl345.c",
+   81
+  ],
+  [
+   "drivers/sensor/adi/adxl345/adxl345.c",
+   93
+  ],
+  [
+   "drivers/sensor/adi/adxl345/adxl345.c",
+   118
+  ],
+  [
+   "drivers/sensor/adi/adxl345/adxl345.c",
+   221
+  ],
+  [
+   "drivers/sensor/adi/adxl345/adxl345.c",
+   504
+  ],
+  [
+   "demos/real-bugs/board.c",
+   15
+  ],
+  [
+   "demos/wrong-bytes/target.c",
+   88
+  ]
+ ],
+ "chain": [
+  [
+   "drivers/sensor/adi/adxl345/adxl345.c",
+   34,
+   "sent 0x08 at drivers/sensor/adi/adxl345/adxl345.c:34, in adxl345_reg_access_i2c   (on the call stack)"
+  ],
+  [
+   "drivers/sensor/adi/adxl345/adxl345.c",
+   116,
+   "computed 0x08 at drivers/sensor/adi/adxl345/adxl345.c:116, in adxl345_reg_write_mask"
+  ],
+  [
+   "drivers/sensor/adi/adxl345/adxl345.c",
+   115,
+   "computed 0x00 at drivers/sensor/adi/adxl345/adxl345.c:115, in adxl345_reg_write_mask"
+  ],
+  [
+   "drivers/sensor/adi/adxl345/adxl345.c",
+   221,
+   "computed 0x08 at drivers/sensor/adi/adxl345/adxl345.c:221, in adxl345_set_odr   (on the call stack)"
+  ],
+  [
+   "drivers/sensor/adi/adxl345/adxl345.c",
+   32,
+   "computed 0x00 at drivers/sensor/adi/adxl345/adxl345.c:32, in adxl345_reg_access_i2c"
+  ],
+  [
+   "drivers/sensor/adi/adxl345/adxl345.c",
+   608,
+   "from the table adxl345_config_0, byte 16 0x08 at drivers/sensor/adi/adxl345/adxl345.c:608, in adxl345_config_0"
+  ],
+  [
+   "drivers/sensor/adi/adxl345/adxl345.c",
+   111,
+   "chosen by the condition at drivers/sensor/adi/adxl345/adxl345.c:111, in adxl345_reg_write_mask"
+  ]
+ ],
+ "unknown": null
+}

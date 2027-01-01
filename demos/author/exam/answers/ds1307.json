@@ -1,0 +1,75 @@
+{
+ "name": "ds1307",
+ "stack": [
+  [
+   "drivers/i2c/i2c_bitbang.c",
+   86
+  ],
+  [
+   "drivers/i2c/i2c_bitbang.c",
+   171
+  ],
+  [
+   "drivers/i2c/i2c_bitbang.c",
+   190
+  ],
+  [
+   "drivers/i2c/i2c_bitbang.c",
+   263
+  ],
+  [
+   "demos/wrong-bytes/target.c",
+   32
+  ],
+  [
+   "include/zephyr/drivers/i2c.h",
+   1020
+  ],
+  [
+   "generated/zephyr/syscalls/i2c.h",
+   36
+  ],
+  [
+   "include/zephyr/drivers/i2c.h",
+   1544
+  ],
+  [
+   "include/zephyr/drivers/i2c.h",
+   1853
+  ],
+  [
+   "include/zephyr/drivers/i2c.h",
+   1872
+  ],
+  [
+   "drivers/rtc/rtc_ds1307.c",
+   143
+  ],
+  [
+   "demos/real-bugs/board.c",
+   15
+  ],
+  [
+   "demos/wrong-bytes/target.c",
+   88
+  ]
+ ],
+ "chain": [
+  [
+   "drivers/rtc/rtc_ds1307.c",
+   143,
+   "computed and sent 0x00 at drivers/rtc/rtc_ds1307.c:143, in ds1307_init   (on the call stack)"
+  ],
+  [
+   "drivers/rtc/rtc_ds1307.c",
+   131,
+   "chosen by the condition at drivers/rtc/rtc_ds1307.c:131, in ds1307_init"
+  ],
+  [
+   "drivers/rtc/rtc_ds1307.c",
+   160,
+   "from the table ds1307_config_0 0x76C at drivers/rtc/rtc_ds1307.c:160, in ds1307_config_0"
+  ]
+ ],
+ "unknown": null
+}
