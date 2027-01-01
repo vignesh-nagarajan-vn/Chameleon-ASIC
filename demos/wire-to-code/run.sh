@@ -53,7 +53,7 @@ scene() {   # NAME PORT
     export*) arguments=(-batch -x "$HERE/export.gdb") ;;      # for the website, export.py
   esac
   case "$program" in zephyr*) source="$B/zephyr-src:$HERE/zephyr" ;; esac
-  LET_GO=$let_go "$PYTHON" "$HERE/bench.py" "$B/obj/Vw2c_top" "$out/lines.txt" "$2" $(($2 + 1)) $(($2 + 2)) \
+  PROGRAM="$B/$program.elf" LET_GO=$let_go "$PYTHON" "$HERE/bench.py" "$B/obj/Vw2c_top" "$out/lines.txt" "$2" $(($2 + 1)) $(($2 + 2)) \
     > "$out/bench.log" 2>&1 &
   bench=$! ocd=""
   # OpenOCD first: it aborts if its adapter goes away
