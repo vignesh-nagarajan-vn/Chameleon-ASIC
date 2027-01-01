@@ -15,12 +15,14 @@ def one(folder, kind, loops):
     text, bench = (folder / (kind + '.guest')).read_text(errors='replace'), json.loads((folder / (kind + '.json')).read_text())
     assert 'linux: RESULT done' in text, text[-2000:]
     got, wrote = (re.findall(r'^%s (\S+)$' % k, text, re.M) for k in 'rw')
-    assert len(bench['readings']) - loops in (0, 1, 2), 'Linux read %d times' % len(bench['readings'])
-    readings = bench['readings'][-loops:]               # the driver may read before the first line
-    assert len(got) == len(wrote) == len(readings) == loops, (len(got), len(wrote), len(readings))
+    # Each loop is a read and then a write, so the order says which reading belongs to which loop
+    first = len(bench['writes']) - loops                # the driver writes before the first loop
+    of = [[r for r, n in zip(bench['readings'], bench['before']) if n == first + k] for k in range(loops)]
+    assert len(got) == len(wrote) == loops and all(of), (len(got), len(wrote), [len(r) for r in of])
+    readings = [r[0] for r in of]
     reads = collections.Counter(talk.verdict(None if v == 'error' else int(v), r) for v, r in zip(got, readings))
     writes = collections.Counter(talk.written(v == 'ok', w) for v, w in zip(wrote, bench['writes'][-loops:]))
-    return dict(reads=reads, writes=writes, loops=loops, deaths=bench['deaths'], linux=re.search(r'linux: (Linux [^,]+)', text)[1])
+    return dict(reads=reads, writes=writes, loops=loops, again=sum(len(r) - 1 for r in of), deaths=bench['deaths'], linux=re.search(r'linux: (Linux [^,]+)', text)[1])
 
 
 def main(folder, loops, *args):

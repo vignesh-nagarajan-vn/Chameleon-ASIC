@@ -30,6 +30,7 @@ class Bus(bench.Bus):
         self.dead, self.last, self.deaths = False, [], 0
         self.readings = []              # [what the sensor has, what the chip has kept, was it dead, did that change]
         self.writes = []                # [was it dead, did that change]
+        self.before = []                # for each reading: how many writes came before it
         self.next()
 
     def write(self, address, words):
@@ -73,6 +74,7 @@ class Bus(bench.Bus):
             if address == SENSOR and len(messages) == 1:
                 self.writes.append([back, change])
             if reading:
+                self.before.append(len(self.writes))
                 self.readings.append([half * 500, self.last, back, change])
                 if not died and ok and got == bytes([half // 2, half % 2 * 0x80]):       # it passed whole
                     self.last = [*self.last[-1:], half * 500]

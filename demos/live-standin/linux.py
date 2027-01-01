@@ -29,7 +29,7 @@ async def main(harness, wave, path, kind, out):
         work.result()                   # it ends only with an error
     work.cancel()
     with open(out, 'w') as f:
-        json.dump(dict(readings=bus.readings, writes=bus.writes, deaths=bus.deaths), f)
+        json.dump(dict(readings=bus.readings, writes=bus.writes, before=bus.before, deaths=bus.deaths), f)
 
 
 if __name__ == '__main__':

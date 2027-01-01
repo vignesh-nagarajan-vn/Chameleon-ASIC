@@ -26,4 +26,6 @@ bash demos/live-standin/linux.sh 1000 --save
 
 ## The First Run Was Spoiled
 
-The judge said "246 wrong" with the stand-in. It also said "302 wrong" without it, where the chip only passes the bytes on, so the judge was wrong. `cat` of BusyBox reads a file twice, and then Linux asks the sensor twice for one line of output. The judge took the readings in pairs that did not belong together. Now the shell reads the file itself, and the judge stops if Linux has read more often than the guest says. The chip's part, the seed and the score are the same. What the writes said was not touched by this: no error outside of the transfers in which the sensor died.
+The judge said "246 wrong" with the stand-in. It also said "302 wrong" without it, where the chip only passes the bytes on. So the judge was wrong. It took the last 1,000 readings of the sensor for the 1,000 lines of the guest, and there were more readings than lines: `cat` of BusyBox tries again after an error and does not show it. The log has the trace of this. In 29 of 37 writes in which the sensor died Linux reported an error, and in none of the 46 such reads.
+
+Now the shell reads the file itself, once. The judge goes by the order on the bus: a read, then a write. It also counts readings that no line of the guest explains. The chip's part, the seed and the score are the same. The writes were judged well in the first run: no error outside of the transfers in which the sensor died.
