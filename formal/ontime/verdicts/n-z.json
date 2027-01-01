@@ -1,0 +1,1439 @@
+{
+ "nes_gamepad/nes_console.cham#nes_console": {
+  "18": {
+   "place": "between frames",
+   "source": "programs/nes_gamepad/nes_console.cham:12-18; tools/chameleon/speed/rules/nes_console.toml:11-39",
+   "verdict": "allowed",
+   "why": "All 8 bits are in and both lines rest. Only the next read starts later."
+  },
+  "9": {
+   "place": "between frames",
+   "source": "programs/nes_gamepad/nes_console.cham:3; tools/chameleon/speed/rules/nes_console.toml:11-39",
+   "verdict": "allowed",
+   "why": "The console reads the gamepad only when a host word asks for it. LATCH stays low and CLK high, and the rules name only shortest times."
+  },
+  "_notes": null,
+  "_rest": "LATCH is low and CLK is high (programs/nes_gamepad/nes_console.cham:1-2, 6, 11, 16)."
+ },
+ "nes_gamepad/nes_pad.cham#nes_pad": {
+  "_notes": null,
+  "_rest": "DATA shows the A button while LATCH is high, and the current button between clocks (programs/nes_gamepad/nes_pad.cham:7-18)."
+ },
+ "onewire_link/onewire_controller.cham#onewire_controller": {
+  "18": {
+   "place": "between frames",
+   "source": "tools/chameleon/speed/rules/onewire_controller.toml:16-26; programs/onewire_link/README.md:16-20",
+   "verdict": "unknown",
+   "why": "DQ is released. The recovery between two slots, and between a reset and a slot, has a shortest time and no longest one. A source without a longest time does not say that any time is allowed."
+  },
+  "31": {
+   "place": "between frames",
+   "source": "programs/onewire_link/onewire_controller.cham:61-67; tools/chameleon/speed/rules/onewire_controller.toml:16-26",
+   "verdict": "allowed",
+   "why": "DQ is released and every bit of this word is already sampled. Only the next slot starts later."
+  },
+  "_notes": null,
+  "_rest": "DQ is released and the pull-up holds it high (programs/onewire_link/onewire_controller.cham:16, 66)."
+ },
+ "onewire_network/onewire_device.cham#onewire_device": {
+  "90": {
+   "place": "no wire",
+   "source": "programs/onewire_network/onewire_device.cham:4, 89-93; docs/isa.md section 4.2 (PUSH)",
+   "verdict": "broken",
+   "why": "A byte from the controller is dropped when both FIFO entries are full. The bus itself goes on."
+  },
+  "_notes": null,
+  "_rest": "DQ is released (programs/onewire_network/onewire_device.cham:10, 26, 139)."
+ },
+ "ook/ook_rx.cham#ook_rx": {
+  "22": {
+   "place": "inside a frame",
+   "source": "programs/ook/ook_rx.cham:3-10, 20-25",
+   "verdict": "broken",
+   "why": "After every 32 bits this IN pushes. While it waits for a full FIFO, the middle edges that set the bit clock pass unseen."
+  },
+  "27": {
+   "place": "between frames",
+   "source": "programs/ook/ook_rx.cham:14-19, 26-30",
+   "verdict": "broken",
+   "why": "While this waits, the start of the next frame passes unseen. The program then takes an edge inside that frame for its first bit."
+  },
+  "29": {
+   "place": "between frames",
+   "source": "programs/ook/ook_rx.cham:14-19, 26-30",
+   "verdict": "broken",
+   "why": "While this waits, the start of the next frame passes unseen. The program then takes an edge inside that frame for its first bit."
+  },
+  "_notes": null,
+  "_rest": null
+ },
+ "ook/ook_tx.cham#ook_tx": {
+  "10": {
+   "place": "between frames",
+   "source": "programs/ook/ook_tx.cham:4, 9-10",
+   "verdict": "allowed",
+   "why": "The line is low between frames, for more than 2 bits and as long as the host likes."
+  },
+  "11": {
+   "place": "no wire",
+   "source": "programs/ook/ook_tx.cham:10-12",
+   "verdict": "allowed",
+   "why": "This OUT never waits for the host: PULL has just loaded 32 bits."
+  },
+  "12": {
+   "place": "no wire",
+   "source": "programs/ook/ook_tx.cham:10-12",
+   "verdict": "allowed",
+   "why": "This OUT never waits for the host: PULL has just loaded 32 bits."
+  },
+  "14": {
+   "place": "inside a frame",
+   "source": "programs/ook/ook_tx.cham:13-24; programs/ook/ook_rx.cham:3-5",
+   "verdict": "broken",
+   "why": "After every 32 bits this OUT waits for the next word. The half bit before it gets longer, and a receiver takes a missing middle edge as the end of the frame."
+  },
+  "_notes": null,
+  "_rest": "The line is low between frames (programs/ook/ook_tx.cham:4)."
+ },
+ "ook_sensor/ook_sensor.cham#ook_sensor": {
+  "18": {
+   "place": "between frames",
+   "source": "programs/ook_sensor/README.md:9, 52",
+   "verdict": "allowed",
+   "why": "The carrier is off. The time between two transmissions is up to the host."
+  },
+  "_notes": null,
+  "_rest": "The pin is low, carrier off (programs/ook_sensor/README.md:9)."
+ },
+ "parallel/parallel_clock.cham#parallel_clock": {
+  "_notes": null,
+  "_rest": "CLK is low (programs/parallel/parallel_clock.cham:5-10)."
+ },
+ "parallel/parallel_rx.cham#parallel_rx": {
+  "8": {
+   "place": "inside a frame",
+   "source": "programs/parallel/parallel_rx.cham:3, 7-8; docs/isa.md section 8, R2",
+   "verdict": "broken",
+   "why": "After every 8 items this IN pushes. While it waits for a full FIFO, clock edges pass unseen, and the item itself is taken late."
+  },
+  "_notes": null,
+  "_rest": null
+ },
+ "parallel/parallel_tx.cham#parallel_tx": {
+  "8": {
+   "place": "between frames",
+   "source": "programs/parallel/README.md:10-12; programs/parallel/parallel_tx.cham:2-3, 8-9",
+   "verdict": "allowed",
+   "why": "The clock comes only after an item, so a late word is a longer pause between two bursts of 8 items."
+  },
+  "_notes": null,
+  "_rest": "The data lines keep the last item and CLK stays low (programs/parallel/parallel_tx.cham:7-9, programs/parallel/parallel_clock.cham:8-10)."
+ },
+ "ping/ping_answer.cham#ping_answer": {
+  "_notes": null,
+  "_rest": null
+ },
+ "ping/ping_send.cham#ping_send": {
+  "_notes": null,
+  "_rest": "No differential level, and a link pulse every 16 ms (programs/ping/ping_send.cham:12, 16-29)."
+ },
+ "pjdl/pjdl_receive.cham#pjdl_receive": {
+  "121": {
+   "place": "between frames",
+   "source": "programs/pjdl/pjdl_receive.cham:17-26, 116-122",
+   "verdict": "broken",
+   "why": "While this waits, the program does not look for the next frame, and a frame that starts then is lost."
+  },
+  "42": {
+   "place": "no wire",
+   "source": "programs/pjdl/pjdl_receive.cham:42-44",
+   "verdict": "allowed",
+   "why": "These only throw away old answers. There is no word that could be late here."
+  },
+  "43": {
+   "place": "no wire",
+   "source": "programs/pjdl/pjdl_receive.cham:42-44",
+   "verdict": "allowed",
+   "why": "These only throw away old answers. There is no word that could be late here."
+  },
+  "44": {
+   "place": "no wire",
+   "source": "programs/pjdl/pjdl_receive.cham:8-9, 42-44, 73-78",
+   "verdict": "broken",
+   "why": "An answer to the frame before that the host writes after this line stays in the FIFO and goes out as the answer to this frame."
+  },
+  "67": {
+   "place": "no wire",
+   "source": "programs/pjdl/README.md:87-88",
+   "verdict": "broken",
+   "why": "A data byte is dropped when the host leaves the RX FIFO full."
+  },
+  "73": {
+   "place": "inside a frame",
+   "source": "programs/pjdl/README.md:26-27, 43, 47; programs/pjdl/pjdl_receive.cham:79-94",
+   "verdict": "allowed",
+   "why": "If the answer is not here yet, the program says so to the host and asks again each time the sender keeps the bus busy."
+  },
+  "82": {
+   "place": "inside a frame",
+   "source": "programs/pjdl/pjdl_receive.cham:79-94; programs/pjdl/README.md:45",
+   "verdict": "broken",
+   "why": "While this waits, the program does not follow the bus. The sender may give up, and the answer is lost or comes at the wrong time."
+  },
+  "90": {
+   "place": "inside a frame",
+   "source": "programs/pjdl/README.md:26-27, 45, 47-48",
+   "verdict": "broken",
+   "why": "The bus stays legal, but the sender looks for an answer only so many times. If the answer comes later, it is dropped."
+  },
+  "97": {
+   "place": "no wire",
+   "source": "programs/pjdl/pjdl_receive.cham:73-78, 86-97; docs/isa.md section 4.2 (PULL)",
+   "verdict": "allowed",
+   "why": "The answer is already here on both ways to this line. If the FIFO is empty, OSR keeps the answer that line 90 took."
+  },
+  "_notes": "Lines 82 to 94: the program stalls at line 82 if the host does not read the RX FIFO. If the sender has given up by then and another frame has begun, its pads look like the sender asking again. An answer that the host writes now would then be driven into that frame (line 94). Lines 42 to 44: an answer for an older frame that comes after line 44 is taken as the answer to the new frame (lines 73 to 78).",
+  "_rest": "The pin is released and the pull-down holds the bus low (programs/pjdl/README.md:7-8)."
+ },
+ "pjdl/pjdl_send.cham#pjdl_send": {
+  "19": {
+   "place": "between frames",
+   "source": "programs/pjdl/README.md:7-8",
+   "verdict": "allowed",
+   "why": "The node drives the bus only while it sends. It is released here."
+  },
+  "20": {
+   "place": "no wire",
+   "source": "programs/pjdl/pjdl_send.cham:19-22",
+   "verdict": "allowed",
+   "why": "This OUT never waits for the host: PULL has just loaded 32 bits."
+  },
+  "22": {
+   "place": "no wire",
+   "source": "programs/pjdl/pjdl_send.cham:19-22",
+   "verdict": "allowed",
+   "why": "This OUT never waits for the host: PULL has just loaded 32 bits."
+  },
+  "23": {
+   "place": "between frames",
+   "source": "programs/pjdl/pjdl_send.cham:23-32; programs/pjdl/README.md:7-8",
+   "verdict": "allowed",
+   "why": "The bus is still released. The program takes the first data word before it starts the frame."
+  },
+  "26": {
+   "place": "between frames",
+   "source": "programs/pjdl/pjdl_send.cham:23-32; programs/pjdl/README.md:7-8",
+   "verdict": "allowed",
+   "why": "The bus is still released. The program takes the first data word before it starts the frame."
+  },
+  "50": {
+   "place": "inside a frame",
+   "source": "programs/pjdl/pjdl_send.cham:46-53; programs/pjdl/pjdl_receive.cham:50-66",
+   "verdict": "broken",
+   "why": "After every 4 bytes this OUT waits for the next word. The low bit after the pad gets longer, and the receiver samples the byte at fixed times after the pad."
+  },
+  "52": {
+   "place": "no wire",
+   "source": "programs/pjdl/pjdl_send.cham:46-53",
+   "verdict": "allowed",
+   "why": "This OUT never waits for the host: it takes bit 7 of a byte, and the OSR runs empty only after it."
+  },
+  "85": {
+   "place": "between frames",
+   "source": "programs/pjdl/pjdl_send.cham:28-30, 63, 82-93; programs/pjdl/README.md:7-8",
+   "verdict": "allowed",
+   "why": "The bus is released and the answer is complete. The program hears nothing that it would need, and waits for a quiet bus before the next frame."
+  },
+  "93": {
+   "place": "between frames",
+   "source": "programs/pjdl/pjdl_send.cham:28-30, 63, 82-93; programs/pjdl/README.md:7-8",
+   "verdict": "allowed",
+   "why": "The bus is released and the answer is complete. The program hears nothing that it would need, and waits for a quiet bus before the next frame."
+  },
+  "_notes": null,
+  "_rest": "The pin is released and the pull-down holds the bus low (programs/pjdl/README.md:7-8)."
+ },
+ "pocsag/pocsag_tx.cham#pocsag_tx": {
+  "103": {
+   "place": "between frames",
+   "source": "programs/pocsag/README.md:48",
+   "verdict": "allowed",
+   "why": "With no word the chip ends the transmission. Words that come later start a new one."
+  },
+  "23": {
+   "place": "between frames",
+   "source": "programs/pocsag/README.md:10, 48; programs/pocsag/pocsag_tx.cham:22-25",
+   "verdict": "allowed",
+   "why": "The transmitter is off."
+  },
+  "46": {
+   "limit_us": 13000,
+   "place": "inside a frame",
+   "source": "programs/pocsag/README.md:47",
+   "verdict": "broken",
+   "why": "An idle code word fills the gap, and a pager ends the message there. The limit is one code word at 2400 bit/s. At 1200 bit/s it is twice that."
+  },
+  "_notes": "If a message word is late at line 46, the message ends and the chip may end the transmission (lines 98 to 107). The rest of the message then starts a new transmission at line 23. A held word without bit 3 counts as no word at lines 41 to 48, so the next word overwrites it and it is lost without a sign to the host. If no word follows and one of its bits 15:11 is 1, lines 99 and 100 start one batch of idle code words after another and the transmitter stays on. Seen on the golden model with the single word 0x8000F800: still on after 12 batches.",
+  "_rest": "The transmitter key is 0 and the data line rests at 1 (programs/pocsag/README.md:9-10)."
+ },
+ "ps2/ps2_device.cham#ps2_device": {
+  "16": {
+   "place": "between frames",
+   "source": "tools/chameleon/speed/rules/ps2_device.toml:16-20; programs/ps2/README.md:7-12",
+   "verdict": "unknown",
+   "why": "Both lines are released. The clock high time has a shortest value and no longest one. A source without a longest time does not say that any time is allowed."
+  },
+  "_notes": null,
+  "_rest": "CLK and DATA are released and high (programs/ps2/README.md:7-12)."
+ },
+ "pwm/pwm_in.cham#pwm_in": {
+  "18": {
+   "place": "inside a frame",
+   "source": "programs/pwm/pwm_in.cham:8-20",
+   "verdict": "broken",
+   "why": "While this waits, edges pass unseen. The next high time and period are then measured from an old edge and are wrong."
+  },
+  "_notes": null,
+  "_rest": null
+ },
+ "pwm/pwm_out.cham#pwm_out": {
+  "19": {
+   "place": "inside a frame",
+   "source": "programs/pwm/README.md:7; programs/pwm/pwm_out.cham:2-4",
+   "verdict": "allowed",
+   "why": "Without a new word the program repeats the last period."
+  },
+  "9": {
+   "place": "start",
+   "source": "programs/pwm/pwm_out.cham:7-9; programs/pwm/README.md:10",
+   "verdict": "allowed",
+   "why": "The pin is low until the first setting comes. There is no standard for it."
+  },
+  "_notes": null,
+  "_rest": "There is no pause between periods. Before the first host word the pin is low (programs/pwm/pwm_out.cham:7-9)."
+ },
+ "qi/qi_rx.cham#qi_rx": {
+  "58": {
+   "place": "no wire",
+   "source": "programs/qi/qi_rx.cham:58, 66; docs/isa.md section 4.2 (PUSH)",
+   "verdict": "broken",
+   "why": "The word is dropped when both FIFO entries are full."
+  },
+  "66": {
+   "place": "no wire",
+   "source": "programs/qi/qi_rx.cham:58, 66; docs/isa.md section 4.2 (PUSH)",
+   "verdict": "broken",
+   "why": "The word is dropped when both FIFO entries are full."
+  },
+  "_notes": "The end word 0x400 is also dropped when the FIFO is full (line 66). The host then reads the bytes of two packets without a mark between them.",
+  "_rest": null
+ },
+ "qi/qi_tx.cham#qi_tx": {
+  "11": {
+   "place": "between frames",
+   "source": "none found",
+   "verdict": "unknown",
+   "why": "The pin keeps its level. The repository gives a shortest silence of 7 ms and no rule for how long a power receiver may be silent."
+  },
+  "33": {
+   "place": "inside a frame",
+   "source": "docs/standards.md, The Table, row 3; programs/qi/qi_tx.cham:18-35",
+   "verdict": "broken",
+   "why": "The stop bit gets longer. Every bit has to start with a transition, and the bit clock is 2 kHz within 4 %."
+  },
+  "_notes": null,
+  "_rest": "The pin keeps its last level, for at least 7 ms (programs/qi/qi_tx.cham:36-40)."
+ },
+ "rc_encode/rc_encode_rx.cham#rc_encode_rx": {
+  "36": {
+   "place": "no wire",
+   "source": "programs/rc_encode/rc_encode_rx.cham:35-37; programs/rc_encode/README.md:19-21; docs/isa.md section 4.2 (PUSH)",
+   "verdict": "broken",
+   "why": "The word is dropped when both FIFO entries are full. The encoder repeats each word four times, so the host may still get another copy."
+  },
+  "_notes": null,
+  "_rest": null
+ },
+ "rc_encode/rc_encode_tx.cham#rc_encode_tx": {
+  "13": {
+   "place": "between frames",
+   "source": "programs/rc_encode/rc_encode_tx.cham:3, 12-25",
+   "verdict": "allowed",
+   "why": "The output is low when idle, and the frame of four words is complete."
+  },
+  "_notes": null,
+  "_rest": "The data output is low (programs/rc_encode/rc_encode_tx.cham:3)."
+ },
+ "rgb_led_spi/rgb_led.cham#rgb_led": {
+  "20": {
+   "place": "no wire",
+   "source": "programs/rgb_led_spi/rgb_led.cham:4, 13-30; docs/isa.md section 4.2 (PUSH)",
+   "verdict": "broken",
+   "why": "The color of this LED is dropped when both FIFO entries are full. The rest of the frame is still passed on."
+  },
+  "_notes": null,
+  "_rest": "Both outputs keep their last level until the clock rises again (programs/rgb_led_spi/rgb_led.cham:21-30)."
+ },
+ "sae_j1850_vpw/sae_j1850_vpw_rx.cham#sae_j1850_vpw_rx": {
+  "58": {
+   "place": "between frames",
+   "source": "programs/sae_j1850_vpw/sae_j1850_vpw_rx.cham:14-25, 56-59",
+   "verdict": "broken",
+   "why": "While this waits, the start of the next frame passes unseen, and that frame is lost."
+  },
+  "63": {
+   "place": "inside a frame",
+   "source": "programs/sae_j1850_vpw/README.md:49-51; programs/sae_j1850_vpw/sae_j1850_vpw_rx.cham:28-46, 60-69",
+   "verdict": "broken",
+   "why": "After every byte this IN pushes. While it waits for a full FIFO, edges pass unseen. The host must keep up with 512 us for a byte such as 0x55."
+  },
+  "_notes": null,
+  "_rest": null
+ },
+ "sae_j1850_vpw/sae_j1850_vpw_tx.cham#sae_j1850_vpw_tx": {
+  "16": {
+   "place": "between frames",
+   "source": "programs/sae_j1850_vpw/sae_j1850_vpw_tx.cham:9, 13, 23-26",
+   "verdict": "allowed",
+   "why": "The bus is passive. Each frame starts only after 300 us of a passive bus."
+  },
+  "44": {
+   "place": "inside a frame",
+   "source": "programs/sae_j1850_vpw/README.md:21-22; programs/sae_j1850_vpw/sae_j1850_vpw_tx.cham:44, 62-66",
+   "verdict": "broken",
+   "why": "A byte that is not here when the one before has ended cuts the frame off without its CRC. The host gets the reply 2."
+  },
+  "45": {
+   "place": "no wire",
+   "source": "programs/sae_j1850_vpw/sae_j1850_vpw_tx.cham:44-45",
+   "verdict": "allowed",
+   "why": "Line 44 has just seen a word in the FIFO, so this PULL never waits."
+  },
+  "73": {
+   "place": "between frames",
+   "source": "programs/sae_j1850_vpw/sae_j1850_vpw_tx.cham:67-75",
+   "verdict": "allowed",
+   "why": "The node has let go of the bus and only throws away the rest of its frame."
+  },
+  "80": {
+   "place": "between frames",
+   "source": "programs/sae_j1850_vpw/sae_j1850_vpw_tx.cham:59-68, 78-80",
+   "verdict": "allowed",
+   "why": "The bus is passive and the frame has ended."
+  },
+  "_notes": "After a late byte (lines 62 to 66) the program does not drop the rest of the frame, as it does after a lost arbitration (lines 69 to 75). The missing bytes then start a new frame at line 16, in the middle of the message, unless the host holds them back. Seen on the golden model: the two late bytes of a frame went out as a frame of their own, with reply 1 (sent).",
+  "_rest": "The bus is passive, pin 0 is 0 (programs/sae_j1850_vpw/sae_j1850_vpw_tx.cham:4, 13)."
+ },
+ "sbus_futaba/sbus_rx.cham#sbus_rx": {
+  "11": {
+   "place": "no wire",
+   "source": "programs/sbus_futaba/sbus_rx.cham:9-14",
+   "verdict": "allowed",
+   "why": "This IN never fills the ISR, so it never pushes: 10 and then 1 bits are in it, and it is empty at each start."
+  },
+  "13": {
+   "place": "no wire",
+   "source": "programs/sbus_futaba/sbus_rx.cham:9-14",
+   "verdict": "allowed",
+   "why": "This IN never fills the ISR, so it never pushes: 10 and then 1 bits are in it, and it is empty at each start."
+  },
+  "14": {
+   "place": "between frames",
+   "source": "programs/sbus_futaba/sbus_rx.cham:7-15",
+   "verdict": "broken",
+   "why": "While this waits for a full FIFO, the next start bit passes unseen. The program then starts inside a byte."
+  },
+  "_notes": null,
+  "_rest": null
+ },
+ "sbus_futaba/sbus_tx.cham#sbus_tx": {
+  "11": {
+   "place": "inside a frame",
+   "source": "none found",
+   "verdict": "unknown",
+   "why": "The line rests as after a stop bit. A message has 25 bytes, and the repository has no source for the longest pause between two of them."
+  },
+  "_notes": null,
+  "_rest": "The pin keeps the level of the stop bits, 1 before the inversion (programs/sbus_futaba/sbus_tx.cham:2-5, 7, 14)."
+ },
+ "sda2506/sda2506.cham#sda2506": {
+  "15": {
+   "place": "between frames",
+   "source": "programs/sda2506/sda2506.cham:12-15, 63",
+   "verdict": "allowed",
+   "why": "CE is high and the memory is reset. CE has only a shortest high time."
+  },
+  "48": {
+   "place": "between frames",
+   "source": "programs/sda2506/sda2506.cham:43-48",
+   "verdict": "allowed",
+   "why": "CE has gone high at line 43, which ended the operation."
+  },
+  "61": {
+   "place": "between frames",
+   "source": "programs/sda2506/sda2506.cham:57-63",
+   "verdict": "allowed",
+   "why": "All 8 bits are in and CE is high."
+  },
+  "_notes": null,
+  "_rest": "CE is high, the clock is low and D is released (programs/sda2506/sda2506.cham:12-13, 60, 43-44)."
+ },
+ "sdcard_sd/sd_host.cham#sd_clock": {
+  "_notes": null,
+  "_rest": "SCLK runs without a break (programs/sdcard_sd/README.md:5-6)."
+ },
+ "sdcard_sd/sd_host.cham#sd_host": {
+  "105": {
+   "place": "between frames",
+   "source": "programs/sdcard_sd/sd_host.cham:103-107; docs/standards.md, The Table, row 16",
+   "verdict": "allowed",
+   "why": "The command and its response are over. CMD is released and SCLK runs on."
+  },
+  "35": {
+   "place": "between frames",
+   "source": "docs/standards.md, The Table, row 16; programs/sdcard_sd/README.md:46-47, 56",
+   "verdict": "allowed",
+   "why": "CMD is released and SCLK runs on. The next command has to wait at least 8 clocks, and no longest time is given."
+  },
+  "37": {
+   "place": "between frames",
+   "source": "programs/sdcard_sd/sd_host.cham:35-42; docs/standards.md, The Table, row 16",
+   "verdict": "allowed",
+   "why": "The command has not started yet. CMD is released and SCLK runs on."
+  },
+  "75": {
+   "place": "between frames",
+   "source": "programs/sdcard_sd/sd_host.cham:68-75",
+   "verdict": "allowed",
+   "why": "The whole response is out of the lane already, and its verdict is in Y."
+  },
+  "95": {
+   "place": "between frames",
+   "source": "programs/sdcard_sd/sd_host.cham:81-97",
+   "verdict": "allowed",
+   "why": "The four words of the response lie in memory and wait there."
+  },
+  "_notes": null,
+  "_rest": "CMD is released and high, and SCLK runs on (programs/sdcard_sd/README.md:16-17, 56)."
+ },
+ "sdq/sdq_device.cham#sdq_device": {
+  "56": {
+   "place": "no wire",
+   "source": "programs/sdq/README.md:29-31",
+   "verdict": "broken",
+   "why": "A byte from the bus host is dropped when the FIFO is full."
+  },
+  "_notes": null,
+  "_rest": "The line is released (programs/sdq/sdq_device.cham:14, 27, 71)."
+ },
+ "sdq/sdq_host.cham#sdq_host": {
+  "15": {
+   "place": "between frames",
+   "source": "programs/sdq/README.md:22-23, 65; programs/sdq/sdq_host.cham:37-43",
+   "verdict": "unknown",
+   "why": "The line is released. Between two slots, and after a reset, only shortest times are given. A source without a longest time does not say that any time is allowed."
+  },
+  "31": {
+   "place": "between frames",
+   "source": "programs/sdq/README.md:22-23, 65; programs/sdq/sdq_host.cham:25-31, 37-47",
+   "verdict": "allowed",
+   "why": "The line is released and all samples are taken. Only the next slot starts later."
+  },
+  "47": {
+   "place": "between frames",
+   "source": "programs/sdq/README.md:22-23, 65; programs/sdq/sdq_host.cham:25-31, 37-47",
+   "verdict": "allowed",
+   "why": "The line is released and all samples are taken. Only the next slot starts later."
+  },
+  "_notes": null,
+  "_rest": "The line is released and the pull-up holds it high (programs/sdq/sdq_host.cham:12, 28, 37)."
+ },
+ "seven_segment/digit_select.cham#digit_select": {
+  "_notes": null,
+  "_rest": "The select of the last digit stays on (programs/seven_segment/digit_select.cham:5-14)."
+ },
+ "seven_segment/segment_read.cham#segment_read": {
+  "14": {
+   "place": "no wire",
+   "source": "programs/seven_segment/segment_read.cham:3-4, 8-16",
+   "verdict": "broken",
+   "why": "The host gets one word for each change. Changes that come and go while this waits are not reported."
+  },
+  "_notes": null,
+  "_rest": null
+ },
+ "seven_segment/seven_segment.cham#seven_segment": {
+  "_notes": null,
+  "_rest": "Each digit is on for 1 ms, with all segments off for about 15 us between two (programs/seven_segment/README.md:11-12)."
+ },
+ "signature/sig_analyser.cham#sig_analyser": {
+  "49": {
+   "place": "no wire",
+   "source": "programs/signature/sig_analyser.cham:7, 49; docs/isa.md section 4.2 (PUSH)",
+   "verdict": "broken",
+   "why": "The signature of a gate is dropped when both FIFO entries are full."
+  },
+  "_notes": null,
+  "_rest": null
+ },
+ "signature/sig_stimulus.cham#sig_stimulus": {
+  "10": {
+   "place": "inside a frame",
+   "source": "programs/signature/sig_analyser.cham:1-8; programs/signature/README.md:11",
+   "verdict": "allowed",
+   "why": "CLOCK stops low. The register takes one bit per falling edge of CLOCK, so a pause changes no signature."
+  },
+  "_notes": null,
+  "_rest": "CLOCK is low, and START, STOP and DATA keep their levels (programs/signature/sig_stimulus.cham:4, 15-17)."
+ },
+ "sle44xx/sle44xx_reader.cham#sle44xx_reader": {
+  "23": {
+   "place": "between frames",
+   "source": "none found",
+   "verdict": "unknown",
+   "why": "CLK stops low between two operations. The README gives 7 kHz as the lowest clock and does not say if this holds between operations."
+  },
+  "28": {
+   "place": "between frames",
+   "source": "none found",
+   "verdict": "unknown",
+   "why": "CLK stops low between two operations. The README gives 7 kHz as the lowest clock and does not say if this holds between operations."
+  },
+  "54": {
+   "limit_us": 110,
+   "place": "inside a frame",
+   "source": "programs/sle44xx/README.md:9, 45-46; docs/standards.md, The Table, row 29",
+   "verdict": "broken",
+   "why": "CLK stops low in the middle of a read, below the 7 kHz minimum. From one rise to the next are 13 ticks (32.5 us) here, and 7 kHz allows 143 us."
+  },
+  "63": {
+   "place": "between frames",
+   "source": "programs/sle44xx/README.md:45-46; docs/standards.md, The Table, row 29",
+   "verdict": "broken",
+   "why": "CLK stops low while the reply waits, below the 7 kHz minimum. The card has ended the command."
+  },
+  "_notes": null,
+  "_rest": "CLK is low, RST is low and I/O is released (programs/sle44xx/sle44xx_reader.cham:19-23)."
+ },
+ "spdif/spdif_rx.cham#spdif_rx": {
+  "12": {
+   "place": "no wire",
+   "source": "programs/spdif/spdif_rx.cham:4-5, 12-15; programs/spdif/README.md:22-24",
+   "verdict": "allowed",
+   "why": "The receiver only starts to look for a block when the host asks. The sound is a block in memory, not a stream."
+  },
+  "21": {
+   "place": "no wire",
+   "source": "programs/spdif/spdif_rx.cham:16-21",
+   "verdict": "allowed",
+   "why": "All words of the block are in memory already."
+  },
+  "_notes": null,
+  "_rest": null
+ },
+ "spi_controller/spi_controller.cham#spi_controller": {
+  "13": {
+   "place": "inside a frame",
+   "source": "programs/spi_controller/README.md:14-15; tools/chameleon/speed/rules/spi_controller.toml:2, 12-28",
+   "verdict": "unknown",
+   "why": "SCK stops high with CS_N low after the last bit. The 25LC256 has only shortest times for the clock. Another target may have a limit. A source without a longest time does not say that any time is allowed."
+  },
+  "8": {
+   "place": "between frames",
+   "source": "programs/spi_controller/spi_controller.cham:5-8, 15; tools/chameleon/speed/rules/spi_controller.toml:60-64",
+   "verdict": "allowed",
+   "why": "The target is deselected. The deselect time has only a shortest value."
+  },
+  "_notes": null,
+  "_rest": "CS_N is high and SCK is low (programs/spi_controller/spi_controller.cham:5, 8, 15)."
+ },
+ "spi_controller/spi_stream.cham#spi_stream": {
+  "12": {
+   "place": "inside a frame",
+   "source": "programs/spi_controller/README.md:24-27; tools/chameleon/speed/rules/spi_stream.toml:2, 12-28",
+   "verdict": "unknown",
+   "why": "SCK stops low with CS_N low. The 25LC256 has only shortest times for the clock. The README warns that another target may have a longest pause. A source without a longest time does not say that any time is allowed."
+  },
+  "16": {
+   "place": "inside a frame",
+   "source": "programs/spi_controller/README.md:24-27; tools/chameleon/speed/rules/spi_stream.toml:2, 12-28",
+   "verdict": "unknown",
+   "why": "SCK stops high with CS_N low after the last bit of a byte. The 25LC256 has only shortest times for the clock. Another target may have a limit. A source without a longest time does not say that any time is allowed."
+  },
+  "8": {
+   "place": "between frames",
+   "source": "programs/spi_controller/spi_stream.cham:5-10, 19; tools/chameleon/speed/rules/spi_stream.toml:60-64",
+   "verdict": "allowed",
+   "why": "The target is deselected. The deselect time has only a shortest value."
+  },
+  "_notes": "Lines 12 and 16 are fine for a target without a lowest clock rate. Other folders use this program for other targets. For the WS2801 a pause of 500 us ends the frame (programs/rgb_led_spi/README.md:7, 11-12), so a late host is a fault there.",
+  "_rest": "CS_N is high and SCK is low (programs/spi_controller/spi_stream.cham:5, 8, 19)."
+ },
+ "spi_target/spi_target.cham#spi_target": {
+  "13": {
+   "place": "inside a frame",
+   "source": "programs/spi_target/README.md:11-17",
+   "verdict": "broken",
+   "why": "The controller reads 0xFF in place of the reply, and the late reply goes out with a later byte."
+  },
+  "20": {
+   "place": "inside a frame",
+   "source": "programs/spi_target/README.md:19-23",
+   "verdict": "broken",
+   "why": "After every byte this IN pushes. A full RX FIFO stalls the program and loses bits."
+  },
+  "_notes": null,
+  "_rest": "MISO is released while CS_N is high (programs/spi_target/spi_target.cham:5, 25)."
+ },
+ "spiflash/spiflash.cham#spiflash": {
+  "_notes": null,
+  "_rest": "MISO is released while CS_N is high (programs/spiflash/spiflash.cham:8-12)."
+ },
+ "st25r39xx_spi/spi_stream_mode1.cham#spi_stream_mode1": {
+  "12": {
+   "place": "between frames",
+   "source": "programs/st25r39xx_spi/spi_stream_mode1.cham:2-4, 9-14, 23",
+   "verdict": "allowed",
+   "why": "CS_N is high and SCK is low, so the part is not selected."
+  },
+  "16": {
+   "place": "inside a frame",
+   "source": "none found",
+   "verdict": "unknown",
+   "why": "SCK stops low with CS_N low. No document in the repository says if the ST25R39xx has a longest pause."
+  },
+  "20": {
+   "place": "inside a frame",
+   "source": "none found",
+   "verdict": "unknown",
+   "why": "SCK stops low with CS_N low after the last bit of a byte. No document in the repository says if the ST25R39xx has a longest pause."
+  },
+  "_notes": null,
+  "_rest": "CS_N is high and SCK is low (programs/st25r39xx_spi/spi_stream_mode1.cham:9, 12, 23)."
+ },
+ "st7735/st7735_write.cham#st7735_write": {
+  "13": {
+   "place": "inside a frame",
+   "source": "tools/chameleon/speed/rules/st7735_write.toml:12-64; programs/st7735/st7735_write.cham:3-5; programs/st7735/README.md:15-16",
+   "verdict": "unknown",
+   "why": "SCL stops low between two bytes. The rules from the data sheet have only shortest times, and the rate is meant to be that of the host. A source without a longest time does not say that any time is allowed."
+  },
+  "_notes": null,
+  "_rest": "SCL is low. CS_N stays low between bytes until the host sets it in the last word (programs/st7735/st7735_write.cham:4-5, 13)."
+ },
+ "stepper_motor/stepper_count.cham#stepper_count": {
+  "_notes": null,
+  "_rest": null
+ },
+ "stepper_motor/stepper_drive.cham#stepper_drive": {
+  "15": {
+   "place": "between frames",
+   "source": "programs/stepper_motor/stepper_drive.cham:7-8; programs/stepper_motor/README.md:10-11",
+   "verdict": "allowed",
+   "why": "STEP is low and the motor stands still. STEP has only shortest times. In the middle of a ramp the motor stops for a moment, and no source says if it then loses steps."
+  },
+  "_notes": null,
+  "_rest": "STEP is low and DIR keeps its level (programs/stepper_motor/stepper_drive.cham:8, 18, 26-29)."
+ },
+ "swd/swd.cham#swd": {
+  "100": {
+   "place": "between frames",
+   "source": "programs/swd/README.md:27-28",
+   "verdict": "broken",
+   "why": "The raw bits have not started, so the clock still stands still as at line 21. If they are the idle clocks after a transfer, they come too late."
+  },
+  "21": {
+   "place": "between frames",
+   "source": "programs/swd/README.md:27-28",
+   "verdict": "broken",
+   "why": "The clock stops right after a transfer. ADIv5 asks for at least 8 idle clocks first, which only the host can add. After these idle clocks the line may rest."
+  },
+  "60": {
+   "place": "inside a frame",
+   "source": "none found",
+   "verdict": "unknown",
+   "why": "SWCLK stops low after the parity bit, before the turnaround. The repository has no rule for a stop inside a transfer."
+  },
+  "64": {
+   "place": "inside a frame",
+   "source": "none found",
+   "verdict": "unknown",
+   "why": "SWCLK stops low after the parity bit, before the turnaround. The repository has no rule for a stop inside a transfer."
+  },
+  "70": {
+   "place": "inside a frame",
+   "source": "none found",
+   "verdict": "unknown",
+   "why": "SWCLK stops high in the turnaround after the ACK, before the write data. The repository has no rule for a stop inside a transfer."
+  },
+  "87": {
+   "place": "between frames",
+   "source": "programs/swd/README.md:27-28",
+   "verdict": "broken",
+   "why": "SWCLK stops low right after the parity bit of a write. ADIv5 asks for at least 8 idle clocks before the clock stops."
+  },
+  "91": {
+   "place": "inside a frame",
+   "source": "none found",
+   "verdict": "unknown",
+   "why": "SWCLK stops low after the ACK, before the turnaround. The repository has no rule for a stop inside a transfer."
+  },
+  "97": {
+   "place": "between frames",
+   "source": "programs/swd/README.md:27-28",
+   "verdict": "broken",
+   "why": "The refused transfer is over and the clock stops right after it. ADIv5 asks for at least 8 idle clocks before the clock stops."
+  },
+  "_notes": "The program adds no idle clocks itself. After each transfer the clock stops at line 21 until the next host word, and the 8 idle clocks of ADIv5 are missing unless the host has queued the words 0x100, 0 (programs/swd/README.md:27-28). At lines 60 and 64 the clock also stops before the turnaround of a read, while the reply waits.",
+  "_rest": "SWCLK stands still, low after a transfer and high after raw words, and SWDIO is driven (programs/swd/swd.cham:66, 86, 94, 104)."
+ },
+ "swim/swim_host.cham#swim_host": {
+  "133": {
+   "place": "inside a frame",
+   "source": "programs/swim/swim_host.cham:133-141",
+   "verdict": "allowed",
+   "why": "The target waits for the ACK, so a slow host holds it here. The next byte comes only after the ACK."
+  },
+  "232": {
+   "place": "between frames",
+   "source": "programs/swim/README.md:44-45; programs/swim/swim_host.cham:230-236",
+   "verdict": "allowed",
+   "why": "The line is released and the line reset has not started. The reset works from any state of the target."
+  },
+  "30": {
+   "place": "between frames",
+   "source": "none found",
+   "verdict": "unknown",
+   "why": "The line is released and high. The repository does not say how long a target waits between two commands."
+  },
+  "55": {
+   "place": "inside a frame",
+   "source": "none found",
+   "verdict": "unknown",
+   "why": "The line is released and high. The repository does not say how long a target waits for the address after the command and the count."
+  },
+  "72": {
+   "place": "inside a frame",
+   "source": "none found",
+   "verdict": "unknown",
+   "why": "The line is released and high. The repository does not say how long a target waits for the next byte of a write."
+  },
+  "84": {
+   "place": "between frames",
+   "source": "none found",
+   "verdict": "unknown",
+   "why": "The line is released and high. The repository does not say how long a target waits between two commands."
+  },
+  "90": {
+   "place": "between frames",
+   "source": "programs/swim/README.md:44-45; programs/swim/swim_host.cham:22, 87-91",
+   "verdict": "allowed",
+   "why": "The engine halts behind this line in any case. The host then clears the FIFOs and starts again, with a line reset if the target is in a command."
+  },
+  "_notes": null,
+  "_rest": "The line is released and high (programs/swim/swim_host.cham:26, 199, 206)."
+ },
+ "t55xx/t55xx_reader.cham#t55xx_reader": {
+  "17": {
+   "place": "between frames",
+   "source": "programs/t55xx/README.md:7, 17; programs/t55xx/t55xx_reader.cham:5-6",
+   "verdict": "allowed",
+   "why": "The field stays on while the engine waits, because it powers the tag."
+  },
+  "18": {
+   "place": "no wire",
+   "source": "programs/t55xx/t55xx_reader.cham:15-18",
+   "verdict": "allowed",
+   "why": "Line 17 has just seen a word in the FIFO, so this PULL never waits."
+  },
+  "19": {
+   "place": "no wire",
+   "source": "programs/t55xx/t55xx_reader.cham:18-20",
+   "verdict": "allowed",
+   "why": "This OUT never waits for the host: PULL has just loaded 32 bits."
+  },
+  "20": {
+   "place": "no wire",
+   "source": "programs/t55xx/t55xx_reader.cham:18-20",
+   "verdict": "allowed",
+   "why": "This OUT never waits for the host: PULL has just loaded 32 bits."
+  },
+  "24": {
+   "place": "between frames",
+   "source": "programs/t55xx/t55xx_reader.cham:22-25; programs/t55xx/README.md:7",
+   "verdict": "allowed",
+   "why": "The field stays on. The start gap comes only when the first bits are here."
+  },
+  "28": {
+   "limit_us": 80,
+   "place": "inside a frame",
+   "source": "programs/t55xx/README.md:14, 29; programs/t55xx/t55xx_reader.cham:27-28, 37",
+   "verdict": "broken",
+   "why": "After every 32 bits this OUT waits for the next word with the field off. The write gap is 10 field clocks and may have 20 at most, so 10 clocks of 8 us are spare."
+  },
+  "_notes": null,
+  "_rest": "The field stays on, because it powers the tag (programs/t55xx/README.md:7)."
+ },
+ "t55xx/t55xx_tag.cham#t55xx_tag": {
+  "39": {
+   "place": "between frames",
+   "source": "programs/t55xx/t55xx_tag.cham:20-28, 39-44; programs/t55xx/README.md:27",
+   "verdict": "broken",
+   "why": "While this waits, the first gap of the next command passes unseen, and that command is lost or cut."
+  },
+  "42": {
+   "place": "no wire",
+   "source": "programs/t55xx/t55xx_tag.cham:38-43, 62-67",
+   "verdict": "allowed",
+   "why": "This IN never fills the ISR, so it never pushes: it is empty before, and this adds 16 bits."
+  },
+  "43": {
+   "place": "between frames",
+   "source": "programs/t55xx/t55xx_tag.cham:20-28, 39-44; programs/t55xx/README.md:27",
+   "verdict": "broken",
+   "why": "While this waits, the first gap of the next command passes unseen, and that command is lost or cut."
+  },
+  "52": {
+   "place": "inside a frame",
+   "source": "programs/t55xx/README.md:27; programs/t55xx/t55xx_tag.cham:27-33, 45-61",
+   "verdict": "broken",
+   "why": "After every 32 bits this IN pushes. While it waits for a full FIFO, field clocks pass uncounted and the next bit is wrong."
+  },
+  "56": {
+   "place": "inside a frame",
+   "source": "programs/t55xx/README.md:27; programs/t55xx/t55xx_tag.cham:27-33, 45-61",
+   "verdict": "broken",
+   "why": "After every 32 bits this IN pushes. While it waits for a full FIFO, field clocks pass uncounted and the next bit is wrong."
+  },
+  "66": {
+   "place": "no wire",
+   "source": "programs/t55xx/t55xx_tag.cham:38-43, 62-67",
+   "verdict": "allowed",
+   "why": "This IN never fills the ISR, so it never pushes: it is empty before, and this adds 16 bits."
+  },
+  "67": {
+   "place": "between frames",
+   "source": "programs/t55xx/t55xx_tag.cham:13-20, 62-68",
+   "verdict": "broken",
+   "why": "While this waits, commands pass unseen. The program then needs 64 more clocks of field before it listens."
+  },
+  "_notes": null,
+  "_rest": null
+ },
+ "tdm_audio/tdm_controller.cham#tdm_controller": {
+  "18": {
+   "place": "start",
+   "source": "programs/tdm_audio/tdm_controller.cham:16-21; programs/tdm_audio/README.md:29",
+   "verdict": "allowed",
+   "why": "The clock has not started yet. BCLK and FS are low until the first word comes."
+  },
+  "35": {
+   "place": "inside a frame",
+   "source": "programs/tdm_audio/README.md:27, 57-58",
+   "verdict": "broken",
+   "why": "The word is sent as 0, and the late word and all after it go to later slots."
+  },
+  "37": {
+   "place": "inside a frame",
+   "source": "programs/tdm_audio/README.md:27-28",
+   "verdict": "broken",
+   "why": "A received word is dropped when the FIFO is full."
+  },
+  "46": {
+   "place": "inside a frame",
+   "source": "programs/tdm_audio/README.md:27, 57-58",
+   "verdict": "broken",
+   "why": "The word is sent as 0, and the late word and all after it go to later slots."
+  },
+  "48": {
+   "place": "inside a frame",
+   "source": "programs/tdm_audio/README.md:27-28",
+   "verdict": "broken",
+   "why": "A received word is dropped when the FIFO is full."
+  },
+  "_notes": "A late TX word shifts all later words to later slots for good, until the program is started again (programs/tdm_audio/README.md:57-58).",
+  "_rest": "BCLK never stops and there is no pause between frames (programs/tdm_audio/README.md:27)."
+ },
+ "tdm_audio/tdm_target.cham#tdm_target": {
+  "17": {
+   "place": "inside a frame",
+   "source": "programs/tdm_audio/README.md:27, 57-58; programs/tdm_audio/tdm_target.cham:7",
+   "verdict": "broken",
+   "why": "The word is sent as 0, and the late word and all after it go to later slots."
+  },
+  "36": {
+   "place": "inside a frame",
+   "source": "programs/tdm_audio/README.md:27, 57-58; programs/tdm_audio/tdm_target.cham:7",
+   "verdict": "broken",
+   "why": "The word is sent as 0, and the late word and all after it go to later slots."
+  },
+  "40": {
+   "place": "inside a frame",
+   "source": "programs/tdm_audio/README.md:27-28; programs/tdm_audio/tdm_target.cham:7",
+   "verdict": "broken",
+   "why": "A received word is dropped when the FIFO is full."
+  },
+  "45": {
+   "place": "inside a frame",
+   "source": "programs/tdm_audio/README.md:27, 57-58; programs/tdm_audio/tdm_target.cham:7",
+   "verdict": "broken",
+   "why": "The word is sent as 0, and the late word and all after it go to later slots."
+  },
+  "48": {
+   "place": "inside a frame",
+   "source": "programs/tdm_audio/README.md:27-28; programs/tdm_audio/tdm_target.cham:7",
+   "verdict": "broken",
+   "why": "A received word is dropped when the FIFO is full."
+  },
+  "51": {
+   "place": "inside a frame",
+   "source": "programs/tdm_audio/README.md:27-28; programs/tdm_audio/tdm_target.cham:7",
+   "verdict": "broken",
+   "why": "A received word is dropped when the FIFO is full."
+  },
+  "_notes": "A late TX word shifts all later words to later slots for good, until the program is started again (programs/tdm_audio/README.md:57-58).",
+  "_rest": "DOUT keeps the last bit until BCLK falls in the next frame (programs/tdm_audio/tdm_target.cham:12-25)."
+ },
+ "tlc5620/tlc5620_controller.cham#tlc5620_controller": {
+  "17": {
+   "place": "between frames",
+   "source": "tools/chameleon/speed/rules/tlc5620_controller.toml:12-58; programs/tlc5620/tlc5620_controller.cham:4-6, 29-36",
+   "verdict": "allowed",
+   "why": "CLK is low and LOAD is high, and the frame before is in its register. The data sheet rules have only shortest times."
+  },
+  "_notes": null,
+  "_rest": "CLK is low, LOAD is high and LDAC keeps its level (programs/tlc5620/tlc5620_controller.cham:14, 17, 29-36)."
+ },
+ "tlc5620/tlc5620_dac.cham#tlc5620_dac": {
+  "132": {
+   "place": "no wire",
+   "source": "programs/tlc5620/README.md:87-89",
+   "verdict": "broken",
+   "why": "A word about a LOAD or an LDAC edge is dropped when the FIFO is full."
+  },
+  "139": {
+   "place": "no wire",
+   "source": "programs/tlc5620/README.md:87-89",
+   "verdict": "broken",
+   "why": "A word about a LOAD or an LDAC edge is dropped when the FIFO is full."
+  },
+  "49": {
+   "place": "no wire",
+   "source": "programs/tlc5620/README.md:87-89",
+   "verdict": "broken",
+   "why": "A word about a LOAD or an LDAC edge is dropped when the FIFO is full."
+  },
+  "74": {
+   "place": "no wire",
+   "source": "programs/tlc5620/README.md:87-89",
+   "verdict": "broken",
+   "why": "A word about a LOAD or an LDAC edge is dropped when the FIFO is full."
+  },
+  "80": {
+   "place": "no wire",
+   "source": "programs/tlc5620/README.md:87-89",
+   "verdict": "broken",
+   "why": "A word about a LOAD or an LDAC edge is dropped when the FIFO is full."
+  },
+  "90": {
+   "place": "no wire",
+   "source": "programs/tlc5620/README.md:87-89",
+   "verdict": "broken",
+   "why": "A word about a LOAD or an LDAC edge is dropped when the FIFO is full."
+  },
+  "93": {
+   "place": "no wire",
+   "source": "programs/tlc5620/README.md:87-89",
+   "verdict": "broken",
+   "why": "A word about a LOAD or an LDAC edge is dropped when the FIFO is full."
+  },
+  "_notes": null,
+  "_rest": null
+ },
+ "uart_break/uart_break.cham#uart_break": {
+  "_notes": "The program uses no FIFO. The host is late at a stop (line 112), when it does not write `hold`. The line may rest there as long as it likes (programs/uart_break/README.md:27-31). Without flow control the ring of 63 bytes overflows after 5.4 ms at 115,200 baud, and the 65th byte takes the place of all 64 before it (README.md:59-62).",
+  "_rest": "The line to the receiver is high and the flow control line is low, go (programs/uart_break/uart_break.cham:36, 96)."
+ },
+ "uart_rx/uart_rx.cham#uart_rx": {
+  "11": {
+   "place": "no wire",
+   "source": "programs/uart_rx/uart_rx.cham:9-15",
+   "verdict": "allowed",
+   "why": "This IN never fills the ISR, so it never pushes: 8 bits are in it at most, and it is empty at each start."
+  },
+  "13": {
+   "place": "no wire",
+   "source": "programs/uart_rx/uart_rx.cham:9-15",
+   "verdict": "allowed",
+   "why": "This IN never fills the ISR, so it never pushes: 8 bits are in it at most, and it is empty at each start."
+  },
+  "15": {
+   "place": "between frames",
+   "source": "programs/uart_rx/README.md:17-18",
+   "verdict": "broken",
+   "why": "A full RX FIFO stalls the receiver here, and start bits pass unseen. Later frames are lost or read wrong."
+  },
+  "18": {
+   "place": "no wire",
+   "source": "programs/uart_rx/uart_rx.cham:17-19",
+   "verdict": "allowed",
+   "why": "This IN never fills the ISR, so it never pushes: 9 bits are in it here."
+  },
+  "19": {
+   "place": "between frames",
+   "source": "programs/uart_rx/README.md:17-18",
+   "verdict": "broken",
+   "why": "A full RX FIFO stalls the receiver here, and frames after the bad one are lost or read wrong."
+  },
+  "_notes": null,
+  "_rest": null
+ },
+ "uart_tx/uart_tx.cham#uart_tx": {
+  "9": {
+   "place": "between frames",
+   "source": "programs/uart_tx/README.md:13; programs/uart_break/README.md:27-28",
+   "verdict": "allowed",
+   "why": "The line idles high. A serial line may rest between two bytes for as long as it likes."
+  },
+  "_notes": null,
+  "_rest": "TX is high (programs/uart_tx/README.md:13)."
+ },
+ "usb_break/usb_break.cham#usb_break_down": {
+  "_notes": null,
+  "_rest": "The bus is released, with a keep-alive signal every 1.25 ms (programs/usb_break/README.md:30-31)."
+ },
+ "usb_break/usb_break.cham#usb_break_reset": {
+  "_notes": null,
+  "_rest": null
+ },
+ "usb_break/usb_break.cham#usb_break_up": {
+  "_notes": "The program uses no FIFO. The host is late at a stop, when it does not release the report. The chip answers NAK for as long as it takes. If the computer resets the bus then, the held report is lost (programs/usb_break/README.md:8-11, 65-67).",
+  "_rest": "The bus is released, the board's resistors hold J, and while a report is held the chip answers NAK (programs/usb_break/README.md:8-11, 22-25)."
+ },
+ "usb_ls/usb_ls_packets.cham#usb_ls_packets": {
+  "21": {
+   "limit_us": 12,
+   "place": "between frames",
+   "source": "docs/firmware-verification.md:169 (FV-31, USB 2.0 section 8.7.2); demos/usb-break/README.md:60",
+   "verdict": "broken",
+   "why": "The bus is released between packets. But the data of a token have to follow: a device gives up after 18 bit times (12 us). Without any signal for 3 ms a device goes to sleep."
+  },
+  "22": {
+   "place": "no wire",
+   "source": "programs/usb_ls/usb_ls_packets.cham:21-34",
+   "verdict": "allowed",
+   "why": "This OUT never waits for the host: PULL has just loaded 32 bits, and these take 32 at most."
+  },
+  "23": {
+   "place": "no wire",
+   "source": "programs/usb_ls/usb_ls_packets.cham:21-34",
+   "verdict": "allowed",
+   "why": "This OUT never waits for the host: PULL has just loaded 32 bits, and these take 32 at most."
+  },
+  "29": {
+   "place": "no wire",
+   "source": "programs/usb_ls/usb_ls_packets.cham:21-34",
+   "verdict": "allowed",
+   "why": "This OUT never waits for the host: PULL has just loaded 32 bits, and these take 32 at most."
+  },
+  "33": {
+   "place": "no wire",
+   "source": "programs/usb_ls/usb_ls_packets.cham:21-34",
+   "verdict": "allowed",
+   "why": "This OUT never waits for the host: PULL has just loaded 32 bits, and these take 32 at most."
+  },
+  "34": {
+   "place": "no wire",
+   "source": "programs/usb_ls/usb_ls_packets.cham:21-34",
+   "verdict": "allowed",
+   "why": "This OUT never waits for the host: PULL has just loaded 32 bits, and these take 32 at most."
+  },
+  "36": {
+   "place": "inside a frame",
+   "source": "programs/usb_ls/README.md:84-88; docs/architecture.md:177",
+   "verdict": "broken",
+   "why": "The first data word and every 4 bytes after it are pulled here. If the word is late, the lane has no bits in the middle of the packet, and the packet breaks."
+  },
+  "43": {
+   "place": "no wire",
+   "source": "programs/usb_ls/usb_ls_packets.cham:41-45",
+   "verdict": "allowed",
+   "why": "This OUT never waits for the host: line 41 has loaded 32 filler bits."
+  },
+  "45": {
+   "place": "no wire",
+   "source": "programs/usb_ls/usb_ls_packets.cham:41-45",
+   "verdict": "allowed",
+   "why": "This OUT never waits for the host: line 41 has loaded 32 filler bits."
+  },
+  "_notes": null,
+  "_rest": "The bus is released and the resistors hold J (programs/usb_ls/usb_ls_packets.cham:46-48)."
+ },
+ "usb_ls/usb_ls_rx.cham#usb_ls_rx": {
+  "21": {
+   "place": "no wire",
+   "source": "programs/usb_ls/usb_ls_rx.cham:18-21, 33-37",
+   "verdict": "allowed",
+   "why": "This IN never fills the ISR, so it never pushes: it is empty at the start of a packet."
+  },
+  "33": {
+   "place": "between frames",
+   "source": "programs/usb_ls/README.md:48-49",
+   "verdict": "broken",
+   "why": "While it waits for a full FIFO, a packet that starts is lost."
+  },
+  "35": {
+   "place": "no wire",
+   "source": "programs/usb_ls/usb_ls_rx.cham:30-37",
+   "verdict": "allowed",
+   "why": "This IN never fills the ISR, so it never pushes: it is empty before line 35, and the two add 16 bits."
+  },
+  "36": {
+   "place": "no wire",
+   "source": "programs/usb_ls/usb_ls_rx.cham:30-37",
+   "verdict": "allowed",
+   "why": "This IN never fills the ISR, so it never pushes: it is empty before line 35, and the two add 16 bits."
+  },
+  "37": {
+   "place": "between frames",
+   "source": "programs/usb_ls/README.md:48-49",
+   "verdict": "broken",
+   "why": "While it waits for a full FIFO, a packet that starts is lost."
+  },
+  "40": {
+   "place": "inside a frame",
+   "source": "programs/usb_ls/usb_ls_rx.cham:13-14, 24-43; programs/usb_ls/README.md:48-49",
+   "verdict": "broken",
+   "why": "After every 4 bytes this IN pushes. If the FIFO is full, the program stalls in the packet. Only 8 bytes fit while a packet arrives."
+  },
+  "_notes": "A data word and a status word look alike (programs/usb_ls/README.md:51-58). A host that is late and loses words cannot always find the start of the next packet again.",
+  "_rest": null
+ },
+ "usb_ls/usb_ls_tx.cham#usb_ls_tx": {
+  "15": {
+   "limit_us": 12,
+   "place": "between frames",
+   "source": "docs/firmware-verification.md:169 (FV-31, USB 2.0 section 8.7.2); demos/usb-break/README.md:60",
+   "verdict": "broken",
+   "why": "The bus is released between packets. But the data of a token have to follow: a device gives up after 18 bit times (12 us). Without any signal for 3 ms a device goes to sleep."
+  },
+  "16": {
+   "place": "no wire",
+   "source": "programs/usb_ls/usb_ls_tx.cham:15-19",
+   "verdict": "allowed",
+   "why": "This OUT never waits for the host: PULL has just loaded 32 bits, and these take 32 together."
+  },
+  "18": {
+   "place": "no wire",
+   "source": "programs/usb_ls/usb_ls_tx.cham:15-19",
+   "verdict": "allowed",
+   "why": "This OUT never waits for the host: PULL has just loaded 32 bits, and these take 32 together."
+  },
+  "19": {
+   "place": "no wire",
+   "source": "programs/usb_ls/usb_ls_tx.cham:15-19",
+   "verdict": "allowed",
+   "why": "This OUT never waits for the host: PULL has just loaded 32 bits, and these take 32 together."
+  },
+  "21": {
+   "place": "inside a frame",
+   "source": "programs/usb_ls/README.md:84-91; docs/architecture.md:177",
+   "verdict": "broken",
+   "why": "Every 4 bytes this waits for a word. If the word is late, the lane has no bits in the middle of the packet, and the packet breaks."
+  },
+  "26": {
+   "place": "no wire",
+   "source": "programs/usb_ls/usb_ls_tx.cham:24-28",
+   "verdict": "allowed",
+   "why": "This OUT never waits for the host: line 24 has loaded 32 filler bits."
+  },
+  "28": {
+   "place": "no wire",
+   "source": "programs/usb_ls/usb_ls_tx.cham:24-28",
+   "verdict": "allowed",
+   "why": "This OUT never waits for the host: line 24 has loaded 32 filler bits."
+  },
+  "_notes": null,
+  "_rest": "The bus is released and the resistors hold J (programs/usb_ls/usb_ls_tx.cham:29-31)."
+ },
+ "usb_power_delivery/usb_pd.cham#usb_pd": {
+  "219": {
+   "place": "inside a frame",
+   "source": "programs/usb_power_delivery/README.md:34; programs/usb_power_delivery/usb_pd.cham:219",
+   "verdict": "broken",
+   "why": "With a full FIFO the message is dropped without GoodCRC. The sender tries again, and a host that is late for all its tries loses the message."
+  },
+  "25": {
+   "place": "between frames",
+   "source": "programs/usb_power_delivery/usb_pd.cham:21-26, 86-88; programs/usb_power_delivery/README.md:46",
+   "verdict": "allowed",
+   "why": "The line is released and the port listens. Timers and retries belong to the host software."
+  },
+  "279": {
+   "place": "no wire",
+   "source": "programs/usb_power_delivery/usb_pd.cham:176-179, 219-221, 259-262, 279; docs/isa.md section 4.2 (PUSH)",
+   "verdict": "broken",
+   "why": "After line 219 there is room. But the report of a reset or a bad packet comes here without that check, and is dropped when the FIFO is full."
+  },
+  "31": {
+   "place": "no wire",
+   "source": "programs/usb_power_delivery/usb_pd.cham:25-31",
+   "verdict": "allowed",
+   "why": "Line 25 has just seen a word in the FIFO, so this PULL never waits."
+  },
+  "_notes": "Every packet takes the next of four buffers (lines 171 to 175), also one that is dropped at line 219 or fails. Its header and objects are written before the FIFO is checked (lines 185 to 187, 251 to 254). So while two messages wait in the FIFO, further packets or repeats can write over the buffer of a message that the host has not read yet. Nothing tells the host. Also, a hard reset (status 1) is reported by PUSH noblock at line 279 and is lost when the FIFO is full.",
+  "_rest": "The line is released. The port listens (programs/usb_power_delivery/usb_pd.cham:21-26, 86-88)."
+ },
+ "usb_request/usb_ack.cham#usb_ack": {
+  "10": {
+   "place": "between frames",
+   "source": "programs/usb_request/usb_ack.cham:1-5, 10-12; programs/usb_request/README.md:12-14",
+   "verdict": "broken",
+   "why": "The word has to be here before the data packet ends. If not, its flag is cleared and the device gets no ACK within its 16 bit times."
+  },
+  "_notes": "If the host word comes after the data packet, line 11 clears the flag that stood for it. The engine then waits for another packet, and the device gets no ACK for this one.",
+  "_rest": "The bus is released (programs/usb_request/usb_ack.cham:21)."
+ },
+ "usb_request/usb_host_rx.cham#usb_host_rx": {
+  "13": {
+   "place": "no wire",
+   "source": "programs/usb_request/usb_host_rx.cham:9-13, 49",
+   "verdict": "allowed",
+   "why": "This IN never fills the ISR, so it never pushes: it is empty at the start of a packet."
+  },
+  "28": {
+   "place": "inside a frame",
+   "source": "programs/usb_request/usb_host_rx.cham:24-34; programs/usb_request/README.md:12-14",
+   "verdict": "broken",
+   "why": "The flag for the ACK comes only after this PUSH. If the host is late, the ACK is late, and a device waits at most 16 bit times for it."
+  },
+  "30": {
+   "place": "no wire",
+   "source": "programs/usb_request/usb_host_rx.cham:25-37",
+   "verdict": "allowed",
+   "why": "This IN never fills the ISR, so it never pushes: it is empty before line 30, and the two add 16 bits."
+  },
+  "36": {
+   "place": "no wire",
+   "source": "programs/usb_request/usb_host_rx.cham:25-37",
+   "verdict": "allowed",
+   "why": "This IN never fills the ISR, so it never pushes: it is empty before line 30, and the two add 16 bits."
+  },
+  "37": {
+   "place": "between frames",
+   "source": "programs/usb_ls/README.md:48-49; programs/usb_request/usb_host_rx.cham:4-5",
+   "verdict": "broken",
+   "why": "While it waits for a full FIFO, a packet that starts is lost."
+  },
+  "40": {
+   "place": "inside a frame",
+   "source": "programs/usb_ls/usb_ls_rx.cham:13-14; programs/usb_request/usb_host_rx.cham:4-5, 19-43",
+   "verdict": "broken",
+   "why": "After every 4 bytes this IN pushes. If the FIFO is full, the program stalls in the packet, and only 8 bytes fit."
+  },
+  "_notes": "The PUSH at line 28 comes before the flag at line 34 that lets usb_ack answer. A packet with 8 data bytes has 11 bytes, so two words are in the FIFO at line 28. If the host has not read one by then, the ACK is late by the same time, and a device waits at most 16 bit times (10.7 us) for it. The late ACK can also meet the next packet of the device.",
+  "_rest": null
+ },
+ "wiegand/wiegand_controller.cham#wiegand_controller": {
+  "47": {
+   "limit_us": 5000,
+   "place": "between frames",
+   "source": "programs/wiegand/README.md:17-19; programs/wiegand/wiegand_controller.cham:17-23, 45-52",
+   "verdict": "broken",
+   "why": "While this waits, pulses of the next frame pass unseen. A frame ends 25 ms after its last pulse, and the next may start after 30 ms."
+  },
+  "49": {
+   "limit_us": 5000,
+   "place": "between frames",
+   "source": "programs/wiegand/README.md:17-19; programs/wiegand/wiegand_controller.cham:17-23, 45-52",
+   "verdict": "broken",
+   "why": "While this waits, pulses of the next frame pass unseen. A frame ends 25 ms after its last pulse, and the next may start after 30 ms."
+  },
+  "51": {
+   "limit_us": 5000,
+   "place": "between frames",
+   "source": "programs/wiegand/README.md:17-19; programs/wiegand/wiegand_controller.cham:17-23, 45-52",
+   "verdict": "broken",
+   "why": "While this waits, pulses of the next frame pass unseen. A frame ends 25 ms after its last pulse, and the next may start after 30 ms."
+  },
+  "_notes": "Every frame gives three words and the FIFO holds two. Even with an empty FIFO the host has to read one word within about 5 ms, or line 51 still waits when the next frame may begin.",
+  "_rest": null
+ },
+ "wiegand/wiegand_reader.cham#wiegand_reader": {
+  "16": {
+   "place": "between frames",
+   "source": "programs/wiegand/README.md:11-12, 17-18",
+   "verdict": "allowed",
+   "why": "Both lines are high. Between two frames are at least 30 ms, and no longest time is given."
+  },
+  "21": {
+   "place": "between frames",
+   "source": "programs/wiegand/wiegand_reader.cham:13-21, 33; programs/wiegand/README.md:17-18",
+   "verdict": "allowed",
+   "why": "The frame has not started yet, and both lines are high."
+  },
+  "_notes": null,
+  "_rest": "DATA0 and DATA1 are high (programs/wiegand/README.md:11-12)."
+ },
+ "ws2812/ws2812.cham#ws2812": {
+  "14": {
+   "limit_us": 0.6,
+   "place": "inside a frame",
+   "source": "tools/chameleon/speed/rules/ws2812.toml:16-20; programs/ws2812/README.md:14-15",
+   "verdict": "broken",
+   "why": "The line rests low every 32 bits until a word comes. A bit may last 1.85 us and has 1.25 us, so 0.6 us are spare. From 50 us on it is a reset, which is right only at the end of a frame."
+  },
+  "_notes": null,
+  "_rest": "The line is low, which ends the frame after the reset time (programs/ws2812/README.md:14-15)."
+ },
+ "ws2812/ws2812_framebuffer.cham#ws2812_framebuffer": {
+  "_notes": null,
+  "_rest": "The line is low for 300 us between frames (programs/ws2812/README.md:24-26)."
+ },
+ "xy2_100/xy2_100_rx.cham#xy2_100_rx": {
+  "27": {
+   "place": "no wire",
+   "source": "programs/xy2_100/README.md:17-19; programs/xy2_100/xy2_100_rx.cham:21-27; docs/isa.md section 4.2 (PUSH)",
+   "verdict": "broken",
+   "why": "The word is dropped when the FIFO is full, and a slow host can mix two frames."
+  },
+  "_notes": "The first 16 pairs of a frame lie in memory (line 21) and the last 4 in the FIFO (line 27). A host that is late reads the word of one frame with the memory of a later one (programs/xy2_100/README.md:17-19).",
+  "_rest": null
+ },
+ "xy2_100/xy2_100_tx.cham#xy2_100_tx": {
+  "26": {
+   "place": "inside a frame",
+   "source": "programs/xy2_100/README.md:10-12",
+   "verdict": "allowed",
+   "why": "Without a new word the controller repeats the last position."
+  },
+  "_notes": null,
+  "_rest": "The clock never stops and frames follow without a pause (programs/xy2_100/xy2_100_tx.cham:4)."
+ },
+ "z80/z80_control.cham#z80_control": {
+  "10": {
+   "place": "between frames",
+   "source": "programs/z80/z80_control.cham:3-4, 7-10, 17; programs/z80/README.md:15-17",
+   "verdict": "allowed",
+   "why": "All control lines are high, so no bus cycle runs. The bus here has no CLK and no refresh."
+  },
+  "_notes": null,
+  "_rest": "All five control lines are high (programs/z80/z80_control.cham:3-4, 17)."
+ },
+ "z80/z80_data.cham#z80_data": {
+  "23": {
+   "place": "inside a frame",
+   "source": "programs/z80/z80_data.cham:7-24; programs/z80/z80_control.cham:10-17",
+   "verdict": "broken",
+   "why": "The bus is released and the byte is safe. But while this waits, the control engine can run the next cycle without the data engine."
+  },
+  "9": {
+   "place": "inside a frame",
+   "source": "programs/z80/z80_data.cham:9-22; programs/z80/z80_control.cham:10-17",
+   "verdict": "broken",
+   "why": "If the word of the control engine is here first, the cycle runs without the data. A write has no data on the bus, and a read takes the byte after the cycle."
+  },
+  "_notes": "Nothing makes z80_control wait for the word of z80_data. If the data word is late, or if line 23 still waits for the host, the control cycle runs without it. The flags 0 and 1 then stay set (lines 12, 16 and 21). A late write drives the bus after WR_N has risen, a late read takes a byte after the cycle, and both look normal to the host.",
+  "_rest": "The data lines are released (programs/z80/z80_data.cham:6, 18)."
+ }
+}

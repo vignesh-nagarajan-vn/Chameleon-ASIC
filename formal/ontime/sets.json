@@ -1,0 +1,453 @@
+{
+ "about": "The sets of programs that the demos and the testbench run at the same time. div is DIV times 256, pins counts pads by kind, lanes counts lanes. wire, free and no_host_words are read by link.py.",
+ "sets": [
+  {
+   "name": "testbench, fastest",
+   "source": "testbench/programs.py:13 (programs), testbench/chameleon_tb.sv:296 (speeds)",
+   "note": "UART 1,000,000 baud, SPI and I2C at their highest speed",
+   "programs": [
+    {
+     "program": "uart_tx/uart_tx.cham#uart_tx",
+     "engine": 0,
+     "div": 1920,
+     "settings": {
+      "pull_bits": 8
+     },
+     "pins": {
+      "out": 1
+     },
+     "lanes": 0
+    },
+    {
+     "program": "uart_rx/uart_rx.cham#uart_rx",
+     "engine": 1,
+     "div": 960,
+     "settings": {
+      "autopush": true
+     },
+     "pins": {
+      "in": 1
+     },
+     "lanes": 0,
+     "wire": {
+      "fixed": true,
+      "rx": {
+       "word": 600,
+       "least": 594
+      },
+      "source": "testbench/README.md: sender up to 1 % off. The testbench makes the sender wait for the host; here it does not wait"
+     }
+    },
+    {
+     "program": "spi_controller/spi_stream.cham#spi_stream",
+     "engine": 2,
+     "div": 256,
+     "settings": {
+      "out_right": false,
+      "in_right": false,
+      "autopush": true,
+      "push_bits": 8,
+      "out_base": 1,
+      "in_base": 2
+     },
+     "pins": {
+      "in": 1,
+      "out": 3
+     },
+     "lanes": 0
+    },
+    {
+     "program": "i2c_controller/i2c_transfer.cham#i2c_transfer",
+     "engine": 3,
+     "div": 1280,
+     "settings": {
+      "out_right": false,
+      "in_right": false,
+      "pull_bits": 16,
+      "out_base": 1,
+      "in_base": 1
+     },
+     "pins": {
+      "both": 2
+     },
+     "lanes": 0
+    }
+   ]
+  },
+  {
+   "name": "testbench, slowest",
+   "source": "testbench/programs.py:13 (programs), testbench/chameleon_tb.sv:296 (speeds)",
+   "note": "UART 57,600 baud, SPI and I2C at their lowest speed",
+   "programs": [
+    {
+     "program": "uart_tx/uart_tx.cham#uart_tx",
+     "engine": 0,
+     "div": 33333,
+     "settings": {
+      "pull_bits": 8
+     },
+     "pins": {
+      "out": 1
+     },
+     "lanes": 0
+    },
+    {
+     "program": "uart_rx/uart_rx.cham#uart_rx",
+     "engine": 1,
+     "div": 16667,
+     "settings": {
+      "autopush": true
+     },
+     "pins": {
+      "in": 1
+     },
+     "lanes": 0,
+     "wire": {
+      "fixed": true,
+      "rx": {
+       "word": 10417,
+       "least": 10312
+      },
+      "source": "testbench/README.md: sender up to 1 % off. The testbench makes the sender wait for the host; here it does not wait"
+     }
+    },
+    {
+     "program": "spi_controller/spi_stream.cham#spi_stream",
+     "engine": 2,
+     "div": 3072,
+     "settings": {
+      "out_right": false,
+      "in_right": false,
+      "autopush": true,
+      "push_bits": 8,
+      "out_base": 1,
+      "in_base": 2
+     },
+     "pins": {
+      "in": 1,
+      "out": 3
+     },
+     "lanes": 0
+    },
+    {
+     "program": "i2c_controller/i2c_transfer.cham#i2c_transfer",
+     "engine": 3,
+     "div": 7680,
+     "settings": {
+      "out_right": false,
+      "in_right": false,
+      "pull_bits": 16,
+      "out_base": 1,
+      "in_base": 1
+     },
+     "pins": {
+      "both": 2
+     },
+     "lanes": 0
+    }
+   ]
+  },
+  {
+   "name": "demos/breakpoints: sensor, reverse, monitor, patience",
+   "source": "demos/breakpoints/bench.py:78 and 93-108",
+   "programs": [
+    {
+     "program": "i2c_break/i2c_break.cham#i2c_break",
+     "engine": 0,
+     "div": 256,
+     "settings": {
+      "in_base": 1,
+      "in_right": false,
+      "out_base": 3,
+      "out_right": false
+     },
+     "pins": {
+      "both": 4
+     },
+     "lanes": 0,
+     "free": "demos/breakpoints/bench.py loads the trace with push block (tools/chameleon/wirebreak.py full_trace): the bus waits for the host, which I2C allows"
+    }
+   ]
+  },
+  {
+   "name": "demos/breakpoints: wires",
+   "source": "demos/breakpoints/wires.py:91-105",
+   "note": "The program as it is in the library, with push noblock. This script does not read the trace; here the host does",
+   "programs": [
+    {
+     "program": "i2c_break/i2c_break.cham#i2c_break",
+     "engine": 0,
+     "div": 256,
+     "settings": {
+      "in_base": 1,
+      "in_right": false,
+      "out_base": 3,
+      "out_right": false
+     },
+     "pins": {
+      "both": 4
+     },
+     "lanes": 0,
+     "wire": {
+      "fixed": true,
+      "rx": {
+       "word": 5400,
+       "least": 5346
+      },
+      "source": "demos/breakpoints/harness.cpp:76: 100 kHz, one word for each byte of 9 bits"
+     }
+    }
+   ]
+  },
+  {
+   "name": "demos/serial-break",
+   "source": "demos/serial-break/bench.py:31 and 70-85",
+   "programs": [
+    {
+     "program": "uart_break/uart_break.cham#uart_break",
+     "engine": 1,
+     "div": 4167,
+     "settings": {
+      "role": "rx"
+     },
+     "pins": {
+      "in": 1
+     },
+     "lanes": 0
+    },
+    {
+     "program": "uart_break/uart_break.cham#uart_break",
+     "engine": 2,
+     "div": 1042,
+     "settings": {
+      "role": "tx"
+     },
+     "pins": {
+      "out": 2
+     },
+     "lanes": 0
+    }
+   ],
+   "note": "Both engines run the same 98 words from two entries. They are counted twice here, which changes nothing"
+  },
+  {
+   "name": "demos/usb-break",
+   "source": "demos/usb-break/bench.py:69-72, tools/chameleon/usbbreak.py setup",
+   "programs": [
+    {
+     "program": "usb_break/usb_break.cham#usb_break_up",
+     "engine": 0,
+     "div": 256,
+     "settings": {
+      "in_right": false
+     },
+     "pins": {
+      "both": 4
+     },
+     "lanes": 1
+    },
+    {
+     "program": "usb_break/usb_break.cham#usb_break_reset",
+     "engine": 1,
+     "div": 256,
+     "settings": {
+      "in_right": false
+     },
+     "pins": {},
+     "lanes": 0
+    },
+    {
+     "program": "usb_break/usb_break.cham#usb_break_down",
+     "engine": 2,
+     "div": 256,
+     "settings": {
+      "in_right": false
+     },
+     "pins": {},
+     "lanes": 1
+    }
+   ]
+  },
+  {
+   "name": "demos/usb",
+   "source": "demos/usb/sim/usb_init.py:7 and 38-41",
+   "programs": [
+    {
+     "program": "demos/usb/firmware/usb_dev.cham#usb_dev",
+     "engine": 0,
+     "div": 256,
+     "settings": {
+      "in_right": false
+     },
+     "pins": {
+      "both": 2
+     },
+     "lanes": 1,
+     "no_host_words": "has no PULL, no PUSH and no jump on a FIFO. The host writes a key report into memory whenever it likes"
+    },
+    {
+     "program": "demos/usb/firmware/usb_dev.cham#usb_dev_reset",
+     "engine": 1,
+     "div": 256,
+     "settings": {
+      "in_right": false
+     },
+     "pins": {},
+     "lanes": 0,
+     "no_host_words": "the same"
+    }
+   ]
+  },
+  {
+   "name": "demos/ping",
+   "source": "demos/ping/mkload.py:12-31",
+   "programs": [
+    {
+     "program": "ping/ping_send.cham#ping_send",
+     "engine": 0,
+     "div": 256,
+     "settings": {},
+     "pins": {
+      "out": 2
+     },
+     "lanes": 1
+    },
+    {
+     "program": "ping/ping_answer.cham#ping_answer",
+     "engine": 1,
+     "div": 256,
+     "settings": {},
+     "pins": {
+      "in": 1
+     },
+     "lanes": 1
+    }
+   ]
+  },
+  {
+   "name": "demos/jtag-gdb",
+   "source": "demos/jtag-gdb/mkload.py:14-21",
+   "programs": [
+    {
+     "program": "jtag/jtag.cham#jtag",
+     "engine": 0,
+     "div": 256,
+     "settings": {
+      "autopull": true,
+      "autopush": true,
+      "pull_bits": 32,
+      "push_bits": 16,
+      "side_base": 0,
+      "out_base": 1,
+      "in_base": 3
+     },
+     "pins": {
+      "in": 1,
+      "out": 3
+     },
+     "lanes": 0
+    }
+   ]
+  },
+  {
+   "name": "demos/wire-to-code, demos/real-bugs, fpga/debugger",
+   "source": "demos/wire-to-code/bench.py:21 and 41-54",
+   "programs": [
+    {
+     "program": "jtag/jtag.cham#jtag",
+     "engine": 0,
+     "div": 256,
+     "settings": {
+      "autopull": true,
+      "autopush": true,
+      "pull_bits": 32,
+      "push_bits": 16,
+      "side_base": 0,
+      "out_base": 1,
+      "in_base": 3
+     },
+     "pins": {
+      "in": 1,
+      "out": 3
+     },
+     "lanes": 0
+    },
+    {
+     "program": "i2c_break/i2c_break.cham#i2c_break",
+     "engine": 1,
+     "div": 256,
+     "settings": {
+      "in_base": 1,
+      "in_right": false,
+      "out_base": 3,
+      "out_right": false
+     },
+     "pins": {
+      "both": 4
+     },
+     "lanes": 0,
+     "free": "demos/breakpoints/bench.py loads the trace with push block (tools/chameleon/wirebreak.py full_trace): the bus waits for the host, which I2C allows"
+    }
+   ]
+  },
+  {
+   "name": "test_concurrent: four protocols at once",
+   "source": "test/test_concurrent_chip.py:35-80",
+   "note": "Not a demo. The test sends one short message on each line; here all lines go on",
+   "programs": [
+    {
+     "program": "usb_ls/usb_ls_tx.cham#usb_ls_tx",
+     "engine": 0,
+     "div": 256,
+     "settings": {
+      "autopull": true,
+      "pull_bits": 32
+     },
+     "pins": {
+      "out": 2
+     },
+     "lanes": 1
+    },
+    {
+     "program": "lane_uart/lane_uart_rx.cham#lane_uart_rx",
+     "engine": 1,
+     "div": 256,
+     "settings": {
+      "in_right": false,
+      "autopush": true,
+      "push_bits": 8
+     },
+     "pins": {
+      "in": 1
+     },
+     "lanes": 1
+    },
+    {
+     "program": "uart_tx/uart_tx.cham#uart_tx",
+     "engine": 2,
+     "div": 1920,
+     "settings": {
+      "pull_bits": 8
+     },
+     "pins": {
+      "out": 1
+     },
+     "lanes": 0
+    },
+    {
+     "program": "ws2812/ws2812.cham#ws2812",
+     "engine": 3,
+     "div": 480,
+     "settings": {
+      "out_right": false,
+      "autopull": true
+     },
+     "pins": {
+      "out": 1
+     },
+     "lanes": 0
+    }
+   ]
+  }
+ ]
+}
