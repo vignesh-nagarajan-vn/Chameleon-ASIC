@@ -14,7 +14,7 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        part: [base1, base2, split1, split2, split3, noftl1, noftl2, log1]
+        part: [c16000a, c8000a, c8000b, c4000a, c4000b, c4000c, c2000a, c2000b]
     steps:
       - uses: actions/checkout@v7
       - uses: actions/setup-node@v7
@@ -22,12 +22,13 @@ jobs:
       - uses: actions/download-artifact@v7
         with: {name: site, path: _site, run-id: 53108831423, github-token: '${{ github.token }}'}
       - run: |
-          export BROWSER=webkit KIND=$(echo ${{ matrix.part }} | tr -d 0-9)
+          export BROWSER=webkit KIND=$(echo ${{ matrix.part }} | tr -dc 0-9)
           npm install --no-save --prefix "$RUNNER_TEMP/pw" playwright@1.63.0
           (cd "$RUNNER_TEMP/pw" && npx playwright install --with-deps $BROWSER) > install.txt 2>&1
           export NODE_PATH="$RUNNER_TEMP/pw/node_modules"
           diff _site/editor.js playground/web/editor.js || true
-          if [ $KIND = split ]; then cp playground/web/editor.js _site/editor.js; fi
+          cp playground/web/editor.js _site/editor.js
+          python3 playground/recut.py _site/chip.js _site/chip.js $KIND
           if [ $KIND = noftl ]; then export JSC_useFTLJIT=0; fi
           if [ $KIND = log ]; then export JSC_logGC=1 DEBUG=pw:browser; fi
           python3 playground/serve.py _site 8783 &
