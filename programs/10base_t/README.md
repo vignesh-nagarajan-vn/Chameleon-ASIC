@@ -149,3 +149,10 @@ level yet. The same program runs on the golden model in
 
 ISA features used: `wait ... timeout`, `pull noblock` with `jmp osre`, `ST`
 with increment, `st cycles`, `in lane`, the lane's sync pattern and RX CRC.
+
+**What the host has to do, and by when.** Read the report of a frame before the second
+frame after it ends. For the shortest frames (64 octets, 9.6 us apart) that is 134 us
+after the report, and for frames of 1518 octets 2.5 ms. If two reports wait, the program
+stands still with the third. Frames that pass meanwhile are lost, also if a buffer is
+free, and `dropped` does not count them. So `dropped` = 0 does not say that no frame was
+lost. Found by [formal/ontime](../../formal/ontime/README.md#what-it-found).

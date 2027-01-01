@@ -19,3 +19,10 @@ lane 0. Lane 1 needs its sync word, a 1 and then the start bit:
 least one bit before the first start bit.
 
 Limits: no framing-error check; the host does the framing on TX.
+
+**What the host has to do, and by when.** Read every byte within 20 bit times after it
+came: 174 us at 115200 bit/s, 20 us at 1 Mbit/s. If two bytes wait in the FIFO and a
+third is complete, the lane does not look for the next start bit until one has been
+read. Bytes are then lost, and the program can start again in the middle of a byte and
+give wrong ones. Nothing tells the host: `RX_OVERFLOW` stays 0. Found by
+[formal/ontime](../../formal/ontime/README.md#what-it-found).

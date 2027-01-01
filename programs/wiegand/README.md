@@ -47,3 +47,11 @@ does not send the LED and beeper signals; those are plain outputs.
 Source: general knowledge of the Wiegand interface, the open 26-bit format and
 the SIA timing range. No standard was opened in this session. The sigrok
 decoder was read for its channels, options and output.
+
+**What the host has to do, and by when.** A frame gives three words, and the FIFO holds
+two. The first two come 25 ms after the last pulse of a frame, and the next frame may
+begin 30 ms after it. So the host has to read at least one word within 5 ms after the
+first one came. If it is late, the controller stands still and misses the first bits of
+the next frame. The count of that frame is too small, and its error bit is 0. So compare
+the count with the format that you expect. Found by
+[formal/ontime](../../formal/ontime/README.md#what-it-found).

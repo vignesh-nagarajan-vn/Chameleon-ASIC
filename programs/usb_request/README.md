@@ -23,3 +23,12 @@ it.
 Limits: `usb_ls_packets` cannot send a data packet with no bytes, so a control read such
 as GET_DESCRIPTOR cannot end with its status stage. No keep-alive and no bus reset. The
 host software must not send a new token before the ACK is out.
+
+**What the host has to do, and by when.** The ACK waits for the host. A data packet of 6
+to 8 bytes gives four words, the FIFO holds two, and the flag for the ACK comes after
+the third. So the FIFO has to be empty when the packet begins, and the host has to read
+the first word before the packet ends. That is 37 us (56 bit times) after the word came
+for 8 bytes, and 27 us for 6. If it is late, the ACK is late by as much. After 16 bit
+times the device takes it for lost and sends the data again, and nothing tells the host.
+In one run on the model it came after 57 bit times. Found by
+[formal/ontime](../../formal/ontime/README.md#what-it-found).

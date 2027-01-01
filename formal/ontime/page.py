@@ -202,7 +202,7 @@ def p(path):
 def late_summary(d):
     c = collections.Counter(r['class'] for r in d.late)
     return table(['A late host, tried on the model', 'Cases'], [
-        ('The program does something wrong that its README does not say', c['fault']),
+        ('The program does something wrong that its README did not say on 2027-01-01', c['fault']),
         ('The program does what its README, or the instruction set, says', c['documented limit']),
         ('I had suspected a fault, and there is none', c['not so'])])
 

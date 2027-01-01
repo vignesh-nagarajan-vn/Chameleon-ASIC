@@ -61,3 +61,11 @@ replayed line, and every replayed sample lasts exactly 16 clocks. The
 negative control inverts one stored word: the replay must change, and sigrok
 must decode a different first byte and the same other bytes. Model tests:
 [tools/tests/test_capture_replay.py](../../tools/tests/test_capture_replay.py).
+
+**What the host has to do, and by when.** Write both words of `replay.cham` before the
+engine starts. After a reset its pins are 0, and they stay 0 until the second word
+comes. If that is later than 11 clocks (0.18 us at `DIV` 1.0) after the first one was
+taken, they are 0 for as long as it takes. A UART receiver reads this as a byte with a
+framing error. Also with both words there, the pins are 0 from the reset to the first
+instructions of the program. So let the receiver listen, or route the pins, only after
+that. Found by [formal/ontime](../../formal/ontime/README.md#what-it-found).

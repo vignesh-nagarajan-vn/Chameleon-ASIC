@@ -43,3 +43,11 @@ Source: the Wikipedia article "Consumer Electronics Control", which gives the
 bit times, their tolerances, the sample point, the idle time and the frame
 layout. The specification itself (HDMI 1.4, Supplement 1) needs a license
 agreement and was not read.
+
+**What the host has to do, and by when.** The FIFO holds two blocks, and a frame can
+have more. The next block has to be there 24 ms (one block) after the program took the
+last one, or 45 ms after it took the header. If it is late, the acknowledge bit before
+it gets too long, and a follower gives the frame up. The program goes on when the block
+comes. In a broadcast it then still reports 0 (sent), so do not rely on that 0 if a
+block was late. With one receiver the missing acknowledge gives a 1. Found by
+[formal/ontime](../../formal/ontime/README.md#what-it-found).

@@ -90,3 +90,14 @@ ISA features used: `CALL`, timed waits for carrier sense and tolerances,
 Source: PJDL specification v5.0, opened in this session, and parts of the
 PJON SoftwareBitBang code for the response sequence. The sigrok decoder's
 source was read for its options, tolerances and output.
+
+**What the host has to do, and by when.** Two things, both for the receiver. First, an
+answer is dropped only if it is there before the initializer of the next frame ends. An
+answer that is written later goes out as the answer to that next frame. The host has as
+long as the sender waits, for `pjdl_send` one data bit (26 us in mode 4) for each look
+that its second word asks for. Write no answer after `0x203`, or after the first byte of
+a new frame. Second, read every RX word within 197 ticks (0.32 ms in mode 4) after it
+came. If two words wait, the program stands still at the end word, and misses that the
+sender has given up. It then takes the next frame for the old sender, and drives its
+answer into that frame, so that two nodes drive the wire. Nothing tells the host in
+either case. Found by [formal/ontime](../../formal/ontime/README.md#what-it-found).

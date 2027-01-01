@@ -55,12 +55,12 @@ Whether a wait is allowed is a reading of the protocol and not a result of the t
 <!-- late_summary -->
 | A late host, tried on the model | Cases |
 |---|---|
-| The program does something wrong that its README does not say | 26 |
+| The program does something wrong that its README did not say on 2027-01-01 | 26 |
 | The program does what its README, or the instruction set, says | 18 |
 | I had suspected a fault, and there is none | 2 |
 <!-- end -->
 
-The explorer shows where a late word matters. It does not show what comes of it. So I ran each place that looked bad on the golden model, once with a host on time and once with a late one ([late_host.py](late_host.py), [late_host.json](late_host.json)). These are faults in programs or gaps in their pages, and not in the hardware. **None is repaired here**, because a changed program loses its saved scores. For a few of them one can argue about the word fault: the page gives the time limit, and leaves out or contradicts what happens after it.
+The explorer shows where a late word matters. It does not show what comes of it. So I ran each place that looked bad on the golden model, once with a host on time and once with a late one ([late_host.py](late_host.py), [late_host.json](late_host.json)). These are faults in programs or gaps in their pages, and not in the hardware. **None is repaired here**, because a changed program loses its saved scores. But since then the README of each program says at its end what the host has to do, by when, and what happens otherwise. The times there are in real units and for legal signals, so they can be longer than the shortest way in the certificate, where an edge may come at once. For a few of them one can argue about the word fault: the page gives the time limit, and leaves out or contradicts what happens after it.
 
 <!-- faults_found -->
 | Program | Line | What a late host does | Seen on the model | The host is told |

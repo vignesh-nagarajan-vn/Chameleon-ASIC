@@ -20,3 +20,13 @@ The host software knows the program; it does not execute it.
 Under pysigrok the decoder writes a read-only attribute when it starts, and does not
 accept that the address lines are absent. The test ignores the write and gives it lines
 that are always 0. The decoder file is unchanged.
+
+**What the host has to do, and by when.** Write the word for `z80_data` first, and then
+the word for `z80_control`. A cycle starts with its control word, and if its data word
+is not there by then, it runs without it: a write puts nothing on the bus, and a read
+gives the byte of a later cycle, or of none. When cycles follow each other, one takes 27
+ticks (1.8 us), and the next data word has to be there before that. Do not write the
+control word of a fourth read before one of the three replies has been read. The FIFO
+holds two replies, and with a third one waiting the program misses the next cycle. The
+reply to that read is then what is on the bus after it. In both cases the replies look
+like any others. Found by [formal/ontime](../../formal/ontime/README.md#what-it-found).

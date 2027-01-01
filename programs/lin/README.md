@@ -68,3 +68,11 @@ Limits:
 Source: general knowledge of ISO 17987 and LIN 2.x for the frame, the ID parity,
 the checksums and the time limits. The rules for the break (2.3.1.1, 2.3.1.2 and
 2.5.2.1) were read later in the LIN Specification Package 2.2A.
+
+**What the host has to do, and by when.** Copy the data of a received frame out of its
+buffer before the same ID comes again. The next frame with that ID is stored in the same
+buffer. Its first byte is there about 44 bit times or more after the report (break,
+delimiter, sync, ID and one byte), 2.3 ms at 19.2 kbit/s. The schedule of the commander
+may leave more time. If the host reads later, it gets bytes of two frames, with the
+report of a good one, and nothing tells it. Found by
+[formal/ontime](../../formal/ontime/README.md#what-it-found).

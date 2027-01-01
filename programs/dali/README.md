@@ -74,3 +74,11 @@ TB3200](https://onlinedocs.microchip.com/oxy/GUID-0CDBB4BA-5972-4F58-98B2-3F0408
 section 1.4 (DALI-2: 5.5 to 10.5 ms, a rising edge is a 1). Opened and compared
 with the program and the tests on 2026-12-26. The programs agree with both. They
 were first written from general knowledge of IEC 62386-101 and -102.
+
+**What the host has to do, and by when.** The gear has to write its answer within 222
+ticks (5.8 ms) after the RX word of the frame. Later it must not write it. A word that
+comes after that and before the end of the next frame is dropped, as it should be. But a
+word that comes in the 5.8 ms after the next frame goes out as the answer to that frame,
+and nothing tells the host. So look for a newer RX word before every answer, and answer
+only the newest one. Found by
+[formal/ontime](../../formal/ontime/README.md#what-it-found).

@@ -61,3 +61,12 @@ symbol times) and section 4.1.3 (symbols, arbitration, break). Opened and
 compared with the program and the tests on 2026-12-26. The symbol times of the
 transmitter are its nominal ones. The differences are in the limits above. The
 programs were first written from general knowledge.
+
+**What the host has to do, and by when.** Every byte has to be in the FIFO before the
+byte in front of it has been sent, 512 us or more after that one was taken. If one is
+late, the transmitter cuts the frame off and answers 2, but it does not drop the rest,
+as it does after an answer 0. Bytes that the host writes later go out as a frame of
+their own, with a right CRC and an answer 1. So write a whole frame without a pause.
+After an answer 2 write no more of its bytes, and begin again with the first one. If
+some were written already, restart the engine and clear its FIFO first. Found by
+[formal/ontime](../../formal/ontime/README.md#what-it-found).

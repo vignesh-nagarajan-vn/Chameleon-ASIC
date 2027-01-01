@@ -47,3 +47,11 @@ repeats. If the host does not read, the reader stops and then searches again.
 Source: general knowledge of the EM4100 frame, and the polarity and options of
 the sigrok decoder. No EM Microelectronic data sheet was opened in this
 session.
+
+**What the host has to do, and by when.** Write the two words of a new tag together. The
+program takes the first one at the end of a frame, and the second has to be there 30
+ticks later: 0.48 ms at 64 field clocks per bit, 0.24 ms at 32 and 0.12 ms at 16. If it
+is late, the line stays high until it comes, and nothing tells the host. With both words
+in time there is still one high level of 11 half bits when the tag changes, while the
+program computes the new frame. Only the same tag repeats without a gap. Found by
+[formal/ontime](../../formal/ontime/README.md#what-it-found).

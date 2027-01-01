@@ -90,3 +90,11 @@ ISA features used: `jmp txe` to keep CLK running, side-set, timed edge waits,
 Source: Atmel XMEGA AU manual, 8331F, chapter 32, opened in this session after
 the programs were written from general knowledge. It confirms the enable
 sequence, the frame, BREAK, the clock edges, the guard times and the key.
+
+**What the host has to do, and by when.** The target keeps an answer until it can send
+it. So the host of the target has to answer before the programmer gives up.
+`pdi_programmer` gives up after 400 clocks, 0.4 ms at 1 MHz. Another programmer may wait
+for another time. If the answer is written after that and the next request has been
+sent, it goes out as the answer to that request, and nothing tells the host. So look for
+new RX words before every answer, and do not answer an old request. Found by
+[formal/ontime](../../formal/ontime/README.md#what-it-found).

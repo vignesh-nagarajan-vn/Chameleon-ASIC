@@ -24,7 +24,7 @@ channel, left first, right aligned. The target finds the word length from WS.
 
 The bus never waits for the host. SCK starts with the first left word and then
 runs without a gap. If the left word of a frame is missing, the whole frame is
-sent as zeros and no right word is taken, so the channels cannot swap.
+sent as zeros, and no right word is taken. A late right word swaps the channels.
 
 Tested, in [test_i2s_chip.py](../../test/test_i2s_chip.py):
 
@@ -64,3 +64,11 @@ Source: the Philips I2S bus specification. The framing and the timing limits
 README with [NXP UM11732](https://www.nxp.com/docs/en/user-manual/UM11732.pdf) on
 2026-12-23. On 2026-12-26 that link was dead and no other copy could be opened,
 so the programs themselves were not compared with it.
+
+**What the host has to do, and by when.** Write the left and the right word of a frame
+together. The right word has to be in the FIFO half a frame after the left one was
+taken: 10.4 us for 16 bits at 48 kHz, and 31 us for the target at 1.024 MHz with 32
+bits. If it is late, zeros go out in its place, and it is then sent as the left word of
+the next frame. Left and right stay swapped from then on, and nothing tells the host. To
+repair it, stop the engine, clear its FIFO and start it again. This holds for both
+programs. Found by [formal/ontime](../../formal/ontime/README.md#what-it-found).

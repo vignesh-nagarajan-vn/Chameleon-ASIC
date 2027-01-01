@@ -22,3 +22,11 @@ Archive.
 Limits: host role only, memory cycles only. The clock is 0.94 MHz and stops between words.
 The bus runs at 33 MHz, which the chip cannot do. No serial interrupts, DMA or firmware
 cycles.
+
+**What the host has to do, and by when.** The next word has to be in the FIFO 2.1 us
+after the program took the last one, or 4.3 us with two words written ahead. If it is
+late, LCLK stops high until it comes, and LAD and LFRAME# keep their levels. The comment
+in `lpc_host.cham` says that it stops low. That is wrong. The model of the peripheral in
+the test accepts the stop. If a real one does, I do not know. So write the words of a
+cycle without a pause. Found by
+[formal/ontime](../../formal/ontime/README.md#what-it-found).
