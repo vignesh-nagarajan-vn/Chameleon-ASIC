@@ -1,0 +1,2038 @@
+[
+ {
+  "seed": 1,
+  "began": "2027-01-01 12:39 UTC",
+  "case": "poll",
+  "level": "-O0",
+  "priorities": [
+   4,
+   4,
+   5
+  ],
+  "line": 10,
+  "stack": 10,
+  "thread": 10,
+  "named_wrong": 0,
+  "refused": 2,
+  "no_register": 0,
+  "back": 1,
+  "wrong": [
+   [
+    {
+     "byte": 11,
+     "kind": "r",
+     "address": 4849664,
+     "value": 21,
+     "calls": {
+      "calls_a": 2,
+      "calls_b": 4,
+      "calls_c": 3
+     },
+     "stack": [
+      "__start:?:0"
+     ],
+     "broken": null,
+     "who": "The processor is in the middle of an interrupt or of a switch each time I look. I cannot say who waits.",
+     "what": "byte"
+    },
+    {
+     "kind": "r",
+     "address": 4849664,
+     "value": 21,
+     "calls": 3,
+     "stack": [
+      "main_c:app_c.c:134"
+     ]
+    }
+   ],
+   [
+    {
+     "byte": 12,
+     "kind": "r",
+     "address": 4849665,
+     "value": 0,
+     "calls": {
+      "calls_a": 2,
+      "calls_b": 4,
+      "calls_c": 3
+     },
+     "stack": [
+      "__start:?:0"
+     ],
+     "broken": null,
+     "who": "The processor is in the middle of an interrupt or of a switch each time I look. I cannot say who waits.",
+     "what": "byte"
+    },
+    {
+     "kind": "r",
+     "address": 4849665,
+     "value": 0,
+     "calls": 3,
+     "stack": [
+      "main_c:app_c.c:134"
+     ]
+    }
+   ]
+  ],
+  "bytes": 12,
+  "halts": 11,
+  "slowest_halt_ms": 1.69,
+  "states": {
+   "It sleeps": 0,
+   "It runs": 9,
+   "It was interrupted": 1
+  },
+  "seconds": 427
+ },
+ {
+  "seed": 2,
+  "began": "2027-01-01 12:39 UTC",
+  "case": "sleep",
+  "level": "-O0",
+  "priorities": [
+   6,
+   5,
+   5
+  ],
+  "line": 12,
+  "stack": 12,
+  "thread": 12,
+  "named_wrong": 0,
+  "refused": 0,
+  "no_register": 0,
+  "back": 1,
+  "wrong": [],
+  "bytes": 12,
+  "halts": 11,
+  "slowest_halt_ms": 1.49,
+  "states": {
+   "It sleeps": 11,
+   "It runs": 0,
+   "It was interrupted": 0
+  },
+  "seconds": 310
+ },
+ {
+  "seed": 3,
+  "began": "2027-01-01 12:44 UTC",
+  "case": "dma",
+  "level": "-O0",
+  "priorities": [
+   5,
+   5,
+   5
+  ],
+  "line": 14,
+  "stack": 14,
+  "thread": 14,
+  "named_wrong": 0,
+  "refused": 0,
+  "no_register": 0,
+  "back": 1,
+  "wrong": [],
+  "bytes": 14,
+  "halts": 10,
+  "slowest_halt_ms": 3.74,
+  "states": {
+   "It sleeps": 10,
+   "It runs": 0,
+   "It was interrupted": 0
+  },
+  "seconds": 197
+ },
+ {
+  "seed": 4,
+  "began": "2027-01-01 12:46 UTC",
+  "case": "poll",
+  "level": "-Og",
+  "priorities": [
+   5,
+   5,
+   4
+  ],
+  "line": 13,
+  "stack": 13,
+  "thread": 13,
+  "named_wrong": 0,
+  "refused": 0,
+  "no_register": 0,
+  "back": 1,
+  "wrong": [],
+  "bytes": 13,
+  "halts": 13,
+  "slowest_halt_ms": 3.61,
+  "states": {
+   "It sleeps": 0,
+   "It runs": 13,
+   "It was interrupted": 0
+  },
+  "seconds": 306
+ },
+ {
+  "seed": 5,
+  "began": "2027-01-01 12:48 UTC",
+  "case": "sleep",
+  "level": "-Og",
+  "priorities": [
+   5,
+   5,
+   5
+  ],
+  "line": 13,
+  "stack": 13,
+  "thread": 13,
+  "named_wrong": 0,
+  "refused": 0,
+  "no_register": 0,
+  "back": 1,
+  "wrong": [],
+  "bytes": 13,
+  "halts": 11,
+  "slowest_halt_ms": 1.45,
+  "states": {
+   "It sleeps": 11,
+   "It runs": 0,
+   "It was interrupted": 0
+  },
+  "seconds": 219
+ },
+ {
+  "seed": 6,
+  "began": "2027-01-01 12:51 UTC",
+  "case": "dma",
+  "level": "-Og",
+  "priorities": [
+   4,
+   5,
+   5
+  ],
+  "line": 12,
+  "stack": 12,
+  "thread": 12,
+  "named_wrong": 0,
+  "refused": 0,
+  "no_register": 1,
+  "back": 0,
+  "wrong": [],
+  "bytes": 12,
+  "halts": 11,
+  "slowest_halt_ms": 3.52,
+  "states": {
+   "It sleeps": 11,
+   "It runs": 0,
+   "It was interrupted": 0
+  },
+  "seconds": 298
+ },
+ {
+  "seed": 7,
+  "began": "2027-01-01 12:52 UTC",
+  "case": "poll",
+  "level": "-Os",
+  "priorities": [
+   4,
+   5,
+   6
+  ],
+  "line": 12,
+  "stack": 12,
+  "thread": 12,
+  "named_wrong": 0,
+  "refused": 0,
+  "no_register": 0,
+  "back": 1,
+  "wrong": [],
+  "bytes": 12,
+  "halts": 10,
+  "slowest_halt_ms": 3.4,
+  "states": {
+   "It sleeps": 0,
+   "It runs": 10,
+   "It was interrupted": 0
+  },
+  "seconds": 343
+ },
+ {
+  "seed": 8,
+  "began": "2027-01-01 12:56 UTC",
+  "case": "sleep",
+  "level": "-Os",
+  "priorities": [
+   5,
+   5,
+   4
+  ],
+  "line": 12,
+  "stack": 12,
+  "thread": 12,
+  "named_wrong": 0,
+  "refused": 0,
+  "no_register": 0,
+  "back": 1,
+  "wrong": [],
+  "bytes": 12,
+  "halts": 8,
+  "slowest_halt_ms": 1.49,
+  "states": {
+   "It sleeps": 8,
+   "It runs": 0,
+   "It was interrupted": 0
+  },
+  "seconds": 221
+ },
+ {
+  "seed": 9,
+  "began": "2027-01-01 12:57 UTC",
+  "case": "dma",
+  "level": "-Os",
+  "priorities": [
+   4,
+   5,
+   6
+  ],
+  "line": 12,
+  "stack": 12,
+  "thread": 12,
+  "named_wrong": 0,
+  "refused": 0,
+  "no_register": 0,
+  "back": 1,
+  "wrong": [],
+  "bytes": 12,
+  "halts": 9,
+  "slowest_halt_ms": 3.53,
+  "states": {
+   "It sleeps": 9,
+   "It runs": 0,
+   "It was interrupted": 0
+  },
+  "seconds": 263
+ },
+ {
+  "seed": 10,
+  "began": "2027-01-01 13:00 UTC",
+  "case": "poll",
+  "level": "-O2",
+  "priorities": [
+   5,
+   4,
+   6
+  ],
+  "line": 9,
+  "stack": 9,
+  "thread": 9,
+  "named_wrong": 0,
+  "refused": 2,
+  "no_register": 0,
+  "back": 1,
+  "wrong": [
+   [
+    {
+     "byte": 7,
+     "kind": "r",
+     "address": 5243110,
+     "value": 255,
+     "calls": {
+      "calls_a": 3,
+      "calls_b": 2,
+      "calls_c": 0
+     },
+     "stack": [
+      "__start:?:0"
+     ],
+     "broken": null,
+     "who": "The processor is in the middle of an interrupt or of a switch each time I look. I cannot say who waits.",
+     "what": "byte"
+    },
+    {
+     "kind": "r",
+     "address": 5243110,
+     "value": 255,
+     "calls": 3,
+     "stack": [
+      "main_a:app_a.c:55"
+     ]
+    }
+   ],
+   [
+    {
+     "byte": 8,
+     "kind": "r",
+     "address": 5243111,
+     "value": 255,
+     "calls": {
+      "calls_a": 3,
+      "calls_b": 2,
+      "calls_c": 0
+     },
+     "stack": [
+      "__start:?:0"
+     ],
+     "broken": null,
+     "who": "The processor is in the middle of an interrupt or of a switch each time I look. I cannot say who waits.",
+     "what": "byte"
+    },
+    {
+     "kind": "r",
+     "address": 5243111,
+     "value": 255,
+     "calls": 3,
+     "stack": [
+      "main_a:app_a.c:55"
+     ]
+    }
+   ]
+  ],
+  "bytes": 11,
+  "halts": 10,
+  "slowest_halt_ms": 3.51,
+  "states": {
+   "It sleeps": 0,
+   "It runs": 9,
+   "It was interrupted": 0
+  },
+  "seconds": 462
+ },
+ {
+  "seed": 11,
+  "began": "2027-01-01 13:02 UTC",
+  "case": "sleep",
+  "level": "-O2",
+  "priorities": [
+   5,
+   5,
+   6
+  ],
+  "line": 12,
+  "stack": 12,
+  "thread": 12,
+  "named_wrong": 0,
+  "refused": 0,
+  "no_register": 0,
+  "back": 1,
+  "wrong": [],
+  "bytes": 12,
+  "halts": 7,
+  "slowest_halt_ms": 3.39,
+  "states": {
+   "It sleeps": 7,
+   "It runs": 0,
+   "It was interrupted": 0
+  },
+  "seconds": 254
+ },
+ {
+  "seed": 12,
+  "began": "2027-01-01 13:06 UTC",
+  "case": "dma",
+  "level": "-O2",
+  "priorities": [
+   6,
+   6,
+   5
+  ],
+  "line": 11,
+  "stack": 11,
+  "thread": 11,
+  "named_wrong": 0,
+  "refused": 0,
+  "no_register": 0,
+  "back": 1,
+  "wrong": [],
+  "bytes": 11,
+  "halts": 6,
+  "slowest_halt_ms": 1.45,
+  "states": {
+   "It sleeps": 6,
+   "It runs": 0,
+   "It was interrupted": 0
+  },
+  "seconds": 232
+ },
+ {
+  "seed": 13,
+  "began": "2027-01-01 13:08 UTC",
+  "case": "poll",
+  "level": "-O0",
+  "priorities": [
+   5,
+   6,
+   6
+  ],
+  "line": 11,
+  "stack": 11,
+  "thread": 11,
+  "named_wrong": 0,
+  "refused": 2,
+  "no_register": 1,
+  "back": 1,
+  "wrong": [
+   [
+    {
+     "byte": 3,
+     "kind": "r",
+     "address": 5243063,
+     "value": 255,
+     "calls": {
+      "calls_a": 3,
+      "calls_b": 0,
+      "calls_c": 0
+     },
+     "stack": [
+      "__start:?:0"
+     ],
+     "broken": null,
+     "who": "The processor is in the middle of an interrupt or of a switch each time I look. I cannot say who waits.",
+     "what": "byte"
+    },
+    {
+     "kind": "r",
+     "address": 5243063,
+     "value": 255,
+     "calls": 3,
+     "stack": [
+      "main_a:app_a.c:83"
+     ]
+    }
+   ],
+   [
+    {
+     "byte": 4,
+     "kind": "r",
+     "address": 5243064,
+     "value": 255,
+     "calls": {
+      "calls_a": 3,
+      "calls_b": 0,
+      "calls_c": 0
+     },
+     "stack": [
+      "__start:?:0"
+     ],
+     "broken": null,
+     "who": "The processor is in the middle of an interrupt or of a switch each time I look. I cannot say who waits.",
+     "what": "byte"
+    },
+    {
+     "kind": "r",
+     "address": 5243064,
+     "value": 255,
+     "calls": 3,
+     "stack": [
+      "main_a:app_a.c:83"
+     ]
+    }
+   ]
+  ],
+  "bytes": 13,
+  "halts": 12,
+  "slowest_halt_ms": 1.49,
+  "states": {
+   "It sleeps": 0,
+   "It runs": 11,
+   "It was interrupted": 0
+  },
+  "seconds": 513
+ },
+ {
+  "seed": 14,
+  "began": "2027-01-01 13:10 UTC",
+  "case": "sleep",
+  "level": "-O0",
+  "priorities": [
+   5,
+   6,
+   5
+  ],
+  "line": 12,
+  "stack": 12,
+  "thread": 12,
+  "named_wrong": 0,
+  "refused": 0,
+  "no_register": 0,
+  "back": 1,
+  "wrong": [],
+  "bytes": 12,
+  "halts": 9,
+  "slowest_halt_ms": 1.5,
+  "states": {
+   "It sleeps": 9,
+   "It runs": 0,
+   "It was interrupted": 0
+  },
+  "seconds": 247
+ },
+ {
+  "seed": 15,
+  "began": "2027-01-01 13:14 UTC",
+  "case": "dma",
+  "level": "-O0",
+  "priorities": [
+   5,
+   6,
+   5
+  ],
+  "line": 13,
+  "stack": 13,
+  "thread": 13,
+  "named_wrong": 0,
+  "refused": 0,
+  "no_register": 0,
+  "back": 1,
+  "wrong": [],
+  "bytes": 13,
+  "halts": 9,
+  "slowest_halt_ms": 1.49,
+  "states": {
+   "It sleeps": 9,
+   "It runs": 0,
+   "It was interrupted": 0
+  },
+  "seconds": 230
+ },
+ {
+  "seed": 16,
+  "began": "2027-01-01 13:17 UTC",
+  "case": "poll",
+  "level": "-Og",
+  "priorities": [
+   4,
+   5,
+   5
+  ],
+  "line": 11,
+  "stack": 11,
+  "thread": 11,
+  "named_wrong": 0,
+  "refused": 0,
+  "no_register": 0,
+  "back": 1,
+  "wrong": [],
+  "bytes": 11,
+  "halts": 10,
+  "slowest_halt_ms": 3.62,
+  "states": {
+   "It sleeps": 0,
+   "It runs": 10,
+   "It was interrupted": 0
+  },
+  "seconds": 229
+ },
+ {
+  "seed": 17,
+  "began": "2027-01-01 13:18 UTC",
+  "case": "sleep",
+  "level": "-Og",
+  "priorities": [
+   5,
+   5,
+   5
+  ],
+  "line": 11,
+  "stack": 11,
+  "thread": 11,
+  "named_wrong": 0,
+  "refused": 0,
+  "no_register": 0,
+  "back": 1,
+  "wrong": [],
+  "bytes": 11,
+  "halts": 9,
+  "slowest_halt_ms": 3.59,
+  "states": {
+   "It sleeps": 9,
+   "It runs": 0,
+   "It was interrupted": 0
+  },
+  "seconds": 148
+ },
+ {
+  "seed": 18,
+  "began": "2027-01-01 13:20 UTC",
+  "case": "dma",
+  "level": "-Og",
+  "priorities": [
+   6,
+   6,
+   4
+  ],
+  "line": 9,
+  "stack": 9,
+  "thread": 9,
+  "named_wrong": 0,
+  "refused": 0,
+  "no_register": 2,
+  "back": 0,
+  "wrong": [],
+  "bytes": 9,
+  "halts": 7,
+  "slowest_halt_ms": 3.73,
+  "states": {
+   "It sleeps": 7,
+   "It runs": 0,
+   "It was interrupted": 0
+  },
+  "seconds": 158
+ },
+ {
+  "seed": 19,
+  "began": "2027-01-01 13:20 UTC",
+  "case": "poll",
+  "level": "-Os",
+  "priorities": [
+   5,
+   5,
+   5
+  ],
+  "line": 13,
+  "stack": 13,
+  "thread": 13,
+  "named_wrong": 0,
+  "refused": 0,
+  "no_register": 0,
+  "back": 1,
+  "wrong": [],
+  "bytes": 13,
+  "halts": 12,
+  "slowest_halt_ms": 3.69,
+  "states": {
+   "It sleeps": 0,
+   "It runs": 12,
+   "It was interrupted": 0
+  },
+  "seconds": 211
+ },
+ {
+  "seed": 20,
+  "began": "2027-01-01 13:23 UTC",
+  "case": "sleep",
+  "level": "-Os",
+  "priorities": [
+   5,
+   5,
+   6
+  ],
+  "line": 15,
+  "stack": 15,
+  "thread": 15,
+  "named_wrong": 0,
+  "refused": 0,
+  "no_register": 0,
+  "back": 1,
+  "wrong": [],
+  "bytes": 15,
+  "halts": 10,
+  "slowest_halt_ms": 1.45,
+  "states": {
+   "It sleeps": 10,
+   "It runs": 0,
+   "It was interrupted": 0
+  },
+  "seconds": 105
+ },
+ {
+  "seed": 21,
+  "began": "2027-01-01 13:24 UTC",
+  "case": "dma",
+  "level": "-Os",
+  "priorities": [
+   5,
+   5,
+   4
+  ],
+  "line": 13,
+  "stack": 13,
+  "thread": 13,
+  "named_wrong": 0,
+  "refused": 0,
+  "no_register": 0,
+  "back": 1,
+  "wrong": [],
+  "bytes": 13,
+  "halts": 11,
+  "slowest_halt_ms": 1.49,
+  "states": {
+   "It sleeps": 11,
+   "It runs": 0,
+   "It was interrupted": 0
+  },
+  "seconds": 92
+ },
+ {
+  "seed": 22,
+  "began": "2027-01-01 13:25 UTC",
+  "case": "poll",
+  "level": "-O2",
+  "priorities": [
+   5,
+   5,
+   6
+  ],
+  "line": 14,
+  "stack": 14,
+  "thread": 14,
+  "named_wrong": 0,
+  "refused": 0,
+  "no_register": 0,
+  "back": 1,
+  "wrong": [],
+  "bytes": 14,
+  "halts": 13,
+  "slowest_halt_ms": 3.95,
+  "states": {
+   "It sleeps": 0,
+   "It runs": 13,
+   "It was interrupted": 0
+  },
+  "seconds": 140
+ },
+ {
+  "seed": 23,
+  "began": "2027-01-01 13:25 UTC",
+  "case": "sleep",
+  "level": "-O2",
+  "priorities": [
+   4,
+   4,
+   4
+  ],
+  "line": 12,
+  "stack": 12,
+  "thread": 12,
+  "named_wrong": 0,
+  "refused": 0,
+  "no_register": 2,
+  "back": 1,
+  "wrong": [],
+  "bytes": 12,
+  "halts": 12,
+  "slowest_halt_ms": 1.49,
+  "states": {
+   "It sleeps": 12,
+   "It runs": 0,
+   "It was interrupted": 0
+  },
+  "seconds": 81
+ },
+ {
+  "seed": 24,
+  "began": "2027-01-01 13:27 UTC",
+  "case": "dma",
+  "level": "-O2",
+  "priorities": [
+   4,
+   5,
+   6
+  ],
+  "line": 11,
+  "stack": 11,
+  "thread": 11,
+  "named_wrong": 0,
+  "refused": 0,
+  "no_register": 0,
+  "back": 1,
+  "wrong": [],
+  "bytes": 11,
+  "halts": 6,
+  "slowest_halt_ms": 3.96,
+  "states": {
+   "It sleeps": 6,
+   "It runs": 0,
+   "It was interrupted": 0
+  },
+  "seconds": 68
+ },
+ {
+  "seed": 25,
+  "began": "2027-01-01 13:27 UTC",
+  "case": "poll",
+  "level": "-O0",
+  "priorities": [
+   5,
+   5,
+   6
+  ],
+  "line": 11,
+  "stack": 11,
+  "thread": 11,
+  "named_wrong": 0,
+  "refused": 0,
+  "no_register": 0,
+  "back": 1,
+  "wrong": [],
+  "bytes": 11,
+  "halts": 10,
+  "slowest_halt_ms": 1.71,
+  "states": {
+   "It sleeps": 0,
+   "It runs": 9,
+   "It was interrupted": 1
+  },
+  "seconds": 129
+ },
+ {
+  "seed": 26,
+  "began": "2027-01-01 13:28 UTC",
+  "case": "sleep",
+  "level": "-O0",
+  "priorities": [
+   6,
+   5,
+   5
+  ],
+  "line": 11,
+  "stack": 11,
+  "thread": 11,
+  "named_wrong": 0,
+  "refused": 0,
+  "no_register": 0,
+  "back": 1,
+  "wrong": [],
+  "bytes": 11,
+  "halts": 9,
+  "slowest_halt_ms": 1.46,
+  "states": {
+   "It sleeps": 9,
+   "It runs": 0,
+   "It was interrupted": 0
+  },
+  "seconds": 92
+ },
+ {
+  "seed": 27,
+  "began": "2027-01-01 13:29 UTC",
+  "case": "dma",
+  "level": "-O0",
+  "priorities": [
+   5,
+   5,
+   5
+  ],
+  "line": 12,
+  "stack": 12,
+  "thread": 12,
+  "named_wrong": 0,
+  "refused": 0,
+  "no_register": 1,
+  "back": 1,
+  "wrong": [],
+  "bytes": 12,
+  "halts": 9,
+  "slowest_halt_ms": 3.91,
+  "states": {
+   "It sleeps": 9,
+   "It runs": 0,
+   "It was interrupted": 0
+  },
+  "seconds": 107
+ },
+ {
+  "seed": 28,
+  "began": "2027-01-01 13:29 UTC",
+  "case": "poll",
+  "level": "-Og",
+  "priorities": [
+   5,
+   4,
+   6
+  ],
+  "line": 10,
+  "stack": 10,
+  "thread": 10,
+  "named_wrong": 0,
+  "refused": 2,
+  "no_register": 0,
+  "back": 1,
+  "wrong": [
+   [
+    {
+     "byte": 11,
+     "kind": "r",
+     "address": 5374112,
+     "value": 255,
+     "calls": {
+      "calls_a": 2,
+      "calls_b": 4,
+      "calls_c": 3
+     },
+     "stack": [
+      "__start:?:0"
+     ],
+     "broken": null,
+     "who": "The processor is in the middle of an interrupt or of a switch each time I look. I cannot say who waits.",
+     "what": "byte"
+    },
+    {
+     "kind": "r",
+     "address": 5374112,
+     "value": 255,
+     "calls": 3,
+     "stack": [
+      "main_c:app_c.c:63"
+     ]
+    }
+   ],
+   [
+    {
+     "byte": 12,
+     "kind": "r",
+     "address": 5374113,
+     "value": 255,
+     "calls": {
+      "calls_a": 2,
+      "calls_b": 4,
+      "calls_c": 3
+     },
+     "stack": [
+      "__start:?:0"
+     ],
+     "broken": null,
+     "who": "The processor is in the middle of an interrupt or of a switch each time I look. I cannot say who waits.",
+     "what": "byte"
+    },
+    {
+     "kind": "r",
+     "address": 5374113,
+     "value": 255,
+     "calls": 3,
+     "stack": [
+      "main_c:app_c.c:63"
+     ]
+    }
+   ]
+  ],
+  "bytes": 12,
+  "halts": 11,
+  "slowest_halt_ms": 1.69,
+  "states": {
+   "It sleeps": 0,
+   "It runs": 10,
+   "It was interrupted": 0
+  },
+  "seconds": 172
+ },
+ {
+  "seed": 29,
+  "began": "2027-01-01 13:31 UTC",
+  "case": "sleep",
+  "level": "-Og",
+  "priorities": [
+   5,
+   4,
+   4
+  ],
+  "line": 13,
+  "stack": 13,
+  "thread": 13,
+  "named_wrong": 0,
+  "refused": 0,
+  "no_register": 0,
+  "back": 1,
+  "wrong": [],
+  "bytes": 13,
+  "halts": 11,
+  "slowest_halt_ms": 3.94,
+  "states": {
+   "It sleeps": 11,
+   "It runs": 0,
+   "It was interrupted": 0
+  },
+  "seconds": 96
+ },
+ {
+  "seed": 30,
+  "began": "2027-01-01 13:32 UTC",
+  "case": "dma",
+  "level": "-Og",
+  "priorities": [
+   5,
+   5,
+   6
+  ],
+  "line": 11,
+  "stack": 11,
+  "thread": 11,
+  "named_wrong": 0,
+  "refused": 0,
+  "no_register": 0,
+  "back": 1,
+  "wrong": [],
+  "bytes": 11,
+  "halts": 7,
+  "slowest_halt_ms": 3.92,
+  "states": {
+   "It sleeps": 7,
+   "It runs": 0,
+   "It was interrupted": 0
+  },
+  "seconds": 87
+ },
+ {
+  "seed": 31,
+  "began": "2027-01-01 13:33 UTC",
+  "case": "poll",
+  "level": "-Os",
+  "priorities": [
+   4,
+   5,
+   5
+  ],
+  "line": 13,
+  "stack": 13,
+  "thread": 13,
+  "named_wrong": 0,
+  "refused": 0,
+  "no_register": 0,
+  "back": 1,
+  "wrong": [],
+  "bytes": 13,
+  "halts": 11,
+  "slowest_halt_ms": 3.92,
+  "states": {
+   "It sleeps": 0,
+   "It runs": 11,
+   "It was interrupted": 0
+  },
+  "seconds": 127
+ },
+ {
+  "seed": 32,
+  "began": "2027-01-01 13:34 UTC",
+  "case": "sleep",
+  "level": "-Os",
+  "priorities": [
+   5,
+   4,
+   5
+  ],
+  "line": 12,
+  "stack": 12,
+  "thread": 13,
+  "named_wrong": 0,
+  "refused": 0,
+  "no_register": 0,
+  "back": 1,
+  "wrong": [
+   [
+    {
+     "byte": 7,
+     "kind": "w",
+     "address": 5242882,
+     "value": 0,
+     "calls": {
+      "calls_a": 2,
+      "calls_b": 2,
+      "calls_c": 2
+     },
+     "stack": [
+      "z_thread_entry:thread_entry.c:60",
+      "run:threads.c:30",
+      "main_a:app_a.c:138",
+      "i2c_reg_write_byte:i2c.h:1853",
+      "i2c_write:i2c.h:1544",
+      "i2c_litex_transfer:i2c_litex_litei2c.c:350",
+      "k_sem_take:kernel.h:1109",
+      "z_impl_k_sem_take:sem.c:176",
+      "z_swap_locked:kswap.h:234",
+      "z_swap:kswap.h:183",
+      "do_swap:kswap.h:168",
+      "arch_irq_unlock:arch.h:362"
+     ],
+     "broken": null,
+     "who": "Thread a waits for the end of this transfer (sem_rx_ready). It sleeps.",
+     "what": "byte"
+    },
+    {
+     "kind": "w",
+     "address": 5242882,
+     "value": 0,
+     "calls": 2,
+     "stack": [
+      "main_a:app_a.c:138",
+      "report_1_a:parts_a.c:13",
+      "clear_a:parts_a.h:29"
+     ]
+    }
+   ]
+  ],
+  "bytes": 13,
+  "halts": 11,
+  "slowest_halt_ms": 3.94,
+  "states": {
+   "It sleeps": 11,
+   "It runs": 0,
+   "It was interrupted": 0
+  },
+  "seconds": 93
+ },
+ {
+  "seed": 33,
+  "began": "2027-01-01 13:35 UTC",
+  "case": "dma",
+  "level": "-Os",
+  "priorities": [
+   4,
+   5,
+   4
+  ],
+  "line": 13,
+  "stack": 13,
+  "thread": 13,
+  "named_wrong": 0,
+  "refused": 0,
+  "no_register": 0,
+  "back": 1,
+  "wrong": [],
+  "bytes": 13,
+  "halts": 8,
+  "slowest_halt_ms": 1.45,
+  "states": {
+   "It sleeps": 8,
+   "It runs": 0,
+   "It was interrupted": 0
+  },
+  "seconds": 88
+ },
+ {
+  "seed": 34,
+  "began": "2027-01-01 13:35 UTC",
+  "case": "poll",
+  "level": "-O2",
+  "priorities": [
+   5,
+   4,
+   5
+  ],
+  "line": 10,
+  "stack": 10,
+  "thread": 10,
+  "named_wrong": 0,
+  "refused": 0,
+  "no_register": 0,
+  "back": 1,
+  "wrong": [],
+  "bytes": 10,
+  "halts": 9,
+  "slowest_halt_ms": 1.69,
+  "states": {
+   "It sleeps": 0,
+   "It runs": 9,
+   "It was interrupted": 0
+  },
+  "seconds": 107
+ },
+ {
+  "seed": 35,
+  "began": "2027-01-01 13:36 UTC",
+  "case": "sleep",
+  "level": "-O2",
+  "priorities": [
+   6,
+   6,
+   5
+  ],
+  "line": 13,
+  "stack": 13,
+  "thread": 13,
+  "named_wrong": 0,
+  "refused": 0,
+  "no_register": 4,
+  "back": 1,
+  "wrong": [],
+  "bytes": 13,
+  "halts": 9,
+  "slowest_halt_ms": 3.91,
+  "states": {
+   "It sleeps": 9,
+   "It runs": 0,
+   "It was interrupted": 0
+  },
+  "seconds": 88
+ },
+ {
+  "seed": 36,
+  "began": "2027-01-01 13:37 UTC",
+  "case": "dma",
+  "level": "-O2",
+  "priorities": [
+   5,
+   4,
+   5
+  ],
+  "line": 14,
+  "stack": 14,
+  "thread": 14,
+  "named_wrong": 0,
+  "refused": 0,
+  "no_register": 4,
+  "back": 1,
+  "wrong": [],
+  "bytes": 14,
+  "halts": 10,
+  "slowest_halt_ms": 1.49,
+  "states": {
+   "It sleeps": 10,
+   "It runs": 0,
+   "It was interrupted": 0
+  },
+  "seconds": 94
+ },
+ {
+  "seed": 37,
+  "began": "2027-01-01 13:38 UTC",
+  "case": "poll",
+  "level": "-O0",
+  "priorities": [
+   6,
+   5,
+   4
+  ],
+  "line": 15,
+  "stack": 15,
+  "thread": 15,
+  "named_wrong": 0,
+  "refused": 0,
+  "no_register": 0,
+  "back": 1,
+  "wrong": [],
+  "bytes": 15,
+  "halts": 12,
+  "slowest_halt_ms": 3.91,
+  "states": {
+   "It sleeps": 0,
+   "It runs": 12,
+   "It was interrupted": 0
+  },
+  "seconds": 154
+ },
+ {
+  "seed": 38,
+  "began": "2027-01-01 13:39 UTC",
+  "case": "sleep",
+  "level": "-O0",
+  "priorities": [
+   5,
+   5,
+   5
+  ],
+  "line": 14,
+  "stack": 14,
+  "thread": 14,
+  "named_wrong": 0,
+  "refused": 0,
+  "no_register": 1,
+  "back": 1,
+  "wrong": [],
+  "bytes": 14,
+  "halts": 11,
+  "slowest_halt_ms": 1.49,
+  "states": {
+   "It sleeps": 11,
+   "It runs": 0,
+   "It was interrupted": 0
+  },
+  "seconds": 107
+ },
+ {
+  "seed": 39,
+  "began": "2027-01-01 13:40 UTC",
+  "case": "dma",
+  "level": "-O0",
+  "priorities": [
+   5,
+   5,
+   6
+  ],
+  "line": 10,
+  "stack": 10,
+  "thread": 10,
+  "named_wrong": 0,
+  "refused": 0,
+  "no_register": 0,
+  "back": 1,
+  "wrong": [],
+  "bytes": 10,
+  "halts": 8,
+  "slowest_halt_ms": 1.43,
+  "states": {
+   "It sleeps": 8,
+   "It runs": 0,
+   "It was interrupted": 0
+  },
+  "seconds": 100
+ },
+ {
+  "seed": 40,
+  "began": "2027-01-01 13:41 UTC",
+  "case": "poll",
+  "level": "-Og",
+  "priorities": [
+   6,
+   5,
+   5
+  ],
+  "line": 12,
+  "stack": 12,
+  "thread": 12,
+  "named_wrong": 0,
+  "refused": 0,
+  "no_register": 0,
+  "back": 1,
+  "wrong": [],
+  "bytes": 12,
+  "halts": 11,
+  "slowest_halt_ms": 3.94,
+  "states": {
+   "It sleeps": 0,
+   "It runs": 11,
+   "It was interrupted": 0
+  },
+  "seconds": 135
+ },
+ {
+  "seed": 41,
+  "began": "2027-01-01 13:42 UTC",
+  "case": "sleep",
+  "level": "-Og",
+  "priorities": [
+   5,
+   5,
+   5
+  ],
+  "line": 12,
+  "stack": 12,
+  "thread": 12,
+  "named_wrong": 0,
+  "refused": 0,
+  "no_register": 0,
+  "back": 1,
+  "wrong": [],
+  "bytes": 12,
+  "halts": 9,
+  "slowest_halt_ms": 3.95,
+  "states": {
+   "It sleeps": 9,
+   "It runs": 0,
+   "It was interrupted": 0
+  },
+  "seconds": 87
+ },
+ {
+  "seed": 42,
+  "began": "2027-01-01 13:43 UTC",
+  "case": "dma",
+  "level": "-Og",
+  "priorities": [
+   6,
+   5,
+   5
+  ],
+  "line": 11,
+  "stack": 11,
+  "thread": 11,
+  "named_wrong": 0,
+  "refused": 0,
+  "no_register": 0,
+  "back": 1,
+  "wrong": [],
+  "bytes": 11,
+  "halts": 7,
+  "slowest_halt_ms": 1.45,
+  "states": {
+   "It sleeps": 7,
+   "It runs": 0,
+   "It was interrupted": 0
+  },
+  "seconds": 78
+ },
+ {
+  "seed": 43,
+  "began": "2027-01-01 13:43 UTC",
+  "case": "poll",
+  "level": "-Os",
+  "priorities": [
+   4,
+   5,
+   5
+  ],
+  "line": 12,
+  "stack": 12,
+  "thread": 12,
+  "named_wrong": 0,
+  "refused": 0,
+  "no_register": 0,
+  "back": 1,
+  "wrong": [],
+  "bytes": 12,
+  "halts": 11,
+  "slowest_halt_ms": 1.59,
+  "states": {
+   "It sleeps": 0,
+   "It runs": 11,
+   "It was interrupted": 0
+  },
+  "seconds": 129
+ },
+ {
+  "seed": 44,
+  "began": "2027-01-01 13:44 UTC",
+  "case": "sleep",
+  "level": "-Os",
+  "priorities": [
+   4,
+   5,
+   5
+  ],
+  "line": 13,
+  "stack": 13,
+  "thread": 13,
+  "named_wrong": 0,
+  "refused": 0,
+  "no_register": 0,
+  "back": 1,
+  "wrong": [],
+  "bytes": 13,
+  "halts": 12,
+  "slowest_halt_ms": 3.93,
+  "states": {
+   "It sleeps": 12,
+   "It runs": 0,
+   "It was interrupted": 0
+  },
+  "seconds": 87
+ },
+ {
+  "seed": 45,
+  "began": "2027-01-01 13:45 UTC",
+  "case": "dma",
+  "level": "-Os",
+  "priorities": [
+   5,
+   5,
+   4
+  ],
+  "line": 13,
+  "stack": 13,
+  "thread": 13,
+  "named_wrong": 0,
+  "refused": 0,
+  "no_register": 0,
+  "back": 1,
+  "wrong": [],
+  "bytes": 13,
+  "halts": 7,
+  "slowest_halt_ms": 1.49,
+  "states": {
+   "It sleeps": 7,
+   "It runs": 0,
+   "It was interrupted": 0
+  },
+  "seconds": 81
+ },
+ {
+  "seed": 46,
+  "began": "2027-01-01 13:46 UTC",
+  "case": "poll",
+  "level": "-O2",
+  "priorities": [
+   5,
+   5,
+   5
+  ],
+  "line": 11,
+  "stack": 11,
+  "thread": 11,
+  "named_wrong": 0,
+  "refused": 0,
+  "no_register": 0,
+  "back": 1,
+  "wrong": [],
+  "bytes": 11,
+  "halts": 11,
+  "slowest_halt_ms": 3.93,
+  "states": {
+   "It sleeps": 0,
+   "It runs": 11,
+   "It was interrupted": 0
+  },
+  "seconds": 132
+ },
+ {
+  "seed": 47,
+  "began": "2027-01-01 13:47 UTC",
+  "case": "sleep",
+  "level": "-O2",
+  "priorities": [
+   5,
+   6,
+   6
+  ],
+  "line": 10,
+  "stack": 10,
+  "thread": 10,
+  "named_wrong": 0,
+  "refused": 0,
+  "no_register": 1,
+  "back": 1,
+  "wrong": [],
+  "bytes": 10,
+  "halts": 9,
+  "slowest_halt_ms": 3.95,
+  "states": {
+   "It sleeps": 9,
+   "It runs": 0,
+   "It was interrupted": 0
+  },
+  "seconds": 80
+ },
+ {
+  "seed": 48,
+  "began": "2027-01-01 13:48 UTC",
+  "case": "dma",
+  "level": "-O2",
+  "priorities": [
+   5,
+   5,
+   4
+  ],
+  "line": 13,
+  "stack": 13,
+  "thread": 13,
+  "named_wrong": 0,
+  "refused": 0,
+  "no_register": 0,
+  "back": 1,
+  "wrong": [],
+  "bytes": 13,
+  "halts": 10,
+  "slowest_halt_ms": 3.87,
+  "states": {
+   "It sleeps": 10,
+   "It runs": 0,
+   "It was interrupted": 0
+  },
+  "seconds": 101
+ },
+ {
+  "seed": 49,
+  "began": "2027-01-01 13:48 UTC",
+  "case": "poll",
+  "level": "-O0",
+  "priorities": [
+   6,
+   5,
+   4
+  ],
+  "line": 12,
+  "stack": 12,
+  "thread": 12,
+  "named_wrong": 0,
+  "refused": 2,
+  "no_register": 0,
+  "back": 1,
+  "wrong": [
+   [
+    {
+     "byte": 8,
+     "kind": "r",
+     "address": 5308428,
+     "value": 255,
+     "calls": {
+      "calls_a": 0,
+      "calls_b": 2,
+      "calls_c": 2
+     },
+     "stack": [
+      "__start:?:0"
+     ],
+     "broken": null,
+     "who": "The processor is in the middle of an interrupt or of a switch each time I look. I cannot say who waits.",
+     "what": "byte"
+    },
+    {
+     "kind": "r",
+     "address": 5308428,
+     "value": 255,
+     "calls": 2,
+     "stack": [
+      "main_b:app_b.c:54"
+     ]
+    }
+   ],
+   [
+    {
+     "byte": 9,
+     "kind": "r",
+     "address": 5308429,
+     "value": 255,
+     "calls": {
+      "calls_a": 0,
+      "calls_b": 2,
+      "calls_c": 2
+     },
+     "stack": [
+      "__start:?:0"
+     ],
+     "broken": null,
+     "who": "The processor is in the middle of an interrupt or of a switch each time I look. I cannot say who waits.",
+     "what": "byte"
+    },
+    {
+     "kind": "r",
+     "address": 5308429,
+     "value": 255,
+     "calls": 2,
+     "stack": [
+      "main_b:app_b.c:54"
+     ]
+    }
+   ]
+  ],
+  "bytes": 14,
+  "halts": 11,
+  "slowest_halt_ms": 3.85,
+  "states": {
+   "It sleeps": 0,
+   "It runs": 10,
+   "It was interrupted": 0
+  },
+  "seconds": 188
+ },
+ {
+  "seed": 50,
+  "began": "2027-01-01 13:49 UTC",
+  "case": "sleep",
+  "level": "-O0",
+  "priorities": [
+   5,
+   4,
+   4
+  ],
+  "line": 11,
+  "stack": 11,
+  "thread": 11,
+  "named_wrong": 0,
+  "refused": 0,
+  "no_register": 0,
+  "back": 1,
+  "wrong": [],
+  "bytes": 11,
+  "halts": 8,
+  "slowest_halt_ms": 3.91,
+  "states": {
+   "It sleeps": 8,
+   "It runs": 0,
+   "It was interrupted": 0
+  },
+  "seconds": 98
+ },
+ {
+  "seed": 51,
+  "began": "2027-01-01 13:51 UTC",
+  "case": "dma",
+  "level": "-O0",
+  "priorities": [
+   5,
+   6,
+   4
+  ],
+  "line": 12,
+  "stack": 12,
+  "thread": 12,
+  "named_wrong": 0,
+  "refused": 0,
+  "no_register": 0,
+  "back": 1,
+  "wrong": [],
+  "bytes": 12,
+  "halts": 12,
+  "slowest_halt_ms": 1.49,
+  "states": {
+   "It sleeps": 12,
+   "It runs": 0,
+   "It was interrupted": 0
+  },
+  "seconds": 133
+ },
+ {
+  "seed": 52,
+  "began": "2027-01-01 13:51 UTC",
+  "case": "poll",
+  "level": "-Og",
+  "priorities": [
+   6,
+   6,
+   6
+  ],
+  "line": 13,
+  "stack": 13,
+  "thread": 14,
+  "named_wrong": 0,
+  "refused": 1,
+  "no_register": 0,
+  "back": 1,
+  "wrong": [
+   [
+    {
+     "byte": 1,
+     "kind": "w",
+     "address": 5243064,
+     "value": 231,
+     "calls": {
+      "calls_a": 1,
+      "calls_b": 1,
+      "calls_c": 1
+     },
+     "stack": [
+      "__start:?:0"
+     ],
+     "broken": null,
+     "who": "Thread a holds the lock of the bus (lock) and makes this transfer. It runs. But i2c_locked_transfer is not on its stack, so I am not sure.",
+     "what": "byte"
+    },
+    {
+     "kind": "w",
+     "address": 5243064,
+     "value": 231,
+     "calls": 1,
+     "stack": [
+      "main_a:app_a.c:75"
+     ]
+    }
+   ]
+  ],
+  "bytes": 14,
+  "halts": 14,
+  "slowest_halt_ms": 3.93,
+  "states": {
+   "It sleeps": 0,
+   "It runs": 14,
+   "It was interrupted": 0
+  },
+  "seconds": 165
+ },
+ {
+  "seed": 53,
+  "began": "2027-01-01 13:53 UTC",
+  "case": "sleep",
+  "level": "-Og",
+  "priorities": [
+   5,
+   4,
+   5
+  ],
+  "line": 11,
+  "stack": 11,
+  "thread": 11,
+  "named_wrong": 0,
+  "refused": 0,
+  "no_register": 0,
+  "back": 1,
+  "wrong": [],
+  "bytes": 11,
+  "halts": 10,
+  "slowest_halt_ms": 3.95,
+  "states": {
+   "It sleeps": 10,
+   "It runs": 0,
+   "It was interrupted": 0
+  },
+  "seconds": 89
+ },
+ {
+  "seed": 54,
+  "began": "2027-01-01 13:54 UTC",
+  "case": "dma",
+  "level": "-Og",
+  "priorities": [
+   5,
+   4,
+   5
+  ],
+  "line": 9,
+  "stack": 9,
+  "thread": 9,
+  "named_wrong": 0,
+  "refused": 0,
+  "no_register": 0,
+  "back": 1,
+  "wrong": [],
+  "bytes": 9,
+  "halts": 7,
+  "slowest_halt_ms": 1.49,
+  "states": {
+   "It sleeps": 7,
+   "It runs": 0,
+   "It was interrupted": 0
+  },
+  "seconds": 74
+ },
+ {
+  "seed": 55,
+  "began": "2027-01-01 13:55 UTC",
+  "case": "poll",
+  "level": "-Os",
+  "priorities": [
+   4,
+   6,
+   5
+  ],
+  "line": 11,
+  "stack": 11,
+  "thread": 11,
+  "named_wrong": 0,
+  "refused": 0,
+  "no_register": 0,
+  "back": 1,
+  "wrong": [],
+  "bytes": 11,
+  "halts": 10,
+  "slowest_halt_ms": 3.93,
+  "states": {
+   "It sleeps": 0,
+   "It runs": 10,
+   "It was interrupted": 0
+  },
+  "seconds": 120
+ },
+ {
+  "seed": 56,
+  "began": "2027-01-01 13:55 UTC",
+  "case": "sleep",
+  "level": "-Os",
+  "priorities": [
+   4,
+   5,
+   4
+  ],
+  "line": 12,
+  "stack": 12,
+  "thread": 12,
+  "named_wrong": 0,
+  "refused": 0,
+  "no_register": 0,
+  "back": 1,
+  "wrong": [],
+  "bytes": 12,
+  "halts": 9,
+  "slowest_halt_ms": 3.94,
+  "states": {
+   "It sleeps": 9,
+   "It runs": 0,
+   "It was interrupted": 0
+  },
+  "seconds": 75
+ },
+ {
+  "seed": 57,
+  "began": "2027-01-01 13:57 UTC",
+  "case": "dma",
+  "level": "-Os",
+  "priorities": [
+   5,
+   5,
+   5
+  ],
+  "line": 10,
+  "stack": 10,
+  "thread": 10,
+  "named_wrong": 0,
+  "refused": 0,
+  "no_register": 0,
+  "back": 1,
+  "wrong": [],
+  "bytes": 10,
+  "halts": 9,
+  "slowest_halt_ms": 1.44,
+  "states": {
+   "It sleeps": 9,
+   "It runs": 0,
+   "It was interrupted": 0
+  },
+  "seconds": 85
+ },
+ {
+  "seed": 58,
+  "began": "2027-01-01 13:57 UTC",
+  "case": "poll",
+  "level": "-O2",
+  "priorities": [
+   5,
+   6,
+   5
+  ],
+  "line": 14,
+  "stack": 14,
+  "thread": 14,
+  "named_wrong": 0,
+  "refused": 0,
+  "no_register": 0,
+  "back": 1,
+  "wrong": [],
+  "bytes": 14,
+  "halts": 11,
+  "slowest_halt_ms": 1.71,
+  "states": {
+   "It sleeps": 0,
+   "It runs": 11,
+   "It was interrupted": 0
+  },
+  "seconds": 138
+ },
+ {
+  "seed": 59,
+  "began": "2027-01-01 13:58 UTC",
+  "case": "sleep",
+  "level": "-O2",
+  "priorities": [
+   5,
+   5,
+   5
+  ],
+  "line": 14,
+  "stack": 14,
+  "thread": 14,
+  "named_wrong": 0,
+  "refused": 0,
+  "no_register": 0,
+  "back": 1,
+  "wrong": [],
+  "bytes": 14,
+  "halts": 13,
+  "slowest_halt_ms": 3.94,
+  "states": {
+   "It sleeps": 13,
+   "It runs": 0,
+   "It was interrupted": 0
+  },
+  "seconds": 94
+ },
+ {
+  "seed": 60,
+  "began": "2027-01-01 16:52 UTC",
+  "case": "dma",
+  "level": "-O2",
+  "priorities": [
+   4,
+   5,
+   5
+  ],
+  "line": 14,
+  "stack": 14,
+  "thread": 14,
+  "named_wrong": 0,
+  "refused": 0,
+  "no_register": 0,
+  "back": 1,
+  "wrong": [],
+  "bytes": 14,
+  "halts": 11,
+  "slowest_halt_ms": 1.43,
+  "states": {
+   "It sleeps": 11,
+   "It runs": 0,
+   "It was interrupted": 0
+  },
+  "seconds": 120
+ }
+]

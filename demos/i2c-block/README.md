@@ -45,18 +45,68 @@ OpenOCD 0.12 can list the threads of Zephyr on other processors. On RISC-V it re
 
 ## Random programs
 
-Three random C programs run in three threads and share the bus. Each makes 3 to 5 data bytes. The C compiler on this computer says on which line each call stands. [rules.md](rules.md) has the rules, the seeds and my prediction. I pushed it before the first scored run. One program here means one seed, with its three threads.
+Three random C programs run in three threads and share the bus. Each makes 3 to 5 data bytes. The C compiler on this computer says on which line each call stands. [rules.md](rules.md) has the rules, the seeds and my prediction. I pushed it before the first scored run, which began at 12:39 UTC on 2027-01-01. One program here means one seed, with its three threads.
 
 <!-- random -->
+
+| Case or optimization | Programs | Right line | Right call stack | Right thread | Wrong thread named | Wrong line, no warning | It said that it cannot tell | Register unknown | Stops backwards |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| polls | 20 | 237 of 248 | 237 of 248 | 238 of 248 | 0 | 0 | 11 | 1 | 20 of 20 |
+| sleeps until an interrupt | 20 | 245 of 246 | 245 of 246 | 246 of 246 | 0 | 1 | 0 | 8 | 20 of 20 |
+| DMA, sleeps until it is through | 20 | 237 of 237 | 237 of 237 | 237 of 237 | 0 | 0 | 0 | 8 | 18 of 20 |
+| `-O0` | 15 | 180 of 186 | 180 of 186 | 180 of 186 | 0 | 0 | 6 | 3 | 15 of 15 |
+| `-Og` | 15 | 171 of 174 | 171 of 174 | 172 of 174 | 0 | 0 | 3 | 3 | 13 of 15 |
+| `-Os` | 15 | 186 of 187 | 186 of 187 | 187 of 187 | 0 | 1 | 0 | 0 | 15 of 15 |
+| `-O2` | 15 | 182 of 184 | 182 of 184 | 182 of 184 | 0 | 0 | 2 | 11 | 15 of 15 |
+| **all** | 60 | 719 of 731 | 719 of 731 | 721 of 731 | 0 | 1 | 11 | 17 | 58 of 60 |
+
+Runs that ended with an error: none.
+
 <!-- end -->
 
-"Right line" is the line of the random program that made the I2C call. "Register unknown": the chip keeps one register pointer, the last it saw, so a read without a pointer of its own after another thread's transfer has no address. The line can still be right. These numbers are not added to those of `demos/wire-to-code` or of the boards.
+"Right line" is the line of the random program that made the I2C call. "Register unknown": the chip keeps one register pointer, the last it saw. A read without a pointer of its own, after the transfer of another thread, has no address. The line can still be right. These numbers are not added to those of `demos/wire-to-code` or of the boards.
+
+**What I predicted, and what came out.** I said that the thread would be right for every byte. It was not: 10 bytes of the polling case got no answer, because the processor was in an interrupt each time the debugger looked. It said so and named nobody. For one more byte it named the right thread, and said that it was not sure and had no stack. I said that the line would be right for every byte at `-O0` and `-Og`. The same bytes broke that, 9 of them. I expected 95% at `-Os` and `-O2`, and more came out. One line there is wrong without a warning: the compiler had turned a last call into a jump, so the stack ends one function too early. I expected 55 of 60 stops backwards. The two that failed looked for an address that the chip did not know.
+
+The run was stopped once by a restart of the computer, after 59 seeds. Seed 60 ran three hours later. 18 seconds after the first start I had stopped it to write the time of each seed into the file. No seed had ended by then.
 
 ## Scenes
 
-`story` is a thermostat. One thread keeps a limit in an EEPROM, one logs temperatures next to it, and one counts hours in another EEPROM. The limit gets lost. `fixed` is the repaired program. In `let-go` the chip does not hold the wire, and the answer has to be wrong. `callback` and `rtio` are calls that return at once.
+`story` is a thermostat. One thread keeps a limit in an EEPROM, one logs temperatures next to it, and one counts hours in another EEPROM. The limit gets lost. `fixed` is the repaired program. In `let-go` the chip does not hold the byte, but the next one, and the answer has to be wrong. In `late` I look at a stop for longer than the controller waits. `callback` and `rtio` are calls that return at once.
 
 <!-- scenes -->
+
+| Scene | Case | What was checked | So? |
+| --- | --- | --- | --- |
+| `callback` | dma | GDB stopped at a byte of it | yes |
+| `callback` | dma | the debugger says that no thread waits | yes |
+| `callback` | dma | the line that started it is not on the stack | yes |
+| `story-poll` | poll | the limit on the wire was wrong | yes |
+| `story-poll` | poll | GDB went back to the byte that broke it | yes |
+| `story-poll` | poll | logger_thread is named | yes |
+| `story-poll` | poll | its stack has the line of the bug, log_reading:53 | yes |
+| `story-poll` | poll | it runs the transfer itself | yes |
+| `story-dma` | dma | the limit on the wire was wrong | yes |
+| `story-dma` | dma | GDB went back to the byte that broke it | yes |
+| `story-dma` | dma | logger_thread is named | yes |
+| `story-dma` | dma | its stack has the line of the bug, log_reading:53 | yes |
+| `story-dma` | dma | it sleeps in its call | yes |
+| `rtio` | sleep | GDB stopped at a byte of it | yes |
+| `rtio` | sleep | the debugger says that a worker of Zephyr waits, and not who asked | yes |
+| `rtio` | sleep | the line that started it is not on the stack | yes |
+| `late` | sleep | the debugger knows when the stop gets longer than the 24 ms of the controller | yes |
+| `late` | sleep | control_thread is named | yes |
+| `late` | sleep | its stack has the line that stores the limit, store_limit:35 | yes |
+| `late` | sleep | the bus works again, and the next stop is right, too | yes |
+| `let-go` | sleep | the wrong byte is still seen | yes |
+| `let-go` | sleep | without the hold, the line of the bug is not on the stack | yes |
+| `story` | sleep | the limit on the wire was wrong | yes |
+| `story` | sleep | GDB went back to the byte that broke it | yes |
+| `story` | sleep | logger_thread is named | yes |
+| `story` | sleep | its stack has the line of the bug, log_reading:53 | yes |
+| `story` | sleep | it sleeps in its call | yes |
+| `fixed` | sleep | the repaired program reads the limit eight times and ends well | yes |
+
 <!-- end -->
 
 With a callback there is no stack to find. The call has returned, and the debugger says so. With RTIO, Zephyr's queue for transfers, a worker thread of Zephyr makes the transfer for somebody else. The debugger names the worker and says that it does not know who asked. In both cases `backtrace` still prints a stack. It is the one of the processor or of the worker, and the message above it says that.
@@ -69,11 +119,20 @@ How long may the chip hold the clock? `patience/` measures it on the wire. It ho
 
 | Controller | Driver | Longest hold that was fine | Shortest that was not |
 | --- | --- | --- | --- |
+| OpenCores I2C | `i2c_sifive.c`, behind my lock | 1000.0 ms | none, I stopped there |
 | LiteI2C | `i2c_litex_litei2c.c`, unchanged | 24.8 ms | 25.0 ms |
 
 <!-- end -->
 
-The 25 ms of LiteI2C are a constant in its source. The limit of the DMA case is the timeout that I wrote into my driver. `monitor patience 24000` tells the debugger the number, in microseconds. It then says when a stop takes longer. The stack is still right after that, but the transfer of the program fails.
+The 25 ms of LiteI2C are a constant in its source. `i2c_sifive.c` asks in a loop without an end. The limit of the DMA case is the 500 ms that I wrote into my driver. I did not measure other controllers, and not the driver of Linux.
+
+`monitor patience 24000` gives the debugger this number, in microseconds. Every stop then says how long the wire has been held and how much the controller puts up with, before the limit is reached:
+
+```
+The wire has been held for 15.6 ms. The controller puts up with 24.0 ms.
+```
+
+After the limit, `monitor patience` says "too long, this transfer will fail". GDB shows such words only at a stop or after a command, so the debugger cannot call out while you read. The stack stays right, but the transfer of the program fails. Then the debugger starts the program on the chip anew, and the bus works again.
 
 ## What is mine and what is not
 
@@ -95,7 +154,7 @@ The 25 ms of LiteI2C are a constant in its source. The limit of the DMA case is 
 
 - **`i2c_sifive.c` needs help.** It has no lock, so three threads would mix their bytes. It puts the 7-bit address on the wire without a shift, and it sends a START before every message, which breaks a register write in two parts. My lock in front of it evens this out. The driver itself is the one of Zephyr.
 - **A later version of the OpenCores controller loses a STOP here.** It has a slave mode. The chip lets SDA change 0.3 us before it releases SCL, which I2C allows. That controller samples both lines every 0.5 us, sees a START that is none, and resets its byte machine. I use the revision before the slave mode.
-- **25 ms is short.** A stop in GDB takes longer here. Recording does not, because the wire is free again as soon as the processor stands still.
+- **25 ms is short.** A stop that somebody looks at gets longer. Recording does not, because the wire is free again as soon as the processor stands still.
 
 ## Limits
 
@@ -104,7 +163,7 @@ The 25 ms of LiteI2C are a constant in its source. The limit of the DMA case is 
 - The stack says who asked for the transfer, not who computed the value.
 - It knows a lock from the end of a transfer by the names in the driver's source, such as `lock`, `mutex`, `sync` or `done`. With other names it says that it is not sure.
 - It reads the kernel objects of Zephyr. Another kernel needs another `kernel.py`.
-- The compiler may turn a last call into a jump. Such a call is on no stack.
+- The compiler may turn a last call into a jump. Such a call is on no stack, and the debugger does not notice. It happened at 1 of 731 bytes.
 - The time in which GDB and OpenOCD think is not counted. JTAG clocks are. On a real board a stop takes longer.
 - Each thread of the random programs has devices of its own. In the story two threads share one.
 - I ran three controllers and drivers, in simulation, on one processor. None of it ran on a board.

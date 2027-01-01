@@ -1,0 +1,70 @@
+{
+ "callback": {
+  "case": "dma",
+  "checks": {
+   "GDB stopped at a byte of it": true,
+   "the debugger says that no thread waits": true,
+   "the line that started it is not on the stack": true
+  }
+ },
+ "story-poll": {
+  "case": "poll",
+  "checks": {
+   "the limit on the wire was wrong": true,
+   "GDB went back to the byte that broke it": true,
+   "logger_thread is named": true,
+   "its stack has the line of the bug, log_reading:53": true,
+   "it runs the transfer itself": true
+  }
+ },
+ "story-dma": {
+  "case": "dma",
+  "checks": {
+   "the limit on the wire was wrong": true,
+   "GDB went back to the byte that broke it": true,
+   "logger_thread is named": true,
+   "its stack has the line of the bug, log_reading:53": true,
+   "it sleeps in its call": true
+  }
+ },
+ "rtio": {
+  "case": "sleep",
+  "checks": {
+   "GDB stopped at a byte of it": true,
+   "the debugger says that a worker of Zephyr waits, and not who asked": true,
+   "the line that started it is not on the stack": true
+  }
+ },
+ "late": {
+  "case": "sleep",
+  "checks": {
+   "the debugger knows when the stop gets longer than the 24 ms of the controller": true,
+   "control_thread is named": true,
+   "its stack has the line that stores the limit, store_limit:35": true,
+   "the bus works again, and the next stop is right, too": true
+  }
+ },
+ "let-go": {
+  "case": "sleep",
+  "checks": {
+   "the wrong byte is still seen": true,
+   "without the hold, the line of the bug is not on the stack": true
+  }
+ },
+ "story": {
+  "case": "sleep",
+  "checks": {
+   "the limit on the wire was wrong": true,
+   "GDB went back to the byte that broke it": true,
+   "logger_thread is named": true,
+   "its stack has the line of the bug, log_reading:53": true,
+   "it sleeps in its call": true
+  }
+ },
+ "fixed": {
+  "case": "sleep",
+  "checks": {
+   "the repaired program reads the limit eight times and ends well": true
+  }
+ }
+}

@@ -26,19 +26,19 @@ def table(head, rows):
     return '\n'.join('| %s |' % ' | '.join(map(str, row)) for row in [head, ['---'] * len(head)] + rows)
 
 
-def report(results):
+def report(results, only=None):
     keys = 'bytes', 'line', 'stack', 'thread', 'named_wrong', 'refused', 'no_register', 'back'
     groups = [(NAMES[c], [r for r in results if r['case'] == c]) for c in NAMES] + \
         [('`%s`' % level, [r for r in results if r['level'] == level]) for level in ('-O0', '-Og', '-Os', '-O2')] + \
         [('**all**', results)]
     rows = []
     for name, some in groups:
-        if some:
+        if some and (not only or name in only):
             t = {key: sum(r[key] for r in some) for key in keys}
             rows.append([name, len(some)] + ['%d of %d' % (t[key], t['bytes']) for key in ('line', 'stack', 'thread')] +
-                        [t['named_wrong'], t['refused'], t['no_register'], '%d of %d' % (t['back'], len(some))])
+                        [t['named_wrong'], t['bytes'] - t['line'] - t['refused'], t['refused'], t['no_register'], '%d of %d' % (t['back'], len(some))])
     return table(['Case or optimization', 'Programs', 'Right line', 'Right call stack', 'Right thread',
-                  'Wrong thread named', 'No thread named', 'Register unknown', 'Stops backwards'], rows)
+                  'Wrong thread named', 'Wrong line, no warning', 'It said that it cannot tell', 'Register unknown', 'Stops backwards'], rows)
 
 
 def spoiled(results):
@@ -52,6 +52,9 @@ def parts():
     results = load('random', 'results.json')
     if results:
         out['random'] = report(results) + spoiled(results)
+    repaired = load('random', 'repaired.json')
+    if repaired:
+        out['repaired'] = report(repaired, ['**all**']) + spoiled(repaired)
     patience = load('patience', 'results.json')
     if patience:
         out['patience'] = table(['Controller', 'Driver', 'Longest hold that was fine', 'Shortest that was not'], [

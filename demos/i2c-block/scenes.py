@@ -80,9 +80,9 @@ def rtio(said):
 
 def late(said):
     first, second = last(said, 'first'), last(said, 'second')
-    held = re.search(r'been held for ([\d.]+) ms', first['patience'])
-    return {'the stop took longer than the 24 ms of the controller, and the debugger knows it':
-            bool(held) and float(held[1]) > 24,
+    held = re.search(r'been held for ([\d.]+) ms', last(said, 'too long')['patience'])
+    return {'the debugger knows when the stop gets longer than the 24 ms of the controller':
+            bool(held) and float(held[1]) > 24 and 'too long' in last(said, 'too long')['patience'],
             'control_thread is named': verdict(said, 'first').startswith('Thread control_thread waits'),
             'its stack has the line that stores the limit, %s' % STORE: STORE in first['stack'],
             'the bus works again, and the next stop is right, too': bool(second) and 'write 0x500020, 21' in

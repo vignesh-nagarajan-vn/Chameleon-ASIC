@@ -1,4 +1,5 @@
-# A live stop takes longer than LiteI2C waits. Does the debugger say so, and is the answer still right?
+# A live stop that somebody looks at for longer than LiteI2C waits. Does the debugger say so, before and after,
+# and does the bus work again?
 set pagination off
 set confirm off
 set remotetimeout 120
@@ -21,6 +22,14 @@ def look(what):
                                 patience=gdb.execute('monitor patience', to_string=True).strip())), flush=True)
 
 look('first')
+for _ in range(50):
+    gdb.execute('maintenance flush register-cache', to_string=True)
+    gdb.execute('monitor who', to_string=True)
+    gdb.execute('backtrace', to_string=True)
+    words = gdb.execute('monitor patience', to_string=True).strip()
+    if 'too long' in words:
+        break
+print('@@' + json.dumps(dict(what='too long', patience=words)), flush=True)
 gdb.execute('continue')
 look('second')
 end

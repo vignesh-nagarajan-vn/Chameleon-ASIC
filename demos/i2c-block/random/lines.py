@@ -189,11 +189,14 @@ def main():
     parser.add_argument('--jobs', type=int, default=2)
     parser.add_argument('--port', type=int, default=9500)
     parser.add_argument('--keep', action='store_true', help='keep the folders of the builds')
-    parser.add_argument('--save', action='store_true', help='add the results to results.json')
+    parser.add_argument('--save', nargs='?', const=RESULTS, help='add the results to this file, or to results.json')
     options = parser.parse_args()
     subprocess.run(['bash', os.path.join(DEMO, 'build.sh')], check=True)
     ports, free = threading.local(), [options.port + 5 * k for k in range(options.jobs)]
     lock, results = threading.Lock(), []
+    if options.save and os.path.exists(options.save):    # other seeds stay
+        with open(options.save) as f:
+            results = [r for r in json.load(f) if r['seed'] not in options.seeds]
 
     def one(seed):
         if not hasattr(ports, 'mine'):
@@ -205,7 +208,7 @@ def main():
         with lock:
             results.append(r)
             if options.save:
-                with open(RESULTS, 'w') as f:
+                with open(options.save, 'w') as f:
                     json.dump(sorted(results, key=lambda r: r['seed']), f, indent=1)
                     f.write('\n')
         return r

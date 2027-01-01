@@ -120,7 +120,7 @@ class Waiting(Debugger):
                     self.found, self.running = None, True
                     continue
                 if byte:
-                    await self.snapshot(byte, [self.bus.history.end])
+                    await self.snapshot(byte, [self.bus.history.end - (byte is not self.bus.pending)])
                 if own:
                     answer = byte and self.name(self.hit(byte))
                     if byte:
@@ -241,7 +241,8 @@ class Waiting(Debugger):
             return 'I do not know how long this controller waits. patience/measure.py finds it.'
         now = self.bus.pending
         return 'The controller puts up with a clock held for %.1f ms.%s' % (self.patience / 1e3, '' if not now else
-               ' This byte has been held for %.1f ms.' % (self.held(now) / 1e3))
+               ' This byte has been held for %.1f ms%s.' % (self.held(now) / 1e3, '' if self.held(now) < self.patience else
+                                                            ': too long, this transfer will fail'))
 
     # The past --------------------------------------------------------------------
     async def remember(self, address, size, p):

@@ -2,5 +2,9 @@
  "sleep": {
   "good": 24.75,
   "bad": 25.0
+ },
+ "poll": {
+  "good": 1000.0,
+  "bad": null
  }
 }
