@@ -8,7 +8,8 @@ set -euo pipefail
 HERE="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
 ROOT="$HERE/../.."
 READS="${1:-10000}"
-B="${OUT:-$HERE/build/linux}"
+DEMO="${DEMO:-$HERE}"           # ../live-swap uses this file with its own bench, scene and judge
+B="${OUT:-$DEMO/build/linux}"
 WORK="${WORK:-$HOME/.cache/chameleon/h1}"
 TOP=tt_um_vignesh_nagarajan_vn_chameleon
 mkdir -p "$B" "$WORK"
@@ -37,12 +38,12 @@ echo "linux: errors in dmesg: $(dmesg | grep -ciE 'i2c.*(error|fail|timeout)|lm7
 echo "linux: RESULT done"
 poweroff -f
 END
-sed "s/READS/$READS/" "$HERE/guest.sh" > "$R/root/scene"
+sed "s/READS/$READS/" "$DEMO/guest.sh" > "$R/root/scene"
 chmod +x "$R/root/init"
 (cd "$R/root" && find . | bin/busybox cpio -o -H newc 2>/dev/null | gzip -1) > "$R/initramfs.gz"
 
-one() {   # repair or nothing
-  "${PYTHON:-python3}" "$HERE/linux.py" "$B/obj/V$TOP" "$B/$1.lines" "$R/$1" "$1" "$B/$1.json" > "$B/$1.bench" 2>&1 &
+one() {   # repair or nothing, or one of KINDS
+  "${PYTHON:-python3}" "$DEMO/linux.py" "$B/obj/V$TOP" "$B/$1.lines" "$R/$1" "$1" "$B/$1.json" > "$B/$1.bench" 2>&1 &
   local bench=$!
   for _ in $(seq 100); do grep -q ready "$B/$1.bench" && break; sleep 0.1; done
   timeout "${QEMU_TIMEOUT:-2400}" "${QEMU:-qemu-system-x86_64}" -nic none -accel "$([ -w /dev/kvm ] && echo kvm || echo tcg)" \
@@ -53,5 +54,5 @@ one() {   # repair or nothing
   touch "$R/$1.end"
   wait $bench
 }
-one repair & one nothing & wait
-"${PYTHON:-python3}" "$HERE/linux_judge.py" "$B" "$READS" ${2:-}
+for kind in ${KINDS:-repair nothing}; do one $kind & done; wait
+"${PYTHON:-python3}" "$DEMO/linux_judge.py" "$B" "$READS" ${2:-}

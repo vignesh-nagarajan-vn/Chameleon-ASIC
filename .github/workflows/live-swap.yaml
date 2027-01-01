@@ -1,0 +1,48 @@
+name: live swap
+
+# The engine gets another program in the middle of a byte, while Linux talks to a sensor through
+# it (demos/live-swap).
+on:
+  workflow_dispatch:
+  push:
+    branches: [main]
+    paths:
+      - src/chameleon.v
+      - demos/live-swap/**
+      - demos/live-repair/**
+      - demos/breakpoints/**
+      - programs/i2c_break/**
+      - tools/chameleon/**
+      - .github/workflows/live-swap.yaml
+
+permissions:
+  contents: read
+
+jobs:
+  linux:
+    name: Linux talks while the program changes
+    runs-on: ubuntu-26.04
+    timeout-minutes: 60
+    steps:
+      - uses: actions/checkout@v7
+      - name: Install QEMU, BusyBox, Verilator and sigrok's decoders
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y --no-install-recommends qemu-system-x86 busybox-static zstd cpio verilator g++ make python3-venv
+          python3 -m venv "$HOME/venv"
+          "$HOME/venv/bin/pip" install -q $(grep -o '^pysigrok[^ ]*' test/requirements.txt)
+      - name: The page
+        run: python3 demos/live-swap/page.py --check
+      - name: 1,000 swaps
+        shell: bash
+        run: |
+          PYTHON="$HOME/venv/bin/python" bash demos/live-swap/linux.sh 900 --save | tee found.txt
+          echo "RESULT $(tr -d '\n' < demos/live-swap/linux.json)"
+      - name: The control, without holding the bus
+        shell: bash
+        run: |
+          python3 demos/live-swap/talk.py reload 100 | tee -a found.txt
+          echo "CONTROL $(cat demos/live-swap/build/reload.json)"
+      - name: Show the result
+        if: always()
+        run: cat found.txt >> "$GITHUB_STEP_SUMMARY"
