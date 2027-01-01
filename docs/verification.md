@@ -52,6 +52,7 @@ A bounded check says nothing past its depth. The FIFO, the crossbar and the host
 | Second readers | Mostly a session with the standard, but without the program or its test. Some faults came from data sheets, other judges, recordings and slow wires | 84 faults, 82 fixed ([all of them](firmware-verification.md)) |
 | Real rate | sigrok, with the divider that a user would set | All 23 slow protocols of the sealed list, one message each ([real-rate.md](real-rate.md)) |
 | More seeds | The random tests of 31 sealed protocols, again | 1,704 passed. 2 failed, both from one fault ([seed-runs.md](seed-runs.md)) |
+| [Who can make it late](../formal/ontime/README.md) | A script follows every path of a program, a checker from another author accepts its certificate, and every predicted deadline is then tried | 160 of 161 programs followed completely. Of 902 deadlines pushed first, 780 are right to the clock on the model, 56 hold with room to spare, 66 were not measured, none is wrong. The first run called 14 wrong, and the measurement was at fault. On the RTL, 63 of 66 are right to the clock, and the other 3 hold |
 | Timing proofs | The receivers of 10BASE-T, USB, CAN and UART, against any movement of the edges | The exact limit of each ([receivers](../formal/timing/receivers.md)) |
 
 The judge can be wrong too. For seven of sigrok's decoders, [decoder-faults.md](decoder-faults.md) shows it from the documents of the parts.

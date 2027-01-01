@@ -401,6 +401,8 @@ FV-84 is one of a class, so every program with a pull-up line ran its tests agai
 
 **The count.** With FV-01 to FV-61, seven of the second tests and FV-75 to FV-90 that makes 84 faults. 82 are fixed, and FV-03 and FV-11 stay as documented limits. The five wrong texts of the second tests are not in that number.
 
+**A late host, since 2027-01-01.** [formal/ontime](../formal/ontime/README.md#what-it-found) lists 26 places where a program does harm in silence when the host is late, and one in `maple_rx` that needs no late host. They are not in the 84, have no FV number yet, and are not repaired.
+
 ## What This Does Not Show
 
 - Both sessions are the same kind of model. They can still read a standard the same wrong way. FV-05 nearly was such a case.

@@ -8,6 +8,10 @@ Short answers, each with the page behind it. Several of these came from readers 
 
 **What if both lanes are taken?** Then a third protocol has to do its bit work with instructions, or wait. Most protocols never ask for a lane: 22 of 158 programs use one ([which ones](lane-matrix.md)). CAN as a full node, USB and Ethernet in both directions each take both, so only one of these fits at a time.
 
+**What if the host is late?** It depends on the program, and for 160 of 161 a table says what happens: [who can make it late](../formal/ontime/README.md). Of these, 23 never wait for the host. For 45 the protocol allows the wait, as a serial line may rest between two bytes. In 58 a late host can lose or repeat data, but moves no edge. In 34 it can hold up an edge: 18 break their protocol then, and for 16 I found no source that says. One command prints the lines and the deadlines of a program before you load it. The chip itself refuses nothing. Trying it out also showed 26 places where a late host does something that the page of the program does not say. They are listed there and not repaired yet.
+
+**Can one protocol slow down another one?** No, unless its program waits for the other one. Each engine has every fourth clock for itself, and loads and stores take no clock from another engine. 21 programs do wait for a second engine, by a flag or a wire, and the [same page](../formal/ontime/README.md#another-engine) names the lines. But all share one link to the host, so a busy protocol can leave the host too little time for the others.
+
 **What if the memory is full?** The four engines share 1,024 words. Half of all programs have 33 words or fewer, and the largest, a USB keyboard, has 397. The host can load a new program while up to three engines run. If all four run, a write is dropped and a status bit says so ([host interface](host-interface.md)).
 
 **How fast is each protocol?** The full write-up has a [table](writeup-full.md#2-a-chip-with-no-protocol-built-in) of the common ones. [rates.md](rates.md) says what stops each one, also with 10 ns of delay in every pad.
