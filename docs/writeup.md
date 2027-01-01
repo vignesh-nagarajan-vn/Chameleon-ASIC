@@ -111,19 +111,19 @@ The chip does this at every byte written, and the host keeps the answers, so GDB
 
 **Does it work outside my demo?** On a real wire, random C programs ran as Linux processes, with the design on an FPGA in their bus. It played the devices there too. Linux itself knows which process waits, so no JTAG is needed. GDB named the right line for **942 of 1,000** bytes. I changed the program in the chip, set a rule, and with new C programs it was **all 1,000** ([results](../fpga/acorn/README.md)). By then I knew the cause of the misses, so 942 is the number to judge by. A later repair gave [998](../fpga/acorn/again/RESULTS.md).
 
-**Most products let an I2C block move the bytes.** Then the processor has gone on when the wire stops. But the thread that asked mostly still waits for its transfer. So the debugger asks the operating system who waits. In simulation, with Zephyr's own kernel, it named the right line for **719 of 731** bytes of random programs, and a wrong one once. For 11 it said that it could not tell ([how](../demos/i2c-block/README.md)).
+**Most products let an I2C block move the bytes.** Then the processor has gone on when the wire stops. But if a thread waits for its transfer, it still does. So the debugger asks the operating system who waits. In simulation, with Zephyr's own kernel, it named the right line for **719 of 731** bytes of random programs, and a wrong one once. For 11 it said that it could not tell ([how](../demos/i2c-block/README.md)).
 
 **Then I tried bugs that others had made.** A rule, set first, chose 20 that the small operating system [Zephyr](https://github.com/zephyrproject-rtos/zephyr) had fixed, and 18 send a wrong byte. GDB knew the register and its right value. In simulation, and then [in one FPGA](../fpga/debugger/README.md) with the processor and a model of each device, the chip stopped at all 18, and in 14 the repaired code was in the call stack. In 6 of these it was in the function that sent the byte. A driver is like a post office: most letters leave through one small function, and their author is further up ([each bug](../demos/real-bugs/README.md)).
 
-**In the other four, the stack did not show the author.** So now the host runs the program again, with the recorded bytes as its input, and goes back from a byte to the lines that made it. I built this for those four, so I tried it on 24 other bugs, in simulation. The repaired code was on the stack in 16, and in this chain of lines in **23** ([who computed this byte](../demos/author/README.md)).
+**In the other four, the stack did not show the author.** So now the host runs the program again, with the recorded bytes as its input, and goes back from a byte to the lines that made it. I built this for those four, so I tried it on 24 other bugs, in simulation. The repaired code was on the stack in 16, and in this chain of up to eight lines in **23**, in 19 as the changed line or constant itself ([who computed this byte](../demos/author/README.md)).
 
 ![The call stack shows who sends the byte. The way back finds the table that it came from](images/who-computed.svg)
 
 **Which byte is wrong?** You must know it, or have a recording from when it worked ([how well](../demos/suspect/README.md) that does).
 
-**Would reading the source do?** I made five programs in which it should not. All 10 fresh AI readers with the debugger named the right line. With only the source it was [7 of 10](../demos/needed/README.md), more than I had expected, and they were less sure.
+**Would reading the source do?** I made five programs in which it should not. All 10 fresh AI readers with the debugger named the right line. With only the source it was [7 of 10](../demos/needed/README.md), more than I had expected, and they were less sure. So few readers could be chance, and for nine real bugs the source was enough.
 
-**The bus must be able to wait,** so not CAN or Ethernet. In simulation, an engine also got [another program](../demos/live-swap/README.md) in mid-transfer, 1,000 times, and Linux lost no reading.
+**The bus must be able to wait,** so not CAN or Ethernet.
 
 Lining up pins and code is not new: [trace tools](https://repo.lauterbach.com/publications/advanced_debug_with_powerintegrator.pdf) do it if the processor records its steps.
 
@@ -131,7 +131,7 @@ Lining up pins and code is not new: [trace tools](https://repo.lauterbach.com/pu
 
 I am a first-year college student without a lab. So I borrowed five FPGA boards over the internet from [fpgas.online](https://fpgas.online/), each with a small computer beside it.
 
-**A real wire found a fault that every test had missed.** Linux read 255 from an I2C program. On I2C, data that rises while the clock is high means "stop". My program let go of the data line first, and of the clock a moment later. But only a weak resistor pulls these lines up, and the real data line needed longer. So my program saw a stop that nobody had sent. In simulation, the line had risen at once.
+**A real wire found a fault that every test had missed.** Linux read 255 from an I2C program. On I2C, data that rises while the clock is high means "stop". My program let go of the data line first, and of the clock a moment later. But only a weak resistor pulls these lines up, and the real data line needed longer. So my program saw a stop that nobody had sent.
 
 **So I let every such line rise slowly in simulation,** and [six more programs](slow-wires.md) failed. All are repaired, without new hardware.
 

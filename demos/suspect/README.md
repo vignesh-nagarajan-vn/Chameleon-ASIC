@@ -1,6 +1,6 @@
 # Nobody Knows Which Byte Is Wrong
 
-The debugger of [wire-to-code](../wire-to-code) stops a bus at a byte and shows the code behind it. But somebody has to say at which byte. Here only the symptom is known: the light is too bright, the clock is wrong. `suspect` looks at every byte while the chip holds it, and stops at the first one that should not be there.
+The debugger of [wire-to-code](../wire-to-code) stops a bus at a byte and shows the code behind it. But somebody has to say at which byte. Here only the symptom is known: the light is too bright, the clock is wrong. `suspect` looks at every byte while the chip holds it, and stops at the first one that is not as in a good run, or that breaks a rule.
 
 There are three ways to know what should be there. All of this is simulation.
 
@@ -23,7 +23,7 @@ Suspicious: byte 3, write, device 0x40, register 0x00, value 0x38: the good runs
 - `suspect.py learn good.json a.json b.json` makes the first file. What differs between good runs may differ again: readings, the number of polls, bits that the driver keeps.
 - `monitor suspect` alone says what the good runs did next, for a program that sends nothing.
 - A [sheet](sheets) has the rules in my own words, each with its section. [`sheet.py`](sheet.py) explains the language.
-- The third way finds a missing acknowledge or STOP, SDA that changes while the clock is high, and times that are too short. It names the line of C by a second run ([author](../author)).
+- The third way finds a missing acknowledge or STOP (a device may refuse a byte on purpose, as a memory does while it writes, so this is a hint), SDA that changes while the clock is high, and times that are too short. It names the line of C by a second run ([author](../author)).
 - `build.sh` builds the board, and [`runs.py`](runs.py) makes the recordings.
 
 ## Results

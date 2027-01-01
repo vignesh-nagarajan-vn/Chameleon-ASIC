@@ -15,14 +15,14 @@ the number 0x03 at app.c:12, in call
 
 ## How It Works
 
-**The wire is the recording.** What a driver does depends on what it reads. All of that went over the bus, and the chip wrote it down. So nothing has to be recorded inside of the processor.
+**The wire is the recording.** What a simple driver does depends on what it reads from its device. That went over the bus, and the chip wrote it down. Anything else that it reads is a [limit](#what-it-does-not-do). So nothing has to be recorded inside of the processor.
 
 1. The program runs again, on the host, in a [simulator of its processor](cpu.py). What it reads from the bus comes [from the recording](wire.py).
 2. This second run has to send exactly the bytes of the recording. If one is different, the answer is "I do not know", with the byte where they part.
 3. In the second run every instruction is known. The wrong byte is followed backwards, from the pin to the register, to the memory, to the instruction that made the value ([`slice.py`](slice.py)). It goes bit by bit. If you say which value was right, only the wrong bits are followed: with 0x4F on the wire and 0x66 expected, bits 0, 3 and 5.
 4. The instructions become lines of C, through the debug information. Tables and constants lead to the line where they stand.
 
-**The second run may use another build of the same source.** An optimized program has lines that do nothing any more, because the compiler worked the value out itself. A build with `-O0` still has them. Whether it may stand in for the program that ran is decided by step 2.
+**The second run may use another build of the same source.** An optimized program has lines that do nothing any more, because the compiler worked the value out itself. A build with `-O0` still has them. Step 2 decides whether it may stand in for the program that ran. That is a strong hint and no proof: two builds can send the same bytes for different reasons. With such a build 39 of 3,667 lines were still wrong.
 
 ## Use It
 

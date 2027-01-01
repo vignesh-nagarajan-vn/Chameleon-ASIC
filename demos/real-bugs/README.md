@@ -252,7 +252,7 @@ Zephyr is under the Apache License 2.0, copyright of its authors. [The list](lis
 - **Finding an unknown bug.** All of these were known. The breakpoint needs somebody who knows which byte is wrong, from a data sheet or a logic analyzer. The breakpoints of the table go from the byte to the code, and not from the symptom to the byte. [This page](blind.md) has the way from the symptom.
 - **All of Zephyr's bugs.** The rule asks for a wrong byte on an I2C bus with register addresses of one byte. Bugs in readings, locks, interrupts and power are out.
 - **Real hardware.** None of these runs was on a board, and there is no chip yet. The devices are tables, and the kernel is a stand-in. A bug that needs two threads would not show.
-- **A bus made by hardware.** The processor makes the bus with its own instructions here. With an I2C block, interrupts or DMA the processor has moved on when the byte is on the wire ([limitations](../../docs/limitations.md)).
+- **A bus made by hardware.** The processor makes the bus with its own instructions here. With an I2C block, interrupts or DMA the processor has moved on when the byte is on the wire ([what helps then](../i2c-block/README.md), [limitations](../../docs/limitations.md)).
 - **A program built for speed.** All of this is compiled with `-Og -fno-inline`. With inlined functions the call stack has fewer lines to name.
 - **The exact line.** "Function" says that the fix is somewhere in the function that GDB names. The sentence below the table says how far away.
 - **A judge without a judgement.** A script applies the first two points of the rule. Whether a wrong byte goes over the bus was decided by reading, by an AI, before the runs.
