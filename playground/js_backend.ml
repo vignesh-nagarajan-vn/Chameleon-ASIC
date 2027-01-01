@@ -363,7 +363,9 @@ let compile circuit ~(pads : (string -> string array) -> string) =
       ports
   in
   List.iter (Pass.emit clock) writes;
-  let limit = 16_000 in
+  (* Characters in one function. With 16,000, the last compiler of WebKit worked on one of them for over a
+     second, and the whole page stood still meanwhile, although the chip runs in a worker. *)
+  let limit = 4_000 in
   let clock_text, clock_calls, free = Pass.functions clock "c" ~first_free ~limit in
   let outputs = List.map (fun s -> List.hd (Signal.names s), s) (Circuit.outputs circuit) in
   let after = Pass.create state (List.map snd outputs) in
