@@ -252,12 +252,13 @@ class Slice:
         return found
 
     # From the wire to the value -------------------------------------------------
-    def byte_of(self, stores, bit=2, limit=4000):
+    def byte_of(self, stores, bit=2, last_first=False, limit=4000):
         """The instruction that has the whole byte. `stores` are the eight writes to the pins
         at which the clock rose. In the value that was written, `bit` is the data line.
-        Bit k of the byte has to depend on exactly bit 7-k of the instruction's value."""
-        common = None
-        for k, n in enumerate(stores):
+        The first bit on the wire has to depend on exactly bit 7 of the instruction's value, and so
+        on (on exactly bit 0 if the last bit goes first)."""
+        common, begin = None, min(stores)
+        for k, n in enumerate(reversed(stores) if last_first else stores):
             want, todo, seen, exact = 1 << 7 - k, [(n, bit)], set(), set()
             while todo and len(seen) < limit:
                 n, mask = todo.pop(0)
@@ -268,6 +269,6 @@ class Slice:
                     exact.add(n)
                 todo += [(d, m) for d, m, role in self.operands(n, mask, strict=True) if role == 'value' and d != START]
                 todo += [(branch, M) for branch in [self.decides(n), *self.skipped(n)]
-                         if branch is not None and branch > stores[0] - 2000]
+                         if branch is not None and branch > begin - 2000]
             common = exact if common is None else common & exact
         return max(common) if common else None

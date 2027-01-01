@@ -10,6 +10,9 @@ A recording is a list of what sigrok would print for I2C:
 `from_edges` reads it from the levels of the two wires. `from_trace` takes the
 trace of programs/i2c_break, which has the data bytes with device, register and
 index, and no acknowledges: a byte in it was acknowledged.
+
+`Clocked` and `Serial` are for SPI and UART with the chip only listening. There a
+recording is the list of the bytes that the program sent.
 """
 
 from cpu import Stop
@@ -71,6 +74,7 @@ def from_file(path, scl=0, sda=1):
 
 class Bits:
     """The electrical side: two pins that can only pull low, and one device."""
+    bit, last_first = SDA, False
 
     def __init__(self):
         self.pull = self.device = 0
@@ -216,3 +220,75 @@ class Traced(Bits):
     @property
     def done(self):
         return self.passed == len(self.events)
+
+
+class Listened:
+    """Two pins that the program writes, and nobody answers. `bytes` is what the chip heard."""
+    bit, last_first = 2, False              # which pin has the data, and which bit comes first
+
+    def __init__(self, heard):
+        self.heard, self.sent = heard, []
+        self.pull = 0
+
+    def load(self, cpu, address, size):
+        raise Stop('the program reads 0x%x, and nothing is known about that place' % address)
+
+    def store(self, cpu, address, value, size):
+        if address != PINS:
+            raise Stop('the program writes to 0x%x, and nothing is known about that place' % address)
+        self.write(cpu, value & 3)
+        self.pull = value & 3
+
+    def note(self, value, edges):
+        n = len(self.sent)
+        recorded = ('W', self.heard[n]) if n < len(self.heard) else None
+        if recorded != ('W', value):
+            raise Differs(n + 1, recorded, ('W', value))
+        self.sent.append((('W', value), edges))
+        if self.done:
+            raise Done()
+
+    @property
+    def done(self):
+        return len(self.sent) == len(self.heard)
+
+
+class Done(Stop):
+    """Everything in the recording came again. What the program does later is not in it."""
+
+
+class Clocked(Listened):
+    """SPI, mode 0: a bit counts when the clock on pin 0 goes up. The data is on pin 1, highest bit first."""
+    def __init__(self, heard):
+        super().__init__(heard)
+        self.edges, self.data = [], 0
+
+    def write(self, cpu, pull):
+        if self.pull & 1 and not pull & 1:
+            self.edges.append(cpu.now)
+            self.data = self.data << 1 & 0xFF | (not pull >> 1 & 1)
+            if len(self.edges) == 8:
+                edges, self.edges = self.edges, []
+                self.note(self.data, edges)
+
+
+class Serial(Listened):
+    """UART, 8N1, on pin 0: each bit is looked at in its middle. `bit_time` in clocks."""
+    bit, last_first = 1, True
+
+    def __init__(self, heard, bit_time):
+        super().__init__(heard)
+        self.time, self.begun, self.writes = bit_time, None, []
+
+    def write(self, cpu, pull):
+        now = len(cpu.pcs) + cpu.cycles
+        if self.begun is None:
+            if pull & 1 and not self.pull & 1:
+                self.begun, self.writes = now, []
+            else:
+                return
+        self.writes.append((now, pull & 1, cpu.now))
+        if now - self.begun > 8.5 * self.time:
+            bits = [[w for w in self.writes if w[0] - self.begun <= (k + 1.5) * self.time][-1] for k in range(8)]
+            self.begun = None
+            self.note(sum((not low) << k for k, (_, low, _) in enumerate(bits)), [n for _, _, n in bits])

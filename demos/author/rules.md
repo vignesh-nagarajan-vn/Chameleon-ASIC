@@ -31,3 +31,28 @@ A table and a variable that still has its first value count with the line where 
 ```bash
 python3 demos/author/random/exam.py --seeds 1-100 --save demos/author/random/results.json
 ```
+
+## Part 2: Another Build for the Second Run
+
+Added after the first runs of part 1 were on the screen, and before any run of this part. Part 1 and its result stay as they are.
+
+The program on the board was optimized. The second run does not have to be the same file: another build of the same source is good enough if it sends exactly the bytes of the recording, and that is checked. So here the second run uses a build with `-O0`, where a line does its own work.
+
+**The programs.** Seeds 101 to 200, built for the board by the same rule as in part 1. Truth, score and control are the same. I developed this with the seeds 1003 and 1023.
+
+**Prediction.** 97% to 99% right, "I do not know" for less than 2%, and the control 100 of 100.
+
+```bash
+python3 demos/author/random/exam.py --second=-O0 --seeds 101-200 --save demos/author/random/results-second.json
+```
+
+## Part 3: SPI and UART, and the Chip Only Listens
+
+The same kind of program, with the bytes on SPI (seeds 201 to 220) and on UART (seeds 221 to 240). The chip runs `programs/spi_target` or `programs/uart_rx`, drives no wire and stops nobody. Each value is two bytes on the wire, its number and then the value. Only the second one is scored. `RECEIVE` computes here, because nothing answers. The second run uses a build with `-O0`. I developed this with the seeds 2001 to 2003.
+
+**Prediction.** 97% to 99% right for both, and the control 40 of 40.
+
+```bash
+python3 demos/author/random/exam.py --bus spi --second=-O0 --seeds 201-220 --save demos/author/random/results-spi.json
+python3 demos/author/random/exam.py --bus uart --second=-O0 --seeds 221-240 --save demos/author/random/results-uart.json
+```

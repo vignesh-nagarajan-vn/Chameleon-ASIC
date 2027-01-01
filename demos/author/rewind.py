@@ -14,8 +14,13 @@ The second run has to send what the recording has, byte by byte. If one byte is
 another one, the answer is "I do not know".
 
 RECORDING is a file of a bench, "CLOCK LINES" for each change of the wires, or the
-trace of the chip as JSON: [[device, read, register, index, value], ...].
+trace of the chip as JSON: [[device, read, register, index, value], ...]. For SPI and UART,
+where the chip only listens, it is the file of listen.py.
 With --right, only the bits that are wrong are followed.
+
+PROGRAM.elf does not have to be the file that ran. It can be another build of the same source,
+for example without optimization, where every value is computed on its own line. Whether it may
+stand in for the first one is decided by the recording: it has to send the same bytes.
 """
 
 import argparse
@@ -31,7 +36,7 @@ from slice import Slice
 
 # The way to the pins. A line in one of these is never an answer: the call above it is.
 PLUMBING = ('i2c_bitbang.c', 'drivers/i2c/', 'include/', 'generated/', 'shim', 'target.c', 'board.c', 'start.S', 'end.c',
-            'libc/')
+            'libc/', 'wires.c')
 STEPS, FAR = 8, 9
 
 
@@ -65,7 +70,7 @@ class Unknown(Exception):
 class Rewind:
     def __init__(self, elf, recording, plumbing=PLUMBING, until=('finished',), bus=None):
         self.image, self.plumbing = Image(elf), plumbing
-        self.bus = bus or (wire.Traced if recording and len(recording[0]) == 5 else wire.Recorded)(recording)
+        self.bus = bus or recording if isinstance(recording, wire.Listened) else bus or (wire.Traced if recording and len(recording[0]) == 5 else wire.Recorded)(recording)
         self.cpu, self.problem = Cpu(self.image.segments, self.bus), None
         try:
             self.cpu.run({self.image.symbols[name] for name in until if name in self.image.symbols})
@@ -81,6 +86,8 @@ class Rewind:
     def bytes(self):
         """The data bytes as GDB counts them: no addresses, and no register numbers.
         [(place in bus.sent, 'W' or 'R', device, register, index, value)]"""
+        if isinstance(self.bus, wire.Listened):
+            return [(k, 'W', None, None, k, item[1]) for k, (item, _) in enumerate(self.bus.sent)]
         rows, pointers, expect, index = [], {}, None, 0
         for k, (item, _) in enumerate(self.bus.sent):
             if item[0] == 'S':
@@ -127,7 +134,7 @@ class Rewind:
         item, edges = self.bus.sent[k]
         if item[0] != 'W':
             raise Unknown('the device sent this byte, not the program')
-        found = self.slice.byte_of(edges) if len(edges) == 8 else edges[0] if edges else None
+        found = self.slice.byte_of(edges, self.bus.bit, self.bus.last_first) if len(edges) == 8 else edges[0] if edges else None
         if found is None:
             raise Unknown('no instruction of the second run has this byte as a value')
         return found
@@ -203,7 +210,7 @@ class Rewind:
         """The way to the pins puts bytes together into words and takes them apart. Nobody computed there."""
         line = self.image.line(self.cpu.pcs[n])
         return (not line or not self.own(line[0])) and self.slice.op(n)[0] in (
-            'slli', 'srli', 'srai', 'or', 'and', 'andi') and any(o[2] == 'value' and o[0] != START for o in operands)
+            'slli', 'srli', 'srai', 'or', 'ori', 'and', 'andi', 'xor', 'xori') and any(o[2] == 'value' and o[0] != START for o in operands)
 
     def local(self, n):
         """A store into the function's own part of the stack: a variable that is gone with the call."""
@@ -240,7 +247,10 @@ class Rewind:
 
 def load(path):
     if path.endswith('.json'):
-        return [tuple(row) for row in json.load(open(path))]
+        found = json.load(open(path))
+        if isinstance(found, dict):         # listen/record.py
+            return wire.Clocked(found['bytes']) if found['bus'] == 'spi' else wire.Serial(found['bytes'], found['bit'])
+        return [tuple(row) for row in found]
     return wire.from_file(path)
 
 
@@ -259,6 +269,9 @@ def main():
     if o.byte is None:
         print('The second run sent the same: %d data bytes, %d instructions.' % (len(rows), len(run.cpu.pcs)))
         for n, (_, kind, device, register, index, value) in enumerate(rows, 1):
+            if device is None:
+                print('%4d  write 0x%02X' % (n, value))
+                continue
             print('%4d  %-5s device 0x%02X register %s byte %d: 0x%02X' % (
                 n, 'write' if kind == 'W' else 'read', device, '--' if register is None else '0x%02X' % register, index, value))
         return 0

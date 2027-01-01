@@ -33,6 +33,7 @@ import time
 HERE = pathlib.Path(__file__).resolve().parent
 AUTHOR = HERE.parent
 sys.path[:0] = [str(HERE), str(AUTHOR)]
+import listen   # noqa: E402
 import randomc  # noqa: E402
 import rewind   # noqa: E402
 
@@ -46,22 +47,28 @@ def call(folder, *command):
     return subprocess.run([str(c) for c in command], cwd=folder, check=True, capture_output=True, text=True).stdout
 
 
-def truth(folder, text):
+def truth(folder, text, *options):
     """[(register, value, line that made it, line that sent it)] for each byte written."""
     (folder / 'app.c').write_text(text)
-    call(folder, 'gcc', '-DHOST', '-O1', '-w', '-I', HERE, 'app.c', HERE / 'host.c', '-o', 'host')
+    call(folder, 'gcc', '-DHOST', *options, '-O1', '-w', '-I', HERE, 'app.c', HERE / 'host.c', '-o', 'host')
     return [tuple(map(int, row.split())) for row in call(folder, './host').splitlines()]
 
 
-def draw(folder, seed):
+def draw(folder, seed, *options):
     for again in range(1000):
         name = '%d.%d' % (seed, again)
-        rows = truth(folder, randomc.program(name))
+        rows = truth(folder, randomc.program(name), *options)
         if BYTES[0] <= len(rows) <= BYTES[1]:
             return name, rows
 
 
-def build(folder, level):
+def build(folder, level, bus='i2c', out='program.elf'):
+    if bus != 'i2c':
+        call(folder, CROSS + 'gcc', '-march=rv32imc_zicsr', '-mabi=ilp32', level, '-g', '-gno-statement-frontiers', '-w', '-ffreestanding',
+             '-nostdlib', '-I', HERE, '-DLISTEN', '-D' + bus.upper(), '-DBIT=%d' % listen.BIT, '-DHALF=%d' % listen.HALF,
+             '-T', AUTHOR.parent / 'wrong-bytes/link.ld', '-Wl,--no-warn-rwx-segments', '-Wl,--wrap=main',
+             AUTHOR.parent / 'wire-to-code/fw/start.S', 'app.c', HERE / 'end.c', HERE / 'wires.c', '-lgcc', '-o', out)
+        return
     zephyr, demo = AUTHOR.parent / 'real-bugs/build/zephyr-src', AUTHOR.parent / 'wire-to-code'
     call(folder, CROSS + 'gcc', '-march=rv32imc_zicsr', '-mabi=ilp32', level, '-g', '-gno-statement-frontiers', '-w', '-ffreestanding',
          '-nostdlib', '-I', HERE, '-I', demo / 'zephyr/shim', '-I', zephyr / 'include',
@@ -69,31 +76,51 @@ def build(folder, level):
          '-DCONFIG_RISCV', '-DCONFIG_SYS_CLOCK_HW_CYCLES_PER_SEC=60000000', '-DCONFIG_I2C_GPIO_CLOCK_STRETCHING',
          '-DCONFIG_I2C_GPIO_CLOCK_STRETCHING_TIMEOUT_US=2000000', '-T', AUTHOR.parent / 'wrong-bytes/link.ld',
          '-Wl,--no-warn-rwx-segments', '-Wl,--wrap=main', demo / 'fw/start.S', 'app.c', HERE / 'end.c', demo / 'zephyr/shim/board.c',
-         zephyr / 'drivers/i2c/i2c_bitbang.c', '-lgcc', '-o', 'program.elf')
+         zephyr / 'drivers/i2c/i2c_bitbang.c', '-lgcc', '-o', out)
 
 
-def control(folder, seed):
+def recording(bus):
+    return 'trace.json' if bus == 'i2c' else 'heard.json'
+
+
+def control(folder, elf, seed, bus):
     """Does rewind.py notice one changed byte, and where?"""
+    if bus != 'i2c':
+        found, r = json.loads((folder / recording(bus)).read_text()), random.Random('control %d' % seed)
+        n = r.randrange(len(found['bytes']))
+        found['bytes'][n] ^= r.randrange(1, 256)
+        (folder / 'changed.json').write_text(json.dumps(found))
+        again = rewind.Rewind(str(folder / elf), rewind.load(str(folder / 'changed.json')))
+        return again.problem is not None and len(again.bus.sent) == n
     events = [list(row) for row in json.loads((folder / 'trace.json').read_text())]
     r = random.Random('control %d' % seed)
     n = r.choice([n for n, row in enumerate(events) if not row[1]])
     events[n][4] ^= r.randrange(1, 256)
-    again = rewind.Rewind(str(folder / 'program.elf'), [tuple(row) for row in events])
+    again = rewind.Rewind(str(folder / elf), [tuple(row) for row in events])
     return again.problem is not None and again.bus.passed == n
 
 
 def run(task):
-    seed, level = task
+    seed, level, bus, second = task
     began, level = time.time(), level or LEVELS[seed % 4]
-    folder = B / 'random' / ('%d%s' % (seed, level))
+    folder = B / 'random' / ('%d%s%s' % (seed, level, '' if bus == 'i2c' else '-' + bus))
     folder.mkdir(parents=True, exist_ok=True)
-    name, true = draw(folder, seed)
-    result = dict(seed=seed, program=name, level=level, bytes=len(true), right=0, unknown=0, stack=0, elsewhere=0, wrong=[])
+    name, true = draw(folder, seed, *(() if bus == 'i2c' else ('-DLISTEN',)))
+    result = dict(seed=seed, bus=bus, second=second, program=name, level=level, bytes=len(true), right=0, unknown=0, stack=0, elsewhere=0, wrong=[])
     try:
-        build(folder, level)
-        call(folder, sys.executable, AUTHOR / 'record.py', B / 'obj/Vw2c_top', 'author', 'program.elf', folder)
-        again = rewind.Rewind(str(folder / 'program.elf'), rewind.load(str(folder / 'trace.json')))
+        build(folder, level, bus)
+        if bus == 'i2c':
+            call(folder, sys.executable, AUTHOR / 'record.py', B / 'obj/Vw2c_top', 'author', 'program.elf', folder)
+        else:
+            call(folder, sys.executable, HERE / 'listen.py', B / 'obj/Vw2c_top', bus, 'program.elf', folder)
+        elf = 'program.elf'
+        if second:                          # another build of the same text for the second run
+            elf = 'second.elf'
+            build(folder, second, bus, elf)
+        again = rewind.Rewind(str(folder / elf), rewind.load(str(folder / recording(bus))))
         sent = [row for row in again.bytes() if row[1] == 'W']
+        if bus != 'i2c':                    # two bytes for each value, the register first
+            sent = sent[1::2]
         if again.problem is None and [row[5] for row in sent] != [row[1] for row in true]:
             result['error'] = 'the microcontroller sends other bytes than this computer'
             result['wrong'] = [['all', None, None]]
@@ -117,7 +144,7 @@ def run(task):
                 result['right'] += 1
             else:
                 result['wrong'].append([n, line, [str(step) for step in chain[:4]]])
-        result['noticed'] = control(folder, seed)
+        result['noticed'] = control(folder, elf, seed, bus)
     except subprocess.CalledProcessError as error:
         result['error'] = (error.stderr or str(error))[-300:]
         result['wrong'] = [['all', None, None]]
@@ -157,6 +184,8 @@ def main():
     parser = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     parser.add_argument('--seeds', type=seeds, default=seeds('1-100'))
     parser.add_argument('--level', choices=LEVELS)
+    parser.add_argument('--second', choices=LEVELS, help='build the program again like this for the second run')
+    parser.add_argument('--bus', choices=('i2c', 'spi', 'uart'), default='i2c')
     parser.add_argument('--jobs', type=int, default=os.cpu_count())
     parser.add_argument('--save', help='write all results to this file')
     parser.add_argument('--min', type=float, help='fail if fewer than this share of the lines is right')
@@ -164,7 +193,7 @@ def main():
     subprocess.run(['bash', str(AUTHOR / 'build.sh')], check=True)
     with concurrent.futures.ProcessPoolExecutor(o.jobs) as pool:
         results = []
-        for r in pool.map(run, [(seed, o.level) for seed in o.seeds]):
+        for r in pool.map(run, [(seed, o.level, o.bus, o.second) for seed in o.seeds]):
             results.append(r)
             print('seed %d %s: %d of %d right, %d unknown, %d on the call stack, %s s %s' % (
                 r['seed'], r['level'], r['right'], r['bytes'], r['unknown'], r['stack'], r.get('seconds'), r.get('error', r.get('why', ''))), flush=True)
