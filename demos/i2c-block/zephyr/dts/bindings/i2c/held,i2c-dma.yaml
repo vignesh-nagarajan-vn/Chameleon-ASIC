@@ -1,0 +1,11 @@
+description: The DMA engine of demos/i2c-block, with the OpenCores I2C controller behind it
+
+compatible: "held,i2c-dma"
+
+include: i2c-controller.yaml
+
+properties:
+  reg:
+    required: true
+  interrupts:
+    required: true

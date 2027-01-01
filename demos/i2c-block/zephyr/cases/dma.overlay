@@ -1,0 +1,2 @@
+/* The DMA engine in front of the OpenCores controller. Engine and driver are ours */
+i2c0: &dma { status = "okay"; };

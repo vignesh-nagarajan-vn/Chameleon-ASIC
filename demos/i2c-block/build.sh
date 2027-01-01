@@ -41,7 +41,8 @@ fetch() {   # NAME URL COMMIT [PATTERN...]: with patterns, only these files
 }
 H2="$ROOT/demos/jtag-gdb"
 fetch hazard3 "$(sed -n 's/^HAZARD3_URL=//p' "$H2/build.sh")" "$(sed -n 's/^HAZARD3_REV=//p' "$H2/build.sh")"
-fetch i2c https://github.com/olofk/i2c 3b067f00ccced753b0502024766a51f58f3e04bc
+# The revision before a slave mode was added. That one resets itself when SDA and SCL change within 0.5 us
+fetch i2c https://github.com/olofk/i2c 7a1ae54a00bd63303086d9c7ff6fb4d26bf9f7f7
 fetch litei2c https://github.com/litex-hub/litei2c 9aadd8b9fab3c70fecd2ecbd718dddabf927fc81
 fetch litex https://github.com/enjoy-digital/litex 71ac211488fbd5edb8a544b5992269db70602b90
 fetch migen https://github.com/m-labs/migen e19524c963a8342952840983047557707fbe0b6a
