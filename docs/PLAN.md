@@ -976,6 +976,10 @@ For any Claude Code session working in this repo.
 | D-103 | **A stand-in for a device that dies** ([demos/live-standin](../demos/live-standin/README.md)) keeps a byte only after the device has answered once more, so that no broken byte is kept. It serves old values, and its page says first when that is wrong to use | Provisional | 2027-01-01 | Session |
 | D-104 | **A visitor's own driver** ([demos/your-driver](../demos/your-driver/README.md)) runs with one command, or with a workflow in the visitor's fork. The workflow starts only by hand and can only read, so nobody's code runs here or with our tokens | Provisional | 2027-01-01 | Session |
 | D-105 | **Four strangers write a program each** ([experiments/strangers](../experiments/strangers/README.md)), for protocols that a public random number picks from a pool of twelve. They stay out of the library and of all counts | Provisional | 2027-01-01 | Session |
+| D-106 | **The thread that waits for a transfer, and not the processor, says who sends a byte** when an I2C block moves it ([demos/i2c-block](../demos/i2c-block/README.md)). The debugger reads it from the kernel's memory. Where nobody waits it names nobody. A stop warns before the patience of the controller ends, and that number is measured | Provisional | 2027-01-01 | Session |
+| D-107 | **`suspect` looks for the first byte that is not as in a good run** ([demos/suspect](../demos/suspect/README.md)). Its false stops stand next to its hits. So the sentence "Chameleon does not find bugs" stays on our pages: it needs a run that was right | Provisional | 2027-01-01 | Session |
+| D-108 | **The test for whether the tool is needed has five cases, four of them made by us** ([demos/needed](../demos/needed/README.md)). It is published whatever it says | Provisional | 2027-01-01 | Session |
+| D-109 | **A rule after a spoiled run of the invented protocols** ([demos/author/invented](../demos/author/invented/rules.md#a-second-run)): the first run stays in the file and on the page, with its 167 of 351, and a second one has a new key | Provisional | 2027-01-01 | Session |
 
 ---
 
@@ -997,6 +1001,8 @@ What Claude Code cannot do: test real silicon or physical boards, make the judgm
 ---
 
 ## 16. Status
+
+STATUSNEW
 
 **Who can make it late, 2027-01-01 (D-96).** No change to `hw/` or `src/`, to a program or to a test of the chip. [formal/ontime](../formal/ontime/README.md) follows every path of every program and says which edges can come late, who can cause it, and by when the host must answer. 160 of 161 programs are followed completely, and a checker from another author accepts all 160 certificates. The rules and the 902 predicted deadlines were pushed first. On the model 780 are right to the clock, 56 hold with room to spare, 66 were not measured and none is wrong, after a first run with 14 wrong ones that were faults of the measurement. On the RTL 63 of 66 programs are right to the clock and 3 hold. 14 of 14 sets of programs on one link behaved as predicted. Of 300 changed programs the explorer notices 193 and the checker 244, and the checker rejects 84 of 100 changed certificates. The programs of the 927 random protocols that the compiler accepts were followed too: a late host can only delay the start of a frame. The first run said 925, by a fault of the check. A late host makes programs do harm in silence in 26 places, and `maple_rx` has one more fault without a late host. None is repaired: that is a question for the owner.
 

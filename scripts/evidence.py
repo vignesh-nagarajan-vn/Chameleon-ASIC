@@ -547,6 +547,45 @@ def rows(ci):
         '[demos/real-bugs](../demos/real-bugs/README.md)',
         'RTL in simulation. The bugs were known, and the breakpoint needs somebody who knows the wrong byte. The '
         'right code can be up to 47 lines away in the same function. The devices and the kernel are stand-ins from this project'))
+    exam = json.loads(read('demos/author/exam/results.json'))
+    sums, sums_total = exam['sums'], exam['total']
+    drawn = json.loads(read('demos/author/random/results.json'))
+    again = json.loads(read('demos/author/random/results-second.json'))
+    count = lambda rows, key: sum(row[key] for row in rows)  # noqa: E731
+    judges.append((
+        'It leads to the line that worked a byte out, also if that function has returned',
+        f"{sums_total} fixed bugs that it had not met, chosen by a rule that was public first: the changed code is in the chain of lines "
+        f"in {sums['chain']}, on the call stack in {sums['stack']}, and in the function that sent the byte in {sums['sender']}. "
+        f"In {len(drawn)} random C programs the line is right for {count(drawn, 'right'):,} of {count(drawn, 'bytes'):,} bytes, "
+        f"and with a second build without optimization for {count(again, 'right'):,} of {count(again, 'bytes'):,}",
+        '[demos/author](../demos/author/README.md), with the rules, [workflow `author`](https://github.com/vignesh-nagarajan-vn/Chameleon-ASIC/actions/workflows/author.yaml) '
+        'compares new answers with these',
+        'RTL in simulation, and a second run of the program on the host. A chain has up to 8 steps, and a person has to see which one is wrong. '
+        'Time, interrupts and threads can make the second run another one, and then it gives no answer'))
+    threads = json.loads(read('demos/i2c-block/random/results.json'))
+    judges.append((
+        'It finds the thread that waits for a byte, when an I2C block moves it',
+        f"{len(threads)} sets of three random C programs in three threads of Zephyr's kernel. The right line for {count(threads, 'line')} of "
+        f"{count(threads, 'bytes')} bytes, no answer for {count(threads, 'refused')}, a wrong thread named for {count(threads, 'named_wrong')}. "
+        'With two I2C controllers in Verilog, by polling, by sleeping and with DMA',
+        '[demos/i2c-block](../demos/i2c-block/README.md), with the rules',
+        'RTL in simulation. Neither controller is from this project, the small DMA engine and its driver are. A call that returns at once leaves no thread to find. '
+        'Zephyr only, and not on a board'))
+    first, second = (json.loads(read(f'demos/suspect/results/{n}.json')) for n in ('first', 'second'))
+    at = lambda runs: sum(run['good']['verdict'] == 'at the byte' for run in runs.values())  # noqa: E731
+    judges.append((
+        'It stops at the first byte that is not as in a run that was right',
+        f'At the wrong byte in {at(first)} of {len(first)} and in {at(second)} of {len(second)} fixed bugs, with the repaired driver as the good run',
+        '[demos/suspect](../demos/suspect/README.md), with the rules, the false stops and a change of the score after the run',
+        'RTL in simulation. It needs a run that was right, so it does not help with a bug that was there from the start. An intended change is a stop too'))
+    swap = json.loads(read('demos/live-swap/linux.json'))
+    stand = json.loads(read('demos/live-standin/linux.json'))['standin']
+    judges.append((
+        'The chip gets another program in the middle of a transfer, and answers for a sensor that died, while Linux talks',
+        f"{swap['swaps']:,} changes of the program: {swap['readings_right']} of {swap['readings']} temperatures and {swap['limits_right']} of {swap['limits']} limits are right. "
+        f"The sensor dies {stand['deaths']} times: {stand['reads'].get('wrong', 0)} wrong values, and no error outside of the transfers in which it dies",
+        '[demos/live-swap](../demos/live-swap/README.md), [demos/live-standin](../demos/live-standin/README.md), with the rules',
+        'RTL in simulation. Linux is real, the controller and the sensor are models. A kept value is an old value'))
     if demo and 'serial_checks' in demo:
         ok, bad = demo['serial_checks']
         judges.append((
