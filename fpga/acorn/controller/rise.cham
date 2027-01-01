@@ -1,0 +1,25 @@
+; How long does a wire need to get high when nobody pulls it low any more?
+; Engine pin 0 is pulled low for 10 us and let go, 32 times. For each one the host gets two words: CYCLES
+; just before the release, and CYCLES when the engine reads a high level. The same program on a pin
+; without a wire gives the time that the chip itself needs, and the host takes that off (run.py).
+; The engine looks every 4 clocks, 67 ns. A wire that is still low after 200 us counts as 200 us.
+.program rise
+    set pins, 1, 0
+    set x, 3000
+    mov tmo, x
+    set y, 31
+again:
+    set pindirs, 1, 1
+    set x, 150
+    wait ticks
+    mov isr, cycles
+    set pindirs, 1, 0
+    wait 1 pin 0 timeout
+    mov osr, cycles
+    push block
+    mov isr, osr
+    push block
+    set x, 300                ; let the bus rest
+    wait ticks
+    jmp y--, again
+    halt
