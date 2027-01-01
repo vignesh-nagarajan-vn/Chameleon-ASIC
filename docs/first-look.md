@@ -323,6 +323,41 @@ The README had just been cut to five results, and the write-up had a new section
 
 One more agent compared every changed sentence with its source.
 
+## A thirteenth round, the new parts of the debugger
+
+On 2027-01-01 the pages had got the results of one long day: who computed a byte, an I2C block, `suspect`, and a test of whether the tool is needed. Three AI agents with a fresh context read them: a judge with five minutes, an FPGA engineer who doubts, and a first-year student. A fourth one compared about 60 new numbers with the raw files. They were not fully blind, because each got the project's `CLAUDE.md` in its context automatically.
+
+**What they remembered.** The judge: the held byte that leads to a line of C, the sealed list, 927 random protocols without a failure, and the slow data line that the simulation had missed. The judge would put the entry among the best four, "narrowly".
+
+**The strongest reasons against it.** The judge: much of the memorable part is GDB, JTAG and software on the host, and a spare microcontroller might hold the clock line too. The engineer would not use the debugger on a product today, and would read the source first. My own test supports that for simple bugs.
+
+**What was wrong,** and is corrected:
+
+| The page said | What is true |
+|---|---|
+| A check of late hosts led to 26 faults, next to "85 faults, all but two fixed" | The 26 are not among the 85, and none of them is repaired |
+| `suspect` found 17 of the 20 wrong bytes | Only 18 of the 20 bugs send a wrong byte. It stopped at 17 of these and named the missing byte in the other two bugs. The 17 were 14 before I repaired the score |
+| With an I2C block the second run finds who computed the byte | That tool needs a program that moves the pins itself. With an I2C block only the sender is found |
+| If the second run is another one, the answer is "I do not know" | Usually. And in the random I2C programs all 175 misses were a wrong line |
+| The processor stands still, so its memory cannot change | DMA goes on and can write to it |
+| The evidence page has every claim | Its new rows were missing in the commit that they read |
+
+**True, but it left something out.** Now the pages say it:
+
+- The repaired code is in the chain of 23 of 24 bugs, in 19 as the changed line or constant itself, and in 4 as another line of the same function.
+- GDB was told the register and its right value before it stopped the 18 wrong bytes.
+- HDMI-CEC of the sealed list was tested at 250 times its real rate, apart from one message.
+- 10 of 10 against 7 of 10 readers could be chance, and for nine real bugs the source alone was enough.
+- While the stand-in takes over, a few transfers end with an error.
+
+**Words that stopped the student** have an explanation now, or are gone: nominal wires, Zephyr, I2C block, RTL, ELF file. [Your Driver](../demos/your-driver/README.md) says what `--regs` means and that you look for the wrong byte yourself.
+
+**Left as it is:**
+
+- The title says that the chip "learns" new protocols "after it is made", and none has been made. The pages below it say so.
+- The README and the write-up still tell the same story twice, because many readers see only one of them.
+- Nobody has compared the debugger with a logic analyzer and messages in a log.
+
 ## A stranger with the guide
 
 An AI agent that had read nothing else got a fresh clone, [adding-a-protocol.md](adding-a-protocol.md) and the task to send to a TM1637 display, a two-wire bus that is not in the library. After 12 minutes its test passed at the chip's pins, 8 of them spent on the example of the guide. The program has 20 words. Its own decoder and sigrok's `i2c` with reversed bits read the same bytes, and a planted fault failed 4 of its 5 tests. It knew the bus from a description in the task and not from the data sheet. The program is not in the library.
