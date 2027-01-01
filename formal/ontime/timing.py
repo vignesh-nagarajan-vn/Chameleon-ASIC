@@ -278,6 +278,20 @@ class Timing:
             return 'branches'
         return 'moves' if self.after(a) else 'waits'
 
+    def feeds(self, settings):
+        """{wait: clocks}: waits that hold up the bits for a lane. If such a wait takes longer than that, the lane
+        runs empty and its line goes idle. None: not known, or the lane is empty by then in any case."""
+        rows = self.lanes(settings)
+        res = {}
+        for to in {r['to'] for r in rows}:
+            spare = [r.get('spare') for r in rows if r['to'] == to and r['bits']]
+            least = min(spare) if spare and None not in spare else None
+            for a in [str(to)] + list(self.t['arrive'].get(str(to), {})):
+                if a != 'start' and int(a.strip('!')) in self.waits:
+                    a = int(a.strip('!'))
+                    res[a] = least if a not in res or least is None or res[a] is None else min(res[a], least)
+        return res
+
     def lanes(self, settings):
         """How long the lane still has bits when the program brings the next ones, for each pair of places that
         give it bits. `spare` is in clocks: negative if the lane can run empty. `settings`: the lane registers."""

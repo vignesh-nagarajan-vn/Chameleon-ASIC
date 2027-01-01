@@ -108,4 +108,4 @@ For each miss, both programs run in the same random worlds on the golden model. 
 
 ## 10. Changes After the Push
 
-None yet.
+**2027-01-01, before the run: the 1,000 random protocols.** [random_protocols.py](random_protocols.py) takes the programs that the compiler made for the [random protocols](../../docs/random-protocols/README.md), a sender and a receiver for each. It starts no new round. Each program is followed and its certificate checked as above. A protocol counts if both certificates are accepted, if the sender stands still for the host in one place only, which is between two frames, and if the lane has bits until the end of each frame, on the longest way between any two places that feed it. Data behind the code counts as unknown. I expect this for all 927 that run.
