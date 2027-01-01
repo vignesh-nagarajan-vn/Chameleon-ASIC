@@ -1,7 +1,7 @@
 # CLAUDE.md
 
 Orientation for agents working on Chameleon. Read this before making changes.
-**Last verified: 2026-12-31.**
+**Last verified: 2027-01-01.**
 
 ## STATS: what Chameleon did
 
@@ -84,6 +84,9 @@ Groups that measure different things have separate rows and are never added. Tim
 | --- | --- | --- |
 | **2^32** | instruction words, all there are, proved against the instruction set, from every state and for any length of time, with two known exceptions | [engine proof](formal/isa/README.md) |
 | **30** | unbounded proofs, with 24 bounded checks and 15 planted bugs found | [evidence](docs/evidence.md) |
+| **160 of 161** | programs, in 158 files, followed along every path: which pin edges can come late, who can cause it, and by when the host must answer. A checker from another author accepts every certificate. The chip itself cannot refuse a late program | [who can make it late](formal/ontime/README.md) |
+| **780 of 902** | deadlines for the host are right to the clock on the model. They were pushed before the first was measured. 56 more hold with room to spare, 66 were not measured, none is wrong. The first run called 14 wrong, by faults of the measurement. On the RTL 63 of 66 are right, and the other 3 hold | [who can make it late](formal/ontime/README.md#what-was-measured) |
+| **26 places** | where a late host makes a program do harm in silence, found by this, and not repaired. They are not in the 84 faults below | [what it found](formal/ontime/README.md#what-it-found) |
 | **163,840,000** | clocks compared with a model whose author never read the RTL, no mismatch left: 81,920,000 random ones, once without and once with the lanes | [evidence](docs/evidence.md) |
 | **57** | written entries for open questions between the two agents | [AI log](docs/ai-log.md) |
 | **837 of 837** | chip tests pass, two of them by showing a known limit. They reach 100% of the 7,390 lines | [evidence](docs/evidence.md) |
@@ -118,7 +121,7 @@ AI builds, the owner decides. AI agents, mostly Claude Code and some Codex, writ
 
 [docs/PLAN.md](docs/PLAN.md) is the single source of truth: architecture, ISA draft, verification plan, schedule, risks and the decision log. Read its Status (section 16) and Decision log (section 14) before any task. Decided items are binding; do not reopen one without new evidence.
 
-**Current state:** the hardware is frozen (tag `rtl-freeze-2` on `4f2eff7`, D-39): ISA v1.4, four engines, two lanes, host SPI, register map, pin crossbar and the program SRAM (`hw/src/chip.ml`). The sealed list is public now, so no session changes `hw/` or `src/`; a real hardware bug goes to the owner. The work left for the owner is in [docs/TODO.md](docs/TODO.md). An agent starts with [docs/HANDOFF.md](docs/HANDOFF.md), then PLAN sections 14 (D-29 to D-95) and 16. Hard deadline 2027-01-18 AoE, planned 2027-01-16.
+**Current state:** the hardware is frozen (tag `rtl-freeze-2` on `4f2eff7`, D-39): ISA v1.4, four engines, two lanes, host SPI, register map, pin crossbar and the program SRAM (`hw/src/chip.ml`). The sealed list is public now, so no session changes `hw/` or `src/`; a real hardware bug goes to the owner. The work left for the owner is in [docs/TODO.md](docs/TODO.md). An agent starts with [docs/HANDOFF.md](docs/HANDOFF.md), then PLAN sections 14 (D-29 to D-96) and 16. Hard deadline 2027-01-18 AoE, planned 2027-01-16.
 
 **The story, in the order of the write-up, the README and the form (D-76, D-79):** the hardware was frozen, and it kept learning. First flexibility, then the debugger (`demos/wire-to-code`), then what real boards added, then why to believe it. The website, the video and its film open with the wrong byte (D-59). The debugger is called **From Byte to Code** everywhere (D-90). The numbers are in STATS above. Rules for whoever writes about them:
 
@@ -126,6 +129,7 @@ AI builds, the owner decides. AI agents, mostly Claude Code and some Codex, writ
 - **Bugs that others made** (D-69, D-71, D-90): always give both numbers, 14 on the call stack and 6 in the function that sent the byte. The 14 comes first, and the reason for the 6 stands in the same paragraph: most bytes leave through one small function. They ran in simulation and on one board (D-95). Never say that Chameleon finds bugs.
 - **Boards** (D-77): `docs/real-hardware.md` is the page for them, and the others point at it. Always give both 942 and 1,000 of 1,000. No JTAG was used for these: software on the Pi finds the process. The runs with JTAG are in `fpga/debugger` (D-92 to D-95): always say that the processor and the devices, which are models, were in the same FPGA as the chip, and never add them to the 12,203. The replays run inside the FPGA, not over the wires. The chip plays the devices. The real parts are a flash memory, which it read, and the Ethernet PHY of an Arty (D-82), whose runs are not in the 12,203. `fpga/acorn/results.py` writes the results.
 - **Judges.** `judge/` holds circuits built from the data sheets alone, by a session that had read neither the compiler nor the first judge (D-63). The recordings of real devices (D-62) also run on the website, five of them, next to a film of 52 seconds without sound (D-70, `scripts/video/minute.cjs`).
+- **Who can make it late** (D-96): say 160 of 161 programs, that it is a check on the host before loading, and that the chip cannot refuse a program. Say "unknown" where no source says if a protocol allows a wait. Never add the 26 places to the 84 faults.
 - **Numbers are counted strictly.** Say what a count leaves out. `docs/first-look.md` lists what readers found, and `docs/questions.md` answers a hardware engineer's first questions.
 - **There is no chip.** All but the boards is simulation. The ULX3S build in `fpga/` and the virtual board in `board/` never ran on hardware.
 
@@ -159,7 +163,7 @@ judge/         The second judge: Hardcaml circuits generated from the data sheet
 board/         A virtual demo board: real MicroPython on an emulated RP2040, wired to the simulated chip
 fpga/          acorn/: the build that ran on real Artix-7 boards, its rules and results. debugger/: the chip, a processor and models of its devices in one FPGA, with the bugs of others. arty/: the chip and a real Ethernet PHY. The rest: a build for a ULX3S board (ECP5), never run on one
 experiments/   usb_full_speed/: USB at 12 Mbit/s with programs only, in simulation. Not in the program library and in no count
-formal/        SymbiYosys .sby files, one folder per proof; timing/ proves a receiver's timing in Python
+formal/        SymbiYosys .sby files, one folder per proof; timing/ proves a receiver's timing in Python; ontime/ says who can make a program late
 scripts/       setup, generation, checks, harden, area, lockstep, formal (table below)
 docs/          PLAN.md, isa.md, architecture.md, host-interface.md, writeup.md (judged) and writeup-full.md, protocols.md, verification.md, limitations.md, evidence.md (generated), ai-log.md, area/, explainers/
 info.yaml      Tiny Tapeout metadata: 8x4, 60 MHz, top module, pinout
@@ -221,6 +225,7 @@ Scripts:
 | `scripts/lockstep.sh` | RTL engine block against the golden model, every clock. `LOCKSTEP_SEED`, `LOCKSTEP_PROGRAMS`, `LOCKSTEP_CLOCKS` for longer runs |
 | `testbench/run.sh [RUNS]` | The SystemVerilog testbench and its 18 planted faults. `python3 testbench/programs.py` refreshes the programs in it |
 | `scripts/formal.sh` | Every SymbiYosys task in `formal/*/*.sby` |
+| `formal/ontime/gate.py FILE.cham` | Before loading: which edges of a program can be late, and by when the host must answer. Exit 1 if nobody allowed it. After a change to a program run `library.py`, `predict.py`, `link.py` and `page.py` there too |
 | `scripts/formal_shell.py` | Splits the engine core out of the chip for `formal/shell` (the rest of the chip against the spec) and `formal/split`. `formal.sh` and `check.sh` call it |
 | `scripts/setup_wsl.sh` | One-time toolchain install without sudo (D-17) |
 | `scripts/rates.py` | The highest rate at which each program passes its chip test; writes `docs/rates.md` |

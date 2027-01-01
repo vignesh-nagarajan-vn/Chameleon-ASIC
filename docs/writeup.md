@@ -131,8 +131,6 @@ I am a first-year college student without a lab. So I borrowed five FPGA boards 
 
 ## 5. How I Tried to Break It
 
-I looked for faults in four ways:
-
 **Build it twice.** One AI agent wrote the hardware from a specification. A second wrote a model from the same text, without reading the hardware.
 
 **Prove what tests cannot reach.** A solver proved that an engine follows its text for all 4 billion instruction words, from every state, with [two exceptions](isa.md#where-the-frozen-chip-differs) that no program here meets.
@@ -141,7 +139,9 @@ I looked for faults in four ways:
 
 **Play it real devices.** I played 416 public [recordings](recordings.md) into the simulated chip. sigrok hears messages in 407, and in 373 of these the chip now hears every one. **At first, six programs failed that had passed every test.** One hung the bus. A controller should refuse the last byte, then stop. The one in a USB thermometer accepts it, so my program waited forever.
 
-In all, 84 faults turned up in programs that had passed. [All but two](firmware-verification.md) are fixed. [Every claim](evidence.md) has its run.
+**Ask who can be late.** For 160 of 161 programs, [a script](../formal/ontime/README.md) says what a slow host delays, and when it must answer. It led to 26 faults, listed there.
+
+Earlier, 84 faults turned up in programs that had passed. [All but two](firmware-verification.md) are fixed. [Every claim](evidence.md) has its run.
 
 ## 6. One Source in Hardcaml
 
@@ -149,9 +149,9 @@ In [Hardcaml](https://github.com/janestreet/hardcaml), a circuit is a value in a
 
 **What it made possible.** A generator turns the data sheet of an invented protocol into two circuits, a sender and a receiver. The AI session that wrote it had not seen the compiler. All 927 pass with these [judges](../judge/README.md) too.
 
-**What went wrong.** Hardcaml's own simulator was too slow for a web page: loading a breakpoint would have taken over half a minute. Now 400 lines of OCaml [print the chip as JavaScript](../playground/js_backend.ml), and it takes about a second. My first test compared only the pins, and missed 5 of 13 rules that I had broken on purpose. Random circuits, compared on every signal, caught all 15 that I broke.
+**What went wrong.** Hardcaml's own simulator was too slow for a web page: loading a breakpoint would have taken over half a minute. Now 400 lines of OCaml [print the chip as JavaScript](../playground/js_backend.ml), and it takes about a second. My first test compared only the pins, and missed 5 of 13 planted faults. Random circuits, compared on every signal, caught all 15.
 
-I met a trap. In a `mux`, a number picks one value from a list. My list was too short, and Hardcaml then repeated the last value, without an error. So eight unused addresses showed a status register, not 0. A test missed it, because that register was 0. [A proof](explainers/16-the-shell-proof.md) found it. It is harmless and stays, but fill such a list to its end.
+I met a trap. In a `mux`, a number picks one value from a list. My list was too short, and Hardcaml then repeated the last value, without an error. So eight unused addresses showed a status register, not 0. [A proof](explainers/16-the-shell-proof.md) found it. It is harmless, but fill such a list to its end.
 
 **To copy this,** keep one source, swap only the memory, and test whatever prints it on random circuits, not only on your chip ([how](explainers/19-the-chip-in-a-web-page.md)).
 
@@ -168,7 +168,7 @@ The [layout](https://github.com/vignesh-nagarajan-vn/Chameleon-ASIC/actions/runs
 - **No silicon.** On the boards my chip plays the devices for Linux. It has met only two real parts, the flash memory and the Ethernet part.
 - **Lanes know three kinds of line code.** An engine has to make any other one, and it is slower at that.
 - **Functional, not compliant.** Only 6 of the 37 programs were written with the standard open. Most others were [compared later](standards.md). The Ethernet receiver takes [less jitter](../formal/timing/README.md) than the standard asks, and nothing here has had an electrical test.
-- **Some judges are mine.** No outside software knows an invented protocol. And two AI agents can misread a sentence in the same way.
+- **Some judges are mine.** No outside software knows an invented protocol. And two AI agents can misread a sentence alike.
 - **More faults are likely.** Almost every new kind of check found some ([all limits](limitations.md)).
 
 ## 9. Try It
