@@ -58,6 +58,7 @@ async function old(browser) {
     await p.goto(URL + from);
     await p.waitForURL(URL + to, {timeout: 15_000}).catch(() => assert.fail(`${from} leads to ${p.url()} and not to ${to}`));
     await inView(p, sees).catch(() => assert.fail(`${from}: ${sees} is not in view`));
+    await p.waitForLoadState('networkidle');                   // code.js logs a load that is cut off, as an object whose text nobody can read
   }
   // From the open front page, as a link in a chat does it
   await p.goto(URL);
