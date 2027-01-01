@@ -42,8 +42,10 @@ def main():
     parser.add_argument('files', nargs='*', type=pathlib.Path)
     parser.add_argument('--at', default='2F')
     parser.add_argument('--regs', default=None)
-    parser.add_argument('--level', default='-Og')
-    o = parser.parse_args()
+    parser.add_argument('--level', default='-O0')
+    words = sys.argv[1:]                # `--level -Og`: argparse would take -Og for an option of its own
+    words = [('--level=' + words[k + 1]) if w == '--level' and k + 1 < len(words) else w for k, w in enumerate(words) if k == 0 or words[k - 1] != '--level']
+    o = parser.parse_args(words)
     files = [f.resolve() for f in o.files] or [HERE / 'example.c']
     if missing := [str(f) for f in files if not f.exists()]:
         sys.exit('There is no file ' + ', '.join(missing))
@@ -53,7 +55,7 @@ def main():
     elf = B / 'yours.elf'
     build(files, o.level, elf)
     events, clocks = record.record(pathlib.Path(os.environ.get('B', AUTHOR / 'build')) / 'obj/Vw2c_top', 'yours', elf, B)
-    print('\nThe chip sits between the processor and the device at 0x%s. It saw %d bytes in %.1f ms.' % (o.at, len(events), clocks / 60e3))
+    print('\nThe chip sits between the processor and the device at 0x%02X. It saw %d bytes in %.1f ms.' % (int(o.at, 16), len(events), clocks / 60e3))
     if not events:
         sys.exit('No byte passed. Does app() run, and is the address right? An address that nobody answers to has no bytes after it.')
     again = rewind.Rewind(str(elf), rewind.load(str(B / 'trace.json')), plumbing=(*rewind.PLUMBING, *OWN))
@@ -69,6 +71,8 @@ def main():
         try:
             for step in again.chain(place):
                 print('    ' + str(step))
+            if again.cut:
+                print('    ... the way goes on, and I stop after %d steps' % rewind.STEPS)
         except rewind.Unknown as reason:
             print('    I do not know: %s' % reason)
     return bool(again.problem)

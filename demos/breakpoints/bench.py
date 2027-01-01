@@ -76,6 +76,7 @@ def register(device, pointer, position):
 class Bus(Board):
     """The chip as its host sees it, plus the queue of Linux transfers."""
     engine, base = 0, 0                 # where the program runs, and its first word
+    repairs = ()                        # none, for a test that makes its bus without __init__
 
     def __init__(self, harness, wave, *arguments):
         super().__init__(harness, wave, *arguments)

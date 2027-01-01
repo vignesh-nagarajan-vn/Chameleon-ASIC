@@ -150,6 +150,7 @@ class Rewind:
     # The chain ----------------------------------------------------------------
     def chain(self, k, right=None, steps=STEPS):
         """The steps behind byte k of the bus, from the wire backwards."""
+        self.cut = False
         if self.problem:
             raise Unknown(self.problem)
         item, edges = self.bus.sent[k]
@@ -212,6 +213,7 @@ class Rewind:
             for d, m, _ in values:
                 if d != START:
                     heapq.heappush(todo, (cost, -d, d, m, data))
+        self.cut = len(out) >= steps and bool(todo)     # there was more to say
         return out
 
     def moved(self, n, operands):

@@ -7,7 +7,7 @@ bash demos/your-driver/run.sh                   # the example
 bash demos/your-driver/run.sh mine.c --at 48 --regs "0F=33 01=80"
 ```
 
-The first run builds the board and fetches one version of Zephyr's I2C driver. That takes some minutes, and every run after it less than one. On Ubuntu it needs `sudo apt install verilator g++ make git python3 gcc-riscv64-unknown-elf`.
+The first run builds the board and fetches one version of Zephyr's I2C driver. That takes some minutes, and every run after it less than one. On Ubuntu it needs `sudo apt install verilator g++ make git python3 python3-pyelftools gcc-riscv64-unknown-elf`.
 
 ## What Comes Out
 
@@ -27,7 +27,7 @@ Line 19 divides by 128, and percent are parts of 100. [Who computed this byte?](
 
 - It includes `bus.h` and has a function `void app(void)`. That is your `main`.
 - It talks to the device with `i2c_put(device, register, data, n)` and `i2c_get(...)`, or with Zephyr's own functions such as `i2c_burst_read(&i2c0, ...)`. [`bus.h`](bus.h) has all of it.
-- The device is 256 registers. `--at` is its address, `--regs` is what they have at the start, and a register keeps what you write. If your device has to do more than that, such as set a bit when it is ready, give it that value at the start.
+- The device is 256 registers. `--at` is its address and `--regs` is what they have at the start, both hexadecimal. A register keeps what you write. If your device has to do more than that, such as set a bit when it is ready, give it that value at the start.
 - Several files are fine: name all of them.
 - There is no operating system, no interrupt and no C library besides `memcpy`, `memset` and `memcmp`.
 
@@ -41,4 +41,5 @@ Here the workflow starts only when I press the button. No issue and no pull requ
 
 - This is a simulation, not your board.
 - The answer comes from a second run of the program on this computer. If that run does something else, for example because your program reads the time, the tool says so and gives no line for the bytes after it.
-- With `-O2` the compiler can join two lines into one. `--level -O0` is the easiest to read.
+- The compiler does not optimize, unless you say so. With `--level -O2` it joins lines and adds steps about addresses, so a chain is longer and can end before the line you look for. A chain has at most eight steps, and it says when the way goes on.
+- A step can be about where a value lies, and not about the value: an index, or the condition that chose between two values.
