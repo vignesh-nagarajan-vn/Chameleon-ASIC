@@ -36,7 +36,7 @@ sys.path.insert(0, os.path.join(os.path.dirname(os.path.abspath(__file__)), '..'
 from gdbstub import PAST, SIGINT, SIGTRAP, Stub  # noqa: E402
 
 WINDOW, WINDOW_SIZE = 0xC0000000, 1 << 25
-WORDS = ('trace', 'here', 'history', 'record')      # `monitor` commands of the bus
+WORDS = ('trace', 'here', 'history', 'record', 'repair')      # `monitor` commands of the bus
 SYMBOLS = ('__data_start', '__bss_end', '__stack_top')
 SP = 2
 AGAIN = 2                                           # seconds

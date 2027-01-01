@@ -57,6 +57,8 @@ jobs:
           python3 -m venv "$HOME/venv"
           "$HOME/venv/bin/pip" install -q -r test/requirements.txt
           echo "$HOME/venv/bin" >> "$GITHUB_PATH"
+      - name: The instructions of the repair, and the page
+        run: python3 -m pytest -q demos/live-repair/test_repair.py
       - name: Three of the bugs
         run: |
           CASES="bma4xx pcf8563 lp5562" bash demos/real-bugs/build.sh

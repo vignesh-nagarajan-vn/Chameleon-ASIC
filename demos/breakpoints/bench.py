@@ -84,6 +84,7 @@ class Bus(Board):
         self.words, self.changed = [], None     # of the trace; the byte GDB let go
         self.sure = 0                   # up to this event nothing was lost
         self.watches = {}               # (address, read): slot
+        self.repairs = []               # the slots in which the chip changes a byte by itself
         self.accesses = 0
         self.stub = Stub(self, log)
         self.program = asm.assemble_file(
@@ -117,13 +118,13 @@ class Bus(Board):
         self.arm(STEP_SLOT, wirebreak.every_byte(self.program, STEP_SLOT) if on else None)
 
     def set_watches(self, wanted):
-        if len(wanted) > STEP_SLOT or not all(exists(*w) for w in wanted):
+        if len(wanted) > STEP_SLOT - len(self.repairs) or not all(exists(*w) for w in wanted):
             return False
         for key in [k for k in self.watches if k not in wanted]:
             self.arm(self.watches.pop(key))
         for address, read in wanted:
             if (address, read) not in self.watches:
-                slot = min(set(range(STEP_SLOT)) - set(self.watches.values()))
+                slot = min(set(range(STEP_SLOT)) - set(self.watches.values()) - set(self.repairs))
                 device = address >> 16
                 if device in LINEAR:
                     words = wirebreak.breakpoint(self.program, slot, device,
@@ -168,9 +169,36 @@ class Bus(Board):
             rows = [self.history.event(n) for n in range(max(self.history.first, here - 16), here)]
             return ''.join('%s\n' % e if isinstance(e, Gap) else '%-5s 0x%06x  0x%02x  %3d\n' % (
                 'write' if e.write else 'read', e.address, e.value, e.value) for e in rows)
+        if command.split()[:1] == ['repair']:
+            return self.repair(command.split()[1:])
         return ('monitor trace: the last 16 bytes up to here\n'
+                'monitor repair VALUE: from now on the chip itself puts VALUE where this byte is\n'
                 'monitor here: which byte this is, and what came if GDB changed it\n'
                 'monitor history ADDRESS: the last 32 bytes at an address\n')
+
+    def repair(self, words):
+        """From now on the chip changes this byte by itself (demos/live-repair)."""
+        sys.path.insert(0, os.path.join(ROOT, 'demos', 'live-repair'))
+        import repair
+        here = self.pending
+        if words == ['off']:
+            while self.repairs:
+                repair.remove(self, self.repairs.pop())
+            return 'The chip changes nothing by itself.\n'
+        if len(words) != 1 or not here or here.register is None or self.stub.at:
+            return 'Stop at a byte on the live bus first. Then: monitor repair VALUE, or monitor repair off\n'
+        free = set(range(STEP_SLOT)) - set(self.watches.values()) - set(self.repairs)
+        if not free or here.device in LINEAR:
+            return 'This device counts its registers up, which the repair does not follow.\n' if free else 'All slots are in use.\n'
+        try:
+            value, slot = int(words[0], 0) & 0xFF, min(free)
+        except ValueError:
+            return 'monitor repair VALUE, with a number, or monitor repair off\n'
+        repair.install(self, slot, (here.device, here.register, here.read, here.index), repair.instead_of(here.original, value))
+        self.repairs.append(slot)
+        self.change(here.address, bytes([value]))
+        return ('From now on a %d at byte %d of register 0x%02x of device 0x%02x becomes %d, without GDB. This one too.\n' %
+                (here.original, here.index, here.register, here.device, value))
 
     # The clock --------------------------------------------------------------
     def transfer(self, address, messages, done):

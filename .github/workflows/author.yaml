@@ -37,7 +37,9 @@ jobs:
           "$HOME/venv/bin/pip" install -q -r test/requirements.txt
           echo "$HOME/venv/bin" >> "$GITHUB_PATH"
       - name: The second run and the way back
-        run: python3 -m pytest -q demos/author/test_rewind.py
+        run: |
+          python3 -m pytest -q demos/author/test_rewind.py
+          python3 demos/author/page.py --check
       - name: Random programs
         shell: bash
         env:
@@ -48,3 +50,38 @@ jobs:
         if: always()
         run: |
           { tail -n 10 found.txt; } >> "$GITHUB_STEP_SUMMARY"
+
+  bugs:
+    name: Bugs of others
+    runs-on: ubuntu-26.04
+    timeout-minutes: 90
+    strategy:
+      fail-fast: false
+      matrix:
+        bugs:
+          - bq27427 as6212 adxl345 pcal6534 adp5585 rx8130ce
+          - ds1307 rv3028 ads1119 bmi160 max17055 bmi08x_gyro
+          - lp5012 bq274xx_energy lsm6dsl nx_lis2mdl nx_mcp23x17 nx_tca64xx
+          - nx_mpu60x0 esp_ads111x_queue esp_ads111x_start esp_pca9557 esp_pcf8563 esp_ccs811
+    steps:
+      - uses: actions/checkout@v7
+      - name: Install OpenOCD, GDB, the RISC-V compiler and Verilator
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y --no-install-recommends \
+            openocd gdb-multiarch gcc-riscv64-unknown-elf verilator g++ make python3-venv
+          python3 -m venv "$HOME/venv"
+          "$HOME/venv/bin/pip" install -q -r test/requirements.txt
+          echo "$HOME/venv/bin" >> "$GITHUB_PATH"
+      - name: Who computed the wrong byte?
+        run: |
+          CASES="${{ matrix.bugs }}" bash demos/author/exam/build.sh
+          python3 demos/author/exam/run.py ${{ matrix.bugs }}
+      - name: The same score for each as in the saved answers
+        run: |
+          python3 demos/author/exam/score.py demos/author/exam/answers > saved.txt
+          python3 demos/author/exam/score.py demos/author/exam/build/answers > found.txt || true
+          for name in ${{ matrix.bugs }}; do
+            diff <(grep -w "$name" saved.txt) <(grep -w "$name" found.txt) && echo "$name as saved" || bad=1
+          done
+          exit ${bad:-0}
