@@ -14,6 +14,8 @@ Classes:
   documented limit  it happens, and a page says so, or the host sees RX_OVERFLOW (docs/isa.md, docs/host-interface.md).
   not so            it does not happen, or nothing is broken by it.
   not checked       no run was made. The reason is in `what`.
+
+`readme` says what the page of the program said when the case was first run, on 2027-01-01.
 """
 
 import argparse
@@ -35,10 +37,12 @@ ISA_PUSH = 'docs/isa.md:197 (PUSH noblock on a full FIFO drops the word and sets
 CASES = []
 
 
-def case(program, line, what, readme, told, kind):
-    """Registers a function that takes `late` and returns (what was seen, the world it ran in)."""
+def case(program, line, what, readme, told, kind, repaired=None):
+    """Registers a function that takes `late` and returns (what was seen, the world it ran in). `repaired` is (FV number,
+    what the run with `late` showed before the repair). Then both runs have to show the same now."""
     def add(f):
-        CASES.append({'program': program, 'line': line, 'what': what, 'readme': readme, 'told': told, 'class': kind, 'run': f})
+        CASES.append({'program': program, 'line': line, 'what': what, 'readme': readme, 'told': told, 'class': kind, 'run': f,
+                      'repaired': repaired})
         return f
     return add
 
@@ -1129,7 +1133,7 @@ def ac97_codec(late):
     return ac97_text(words), w
 
 
-@case('maple_bus/maple_rx', '32, 36',
+@case('maple_bus/maple_rx', '33, 38',
       'The ring has 64 words. Three frames of 33 words run over the first one, which the host has not read yet.',
       'programs/maple_bus/maple_rx.cham:6 (a ring of 64 words). README.md says nothing about it.', 'nothing', 'fault')
 def maple(late):
@@ -1150,10 +1154,11 @@ def maple(late):
     return 'of the first 32 words of frame 1, right: %d' % seen.count(0xFFFFFFFF), w
 
 
-@case('maple_bus/maple_rx', '15, 32, 36',
-      'No late host is needed here. The address turns round at the start of a frame only. Two frames of 41 words, or of 21 on the '
-      'other run: the second long one writes past the end of the ring.',
-      'programs/maple_bus/maple_rx.cham:6 (a ring of 64 words, a frame starts at a new word)', 'nothing', 'fault without a late host')
+@case('maple_bus/maple_rx', '16, 33-34, 38',
+      'No late host is needed here. The address turned round at the start of a frame only. Two frames of 41 words, or of 21 on the '
+      'other run: the second long one wrote past the end of the ring.',
+      'programs/maple_bus/maple_rx.cham:6 (a ring of 64 words, a frame starts at a new word)', 'nothing',
+      'fault without a late host', repaired=('FV-91', 'words behind the ring that were written: 18'))
 def maple_past(late):
     w = World().add('maple_bus/maple_rx', 1)
     words = 41 if late else 21
@@ -1247,8 +1252,13 @@ def measure(c):
         # The sticky bit must be where `told` says, and nowhere else.
         if w.overflow() != (late and c['told'] == 'RX_OVERFLOW'):
             raise AssertionError('%s %s: RX_OVERFLOW is %d in %s' % (c['program'], c['line'], w.overflow(), name))
-    if c['class'] != 'not so' and seen['seen_on_time'] == seen['seen_late']:
+    same = seen['seen_on_time'] == seen['seen_late']
+    if c['repaired'] and not same:
+        raise AssertionError('%s %s: the repair does not hold: %s' % (c['program'], c['line'], seen['seen_late']))
+    if c['class'] != 'not so' and not c['repaired'] and same:
         raise AssertionError('%s %s: no difference' % (c['program'], c['line']))
+    if c['repaired']:
+        seen.update(repaired=c['repaired'][0], seen_before_the_repair=c['repaired'][1])
     return dict({k: c[k] for k in ('program', 'line', 'what', 'readme', 'told', 'class')}, **seen)
 
 

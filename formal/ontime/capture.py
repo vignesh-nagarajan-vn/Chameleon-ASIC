@@ -1,7 +1,8 @@
 """The settings that each program is really used with, from its own chip test.
 
     python3 formal/ontime/capture.py run [MODULE...]   # the chip tests, recorded: half an hour
-    python3 formal/ontime/capture.py settings          # settings.json and chosen.json from the records
+    python3 formal/ontime/capture.py settings [MODULE...]   # settings.json and chosen.json from the records.
+                                                       # With modules: the setups of the others stay
 
 `run` copies the repository to $ONTIME_WORK (default: a folder in the temporary
 directory) and runs the chip tests there at RTL, each one only until its
@@ -538,10 +539,15 @@ def dump(name, value):
                     + '\n}\n')
 
 
-def settings():
-    setups, missing = [], []
+def settings(only=()):
+    setups, missing, old = [], [], []
+    if only:
+        with open(os.path.join(HERE, 'settings.json')) as f:
+            old = json.load(f)
     for m in modules() + second_modules():
-        if os.path.exists(os.path.join(LOGS, m + '.jsonl')):
+        if only and m not in only:
+            setups += [s for s in old if s['test'].split('.')[0] == m]
+        elif os.path.exists(os.path.join(LOGS, m + '.jsonl')):
             setups += setups_of(m)
         else:
             missing.append(m)
@@ -572,4 +578,4 @@ if __name__ == '__main__':
     if args.command == 'run':
         run(args.module or modules() + second_modules(), args.jobs, args.after)
     else:
-        settings()
+        settings(args.module)

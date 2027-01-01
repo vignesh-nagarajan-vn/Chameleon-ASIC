@@ -9279,7 +9279,7 @@
   "deadlines": [
    {
     "div": 256,
-    "from": 277,
+    "from": 278,
     "from_reset": true,
     "late": {
      "edges": 0,
@@ -9301,7 +9301,7 @@
     "shortest": true,
     "table": "give2",
     "ticks": 130,
-    "to": 277
+    "to": 278
    }
   ]
  },

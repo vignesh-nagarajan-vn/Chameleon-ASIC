@@ -81,7 +81,7 @@ One row for each program, written by [page.py](page.py). The words are explained
 | [lfast_tx](../../programs/lfast/lfast_tx.cham) | 15 | host: 11 | send 35, send, two ahead 71 | 1 allowed |  | 2 of 2 |
 | [lin_node](../../programs/lin/lin_node.cham) | 68,648 | host: 18, 141; other device: 195 | send 6,375, send, two ahead 12,759, read 10,899 | 2 allowed, 1 broken |  | 3 of 3 |
 | [lpc_host](../../programs/lpc/lpc_host.cham) | 14 | host: 11, 14 | send 127, send, two ahead 255, read 255 | 2 unknown |  | 3 of 3 |
-| [maple_rx](../../programs/maple_bus/maple_rx.cham) | 211 | nobody | read 519 | 1 broken |  | 1 of 1 |
+| [maple_rx](../../programs/maple_bus/maple_rx.cham) | 13,506 | nobody | read 519 | 1 broken |  | 1 of 1 |
 | [maple_tx](../../programs/maple_bus/maple_tx.cham) | 808 | host: 17 | send 1,583, send, two ahead 3,167 | 1 allowed |  | 2 of 2 |
 | [mcs48_cpu_control](../../programs/mcs48/mcs48_cpu_control.cham) | 15 | another engine: 9, 15 | none |  |  |  |
 | [mcs48_cpu_data](../../programs/mcs48/mcs48_cpu_data.cham) | 17 | host: 8; another engine: 14 | send 63, send, two ahead 127, read 127 | 2 unknown |  | 3 of 3 |

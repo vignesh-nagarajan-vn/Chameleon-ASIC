@@ -208,7 +208,10 @@ def late_summary(d):
 
 
 def without(d):
-    return faults_found(d, 'fault without a late host')
+    rows = [(p(r['program']), r['line'], r['what'], r['seen_before_the_repair'], r['seen_late'],
+             '[%s](../../docs/firmware-verification.md#a-late-host)' % r['repaired'])
+            for r in d.late if r['class'] == 'fault without a late host']
+    return table(['Program', 'Line', 'What happened', 'Seen on the model before the repair', 'Seen now', 'Repaired'], rows)
 
 
 def faults(d):

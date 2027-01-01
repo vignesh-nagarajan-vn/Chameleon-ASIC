@@ -31476,7 +31476,7 @@
      "gap": 0,
      "kind": "broken",
      "line": [
-      39
+      41
      ],
      "memory": 80,
      "memory_least": 0,
@@ -31485,7 +31485,7 @@
      "way": "rx"
     }
    ],
-   "words": 104
+   "words": 105
   },
   "mcs48/mcs48_cpu_data.cham#mcs48_cpu_data": {
    "div": 1.0,

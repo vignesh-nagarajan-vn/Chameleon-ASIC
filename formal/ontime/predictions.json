@@ -1394,15 +1394,15 @@
 "maple_bus/maple_rx.cham#maple_rx": {
   "answers": [],
   "deadlines": [
-   {"clocks": 519, "from": 277, "from_line": 39, "late": "waits", "table": "give2", "ticks": 130, "to": 277, "to_line": 39}],
+   {"clocks": 519, "from": 278, "from_line": 41, "late": "waits", "table": "give2", "ticks": 130, "to": 278, "to_line": 41}],
   "div": 1.0,
   "lanes": [],
   "source": "test_maple_bus_chip.chip_maple_exchange",
   "waits": [
-   {"address": 262, "edges": {}, "how": "stalls", "line": 20, "place": "no pin", "text": "wait 0 edge 0", "who": ["device", "engine"]},
-   {"address": 264, "edges": {}, "how": "stalls", "line": 22, "place": "no pin", "text": "wait 0 edge 0 timeout", "timeout_ticks": 150, "who": ["device", "engine"]},
-   {"address": 268, "edges": {}, "how": "stalls", "line": 28, "place": "no pin", "text": "wait 0 edge 0 timeout", "timeout_ticks": 45, "who": ["device", "engine"]},
-   {"address": 277, "edges": {}, "frame": "no wire", "how": "stalls", "line": 39, "place": "no pin", "protocol": "broken", "text": "push block", "who": ["host"]}]},
+   {"address": 262, "edges": {}, "how": "stalls", "line": 21, "place": "no pin", "text": "wait 0 edge 0", "who": ["device", "engine"]},
+   {"address": 264, "edges": {}, "how": "stalls", "line": 23, "place": "no pin", "text": "wait 0 edge 0 timeout", "timeout_ticks": 150, "who": ["device", "engine"]},
+   {"address": 268, "edges": {}, "how": "stalls", "line": 29, "place": "no pin", "text": "wait 0 edge 0 timeout", "timeout_ticks": 45, "who": ["device", "engine"]},
+   {"address": 278, "edges": {}, "frame": "no wire", "how": "stalls", "line": 41, "place": "no pin", "protocol": "broken", "text": "push block", "who": ["host"]}]},
 "maple_bus/maple_tx.cham#maple_tx": {
   "answers": [],
   "deadlines": [

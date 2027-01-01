@@ -9,7 +9,7 @@ The library has 158 program files. Two of them hold more than one program, so th
 <!-- summary -->
 | What | Number | Detail |
 |---|---|---|
-| Programs followed completely | 160 of 161 | 586,454 states. A separate checker accepts every certificate |
+| Programs followed completely | 160 of 161 | 599,749 states. A separate checker accepts every certificate |
 | Places that can wait or lose a word | 1,052 | 429 other device, 340 host, 217 lane, 41 another engine, 34 time or value from the data. A place can wait for more than one |
 | Places where the host can be late | 340 | the protocol allows it in 147, it breaks something in 155, no source says in 38 |
 | Deadlines for the host, predicted | 902 | pushed before the first was measured |
@@ -89,16 +89,16 @@ The explorer shows where a late word matters. It does not show what comes of it.
 | [lin_node](../../programs/lin/lin_node.cham) | 92, 141 | The next frame with the same ID is stored in the same buffer. A host that reads during it gets one byte of each, with the report of a good frame. | first report 011, data B1 A2. Reports: 2 | nothing |
 | [ac97_controller](../../programs/ac97/ac97_controller.cham) | 22-26 | The next frame follows without a pause and is stored in the same 16 words. A host that begins to read a third of a frame late gets words of two frames. | the 16 words are of frame 1 (9 words) and 2 (7 words) | nothing |
 | [ac97_codec](../../programs/ac97/ac97_codec.cham) | 30-34 | The next frame follows without a pause and is stored in the same 16 words. A host that begins to read a third of a frame late gets words of two frames. | the 16 words are of frame 1 (10 words) and 2 (6 words) | nothing |
-| [maple_rx](../../programs/maple_bus/maple_rx.cham) | 32, 36 | The ring has 64 words. Three frames of 33 words run over the first one, which the host has not read yet. | of the first 32 words of frame 1, right: 2 | nothing |
+| [maple_rx](../../programs/maple_bus/maple_rx.cham) | 33, 38 | The ring has 64 words. Three frames of 33 words run over the first one, which the host has not read yet. | of the first 32 words of frame 1, right: 0 | nothing |
 | [wiegand_controller](../../programs/wiegand/wiegand_controller.cham) | 47-51 | A frame gives three words and the FIFO holds two. The host has to read one before the next frame begins. If not, the first bits of that frame are missing, and its error bit is 0. | two frames of 26 bits. Counts ['1A', 'F'], second frame 0005555 | nothing |
 <!-- end -->
 
-One fault needs no late host. It turned up next to the others:
+One fault needed no late host. It turned up next to the others. It is repaired since 2027-01-01, by one more instruction in the program. The table keeps what was seen before:
 
 <!-- without -->
-| Program | Line | What happens | Seen on the model | The host is told |
-|---|---|---|---|---|
-| [maple_rx](../../programs/maple_bus/maple_rx.cham) | 15, 32, 36 | No late host is needed here. The address turns round at the start of a frame only. Two frames of 41 words, or of 21 on the other run: the second long one writes past the end of the ring. | words behind the ring that were written: 18 | nothing |
+| Program | Line | What happened | Seen on the model before the repair | Seen now | Repaired |
+|---|---|---|---|---|---|
+| [maple_rx](../../programs/maple_bus/maple_rx.cham) | 16, 33-34, 38 | No late host is needed here. The address turned round at the start of a frame only. Two frames of 41 words, or of 21 on the other run: the second long one wrote past the end of the ring. | words behind the ring that were written: 18 | words behind the ring that were written: 0 | [FV-91](../../docs/firmware-verification.md#a-late-host) |
 <!-- end -->
 
 ## Another Engine
@@ -114,7 +114,7 @@ An engine has every fourth clock for itself, and a load or a store takes no cloc
 | [gpib_dio](../../programs/ieee488/gpib_dio.cham) | 10 |
 | [gpib_source](../../programs/ieee488/gpib_source.cham) | 26 |
 | [gpib_take](../../programs/ieee488/gpib_take.cham) | 7 |
-| [maple_rx](../../programs/maple_bus/maple_rx.cham) | 20, 22, 28 |
+| [maple_rx](../../programs/maple_bus/maple_rx.cham) | 21, 23, 29 |
 | [mcs48_cpu_control](../../programs/mcs48/mcs48_cpu_control.cham) | 9, 15 |
 | [mcs48_cpu_data](../../programs/mcs48/mcs48_cpu_data.cham) | 14, 18 |
 | [mcs48_rom_data](../../programs/mcs48/mcs48_rom_data.cham) | 8 |
@@ -276,7 +276,7 @@ I had expected this for all 927 that the compiler does not refuse. The first run
 
 - **The settings** are those of one chip test for each program ([chosen.json](chosen.json)). With another DIV the ticks stay and the clocks change. With other shift, FIFO or side-set settings the certificate does not hold, and the gate has to run again. Many tests run faster than the protocol does, so their deadlines in clocks are shorter than in real use.
 - **Words in memory** that a program only reads are as the test wrote them. Words that another program or the host writes count as unknown.
-- **Stores without a bound.** 11 programs store to an address that the explorer cannot bound. It is assumed that they do not hit code or constants.
+- **Stores without a bound.** 10 programs store to an address that the explorer cannot bound. It is assumed that they do not hit code or constants.
 - **The lanes** may answer anything at any time. What a lane does with its bits is not followed here ([formal/lane](../lane/README.md) is about that).
 - **Times** are in clocks at the pads. The delay of the wires inside the chip is in the [layout reports](../../docs/layout-margin.md).
 - **The engine** does what the instruction set says. That is proved for the RTL in [formal/isa](../isa/README.md), not here.
@@ -288,7 +288,7 @@ I had expected this for all 927 that the compiler does not refuse. The first run
 - **Deadlines that were not measured.** For some waits, mostly in receivers with long messages, no data was found that leads there in the time limit. They are in [model_results.json](model_results.json) with the reason.
 - **Most pairs on one link.** *Open* is not a small remainder there. The two hosts of [link.py](link.py) are simple, and a cleverer one may serve more.
 - **A real host.** Linux or MicroPython can pause at any time. None of this says how long.
-- **The repairs.** 26 faults with a late host and one without. They are for the owner to decide (D-96).
+- **The repairs.** The 26 faults with a late host are not repaired. That is for the owner to decide (D-96).
 
 ## How It Works
 

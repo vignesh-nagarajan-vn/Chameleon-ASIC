@@ -1242,13 +1242,13 @@
   "_rest": "LCLK still, the lines at their last level (programs/lpc/README.md:22)."
  },
  "maple_bus/maple_rx.cham#maple_rx": {
-  "39": {
+  "41": {
    "place": "no wire",
-   "source": "programs/maple_bus/maple_rx.cham:14-23 and 35-40",
+   "source": "programs/maple_bus/maple_rx.cham:15-24 and 37-42",
    "verdict": "broken",
    "why": "While the program waits here it does not see the edges of the next frame."
   },
-  "_notes": "Lines 32 and 36: the ring of 64 words has no check, so a late host can also find it overwritten.",
+  "_notes": "Lines 33 and 38: the ring of 64 words has no check, so a late host can also find it overwritten.",
   "_rest": "Input only: the program drives no pin."
  },
  "maple_bus/maple_tx.cham#maple_tx": {

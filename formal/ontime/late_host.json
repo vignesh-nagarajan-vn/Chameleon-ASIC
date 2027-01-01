@@ -421,23 +421,25 @@
  },
  {
   "class": "fault",
-  "line": "32, 36",
+  "line": "33, 38",
   "program": "maple_bus/maple_rx",
   "readme": "programs/maple_bus/maple_rx.cham:6 (a ring of 64 words). README.md says nothing about it.",
-  "seen_late": "of the first 32 words of frame 1, right: 2",
+  "seen_late": "of the first 32 words of frame 1, right: 0",
   "seen_on_time": "of the first 32 words of frame 1, right: 32",
   "told": "nothing",
   "what": "The ring has 64 words. Three frames of 33 words run over the first one, which the host has not read yet."
  },
  {
   "class": "fault without a late host",
-  "line": "15, 32, 36",
+  "line": "16, 33-34, 38",
   "program": "maple_bus/maple_rx",
   "readme": "programs/maple_bus/maple_rx.cham:6 (a ring of 64 words, a frame starts at a new word)",
-  "seen_late": "words behind the ring that were written: 18",
+  "repaired": "FV-91",
+  "seen_before_the_repair": "words behind the ring that were written: 18",
+  "seen_late": "words behind the ring that were written: 0",
   "seen_on_time": "words behind the ring that were written: 0",
   "told": "nothing",
-  "what": "No late host is needed here. The address turns round at the start of a frame only. Two frames of 41 words, or of 21 on the other run: the second long one writes past the end of the ring."
+  "what": "No late host is needed here. The address turned round at the start of a frame only. Two frames of 41 words, or of 21 on the other run: the second long one wrote past the end of the ring."
  },
  {
   "class": "fault",
