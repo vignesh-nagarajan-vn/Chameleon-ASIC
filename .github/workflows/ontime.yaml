@@ -10,6 +10,7 @@ on:
       - 'programs/**/*.cham'
       - 'tools/chameleon/*.py'
       - 'src/chameleon.v'
+      - 'bringup/**'
       - '.github/workflows/ontime.yaml'
 
 permissions:
@@ -39,7 +40,7 @@ jobs:
           python formal/ontime/checker.py formal/ontime/certificates/*.gz > accepted.txt
           tail -n 2 accepted.txt
           test "$(grep -c ^accept accepted.txt)" = "$(ls formal/ontime/certificates/*.gz | wc -l)"
-          python -m pytest -q formal/ontime/test_checker.py formal/ontime/test_gate.py formal/ontime/test_pads.py
+          python -m pytest -q formal/ontime/test_checker.py formal/ontime/test_gate.py formal/ontime/test_pads.py bringup/test_load.py
           python formal/ontime/test_random.py
       - name: Every certificate again
         run: python formal/ontime/library.py --check
@@ -66,3 +67,7 @@ jobs:
       - run: python formal/ontime/faults.py --short
       - run: python formal/ontime/rtl.py --short
       - run: python formal/ontime/link_measure.py --short
+      - name: A program that bringup/load.py loads, on the RTL
+        run: |
+          cd test && make FST=-none COCOTB_TEST_MODULES=test_load_chip PYTHONPATH="$PWD/../bringup:$PWD"
+          ! grep -q '<failure' results.xml

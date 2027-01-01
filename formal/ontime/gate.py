@@ -4,7 +4,7 @@
     python3 formal/ontime/gate.py my.cham --set div=32.5 out_base=2 --pads uo0=2 --rest 12 --allow device
 
 It reads the file and its settings, follows every path, and prints a verdict. It loads nothing, and the chip
-would take the program anyway. Exit code: 0 on time, 1 something can be late that was not allowed, 2 open or an error.
+would take the program anyway. bringup/load.py asks it and then loads. Exit code: 0 on time, 1 something can be late that was not allowed, 2 open or an error.
 
 An edge that can be late is an error unless it is allowed:
   --rest LINE...    lines at which no frame is running, so that a wait may be as long as it likes
@@ -88,8 +88,8 @@ def allowed(w, a, words):
 
 
 def report(tm, a, words, lanes):
-    """Prints the verdict and returns the number of things that are not allowed."""
-    line, bad, asked = tm.lines, 0, set()
+    """Prints the verdict and returns the waits that are not allowed."""
+    line, bad, asked = tm.lines, [], set()
     feeds = tm.feeds(lanes)
     dead = {}
     for d in tm.deadlines():
@@ -105,7 +105,8 @@ def report(tm, a, words, lanes):
         bites = bool(after) or loses or feed
         mark = '  ok ' if why or not bites else 'LATE '
         if mark == 'LATE ':
-            bad += 1
+            bad.append({'line': w['line'], 'text': tm.text(n), 'who': w['who'], 'how': w['how'] if loses else None,
+                        'edges': sorted({line[int(e[:-1])] for e in after}), 'lane': feed})
             asked |= set(w['who'])
         print('%sline %d: %s   %s %s' % (mark, w['line'], tm.text(n), w['how'] if loses else 'waits for',
                                          '(the host is late)' if loses else ' and '.join(WHO[x] for x in w['who'])))
@@ -136,8 +137,23 @@ def report(tm, a, words, lanes):
     return bad
 
 
-def main():
-    ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
+def reason(w, name):
+    """What is wrong with one wait of report(), in a sentence."""
+    start = 'Line %d of %s (%s) ' % (w['line'], name, w['text'])
+    if w['how'] == 'drops the word':
+        return start + 'throws a word away if the host reads late.'
+    if w['how']:
+        return start + 'goes on without a word if the host is late.'
+    edges, more = ', '.join(map(str, w['edges'][:4])), ' and more' if len(w['edges']) > 4 else ''
+    return start + 'waits for %s. If that takes too long, %s.' % (
+        ' or '.join(WHO[x] for x in w['who']), ' and '.join(
+            ['the pin edges at line%s %s%s come late' % ('s' if len(w['edges']) > 1 else '', edges, more)] * bool(edges)
+            + ['a lane runs out of bits'] * w['lane']) or 'the program stands still')
+
+
+def arguments(doc):
+    """The command line. load.py adds to it."""
+    ap = argparse.ArgumentParser(description=doc, formatter_class=argparse.RawDescriptionHelpFormatter)
     ap.add_argument('file')
     ap.add_argument('--program', help='if the file has more than one')
     ap.add_argument('--set', nargs='+', default=[], metavar='NAME=VALUE', help='engine settings, such as div=32.5')
@@ -146,32 +162,48 @@ def main():
     ap.add_argument('--allow', nargs='+', default=[], metavar='WHO[@LINE]')
     ap.add_argument('--strict', action='store_true', help='do not use the verdicts of this repository')
     ap.add_argument('--plain', action='store_true', help='start from the reset values, not from the chip test')
-    a = ap.parse_args()
-    try:
-        p, key = find(a.file, a.program)
-        setup, source = settings(p, a, key)
+    return ap
+
+
+class Judged:
+    """A program with its settings, and what the gate says. `code` is the exit code, `late` has the waits that
+    nobody allowed, and `words` are the ones that were looked at, so the ones to load."""
+
+    def __init__(self, a):
+        self.code, self.late, self.why = 2, [], None
+        p, self.key = find(a.file, a.program)
+        setup, source = settings(p, a, self.key)
+        self.setup = setup
         if p.base != setup['base']:
-            p = library.program(key, setup['base'] - p.base)
-        words = list(p.words)
+            p = library.program(self.key, setup['base'] - p.base)
+        self.program, self.words = p, list(p.words)
         for at, w in setup.get('patched', {}).items():
-            words[int(at, 0) - p.base] = w
-        old = library.read('library.json').get(key, {})
-        cert, ex, _ = explorer.certificate(key or p.name, words, p.base, library.config(setup), library.pads(setup),
-                                           setup['filters'], shared=set(old.get('shared', ())))
-    except explorer.Open as e:
-        print('OPEN: not every path could be followed: %s' % e)
-        return 2
+            self.words[int(at, 0) - p.base] = w
+        old = library.read('library.json').get(self.key, {})
+        try:
+            cert, ex, _ = explorer.certificate(self.key or p.name, self.words, p.base, library.config(setup), library.pads(setup),
+                                               setup['filters'], shared=set(old.get('shared', ())))
+        except explorer.Open as e:
+            self.why = str(e)
+            print('OPEN: not every path could be followed: %s' % e)
+            return
+        tm = Timing(cert, {p.base + i: n for i, n in enumerate(p.src_lines)}, setup['input_from'])
+        print('%s: every path followed, %d states. DIV %g. Settings: %s' % (p.name, len(cert['states']), setup['config']['div'] / 256, source))
+        self.late = report(tm, a, predict.verdicts().get(self.key, {}), setup.get('lanes'))
+        if ex.widened:
+            print('     some values were forgotten on the way, so the real times can be longer than the ones above')
+        n = len(self.late)
+        print('LATE: %d place%s can hold up an edge or lose a word, and nobody allowed it' % (n, '' if n == 1 else 's') if n
+              else 'ON TIME: no edge can be late for a reason that was not allowed')
+        self.code = 1 if n else 0
+
+
+def main():
+    try:
+        return Judged(arguments(__doc__).parse_args()).code
     except (asm.AsmError, OSError) as e:
         print('ERROR: %s' % e)
         return 2
-    tm = Timing(cert, {p.base + i: n for i, n in enumerate(p.src_lines)}, setup['input_from'])
-    print('%s: every path followed, %d states. DIV %g. Settings: %s' % (p.name, len(cert['states']), setup['config']['div'] / 256, source))
-    bad = report(tm, a, predict.verdicts().get(key, {}), setup.get('lanes'))
-    if ex.widened:
-        print('     some values were forgotten on the way, so the real times can be longer than the ones above')
-    print('LATE: %d place%s can hold up an edge or lose a word, and nobody allowed it' % (bad, '' if bad == 1 else 's') if bad
-          else 'ON TIME: no edge can be late for a reason that was not allowed')
-    return 1 if bad else 0
 
 
 if __name__ == '__main__':

@@ -94,6 +94,26 @@ Engine 0 sends `Hello` at 115200 baud on UIO0. Engine 1 and lane 1 both
 receive it from that pad, so no wire is needed. Expect two `PASS` rows and
 `True`. A serial adapter with its RX on UIO0 shows the same text.
 
+## 5. Load any program
+
+With the files of step 1 on the board, leave the REPL and run this on the host computer:
+
+```sh
+python3 bringup/load.py programs/uart_tx/uart_tx.cham
+```
+
+[load.py](load.py) first asks the [timing gate](../formal/ontime/README.md) which pin edges can come late and who can cause it. If nobody allowed one of them, it prints the reason with the line of the program and loads nothing:
+
+```text
+NOT LOADED. Line 14 of ws2812.cham (out x, 1 side 0 [2]) waits for the host. If that takes too long, the pin edges at lines 14, 15, 18 come late.
+```
+
+`--allow host@14` allows that one wait, and `--allow-late` loads whatever the gate says. **The chip itself cannot refuse a program.** It runs what it gets, so this protects only whoever loads with this command. The driver's own `load` asks nobody.
+
+A program of this repository gets the settings and pins of its chip test, for a 60 MHz clock. For your own, give them with `--set`, `--pads` and `--inputs`. The gate checks the same words and settings that are loaded. One program runs at a time, because the chip is reset first. Data that a chip test writes into the memory is not loaded, and load.py says so.
+
+[test_load.py](test_load.py) checks what is refused, with a stand-in for `mpremote`. [test_load_chip.py](test_load_chip.py) runs such a script on the RTL and reads the bytes at the pin. No real board has run it.
+
 ## Reuse the driver
 
 Methods that exchange SPI frames are coroutines. Here is a standalone

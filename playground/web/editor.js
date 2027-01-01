@@ -24,6 +24,7 @@ const HTML = `
       <small id="ed-keys">Ctrl+Enter runs too.</small>
     </div>
     <input id="ed-url" readonly hidden aria-label="Link to this program">
+    <p id="ed-checked"></p>
   </div>
   <details class="ed-set" open><summary>Settings</summary>
     <div class="ed-fields">
@@ -202,7 +203,19 @@ export async function start(place) {
     for (const part of place.querySelectorAll('.ed-dec')) part.hidden = !part.dataset.for.split(' ').includes($('kind').value);
     edits();
   }
+  // What formal/ontime/gate.py said about a start when this page was built (firmware.py). It looks at the source
+  // and at the settings of the engine, so a change of one of them makes the program one that was not checked.
+  const looked = s => JSON.stringify([s.source, s.program, s.writes.trim(), Object.entries(s.settings).sort()]);
+  function verdict() {
+    const late = current.start && looked(read()) === looked(tidy(current.start)) ? current.start.late : null, line = $('checked');
+    line.className = late?.length ? 'late' : '';
+    line.textContent = (!late ? (current.start ? 'Changed, so not checked' : 'Not checked') + ': whether a pin edge can come late. This page checks only the programs above, as they are. On your computer, formal/ontime/gate.py checks yours.'
+      : late.length ? 'Checked, and an edge can come late. ' + late.join(' ')
+      : 'Checked: no pin edge can come late, except where the protocol allows a wait.')
+      + ' The chip cannot refuse a program, so it runs this one in any case.';
+  }
   function edits() {
+    verdict();
     const list = current.start?.edits ?? [], state = read(), box = query('.ed-edits');
     box.hidden = !list.length;
     if (!list.length) return;

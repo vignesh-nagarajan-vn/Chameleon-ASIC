@@ -225,6 +225,14 @@ address, for example a lane.
 after `#`, compressed. A browser does not send that part to a server. A program
 from a link is checked against the same limits as one that is typed.
 
+**Can an edge come late?** Below the program the page says what the
+[timing gate](../formal/ontime/README.md) found for each of these starts, with
+the settings of the editor. Two of them have a wait that nobody allowed: SPI at
+line 13 and Race at line 11. [firmware.py](firmware.py) asks the gate when the
+site is built. The gate is Python and does not run in the page. So after a
+change of the source or of an engine setting the page says "not checked". It
+runs the program in any case, as the chip would.
+
 **Limits.** One program runs, on engine 0. A second engine, or two engines
 on one bus, needs the Python tools. A program has at most 1,024 words, a run at
 most 5 ms of the chip's time (300,000 clocks) and 256 TX words. The run is in a

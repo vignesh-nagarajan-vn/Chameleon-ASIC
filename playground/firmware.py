@@ -1,10 +1,15 @@
 """Assemble the actual firmware and encode the static SPI transactions."""
 import ast
+import contextlib
+import io
 import json
 import re
 import shutil
+import sys
 from pathlib import Path
 
+sys.path.append("formal/ontime")
+import gate
 import recording
 from chameleon import asm, host, serialbreak, wirebreak
 from record import TESTS
@@ -194,6 +199,19 @@ def replays(out):
             {"test": test, "about": about, "programs": found}, ensure_ascii=False) + "\n")
 
 
+def late(start):
+    """What the timing gate says about a start of the editor, with the editor's settings and pins: a sentence
+    for each wait that can hold up an edge or lose a word and that nobody allowed."""
+    settings = {re.sub("([A-Z])", lambda m: "_" + m[1].lower(), k): v for k, v in start["settings"].items()}
+    settings["div"] /= 256
+    a = gate.arguments("").parse_args([start["file"], "--plain", "--set", *(f"{k}={float(v) if k == 'div' else int(v)}" for k, v in settings.items())])
+    with contextlib.redirect_stdout(io.StringIO()):
+        judged = gate.Judged(a)
+    if judged.code == 2:
+        raise SystemExit(f"firmware.py: the timing gate cannot follow {start['file']}")
+    return [gate.reason(w, Path(start["file"]).name) for w in judged.late]
+
+
 if __name__ == "__main__":
     data = image()
     data["examples"] = {"hex": hex_uart(), "i2c": i2c(), "capture": capture_replay(), "wire": wire(),
@@ -203,5 +221,6 @@ if __name__ == "__main__":
     starts = json.loads(Path("playground/starts.json").read_text())
     for start in starts:
         start["source"] = Path(start["file"]).read_text()
+        start["late"] = late(start)
     Path("playground/dist/starts.json").write_text(json.dumps(starts, ensure_ascii=False) + "\n")
     replays(Path("playground/dist/replays"))

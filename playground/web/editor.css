@@ -19,6 +19,8 @@
 .ed-head label{margin:0}
 .ed-which{display:flex;align-items:center;gap:8px;white-space:nowrap;font-weight:400}
 .ed .ed-which select{height:28px;width:auto;max-width:170px}
+#ed-checked{margin:10px 0 0;font-size:13px;color:var(--muted);overflow-wrap:anywhere}
+#ed-checked.late{color:var(--ink)}
 #ed-count{margin-left:auto;font:12px var(--mono);color:var(--muted)}
 .ed-code{display:flex;border:1px solid var(--ink);height:392px}
 .ed-code:focus-within{outline:2px solid var(--hit);outline-offset:2px}

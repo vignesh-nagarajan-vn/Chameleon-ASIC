@@ -37,6 +37,11 @@ async function page(browser, options, where) {
   p.fits = async () => assert.equal(await p.evaluate(() => document.documentElement.scrollWidth - innerWidth), 0, 'the page scrolls sideways');
   return p;
 }
+// What the editor says about late edges, and the verdict of formal/ontime/gate.py for the five starts.
+const checked = p => p.textContent('#ed-checked');
+const VERDICT = {UART: /^Checked: no pin edge/, SPI: /^Checked, and an edge can come late\. Line 13 of spi_controller\.cham .* waits for the host/,
+  'UART receiver': /^Checked: no pin edge/, 'Race, made up': /^Checked, and an edge can come late\. Line 11 of race\.cham .* waits for the host/,
+  'Square wave': /^Checked: no pin edge/};
 const button = (p, name) => p.locator('#editor').getByRole('button', {name, exact: true});
 
 async function load(browser) {
@@ -80,12 +85,15 @@ async function everyStart(browser, name, options) {
     const said = await p.after(() => button(p, start).click());
     assert.match(said, /^Done/);
     assert.equal((await p.read()).join(), read, start);
+    assert.match(await checked(p), VERDICT[start]);
+    assert.match(await checked(p), /The chip cannot refuse a program/);
     await p.fits();
   }
   await p.after(() => button(p, 'UART').click());
   const plain = await p.inputValue('#ed-source');
   await p.after(() => button(p, 'Add a parity bit').click());
   assert.match(await p.inputValue('#ed-source'), /even parity bit/);
+  assert.match(await checked(p), /^Changed, so not checked/);
   assert.equal(await p.inputValue('#ed-parity'), 'even');
   assert.equal((await p.read()).join(), want.UART);
   await p.after(() => button(p, 'Send the highest bit first').click());
@@ -94,9 +102,17 @@ async function everyStart(browser, name, options) {
   assert.equal((await p.$$('.ed-signal')).length, 1);
   for (const edit of ['Add a parity bit', 'Send the highest bit first', 'Wait for a ready line']) await p.after(() => button(p, edit).click());
   assert.equal(await p.inputValue('#ed-source'), plain, 'taking the edits back restores the source');
+  assert.match(await checked(p), VERDICT.UART);
+  await p.evaluate(() => { document.querySelector('.ed-set').open = true; });      // closed on a phone
+  await p.fill('#ed-tx', '0x12');
+  assert.match(await checked(p), VERDICT.UART, 'the gate does not look at the words of the host');
+  await p.fill('#ed-div', '31');
+  assert.match(await checked(p), /^Changed, so not checked/);
+  await p.click('#ed-reset');
+  assert.match(await checked(p), VERDICT.UART);
   await p.fits();
   await p.close2();
-  pass(`${name}: 5 starts and 3 edits, made and taken back`);
+  pass(`${name}: 5 starts and 3 edits, made and taken back, and if an edge can be late`);
 }
 
 async function mistakes(browser) {

@@ -23,6 +23,7 @@ In plain words, with one program from the line to the deadline: [explainer 31](.
 
 ```bash
 python3 formal/ontime/gate.py programs/uart_tx/uart_tx.cham   # one program: who can make it late, and by when
+python3 bringup/load.py programs/uart_tx/uart_tx.cham         # asks the gate, and loads it onto a board only if that agrees
 python3 formal/ontime/library.py                              # all certificates again, about 2 minutes
 python3 formal/ontime/checker.py formal/ontime/certificates/*.gz   # the separate checker, 10 seconds
 python3 formal/ontime/scenarios.py --short                    # some of the measurements again

@@ -17,6 +17,8 @@ on:
       - 'bringup/**'
       - 'judge/src/**'
       - 'tools/chameleon/**'
+      - 'formal/ontime/*.py'
+      - 'formal/ontime/verdicts/**'
       - 'docs/images/**'
       - 'docs/prereg/**'
       - 'demos/real-bugs/web/**'

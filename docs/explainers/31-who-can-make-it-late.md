@@ -41,7 +41,8 @@ python3 formal/ontime/gate.py programs/uart_tx/uart_tx.cham --set div=65.1
 
 It prints each wait, the edges behind it and the deadline, and ends with an error if an edge can be
 late that you did not allow. It loads nothing. The chip itself does not check any of this and takes
-every program.
+every program. `bringup/load.py` asks the gate first and then loads a program onto a demo board, or
+refuses and says why.
 
 **Why believe it?** The script that walks the map writes down every state it met. A second script
 checks that list: does it hold the start, does every state lead only to states on the list, are the
