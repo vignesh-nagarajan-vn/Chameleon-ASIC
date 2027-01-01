@@ -16,7 +16,7 @@ The library has 158 program files. Two of them hold more than one program, so th
 | Right on the golden model, to the clock | 780 of 902 | 56 more hold and have room to spare, because no run on the shortest way was found. 0 wrong, 66 not measured |
 | The same in the first run | 700 of 902 | 54 held with room to spare, 14 wrong, 134 not measured. The measurement was at fault, see below |
 | Of the right ones, started in the middle | 21 | the run begins in a state of the certificate that the program may or may not be able to reach |
-| Answer times measured | 134 | 130 inside the predicted range, in 122 both ends are reached |
+| Answer times measured | 134 | 134 inside the predicted range, in 126 both ends are reached |
 <!-- end -->
 
 In plain words, with one program from the line to the deadline: [explainer 31](../../docs/explainers/31-who-can-make-it-late.md).

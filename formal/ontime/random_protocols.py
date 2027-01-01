@@ -21,6 +21,7 @@ from chameleon.protogen import compiler, draw
 from timing import Timing
 
 KEY = json.load(open(os.path.join(library.ROOT, 'docs', 'random-protocols', 'beacon.json')))['randomness']
+GOOD = 'the host can be late between frames only'
 LANES = [{'pad': 'uo0', 'src': None, 'oe': None, 'od': False}]
 
 
@@ -50,8 +51,8 @@ def one(index):
             # The host and the other engine write to the data behind the code, so none of it is taken as known.
             cert, ex, _ = explorer.certificate('random %d %s' % (index, name), list(b.words), 0, settings(b, engine), LANES, [0] * 8,
                                                shared=set(range(b.code, len(b.words))))
-        except explorer.Open as e:
-            res[name] = {'open': str(e)}
+        except (explorer.Open, MemoryError) as e:
+            res[name] = {'open': str(e) or 'no memory left'}
             continue
         try:
             checker.check(json.loads(json.dumps(cert)))
@@ -95,7 +96,12 @@ def main():
     ap.add_argument('--jobs', type=int)
     a = ap.parse_args()
     with multiprocessing.Pool(a.jobs) as pool:
-        rows = dict(pool.imap_unordered(one, range(a.first)))
+        rows = {}
+        for i, r in pool.imap_unordered(one, range(a.first)):
+            rows[i] = r
+            kind = next(iter(count({i: r})))
+            if len(rows) % 50 == 0 or kind not in (GOOD, 'refused by the compiler'):
+                print(len(rows), 'done,', i, kind, json.dumps(r) if kind == 'other' else '', flush=True)
     for r in rows.values():
         for x in ('sender', 'receiver'):
             r.get(x, {}).pop('seconds', None)
@@ -104,7 +110,7 @@ def main():
         for i in sorted(rows):
             print(i, json.dumps(rows[i]))
     else:
-        library.write('random_results.json', rows)
+        library.write('random_results.json', {'count': count(rows), 'rows': {str(i): rows[i] for i in sorted(rows)}})
 
 
 def good(r):
@@ -123,7 +129,7 @@ def count(rows):
         elif 'open' in r['sender'] or 'open' in r['receiver']:
             c['open'] += 1
         else:
-            c['the host can be late between frames only' if good(r) else 'other'] += 1
+            c[GOOD if good(r) else 'other'] += 1
     return dict(c)
 
 
