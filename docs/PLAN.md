@@ -1002,7 +1002,14 @@ What Claude Code cannot do: test real silicon or physical boards, make the judgm
 
 ## 16. Status
 
-STATUSNEW
+**Who computed the byte, I2C blocks, and the gaps, 2027-01-01 (D-97 to D-109).** No change to `hw/` or `src/`. All results of this entry are simulation, and nothing ran on a board.
+
+- **Who computed it** ([demos/author](../demos/author/README.md)): in 23 of 24 other fixed bugs the repaired code is in the chain of lines behind the wrong byte. In 342 of 399 values of protocols that were invented and then learned by listening, the line is right, below the prediction of 94%, after a first run that my bench spoiled.
+- **A bus made by an I2C block** ([demos/i2c-block](../demos/i2c-block/README.md)): the thread that waits leads to the right line for 719 of 731 bytes, with Zephyr's own kernel, by polling, with interrupts and with DMA. A kit for the Pi's and a microcontroller's own controller is in [fpga/acorn/controller](../fpga/acorn/controller/RUN.md). It never ran on a board.
+- **Which byte is wrong** ([demos/suspect](../demos/suspect/README.md)): 17 of 20 and 19 of 24 against a good run, with false stops after a warm start.
+- **Is it needed?** ([demos/needed](../demos/needed/README.md)): 10 of 10 readers with the debugger, 7 of 10 with the source alone. I had expected 3.
+- **The chip at work under Linux:** it [repairs a byte](../demos/live-repair/README.md), gets [another program](../demos/live-swap/README.md) in the middle of a transfer, and [answers for a dead sensor](../demos/live-standin/README.md).
+- **Also:** a gate before loading in [bringup](../bringup/README.md), [recordings of remotes](../test/remotes/README.md), 198 of 244 read right, and [your own driver](../demos/your-driver/README.md).
 
 **Who can make it late, 2027-01-01 (D-96).** No change to `hw/` or `src/`, to a program or to a test of the chip. [formal/ontime](../formal/ontime/README.md) follows every path of every program and says which edges can come late, who can cause it, and by when the host must answer. 160 of 161 programs are followed completely, and a checker from another author accepts all 160 certificates. The rules and the 902 predicted deadlines were pushed first. On the model 780 are right to the clock, 56 hold with room to spare, 66 were not measured and none is wrong, after a first run with 14 wrong ones that were faults of the measurement. On the RTL 63 of 66 programs are right to the clock and 3 hold. 14 of 14 sets of programs on one link behaved as predicted. Of 300 changed programs the explorer notices 193 and the checker 244, and the checker rejects 84 of 100 changed certificates. The programs of the 927 random protocols that the compiler accepts were followed too: a late host can only delay the start of a frame. The first run said 925, by a fault of the check. A late host makes programs do harm in silence in 26 places, and `maple_rx` has one more fault without a late host. None is repaired: that is a question for the owner.
 

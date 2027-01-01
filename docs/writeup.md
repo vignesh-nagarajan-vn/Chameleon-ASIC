@@ -88,13 +88,13 @@ If I choose the protocols, I choose what works. **So I used a sealed list.** The
 
 ![The chip hears edges, the learner finds the fields, and the chip sends a new message](learning/figure.svg)
 
-On FPGA boards it learned [**859 of 1,000**](../fpga/acorn/README.md#learning-from-a-real-wire). In simulation it was [875](learning/README.md) of another thousand. The learner knows only one family, with one wire and one direction. When it fails, it has mostly given up or met a protocol that is too fast, but sometimes it is wrong.
+On FPGA boards it learned [**859 of 1,000**](../fpga/acorn/README.md#learning-from-a-real-wire). In simulation it was [875](learning/README.md) of another thousand. The learner knows only one family, with one wire and one direction. It mostly fails by giving up, but sometimes it is wrong.
 
 ## 3. From Byte to Code
 
 Programs have **breakpoints**: stop, look, change a value, go on. I wanted that for a wire. But if one side stops, the other talks on. On I2C, a slow device may hold the clock line low, and the controller should wait. Chameleon goes in between, and at a breakpoint holds both sides. GDB, the standard debugger, sees the bus as memory, so it can stop on a byte and change it. A breakpoint also works on a [serial line](../demos/serial-break/README.md) and, in simulation, in a [USB cable](../demos/usb-break/README.md).
 
-In the simulation I trust most, Linux asks a monitor in QEMU, an emulator, for its name. Only the bridge between them is mine. GDB changes each letter on the bus:
+In simulation, Linux asks a monitor in QEMU, an emulator, for its name. Only the bridge between them is mine. GDB changes each letter on the bus:
 
 ![GDB changes each of twelve letters on the bus, and Linux reads GDB was here](images/monitor.gif)
 
@@ -107,23 +107,23 @@ But a byte does not name its sender. So one program holds the bus, and another d
 
 The chip does this at every byte written, so GDB can also go back. In the thermostat, it finds a log with room for two temperatures, right in front of the limit. The 21 was the third ([the session](../demos/wire-to-code/README.md#what-gdb-shows)).
 
-**Why not a spare microcontroller?** It could hold the clock line too. I have not tried that. Chameleon shows that a frozen chip can take on this job, with no hardware made for it. The price is time: a byte takes about 400 times as long.
+**Why not a spare microcontroller?** It could hold the clock line too. I have not tried that. But here a frozen chip took on the job, with no hardware made for it. A byte then takes about 400 times as long.
 
 **Does it work outside my demo?** On a real wire, random C programs ran as Linux processes, with the design on an FPGA in their bus. It played the devices there too. Linux itself knows which process waits, so no JTAG is needed. GDB named the right line for **942 of 1,000** bytes. I changed the program in the chip, set a rule, and with new C programs it was **all 1,000** ([results](../fpga/acorn/README.md)). By then I knew the cause of the misses, so 942 is the number to judge by. A later repair gave [998](../fpga/acorn/again/RESULTS.md).
 
-**Most products let an I2C block move the bytes.** Then the processor does something else when the wire stops. But the thread that asked mostly still waits in its call, because the chip does not let its transfer end. So the debugger asks the operating system who waits. In a simulation with Zephyr's own kernel, two such blocks and three threads, it named the right line for **719 of 731** bytes of random programs. For 11 it said that it could not tell, and one line was wrong ([how](../demos/i2c-block/README.md)).
+**Most products let an I2C block move the bytes.** Then the processor has gone on when the wire stops. But the thread that asked mostly still waits for its transfer. So the debugger asks the operating system who waits. In simulation, with Zephyr's own kernel, it named the right line for **719 of 731** bytes of random programs, and a wrong one once. For 11 it said that it could not tell ([how](../demos/i2c-block/README.md)).
 
 **Then I tried bugs that others had made.** A rule, set first, chose 20 that the small operating system [Zephyr](https://github.com/zephyrproject-rtos/zephyr) had fixed, and 18 send a wrong byte. In simulation, and then [in one FPGA](../fpga/debugger/README.md) with the processor and a model of each device, the chip stopped at all 18, and in 14 the repaired code was in the call stack. In 6 of these it was in the function that sent the byte. A driver is like a post office: most letters leave through one small function, and their author is further up ([each bug](../demos/real-bugs/README.md)).
 
-**In the other four, the author had left the stack.** So now the host runs the program again, with the recorded bytes as its input, and goes back from a byte to the lines that made it. I built this for those four, so I tried it on 24 other bugs, in simulation. The repaired code was on the stack in 16, and in this chain of lines in **23** ([who computed this byte](../demos/author/README.md)).
+**In the other four, the stack did not show the author.** So now the host runs the program again, with the recorded bytes as its input, and goes back from a byte to the lines that made it. I built this for those four, so I tried it on 24 other bugs, in simulation. The repaired code was on the stack in 16, and in this chain of lines in **23** ([who computed this byte](../demos/author/README.md)).
 
 ![The call stack shows who sends the byte. The way back finds the table that it came from](images/who-computed.svg)
 
-**Which byte is wrong?** You must know it, or have a recording from when it worked. Then the chip stops at the first byte that differs ([how well](../demos/suspect/README.md)).
+**Which byte is wrong?** You must know it, or have a recording from when it worked ([how well](../demos/suspect/README.md) that does).
 
-**Would reading the source do?** I made five programs in which the source should not settle it. All 10 fresh AI readers with the debugger named the right line. With the source alone it was [7 of 10](../demos/needed/README.md), more than I had expected, but less sure of it.
+**Would reading the source do?** I made five programs in which it should not. All 10 fresh AI readers with the debugger named the right line. With only the source it was [7 of 10](../demos/needed/README.md), more than I had expected, and they were less sure.
 
-**The bus must be able to wait,** so not CAN or Ethernet. Where it can, more is possible. While Linux talked, an engine got [another program](../demos/live-swap/README.md) in the middle of a transfer, 1,000 times, and no reading was lost.
+**The bus must be able to wait,** so not CAN or Ethernet. In simulation, an engine also got [another program](../demos/live-swap/README.md) in mid-transfer, 1,000 times, and Linux lost no reading.
 
 Lining up pins and code is not new: [trace tools](https://repo.lauterbach.com/publications/advanced_debug_with_powerintegrator.pdf) do it if the processor records its steps.
 
