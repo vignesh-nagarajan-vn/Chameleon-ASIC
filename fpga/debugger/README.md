@@ -113,6 +113,7 @@ I also expect all 7 scenes of the thermostat to pass, and both planted faults to
 | Run | Started (UTC) | Steps | Self-test | Scenes | Bugs as judged | Planted faults noticed | Edges recorded | Put aside | Minutes |
 |---|---|---|---|---|---|---|---|---|---|
 | `pi-sw2-p43` | 2026-12-31T21:49:04Z | all | pass | 7 of 7 | 20 of 20 | 2 of 2 | 1,050,904 | 2 | 7 |
+| `pi-sw2-p46` | 2027-01-02T19:17:20Z | all | pass | 7 of 7 | 20 of 20 | 2 of 2 | 1,050,904 | 0 | 7 |
 
 Put aside on `pi-sw2-p43`: `planted-device`, because the script moved the folder before the recording was written.
 
