@@ -66,20 +66,28 @@ def dtoverlay():
         loaded.remove(WORDS[1])
         bus(False)
     else:
-        assert WORDS == ['i2c3-pi5', 'pins_14_15'], WORDS
-        loaded.append(WORDS[0])
-        if there('/sys/class/tty/ttyAMA0') or 'NOPINS' in os.environ:
+        assert WORDS[0] == '-d' and WORDS[2:] == ['chameleon-i2c3'] and os.path.exists(WORDS[1] + '/chameleon-i2c3.dtbo'), WORDS
+        loaded.append(WORDS[2])
+        if 'NOBUS' in os.environ:
             with open(TREE + '/dmesg', 'a') as f:
-                f.write('pinctrl-rp1 1f000d0000.gpio: pin gpio14 already requested by 1f00030000.serial; cannot claim for 1f0007c000.i2c\n')
+                f.write('i2c_designware 1f0007c000.i2c: probe failed\n')
         else:
             bus(True)
     put('/loaded', json.dumps(loaded))
 
 
 def pinctrl():
+    mux = json.loads(text('/mux', '{"14": "a4", "15": "a4"}'))
+    if WORDS[0] == 'set':
+        mux.update({pin: WORDS[2] for pin in WORDS[1].split(',')} if 'NOPINS' not in os.environ else {})
+        put('/mux', json.dumps(mux))
+        return
+    if WORDS == ['get', '6,7']:
+        for pin in '67':
+            print(' %s: %s    pu | -- // GPIO%s = none' % (pin, mux.get(pin, 'no'), pin))
+        return
     assert WORDS == ['get', '14,15'], WORDS
-    names = ('a3', 'pu', 'SDA3', 'SCL3') if there('/dev/i2c-3') else ('a4', 'pn', 'TXD0', 'RXD0') if there('/sys/class/tty/ttyAMA0') \
-        else ('no', 'pu', 'none', 'none')
+    names = {'a3': ('a3', 'pu', 'SDA3', 'SCL3'), 'a4': ('a4', 'pn', 'TXD0', 'RXD0')}[mux['14']]
     for k in 0, 1:
         print('%d: %s    %s | %s // GPIO%d = %s' % (14 + k, names[0], names[1], 'hi' if levels() >> k & 1 else 'lo', 14 + k, names[2 + k]))
 

@@ -117,7 +117,7 @@ def everything(result):
         began = pi.timeouts()
         number = pi.take()
         steps.prepare(number)
-        result.step('bus', number=number, driver=pi.DRIVER, overlay='%s,%s' % (pi.OVERLAY, pi.OPTION), pins={str(k): v for k, v in pi.pins().items()})
+        result.step('bus', number=number, driver=pi.DRIVER, overlay=pi.OVERLAY, pins={str(k): v for k, v in pi.pins().items()})
         at = 'wires'
         result.step('wires', **steps.which())
         at = 'rise'

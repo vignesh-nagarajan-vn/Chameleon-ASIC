@@ -13,7 +13,7 @@ I expect about an hour, from the times of the earlier exam. If the connection br
 | Step | What happens |
 | --- | --- |
 | look | Nothing changes: overlay, people, programs, pins, UART |
-| chip, bus | The chip goes into the FPGA. The login on the serial port stops, the UART lets go of GPIO 14 and 15, the overlay `i2c3-pi5,pins_14_15` loads |
+| chip, bus | The chip goes into the FPGA. The login on the serial port stops. An overlay turns on i2c3, and `pinctrl` connects it to GPIO 14 and 15 in the place of the UART |
 | wires, rise | Which wire is which, and how long each needs to get high |
 | measure | How long the controller waits for a held clock |
 | exam, free, thermostat | 200 programs, the control with 40, the story |

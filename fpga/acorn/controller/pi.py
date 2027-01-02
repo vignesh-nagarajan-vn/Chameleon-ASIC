@@ -18,7 +18,13 @@ import time
 
 TREE = os.environ.get('CHAMELEON_TREE', '')
 SDA, SCL = 14, 15                               # of i2c3, with pins_14_15 (pinctrl-rp1.c)
-OVERLAY, OPTION = 'i2c3-pi5', 'pins_14_15'
+USUAL = 6, 7                                    # where the device tree puts i2c3, if nobody asks for other pins
+# The overlay `i2c3-pi5,pins_14_15` of the Pi is not for us: the UART holds these pins, and its driver cannot be
+# unbound (results/p47-first). This one only turns i2c3 on. Then `pinctrl` connects it to the two pins.
+OVERLAY, LABEL = 'chameleon-i2c3', '/proc/device-tree/__symbols__/i2c3'
+SOURCE = '''/dts-v1/; /plugin/;
+/ { compatible = "brcm,bcm2712"; fragment@0 { target = <&i2c3>; __overlay__ { status = "okay"; clock-frequency = <100000>; }; }; };
+'''
 CONTROLLER, UART = '1f0007c000.i2c', '1f00030000.serial'        # i2c3 and uart0 on the RP1 (rp1.dtsi)
 DRIVER = 'i2c_designware'
 JOURNAL = TREE + '/run/chameleon-controller.json'
@@ -27,7 +33,6 @@ TOOLS = 'dtoverlay', 'pinctrl', 'dtc', 'modprobe', 'gcc', 'gdb-multiarch', 'who'
 # Programs that use the card, its JTAG pins or the two wires
 USERS = re.compile(r'\b(chamhost|openFPGALoader|openocd|xc3sprog|vivado|hw_server|minicom|picocom|'
                    r'(replay|drivers|sealed|who|debug|learn|flash|play|controller/run)\.py)\b')
-OVERLAYS = '/boot/firmware/overlays', '/boot/overlays'
 
 
 class Stop(Exception):
@@ -47,11 +52,6 @@ def read(path):
             return f.read().strip('\0\n ')
     except OSError:
         return ''
-
-
-def write(path, text):
-    with open(TREE + path, 'w') as f:
-        f.write(text)
 
 
 def wait_for(find, seconds):
@@ -86,10 +86,10 @@ def overlays():
     return [line.split()[1] for line in sh('dtoverlay', '-l').splitlines() if line[:1].isdigit()]
 
 
-def pins():
+def pins(which=(SDA, SCL)):
     """What `pinctrl` says: {GPIO: (function, level, text)}."""
     found = {}
-    for line in sh('pinctrl', 'get', '%d,%d' % (SDA, SCL)).splitlines():
+    for line in sh('pinctrl', 'get', '%d,%d' % which).splitlines():
         if m := re.match(r'\s*(\d+):\s*(\S+)[^|]*\|\s*(\S+)\s*//\s*(.*)', line):
             found[int(m[1])] = m[2], m[3], m[4].split('=')[-1].strip()
     return found
@@ -160,13 +160,8 @@ def look():
         no.append('a program uses the card or its wires: %s' % '; '.join(busy))
 
     # The overlay and the controller
-    there = [p for p in ('%s/%s.dtbo' % (folder, OVERLAY) for folder in OVERLAYS) if os.path.exists(TREE + p)]
-    if not there:
-        no.append('the overlay %s is not on this Pi (looked in %s)' % (OVERLAY, ', '.join(OVERLAYS)))
-    else:
-        with open(TREE + there[0], 'rb') as f:
-            if OPTION.encode() not in f.read():
-                no.append('the overlay %s has no option %s' % (OVERLAY, OPTION))
+    if not os.path.exists(TREE + LABEL):
+        no.append('the device tree of this Pi has no i2c3')
     facts['overlays'] = overlays()
     taken = [n for n, (device, _) in buses().items() if device == CONTROLLER]
     if taken:
@@ -174,6 +169,9 @@ def look():
     facts['pins'] = {str(k): v for k, v in pins().items()}
     for pin, (function, _, text) in sorted(pins().items()):
         if function not in ('ip', 'no', 'a4'):      # an input, nothing, or uart0
+            no.append('GPIO %d is used for something else: %s' % (pin, text))
+    for pin, (function, _, text) in sorted(pins(USUAL).items()):
+        if function not in ('ip', 'no'):            # i2c3 gets them for a moment
             no.append('GPIO %d is used for something else: %s' % (pin, text))
 
     # The UART on the same pins
@@ -216,14 +214,14 @@ def take():
         if port['getty']:
             note('getty', port['unit'])
             sh('systemctl', 'stop', port['unit'])
-        note('uart', port['driver'], port['tty'])
-        write(port['driver'] + '/unbind', UART)     # the kernel takes its console off by itself
-        if wait_for(lambda: not uart(), 5) is not True:
-            raise Stop('the driver of /dev/%s does not let go of GPIO 14 and 15' % port['tty'])
     said = len(sh('dmesg', check=False).splitlines())
     sh('modprobe', 'i2c-dev')
     note('overlay', OVERLAY)
-    sh('dtoverlay', OVERLAY, OPTION)
+    os.makedirs(BUILD, exist_ok=True)
+    with open('%s/%s.dts' % (BUILD, OVERLAY), 'w') as f:
+        f.write(SOURCE)
+    sh('dtc', '-q', '-@', '-I', 'dts', '-O', 'dtb', '-o', '%s/%s.dtbo' % (BUILD, OVERLAY), '%s/%s.dts' % (BUILD, OVERLAY))
+    sh('dtoverlay', '-d', BUILD, OVERLAY)
     new = wait_for(lambda: {n: d for n, d in buses().items() if d[0] == CONTROLLER}, 8)
     if not new:
         raise Stop('the overlay is loaded, but there is no new bus. The kernel says: %s' % (
@@ -231,6 +229,10 @@ def take():
     (number, (_, driver)), = new.items()
     if os.path.basename(driver) != DRIVER:
         raise Stop('the driver of the new bus is %s, not %s' % (os.path.basename(driver), DRIVER))
+    # The UART stays as it is, but its signals no longer reach the pins
+    note('mux', 'a4' if port else 'no')
+    sh('pinctrl', 'set', '%d,%d' % USUAL, 'no')
+    sh('pinctrl', 'set', '%d,%d' % (SDA, SCL), 'a3', 'pu')
     now = pins()
     if [now[p][2] for p in (SDA, SCL)] != ['SDA3', 'SCL3']:
         raise Stop('the bus is there, but the pins are not: %s' % now)
@@ -275,10 +277,9 @@ def back():
                     break
                 sh('dtoverlay', '-r', words[0])
                 time.sleep(0.2)
-            elif what == 'uart' and not uart():
-                write(words[0] + '/bind', UART)
-                if not wait_for(uart, 5):
-                    bad.append('/dev/%s did not come back' % words[1])
+            elif what == 'mux':                 # TXD has no pull-up and RXD has one, as the Pi starts
+                sh('pinctrl', 'set', str(SDA), words[0], 'pn')
+                sh('pinctrl', 'set', str(SCL), words[0], 'pu')
             elif what == 'getty':
                 sh('systemctl', 'start', words[0])
         except (Stop, OSError) as e:

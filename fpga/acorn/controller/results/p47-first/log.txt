@@ -1,0 +1,17 @@
+look       {"model": "Raspberry Pi 5 Model B Rev 1.1", "kernel": "6.12.119+rpt-rpi-v8 aarch64", "sessions": 0, "places": 0, "overlays": ["fpgas-cam-lens"], "pins": {"14": ["a4", "hi", "TXD0"], "15": ["a4", "hi", "RXD0"]}, "uart": {"tty": "ttyAMA0", "driver": "/sys/bus/platform/drivers/pl011-axi", "unit": "serial-getty@ttyAMA0.service", "getty": false, "console": false}, "names": "stack", "reasons": []}
+chip       {"answers": true}
+Traceback (most recent call last):
+  File "/home/pi/Chameleon-ASIC/fpga/acorn/controller/run.py", line 118, in everything
+    number = pi.take()
+             ^^^^^^^^^
+  File "/home/pi/Chameleon-ASIC/fpga/acorn/controller/pi.py", line 220, in take
+    write(port['driver'] + '/unbind', UART)     # the kernel takes its console off by itself
+    ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/home/pi/Chameleon-ASIC/fpga/acorn/controller/pi.py", line 53, in write
+    with open(TREE + path, 'w') as f:
+         ^^^^^^^^^^^^^^^^^^^^^^
+PermissionError: [Errno 13] Permission denied: '/sys/bus/platform/drivers/pl011-axi/unbind'
+
+STOP at step "bus": PermissionError: [Errno 13] Permission denied: '/sys/bus/platform/drivers/pl011-axi/unbind'
+Everything is given back
+Result: /home/pi/controller/result.json

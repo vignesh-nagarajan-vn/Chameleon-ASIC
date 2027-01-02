@@ -1,0 +1,45 @@
+{
+ "what": "From a byte to the line of C, with the I2C controller of a Raspberry Pi 5",
+ "simulation": false,
+ "started": "2027-01-02T19:08:22Z",
+ "finished": "2027-01-02T19:08:23Z",
+ "stopped_at": "bus",
+ "why": "PermissionError: [Errno 13] Permission denied: '/sys/bus/platform/drivers/pl011-axi/unbind'",
+ "steps": {
+  "look": {
+   "model": "Raspberry Pi 5 Model B Rev 1.1",
+   "kernel": "6.12.119+rpt-rpi-v8 aarch64",
+   "sessions": 0,
+   "places": 0,
+   "overlays": [
+    "fpgas-cam-lens"
+   ],
+   "pins": {
+    "14": [
+     "a4",
+     "hi",
+     "TXD0"
+    ],
+    "15": [
+     "a4",
+     "hi",
+     "RXD0"
+    ]
+   },
+   "uart": {
+    "tty": "ttyAMA0",
+    "driver": "/sys/bus/platform/drivers/pl011-axi",
+    "unit": "serial-getty@ttyAMA0.service",
+    "getty": false,
+    "console": false
+   },
+   "names": "stack",
+   "reasons": []
+  },
+  "chip": {
+   "answers": true
+  }
+ },
+ "not_undone": [],
+ "earlier": []
+}

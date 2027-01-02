@@ -61,3 +61,11 @@ The test is [who.py](../pi/who.py), with the generator, truth and score of the e
 
 - **It shows** that each step works and stops for the right reason, that the debugger finds a process that sleeps and not runs, and that everything is given back.
 - **It does not show** what the controller of the RP1 does, if the real kernel names the functions as I read them, how fast a real wire rises, or if Linux hands over the pins. The model gives up when I tell it to, so its times say nothing about a Pi. In the control the simulated bus is far slower than a real one and GDB is not, so now and then GDB comes in time by luck: 1 of 12 bytes while I made this.
+
+## A First Start That Did Not Get the Pins
+
+On 2027-01-02 at 19:08 UTC the kit ran on `pi-sw2-p47` and stopped at the step "bus", before the controller did anything ([log](results/p47-first/log.txt)). I had expected that the driver of the UART can be unbound. On this kernel it has no file for that. So nothing was measured, and no seed was used.
+
+By hand I then tried an overlay that turns the UART off. The kernel crashed in it (`__fw_devlink_link_to_consumers`), and the board had to be switched off and on. The kit does not do that.
+
+**What changed:** only how the two pins get to the controller. The UART stays as it is. An overlay turns i2c3 on, at the same 100 kHz, and `pinctrl` connects it to GPIO 14 and 15, each with its pull-up. Afterwards the UART gets the pins back. Seeds, holds, scores and predictions are those from before.

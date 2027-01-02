@@ -15,7 +15,6 @@ import signal
 import subprocess
 import sys
 import tempfile
-import threading
 import time
 
 HERE = os.path.dirname(os.path.abspath(__file__))
@@ -27,8 +26,7 @@ PORTS = itertools.count(9731)
 
 
 class Pi:
-    """A folder with what the kit reads of Linux. A thread does what the kernel does when the kit writes
-    `bind` or `unbind`."""
+    """A folder with what the kit reads of Linux."""
 
     def __init__(self, **env):
         self.tree = tempfile.mkdtemp(prefix='controller-')
@@ -38,24 +36,21 @@ class Pi:
             os.symlink(os.path.join(HERE, 'fake.py'), self.tree + '/bin/' + n)
         self.make('/proc/device-tree/model', 'Raspberry Pi 5 Model B Rev 1.0\0')
         self.make('/proc/self/stack', '')
-        self.make('/boot/firmware/overlays/i2c3-pi5.dtbo', 'pins_6_7 pins_14_15 pins_22_23')
+        self.make('/proc/device-tree/__symbols__/i2c3', '/axi/pcie@1000120000/rp1/i2c@7c000')
         self.make('/sys/class/tty/console/active', 'tty1 ttyAMA0\n')
         self.make('/sys/bus/i2c/devices/', None)
         self.make('/sys/devices/platform/hdmi/i2c-13/', None)       # a bus of somebody else
         os.symlink(self.tree + '/sys/devices/platform/hdmi/i2c-13', self.tree + '/sys/bus/i2c/devices/i2c-13')
         self.make('/sys/bus/platform/drivers/i2c_designware/', None)
-        for n in 'bind', 'unbind':
-            self.make('/sys/bus/platform/drivers/pl011-axi/' + n, '')
+        self.make('/sys/bus/platform/drivers/pl011-axi/', None)
         self.make('/who', 'pi       pts/0        2027-01-02 10:00 (192.0.2.1)\npi       pts/1        2027-01-02 10:00 (tmux(811).%0)\n')
         self.make('/ps', '    PID COMMAND\n      1 /sbin/init\n    700 sshd: pi@pts/0\n')
         self.make('/getty', 'active')
         self.make('/dev/ttyAMA0', '')
         self.make('/run/', None)
-        self.uart(True)
+        self.uart()
         self.env = dict(os.environ, CHAMELEON_TREE=self.tree, CHAMELEON_BUILD=self.tree + '/build', CHAMHOST=BUILT + '/sim',
                         LD_PRELOAD=BUILT + '/i2cdev.so', PATH=self.tree + '/bin:' + os.environ['PATH'], PORT=str(next(PORTS)), **dict(SHORT, **env))
-        self.on = True
-        threading.Thread(target=self.kernel, daemon=True).start()
 
     def make(self, path, text):
         os.makedirs(os.path.dirname(self.tree + path), exist_ok=True)
@@ -63,28 +58,14 @@ class Pi:
             with open(self.tree + path, 'w') as f:
                 f.write(text)
 
-    def uart(self, on):
+    def uart(self):
         device, link = self.tree + RP1 + '1f00030000.serial', self.tree + '/sys/class/tty/ttyAMA0'
-        if on:
-            port = device + '/1f00030000.serial:0/1f00030000.serial:0.0'
-            os.makedirs(port + '/tty/ttyAMA0')
-            self.make('/sys/bus/serial-base/drivers/port/', None)
-            os.symlink(self.tree + '/sys/bus/serial-base/drivers/port', port + '/driver')
-            os.symlink(self.tree + '/sys/bus/platform/drivers/pl011-axi', device + '/driver')
-            os.symlink(port + '/tty/ttyAMA0', link)
-        else:
-            os.remove(link)
-            shutil.rmtree(device)
-
-    def kernel(self):
-        while self.on:
-            for n in 'bind', 'unbind':
-                path = self.tree + '/sys/bus/platform/drivers/pl011-axi/' + n
-                with open(path) as f:
-                    if f.read() == '1f00030000.serial':
-                        self.make('/sys/bus/platform/drivers/pl011-axi/' + n, '')
-                        self.uart(n == 'bind')
-            time.sleep(0.01)
+        port = device + '/1f00030000.serial:0/1f00030000.serial:0.0'
+        os.makedirs(port + '/tty/ttyAMA0')
+        self.make('/sys/bus/serial-base/drivers/port/', None)
+        os.symlink(self.tree + '/sys/bus/serial-base/drivers/port', port + '/driver')
+        os.symlink(self.tree + '/sys/bus/platform/drivers/pl011-axi', device + '/driver')
+        os.symlink(port + '/tty/ttyAMA0', link)
 
     def run(self, what='all', *words, **more):
         """Returns the exit code, the text and result.json. `what` is an argument of run.py, or run.sh itself."""
@@ -114,8 +95,8 @@ class Pi:
     def clean(self):
         """Is the Pi as it was? Returns what is not."""
         wrong = []
-        if not os.path.lexists(self.tree + '/sys/class/tty/ttyAMA0'):
-            wrong.append('the UART is away')
+        if os.path.exists(self.tree + '/mux') and {k: v for k, v in json.load(open(self.tree + '/mux')).items() if k > '13' and k < '16'} != {'14': 'a4', '15': 'a4'}:
+            wrong.append('the UART has no pins')
         if open(self.tree + '/getty').read() != 'active':
             wrong.append('nobody waits for a login')
         if os.path.exists(self.tree + '/loaded') and 'i2c3' in open(self.tree + '/loaded').read():
@@ -128,8 +109,6 @@ class Pi:
         return wrong
 
     def end(self):
-        self.on = False
-        time.sleep(0.05)
         if 'KEEP_TREE' not in os.environ:
             shutil.rmtree(self.tree, ignore_errors=True)
 
@@ -162,22 +141,22 @@ def says(where, what, text, pi, r, code):
     return 'stops at "%s": %s' % (where, r['why'][:150])
 
 
-def no_overlay():
-    """The overlay is not on the Pi."""
+def no_controller():
+    """The device tree does not know i2c3."""
     pi = Pi()
     yield pi
-    os.remove(pi.tree + '/boot/firmware/overlays/i2c3-pi5.dtbo')
+    os.remove(pi.tree + '/proc/device-tree/__symbols__/i2c3')
     code, text, r = pi.run()
-    return says('look', 'the overlay i2c3-pi5 is not on this Pi', text, pi, r, code)
+    return says('look', 'has no i2c3', text, pi, r, code)
 
 
-def no_option():
-    """An old overlay, without the option for GPIO 14 and 15."""
+def six_in_use():
+    """GPIO 6 and 7, which i2c3 gets for a moment, have another use."""
     pi = Pi()
     yield pi
-    pi.make('/boot/firmware/overlays/i2c3-pi5.dtbo', 'pins_6_7')
+    pi.make('/mux', '{"14": "a4", "15": "a4", "6": "a0"}')
     code, text, r = pi.run()
-    return says('look', 'has no option pins_14_15', text, pi, r, code)
+    return says('look', 'GPIO 6 is used for something else', text, pi, r, code)
 
 
 def uart_in_use():
@@ -214,11 +193,14 @@ def no_card():
 
 
 def no_pins():
-    """The overlay loads, but Linux does not get the pins. That happened on a board once."""
+    """The bus is there, but the controller does not reach the pins. And: there is no bus."""
     pi = Pi(NOPINS='1')
     yield pi
     code, text, r = pi.run()
-    return says('bus', 'already requested', text, pi, r, code)
+    says('bus', 'but the pins are not', text, pi, r, code)
+    pi.env['NOBUS'] = '1'
+    code, text, r = pi.run()
+    return says('bus', 'there is no new bus', text, pi, r, code)
 
 
 def gives_up():
@@ -269,7 +251,7 @@ def killed():
     return 'clean gives everything back'
 
 
-CASES = good, no_overlay, no_option, uart_in_use, somebody_else, no_card, no_pins, gives_up, ignores, dies, killed
+CASES = good, no_controller, six_in_use, uart_in_use, somebody_else, no_card, no_pins, gives_up, ignores, dies, killed
 
 
 def judge(case):
@@ -287,7 +269,6 @@ def judge(case):
         pi.end()
     except Exception as e:
         word, said = 'FAIL', '%s %s %s' % (type(e).__name__, e, pi.tree)
-        pi.on = False                           # its folder stays
     print('%-4s %-13s %5.0f s  %s' % (word, case.__name__, time.time() - began, said), flush=True)
     return word == 'pass'
 
