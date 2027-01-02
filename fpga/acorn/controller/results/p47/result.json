@@ -1,0 +1,534 @@
+{
+ "what": "From a byte to the line of C, with the I2C controller of a Raspberry Pi 5",
+ "simulation": false,
+ "started": "2027-01-02T19:21:27Z",
+ "finished": "2027-01-02T19:40:22Z",
+ "stopped_at": null,
+ "why": null,
+ "steps": {
+  "look": {
+   "model": "Raspberry Pi 5 Model B Rev 1.1",
+   "kernel": "6.12.119+rpt-rpi-v8 aarch64",
+   "sessions": 0,
+   "places": 0,
+   "overlays": [
+    "fpgas-cam-lens"
+   ],
+   "pins": {
+    "14": [
+     "a4",
+     "hi",
+     "TXD0"
+    ],
+    "15": [
+     "a4",
+     "hi",
+     "RXD0"
+    ]
+   },
+   "uart": {
+    "tty": "ttyAMA0",
+    "driver": "/sys/bus/platform/drivers/pl011-axi",
+    "unit": "serial-getty@ttyAMA0.service",
+    "getty": false,
+    "console": false
+   },
+   "names": "stack",
+   "reasons": []
+  },
+  "chip": {
+   "answers": true
+  },
+  "bus": {
+   "number": 3,
+   "driver": "i2c_designware",
+   "overlay": "chameleon-i2c3",
+   "pins": {
+    "14": [
+     "a3",
+     "hi",
+     "SDA3"
+    ],
+    "15": [
+     "a3",
+     "hi",
+     "SCL3"
+    ]
+   }
+  },
+  "wires": {
+   "sda": "GPIO 14, w0, ball J2",
+   "scl": "GPIO 15, w1, ball K2"
+  },
+  "rise": {
+   "ns": {
+    "sda": {
+     "least": 267,
+     "middle": 333,
+     "most": 333
+    },
+    "scl": {
+     "least": 267,
+     "middle": 333,
+     "most": 333
+    }
+   },
+   "step_ns": 67
+  },
+  "measure": {
+   "direct": "right",
+   "plain": "right",
+   "summary": {
+    "as the driver sets it": {
+     "waited": 0.9,
+     "gave_up_after": [
+      1.025,
+      1.052
+     ]
+    },
+    "0.1": {
+     "waited": 0.05,
+     "gave_up_after": [
+      0.124,
+      0.127
+     ]
+    },
+    "10": {
+     "waited": 9.0,
+     "gave_up_after": [
+      10.119,
+      10.16
+     ]
+    }
+   },
+   "rows": [
+    {
+     "timeout": "as the driver sets it",
+     "kind": "write",
+     "hold": 0.01,
+     "seconds": 0.013,
+     "error": null,
+     "got": "",
+     "after_stop": 0.011,
+     "levels": "SCL 0, SDA 1",
+     "result": "waited",
+     "lasted": 0.135
+    },
+    {
+     "timeout": "as the driver sets it",
+     "kind": "write",
+     "hold": 0.1,
+     "seconds": 0.1039,
+     "error": null,
+     "got": "",
+     "after_stop": 0.101,
+     "levels": "SCL 0, SDA 1",
+     "result": "waited",
+     "lasted": 0.229
+    },
+    {
+     "timeout": "as the driver sets it",
+     "kind": "write",
+     "hold": 0.5,
+     "seconds": 0.503,
+     "error": null,
+     "got": "",
+     "after_stop": 0.501,
+     "levels": "SCL 0, SDA 1",
+     "result": "waited",
+     "lasted": 0.635
+    },
+    {
+     "timeout": "as the driver sets it",
+     "kind": "write",
+     "hold": 0.9,
+     "seconds": 0.903,
+     "error": null,
+     "got": "",
+     "after_stop": 0.901,
+     "levels": "SCL 0, SDA 1",
+     "result": "waited",
+     "lasted": 1.026
+    },
+    {
+     "timeout": "as the driver sets it",
+     "kind": "write",
+     "hold": 1.1,
+     "seconds": 1.0267,
+     "error": "ETIMEDOUT",
+     "got": "",
+     "after_stop": 1.025,
+     "levels": "SCL 0, SDA 1",
+     "result": "gave up",
+     "lasted": 1.152,
+     "next": "right"
+    },
+    {
+     "timeout": "as the driver sets it",
+     "kind": "write",
+     "hold": 2.0,
+     "seconds": 1.0356,
+     "error": "ETIMEDOUT",
+     "got": "",
+     "after_stop": 1.034,
+     "levels": "SCL 0, SDA 1",
+     "result": "gave up",
+     "lasted": 1.164,
+     "next": "right"
+    },
+    {
+     "timeout": "as the driver sets it",
+     "kind": "read",
+     "hold": 0.01,
+     "seconds": 0.0139,
+     "error": null,
+     "got": "ad52",
+     "after_stop": 0.01,
+     "levels": "SCL 0, SDA 1",
+     "result": "waited",
+     "lasted": 0.082
+    },
+    {
+     "timeout": "as the driver sets it",
+     "kind": "read",
+     "hold": 0.1,
+     "seconds": 0.1038,
+     "error": null,
+     "got": "a659",
+     "after_stop": 0.101,
+     "levels": "SCL 0, SDA 1",
+     "result": "waited",
+     "lasted": 0.177
+    },
+    {
+     "timeout": "as the driver sets it",
+     "kind": "read",
+     "hold": 0.5,
+     "seconds": 0.504,
+     "error": null,
+     "got": "9f60",
+     "after_stop": 0.501,
+     "levels": "SCL 0, SDA 1",
+     "result": "waited",
+     "lasted": 0.584
+    },
+    {
+     "timeout": "as the driver sets it",
+     "kind": "read",
+     "hold": 0.9,
+     "seconds": 0.9034,
+     "error": null,
+     "got": "9867",
+     "after_stop": 0.9,
+     "levels": "SCL 0, SDA 1",
+     "result": "waited",
+     "lasted": 0.983
+    },
+    {
+     "timeout": "as the driver sets it",
+     "kind": "read",
+     "hold": 1.1,
+     "seconds": 1.0556,
+     "error": "ETIMEDOUT",
+     "got": "",
+     "after_stop": 1.052,
+     "levels": "SCL 0, SDA 1",
+     "result": "gave up",
+     "lasted": 1.14,
+     "next": "right"
+    },
+    {
+     "timeout": "as the driver sets it",
+     "kind": "read",
+     "hold": 2.0,
+     "seconds": 1.0361,
+     "error": "ETIMEDOUT",
+     "got": "",
+     "after_stop": 1.033,
+     "levels": "SCL 0, SDA 1",
+     "result": "gave up",
+     "lasted": 1.109,
+     "next": "right"
+    },
+    {
+     "timeout": 0.1,
+     "kind": "write",
+     "hold": 0.05,
+     "seconds": 0.053,
+     "error": null,
+     "got": "",
+     "after_stop": 0.05,
+     "levels": "SCL 0, SDA 1",
+     "result": "waited",
+     "lasted": 0.176
+    },
+    {
+     "timeout": 0.1,
+     "kind": "write",
+     "hold": 0.2,
+     "seconds": 0.1296,
+     "error": "ETIMEDOUT",
+     "got": "",
+     "after_stop": 0.127,
+     "levels": "SCL 0, SDA 1",
+     "result": "gave up",
+     "lasted": 0.248,
+     "next": "right"
+    },
+    {
+     "timeout": 0.1,
+     "kind": "read",
+     "hold": 0.05,
+     "seconds": 0.0538,
+     "error": null,
+     "got": "758a",
+     "after_stop": 0.05,
+     "levels": "SCL 0, SDA 1",
+     "result": "waited",
+     "lasted": 0.125
+    },
+    {
+     "timeout": 0.1,
+     "kind": "read",
+     "hold": 0.2,
+     "seconds": 0.1272,
+     "error": "ETIMEDOUT",
+     "got": "",
+     "after_stop": 0.124,
+     "levels": "SCL 0, SDA 1",
+     "result": "gave up",
+     "lasted": 0.204,
+     "next": "right"
+    },
+    {
+     "timeout": 10,
+     "kind": "write",
+     "hold": 0.01,
+     "seconds": 0.0127,
+     "error": null,
+     "got": "",
+     "after_stop": 0.01,
+     "levels": "SCL 0, SDA 1",
+     "result": "waited",
+     "lasted": 0.136
+    },
+    {
+     "timeout": 10,
+     "kind": "write",
+     "hold": 0.1,
+     "seconds": 0.1026,
+     "error": null,
+     "got": "",
+     "after_stop": 0.101,
+     "levels": "SCL 0, SDA 1",
+     "result": "waited",
+     "lasted": 0.232
+    },
+    {
+     "timeout": 10,
+     "kind": "write",
+     "hold": 0.5,
+     "seconds": 0.5031,
+     "error": null,
+     "got": "",
+     "after_stop": 0.501,
+     "levels": "SCL 0, SDA 1",
+     "result": "waited",
+     "lasted": 0.631
+    },
+    {
+     "timeout": 10,
+     "kind": "write",
+     "hold": 1.0,
+     "seconds": 1.0028,
+     "error": null,
+     "got": "",
+     "after_stop": 1.001,
+     "levels": "SCL 0, SDA 1",
+     "result": "waited",
+     "lasted": 1.127
+    },
+    {
+     "timeout": 10,
+     "kind": "write",
+     "hold": 2.0,
+     "seconds": 2.0033,
+     "error": null,
+     "got": "",
+     "after_stop": 2.001,
+     "levels": "SCL 0, SDA 1",
+     "result": "waited",
+     "lasted": 2.14
+    },
+    {
+     "timeout": 10,
+     "kind": "write",
+     "hold": 5.0,
+     "seconds": 5.0036,
+     "error": null,
+     "got": "",
+     "after_stop": 5.001,
+     "levels": "SCL 0, SDA 1",
+     "result": "waited",
+     "lasted": 5.13
+    },
+    {
+     "timeout": 10,
+     "kind": "write",
+     "hold": 9.0,
+     "seconds": 9.0027,
+     "error": null,
+     "got": "",
+     "after_stop": 9.001,
+     "levels": "SCL 0, SDA 1",
+     "result": "waited",
+     "lasted": 9.142
+    },
+    {
+     "timeout": 10,
+     "kind": "write",
+     "hold": 12.0,
+     "seconds": 10.1625,
+     "error": "ETIMEDOUT",
+     "got": "",
+     "after_stop": 10.16,
+     "levels": "SCL 0, SDA 1",
+     "result": "gave up",
+     "lasted": 10.278,
+     "next": "right"
+    },
+    {
+     "timeout": 10,
+     "kind": "read",
+     "hold": 0.01,
+     "seconds": 0.0136,
+     "error": null,
+     "got": "2fd0",
+     "after_stop": 0.01,
+     "levels": "SCL 0, SDA 1",
+     "result": "waited",
+     "lasted": 0.086
+    },
+    {
+     "timeout": 10,
+     "kind": "read",
+     "hold": 0.1,
+     "seconds": 0.1043,
+     "error": null,
+     "got": "28d7",
+     "after_stop": 0.101,
+     "levels": "SCL 0, SDA 1",
+     "result": "waited",
+     "lasted": 0.182
+    },
+    {
+     "timeout": 10,
+     "kind": "read",
+     "hold": 0.5,
+     "seconds": 0.5045,
+     "error": null,
+     "got": "21de",
+     "after_stop": 0.501,
+     "levels": "SCL 0, SDA 1",
+     "result": "waited",
+     "lasted": 0.582
+    },
+    {
+     "timeout": 10,
+     "kind": "read",
+     "hold": 1.0,
+     "seconds": 1.0048,
+     "error": null,
+     "got": "1ae5",
+     "after_stop": 1.001,
+     "levels": "SCL 0, SDA 1",
+     "result": "waited",
+     "lasted": 1.082
+    },
+    {
+     "timeout": 10,
+     "kind": "read",
+     "hold": 2.0,
+     "seconds": 2.0046,
+     "error": null,
+     "got": "13ec",
+     "after_stop": 2.001,
+     "levels": "SCL 0, SDA 1",
+     "result": "waited",
+     "lasted": 2.072
+    },
+    {
+     "timeout": 10,
+     "kind": "read",
+     "hold": 5.0,
+     "seconds": 5.0037,
+     "error": null,
+     "got": "0cf3",
+     "after_stop": 5.0,
+     "levels": "SCL 0, SDA 1",
+     "result": "waited",
+     "lasted": 5.079
+    },
+    {
+     "timeout": 10,
+     "kind": "read",
+     "hold": 9.0,
+     "seconds": 9.004,
+     "error": null,
+     "got": "05fa",
+     "after_stop": 9.0,
+     "levels": "SCL 0, SDA 1",
+     "result": "waited",
+     "lasted": 9.08
+    },
+    {
+     "timeout": 10,
+     "kind": "read",
+     "hold": 12.0,
+     "seconds": 10.1216,
+     "error": "ETIMEDOUT",
+     "got": "",
+     "after_stop": 10.119,
+     "levels": "SCL 0, SDA 1",
+     "result": "gave up",
+     "lasted": 10.194,
+     "next": "right"
+    }
+   ],
+   "driver_messages": 8
+  },
+  "exam": {
+   "programs": 200,
+   "bytes": 1000,
+   "pid": 1000,
+   "line": 1000,
+   "stack": 989,
+   "misses": {
+    "a call is missing in the stack": 11
+   },
+   "driver_messages": 0
+  },
+  "free": {
+   "programs": 40,
+   "bytes": 200,
+   "pid": 0,
+   "line": 0,
+   "stack": 0,
+   "misses": {
+    "another process": 86,
+    "GDB did not stop": 114
+   },
+   "driver_messages": 0
+  },
+  "thermostat": {
+   "test": "gdb-process",
+   "driver": "i2c_designware",
+   "process": "thermostat",
+   "line": "thermostat.c:30",
+   "source": "i2c_burst_write(bus, EEPROM, READING, reading, sizeof(reading));",
+   "result": "pass"
+  }
+ },
+ "not_undone": [],
+ "earlier": []
+}

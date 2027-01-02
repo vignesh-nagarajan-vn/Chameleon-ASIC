@@ -1,6 +1,6 @@
 # Rules: The Line of C on a Bus of the Pi's Own I2C Controller
 
-Written before any run on a board. Nothing on this page was measured on a board. Results go next to this file, also if the run stops early.
+Written before any run on a board. Nothing on this page was measured on a board, except in the part about the first start. The results are in [RESULTS.md](RESULTS.md).
 
 **The question.** In the [earlier runs](../README.md#what-counts-for-the-lines-of-c-written-before-its-run) Linux made the I2C bus itself, with the driver `i2c-gpio`. That driver looks at the clock line again and again, and it was told to wait 10 s. Most computers have a controller in hardware for this. Does my debugger work there too? It holds the clock line until GDB is in the right process, so the controller has to wait.
 

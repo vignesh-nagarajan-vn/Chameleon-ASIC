@@ -103,7 +103,28 @@ def clean(release=None):
     return bad + pi.back()
 
 
-def everything(result):
+def kit(steps, result):
+    """The steps of rules.md behind the wires."""
+    result.at = 'measure'
+    said, began = [], pi.timeouts()
+    rows = steps.asyncio.run(steps.measure(lambda row: (said.append(row), print(json.dumps(row), flush=True))))
+    first = {k: v for row in said for k, v in row.items() if k in ('direct', 'plain')}
+    words, no = steps.verdict(first, rows)
+    result.step('measure', **first, summary=words, rows=rows, driver_messages=pi.timeouts() - began)
+    if no:
+        raise pi.Stop(no)
+
+    out, each = os.path.dirname(result.path), int(os.environ.setdefault('HOW', str(EACH)))
+    for at, name, default, minutes, free in (('exam', 'SEEDS', EXAM, MINUTES[0], False), ('free', 'FREE', FREE, MINUTES[1], True)):
+        result.at = at
+        began, want = pi.timeouts(), seeds(name, default)
+        rows = steps.run(want, os.path.join(out, at + '.jsonl'), minutes * steps.SLOW, free)
+        result.step(at, **steps.count(rows, want, each), driver_messages=pi.timeouts() - began)
+    result.at = 'thermostat'
+    result.step('thermostat', **steps.thermostat())
+
+
+def everything(result, middle=None):
     """One step after the other. Every way out goes through the end of this function."""
     at, steps, before = 'look', None, [p for p in BUS_FILES if os.path.exists(p)]
     try:
@@ -123,29 +144,18 @@ def everything(result):
         at = 'rise'
         result.step('rise', **steps.rise())
 
-        at = 'measure'
-        said = []
-        rows = steps.asyncio.run(steps.measure(lambda row: (said.append(row), print(json.dumps(row), flush=True))))
-        first = {k: v for row in said for k, v in row.items() if k in ('direct', 'plain')}
-        words, no = steps.verdict(first, rows)
-        result.step('measure', **first, summary=words, rows=rows, driver_messages=pi.timeouts() - began)
-        if no:
-            raise pi.Stop(no)
-
-        out, each = os.path.dirname(result.path), int(os.environ.setdefault('HOW', str(EACH)))
-        for at, name, default, minutes, free in (('exam', 'SEEDS', EXAM, MINUTES[0], False), ('free', 'FREE', FREE, MINUTES[1], True)):
-            began, want = pi.timeouts(), seeds(name, default)
-            rows = steps.run(want, os.path.join(out, at + '.jsonl'), minutes * steps.SLOW, free)
-            result.step(at, **steps.count(rows, want, each), driver_messages=pi.timeouts() - began)
-        at = 'thermostat'
-        result.step('thermostat', **steps.thermostat())
+        result.at = None
+        (middle or kit)(steps, result)
         at = 'done'
     except pi.Stop as e:
+        at = getattr(result, 'at', None) or at
         result.stop(at, str(e))
     except (KeyboardInterrupt, SystemExit):
+        at = getattr(result, 'at', None) or at
         result.stop(at, 'somebody broke it off')
     except BaseException as e:
         traceback.print_exc()
+        at = getattr(result, 'at', None) or at
         result.stop(at, '%s: %s' % (type(e).__name__, e))
     signal.signal(signal.SIGTERM, signal.SIG_IGN)
     signal.signal(signal.SIGINT, signal.SIG_IGN)
@@ -170,7 +180,7 @@ def main(what, *words):
                     line, pid = f.read().split('\0'), int(path.split('/')[2])
                 with open('/proc/%d/environ' % pid) as f:
                     same = not pi.TREE or 'CHAMELEON_TREE=' + pi.TREE in f.read().split('\0')      # two tests at once
-                if same and pid != os.getpid() and line[1:3] == [os.path.join(os.path.dirname(os.path.abspath(__file__)), 'run.py'), 'all']:
+                if same and pid != os.getpid() and ' '.join(line[:3]).startswith('python3 more.py' if line[1] == 'more.py' else '%s %s/run.py all' % (line[0], os.path.dirname(os.path.abspath(__file__)))):
                     os.kill(pid, signal.SIGTERM)
                     pi.wait_for(lambda: not os.path.exists('/proc/%d' % pid), 60)
             except (OSError, ValueError):

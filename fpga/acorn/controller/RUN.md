@@ -1,6 +1,6 @@
 # Run the kit: the line of C on the Pi's own I2C controller
 
-For a session with a board. It has not run on one yet. [rules.md](rules.md) says what counts. No run after 2027-01-08.
+For a session with a board. It has run, and the [results](RESULTS.md) stand. [rules.md](rules.md) says what counts. No run after 2027-01-08.
 
 **1. Claim one Acorn**, as for [fpga/acorn](../README.md#run-it-yourself), and see that nobody uses it. Log in to its Raspberry Pi and start:
 

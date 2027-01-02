@@ -16,6 +16,7 @@ import sys
 import time
 
 import pi
+from count import score
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 sys.path.insert(0, os.path.join(HERE, '..', 'pi'))
@@ -27,7 +28,6 @@ from debug import ACORN, until  # noqa: E402
 
 BUS = None                                      # the number of the bus
 SLOW = float(os.environ.get('SLOW', 1))         # the simulation needs more seconds for the same work
-KEYS = 'pid', 'line', 'stack'
 
 
 class There:
@@ -317,22 +317,6 @@ class Free(who.Wire):
         return self
 
 
-def reason(miss):
-    """Why a byte is a miss, in a few words."""
-    if 'error' not in miss:
-        return 'another process' if not miss['pid'] else 'another line' if not miss['line'] else 'a call is missing in the stack'
-    code, said = miss.get('program'), miss.get('said', '')
-    if code is not None and code < 0:
-        return 'the program died (signal %d)' % -code
-    if code == 3:
-        return 'the driver gave the program an error'
-    if 'no process is inside' in said:
-        return 'GDB stopped, but no process was inside a transfer'
-    if found := re.search(r'process \d+ \((.*)\)\.', said):
-        return 'another process' if found[1] != 'program' else 'the program was gone when GDB came'
-    return 'GDB did not stop'
-
-
 def run(seeds, path, minutes, free=False, chunk=20):
     """who.py with these seeds. Each row goes to the file at once. A seed that has a row there does not run again."""
     def rows():
@@ -362,15 +346,8 @@ def run(seeds, path, minutes, free=False, chunk=20):
 
 
 def count(rows, seeds, each):
-    """The score. A byte that was not reached is a miss."""
-    why = {}
-    for miss in (m for r in rows for m in r['wrong']):
-        why[reason(miss)] = why.get(reason(miss), 0) + 1
-    done = sum(r['bytes'] for r in rows)
-    missing = each * (len(seeds) - len(rows))
-    if missing:
-        why['not reached'] = missing
-    return dict(programs=len(seeds), bytes=done + missing, **{k: sum(r[k] for r in rows) for k in KEYS}, misses=why)
+    """The score of rules.md. A byte that was not reached is a miss."""
+    return dict(programs=len(seeds), **score(rows, each * (len(seeds) - len(rows))))
 
 
 def thermostat():
