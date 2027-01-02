@@ -1,0 +1,16 @@
+; How long is one bit on SCL? Engine pin 0 is SCL. 32 times: CYCLES at a rising edge and at the next one.
+; The engine looks every 4 clocks, 67 ns. A longer pair is a pause between two bytes, and more.py takes the middle.
+.program rate
+    set y, 31
+again:
+    wait 0 pin 0
+    wait 1 pin 0
+    mov osr, cycles
+    wait 0 pin 0
+    wait 1 pin 0
+    mov isr, cycles
+    push block                ; the second edge first
+    mov isr, osr
+    push block
+    jmp y--, again
+    halt
