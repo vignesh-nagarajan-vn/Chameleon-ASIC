@@ -289,7 +289,7 @@ I had expected this for all 927 that the compiler does not refuse. The first run
 - **Deadlines that were not measured.** For some waits, mostly in receivers with long messages, no data was found that leads there in the time limit. They are in [model_results.json](model_results.json) with the reason.
 - **Most pairs on one link.** *Open* is not a small remainder there. The two hosts of [link.py](link.py) are simple, and a cleverer one may serve more.
 - **A real host.** Linux or MicroPython can pause at any time. None of this says how long.
-- **The repairs.** The 26 faults with a late host are not repaired. That is for the owner to decide (D-96).
+- **The repairs.** The 26 faults with a late host are not repaired, and that stays so (D-97).
 
 ## How It Works
 
